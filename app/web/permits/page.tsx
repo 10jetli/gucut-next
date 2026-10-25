@@ -2,11 +2,24 @@
 // ขอทะเบียนเลื่อยยนต์ (ใบ ลซ.๒) — ฉบับเนื้อเดียว · ท่อ /api/web/permit-doc
 import { useCallback, useEffect, useState } from 'react'
 
+import {
+  ค้างมากี่วัน, นาฬิกา, ระดับความค้าง, อายุใบวัน, แสดงวันพศ, แสดงเวลาไทย,
+  type นาฬิกาใบ,
+} from '@/lib/permit-clock'
+
 import Lz2BackPrint from './Lz2BackPrint'
 
 interface Doc {
   phone: string; name: string; at: string; stage: string
   saw?: string; province?: string; images: number; updatedAt?: string
+  /** ขั้นไหนเข้าเมื่อไหร่ — ป้าย "ค้างมากี่วัน" นับจากช่องนี้ ไม่ใช่จาก `at` */
+  history?: Record<string, string>
+  /** ข้อมูลที่อ่านจากใบ ลซ.๒ — นาฬิกาอายุใบอ่าน `วันสิ้นอายุ`/`วันออก` จากในนี้ */
+  lz2?: Record<string, string>
+  lastRemind?: string
+  remindCount?: number
+  /** ธงตามเตือนรายขั้น — ขั้น `printed` ทวงครั้งเดียวต่อใบ (ท่อติดธงไว้ที่นี่) */
+  remindedStages?: Record<string, string>
 }
 // ⚠️ ต้องตรงกับ CASE_STAGES ของ gucut-web (src/lib/permit.ts) — ลำดับคือเส้นเรื่อง
 const STAGES: { key: string; label: string; by: string }[] = [
@@ -21,9 +34,63 @@ const STAGES: { key: string; label: string; by: string }[] = [
 const labelOf = (k: string) => STAGES.find((s) => s.key === k)?.label || 'ยังไม่เริ่ม'
 const idxOf = (k: string) => STAGES.findIndex((s) => s.key === k)
 
+/** ป้าย "ค้างมากี่วัน" — ใบสั่ง 25 ต.ค. 2569 ข้อ [ข]
+ *  🔴 สามสถานะ: ยังไม่รู้ (ยังไม่โหลด/ไม่มีประวัติ) ≠ เพิ่งเข้าขั้นวันนี้ ≠ ค้างมา N วัน
+ *     ยุบ "ไม่รู้" เป็น "0 วัน" = ป้ายเขียวบนเรื่องที่อาจค้างมาเป็นเดือน */
+function ป้ายค้าง(วัน: number | null) {
+  const ระดับ = ระดับความค้าง(วัน)
+  if (ระดับ === 'ไม่รู้') {
+    return (
+      <span className="rounded-full bg-gray-50 px-2 py-1 text-[10px] font-bold text-gray-400"
+        title="ไม่มีประวัติว่าเข้าขั้นนี้เมื่อไหร่ — ไม่ใช่ว่าเพิ่งเข้าวันนี้">
+        ค้างมากี่วัน · ยังไม่รู้
+      </span>
+    )
+  }
+  const สี = ระดับ === 'นานมาก' ? 'bg-red-50 text-red-600'
+    : ระดับ === 'นาน' ? 'bg-amber-50 text-amber-700'
+    : 'bg-gray-50 text-gray-500'
+  return (
+    <span className={`rounded-full px-2 py-1 text-[10px] font-bold ${สี}`}
+      title="นับเป็นวันไทย (UTC+7) จากตอนเข้าขั้นนี้ ไม่ใช่ตอนเปิดเรื่อง">
+      {วัน === 0 ? 'เข้าขั้นนี้วันนี้' : `ค้างมา ${วัน} วัน`}
+    </span>
+  )
+}
+
+/** ป้ายนาฬิกาอายุใบ ลซ.๒ — ใบสั่ง: "เหลือเวลาอีกเท่าไหร่"
+ *  🔴 "ยังไม่มีใบ" ต้องไม่มีป้ายเลย — ป้ายเขียวว่า "ยังไม่หมดอายุ" บนเรื่องที่ยังไม่มีใบ
+ *     คือการบอกว่ามีเวลาเหลือ ทั้งที่นาฬิกายังไม่เริ่มเดินด้วยซ้ำ */
+function ป้ายนาฬิกา(ก: นาฬิกาใบ) {
+  if (ก.สถานะ === 'ยังไม่มีใบ') return null
+  if (ก.สถานะ === 'อ่านวันไม่ได้') {
+    return (
+      <span className="rounded-full bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-700"
+        title={`ค่าที่อ่านจากใบ: "${ก.ค่าดิบ}" — แปลเป็นวันไม่ได้ ต้องเปิดรูปใบดูเอง`}>
+        ⏰ อ่านวันสิ้นอายุไม่ได้
+      </span>
+    )
+  }
+  const หมด = ก.เหลือวัน < 0
+  const สี = หมด ? 'bg-red-600 text-white' : ก.เหลือวัน <= 30 ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600'
+  const ที่มา = ก.ที่มา === 'จากใบ' ? 'วันสิ้นอายุที่อ่านจากใบ' : `ใบไม่ได้บอกวันสิ้นอายุ — คิดจากวันออก + อายุใบ (${อายุใบวัน} วัน)`
+  return (
+    <span className={`rounded-full px-2 py-1 text-[10px] font-bold ${สี}`}
+      title={`${ที่มา} · สิ้นอายุ ${แสดงวันพศ(ก.วันสิ้นอายุ)} (เวลาไทย)`}>
+      {หมด ? `⏰ ใบหมดอายุแล้ว ${-ก.เหลือวัน} วัน` : `⏰ ใบเหลือ ${ก.เหลือวัน} วัน`}
+      {ก.ที่มา === 'คิดจากวันออก' && <span className="font-normal opacity-70"> (คิดเอง)</span>}
+    </span>
+  )
+}
+
 export default function WebPermitsPage() {
   const [items, setItems] = useState<Doc[] | null>(null)
   const [err, setErr] = useState('')
+  /* 🔴 **นาฬิกาที่ใช้นับวัน ต้องมาจากเซิร์ฟเวอร์** — เครื่องที่เปิดหลังร้านตั้งเวลาเพี้ยนได้เป็นวัน
+     แล้วป้าย "ค้างมา N วัน" กับ "ใบเหลือ N วัน" จะผิดไปทั้งจอโดยไม่มีอะไรฟ้อง
+     ⚠️ ท่อรุ่นก่อน 25 ต.ค. 2569 ยังไม่ส่งช่องนี้มา ⇒ ถอยไปใช้นาฬิกาเครื่อง
+        **แต่ต้องประกาศตัวบนจอ** (ทางถอยที่เงียบจะกลายเป็นทางหลักโดยไม่มีใครตัดสินใจ) */
+  const [อ้างอิง, setอ้างอิง] = useState<{ ค่า: string; จาก: 'เซิร์ฟเวอร์' | 'เครื่องนี้' } | null>(null)
   const [openId, setOpenId] = useState('')
   const [imgs, setImgs] = useState<string[]>([])
   const [loadingImg, setLoadingImg] = useState(false)
@@ -34,6 +101,8 @@ export default function WebPermitsPage() {
       if (!r.ok) throw new Error()
       const d = await r.json()
       setItems(Array.isArray(d.items) ? d.items : [])
+      const ส = typeof d?.['เวลาเซิร์ฟเวอร์'] === 'string' ? d['เวลาเซิร์ฟเวอร์'] : ''
+      setอ้างอิง(ส ? { ค่า: ส, จาก: 'เซิร์ฟเวอร์' } : { ค่า: new Date().toISOString(), จาก: 'เครื่องนี้' })
     } catch { setErr('โหลดรายการไม่สำเร็จ'); setItems([]) }
   }, [])
   useEffect(() => { load() }, [load])
@@ -217,6 +286,21 @@ export default function WebPermitsPage() {
           {waiting > 0 && <span className="ml-2 align-middle rounded-full bg-orange-700 px-2 py-0.5 text-[11.5px] font-black text-white">{waiting} รอร้านรับใบ</span>}
         </h1>
         <p className="text-[12.5px] text-gray-400 mt-0.5">รูปใช้แทนตัวจริงไม่ได้ — ต้องได้ ลซ.๒ ตอนกลางตัวจริงมาเก็บเป็นหลักฐานการจำหน่าย</p>
+        {/* 🔴 ทางถอยต้องประกาศตัว — นาฬิกาที่ใช้นับวันมาจากไหน คนอ่านต้องรู้
+            (ท่อรุ่นก่อน 25 ต.ค. 2569 ไม่ส่ง `เวลาเซิร์ฟเวอร์` มา ⇒ จอถอยไปใช้นาฬิกาเครื่อง
+             ซึ่งตั้งเพี้ยนได้เป็นวัน ⇒ ป้าย "ค้างมา N วัน" ก็เพี้ยนตาม) */}
+        {อ้างอิง && (
+          <p className="text-[11.5px] text-gray-400 mt-0.5">
+            นับวันถึง {แสดงเวลาไทย(อ้างอิง.ค่า)} (เวลาไทย) ·{' '}
+            {อ้างอิง.จาก === 'เซิร์ฟเวอร์'
+              ? 'จากนาฬิกาเซิร์ฟเวอร์'
+              : <span className="text-amber-700 font-semibold">จากนาฬิกาเครื่องนี้ — ท่อยังไม่ส่งเวลาเซิร์ฟเวอร์มา ถ้าเครื่องตั้งเวลาเพี้ยน ตัวเลขวันจะเพี้ยนตาม</span>}
+            {' · '}
+            {/* ⚠️ หน้าสถานะ **ห้ามเช็คอัตโนมัติ** (กติกาของร้าน) ⇒ อัปเดตเวลาด้วยการกดเท่านั้น
+                และปุ่มนี้ต้องมีจริง — เขียนว่า "กดโหลดใหม่" โดยไม่มีปุ่มคือข้อความที่โกหก */}
+            <button onClick={load} className="font-semibold text-blue-600 hover:underline">โหลดใหม่</button>
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
@@ -331,6 +415,10 @@ export default function WebPermitsPage() {
         ) : items.map((d) => {
           const open_ = openId === d.phone
           const idx = idxOf(d.stage)
+          /* 🔴 นับด้วย **เวลาอ้างอิงที่รับมา** ไม่ใช่ Date.now() ตรงนี้
+             ยังไม่โหลดเสร็จ ⇒ `null` ⇒ ป้ายขึ้นว่า "ยังไม่รู้" ไม่ใช่ "0 วัน" */
+          const ค้าง = อ้างอิง ? ค้างมากี่วัน(d, อ้างอิง.ค่า) : null
+          const นก: นาฬิกาใบ = อ้างอิง ? นาฬิกา(d.lz2, อ้างอิง.ค่า) : { สถานะ: 'ยังไม่มีใบ' }
           return (
             <div key={d.phone} className={open_ ? 'bg-blue-50/30' : ''}>
               <button onClick={() => open(d.phone)} className="w-full flex items-center gap-3.5 px-4 md:px-5 py-3.5 text-left hover:bg-gray-50/70 transition-colors">
@@ -343,8 +431,12 @@ export default function WebPermitsPage() {
                     {d.phone}{d.saw ? ` · ${d.saw}` : ''}{d.province ? ` · ยื่นที่ ${d.province}` : ''}{d.images ? ` · รูป ${d.images} ใบ` : ''}
                   </span>
                 </span>
-                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-bold ${d.stage === 'lz2' ? 'bg-orange-50 text-orange-600' : d.stage === 'done' ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'}`}>
-                  {labelOf(d.stage)}
+                <span className="shrink-0 flex flex-wrap items-center justify-end gap-1.5">
+                  {ป้ายค้าง(ค้าง)}
+                  {ป้ายนาฬิกา(นก)}
+                  <span className={`rounded-full px-2.5 py-1 text-[11.5px] font-bold ${d.stage === 'lz2' ? 'bg-orange-50 text-orange-600' : d.stage === 'done' ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'}`}>
+                    {labelOf(d.stage)}
+                  </span>
                 </span>
               </button>
               {open_ && (
@@ -356,6 +448,61 @@ export default function WebPermitsPage() {
                         {i + 1}. {s.label}
                       </span>
                     ))}
+                  </div>
+                  {/* ⏰ นาฬิกาของเรื่องนี้ — ใบสั่ง 25 ต.ค. 2569 ข้อ [ข]
+                      🔴 ทุกเวลาบนจอนี้เป็น **เวลาไทย** และเขียนกำกับไว้ทุกจุด
+                         ค่าดิบในฐานเป็น UTC — โชว์ดิบแล้วคนกรอกตอนเช้าจะเห็นเวลาย้อนไปเมื่อวาน */}
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <div className="rounded-xl border border-gray-100 bg-gray-50/60 px-3 py-2">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">เข้าขั้นนี้เมื่อ (เวลาไทย)</p>
+                      <p className="text-[12.5px] font-semibold text-gray-800">
+                        {แสดงเวลาไทย(d.history?.[d.stage] || d.updatedAt || d.at) || 'ไม่มีประวัติ'}
+                      </p>
+                      <p className="text-[11px] text-gray-500">
+                        {ค้าง === null ? 'ยังไม่รู้ว่าค้างมากี่วัน' : ค้าง === 0 ? 'เข้าขั้นนี้วันนี้' : `ค้างมา ${ค้าง} วัน`}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-gray-100 bg-gray-50/60 px-3 py-2">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">นาฬิกาอายุใบ ลซ.๒</p>
+                      {นก.สถานะ === 'ยังไม่มีใบ' ? (
+                        <p className="text-[12.5px] text-gray-500">
+                          ยังไม่ได้บันทึกใบ ลซ.๒ — <span className="text-gray-400">นาฬิกายังไม่เริ่มเดิน</span>
+                        </p>
+                      ) : นก.สถานะ === 'อ่านวันไม่ได้' ? (
+                        <>
+                          <p className="text-[12.5px] font-semibold text-amber-700">อ่านวันสิ้นอายุไม่ได้</p>
+                          <p className="text-[11px] text-gray-500">ค่าที่อ่านจากใบ: &ldquo;{นก.ค่าดิบ}&rdquo; — เปิดรูปใบดูแล้วแก้ได้</p>
+                        </>
+                      ) : (
+                        <>
+                          <p className={`text-[12.5px] font-semibold ${นก.เหลือวัน < 0 ? 'text-red-600' : 'text-gray-800'}`}>
+                            สิ้นอายุ {แสดงวันพศ(นก.วันสิ้นอายุ)}
+                            {' · '}
+                            {นก.เหลือวัน < 0 ? `เลยมา ${-นก.เหลือวัน} วัน` : `เหลือ ${นก.เหลือวัน} วัน`}
+                          </p>
+                          <p className="text-[11px] text-gray-500">
+                            {นก.ที่มา === 'จากใบ'
+                              ? 'วันที่อ่านได้จากใบ'
+                              : `ใบไม่ได้บอกวันสิ้นอายุ — คิดจากวันออก + อายุใบ (${อายุใบวัน} วัน)`}
+                          </p>
+                        </>
+                      )}
+                    </div>
+                    <div className="rounded-xl border border-gray-100 bg-gray-50/60 px-3 py-2">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">ระบบตามเตือนลูกค้า</p>
+                      <p className="text-[12.5px] font-semibold text-gray-800">
+                        {d.remindCount ? `เตือนไปแล้ว ${d.remindCount} ครั้ง` : 'ยังไม่เคยเตือน'}
+                      </p>
+                      <p className="text-[11px] text-gray-500">
+                        {d.lastRemind ? `ครั้งล่าสุด ${แสดงเวลาไทย(d.lastRemind)} (เวลาไทย)` : 'ไม่มีบันทึกการเตือน'}
+                      </p>
+                      {/* ธงรายขั้น — ขั้น printed ทวงครั้งเดียวต่อใบ (ท่อติดธงไว้) */}
+                      {d.remindedStages?.printed && (
+                        <p className="text-[11px] text-gray-500">
+                          ขั้น &ldquo;พิมพ์แบบแล้ว&rdquo;: ทวงแล้ว {แสดงเวลาไทย(d.remindedStages.printed)} — ทวงครั้งเดียวต่อใบ
+                        </p>
+                      )}
+                    </div>
                   </div>
                   {/* รูปใบ ลซ.๒ */}
                   {d.images > 0 && (
