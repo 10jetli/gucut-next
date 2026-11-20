@@ -43,4 +43,8 @@ export default async () => {
   return new Response(JSON.stringify({ เงียบอยู่, รอบล่าสุด: จริงล่าสุด?.สถานะ ?? null, เตือน: ผลเตือน }), { headers: { "content-type": "application/json" } });
 };
 
-export const config = { schedule: "*/15 * * * *" };
+/* ⏸️ ปลดตารางเวลา 20 พ.ย. 2569 — ท่านประธานสั่ง "จัดไป" (ลดเครดิต Netlify)
+   ชีททะเบียนส่งเข้าตัวรับบน g1 แล้ว (Apps Script → 3.gucut.com/registry-push → ~/registry-g1)
+   ⇒ ตัวเฝ้าความเงียบตัวนี้รันเปล่าทุก 15 นาที (96 ครั้ง/วัน) · ตัวเฝ้าฝั่ง g1 รับหน้าที่แทน (registry-g1.service ใน ผลที่ควรได้.json)
+   ⚠️ ไฟล์ยังอยู่ — ถ้าย้ายตัวรับกลับมา Netlify ใส่ schedule คืนบรรทัดเดียว */
+export const config = {};
