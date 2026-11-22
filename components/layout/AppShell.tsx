@@ -14,6 +14,9 @@ const STORAGE_KEY = 'gucut-sidebar-collapsed'
 const GROUPS_KEY_DEFAULT = 'gucut-sidebar-groups'
 /* 🎯 โหมดเหมือน ZORT ใช้คีย์จำแยก — ไม่งั้นค่า "กางหมด" ที่จำไว้จากยุคก่อนจะทับการพับตั้งต้นทันทีที่เปิดหน้า */
 const GROUPS_KEY = เหมือนZORT ? 'gucut-sidebar-groups:zortlook' : GROUPS_KEY_DEFAULT
+/* 🙈 กลุ่มที่ถูกซ่อน — ท่านประธานสั่ง 22 พ.ย. 2569 "ใส่ปุ่มซ่อน เมนู Jet ให้หน่อย"
+   🔑 ซ่อน ≠ ลบ: ซ่อนแล้วมีป้ายค้างไว้ที่ท้ายแถบให้กดคืนเสมอ (never-remove-old-menus) */
+const HIDDEN_KEY = 'gucut-sidebar-hidden'
 
 interface AppShellProps { children: React.ReactNode; role: 'admin' | 'staff' | null }
 
@@ -27,6 +30,7 @@ export default function AppShell({ children, role }: AppShellProps) {
   if (!role) return <main>{children}</main>
   const [collapsed, setCollapsed] = useState(false)
   const [ready, setReady] = useState(false)
+  const [hiddenGroups, setHiddenGroups] = useState<Record<string, boolean>>({})
   const [drawerOpen, setDrawerOpen] = useState(false)
   const navItems = getNavItems(role)
 
@@ -45,6 +49,8 @@ export default function AppShell({ children, role }: AppShellProps) {
   useEffect(() => {
     try {
       if (localStorage.getItem(STORAGE_KEY) === '1') setCollapsed(true)
+      const h = localStorage.getItem(HIDDEN_KEY)
+      if (h) { const o = JSON.parse(h); if (o && typeof o === 'object') setHiddenGroups(o) }
       // จำสถานะพับ/กางที่เจ้าของร้านตั้งเอง — ไม่มีค่าที่จำไว้ = กางหมดตามค่าเริ่มต้น
       const saved = localStorage.getItem(GROUPS_KEY)
       if (saved) {
@@ -112,6 +118,15 @@ export default function AppShell({ children, role }: AppShellProps) {
      📐 ยืนยันว่าแถบของ ZORT **ไม่ตอบสนองความกว้างจอ**: 1152 CSS ⇒ 230 · 1536 CSS ⇒ 230
         (819 CSS ⇒ 212 = แคบลงเล็กน้อย ไม่ยุบ) ⇒ ตั้งค่าคงที่ได้ปลอดภัย
      ⚠️ โหมดยุบ (`md:w-14`) ไม่แตะ — เป็นของเราเอง ZORT ไม่มี */
+  /* สลับซ่อน/แสดงกลุ่ม แล้วจำไว้ในเครื่อง */
+  const toggleHidden = (label: string) => {
+    setHiddenGroups((prev) => {
+      const next = { ...prev, [label]: !prev[label] }
+      try { localStorage.setItem(HIDDEN_KEY, JSON.stringify(next)) } catch {}
+      return next
+    })
+  }
+
   const sidebarW = collapsed ? 'md:w-14' : 'md:w-[200px]'
   /* 🧮 **ทำไม margin เป็น 206 ไม่ใช่ 200**: เป้าคือ **เนื้อหาเริ่มที่ x=230 เท่า ZORT**
      ZORT = แถบ 200 + ช่องว่าง 30 · ของเรา = แถบ 200 + margin 6 + padding ของเพจ 24 (`md:p-6`) = 230
@@ -125,6 +140,8 @@ export default function AppShell({ children, role }: AppShellProps) {
       <Sidebar
         navItems={navItems}
         collapsed={collapsed}
+        hiddenGroups={hiddenGroups}
+        toggleHidden={toggleHidden}
         openGroups={openGroups}
         anim={anim}
         sidebarW={sidebarW}

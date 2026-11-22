@@ -48,11 +48,18 @@ interface SidebarProps {
   pathname: string
   toggleGroup: (label: string) => void
   toggleCollapse: () => void
+  /* 🙈 กลุ่มที่ถูกซ่อน + ตัวสลับ — ซ่อนแล้วมีป้ายกดคืนที่ท้ายแถบเสมอ */
+  hiddenGroups?: Record<string, boolean>
+  toggleHidden?: (label: string) => void
 }
 
 export default function Sidebar({
   navItems, collapsed, openGroups, anim, sidebarW, isActive, pathname, toggleGroup, toggleCollapse,
+  hiddenGroups = {}, toggleHidden,
 }: SidebarProps) {
+  /* 🙈 กลุ่มที่ซ่อนได้มีเฉพาะ JET — กันเผลอซ่อนเมนูหลักของ ZORT จนหาไม่เจอ */
+  const ซ่อนได้ = (label: string) => label === 'JET'
+  const กลุ่มที่ซ่อนอยู่ = navItems.filter((i) => i.children && hiddenGroups[i.label])
   /* 📍 เครดิต Netlify ย้ายไปเป็นชิ้นเดียวที่ components/ui/CreditBadge.tsx (18 ก.ย. 2569)
      เดิมโค้ดชุดนี้ถูกคัดลอกไว้ทั้งที่นี่และใน MobileNav.tsx **พร้อมเกณฑ์เตือนที่คัดลอกไปด้วย** */
 
@@ -97,7 +104,7 @@ export default function Sidebar({
       )}
 
       <nav className="flex-1 overflow-y-auto py-2">
-        {navItems.map((item) =>
+        {navItems.filter((i) => !hiddenGroups[i.label]).map((item) =>
           item.children ? (
             (() => {
               const open = !!openGroups[item.label] && !collapsed
@@ -116,6 +123,20 @@ export default function Sidebar({
                     {!collapsed && (
                       <>
                         <span className="truncate flex-1 text-left">{item.label}</span>
+                        {/* 🙈 ปุ่มซ่อนกลุ่ม — ท่านประธานสั่ง 22 พ.ย. 2569 ให้หน้าตาเหมือน ZORT
+                            กดแล้วกลุ่มหายจากแถบ แต่มีป้ายค้างที่ท้ายแถบให้กดคืน (ซ่อน ≠ ลบ) */}
+                        {ซ่อนได้(item.label) && toggleHidden && (
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            onClick={(e) => { e.stopPropagation(); toggleHidden(item.label) }}
+                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); toggleHidden(item.label) } }}
+                            title={`ซ่อนเมนู ${item.label} (กดคืนได้ที่ท้ายแถบ)`}
+                            className="text-[11px] px-1 rounded text-white/40 hover:text-white hover:bg-white/15"
+                          >
+                            ✕
+                          </span>
+                        )}
                         {/* ZORT ใช้ลูกศรชี้ขึ้นตอนกาง ชี้ลงตอนพับ */}
                         <span className={`text-[10px] ${open ? 'text-white/70' : 'text-white/50'}`}>{open ? '⌃' : '⌄'}</span>
                       </>
@@ -183,6 +204,23 @@ export default function Sidebar({
           ),
         )}
       </nav>
+
+      {/* 🙈 ป้ายของกลุ่มที่ถูกซ่อน — **ห้ามเอาออก** ไม่งั้นซ่อนแล้วหาคืนไม่เจอ
+          (กฎร้าน never-remove-old-menus: ซ่อนได้ แต่ต้องมีทางกลับเสมอ) */}
+      {!collapsed && กลุ่มที่ซ่อนอยู่.length > 0 && toggleHidden && (
+        <div className="px-3 pb-1 flex flex-wrap gap-1 shrink-0">
+          {กลุ่มที่ซ่อนอยู่.map((g) => (
+            <button
+              key={g.label}
+              onClick={() => toggleHidden(g.label)}
+              title={`แสดงเมนู ${g.label} คืน`}
+              className="text-[10.5px] px-1.5 py-0.5 rounded border border-white/25 text-white/50 hover:text-white hover:bg-white/15"
+            >
+              {g.label} +
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* คำอธิบายจุดท้ายชื่อเมนู — เดิมอยู่แค่ใน title ซึ่งมือถือ/จอสัมผัสไม่มี hover
           (คลาสเดียวกับจุดเขียวบนจอทะเบียนที่ท่านถาม 22 ต.ค. 2569) · โชว์เฉพาะสัญลักษณ์ที่โผล่จริงในโหมดนั้น */}
