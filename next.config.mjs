@@ -27,6 +27,26 @@ const DIST_DIR = process.env.NEXT_DIST_DIR || '.next'
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   distDir: DIST_DIR,
+  /* 🔌 ตัวแทนที่เก็บข้อมูล — ใช้ Postgres ในเครื่องแทน Netlify Blobs
+   * 🔴 ที่มา 25 พ.ย. 2569: ย้ายจอมาอยู่เครื่องของเราเองแล้ว แต่ข้อมูลยังอยู่ Netlify
+   *    ⇒ ปิดบัญชี Netlify เมื่อไหร่ จอพังทันที ⇒ ยังไม่เรียกว่า "ย้ายสำเร็จ"
+   * 🔑 Next รวมโค้ดเข้าไฟล์ build ⇒ hook ระดับโมดูลตอนรัน **ไม่ทัน** ต้องสลับตอน build
+   * ⚠️ เปิดเฉพาะเมื่อ `BLOBS_BACKEND=pg` ⇒ **บน Netlify ไม่มีตัวแปรนี้ ⇒ ใช้ของเดิมเหมือนเดิม**
+   *    (ทางถอยกลับยังอยู่ครบ — ลบตัวแปรแล้ว build ใหม่ ก็กลับไปใช้ Netlify Blobs) */
+  /* 🔑 `pg` ต้องไม่ถูก bundle — มันเรียก fs/dns/net ตรง ๆ ให้ Node โหลดเองตอนรัน */
+  experimental: { serverComponentsExternalPackages: ['pg'] },
+  webpack: (config, { isServer }) => {
+    /* ⚠️ **เฉพาะฝั่งเซิร์ฟเวอร์เท่านั้น** — `lib/flow-status.ts` ถูก client component เรียกด้วย
+     *    ถ้า alias ทั้งสองฝั่ง webpack จะลาก `pg` เข้า bundle ของเบราว์เซอร์
+     *    แล้วพังที่ `Can't resolve 'fs'` / `'dns'` (เจอจริงตอน build รอบแรก 25 พ.ย.) */
+    if (isServer && process.env.BLOBS_BACKEND === 'pg') {
+      config.resolve.alias = {
+        ...(config.resolve.alias || {}),
+        '@netlify/blobs': new URL('./lib/pg-blobs.mjs', import.meta.url).pathname,
+      }
+    }
+    return config
+  },
   env: BUILD_ENV,
   images: {
     /* 🖼️ โฮสต์รูปสินค้าที่ยอมให้ตัวย่อรูปของ Next ดึงได้ (ใบ t_mu2u6eg6 "รูปต้องขึ้นทุกรหัส")
