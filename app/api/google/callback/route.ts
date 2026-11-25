@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { ที่อยู่จริง } from '@/lib/ที่อยู่จริงของคำขอ'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest) {
       code,
       client_id: GOOGLE_CLIENT_ID,
       client_secret: GOOGLE_CLIENT_SECRET,
-      redirect_uri: `${req.nextUrl.origin}/api/google/callback`,
+      redirect_uri: `${ที่อยู่จริง(req)}/api/google/callback`,
       grant_type: 'authorization_code',
     }),
   })

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { ที่อยู่จริง } from '@/lib/ที่อยู่จริงของคำขอ'
 
 export const dynamic = 'force-dynamic'
 
@@ -8,7 +9,7 @@ export async function GET(req: NextRequest) {
   if (!clientId) {
     return NextResponse.json({ error: 'ยังไม่ได้ตั้งค่า GOOGLE_CLIENT_ID (ดู SETUP-BILLS.md)' }, { status: 500 })
   }
-  const redirectUri = `${req.nextUrl.origin}/api/google/callback`
+  const redirectUri = `${ที่อยู่จริง(req)}/api/google/callback`
   const url = new URL('https://accounts.google.com/o/oauth2/v2/auth')
   url.searchParams.set('client_id', clientId)
   url.searchParams.set('redirect_uri', redirectUri)
