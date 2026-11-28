@@ -82,6 +82,12 @@ async function งานจริง() {
    🔑 ตัวจับเวลา **ห้ามเปลี่ยนพฤติกรรมของงานจริง**: คืน Response เดิมทุกประการ
       ส่งสมุดไม่ได้ ⇒ กลืนไว้ · งานจริงโยน error ⇒ จด failed แล้วโยนต่อ */
 export default async function handler() {
+  /* 🏠 ย้ายไปรันบนเครื่อง Linode แล้ว (28 พ.ย. 2569 · ท่านประธานสั่ง "ย้ายเลย") — timer `gjob-next-bills-watch` รอบเวลาเดิม
+     ⇒ ฝั่ง Netlify (รันบน Lambda) ไม่ทำงานซ้ำ: ถ้ารันสองที่ บิลถูกเก็บซ้ำ/รายงานเด้งสองรอบ
+     ⚠️ `schedule` ข้างล่างยังคงไว้ = รอบเวลาจริงของงาน (จอ settings-jobs เทียบกับค่านี้) · `ran:false` = ไม่ได้ทำงาน ไม่ใช่ผลของงาน */
+  if (process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    return new Response(JSON.stringify({ ok: true, ran: false, moved: "linode" }), { status: 200, headers: { "content-type": "application/json" } });
+  }
   const t = await วัดเวลางาน("bills-watch", () => งานจริง(), {
     /* 🔑 ตัดสินจาก **เนื้อคำตอบ** ไม่ใช่จาก HTTP status — และเก็บตัวเลขในคำตอบเป็นหลักฐาน
        ว่ารอบนั้นแตะงานจริง (ใบ S1: `ok` ที่ไม่มีเลขประกอบ = คำรับรอง ไม่ใช่หลักฐาน) */
