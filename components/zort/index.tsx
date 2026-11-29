@@ -232,6 +232,9 @@ export function LinkText({ children, ...p }: React.ButtonHTMLAttributes<HTMLButt
 }
 
 /* ── แท็บสถานะ (มีจำนวนในวงเล็บ + ขีดน้ำเงินใต้ตัวที่เลือก) ───────────────── */
+/* ZORT ใส่ตัวเลขเฉพาะแท็บงานค้าง (รอโอน · รอชำระ · จัดส่งด่วน) — แท็บชุดนี้ไม่มีเลข (อ่านจอ /Sell/list · /Quotation/list · /Buy/list · /Warehouse/Transferlist 29 พ.ย. 2569)
+   ยอดยังดูได้จากหัวจอและ title ของแท็บ */
+const ZORTไม่ใส่เลข = new Set(['ทั้งหมด', 'สำเร็จ', 'อนุมัติแล้ว'])
 export function Tabs({
   tabs, active, onChange, right, แถบขาว,
 }: {
@@ -264,7 +267,7 @@ export function Tabs({
           key={t.id}
           onClick={() => onChange(t.id)}
           disabled={!!t.ปิดไว้}
-          title={t.ปิดไว้ || undefined}
+          title={t.ปิดไว้ || (เหมือนZORT && ZORTไม่ใส่เลข.has(t.label) && typeof t.count === 'number' ? `${t.count.toLocaleString('th-TH')} รายการ` : undefined)}
           /* 🔴 **แท็บที่เลือกอยู่เคยบอกด้วยสีเท่านั้น** (เจอ 4 ต.ค. 2569 ตอนกวาดกดจริง)
              `active === t.id` เปลี่ยนแค่ `className` ⇒ ตัวหนังสือบนจอไม่เปลี่ยนเลย
              ⇒ **ทั้งตัวทดสอบและโปรแกรมอ่านหน้าจอไม่รู้ว่าตอนนี้อยู่แท็บไหน**
@@ -282,7 +285,7 @@ export function Tabs({
           }`}
         >
           {t.label}
-          {typeof t.count === 'number' && <span className="text-gray-400"> ({t.count.toLocaleString('th-TH')})</span>}
+          {typeof t.count === 'number' && !(เหมือนZORT && ZORTไม่ใส่เลข.has(t.label)) && <span className="text-gray-400"> ({t.count.toLocaleString('th-TH')})</span>}
         </button>
       ))}
       {right && <div className="ml-auto pb-1">{right}</div>}
