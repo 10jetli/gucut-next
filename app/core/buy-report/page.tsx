@@ -443,14 +443,15 @@ export default function BuyReportPage() {
                 <span className="w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center text-[15px]">🛒</span>
                 <p className="text-[15px] font-semibold text-gray-900">สรุปยอดซื้อ</p>
               </div>}
-              <div className="flex flex-col items-center justify-center py-12">
+              {/* 📐 ZORT วางยอด/คำว่าไม่มียอดซื้อ กลางการ์ดสูง (ภาพ 29 พ.ย. 2569) */}
+              <div className={`flex flex-col items-center justify-center ${เหมือนZORT ? 'pt-[150px] pb-12' : 'py-12'}`}>
                 {หัวยอด > 0
                   ? (
                     <p className="font-['Lato','Boon',sans-serif] text-[36px] font-semibold text-[#337ab7] leading-none">
                       {fmtMoney(หัวยอด)}<span className="text-[15px] text-gray-500 font-normal"> บาท</span>
                     </p>
                   )
-                  : <p className="text-[30px] font-bold text-blue-600 leading-none">ไม่มียอดซื้อ</p>}
+                  : <p className={`${เหมือนZORT ? "text-[40px]" : "text-[30px]"} font-bold text-blue-600 leading-none`}>ไม่มียอดซื้อ</p>}
                 {/* โหมดเหมือน ZORT: การ์ดมีแค่ยอด — บรรทัดนับใบอยู่หลังปุ่ม ⓘ · มีคำเตือนเมื่อไหร่โชว์เสมอ */}
                 <p className={`text-[12.5px] text-gray-500 mt-2 ${เหมือนZORT && !cutRows && !(voided.length > 0 && !หักยกเลิกได้) ? 'zort-note' : ''}`}>
                   {fmtNum(จำนวนใบหัว)} ใบ ในช่วงที่เลือก
@@ -505,12 +506,13 @@ export default function BuyReportPage() {
                 </p>
               )}
               {/* มุมรายหมวดยังมีแค่รายเดือน ⇒ ซ่อนปุ่มช่วงเวลา (กดแล้วไม่เกิดอะไร = ปุ่มหลอก) */}
-              {chartView === 'total' && <div className="flex items-center justify-end gap-1 mt-2">
+              {chartView === 'total' && <div className={`flex items-center justify-end mt-2 ${เหมือนZORT ? '' : 'gap-1'}`}>
                 {GRAINS.map((g) => (
                   <button key={g.id} onClick={() => setGrain(g.id)}
-                    className={`text-[12.5px] px-2.5 py-1 rounded border ${
-                      grain === g.id ? 'border-gray-400 text-gray-900 font-semibold underline' : 'border-gray-200 text-gray-500'
-                    }`} aria-pressed={grain === g.id}>
+                    className={เหมือนZORT
+                      /* 📐 ZORT: กลุ่มปุ่มกรอบติดกัน ตัวที่เลือกขีดเส้นใต้ (แบบเดียวกับจอยอดขาย) */
+                      ? `text-[12px] px-2.5 h-[28px] bg-white border border-[#ced4da] -ml-px first:ml-0 first:rounded-l last:rounded-r text-[#3e3e3e] hover:bg-gray-50 ${grain === g.id ? 'underline' : ''}`
+                      : `text-[12.5px] px-2.5 py-1 rounded border ${grain === g.id ? 'border-gray-400 text-gray-900 font-semibold underline' : 'border-gray-200 text-gray-500'}`} aria-pressed={grain === g.id}>
                     {g.label}
                   </button>
                 ))}
