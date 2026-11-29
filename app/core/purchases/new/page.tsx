@@ -123,10 +123,12 @@ function NewPurchaseOrderInner() {
 
   return (
     <div className="p-4 md:p-6 max-w-[900px]">
+      {/* ZORT มีลิงก์ย้อนกลับเหนือหัวจอ (อ่านจอจริง 29 พ.ย. 2569) */}
+      {เหมือนZORT && <Link href="/core/purchases" className="text-[12.5px] text-[#337ab7] hover:underline">‹ รายการซื้อ</Link>}
       <PageHead
-        title={quick ? 'สร้างใบสั่งซื้ออย่างง่าย' : 'สร้างใบสั่งซื้อ'}
+        title={quick ? (เหมือนZORT ? 'สร้างรายการซื้ออย่างง่าย' : 'สร้างใบสั่งซื้ออย่างง่าย') : (เหมือนZORT ? 'สร้างรายการซื้อ' : 'สร้างใบสั่งซื้อ')}
         summary={<>สร้างใบใน ZORT โดยตรง{' | '}<span className="text-gray-400">เลขอ้างอิงใบนี้: <b>{ref}</b> (กันการส่งซ้ำ)</span></>}
-        actions={<Link href="/core/purchases" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับรายการซื้อ</Link>}
+        actions={เหมือนZORT ? undefined : <Link href="/core/purchases" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับรายการซื้อ</Link>}
       />
 
       <ZortLookFold tone="amber" สรุป="🔴 ใบที่ส่งเข้า ZORT แล้วแก้ไม่ได้ ต้องกดทดลองส่งให้ผ่านก่อนทุกครั้ง">

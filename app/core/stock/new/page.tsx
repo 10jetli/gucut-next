@@ -52,6 +52,7 @@
 //
 // 🚫 **ยังไม่เปิด และห้ามเปิดพร้อมกัน**: ลบสินค้าเป็นชุด · แก้ไขเป็นชุด (รอท่านประธานสั่งแยก)
 // 🚫 **ห้ามลบ TEST-20260918 ก่อน 20 ก.ย. 2569** (ต้องดูข้ามวันว่ามันเข้ากระจกเมื่อไหร่)
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -212,10 +213,12 @@ export default function NewProductPage() {
 
   return (
     <div className="p-4 md:p-6 max-w-[820px]">
+      {/* ZORT มีลิงก์ย้อนกลับเหนือหัวจอ (อ่านจอจริง 29 พ.ย. 2569) */}
+      {เหมือนZORT && <Link href="/core/stock" className="text-[12.5px] text-[#337ab7] hover:underline">‹ สินค้า</Link>}
       <PageHead
-        title="เพิ่มสินค้า"
+        title={เหมือนZORT ? 'เพิ่มสินค้าใหม่' : 'เพิ่มสินค้า'}
         summary={<>สร้างสินค้าใน ZORT โดยตรง{' | '}<span className="text-gray-400">เลขอ้างอิง: <b>{ref}</b> (กันการส่งซ้ำ)</span></>}
-        actions={<Link href="/core/stock" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับรายการสินค้า</Link>}
+        actions={เหมือนZORT ? undefined : <Link href="/core/stock" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับรายการสินค้า</Link>}
       />
 
       {/* 🔴 คำเตือนที่ต่างจากจออื่น — จอนี้มีทางที่ของหลุดออกไปถึงลูกค้า */}

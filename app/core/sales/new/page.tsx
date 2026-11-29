@@ -233,9 +233,11 @@ export default function NewSalePage() {
 
   return (
     <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px]' : 'max-w-[980px]'}`}>
+      {/* ZORT มีลิงก์ย้อนกลับเหนือหัวจอ (อ่านจอจริง 29 พ.ย. 2569) */}
+      {เหมือนZORT && <Link href="/core/sales" className="text-[12.5px] text-[#337ab7] hover:underline">‹ รายการขาย</Link>}
       <PageHead
         title="สร้างรายการขาย"
-        summary={
+        summary={เหมือนZORT ? undefined :
           <>
             เขียนเข้า ZORT โดยตรง (Order/AddOrder){' | '}
             <span className="text-gray-400">เลขอ้างอิง: <b>{ref || '…'}</b> (กันการส่งซ้ำ)</span>
