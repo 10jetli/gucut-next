@@ -42,10 +42,11 @@
 // ⚠️ **ไม่โชว์ `detail`** ตามที่ฝั่งท่อกำชับ (เป็นก้อนข้อมูลอ้างอิงของเอกสาร ไม่ใช่ของที่จอนี้ต้องแสดง)
 // ⚠️ **ท่อล่ม (502) = อ่านไม่ได้ ไม่ใช่ 0 ใบ** — สามสถานะเดิมของโปรเจกต์
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { fmtNum } from '@/lib/format'
+import { fmtNum, วันนี้วันไทย, วันตัวเลข } from '@/lib/format'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
-import { PageHead, TableWrap, TH, TD, EmptyState, RowMenu, PageNav} from '@/components/zort'
+import { PageHead, TableWrap, TH, TD, EmptyState, RowMenu, PageNav, SearchRow, LinkText, Tabs, RowCheck, BulkBar, TH_CHECK, TD_CHECK, TH_KANIT } from '@/components/zort'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import ExportButton from '@/components/zort/ExportButton'
 
@@ -80,7 +81,31 @@ interface Resp {
 /* 🔢 จำนวนต่อหน้า — ZORT ให้เลือก 10/20/50/100 ทุกจอ (ยิงทดสอบ 18 ก.ย. 2569:
    เส้น `?zortdocrows` รับครบทั้งสี่ค่า ไม่มีการตัดเพดาน `limitClamped=false` ทุกค่า)
    ⇒ ค่าตั้งต้นคง 50 ไว้เหมือนเดิม จอไม่เปลี่ยนพฤติกรรมให้คนที่ใช้อยู่ */
-const PAGE_เริ่มต้น = 50
+/* 📐 โหมดเหมือน ZORT: จำนวนต่อหน้าตั้งต้น 20 แบบ ZORT (สเปก 30 พ.ย. 2569) · นอกโหมด 50 เท่าเดิม */
+const PAGE_เริ่มต้น = เหมือนZORT ? 20 : 50
+
+/** 📐 โหมดเหมือน ZORT: ช่วงวันตั้งต้นของจอ ZORT /ZDocument/list = ย้อนหลัง 3 เดือน (วันเดียวกัน) ถึงวันนี้ (ภาพ 29 พ.ย. 2569: 29/8/2569-29/11/2569)
+ *  วันคิดเป็นวันไทย · วันที่ไม่มีในเดือนปลายทาง (เช่น 31) ⇒ ใช้วันสุดท้ายของเดือนนั้น */
+function ย้อนสามเดือน(วัน: string): string {
+  const [y, m, d] = วัน.split('-').map(Number)
+  const ลำดับ = y * 12 + (m - 1) - 3
+  const yy = Math.floor(ลำดับ / 12), mm = (ลำดับ % 12) + 1
+  const สุดเดือน = new Date(Date.UTC(yy, mm, 0)).getUTCDate()
+  return `${yy}-${String(mm).padStart(2, '0')}-${String(Math.min(d, สุดเดือน)).padStart(2, '0')}`
+}
+const วันนี้Z = เหมือนZORT ? วันนี้วันไทย() : ''
+
+/** 📐 แท็บของ ZORT ตามลำดับบนจอ (สเปก 30 พ.ย. 2569) · `v` = ค่า type ของท่อ (มีเฉพาะสองชนิดที่จับคู่ได้แน่)
+ *  ที่เหลือ **ปิดพร้อมเหตุ** — เลขบนจอ ZORT ไม่ใช่เลขชนิดใน API (ดูกล่อง ⓘ ชนิดเอกสารที่ยังไม่มีชื่อ) ⇒ กดแล้วกรองมั่วไม่ได้ */
+const แท็บZORT: Array<{ id: string; label: string; ปิดไว้?: string }> = [
+  { id: '', label: 'ทั้งหมด' },
+  { id: '1', label: 'ใบเสร็จรับเงิน' },
+  { id: '2', label: 'ใบกำกับภาษี' },
+  { id: 'z-invoice', label: 'ใบแจ้งหนี้', ปิดไว้: 'ยังกรองไม่ได้ — ยังจับคู่ชื่อนี้กับเลขชนิดของท่อไม่ได้ (เลขบนจอ ZORT ไม่ใช่เลขชนิดใน API)' },
+  { id: 'z-quote', label: 'ใบเสนอราคา', ปิดไว้: 'ยังกรองไม่ได้ — ยังจับคู่ชื่อนี้กับเลขชนิดของท่อไม่ได้ · ใบเสนอราคาดูได้ที่จอใบเสนอราคา' },
+  { id: 'z-wht', label: 'ใบหัก ณ ที่จ่าย', ปิดไว้: 'ยังกรองไม่ได้ — ยังจับคู่ชื่อนี้กับเลขชนิดของท่อไม่ได้ (เลขบนจอ ZORT ไม่ใช่เลขชนิดใน API)' },
+  { id: 'z-inet', label: 'เอกสารจาก INET', ปิดไว้: 'ยังกรองไม่ได้ — ท่อไม่มีชนิดนี้ และยังไม่เคยเห็นเอกสารจาก INET ในข้อมูลของเรา' },
+]
 /** ชนิดที่ท่อรับ (1–5) + จำนวนที่ **วัดจากของจริง** 15 ก.ย. 2569 — ไม่ได้เดา
  *  ⚠️ ค่าเหล่านี้เป็น "ภาพ ณ วันวัด" ไม่ใช่ค่าสด ⇒ จอโชว์เป็นคำใบ้ ไม่ใช่ตัวเลขทางการ */
 const TYPES: Array<{ v: string; label: string; seen: number | null }> = [
@@ -121,9 +146,24 @@ export default function AccountingDocsPage() {
         ⇒ ทางที่ซื่อสัตย์คือ **โหลดครบทุกหน้าก่อนกรอง** (694 ใบ = 4 คำขอ) แล้วเขียนบนจอว่ากรองจากทั้งหมด
      ⚠️ ระหว่างยังโหลดไม่ครบ **ห้ามโชว์ผลกรอง** เพราะจะอ่านได้ว่า "มีเท่านี้" ทั้งที่ยังอ่านไม่จบ */
   const [ค้น, setค้น] = useState('')
-  const [ตั้งแต่, setตั้งแต่] = useState('')
-  const [ถึง, setถึง] = useState('')
+  /* 📐 โหมดเหมือน ZORT: ตั้งต้นช่วงวันแบบ ZORT (ย้อนหลัง 3 เดือนถึงวันนี้) — กรองจริงด้วยกลไกเดิม (โหลดครบทุกหน้าแล้วกรองวันที่เอกสาร)
+     ⚠️ ไม่ส่ง from/to ให้ท่อ: คอมเมนต์ข้างบนจดไว้ว่า `?zortdocrows` รับแค่ page · limit · type และกองที่โหลดครบถูกเก็บไว้ใช้ซ้ำ
+        ถ้าท่อกรองวันแล้วคนเปลี่ยนช่วง กองเก่าจะเป็นของช่วงเก่า ⇒ กรองในจอจากกองเต็มปลอดภัยกว่า */
+  const [ตั้งแต่, setตั้งแต่] = useState(เหมือนZORT ? ย้อนสามเดือน(วันนี้Z) : '')
+  const [ถึง, setถึง] = useState(เหมือนZORT ? วันนี้Z : '')
   const [ทั้งหมด, setทั้งหมด] = useState<DocRow[] | null>(null)
+  /** โหมดเหมือน ZORT: กองที่โหลดครบเป็นของชนิดไหน (แท็บชนิดต้องกรองจริงแม้กำลังกรองวันที่อยู่) */
+  const [ทั้งหมดชนิด, setทั้งหมดชนิด] = useState('')
+  const [advOpen, setAdvOpen] = useState(false)
+  /** โหมดเหมือน ZORT: ตำแหน่งหน้าของผลกรอง (แบ่งหน้าในจอจากกองที่โหลดครบ) */
+  const [zOff, setZOff] = useState(0)
+  const [picked, setPicked] = useState<string[]>([])
+  const [copyMsg, setCopyMsg] = useState('')
+  const copyNumbers = async (list: string[]) => {
+    try { await navigator.clipboard.writeText(list.join(',')); setCopyMsg(`คัดลอกแล้ว ${list.length.toLocaleString('th-TH')} เลขที่เอกสาร`) }
+    catch { setCopyMsg('คัดลอกไม่สำเร็จ — เบราว์เซอร์ไม่อนุญาตให้เขียนคลิปบอร์ด') }
+    setTimeout(() => setCopyMsg(''), 6000)
+  }
   const [กำลังโหลดครบ, setกำลังโหลดครบ] = useState(false)
   const [โหลดครบถึงหน้า, setโหลดครบถึงหน้า] = useState(0)
   const [ครบผิดพลาด, setครบผิดพลาด] = useState('')
@@ -161,12 +201,16 @@ export default function AccountingDocsPage() {
      ⚠️ เดินหน้าด้วย **จำนวนหน้าที่ท่อบอก** และหยุดเมื่อหน้าไหนไม่มีแถว
         (บทเรียน 18 ก.ย. 2569: ห้ามเดินหน้าด้วยเลขที่เราขอเอง) */
   const โหลดครบ = useCallback(async () => {
-    if (ทั้งหมด || กำลังโหลดครบ) return
+    /* โหมดเหมือน ZORT: กองต้องเป็นของชนิดที่เลือกอยู่ — ชนิดเปลี่ยน ⇒ โหลดกองใหม่ (นอกโหมดพฤติกรรมเดิม) */
+    const ชนิดที่ต้องการ = เหมือนZORT ? typeRef.current : ''
+    if (กำลังโหลดครบ) return
+    if (ทั้งหมด && (!เหมือนZORT || ทั้งหมดชนิด === ชนิดที่ต้องการ)) return
     setกำลังโหลดครบ(true); setครบผิดพลาด(''); setโหลดครบถึงหน้า(0)
     const กอง: DocRow[] = []
     try {
       for (let p = 1; p <= 40; p++) {
         const qs = new URLSearchParams({ zortdocrows: '1', limit: String(PAGE), page: String(p) })
+        if (ชนิดที่ต้องการ) qs.set('type', ชนิดที่ต้องการ)
         // eslint-disable-next-line no-await-in-loop -- ตั้งใจไล่ทีละหน้า ไม่ยิงพร้อมกัน
         const res = await fetch(`/api/web/core?${qs}`)
         // eslint-disable-next-line no-await-in-loop
@@ -179,16 +223,16 @@ export default function AccountingDocsPage() {
         if (!หน้า.length) break
         if (typeof j.totalPages === 'number' && p >= j.totalPages) break
       }
-      setทั้งหมด(กอง)
+      setทั้งหมด(กอง); setทั้งหมดชนิด(ชนิดที่ต้องการ); setZOff(0)
     } catch (e) {
       /* ⚠️ โหลดไม่ครบ = **ยังกรองไม่ได้** ห้ามเอาที่โหลดมาได้ไปกรองแล้วโชว์เป็นคำตอบ */
       setครบผิดพลาด(String(e instanceof Error ? e.message : e))
       setทั้งหมด(null)
     } finally { setกำลังโหลดครบ(false) }
-  }, [ทั้งหมด, กำลังโหลดครบ])
+  }, [ทั้งหมด, กำลังโหลดครบ, ทั้งหมดชนิด]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const มีตัวกรอง = Boolean(ค้น.trim() || ตั้งแต่ || ถึง)
-  useEffect(() => { if (มีตัวกรอง) void โหลดครบ() }, [มีตัวกรอง, โหลดครบ])
+  useEffect(() => { if (มีตัวกรอง) void โหลดครบ() }, [มีตัวกรอง, โหลดครบ, type])
 
   useEffect(() => { void load(1, '') }, [load])
 
@@ -206,9 +250,16 @@ export default function AccountingDocsPage() {
     if (ถึง && (!d || d > ถึง)) return false
     return true
   }
+  /** โหมดเหมือน ZORT: กองที่โหลดครบยังเป็นของชนิดเก่า (เพิ่งกดแท็บ) ⇒ ยังไม่ใช่คำตอบ */
+  const กองตรงชนิด = !เหมือนZORT || ทั้งหมดชนิด === type
   const rows = มีตัวกรอง
-    ? (ทั้งหมด ?? []).filter(เข้าเงื่อนไข)
+    ? (กองตรงชนิด ? (ทั้งหมด ?? []) : []).filter(เข้าเงื่อนไข)
     : (data?.rows ?? [])
+  /** โหมดเหมือน ZORT + กำลังกรอง: รู้คำตอบครบแล้วหรือยัง (ห้ามเขียนจำนวน/ตารางว่างก่อนอ่านจบ) */
+  const ผลกรองพร้อม = มีตัวกรอง && !!ทั้งหมด && กองตรงชนิด && !กำลังโหลดครบ && !ครบผิดพลาด
+  /** แถวที่วาดในตาราง — โหมดเหมือน ZORT แบ่งหน้าผลกรองในจอ · นอกนั้นเท่าเดิม */
+  const แถวบนจอ = เหมือนZORT && มีตัวกรอง ? rows.slice(zOff, zOff + PAGE) : rows
+  const ลำดับแรก = เหมือนZORT && มีตัวกรอง ? zOff : (page - 1) * PAGE
   const count = data?.count
   const totalPages = data?.totalPages ?? 1
 
@@ -218,6 +269,18 @@ export default function AccountingDocsPage() {
         title="จัดการเอกสาร"
         summary={
           error ? (isSkip(error) ? 'ยังทำงานส่วนนี้ต่อไม่ได้ — ดูเหตุผลข้างล่าง' : 'อ่านเอกสารไม่สำเร็จ — ดูรายละเอียดข้างล่าง')
+            /* 📐 โหมดเหมือน ZORT: "จำนวน N รายการ" เท่านั้น — N = ผลกรองเมื่ออ่านครบแล้ว · ยังอ่านไม่จบ/อ่านไม่ครบ ⇒ ไม่เขียนเลข
+               ชนิด/หน้า ของเราพับหลัง ⓘ (zort-note-inline) */
+            : เหมือนZORT && data
+              ? <>
+                  {มีตัวกรอง
+                    ? (ผลกรองพร้อม ? <>จำนวน {fmtNum(rows.length)} รายการ</>
+                      : ครบผิดพลาด ? 'ยังไม่รู้จำนวน — อ่านเอกสารไม่ครบ (ดูข้างล่าง)' : 'กำลังอ่านเอกสารให้ครบทุกหน้า…')
+                    : typeof count === 'number' ? <>จำนวน {fmtNum(count)} รายการ</> : 'ยังไม่รู้จำนวน (ท่อไม่ได้บอก)'}
+                  <span className="zort-note-inline text-gray-400">
+                    {data.applied?.typeLabel ? ` · ชนิด: ${data.applied.typeLabel}` : ''}{!มีตัวกรอง ? ` · หน้า ${data.applied?.page ?? page}/${totalPages}` : ''}
+                  </span>
+                </>
             : data
               ? <>
                   {typeof count === 'number' ? <>มี {fmtNum(count)} รายการ</> : 'ยังไม่รู้จำนวน (ท่อไม่ได้บอก)'}
@@ -318,9 +381,10 @@ export default function AccountingDocsPage() {
       </ZortLookFold>
 
       {/* ตัวกรองชนิด — ตัวเลขข้างปุ่มคือ "เคยวัดได้" ไม่ใช่ค่าสด จึงเขียนกำกับ */}
-      <div className="flex flex-wrap items-center gap-1.5 mb-3">
+      {/* 📐 โหมดเหมือน ZORT: ชิปชนิดแบบของเราพับหลังปุ่ม ⓘ — แท็บแบบ ZORT อยู่บนการ์ดตารางแทน */}
+      <div className={`flex flex-wrap items-center gap-1.5 mb-3 ${เหมือนZORT ? 'zort-note' : ''}`}>
         {TYPES.map((t) => (
-          <button key={t.v || 'all'} onClick={() => { setType(t.v); typeRef.current = t.v; void load(1, t.v) }}
+          <button key={t.v || 'all'} onClick={() => { setType(t.v); typeRef.current = t.v; setPicked([]); void load(1, t.v) }}
             className={`text-[12.5px] rounded-full px-3 py-1 border ${
               type === t.v ? 'bg-white border-gray-400 text-gray-800 font-semibold' : 'border-transparent text-gray-500'
             }`} aria-pressed={type === t.v}>
@@ -352,6 +416,45 @@ export default function AccountingDocsPage() {
       </p>
       </ZortLookFold>
 
+      {/* 📐 โหมดเหมือน ZORT (สเปก 30 พ.ย. 2569): ช่องค้นหาแคปซูล + ลิงก์ ค้นหาขั้นสูง · ใต้ช่องเป็นบรรทัด "วันที่:ตั้งแต่-ถึง"
+          ช่องตั้งแต่/ถึงวันที่ย้ายเข้าแผงค้นหาขั้นสูง (ท่าเดียวกับจอยอดซื้อ) · กรองด้วยกลไกเดิม (โหลดครบแล้วกรองในจอ) */}
+      {เหมือนZORT && (
+        <>
+          <SearchRow value={ค้น} onChange={(v) => { setค้น(v); setZOff(0); setPicked([]) }} onSubmit={() => setZOff(0)}
+            placeholder="เลขที่เอกสาร · ประเภท · เลขที่อ้างอิง" zortPlaceholder="พิมพ์คำค้นหา"
+            advanced={<LinkText onClick={() => setAdvOpen((v) => !v)}>{advOpen ? 'ปิดค้นหาขั้นสูง' : 'ค้นหาขั้นสูง'}</LinkText>} />
+          <p className="text-[14px] text-[#3e3e3e] -mt-3 mb-4">
+            {ตั้งแต่ || ถึง ? <>วันที่:{ตั้งแต่ ? วันตัวเลข(ตั้งแต่) : 'เริ่มแรก'}-{ถึง ? วันตัวเลข(ถึง) : 'ล่าสุด'}</> : 'วันที่: ทุกช่วง'}
+          </p>
+          {advOpen && (
+            <div className="bg-white border border-gray-200 rounded-md px-4 py-3 mb-4 flex flex-wrap items-end gap-3 text-[12.5px]">
+              <label className="flex flex-col gap-0.5">
+                <span className="text-gray-500">ตั้งแต่วันที่</span>
+                <input type="date" value={ตั้งแต่} onChange={(e) => { setตั้งแต่(e.target.value); setZOff(0); setPicked([]) }}
+                  className="border border-gray-300 rounded px-2 py-1" />
+              </label>
+              <label className="flex flex-col gap-0.5">
+                <span className="text-gray-500">ถึงวันที่</span>
+                <input type="date" value={ถึง} onChange={(e) => { setถึง(e.target.value); setZOff(0); setPicked([]) }}
+                  className="border border-gray-300 rounded px-2 py-1" />
+              </label>
+              {(ตั้งแต่ || ถึง) && (
+                <button type="button" onClick={() => { setตั้งแต่(''); setถึง(''); setZOff(0); setPicked([]) }}
+                  className="text-gray-600 border border-gray-300 rounded-full px-3 py-1 hover:bg-gray-50">ดูทุกช่วงวัน</button>
+              )}
+              <span className="text-gray-400 basis-full">กรองจากเอกสารทุกหน้าที่โหลดครบแล้ว (ไม่ใช่เฉพาะหน้าที่เปิดอยู่) · วันที่ = วันที่เอกสาร</span>
+            </div>
+          )}
+          {/* ระหว่างอ่าน/อ่านไม่ครบ ต้องพูด — ตัวเลขและตารางว่างยังไม่ใช่คำตอบ */}
+          {มีตัวกรอง && กำลังโหลดครบ && (
+            <p className="text-[12.5px] text-gray-600 mb-2">⏳ กำลังอ่านให้ครบทุกหน้า (อ่านแล้ว {fmtNum(โหลดครบถึงหน้า * PAGE)} ใบ) — <b>ยังไม่ใช่คำตอบสุดท้าย</b></p>
+          )}
+          {มีตัวกรอง && ครบผิดพลาด && (
+            <p className="text-[12.5px] text-amber-800 mb-2">⚠️ อ่านไม่ครบ ({ครบผิดพลาด}) — <b>ยังกรองไม่ได้</b> ไม่ใช่ว่าไม่มีใบที่ตรง</p>
+          )}
+        </>
+      )}
+
       {/* ⚠️ โน้ต "ลองรีเฟรช" ใช้ได้เฉพาะตอน **ผิดพลาดจริง** — สถานะที่สามรีเฟรชกี่ครั้งก็เหมือนเดิม
           (ต้องไปตั้งค่าปลายทางก่อน) ⇒ แนะนำผิดจะทำให้คนกดรีเฟรชวนอยู่อย่างนั้น */}
       {error && (isSkip(error) ? (
@@ -368,6 +471,7 @@ export default function AccountingDocsPage() {
           {/* 🔎 แถวค้นหา + ช่วงวันที่ — ลอกผังจาก ZORT `/ZDocument/list`
               ⚠️ **ต้องบอกขอบเขตของการกรองเสมอ**: ท่อกรองให้ไม่ได้ ⇒ จอโหลดครบ 694 ใบก่อนแล้วกรองเอง
                  ถ้าปล่อยให้กรองเฉพาะหน้าที่เปิดอยู่ = "กรอง 50 ใบจาก 694" ซึ่ง CLAUDE.md ห้ามไว้ตรง ๆ */}
+          {!เหมือนZORT && (
           <div className="flex flex-wrap items-end gap-2 mb-3 text-[12.5px]">
             <label className="flex flex-col gap-0.5">
               <span className="text-gray-500">ค้นหา</span>
@@ -403,6 +507,7 @@ export default function AccountingDocsPage() {
               </span>
             )}
           </div>
+          )}
 
           {/* 🔴 **ชื่อคอลัมน์ไม่ตรง ZORT — ต้องเขียนไว้ ไม่ใช่ปล่อยให้คนรอบหน้าแก้กลับ**
               อ่าน DOM สด `/ZDocument/list` 4 ต.ค. 2569 ได้ 6 ช่องที่มีชื่อ:
@@ -420,7 +525,86 @@ export default function AccountingDocsPage() {
             {' '}· <b>&ldquo;สร้างเมื่อ&rdquo; เป็นของเราเพิ่ม</b> ZORT ไม่มี
           </p>
           </ZortLookFold>
+          {/* 📐 โหมดเหมือน ZORT: การ์ดขาวมีแท็บตามชื่อเอกสารของ ZORT ไม่มีตัวเลข · มุมขวาว่าง */}
+          {เหมือนZORT && (
+            <Tabs แถบขาว tabs={แท็บZORT} active={type}
+              onChange={(id) => { setType(id); typeRef.current = id; setPicked([]); setZOff(0); void load(1, id) }} />
+          )}
           <TableWrap>
+            {เหมือนZORT ? (
+            /* 📐 คอลัมน์ ZORT: # · ☐ · ประเภท · รายการ · อ้างอิง · โดย · วันที่ (สเปก 30 พ.ย. 2569)
+               รายการ = เลขที่เอกสาร · อ้างอิง = เลขที่อ้างอิง (ชนิดอ้างอิงพับหลัง ⓘ) · โดย = ท่อไม่ส่ง ⇒ "-"
+               วันที่ = วันที่เอกสาร · "สร้างเมื่อ" ของเราไปอยู่ใน title ของช่องวันที่ · เมนู ⋮ ของเราคงไว้ท้ายแถว */
+            <table className="w-full min-w-[820px]">
+              <thead className="bg-white border-b border-gray-200">
+                <tr>
+                  <th className={TH} style={{ width: 44 }}>#</th>
+                  <th className={TH_CHECK} style={{ width: 22 }}>
+                    <RowCheck label="เลือกทั้งหน้า" checked={แถวบนจอ.length > 0 && picked.length === แถวบนจอ.length}
+                      indeterminate={picked.length > 0 && picked.length < แถวบนจอ.length}
+                      onChange={(v) => setPicked(v ? แถวบนจอ.map((r) => String(r.documentnumber ?? '')).filter(Boolean) : [])} />
+                  </th>
+                  <th className={TH_KANIT}>ประเภท</th>
+                  <th className={TH_KANIT}>รายการ</th>
+                  <th className={TH_KANIT}>อ้างอิง</th>
+                  <th className={TH_KANIT} title="ใครออกเอกสาร — ท่อยังไม่ส่งช่องนี้มา">โดย</th>
+                  <th className={TH_KANIT}>วันที่</th>
+                  <th className={TH} style={{ width: 40 }}></th>
+                </tr>
+              </thead>
+              <tbody>
+                {แถวบนจอ.length === 0 && (
+                  <tr><td colSpan={8} className="px-3 py-12 text-center">
+                    {(มีตัวกรอง ? ผลกรองพร้อม : !loading) ? (
+                      <>
+                        <svg aria-hidden width="96" height="80" viewBox="0 0 96 80" className="mx-auto mb-3"><path d="M6 14a6 6 0 0 1 6-6h22l8 8h42a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#f7c95c" /><path d="M6 26h84v42a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#fbd877" /></svg>
+                        <p className="text-[14px] font-semibold text-[#3e3e3e]">ไม่มีเอกสารที่ถูกจัดเก็บ</p>
+                        <p className="text-[12px] text-[#868e96] mt-1">เลือกคำสั่ง &quot;จัดเก็บ&quot; เพื่อให้เอกสารของร้านค้าถูกบันทึกในระบบ</p>
+                        {/* ของเรา: เหตุที่ว่าง (ช่วงวัน/ชนิด) — ZORT ไม่มี ⇒ พับหลัง ⓘ */}
+                        <p className="zort-note text-[11.5px] text-gray-400 mt-2">
+                          {มีตัวกรอง ? 'ไม่มีเอกสารในช่วงวัน/คำค้นที่เลือก — เอกสารของร้านส่วนใหญ่เป็นปี 2565 (ขยายช่วงที่ ค้นหาขั้นสูง)' : 'ท่ออ่านได้แต่ไม่มีแถวในหน้านี้'}
+                          {type ? ' · ชนิดของ ZORT ครอบแค่ 63 ใบจาก 694 ลองแท็บ ทั้งหมด' : ''}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-[12.5px] text-gray-500">{ครบผิดพลาด ? 'อ่านเอกสารไม่ครบ — ยังบอกไม่ได้ว่ามีเอกสารไหม' : 'กำลังอ่านเอกสาร…'}</p>
+                    )}
+                  </td></tr>
+                )}
+                {แถวบนจอ.map((r, i) => (
+                  <tr key={String(r.id ?? i)} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
+                    <td className={`${TD} text-gray-400`}>{ลำดับแรก + i + 1}</td>
+                    <td className={TD_CHECK}>
+                      {r.documentnumber && (
+                        <RowCheck label={`เลือก ${r.documentnumber}`} checked={picked.includes(String(r.documentnumber))}
+                          onChange={(v) => setPicked((old) => (v ? [...old, String(r.documentnumber)] : old.filter((x) => x !== String(r.documentnumber))))} />
+                      )}
+                    </td>
+                    <td className={TD}>{r.header || <span className="text-gray-300">—</span>}</td>
+                    <td className={`${TD} whitespace-nowrap`}>{r.documentnumber || <span className="text-gray-300">—</span>}</td>
+                    <td className={TD}>
+                      {r.referencenumber || <span className="text-gray-300">—</span>}
+                      {r.referencetype !== undefined && r.referencetype !== null && (
+                        <span className="zort-note-inline ml-1 text-[11.5px] text-gray-400">(ชนิด {String(r.referencetype)})</span>
+                      )}
+                    </td>
+                    <td className={`${TD} text-gray-400`} title="ท่อยังไม่ส่งชื่อผู้ออกเอกสารมา">-</td>
+                    <td className={`${TD} whitespace-nowrap`} title={r.createdatetimeString ? `สร้างเมื่อ ${r.createdatetimeString}` : undefined}>
+                      {r.documentdateString || <span className="text-gray-300">—</span>}
+                    </td>
+                    <td className={TD}>
+                      <RowMenu items={[
+                        { label: 'ดาวน์โหลดไฟล์เอกสาร',
+                          disabled: 'ลิงก์ที่ ZORT ให้มาเปิดไม่ได้ทั้งด้วยรหัส API และด้วยเบราว์เซอร์ที่ล็อกอิน (ได้ HTML ไม่ใช่ PDF) ⇒ ต้องโหลดจากหน้า ZORT เอง' },
+                        { label: 'คัดลอกเลขที่เอกสาร',
+                          onClick: () => { navigator.clipboard?.writeText(String(r.documentnumber ?? '')).catch(() => {}) } },
+                      ]} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            ) : (
             <table className="w-full min-w-[820px]">
               <thead className="bg-white border-b border-gray-200">
                 <tr>
@@ -474,7 +658,44 @@ export default function AccountingDocsPage() {
                 ))}
               </tbody>
             </table>
+            )}
           </TableWrap>
+
+          {/* ☑️ โหมดเหมือน ZORT: เลือกหลายแถวแล้ว — ทำได้แค่คัดลอกเลขที่เอกสาร (คำสั่งชุดของ ZORT เขียนกลับไปที่ ZORT) */}
+          {เหมือนZORT && picked.length > 0 && (
+            <BulkBar>
+              <b>เลือก {picked.length.toLocaleString('th-TH')} ใบ</b>
+              <span className="text-gray-500">(เฉพาะหน้านี้)</span>
+              <button type="button" onClick={() => { void copyNumbers(picked) }}
+                className="font-medium text-gray-700 bg-white border border-gray-300 rounded-full px-3 py-1 hover:bg-gray-50">คัดลอกเลขที่เอกสารที่เลือก</button>
+              <button type="button" onClick={() => setPicked([])} className="text-blue-600 hover:underline">ล้างที่เลือก</button>
+              {copyMsg && <span className="text-gray-600">{copyMsg}</span>}
+              <span className="text-gray-500 basis-full">⚠️ คำสั่งชุดของ ZORT (เช่น จัดเก็บ) เขียนกลับไปที่ ZORT — ของเรายังทำไม่ได้ ทำได้แค่คัดลอกเลขที่เอกสาร</span>
+            </BulkBar>
+          )}
+
+          {/* 📐 โหมดเหมือน ZORT: ใต้ตาราง "จำนวน N รายการ | จำนวนต่อหน้า" ชิดขวา แล้วปุ่ม Export ชิดซ้าย
+              กำลังกรอง ⇒ แบ่งหน้าในจอจากผลกรอง (รู้จำนวนเมื่ออ่านครบเท่านั้น) · ไม่กรอง ⇒ แบ่งหน้าด้วย page= ของท่อเหมือนเดิม */}
+          {เหมือนZORT && (
+            <div className="flex flex-wrap items-center justify-end gap-3 mt-4 text-[12.5px] text-gray-600">
+              <span className="text-[14px] text-[#868e96]">
+                {มีตัวกรอง
+                  ? (ผลกรองพร้อม ? <>จำนวน {fmtNum(rows.length)} รายการ</> : 'ยังไม่รู้จำนวน')
+                  : typeof count === 'number' ? <>จำนวน {fmtNum(count)} รายการ</> : 'ยังไม่รู้จำนวน'}
+              </span>
+              {มีตัวกรอง ? (
+                <PageNav offset={zOff} perPage={PAGE} rowsOnPage={แถวบนจอ.length}
+                  total={ผลกรองพร้อม ? rows.length : null} disabled={!ผลกรองพร้อม}
+                  onGo={(off) => { setZOff(Math.max(0, off)); setPicked([]) }}
+                  onPerPage={(n) => { setPAGE(n); perRef.current = n; setZOff(0); setPicked([]) }} />
+              ) : (
+                <PageNav offset={(page - 1) * PAGE} perPage={PAGE} rowsOnPage={rows.length}
+                  total={typeof count === 'number' ? count : null} disabled={loading}
+                  onGo={(off) => { setPicked([]); void load(Math.max(1, Math.floor(off / PAGE) + 1)) }}
+                  onPerPage={(n) => { setPAGE(n); setPicked([]); void load(1, typeRef.current, n) }} />
+              )}
+            </div>
+          )}
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) */}
           <div className="mt-3 flex items-center gap-2">
@@ -489,6 +710,10 @@ export default function AccountingDocsPage() {
                 title: 'เอกสารบัญชีจาก ZORT (จัดการเอกสาร)',
                 filters: [
                   ['ชนิดเอกสาร', data?.applied?.typeLabel || (type ? `ชนิด ${type}` : 'ทั้งหมด')],
+                  ...(เหมือนZORT && มีตัวกรอง ? [
+                    ['ช่วงวันที่เอกสาร', `${ตั้งแต่ || 'เริ่มแรก'} ถึง ${ถึง || 'ล่าสุด'}`] as [string, string],
+                    ['คำค้นหา', ค้น.trim() || '(ไม่ได้ค้น)'] as [string, string],
+                  ] : []),
                   ['จำนวนที่ท่อบอกว่ามีทั้งชุด', typeof count === 'number' ? String(count) : 'ท่อไม่ได้บอก'],
                 ],
                 note: 'ไฟล์นี้ไม่มีลิงก์ไฟล์เอกสาร เพราะ linkurl ของ ZORT เปิดไม่ได้ทั้งด้วยรหัส API และด้วยเบราว์เซอร์ที่ล็อกอิน (ทดสอบ 7 ก.ย. 2569 ได้ HTML ไม่ใช่ PDF) ⇒ ตัวไฟล์ยังต้องโหลดจากหน้า ZORT เอง · ตัวกรองชนิด 1–5 ของท่อครอบเพียง 63 ใบจาก 694 (วัด 15 ก.ย. 2569) ⇒ ไฟล์ที่กรองชนิดจะไม่ใช่ทั้งกอง',
@@ -499,7 +724,12 @@ export default function AccountingDocsPage() {
                   r.referencetype === undefined || r.referencetype === null ? null : String(r.referencetype),
                 ],
                 limit: 200,
-                fetchPage: async (offset, limit) => {
+                /* 📐 โหมดเหมือน ZORT + กำลังกรอง: ไฟล์ต้องเป็นชุดเดียวกับที่จอโชว์ (ผลกรองจากกองที่อ่านครบ) — ยังอ่านไม่ครบ ⇒ ไม่ให้ไฟล์ออก */
+                fetchPage: async (offset: number, limit: number) => {
+                  if (เหมือนZORT && มีตัวกรอง) {
+                    if (!ผลกรองพร้อม) throw new Error('ยังอ่านเอกสารไม่ครบทุกหน้า — รอให้อ่านครบก่อนส่งออก')
+                    return { rows: rows.slice(offset, offset + limit), total: rows.length }
+                  }
                   /* แปลง offset ของตัวส่งออกกลาง → `page` ของท่อ (ท่อไม่รับ offset) */
                   const p = Math.floor(offset / limit) + 1
                   const qs = new URLSearchParams({ zortdocrows: '1', limit: String(limit), page: String(p) })
@@ -518,7 +748,22 @@ export default function AccountingDocsPage() {
           {/* 🔴 **ซ่อนแถบเลขหน้าเมื่อกำลังกรอง** — เพราะตอนกรอง แถวมาจากกองที่โหลดครบ (694 ใบ)
               ส่วนเลขหน้ามาจากการแบ่งหน้าฝั่งท่อ ⇒ วางคู่กันเมื่อไหร่ = ตัวเลขกับแถวคนละกติกา
               ซึ่งเป็นโรคประจำที่ CLAUDE.md เตือนไว้ (ตัวนับกับตัวแถวมาคนละที่) */}
-          {มีตัวกรอง ? (
+          {เหมือนZORT ? (
+            /* คำเตือนชนิด/หน้า/เพดานของท่อ ยังขึ้นบนจอในโหมดเหมือน ZORT (เลขหน้าย้ายไปแถบชิดขวาข้างบนแล้ว) */
+            <div className="flex flex-wrap items-center gap-2 mt-2 text-[12.5px]">
+              {!มีตัวกรอง && type !== '' && data.applied != null && String(data.applied.type ?? '') !== type && (
+                <span className="text-amber-800">⚠️ จอขอชนิด <b>{type}</b> แต่ท่อใช้ <b>{data.applied.typeLabel ?? (data.applied.type == null ? 'ทุกชนิด' : String(data.applied.type))}</b> — แถวที่เห็นไม่ได้กรองตามที่เลือก</span>
+              )}
+              {!มีตัวกรอง && type !== '' && data.applied == null && (
+                <span className="text-amber-800">⚠️ ท่อ<b>ไม่ได้บอกว่าใช้ชนิดไหน</b> — อย่าเชื่อว่ากรองแล้ว</span>
+              )}
+              {!มีตัวกรอง && typeof data.applied?.page === 'number' && data.applied.page !== page && (
+                <span className="text-amber-800">⚠️ ท่อบอกว่ากำลังอยู่หน้า <b>{data.applied.page}</b> แต่จอขอหน้า <b>{page}</b></span>
+              )}
+              {data.limitClamped === true && <span className="text-amber-700">⚠️ ท่อลดจำนวนต่อหน้าให้เองเพราะชนเพดาน</span>}
+              {data.limitClamped === null && <span className="text-gray-500">⚠️ ท่อยังบอกไม่ได้ว่าลดจำนวนต่อหน้าหรือเปล่า — <b>ไม่ได้แปลว่าไล่ครบ</b></span>}
+            </div>
+          ) : มีตัวกรอง ? (
             <p className="mt-3 text-[12.5px] text-gray-500">
               กำลังแสดง<b>ผลกรองทั้งหมดในหน้าเดียว</b> — เลขหน้าถูกซ่อนไว้เพราะตัวกรองทำงานกับทั้ง 694 ใบ
               {' '}· ล้างตัวกรองเพื่อกลับไปดูแบบแบ่งหน้า
