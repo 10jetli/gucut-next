@@ -10,6 +10,7 @@
 // ✅ **ยกเลิกใบได้** — VoidPurchaseOrder ผ่านท่อ gucut-web POST ?voidpo (ยิงจริง 14 ก.ย. 2569: PO-202609001 → อ่านกลับ Voided)
 //    ⚠️ จอนี้ยังไม่มีปุ่มยกเลิก ⇒ ใบที่ส่งผิดต้องให้คนมีสิทธิ์ยกเลิกผ่านท่อ หรือเข้าจัดการใน ZORT
 //    ⇒ จอนี้จึงบังคับซ้อมก่อนเหมือนจอใบเสนอราคา และผูกสถานะซ้อมกับ "เนื้อหา" ไม่ใช่ "การกดปุ่ม"
+import ZortLookFold from '@/components/zort/ZortLookFold'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import FieldOff from '@/components/zort/FieldOff'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
@@ -128,6 +129,7 @@ function NewPurchaseOrderInner() {
         actions={<Link href="/core/purchases" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับรายการซื้อ</Link>}
       />
 
+      <ZortLookFold tone="amber" สรุป="🔴 ใบที่ส่งเข้า ZORT แล้วแก้ไม่ได้ ต้องกดทดลองส่งให้ผ่านก่อนทุกครั้ง">
       <div className="text-[12.5px] text-red-900 bg-red-50 border border-red-300 rounded-md px-3.5 py-2.5 mb-4 leading-relaxed">
         🔴 <b>ZORT ไม่มีเส้นแก้ใบสั่งซื้อที่ส่งแล้ว</b> — ส่งพลาดแก้ไม่ได้ ต้อง<b>ยกเลิกทั้งใบ</b>แล้วทำใหม่
         {' '}(ยกเลิกผ่านท่อได้จริง ทดสอบแล้ว 14 ก.ย. 2569 · <b>จอนี้ยังไม่มีปุ่มยกเลิก</b> ต้องแจ้งคนที่มีสิทธิ์ หรือยกเลิกในหน้าจอ ZORT)
@@ -140,6 +142,7 @@ function NewPurchaseOrderInner() {
         ✅ <b>ใบปกติส่งจริงเข้า ZORT ได้แล้ว</b> — ต้องกดทดลองส่งให้ผ่านก่อนทุกครั้ง ·
         {' '}<b>โหมดอย่างง่ายยังปิด</b> (บันทึกเป็นสำเร็จ รับของเข้าคลังทันที)
       </div>
+      </ZortLookFold>
 
       {quick ? (
         <div className="bg-amber-50 border border-amber-300 rounded-md p-4 mb-3">

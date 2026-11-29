@@ -52,6 +52,7 @@
 //
 // 🚫 **ยังไม่เปิด และห้ามเปิดพร้อมกัน**: ลบสินค้าเป็นชุด · แก้ไขเป็นชุด (รอท่านประธานสั่งแยก)
 // 🚫 **ห้ามลบ TEST-20260918 ก่อน 20 ก.ย. 2569** (ต้องดูข้ามวันว่ามันเข้ากระจกเมื่อไหร่)
+import ZortLookFold from '@/components/zort/ZortLookFold'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { FORM_INPUT, FORM_LABEL, PageHead, WriteResult } from '@/components/zort'
@@ -220,6 +221,7 @@ export default function NewProductPage() {
       {/* 🔴 คำเตือนที่ต่างจากจออื่น — จอนี้มีทางที่ของหลุดออกไปถึงลูกค้า */}
       {/* 🔴 กล่องนี้เคยเขียนว่า "ตอนนี้ยังกดส่งจริงไม่ได้" — **ต้องเปลี่ยนพร้อมกับการเปิดปุ่ม**
           จอที่บอกว่ากดไม่ได้ทั้งที่กดได้ คือบั๊ก ไม่ใช่เรื่องถ้อยคำ (กฎข้อ 3 ใน CLAUDE.md) */}
+      <ZortLookFold tone="amber" สรุป="⚠️ จอนี้สร้างสินค้าใน ZORT จริง และลบผ่านระบบไม่ได้ อย่ากดส่งซ้ำ">
       <div className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-3.5 py-2.5 mb-4 leading-relaxed">
         ⚠️ <b>จอนี้เขียนทะลุไป ZORT จริง และ ZORT ลบสินค้าผ่าน API ไม่ได้</b> — ส่งแล้วส่งเลย
         <br />
@@ -230,6 +232,7 @@ export default function NewProductPage() {
         📦 <b>ของที่เพิ่งสร้างจะขึ้นในจอสินค้าหลังภาพถ่ายสต็อกรอบถัดไป</b> —
         {' '}<b>ไม่ใช่ว่าสร้างไม่สำเร็จ</b> · อย่ากดเพิ่มซ้ำเพราะหาไม่เจอในรายการ (มีปุ่มสั่งถ่ายภาพให้หลังส่งสำเร็จ)
       </div>
+      </ZortLookFold>
 
       <div className="bg-white border border-gray-200 rounded-md p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
         {/* 🔤 **ป้ายช่องลอกจากจอ ZORT จอเดียวกัน** (`/Product/CreateMainProduct` · อ่านอย่างเดียว 16 ก.ย. 2569)
