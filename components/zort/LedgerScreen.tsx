@@ -526,8 +526,12 @@ export default function LedgerScreen({
                      ต้องเอามาบอกด้วย — ไม่งั้นจอปิดปากเงียบทั้งที่เรารู้คำตอบอยู่
                      ⚠️ แต่ยังต้องขึ้นว่า **ยังไม่รู้** นำหน้าเสมอ เพราะของที่คัดมาด้วยมือ
                         คือภาพ ณ วันนั้น ไม่ใช่ค่าสด ⇒ ห้ามเอามาแทนคำตอบของท่อ */
-                ? (
-                  <span className="text-amber-800">
+                ? (เหมือนZORT && sumสั้นZORT && sumSeenAt
+                  /* CEO ตัดสิน 30 พ.ย. 2569 01:43: เลขที่ **อ่านจากจอ ZORT จริงในวันที่กำกับ** (มีภาพจอเป็นหลักฐาน)
+                     ขึ้นหัวจอพร้อมวันที่ได้ · "ถามสดไม่สำเร็จ" ย้ายไปหลัง ⓘ · ⚠️ sumSeenAt ห้ามเลื่อนตามวันปัจจุบัน */
+                  ? <span>ที่ ZORT เมื่อ {thaiDate(sumSeenAt)}: {sumสั้นZORT}{' '}
+                      <span className="zort-note-inline text-amber-800 text-[13px]">(ถาม ZORT สดรอบนี้ไม่สำเร็จ — ยังไม่รู้ค่าปัจจุบัน)</span></span>
+                  : <span className="text-amber-800">
                     ถาม ZORT ไม่สำเร็จรอบนี้ — <b>ยังไม่รู้ว่ามีกี่รายการ</b> (ไม่ใช่ 0)
                     {sumLabel ? <> · เปิดจอ ZORT ดูเองเมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)}: {sumLabel}</> : null}
                   </span>
@@ -745,7 +749,7 @@ export default function LedgerScreen({
                    · ข้อความ Boon 14 #868e96 ใต้รูป ~25 — รูปวาดเองเป็น SVG (ไม่ใช้ภาพของ ZORT) · ข้อความสถานะของเราคงเดิมทุกคำ */}
               <td colSpan={cols.length + 1 + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0)} className={แถวเตี้ย ? 'py-4 text-center' : เหมือนZORT ? 'pt-[38px] pb-[30px] text-center !bg-white' : 'py-14 text-center'}>
                 {!แถวเตี้ย && (เหมือนZORT ? <รูปโฟลเดอร์ว่าง /> : <span className="text-[34px] block opacity-60">🗂️</span>)}
-                {เหมือนZORT && ว่างZORT && !zLoading && !zUnknown && !zErr ? (
+                {เหมือนZORT && ว่างZORT && !zLoading && ((!zUnknown && !zErr) || (sumสั้นZORT && sumSeenAt)) ? (
                   <div className="mt-[22px] font-['Boon',sans-serif]">
                     <p className="text-[16px] text-[#337ab7]">{ว่างZORT[0]}</p>
                     <p className="text-[13px] text-[#868e96] mt-1">{ว่างZORT[1]}</p>
@@ -842,10 +846,10 @@ export default function LedgerScreen({
         </div>
       )}
 
-      {เหมือนZORT && cantRead && มีปุ่มส่งออกZORT && (
+      {เหมือนZORT && มีปุ่มส่งออกZORT && sumSeenAt && (cantRead || zUnknown) && (
         <div className="mt-3 flex items-center gap-2">
           <EmptyExportButton title={title} header={cols.map((c) => c.label)}
-            ที่มา={`ระบบเราอ่านข้อมูลชุดนี้จาก ZORT ไม่ได้ · ที่จอ ZORT เมื่อ ${thaiDate(sumSeenAt ?? CHECKED_AT)} ไม่มีรายการ (ไม่ใช่การนับสด)`} />
+            ที่มา={`ระบบเราอ่านข้อมูลชุดนี้จาก ZORT ไม่ได้ · ที่จอ ZORT เมื่อ ${thaiDate(sumSeenAt)} ไม่มีรายการ (ไม่ใช่การนับสด)`} />
         </div>
       )}
 
@@ -872,7 +876,9 @@ export default function LedgerScreen({
             ? (zCount !== null && zCount > rows!.length
               ? `จำนวน ${zCount} รายการ (แสดง ${rows!.length})`
               : `จำนวน ${zCount ?? rows!.length} รายการ`)
-            : zUnknown ? 'ยังไม่รู้จำนวน (ถาม ZORT ไม่สำเร็จ)'
+            : zUnknown ? (เหมือนZORT && sumสั้นZORT && sumSeenAt
+              ? <span title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thaiDate(sumSeenAt)} — ถาม ZORT สดรอบนี้ไม่สำเร็จ`}>จำนวน {sumสั้นZORT.split(',')[0]}</span>
+              : 'ยังไม่รู้จำนวน (ถาม ZORT ไม่สำเร็จ)')
               /* 🗓️ เหมือนกับข้างบน: หลักฐาน + วันที่ยิงตรวจมาจากทะเบียน `lib/zort-menu.ts` รายคีย์
                  (ตรวจทะเบียนเมื่อ 16 ก.ย. 2569 — คีย์ที่ติดธงนี้ยิงตรวจไว้ 14–15 ก.ย. 2569) */
               : cantRead ? (เหมือนZORT && sumสั้นZORT
@@ -897,7 +903,7 @@ export default function LedgerScreen({
                 ? `จอนี้ดึงมาครั้งละ 200 แถว ยังไม่ได้ทำการแบ่งหน้า (ตอนนี้ ${rows.length} แถว)`
                 : 'ZORT ตอบแล้วว่าไม่มีรายการ จึงยังไม่มีอะไรให้แบ่งหน้า')
             : 'ยังไม่ได้ดึงข้อมูล'}
-          className={`font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 ${เหมือนZORT && ((cantRead && sumสั้นZORT) || (zortAnswered && (zCount ?? rows?.length ?? 0) === 0)) ? 'bg-white' : 'bg-gray-50 text-gray-400 cursor-not-allowed'}`}
+          className={`font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 ${เหมือนZORT && ((sumสั้นZORT && (cantRead || zUnknown)) || (zortAnswered && (zCount ?? rows?.length ?? 0) === 0)) ? 'bg-white' : 'bg-gray-50 text-gray-400 cursor-not-allowed'}`}
         >
           <option>20</option>
         </select>
