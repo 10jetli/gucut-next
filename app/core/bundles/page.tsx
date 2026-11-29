@@ -30,7 +30,8 @@ import { MarketStaleBar } from '@/components/zort/DataFreshness'
 import { useSkuImages } from '@/lib/sku-images'
 import { TH_NO, ROW_LINK, TD_NO,
   PageHead, SearchRow, TableWrap, Tabs, TH, THR, TD, TDR,
-  LinkText, RowMenu, EmptyState, thaiDate, MarketLogos, MarketCoverage, MarketUnreliableBanner, MarketGuessNote, PageNav,} from '@/components/zort'
+  LinkText, RowMenu, EmptyState, thaiDate, MarketLogos, MarketCoverage, MarketUnreliableBanner, MarketGuessNote, PageNav, RowCheck, BulkBar, TH_CHECK, TD_CHECK,} from '@/components/zort'
+import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
 import ExportButton from '@/components/zort/ExportButton'
 import { เหมือนZORT, กว้างZ } from '@/lib/โหมดเหมือนzort'
 import ZortNoImage from '@/components/zort/ZortNoImage'
@@ -240,6 +241,8 @@ export default function CoreBundlesPage() {
     data?.stockSyncedAtWhy)
 
   const rows = data?.rows ?? []
+  const เลือก = useRowPick(rows, (r) => String(r.sku), data)
+  const { msg: copyMsg, copy: คัดลอก } = useCopyList()
   const shown = offset + rows.length
   /* จำนวนของแท็บที่เลือกอยู่ — มาจากท่อเสมอ ห้ามจอนับเอง
      แท็บ "ทั้งหมด" ⇒ total (ซึ่งข้าม only อยู่แล้ว) · แท็บอื่น ⇒ rowsMatched ที่เดินตาม only
@@ -435,6 +438,8 @@ export default function CoreBundlesPage() {
                 <tr>
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Bundle/list ที่ 1280 (21 ต.ค. 2569) · # รวมช่องติ๊ก 13 ของ ZORT (24+13) */}
                   <th className={TH_NO} style={{ width: เหมือนZORT ? 37 : 44 }}>#</th>
+                  {/* ☑️ ZORT มีช่องติ๊กหลัง # (คำสั่งชุดของ ZORT เขียนกลับ ⇒ เราคัดลอกรหัสที่เลือกได้อย่างเดียว) */}
+                  {เหมือนZORT && <th className={TH_CHECK} style={{ width: 22 }}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
                   <th className={TH} style={กว้างZ(115)}><SortHead label="รหัส" field="sku" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569) · ขอฝั่งท่อไว้แล้ว" /></th>
                   <th className={TH} style={กว้างZ(119)}><SortHead label="สินค้าเป็นชุด" field="name" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569) · ขอฝั่งท่อไว้แล้ว" /></th>
                   <th className={THR} style={กว้างZ(105)}>ราคาสินค้ารวม</th>
@@ -456,13 +461,14 @@ export default function CoreBundlesPage() {
               <tbody>
                 {rows.length === 0 && (
                   q
-                    ? <EmptyState cols={11} icon="🔍" title="ไม่พบชุดที่ค้นหา" detail="ลองพิมพ์รหัสชุดหรือชื่อชุดให้สั้นลง" />
-                    : <EmptyState cols={11} icon="📦" title="ยังไม่มีสินค้าเป็นชุด"
+                    ? <EmptyState cols={เหมือนZORT ? 12 : 11} icon="🔍" title="ไม่พบชุดที่ค้นหา" detail="ลองพิมพ์รหัสชุดหรือชื่อชุดให้สั้นลง" />
+                    : <EmptyState cols={เหมือนZORT ? 12 : 11} icon="📦" title="ยังไม่มีสินค้าเป็นชุด"
                         detail="ชุดสินค้าดึงมาจาก ZORT — สร้างชุดที่ ZORT แล้วรอบซิงก์ถัดไปจะเข้ามาเอง" />
                 )}
                 {rows.map((r, i) => (
                   <tr key={r.sku} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
                     <td className={TD_NO}>{offset + i + 1}</td>
+                    {เหมือนZORT && <td className={TD_CHECK}><RowCheck label={`เลือก ${r.sku}`} checked={เลือก.เลือกอยู่(r)} onChange={(v) => เลือก.สลับ(r, v)} /></td>}
                     <td className={`${TD} whitespace-nowrap text-gray-700 font-medium`}>{r.sku}</td>
                     {/* รูปอยู่ในคอลัมน์ชื่อ แบบเดียวกับจอสินค้าของ ZORT */}
                     <td className={TD}>
@@ -587,6 +593,16 @@ export default function CoreBundlesPage() {
                 onPerPage={(n) => { setPerPage(n); load(0, n) }} />
             </div>
           </TableWrap>
+          {เลือก.ที่เลือก.length > 0 && (
+            <BulkBar>
+              <b>เลือก {เลือก.ที่เลือก.length.toLocaleString('th-TH')} รายการ</b>
+              <span className="text-gray-500">(เฉพาะหน้านี้)</span>
+              <CopyBtn label="คัดลอกรหัส" values={เลือก.ที่เลือก.map((r) => String(r.sku)).filter(Boolean)} onCopy={(v) => { void คัดลอก(v, 'รหัส') }} emptyWhy="ไม่มีรหัส" />
+              <button type="button" onClick={เลือก.ล้าง} className="text-blue-600 hover:underline">ล้างที่เลือก</button>
+              {copyMsg && <span className="text-gray-600">{copyMsg}</span>}
+              <span className="text-gray-500 basis-full">⚠️ คำสั่งชุดของ ZORT (ปิดใช้งาน · Tag · ลบ) เขียนกลับไปที่ ZORT — ของเรายังทำไม่ได้</span>
+            </BulkBar>
+          )}
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) */}
           <div className="mt-3 flex items-center gap-2">
