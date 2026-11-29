@@ -650,7 +650,11 @@ export default function LedgerScreen({
               ⚠️ **เฉพาะแท็บชุดรายได้/รายจ่าย (withTabs) เท่านั้น** — เทียบภาพจริงทีละจอแล้ว:
                  ภาพ 53/28 (รายได้อื่น/รายจ่ายอื่น) **มี** ปุ่มนี้ · ภาพ 18 (เอกสารบัญชี แท็บ custom)
                  **ไม่มี** ⇒ ถ้าโชว์ทุกจอ tooltip ที่เขียนว่า "ZORT มีปุ่มตรงนี้" จะโกหกในจอ 18 */}
-          {withTabs && !tabs && (
+          {withTabs && !tabs && zortList && (
+            <button type="button" onClick={() => void loadZort()} disabled={zLoading} aria-label="โหลดใหม่" title="โหลดใหม่ (ถาม ZORT อีกรอบ)"
+              className="ml-auto mb-1 w-7 h-7 grid place-items-center rounded border border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-40">⟳</button>
+          )}
+          {withTabs && !tabs && !zortList && (
             <span title="ZORT มีปุ่มโหลดใหม่ตรงนี้ — จอนี้ยังไม่ได้ต่อข้อมูล ไม่มีอะไรให้โหลด"
               className="ml-auto mb-1 w-7 h-7 grid place-items-center rounded border border-gray-200
                 bg-gray-50 text-gray-300 cursor-not-allowed select-none">⟳</span>
