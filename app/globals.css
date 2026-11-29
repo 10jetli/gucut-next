@@ -131,3 +131,7 @@ button[aria-disabled="true"].disabled-readable {
 @layer components {
   .zort-table :where(tbody tr:nth-child(even)) { background-color: #f8f9fa; }
 }
+
+/* หมายเหตุประกอบในโหมดเหมือน ZORT — ซ่อนจนกว่าจะกดปุ่ม ⓘ (components/layout/ZortNotesToggle.tsx) */
+.zort-note { display: none; }
+body.show-notes .zort-note { display: block; }

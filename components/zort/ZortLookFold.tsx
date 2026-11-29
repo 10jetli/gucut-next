@@ -18,7 +18,7 @@ export default function ZortLookFold({ สรุป, children, tone = 'amber', �
 }) {
   if (!เหมือนZORT) return <>{children}</>
   return (
-    <details className="mb-2 text-[11.5px]" open={เปิดไว้}>
+    <details className={`mb-2 text-[11.5px] ${tone === 'gray' && !เปิดไว้ && typeof สรุป === 'string' && สรุป.startsWith('ⓘ') ? 'zort-note' : ''}`} open={เปิดไว้}>
       <summary className={`cursor-pointer select-none ${tone === 'amber' ? 'text-amber-800' : 'text-gray-500'}`}>
         {สรุป} <span className="text-gray-400">(กดเพื่ออ่าน)</span>
       </summary>
