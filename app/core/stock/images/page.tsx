@@ -1,0 +1,202 @@
+'use client'
+// จัดการรูปภาพสินค้า — ลอกผังจอ ZORT `/Product/AddPicturelist`
+// (ภาพต้นแบบ ~/claude-shared/zort-ui/20261129/sub-AddPicturelist.png · ป๊อปอัปภาษีกลางจอเป็นของ ZORT ไม่ทำ)
+//
+// ผังที่ลอกมา: ชื่อจอ → "จำนวน N รายการ" → ช่องค้นหาแคปซูล + ลิงก์ ค้นหาขั้นสูง
+//              → การ์ด 4 คอลัมน์ (กรอบเส้นประ: รูป หรือ ไอคอน + "Drag & drop image here")
+//                ใต้กรอบ = รหัสสินค้า + ชื่อสินค้าบรรทัดเดียว → แบ่งหน้า
+// ⚠️ **อ่านอย่างเดียว** — ZORT รับลากวางอัปโหลดตรงการ์ด แต่จอนี้ **ไม่รับไฟล์**
+//    การ์ดกดแล้วไปหน้าแก้ไขสินค้า (`/core/stock/<sku>/edit`) ซึ่งอัปรูปได้อยู่แล้ว
+//    ⇒ บอกตรง ๆ ใน title ของการ์ด ไม่ให้คนลากไฟล์มาวางแล้วนึกว่าขึ้นแล้ว
+// ⚠️ รูปใช้ลำดับกลางใน `lib/sku-images.ts` (allowRaw=false) — จอนี้มีหลายสิบการ์ด ห้ามดึงไฟล์ดิบ 2 MB
+import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
+import LoadingState from '@/components/ui/LoadingState'
+import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
+import { useSkuImages, pickImage, noImageReason } from '@/lib/sku-images'
+import { PageHead, SearchRow, LinkText, PageNav } from '@/components/zort'
+
+interface Row {
+  sku: string
+  name?: string | null
+  imageFile?: string | null
+  imagePath?: string | null
+}
+interface Resp {
+  skip?: string
+  error?: string
+  /** จำนวนรหัสในคลังเงา (มีรหัสเท่านั้น) */
+  total?: number
+  /** จำนวนสินค้าทั้งหมดที่ ZORT มี (รวมตัวที่ไม่มีรหัส) — ตรงกับเลขหัวจอ ZORT */
+  zortTotal?: number
+  noSkuInZort?: number
+  /** แถวที่เข้าเงื่อนไขทั้งหมด (หลังกรองคำค้น) — ใช้ทำเลขหน้า */
+  rowsMatched?: number
+  shown?: number
+  advancedFiltersSupported?: string[] | null
+  rows?: Row[]
+}
+
+/** การ์ด 4 คอลัมน์ ⇒ หน้าละ 20 = 5 แถวเต็ม (ตัวเลือก 10/20/50/100 มาจาก PageNav) */
+const PER = 20
+
+function ImageIcon() {
+  /* ไอคอนรูปภาพวาดเอง (SVG เส้นง่าย ๆ) — ไม่เอาไอคอนของ ZORT มาใช้ */
+  return (
+    <svg aria-hidden width="56" height="44" viewBox="0 0 56 44" fill="none">
+      <rect x="8" y="2" width="46" height="34" rx="4" fill="#8fa0c8" />
+      <rect x="2" y="8" width="46" height="34" rx="4" fill="#4165ed" />
+      <circle cx="15" cy="18" r="4" fill="#fff" />
+      <path d="M6 38l12-12 8 8 6-6 12 10H6z" fill="#fff" />
+    </svg>
+  )
+}
+
+export default function ProductImagesPage() {
+  const imgOf = useSkuImages(256)
+  const [q, setQ] = useState('')
+  const [offset, setOffset] = useState(0)
+  const [perPage, setPerPage] = useState(PER)
+  const [data, setData] = useState<Resp | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  /** คำค้นที่ยิงไปจริงรอบล่าสุด — หัวจอต้องพูดตามคำนี้ ไม่ใช่ตามช่องที่กำลังพิมพ์ */
+  const [qSent, setQSent] = useState('')
+
+  const load = useCallback(async (off = 0, qText = q, size = perPage) => {
+    setLoading(true); setError('')
+    try {
+      const qs = new URLSearchParams({ list: 'stock', limit: String(size), offset: String(off) })
+      if (qText.trim()) qs.set('q', qText.trim())
+      const res = await fetch(`/api/web/core?${qs}`)
+      const d: Resp | null = await res.json().catch(() => null)
+      if (!d) throw new Error(`อ่านคำตอบไม่ออก (HTTP ${res.status})`)
+      if (!res.ok || d.error) throw new Error(String(d.error || `HTTP ${res.status}`))
+      setData(d)
+      setOffset(off)
+      setQSent(qText.trim())
+    } catch (e) {
+      setError(String(e instanceof Error ? e.message : e))
+    } finally { setLoading(false) }
+  }, [q, perPage])
+
+  useEffect(() => { void load(0) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const rows: Row[] = Array.isArray(data?.rows) ? data!.rows! : []
+  /* จำนวนที่แบ่งหน้าได้จริง — แถวที่เข้าเงื่อนไข (หลังคำค้น) · ไม่รู้ = undefined ⇒ PageNav บอกเองว่าไม่รู้ */
+  const matched: number | undefined =
+    typeof data?.rowsMatched === 'number' ? data.rowsMatched
+      : typeof data?.shown === 'number' ? data.shown
+        : !qSent && typeof data?.total === 'number' ? data.total
+          : undefined
+
+  /* 🔴 ยอดหัวจอ: ไม่ค้น ⇒ ใช้ `zortTotal` (เลขเดียวกับหัวจอ ZORT) ถ้ามี · ไม่มีก็ `total`
+     กำลังค้น ⇒ ใช้จำนวนที่เข้าเงื่อนไข (zortTotal เป็นของทั้งร้าน ไม่ใช่ผลค้น)
+     ไม่รู้จำนวน ⇒ เขียนว่าไม่รู้ **ห้ามโชว์ 0** */
+  const headCount: number | undefined = qSent
+    ? matched
+    : typeof data?.zortTotal === 'number' ? data.zortTotal
+      : typeof data?.total === 'number' ? data.total
+        : undefined
+
+  const summary = error
+    ? (isSkip(error) ? 'ยังทำงานส่วนนี้ต่อไม่ได้ — ดูเหตุผลข้างล่าง' : 'ดึงข้อมูลไม่สำเร็จ — ดูรายละเอียดข้างล่าง')
+    : data?.skip ? 'ยังทำงานส่วนนี้ต่อไม่ได้ — ดูเหตุผลข้างล่าง'
+      : data ? (
+        <>
+          {typeof headCount === 'number'
+            ? <>จำนวน {headCount.toLocaleString('th-TH')} รายการ</>
+            : <>จำนวน — รายการ (เซิร์ฟเวอร์ไม่ได้ส่งจำนวนมา)</>}
+          {qSent && <span className="text-gray-400"> · ค้นหา “{qSent}”</span>}
+          {/* ZORT นับรวมสินค้าไม่มีรหัส แต่การ์ดของเราใช้รหัสเป็นกุญแจ ⇒ บอกส่วนต่าง ไม่ให้นับการ์ดแล้วงง */}
+          {!qSent && typeof data.zortTotal === 'number' && typeof data.total === 'number' && data.zortTotal !== data.total && (
+            <span className="zort-note-inline text-gray-400">
+              {' '}(การ์ดข้างล่างมีเฉพาะรหัสที่มีรหัสสินค้า {data.total.toLocaleString('th-TH')} รายการ
+              {typeof data.noSkuInZort === 'number' && <> · ไม่มีรหัส {data.noSkuInZort.toLocaleString('th-TH')}</>})
+            </span>
+          )}
+        </>
+      )
+        : 'กำลังโหลด…'
+
+  return (
+    <div className="p-4 md:p-6">
+      <PageHead title="จัดการรูปภาพสินค้า" summary={summary} />
+
+      <SearchRow
+        value={q}
+        onChange={setQ}
+        onSubmit={() => void load(0)}
+        placeholder="ค้นหา รหัสสินค้า หรือชื่อสินค้า"
+        zortPlaceholder="พิมพ์คำค้นหา"
+        /* ลิงก์ค้นหาขั้นสูงพาไปจอสินค้า ซึ่งมีแผงค้นหาขั้นสูงที่ท่อกรองได้จริง — จอนี้ไม่ทำแผงซ้ำ */
+        advanced={<Link href="/core/stock" className="text-[12.5px] text-blue-600 hover:underline"
+          title="แผงค้นหาขั้นสูงอยู่ที่จอสินค้า — จอนี้ค้นได้ด้วยรหัสหรือชื่อเท่านั้น">ค้นหาขั้นสูง</Link>}
+      />
+
+      {error && <ErrorBox title="ดึงสินค้าไม่ได้">{error}</ErrorBox>}
+      {data?.skip && <ErrorBox>{SKIP + data.skip}</ErrorBox>}
+      {loading && !data && <LoadingState />}
+
+      {data && !data.skip && (
+        <>
+          {rows.length === 0 ? (
+            <div className="bg-white rounded px-3 py-12 text-center text-[12.5px] text-gray-500">
+              {qSent ? <>ไม่พบสินค้าที่ตรงกับ “{qSent}” — <LinkText onClick={() => { setQ(''); void load(0, '') }}>ล้างคำค้น</LinkText></>
+                : 'ท่อไม่ได้ส่งสินค้ามาในหน้านี้'}
+            </div>
+          ) : (
+            <div className={`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 ${loading ? 'opacity-60' : ''}`}>
+              {rows.map((r) => {
+                const src = pickImage(imgOf(r.sku), r, 256, false)
+                const why = noImageReason(r)
+                return (
+                  <Link
+                    key={r.sku}
+                    href={`/core/stock/${encodeURIComponent(r.sku)}/edit`}
+                    title={`อัปโหลด/เปลี่ยนรูปที่หน้าแก้ไขสินค้า ${r.sku} — จอนี้ยังไม่รับลากวางไฟล์`}
+                    className="block bg-white rounded p-5 hover:shadow-md transition-shadow"
+                    style={{ boxShadow: '0 3px 6px rgba(65,101,237,.1)' }}
+                  >
+                    <span className="grid place-items-center h-[230px] border border-dashed border-[#ced4da] rounded-[3px] overflow-hidden">
+                      {src ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={src} alt={r.name || r.sku} loading="lazy" className="max-w-full max-h-full object-contain" />
+                      ) : (
+                        <span className="flex flex-col items-center gap-3"
+                          title={why === 'zort-none' ? 'ZORT ไม่มีรูปของรหัสนี้ — ต้องถ่ายรูปเพิ่ม'
+                            : why === 'not-thumbed' ? 'ZORT มีรูปแล้ว แต่ยังไม่ได้ย่อลงถังเรา — ดูรูปได้ที่หน้าสินค้า'
+                              : 'ยังไม่รู้ว่ามีรูปไหม'}>
+                          <ImageIcon />
+                          <span className="text-[12px] text-[#868e96]">Drag &amp; drop image here</span>
+                        </span>
+                      )}
+                    </span>
+                    <span className="block mt-6 text-[15px] text-[#3e3e3e] truncate">{r.sku}</span>
+                    <span className="block mt-1.5 text-[13px] text-[#868e96] truncate">
+                      {r.name || '— ท่อไม่ส่งชื่อมา'}
+                    </span>
+                  </Link>
+                )
+              })}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 mt-5">
+            <span className="text-[12.5px] text-gray-500">
+              {rows.length === 0 ? null
+                : typeof matched === 'number'
+                  ? <>แสดง {(offset + 1).toLocaleString('th-TH')}–{(offset + rows.length).toLocaleString('th-TH')} จาก {matched.toLocaleString('th-TH')} รายการ</>
+                  : <>แสดง {(offset + 1).toLocaleString('th-TH')}–{(offset + rows.length).toLocaleString('th-TH')}</>}
+              {' '}· อัปรูปได้ที่หน้าแก้ไขสินค้า (กดการ์ด) — จอนี้ยังไม่รับลากวางไฟล์
+            </span>
+            <PageNav offset={offset} perPage={perPage} total={matched} rowsOnPage={rows.length}
+              /* เปลี่ยนหน้าใช้คำค้นที่ยิงไปแล้ว (qSent) ไม่ใช่คำที่พิมพ์ค้างในช่องแต่ยังไม่กด Enter */
+              disabled={loading} onGo={(off) => void load(off, qSent)}
+              onPerPage={(n) => { setPerPage(n); void load(0, qSent, n) }} />
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
