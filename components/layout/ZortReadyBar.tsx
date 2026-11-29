@@ -36,6 +36,10 @@ export default function ZortReadyBar({ ตำแหน่ง = 'บน' }: { ต
         เชื่อไม่ได้ตอนนี้ · ซ่อนไปด้วยคือทำให้จอโกหกเพื่อให้เหมือนต้นแบบ ซึ่งแย่กว่าไม่เหมือน */
   if (ตำแหน่ง === 'ท้าย') {
     if (!เหมือนZORT || !b) return null
+    /* ZORT ไม่มีแถบนี้ — ป้ายเขียว (ไม่มีคำเตือน) ซ่อนในโหมดเหมือน ZORT · ป้ายเหลืองเป็นคำเตือน ยังขึ้น
+       · จอที่ส่งของจริงแล้วกระทบสต็อกยังต้องเห็นหมายเหตุดันสต็อก · ป้ายเขียวดูได้เมื่อปิดโหมด (NEXT_PUBLIC_ZORT_LOOK=0) */
+    const มีหมายเหตุสต็อก = กระทบสต็อก.has((pathname ?? '').replace(/\/+$/, '')) && ส่งจริงได้(pathname ?? '')
+    if (b.tone === 'green' && !มีหมายเหตุสต็อก) return null
     return (
       <div className={`sticky bottom-[64px] md:bottom-0 z-20 px-4 md:px-6 py-1.5 text-[12.5px] border-t ${
         b.tone === 'green'
