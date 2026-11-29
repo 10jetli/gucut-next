@@ -471,7 +471,7 @@ export default function CoreBranchesPage() {
           </div>
 
           {/* 📐 โหมดเหมือน ZORT: หมายเหตุใต้ตารางพับไว้ · ถ้ามีใบที่ยังไม่รู้คลัง บรรทัดสรุปบอกเลย (คำเตือนจริงห้ามซ่อน) */}
-          <ZortFoldIf tone="gray" ซ่อนได้ พับ={เหมือนZORT} สรุป={<>หมายเหตุคลัง · บิล/ยอดขาย 30 วันนับอย่างไร{unknownWh ? <> · <b className="text-amber-800">⚠️ มีใบที่ยังไม่รู้คลัง {fmtNum(unknownWh.orders)} ใบ</b></> : null}</>}>
+          <ZortFoldIf tone="gray" ซ่อนได้={!unknownWh} พับ={เหมือนZORT} สรุป={<>หมายเหตุคลัง · บิล/ยอดขาย 30 วันนับอย่างไร{unknownWh ? <> · <b className="text-amber-800">⚠️ มีใบที่ยังไม่รู้คลัง {fmtNum(unknownWh.orders)} ใบ</b></> : null}</>}>
           <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
             {note || 'คลังสินค้าดึงมาจาก ZORT ทั้งหมด'} ·
             {/* ⚠️ ข้อความของท่อ (note) บอกว่าโกดัง "ไม่มียอดขาย" — หมายถึงขายหน้าร้าน (POS) ไม่ได้
