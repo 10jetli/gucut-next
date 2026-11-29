@@ -42,6 +42,8 @@ export interface LedgerCol {
   label: string; right?: boolean
   /** ความกว้างคอลัมน์ (px) ที่วัดจาก DOM ZORT — จอส่งเฉพาะโหมดเหมือน ZORT · ไม่ส่ง = ตารางจัดเอง · เป็นค่าแนะนำ เนื้อที่ยาวกว่ายังขยายได้ */
   กว้าง?: number
+  /** ZORT ให้คอลัมน์นี้กดเรียงได้ (หัวเป็นสีลิงก์) */
+  เรียงได้?: boolean
 }
 
 /** วันที่ไปเปิดดูจอ ZORT ของจริงล่าสุด — **แก้ที่นี่ที่เดียวเมื่อไปตรวจใหม่**
@@ -520,7 +522,7 @@ export default function LedgerScreen({
                 /* 📐 ขึ้นต้นด้วยคำของ ZORT `จำนวน N รายการ` (หัวจอทุกหน้ารายการของเขา) แล้วค่อยบอกแหล่ง (15 ต.ค. 2569) */
                 /* 📐 โหมดเหมือน ZORT: ตัวเลขไม่หนา · ที่มา (ถาม ZORT สด) ย้ายเป็น ⓘ — ภาพ /Product/Variantlist 20 ต.ค. 2569 */
                 : เหมือนZORT
-                  ? <span>จำนวน {(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title="ถาม ZORT สดรอบนี้">ⓘ</span></span>
+                  ? <span>จำนวน {(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ{withTabs && !tabs && (zCount ?? rows?.length) === 0 ? ', มูลค่าทั้งหมด 0 บาท' : ''} <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title="ถาม ZORT สดรอบนี้">ⓘ</span></span>
                   : <span>จำนวน <b>{(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ</b> · ถาม ZORT สดรอบนี้</span>}
         actions={
           <>
@@ -625,7 +627,7 @@ export default function LedgerScreen({
       {dateLine && <p className="text-[12.5px] text-gray-600 mb-2">{dateLine}</p>}
 
       {(withTabs || tabs) && (
-        <div className="flex flex-wrap items-center gap-6 border-b border-gray-200 mb-0 px-1">
+        <div className={`flex flex-wrap items-center gap-6 border-b border-gray-200 mb-0 ${เหมือนZORT ? 'bg-white rounded-t-lg px-3' : 'px-1'}`}>
           {/* ⚠️ ป้าย "รอชำระ (0)" มีวงเล็บศูนย์ตามจอจริง (zort-ui/53) — ZORT ใส่ตัวเลขเฉพาะแท็บนี้
               และศูนย์ตรงนี้เป็นความจริง (ร้านไม่ใช้จอนี้ ตัวจริงลงที่ PEAK) ไม่ใช่เลขแต่ง */}
           {/* 🔴 **แท็บชุดนี้เป็น `<span>` ไม่มี `onClick` — กดไม่ได้จริง** (เจอ 4 ต.ค. 2569)
@@ -639,7 +641,7 @@ export default function LedgerScreen({
               title={i === 0
                 ? 'แท็บนี้คือชุดที่กำลังแสดงอยู่'
                 : 'ลอกผังจาก ZORT มาแสดง แต่ยังเลือกไม่ได้ — ท่อยังไม่ส่งแถวของชุดนี้มา'}
-              className={`text-[12.5px] pb-2 ${i === 0 ? 'text-blue-600 border-b-2 border-blue-600 font-medium' : 'text-gray-400 cursor-not-allowed'}`}>
+              className={`${เหมือนZORT ? 'text-[16px] py-2' : 'text-[12.5px] pb-2'} ${i === 0 ? 'text-blue-600 border-b-2 border-blue-600 font-medium' : 'text-gray-400 cursor-not-allowed'}`}>
               {t}
             </span>
           ))}
@@ -660,7 +662,7 @@ export default function LedgerScreen({
              จะคิดว่าจอพัง ไม่ใช่คิดว่าแท็บยังไม่ได้ต่อ (โรค "ระบบทำงานถูก แต่สื่อสารผิด")
              อยู่ในคอมโพเนนต์ ⇒ ทุกจอที่โชว์แถบแท็บได้ประโยคนี้เท่ากัน ไม่ต้องเขียนซ้ำรายจอ */}
       {(withTabs || tabs) && (
-        <p className="text-[11.5px] text-gray-500 mb-0 mt-1 px-1">
+        <p className={`text-[11.5px] text-gray-500 mb-0 mt-1 px-1 ${เหมือนZORT ? 'zort-note' : ''}`}>
           แถบแท็บด้านบนลอกผังจาก ZORT มาแสดง — <b>ยังเลือกไม่ได้</b> เพราะท่อยังไม่ส่งแถวแยกตามแท็บมา
           · แถวในตารางเป็นของชุด “{(tabs ?? ['ทั้งหมด'])[0]}”
         </p>
@@ -671,7 +673,7 @@ export default function LedgerScreen({
           <thead className="bg-white border-b border-gray-200">
             <tr>
               <th className={TH_NO} style={{ width: 44 }}>#</th>
-              {cols.map((c) => <th key={c.label} className={c.right ? THR : TH} style={c.กว้าง ? { width: c.กว้าง } : undefined}>{c.label}</th>)}
+              {cols.map((c) => <th key={c.label} className={`${c.right ? THR : TH} ${เหมือนZORT && c.เรียงได้ ? '!text-[#337ab7]' : ''}`} style={c.กว้าง ? { width: c.กว้าง } : undefined}>{c.label}</th>)}
             </tr>
           </thead>
           <tbody>

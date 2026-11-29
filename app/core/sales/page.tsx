@@ -38,6 +38,8 @@ import { คลาสวันซ้าย, คลาสวันขวา, ล�
 interface Row {
   /** จำนวนรายการชำระ / มีลิงก์แชร์ — null = ZORT ไม่ส่งช่องมา (ห้ามวาดไอคอน) */
   payCount?: number | null; hasLink?: number | null
+  /** 'RC,TIV,DO' หรือ null (เฉพาะร้าน z1) */
+  docKinds?: string | null
   id: string; source: string; number: string; channel: string
   status: string; amount: number; customer: string; order_date: string
   // ── สามช่องที่ ZORT มีแต่จอเรายังไม่มี (ภาพ 01-รายการขาย.jpg) ──
@@ -1505,6 +1507,14 @@ export default function CoreSalesPage() {
                              ZORT ตัดเลขใบลงสองบรรทัดจริง (เห็นในภาพ `261014KU6JWHD`/`0`) */}
                       <Link href={detailHref(r.id, i)} onClick={(e) => e.stopPropagation()}
                         className={`${เหมือนZORT ? '' : "font-['Kanit','Boon',sans-serif] "}text-[#337ab7] font-normal hover:underline break-all`}>{r.number}</Link>
+                      {/* ป้ายเอกสารใต้เลขรายการแบบ ZORT — วาดเฉพาะเมื่อท่อส่ง docKinds มา (API ของ ZORT ให้แค่ใบเก่า · null = ไม่รู้ ไม่ใช่ "ไม่มีเอกสาร") */}
+                      {เหมือนZORT && r.docKinds && (
+                        <span className="flex gap-1 mt-1">
+                          {r.docKinds.split(',').map((k) => (
+                            <span key={k} className="text-[10px] leading-4 px-1.5 rounded-full border border-gray-300 text-gray-600">{k === 'DO' ? 'D/O' : k}</span>
+                          ))}
+                        </span>
+                      )}
                       {/* 🔴 **เลขที่ใบซ้ำกันข้ามร้านจริง** (ฝั่งท่อจับได้ 15 ก.ย. 2569)
                           z1 และ z2 เดินเลขคนละชุด ⇒ `SO-202503029` มีทั้งสองร้าน **คนละใบ คนละยอด**
                           (z1 ฿7,757 ค้างชำระ · z2 ฿450 จ่ายแล้ว) · ตัวกรองร้านตั้งต้นคือ "ทุกร้าน"

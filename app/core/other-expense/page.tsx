@@ -6,9 +6,9 @@ export default function OtherExpensePage() {
     <LedgerScreen
       title="รายจ่ายอื่น"
       cols={[
-        { label: 'วันที่' },
-        { label: 'ชื่อผู้ติดต่อ' },
-        { label: 'มูลค่า', right: true },
+        { label: 'วันที่', กว้าง: 196, เรียงได้: true },
+        { label: 'ชื่อผู้ติดต่อ', กว้าง: 480, เรียงได้: true },
+        { label: 'มูลค่า', right: true, กว้าง: 90, เรียงได้: true },
         { label: 'การชำระเงิน' },
       ]}
       /* ชื่อคอลัมน์ของจอ ZORT คู่นี้ — อ่าน DOM สด 4 ต.ค. 2569 · จอคำนวณความต่างเอง
