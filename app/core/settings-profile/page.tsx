@@ -24,6 +24,9 @@ import Link from 'next/link'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox from '@/components/ui/ErrorBox'
 import { PageHead, Pill } from '@/components/zort'
+import ZortLookFold from '@/components/zort/ZortLookFold'
+import { การ์ด, หัวการ์ด, ปิด, แถวZ } from '@/components/zort/ZortForm'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 interface Who { role?: 'admin' | 'staff' | 'account' | null; name?: string; error?: string }
 
@@ -49,7 +52,7 @@ export default function SettingsProfilePage() {
     <div className="p-4 md:p-6">
       <PageHead
         title="ข้อมูลส่วนตัว"
-        summary={
+        summary={เหมือนZORT ? undefined :
           <>
             ตอนนี้คุณล็อกอินเป็นใคร และเข้าได้ถึงไหน
             {' | '}
@@ -61,7 +64,29 @@ export default function SettingsProfilePage() {
       {error && <ErrorBox title="ถามสิทธิ์ของคุณไม่ได้">{error}</ErrorBox>}
       {loading && <LoadingState />}
 
+      {!loading && !error && เหมือนZORT && (
+        /* ผังตาม ZORT /User/Profile (อ่านจอจริง 29 พ.ย. 2569) — ระบบเราอ่านอย่างเดียว ปุ่มและช่องจึงปิด */
+        <div className={`${การ์ด} max-w-[1100px] !mt-0`}>
+          <div className="max-w-[520px] mx-auto py-4">
+            <div className="text-center text-[42px] font-bold text-[#1d7fc4] mb-8">ST</div>
+            <h2 className={หัวการ์ด}>ข้อมูลส่วนตัว</h2>
+            <แถวZ label="ชื่อผู้ใช้งาน"><input className={ปิด} readOnly value={role === 'admin' ? 'แอดมิน (เจ้าของร้าน)' : w?.name || (role === 'staff' ? 'พนักงาน' : role === 'account' ? 'ฝ่ายบัญชี' : '—')} /></แถวZ>
+            <แถวZ label="อีเมล"><span className="block pt-2 text-[13px] text-gray-400" title="บัญชีระบบเราผูกกับรหัสผ่าน ไม่ใช่อีเมล">ไม่มีในระบบเรา</span></แถวZ>
+            <แถวZ label="รหัสผ่าน"><span className="block pt-2 text-[13px]">******</span></แถวZ>
+            <แถวZ label="รหัสยืนยันสองขั้นตอน"><input type="checkbox" disabled className="mt-2.5" title="ไม่มีในระบบเรา" /></แถวZ>
+            <h2 className={`${หัวการ์ด} mt-8`}>ตั้งค่าอื่นๆ</h2>
+            <แถวZ label="ลายเซ็นอิเล็กทรอนิกส์"><span className="block pt-2 text-[13px] text-gray-400">ไม่มีในระบบเรา</span></แถวZ>
+            <แถวZ label="ภาษา"><select className={ปิด} disabled><option>ภาษาไทย</option></select></แถวZ>
+            <div className="text-center mt-6">
+              <button type="button" disabled title="จอนี้อ่านอย่างเดียว" className="rounded-full px-8 py-2 text-[13px] text-white bg-[#4165ed] opacity-40 cursor-not-allowed">บันทึก</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {!loading && !error && (
+        <ZortLookFold tone={role === null ? 'amber' : 'gray'} เปิดไว้={role === null}
+          สรุป={role === null ? '⚠️ ยังไม่ได้ล็อกอิน หรือรหัสในเครื่องนี้ใช้ไม่ได้แล้ว' : 'ⓘ สิทธิ์ของคุณ การเข้าสู่ระบบครั้งนี้ และวิธีเปลี่ยนรหัส'}>
         <>
           <div className="bg-white border border-gray-200 rounded-md p-4 mb-4">
             <p className="text-[12.5px] text-gray-400 mb-1">ตอนนี้เข้าระบบเป็น</p>
@@ -175,7 +200,7 @@ export default function SettingsProfilePage() {
             <div className="bg-white border border-gray-200 rounded-md p-4">
               <p className="text-[14px] font-semibold text-gray-900 mb-1.5">เปลี่ยนรหัสผ่าน</p>
               <p className="text-[12.5px] text-gray-600 leading-relaxed">
-                ทำที่ <b>Netlify → Site settings → Environment variables</b> แล้ว deploy ใหม่ ·
+                รหัสอยู่ในไฟล์ตั้งค่าบนเครื่อง Linode (ไม่ใช่บนเว็บ) แล้วต้องรีสตาร์ตจอหลังร้าน ·
                 รหัสแอดมินคือ <code className="text-[11.5px]">SITE_PASSWORD</code> ·
                 รหัสพนักงานรายคนคือ <code className="text-[11.5px]">STAFF_PASS_1..8</code>
               </p>
@@ -206,6 +231,7 @@ export default function SettingsProfilePage() {
             แล้วออกจากระบบที่นั่น
           </p>
         </>
+        </ZortLookFold>
       )}
     </div>
   )
