@@ -262,7 +262,7 @@ export default function QuotationsPage() {
                 {/* ⚠️ ต้องบอกว่าจอนี้ยิง ZORT สด ต่างจากจออื่นที่อ่านคลังเงา
                     📐 โหมดเหมือน ZORT: ZORT จบบรรทัดที่ยอดเงิน ⇒ ที่มาย้ายเข้า ⓘ (ยังอ่านได้ ไม่ถอด) */}
                 {เหมือนZORT
-                  ? <span className="text-gray-400 cursor-help text-[14px]" title={data.live ? 'ดึงสดจาก ZORT ทุกครั้งที่เปิดจอ (ไม่ได้ทำสำเนา)' : 'อ่านจากคลังของเราเอง'}> ⓘ</span>
+                  ? <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title={data.live ? 'ดึงสดจาก ZORT ทุกครั้งที่เปิดจอ (ไม่ได้ทำสำเนา)' : 'อ่านจากคลังของเราเอง'}> ⓘ</span>
                   : <>{' | '}<span className="text-gray-400">
                     {data.live ? 'ดึงสดจาก ZORT ทุกครั้งที่เปิดจอ (ไม่ได้ทำสำเนา)' : 'อ่านจากคลังของเราเอง'}
                   </span></>}
@@ -591,9 +591,10 @@ export default function QuotationsPage() {
             <select
               disabled
               title="จอนี้ดึงครั้งเดียวทั้งหมด ยังไม่มีการแบ่งหน้า — เลือกได้ก็ไม่มีอะไรเปลี่ยน"
-              className="font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-gray-50 text-gray-400 cursor-not-allowed"
+              className={`font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 ${เหมือนZORT ? 'bg-white' : 'bg-gray-50 text-gray-400 cursor-not-allowed'}`}
             >
-              <option>ทั้งหมด</option>
+              {/* ใบไม่เกิน 20 ⇒ "20" เป็นความจริง (เห็นครบในหน้าเดียว) แบบที่ ZORT ขึ้น · เกินกว่านั้นยังไม่ได้แบ่งหน้า ⇒ ทั้งหมด */}
+              <option>{เหมือนZORT && Number(data.total ?? all.length) <= 20 ? '20' : 'ทั้งหมด'}</option>
             </select>
           </div>
           {เหมือนZORT && ปุ่มส่งออก}
