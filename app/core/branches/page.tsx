@@ -9,7 +9,7 @@
 //    รวมกันเมื่อไหร่ จะมีคนเปิดบิลขายจากโกดังได้ ซึ่งไม่ตรงกับที่ร้านทำจริง
 //    ⇒ อ่านธง `isPos` จากเซิร์ฟเวอร์ **ห้ามเดาจากรหัส** วันหนึ่งร้านเพิ่มคลัง
 //      รหัสจะไม่ใช่ KLD/ANJ อีก แล้วการเดาจะพังเงียบ ๆ
-import { HEAD_BTN } from '@/components/zort/headBtn'
+import { HEAD_BTN, HEAD_BTN_GHOST } from '@/components/zort/headBtn'
 import { useCallback, useEffect, useState } from 'react'
 import SortHead, { type สถานะเรียง } from '@/components/zort/SortHead'
 import { parseUtc, thaiDayTime } from '@/components/zort/DataFreshness'
@@ -197,6 +197,9 @@ export default function CoreBranchesPage() {
                 ⇒ คนกดเพราะอยากนำเข้าคลัง/สาขา แต่ไปโผล่หน้านำเข้า**สินค้า** ซึ่งคอลัมน์คนละชุด
                 ⇒ ปุ่มที่กดแล้วเกิดอะไรขึ้นจริงแต่ไม่ใช่สิ่งที่คนตั้งใจ **หลอกกว่าปุ่มที่กดแล้วเงียบ**
                 ⇒ หน้านำเข้ายังไม่รับชนิดนี้ ⇒ ไม่มีปุ่ม (ฝั่งท่อกำชับ: ชนิดที่ยังไม่รับ อย่าให้ปุ่มโผล่) */}
+            {เหมือนZORT && (
+              <button type="button" disabled title="ยังนำเข้าคลังจากไฟล์ไม่ได้ — หน้านำเข้าของเรายังไม่รับชนิดนี้" className={`${HEAD_BTN_GHOST} opacity-60 cursor-not-allowed`}>นำเข้าไฟล์ (Excel)</button>
+            )}
             <Link href="/core/branches/new"
               className={HEAD_BTN}
               style={{ background: '#4165ed' }}>
@@ -249,7 +252,7 @@ export default function CoreBranchesPage() {
           {เหมือนZORT && valueCollectedAt && !valuesError ? (
             <div className="bg-white shadow rounded-[6px] px-4 py-[14px] mb-5 text-[16px] text-[#3e3e3e] flex items-center justify-between gap-3">
               <span>
-              มูลค่าสินค้าคงเหลือ คัดล่าสุด: {valueCollectedAt}{' '}
+              มูลค่าสินค้าคงเหลือ วันที่อัพเดทล่าสุด: {valueCollectedAt}{' '}
               <span className="text-gray-400 cursor-help text-[14px]"
                 title="มูลค่าสินค้าคงเหลือรายคลังคัดมาจากจอ ZORT ไม่ใช่คิดจากคลังเงา (เวลาไทย) · ตัวคัดวิ่งทุกชั่วโมง ⇒ ซื้อของเข้าหรือโอนของระหว่างรอบ เลขจะเก่ากว่าจอ ZORT เล็กน้อยเสมอ">ⓘ</span>
               {/* โหมดเหมือน ZORT: คำเตือนอยู่บรรทัดเดียวกัน (ไม่ดันกล่องสูงขึ้น — แบบ block ทำให้ทั้งตารางเลื่อนลง พิกเซล 17.9 → 25.1 บน preview 7a9a0004)
@@ -353,7 +356,7 @@ export default function CoreBranchesPage() {
                       <td className={TD}>
                         <span className="text-gray-600">ทั่วไป</span>
                         {/* ⚠️ ธงนี้มาจากเซิร์ฟเวอร์ ไม่ได้เดาจากรหัส — โกดังเปิดบิลขายไม่ได้ */}
-                        <span className={`ml-1.5 text-[10px] rounded px-1.5 py-0.5 ${
+                        <span className={`${เหมือนZORT ? 'zort-note-inline ' : ''}ml-1.5 text-[10px] rounded px-1.5 py-0.5 ${
                           w.isPos ? 'text-emerald-800 bg-emerald-100' : 'text-gray-600 bg-gray-100'
                         }`}>
                           {w.isPos ? 'จุดขาย' : 'โกดัง — เปิดบิลไม่ได้'}
