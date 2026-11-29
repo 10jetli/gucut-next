@@ -18,7 +18,7 @@
 //    เพิ่ม/ลบงานตามเวลาแล้วต้องกลับมาแก้ที่นี่ · แต่ละแถวชี้ไฟล์ต้นทางให้ตรวจย้อนได้
 //    (กติกาเลขคัดมือ: ตัวเลข/รายการที่คนพิมพ์ ต้องมีวันที่ ไม่งั้นกลายเป็นคำโกหกเงียบ ๆ)
 //
-// ⚠️ **เวลาที่เขียนเป็นเวลาไทย** — cron ที่ Netlify เป็น UTC ต้องบวก 7 เสมอ
+// ⚠️ **เวลาที่เขียนเป็นเวลาไทย** — ตารางเวลาเก็บเป็น UTC ต้องบวก 7 เสมอ
 //    เขียน UTC ดิบบนจอ = คนอ่านคิดว่างานวิ่งตอนบ่าย ทั้งที่วิ่งตอนตีสาม
 import Link from 'next/link'
 import CronFromPipe from '@/components/zort/CronFromPipe'
@@ -30,6 +30,7 @@ import SweepTiming from '@/components/zort/SweepTiming'
 import JobTiming from '@/components/zort/JobTiming'
 import { PageHead, Pill } from '@/components/zort'
 import { pipeText } from '@/components/ui/PipeNote'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 
 /* 🔄 **ตารางของตัวดันสต็อกเปลี่ยนสองรอบในวันเดียว — ไม่ใช่ใครพิมพ์ผิด**
@@ -322,44 +323,49 @@ const JOBS: Job[] = [
 ]
 
 export default function SettingsJobsPage() {
+  const สรุปงานของเรา = (
+    <>
+      มี <b>{JOBS.length}</b> งานที่วิ่งเองอยู่จริง
+      {(() => {
+        /* 🔑 รวมรอบต่อวัน — **นับเฉพาะงานที่อ่าน cron ออก** และบอกด้วยว่านับไม่ได้กี่ตัว
+           (งานที่วิ่งเฉพาะบางวันตอบ "รอบต่อวัน" ด้วยเลขเดียวไม่ได้ ⇒ ต้องแยกออก ไม่ใช่นับเป็น 0)
+           ⚠️ ตัวหารเป็นเฉพาะที่นับได้ ⇒ เปอร์เซ็นต์ต้องเขียนกำกับว่าเทียบกับอะไร */
+        const นับได้ = JOBS.map((j) => รอบต่อวัน(j.cron)).filter((n): n is number => n !== null)
+        const นับไม่ได้ = JOBS.length - นับได้.length
+        const รวม = นับได้.reduce((a, n) => a + n, 0)
+        if (!รวม) return null
+        const กวาด = JOBS.filter((j) => j.src.includes('stock-push-sweep'))
+          .reduce((a, j) => a + (รอบต่อวัน(j.cron) ?? 0), 0)
+        return (
+          <>
+            {' · รวม '}<b>{รวม.toLocaleString('th-TH')}</b>{' รอบ/วัน'}
+            {นับไม่ได้ > 0 && (
+              <span className="text-gray-400">
+                {' '}(ยังไม่รวมอีก {นับไม่ได้} งานที่วิ่งเฉพาะบางวัน ⇒ นับเป็นรอบ/วันไม่ได้)
+              </span>
+            )}
+            {กวาด > 0 && (
+              <span className="block text-amber-800 text-[12.5px]">
+                ⚠️ ในนั้นเป็นตัวกวาดดันสต็อก <b>{กวาด}</b> รอบ/วัน
+                {' '}({Math.round((กวาด / รวม) * 100)}% ของรอบที่นับได้)
+              </span>
+            )}
+          </>
+        )
+      })()}
+      {' | '}
+      <span className="text-gray-400">คัดจากไฟล์ฟังก์ชันจริง · ตรวจล่าสุด {CHECKED_AT}</span>
+    </>
+  )
   return (
     <div className="p-4 md:p-6">
       <PageHead
-        title="รายงานอัตโนมัติ / งานตามเวลา"
+        title={เหมือนZORT ? 'รายงานอัตโนมัติ' : 'รายงานอัตโนมัติ / งานตามเวลา'}
         summary={
-          <>
-            มี <b>{JOBS.length}</b> งานที่วิ่งเองอยู่จริง
-            {(() => {
-              /* 🔑 รวมรอบต่อวัน — **นับเฉพาะงานที่อ่าน cron ออก** และบอกด้วยว่านับไม่ได้กี่ตัว
-                 (งานที่วิ่งเฉพาะบางวันตอบ "รอบต่อวัน" ด้วยเลขเดียวไม่ได้ ⇒ ต้องแยกออก ไม่ใช่นับเป็น 0)
-                 ⚠️ ตัวหารเป็นเฉพาะที่นับได้ ⇒ เปอร์เซ็นต์ต้องเขียนกำกับว่าเทียบกับอะไร */
-              const นับได้ = JOBS.map((j) => รอบต่อวัน(j.cron)).filter((n): n is number => n !== null)
-              const นับไม่ได้ = JOBS.length - นับได้.length
-              const รวม = นับได้.reduce((a, n) => a + n, 0)
-              if (!รวม) return null
-              const กวาด = JOBS.filter((j) => j.src.includes('stock-push-sweep'))
-                .reduce((a, j) => a + (รอบต่อวัน(j.cron) ?? 0), 0)
-              return (
-                <>
-                  {' · รวม '}<b>{รวม.toLocaleString('th-TH')}</b>{' รอบ/วัน'}
-                  {นับไม่ได้ > 0 && (
-                    <span className="text-gray-400">
-                      {' '}(ยังไม่รวมอีก {นับไม่ได้} งานที่วิ่งเฉพาะบางวัน ⇒ นับเป็นรอบ/วันไม่ได้)
-                    </span>
-                  )}
-                  {กวาด > 0 && (
-                    <span className="block text-amber-800 text-[12.5px]">
-                      ⚠️ ในนั้นเป็นตัวกวาดดันสต็อก <b>{กวาด}</b> รอบ/วัน
-                      {' '}({Math.round((กวาด / รวม) * 100)}% ของรอบที่นับได้)
-                      {' '}— Netlify คิดเงินตาม<b>เวลารันฟังก์ชัน</b> ⇒ ตรงนี้คือจุดที่ควรดูก่อน
-                    </span>
-                  )}
-                </>
-              )
-            })()}
-            {' | '}
-            <span className="text-gray-400">คัดจากไฟล์ฟังก์ชันจริง · ตรวจล่าสุด {CHECKED_AT}</span>
-          </>
+          /* 🎯 โหมดเหมือน ZORT: หัวจอเหมือน /Setting/SchedulerExportReport (ร้านยังไม่ได้ตั้งรายงานไว้เลย · อ่านจอ 29 พ.ย. 2569)
+             สรุปงานตามเวลาของเราย้ายลงไปในกล่องพับใต้ตาราง */
+          เหมือนZORT ? <>จำนวน 0 รายการ</> : สรุปงานของเรา
+
         }
       />
 
@@ -388,6 +394,8 @@ export default function SettingsJobsPage() {
       <p className="text-[12.5px] text-gray-500 mb-3">จำนวน 0 รายการ | จำนวนต่อหน้า 20</p>
 
       <ZortLookFold tone="gray" สรุป="ⓘ งานตามเวลาของระบบเราที่วิ่งอยู่จริง (สถานะและเวลาของแต่ละงาน) และเหตุที่ดึงรายงานอัตโนมัติจาก ZORT ไม่ได้">
+      {เหมือนZORT && <p className="text-[12.5px] text-gray-700 mb-2">{สรุปงานของเรา}</p>}
+      <p className="text-[12.5px] text-amber-800 mb-2">⚠️ รายชื่องานข้างล่างคัดจากโค้ดก่อนย้ายมาเครื่อง Linode — ของจริงตอนนี้สั่งรันด้วย systemd timer ชื่อ <code>gjob-*.timer</code> บนเครื่อง</p>
       {/* 🚫 ทำไม่ได้จริงฝั่ง API — หลักฐานต้องอยู่บนจอ ไม่ใช่แค่ในคอมเมนต์ (งานกระดาน t_mu1bks0u) */}
       <div className="bg-gray-50 border border-gray-200 rounded-md px-3.5 py-2.5 mb-5 text-[12.5px] text-gray-600 leading-relaxed">
         🚫 <b>ตั้ง/ดูรายงานอัตโนมัติของ ZORT จากที่นี่ไม่ได้</b> — ZORT ไม่เปิด API ให้ ·
@@ -448,7 +456,7 @@ export default function SettingsJobsPage() {
                 <dd className="text-gray-500 font-mono text-[11.5px]">{j.src}</dd>
               </div>
               <div>
-                <dt className="text-gray-400 text-[11.5px]">ตารางเวลา (UTC ที่ Netlify)</dt>
+                <dt className="text-gray-400 text-[11.5px]">ตารางเวลา (UTC)</dt>
                 <dd className="text-gray-500 font-mono text-[11.5px]">{j.cron}</dd>
               </div>
             </dl>
@@ -457,7 +465,7 @@ export default function SettingsJobsPage() {
       </div>
 
       <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
-        ⚠️ <b>เวลาที่แสดงเป็นเวลาไทยแล้ว</b> — cron ที่ Netlify เป็น UTC ต้องบวก 7 เสมอ
+        ⚠️ <b>เวลาที่แสดงเป็นเวลาไทยแล้ว</b> — ตารางเวลาเก็บเป็น UTC ต้องบวก 7 เสมอ
         (เขียน UTC ดิบบนจอ = คนอ่านคิดว่างานวิ่งตอนบ่าย ทั้งที่วิ่งตอนตีสาม) ·
         รายการนี้<b>คัดจากไฟล์ด้วยมือ</b> เพิ่ม/ลบงานแล้วต้องกลับมาแก้จอนี้ —
         แต่ละแถวชี้ไฟล์ต้นทางไว้ให้ตรวจย้อนได้ ·
