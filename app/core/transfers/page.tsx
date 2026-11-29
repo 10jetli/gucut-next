@@ -13,7 +13,7 @@
 // ⚠️ **ห้ามเอาไปรวมกับ stock_moves** — ตารางนั้นคือของที่ "เราปรับเอง"
 //    ส่วนจอนี้คือกระจกของ ZORT · รวมกันเมื่อไหร่ = ตัดสต็อกสองรอบ
 import ZortLookFold from '@/components/zort/ZortLookFold'
-import { HEAD_BTN } from '@/components/zort/headBtn'
+import { HEAD_BTN, HEAD_BTN_GHOST } from '@/components/zort/headBtn'
 import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import SortHead, { SortNotApplied, type สถานะเรียง } from '@/components/zort/SortHead'
@@ -26,7 +26,7 @@ import Link from 'next/link'
 import { fmtNum } from '@/lib/format'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
-import { TD_DATE, TH_NO, TD_NO, ROW_LINK,
+import { relDay, TD_DATE, TH_NO, TD_NO, ROW_LINK,
   PageHead, SearchRow, Tabs, Pill, TableWrap, TH, TD,
   LinkText, RowMenu, EmptyState, thaiDate, PageNav, THC, TDC, TH_CHECK, TD_CHECK, RowCheck, BulkBar,} from '@/components/zort'
 import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
@@ -292,7 +292,8 @@ export default function CoreTransfersPage() {
               จำนวน {fmtNum(data.total)} รายการ{' | '}
               {/* ✅ แก้ 14 ก.ย. 2569 (t_mu10s2ns): เดิมชี้ /core/soon/stock-count — ตรวจนับ/รับของทำได้แล้วในหน้าใบสั่งซื้อ (t_mu0tx40g)
                   ต้องรู้ id ของใบใน ZORT ก่อน ⇒ ไม่มีหน้ารวม · ข้อความเดียวกับหน้ารายการซื้อ */}
-              <span className="text-gray-600">ตรวจสอบการนับสินค้าเข้า: <Link href="/core/purchases" className="text-[#337ab7] hover:underline">รายการซื้อ</Link> → <b>กดเลขที่ใบ</b></span>
+              {เหมือนZORT && <Link href="/core/purchases" className="text-[#337ab7] hover:underline" title="ตรวจนับได้จากใบในรายการซื้อ: กดเลขที่ใบ">ตรวจสอบการนับสินค้าเข้า</Link>}
+              {!เหมือนZORT && <span className="text-gray-600">ตรวจสอบการนับสินค้าเข้า: <Link href="/core/purchases" className="text-[#337ab7] hover:underline">รายการซื้อ</Link> → <b>กดเลขที่ใบ</b></span>}
             </>
             : 'กำลังโหลด…'
         }
@@ -305,6 +306,9 @@ export default function CoreTransfersPage() {
                 ⇒ ปุ่มที่กดแล้วเกิดอะไรขึ้นจริงแต่ไม่ใช่สิ่งที่คนตั้งใจ **หลอกกว่าปุ่มที่กดแล้วเงียบ**
                 ⇒ หน้านำเข้ายังไม่รับชนิดนี้ ⇒ ไม่มีปุ่ม (ฝั่งท่อกำชับ: ชนิดที่ยังไม่รับ อย่าให้ปุ่มโผล่) */}
             {/* โอนสินค้าจริงร้านทำที่เครื่องมือเดิมอยู่แล้ว ⇒ ปุ่มนี้พาไปของจริง ไม่ใช่หน้า soon */}
+            {เหมือนZORT && (
+              <button type="button" disabled title="ยังนำเข้าใบโอนจากไฟล์ไม่ได้ — หน้านำเข้าของเรายังไม่รับชนิดนี้" className={`${HEAD_BTN_GHOST} opacity-60 cursor-not-allowed`}>นำเข้าไฟล์ (Excel)</button>
+            )}
             <Link href="/catalog/index.html#trf"
               className={HEAD_BTN}
               style={{ background: '#4165ed' }}>
@@ -387,7 +391,7 @@ export default function CoreTransfersPage() {
                    ก่อน 18 ก.ย. 2569 จงใจไม่ทำ เพราะกรองในเครื่องจะสัญญา 28 ใบแล้วกดได้ 0 แถว
                    (กฎแท็บข้อ 2: เลขในวงเล็บคือคำสัญญา · แท็บที่หลอกแย่กว่าไม่มีแท็บ)
                    ⇒ ท่อรุ่นเก่ายังไม่มีแท็บนี้ให้กด ซึ่งถูกต้องแล้ว ไม่ใช่ของหาย */
-                ...(ท่อรับสถานะ
+                ...(ท่อรับสถานะ && !เหมือนZORT
                   ? [{ id: 'Voided', label: zortWord(TRANSFER_STATUS, 'Voided').text, count: countOf('Voided') }]
                   : []),
                 /* 🔴 **สถานะที่ท่อรายงานว่ามีอยู่จริง แต่รายชื่อแท็บข้างบนไม่มีให้กด** (เพิ่ม 14 ต.ค. 2569)
@@ -554,7 +558,7 @@ export default function CoreTransfersPage() {
                   <tr key={`${r.number}-${i}`} className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${เลือก.เลือกอยู่(r) ? 'bg-[#eef1fa]' : ''}`}>
                     <td className={TD_NO}>{offset + i + 1}</td>
                     <td className={TD_CHECK}><RowCheck label={`เลือก ${r.number ?? ''}`} checked={เลือก.เลือกอยู่(r)} onChange={(v) => เลือก.สลับ(r, v)} /></td>
-                    <td className={TD_DATE}>{thaiDate(r.transfer_date)}</td>
+                    <td className={TD_DATE} title={thaiDate(r.transfer_date)}>{เหมือนZORT ? relDay(r.transfer_date ?? '') : thaiDate(r.transfer_date)}</td>
                     <td className={TD}>
                       {r.id !== null && r.id !== undefined
                         ? <Link href={`/core/transfers/detail?id=${encodeURIComponent(String(r.id))}`}

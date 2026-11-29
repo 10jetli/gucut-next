@@ -249,7 +249,8 @@ export default function CorePurchasesPage() {
     { id: 'WaitingPayment', label: 'รอชำระ', count: countOf('WaitingPayment') },
     { id: 'Success', label: 'สำเร็จ', count: countOf('Success') },
     /* คำมาจาก `zort-words` — ไม่รู้จักให้โชว์คำดิบ + ⚠️ ห้ามเดาคำแปล */
-    ...สถานะเกินรายชื่อ.map((st) => ({
+    // ZORT ไม่มีแท็บยกเลิกในจอนี้ (ใบยกเลิกยังอยู่ใน ทั้งหมด พร้อมป้ายสถานะ)
+    ...สถานะเกินรายชื่อ.filter((st) => !(เหมือนZORT && st === 'Voided')).map((st) => ({
       id: st,
       label: zortWord(PURCHASE_STATUS, st).known ? zortWord(PURCHASE_STATUS, st).text : `${st} ⚠️`,
       count: countOf(st),
