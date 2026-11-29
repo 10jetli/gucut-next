@@ -142,7 +142,7 @@ const ROW_MAPS: Record<string, (r: Record<string, unknown>) => ช่อง[]> =
 }
 
 export default function LedgerScreen({
-  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, purpose, meanwhile,
+  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, purpose, meanwhile,
   emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT,
 }: {
   /** ข้อความตารางว่างของ ZORT จอนั้น [หัว, คำอธิบาย] — อ่านจาก DOM จริงเท่านั้น ห้ามแต่ง */
@@ -202,6 +202,8 @@ export default function LedgerScreen({
    *  (วัด DOM /SalePage/List 20 ต.ค. 2569: chakra-container max-width 906 · ไม่มีตัวเลือกจำนวนต่อหน้า) */
   /** จอ ZORT คู่นี้ไม่มีลิงก์ ค้นหาขั้นสูง */
   ไม่มีค้นหาขั้นสูง?: boolean
+  /** คำหน้าตัวเลือกจำนวนต่อหน้า ถ้าจอ ZORT คู่นี้เขียนไม่เหมือนจออื่น */
+  คำต่อหน้า?: string
   กรอบแคบZORT?: boolean
   /** ZORT เขียนอะไรไว้ในกล่องว่าง — เอาไว้บอกว่าจอนี้มีไว้ทำอะไร */
   purpose: string
@@ -676,11 +678,11 @@ export default function LedgerScreen({
 
       <TableWrap>
         <table className="w-full min-w-[720px]">
-          <thead className="bg-white border-b border-gray-200">
+          <thead className={`bg-white border-b border-gray-200 ${กรอบแคบ ? '[&_th]:!font-bold [&_th]:!text-[#222]' : ''}`}>
             <tr>
               {/* เซลเพจของ ZORT ขึ้นต้นด้วยช่องติ๊ก ไม่มีเลขลำดับ (ภาพ /SalePage/List) */}
               {กรอบแคบ && เหมือนZORT
-                ? <th className={TH_NO} style={{ width: 44 }}><input type="checkbox" disabled aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>
+                ? <th className={TH_NO} style={{ width: 44 }}><input type="checkbox" readOnly checked={false} aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>
                 : <th className={TH_NO} style={{ width: 44 }}>#</th>}
               {cols.map((c) => <th key={c.label} className={`${c.right ? THR : TH} ${เหมือนZORT && c.เรียงได้ ? '!text-[#337ab7]' : ''}`} style={c.กว้าง ? { width: c.กว้าง } : undefined}>{c.label}</th>)}
             </tr>
@@ -861,7 +863,7 @@ export default function LedgerScreen({
               : cantRead ? (เหมือนZORT && sumสั้นZORT
                 /* โหมดเหมือน ZORT: ท้ายตารางเขียนแบบ ZORT · ยอดพร้อมวันที่อยู่บนหัวจอและใน title */
                 ? <span title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thaiDate(sumSeenAt ?? CHECKED_AT)} — ไม่ใช่การนับสด`}>จำนวน {sumสั้นZORT}</span>
-                : 'ไม่มีข้อมูลให้ดึง (ZORT ไม่เปิดเส้น — ดูวันที่ยิงตรวจในกล่องหลักฐาน)') : 'ยังไม่ได้ดึงข้อมูล'} | จำนวนต่อหน้า
+                : 'ไม่มีข้อมูลให้ดึง (ZORT ไม่เปิดเส้น — ดูวันที่ยิงตรวจในกล่องหลักฐาน)') : 'ยังไม่ได้ดึงข้อมูล'} | {คำต่อหน้า ?? 'จำนวนต่อหน้า'}
         </span>
         {/* 🔴 **เหตุผลใน title เคยเป็นเท็จกับจอที่ต่อท่อแล้ว** (เจอ 4 ต.ค. 2569 ตอนเทียบ ZORT ทุกหน้า)
             เดิมมีแค่สองกิ่ง: `cantRead` ⇒ "ZORT ไม่เปิดเส้น" · อย่างอื่นทั้งหมด ⇒ "ยังไม่ได้ต่อท่อ"
@@ -880,7 +882,7 @@ export default function LedgerScreen({
                 ? `จอนี้ดึงมาครั้งละ 200 แถว ยังไม่ได้ทำการแบ่งหน้า (ตอนนี้ ${rows.length} แถว)`
                 : 'ZORT ตอบแล้วว่าไม่มีรายการ จึงยังไม่มีอะไรให้แบ่งหน้า')
             : 'ยังไม่ได้ดึงข้อมูล'}
-          className="font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-gray-50 text-gray-400 cursor-not-allowed"
+          className={`font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 ${เหมือนZORT && cantRead && sumสั้นZORT ? 'bg-white' : 'bg-gray-50 text-gray-400 cursor-not-allowed'}`}
         >
           <option>20</option>
         </select>
