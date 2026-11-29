@@ -104,7 +104,8 @@ export default function CoreProductReportPage() {
   /** แถวแรกของหน้าที่เปิดอยู่ (ค่าที่ท่อตอบกลับ ไม่ใช่ค่าที่จอขอ) */
   const [deadBusy, setDeadBusy] = useState(false)
   /** 🏬 มูลค่าคงเหลือรายคลัง (ZORT มีการ์ดนี้) · `stockValue: null` = ยังไม่รู้ ห้ามนับเป็น 0 */
-  const [whs, setWhs] = useState<{ code: string; name?: string; stockValue?: number | null; collectedDayTH?: string | null }[] | null>(null)
+  /* `active` = คลังเปิดใช้อยู่ไหม (ท่อส่งมากับ list=warehouses) · ไม่มีคีย์ = ท่อรุ่นเก่า ⇒ ถือว่าไม่รู้ ไม่ตัดออก */
+  const [whs, setWhs] = useState<{ code: string; name?: string; stockValue?: number | null; collectedDayTH?: string | null; active?: number | boolean | null }[] | null>(null)
   /* 💰 **มูลค่าทั้งร้านที่ ZORT แสดง = ผลรวมมูลค่ารายคลังที่ ZORT ตอบ** (16 ต.ค. 2569: 16,179,086.88 + 1,562.32 + 0
      = 16,180,649.2 ตรงกับ "มูลค่าสินค้าทั้งหมด" บน /Dashboard/ProductReport เป๊ะ)
      🔴 เดิมใช้เลข ZORT_STOCK_VALUE ที่พิมพ์ค้างไว้ตั้งแต่ 3 ก.ย. แล้วจอเขียนว่า "เท่ากับที่ ZORT แสดงทั้งร้าน" ทุกวัน
@@ -223,6 +224,11 @@ export default function CoreProductReportPage() {
     </select>
   )
   const สีคลัง = ['#8ea8f8', '#d1d5db', '#f2938c', '#13af82', '#efb15d']
+  /* 📐 โหมดเหมือน ZORT (ภาพ 04-รายงาน-สินค้า 29 พ.ย. 2569): วงกลม+ป้ายสีของ ZORT มีแค่ โกดัง · KLD — ไม่มี ANJ (มูลค่า 0)
+     ⇒ วงกลมกับป้ายสีวาดเฉพาะคลังที่เปิดใช้ (active ไม่ใช่ false) และมูลค่ามากกว่า 0 — ชิ้น 0 บาทไม่มีพื้นที่ในวงอยู่แล้ว
+     ⚠️ ตัดออกจากภาพเท่านั้น · ตารางรายคลังในกล่องพับยังมีครบทุกคลัง · สีคงตามลำดับเดิมของคลัง (ไม่สลับสีเมื่อตัด) */
+  const คลังในวง = (whs ?? []).map((w, i) => ({ w, สี: สีคลัง[i % สีคลัง.length] }))
+    .filter(({ w }) => w.active !== false && w.active !== 0 && (w.stockValue as number) > 0) // ท่อส่ง active เป็น 1/0/null
 
   return (
     <div className="p-4 md:p-6">
@@ -368,19 +374,21 @@ export default function CoreProductReportPage() {
                 : <p className="text-[15px] font-semibold text-gray-900 mb-2">มูลค่าสินค้าคงเหลือรายคลัง</p>}
               {/* 📐 โหมดเหมือน ZORT: วงกลมสัดส่วนรายคลังแบบ ZORT — **วาดเฉพาะเมื่อรู้มูลค่าครบทุกคลัง**
                    (มีคลังที่ ZORT ไม่ตอบ = null ⇒ สัดส่วนผิด ⇒ ไม่วาด ใช้ตารางตามเดิม — กฎ "ห้ามวาดจากข้อมูลที่ไม่มี") · ตารางพับไว้ใต้วงกลม */}
-              {วาดวงคลัง && (
+              {วาดวงคลัง && คลังในวง.length > 0 && (
                 /* 📏 ZORT วงกลมอยู่ต่ำกว่า (ภาพ 1600: จุดกลาง y≈458 · ของเราเดิม 385 ⇒ ต่ำลง ~58 px CSS) */
                 /* 📏 ป้ายสีของ ZORT (DOM 20 ต.ค. 2569): Arial 12px #3e3e3e · ชิดขอบบนของวงกลม (ไม่ใช่กึ่งกลาง) · บรรทัดห่าง ~23 */
                 <div className="flex items-start justify-center gap-8 flex-wrap pt-[82px] pb-6">
-                  <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายคลัง" ขนาด={175} ชิ้น={(whs ?? []).map((w, i) => ({ ค่า: w.stockValue as number, สี: สีคลัง[i % สีคลัง.length] }))} />
+                  <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายคลัง" ขนาด={175} ชิ้น={คลังในวง.map(({ w, สี }) => ({ ค่า: w.stockValue as number, สี }))} />
                   <div className="font-['Arial',sans-serif] text-[12px] leading-[23px] text-[#3e3e3e]">
-                    {(whs ?? []).map((w, i) => (
-                      <p key={w.code}><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีคลัง[i % สีคลัง.length] }} />{w.name || w.code}</p>
+                    {คลังในวง.map(({ w, สี }) => (
+                      <p key={w.code}><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สี }} />{w.name || w.code}</p>
                     ))}
                   </div>
                 </div>
               )}
-              <ZortFoldIf tone="amber" พับ={วาดวงคลัง} สรุป={<>ตัวเลขรายคลัง/รายหมวด (ตาราง)</>}>
+              {/* 📐 โหมดเหมือน ZORT: การ์ด ZORT ไม่มีบรรทัดท้ายการ์ด ⇒ ตาราง+หมายเหตุฐานคิด พับหลังปุ่ม ⓘ (ซ่อนได้)
+                  ข้างในเป็นตัวเลขรายละเอียดกับหมายเหตุสองมุมมองคนละฐาน — ไม่ใช่คำเตือนว่าเลขต่างจาก ZORT (เลขรายคลังคือที่ ZORT ตอบสด) */}
+              <ZortFoldIf tone="amber" ซ่อนได้ พับ={วาดวงคลัง && คลังในวง.length > 0} สรุป={<>ตัวเลขรายคลัง/รายหมวด (ตาราง)</>}>
               {/* 🔴 **แก้ข้อความที่เคยผิดชั้น (4 ก.ย. 2569)** — เดิมเขียนว่า
                   "ZORT ไม่เปิดช่องทางให้ดึงสต็อกแยกตามคลัง … เป็นข้อจำกัดของต้นทาง
                    **ไม่ใช่ของที่ยังทำไม่เสร็จ**" ⇒ กลับด้านกับความจริง
