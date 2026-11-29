@@ -504,9 +504,10 @@ export default function LedgerScreen({
   return (
     <div className={กรอบแคบ
       /* 📏 กรอบแคบ: ZORT กว้างเนื้อหา 906 ไม่รวมช่องใน (ภาพ 1600: 359→1491 = 1132 = 906×1.25) · ของเรามี p-6 ข้างละ 24 ⇒ กรอบ 954 ให้เนื้อหาได้ 906 */
-      ? 'p-4 md:p-6 max-w-[954px] mx-auto' : 'p-4 md:p-6'}>
+      ? 'px-4 md:px-6 pt-2 pb-6 max-w-[954px] mx-auto' : 'p-4 md:p-6'}>
       <PageHead
-        title={title}
+        /* กรอบแคบ (แอป Chakra ของ ZORT): หัวจอตัวเล็กกว่าจออื่น ไม่หนามาก (ภาพ /SalePage/List) */
+        title={กรอบแคบ ? <span className="text-[28px] font-normal">{title}</span> : title}
         // ⚠️ ZORT เขียน "จำนวน 0 รายการ, …0 บาท" — ของเราเขียนแบบนั้นไม่ได้
         //    เพราะจอที่ **ไม่มี `zortList`** ไม่ได้นับอะไรเลย ⇒ ต้องบอกว่ายังไม่ได้ต่อ
         //    (⚠️ ประโยคนี้เดิมเขียนลอย ๆ ว่า "เราไม่ได้นับอะไรเลย" ซึ่งเป็นเท็จสำหรับ 5 จอที่ต่อแล้ว
@@ -700,11 +701,11 @@ export default function LedgerScreen({
 
       <TableWrap>
         <table className="w-full min-w-[720px]">
-          <thead className={`bg-white border-b border-gray-200 ${กรอบแคบ ? '[&_th]:!font-bold [&_th]:!text-[#222]' : ''}`}>
+          <thead className={`bg-white border-b border-gray-200 ${กรอบแคบ ? '[&_th]:!font-bold [&_th]:!text-[#222] [&_th]:!py-[11px] [&_th]:!text-[14px]' : ''}`}>
             <tr>
               {/* เซลเพจของ ZORT ขึ้นต้นด้วยช่องติ๊ก ไม่มีเลขลำดับ (ภาพ /SalePage/List) */}
               {กรอบแคบ && เหมือนZORT
-                ? <th className={TH_NO} style={{ width: 44 }}><input type="checkbox" readOnly checked={false} aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>
+                ? <th className={TH_NO} style={{ width: 44 }}><input type="checkbox" readOnly checked={false} className="w-4 h-4 align-middle" aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>
                 : <th className={`${TH_NO} ${กว้างเลขลำดับ ? '!text-center' : ''}`} style={{ width: กว้างเลขลำดับ ?? 44 }}>#</th>}
               {cols.map((c) => <th key={c.label} className={`${c.right ? THR : TH} ${เหมือนZORT && c.เรียงได้ ? '!text-[#337ab7]' : ''} ${เหมือนZORT && c.กลาง ? '!text-center' : ''}`} style={c.กว้าง ? { width: c.กว้าง } : undefined}>{c.label}</th>)}
               {เหมือนZORT && !!คอลัมน์ท้ายว่าง && <th aria-hidden style={{ width: คอลัมน์ท้ายว่าง }} />}
