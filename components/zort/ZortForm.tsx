@@ -1,0 +1,20 @@
+/* ชิ้นส่วนฟอร์มสร้างเอกสารแบบ ZORT (การ์ดขาว · ป้ายซ้าย ช่องขวา) — อ่านผังจาก /Sell/Add และ /Product/CreateMainProduct 29 พ.ย. 2569
+ * ใช้ร่วม: สร้างรายการขาย · เพิ่มสินค้า · ประกาศระดับโมดูลเสมอ (ประกาศในคอมโพเนนต์จะทำให้ช่องพิมพ์หลุดโฟกัส) */
+import type { ReactNode } from 'react'
+
+export const การ์ด = 'bg-white rounded-md p-6 mt-4 shadow-[0_3px_6px_#4165ed1a]'
+export const หัวการ์ด = 'text-[16px] font-medium text-[#3e3e3e] mb-4'
+export const ปิด = 'w-full border border-gray-200 rounded px-3 py-2 text-[12.5px] bg-gray-100 text-gray-400'
+
+export function แถวZ({ label, required, hint, children }: { label: string; required?: boolean; hint?: string; children: ReactNode }) {
+  return (
+    <label className="grid sm:grid-cols-[150px_1fr] items-start gap-x-3 gap-y-1 mb-3">
+      <span className="text-[13px] text-[#3e3e3e] pt-2">{label}{required && <span className="text-red-500"> *</span>}</span>
+      <span className="block min-w-0">{children}{hint && <span className="block text-[11.5px] text-gray-400 mt-1">{hint}</span>}</span>
+    </label>
+  )
+}
+
+export function ยังส่งไม่ได้({ label }: { label: string }) {
+  return <แถวZ label={label}><input className={ปิด} disabled placeholder="ยังส่งไม่ได้" aria-label={`${label} (ยังส่งไม่ได้)`} /></แถวZ>
+}

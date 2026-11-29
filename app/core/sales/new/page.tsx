@@ -23,6 +23,7 @@
 //    pricepernumber → totalprice → amount · **แต่เส้นนี้ท่อคิดให้ทุกชั้นเอง ไม่รับ amount จากจอ**
 //    ⇒ จอห้ามส่งยอดรวมไปเอง และต้องเอา `linesTotal` ที่ท่อคิด มาเทียบกับยอดที่จอคิด
 //       ต่างเมื่อไหร่ = คนละกติกา ต้องฟ้อง ไม่ใช่เลือกเชื่อข้างใดข้างหนึ่งเงียบ ๆ
+import { การ์ด, หัวการ์ด, ปิด, แถวZ, ยังส่งไม่ได้ } from '@/components/zort/ZortForm'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -93,22 +94,6 @@ const ดูเหมือนZORTล่ม = (r?: SaleResp | null) => {
 
 const inp = FORM_INPUT
 const PAY = ['เงินสด', 'โอนเงิน', 'บัตรเครดิต', 'เก็บปลายทาง']
-
-/* ผังการ์ดตาม ZORT /Sell/Add (อ่านจอจริง 29 พ.ย. 2569) — ช่องที่ท่อเรายังรับไม่ได้วาดไว้ตำแหน่งเดียวกันแต่ปิด */
-const การ์ด = 'bg-white rounded-md p-6 mt-4 shadow-[0_3px_6px_#4165ed1a]'
-const หัวการ์ด = 'text-[16px] font-medium text-[#3e3e3e] mb-4'
-const ปิด = 'w-full border border-gray-200 rounded px-3 py-2 text-[12.5px] bg-gray-100 text-gray-400'
-function แถวZ({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
-  return (
-    <label className="grid sm:grid-cols-[150px_1fr] items-start gap-x-3 gap-y-1 mb-3">
-      <span className="text-[13px] text-[#3e3e3e] pt-2">{label}{required && <span className="text-red-500"> *</span>}</span>
-      <span className="block min-w-0">{children}</span>
-    </label>
-  )
-}
-function ยังส่งไม่ได้({ label }: { label: string }) {
-  return <แถวZ label={label}><input className={ปิด} disabled placeholder="ยังส่งไม่ได้" aria-label={`${label} (ยังส่งไม่ได้)`} /></แถวZ>
-}
 
 export default function NewSalePage() {
   const [customer, setCustomer] = useState('')

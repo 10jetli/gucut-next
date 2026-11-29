@@ -52,6 +52,7 @@
 //
 // 🚫 **ยังไม่เปิด และห้ามเปิดพร้อมกัน**: ลบสินค้าเป็นชุด · แก้ไขเป็นชุด (รอท่านประธานสั่งแยก)
 // 🚫 **ห้ามลบ TEST-20260918 ก่อน 20 ก.ย. 2569** (ต้องดูข้ามวันว่ามันเข้ากระจกเมื่อไหร่)
+import { การ์ด, หัวการ์ด, แถวZ, ยังส่งไม่ได้ } from '@/components/zort/ZortForm'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -212,7 +213,7 @@ export default function NewProductPage() {
      ⚠️ **ห้ามย้าย F กลับเข้าไปข้างในอีก** ไม่ว่าจะเพื่อให้อ่านง่ายแค่ไหน */
 
   return (
-    <div className="p-4 md:p-6 max-w-[820px]">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px]' : 'max-w-[820px]'}`}>
       {/* ZORT มีลิงก์ย้อนกลับเหนือหัวจอ (อ่านจอจริง 29 พ.ย. 2569) */}
       {เหมือนZORT && <Link href="/core/stock" className="text-[12.5px] text-[#337ab7] hover:underline">‹ สินค้า</Link>}
       <PageHead
@@ -237,6 +238,83 @@ export default function NewProductPage() {
       </div>
       </ZortLookFold>
 
+      {เหมือนZORT ? (
+      <>
+      <div className={การ์ด}>
+        <div className="grid lg:grid-cols-2 gap-x-10">
+          <div>
+            <h2 className={หัวการ์ด}>รายละเอียดสินค้า</h2>
+            <ยังส่งไม่ได้ label="คุณสมบัติ" />
+            <แถวZ label="ประเภท">
+              <span className="block pt-2 text-[13px] space-y-1">
+                <span className="block"><input type="radio" name="ptype" className="mr-2" checked={f.productType !== '1'} onChange={() => setF((v) => ({ ...v, productType: '0' }))} />สินค้า</span>
+                <span className="block"><input type="radio" name="ptype" className="mr-2" checked={f.productType === '1'} onChange={() => setF((v) => ({ ...v, productType: '1' }))} />บริการ</span>
+              </span>
+            </แถวZ>
+            <แถวZ label="รหัสสินค้า" required hint="ตั้งผิดแล้วแก้ยาก ใช้เป็นกุญแจของทั้งระบบ"><input className={FORM_INPUT} value={f.sku} onChange={set('sku')} placeholder="เช่น 03731" /></แถวZ>
+            <แถวZ label="ชื่อสินค้า" required><input className={FORM_INPUT} value={f.name} onChange={set('name')} placeholder="ชื่อที่จะโชว์" /></แถวZ>
+            <แถวZ label="หมวดหมู่" hint="ต้องเป็นชื่อที่มีอยู่แล้วใน ZORT"><input className={FORM_INPUT} value={f.category} onChange={set('category')} placeholder="ไม่มีหมวดหมู่" /></แถวZ>
+            <แถวZ label="หน่วย"><input className={FORM_INPUT} value={f.unit} onChange={set('unit')} placeholder="ตัวอย่าง: ชิ้น, ตัว" /></แถวZ>
+            <แถวZ label="รหัสคิวอาร์โค้ดและบาร์โค้ด"><input className={FORM_INPUT} value={f.barcode} onChange={set('barcode')} placeholder="" /></แถวZ>
+            <แถวZ label="Tag สินค้า" hint="ไม่เกิน 20 แท็ก"><input className={FORM_INPUT} value={f.tags} onChange={set('tags')} placeholder="คั่นด้วยจุลภาค เช่น โซ่, NEWWAVE" /></แถวZ>
+            <แถวZ label="คำอธิบาย" hint="ไม่เกิน 500 ตัวอักษร"><input className={FORM_INPUT} value={f.description} onChange={set('description')} placeholder="" /></แถวZ>
+          </div>
+          <div>
+            <div className="grid grid-cols-4 gap-2" aria-label="รูปสินค้า (อัปตอนสร้างยังไม่ได้)">
+              {['รูปสินค้าหลัก', 'รูปภาพ 1', 'รูปภาพ 2', 'รูปภาพ 3', 'รูปภาพ 4', 'รูปภาพ 5', 'รูปภาพ 6', 'รูปภาพ 7', 'รูปภาพ 8'].map((t) => (
+                <div key={t} title="อัปรูปตอนสร้างยังไม่ได้ — ใส่ทีหลังที่จอแก้สินค้า" className="border border-gray-200 bg-gray-50 text-center cursor-not-allowed">
+                  <div className="py-5 text-gray-300 text-[22px]">⊕</div>
+                  <div className="bg-gray-100 text-[11px] text-gray-400 py-1">{t}</div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3">
+              <แถวZ label="รูป" hint="สินค้าใหม่ต้องกรอกช่องนี้หรือช่องล่าง · จดไว้ฝั่งเรา ไม่ส่งเข้า ZORT"><input className={FORM_INPUT} value={f.รูป} onChange={set('รูป')} placeholder="ลิงก์รูป หรือ “ถ่ายแล้ว”" /></แถวZ>
+              <แถวZ label="ยังไม่มีรูปเพราะ"><input className={FORM_INPUT} value={f.ไม่มีรูปเพราะ} onChange={set('ไม่มีรูปเพราะ')} placeholder="เช่น ของยังไม่เข้าคลัง" /></แถวZ>
+            </div>
+            <h2 className={`${หัวการ์ด} mt-5`}>ตั้งค่า</h2>
+            {['แสดงในหน้าสั่งซื้อ', 'Serial Number', 'ล็อต/วันหมดอายุ', 'สินค้าแถม'].map((t) => (
+              <label key={t} className="block text-[13px] text-gray-400 mb-1" title="ยังส่งไม่ได้"><input type="checkbox" disabled className="mr-2" />{t}</label>
+            ))}
+          </div>
+        </div>
+        <div className="grid lg:grid-cols-2 gap-x-10 mt-4">
+          <div>
+            <h2 className={หัวการ์ด}>ราคาสินค้า</h2>
+            <แถวZ label="ราคาขาย"><input className={FORM_INPUT} value={f.price} onChange={set('price')} placeholder="0" inputMode="decimal" /></แถวZ>
+            <แถวZ label="ราคาซื้อ"><input className={FORM_INPUT} value={f.cost} onChange={set('cost')} placeholder="0" inputMode="decimal" /></แถวZ>
+            <แถวZ label="VAT ขาย">
+              <select className={FORM_INPUT} value={f.vat} onChange={(e) => setF((v) => ({ ...v, vat: e.target.value }))}>
+                <option value="">ไม่ระบุ</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option>
+              </select>
+            </แถวZ>
+            <แถวZ label="VAT ซื้อ">
+              <select className={FORM_INPUT} value={f.purchaseVat} onChange={(e) => setF((v) => ({ ...v, purchaseVat: e.target.value }))}>
+                <option value="">ไม่ระบุ</option><option value="0">0</option><option value="1">1</option><option value="2">2</option>
+              </select>
+            </แถวZ>
+            <h2 className={`${หัวการ์ด} mt-5`}>ข้อมูลขนส่ง</h2>
+            <แถวZ label="น้ำหนัก (กรัม)"><input className={FORM_INPUT} value={f.weight} onChange={set('weight')} placeholder="0" inputMode="decimal" /></แถวZ>
+            <แถวZ label="ขนาด (กว้าง ยาว สูง) (ซม.)">
+              <span className="grid grid-cols-3 gap-2">
+                <input className={FORM_INPUT} value={f.width} onChange={set('width')} placeholder="กว้าง" aria-label="กว้าง (ซม.)" inputMode="decimal" />
+                <input className={FORM_INPUT} value={f.length} onChange={set('length')} placeholder="ยาว" aria-label="ยาว (ซม.)" inputMode="decimal" />
+                <input className={FORM_INPUT} value={f.height} onChange={set('height')} placeholder="สูง" aria-label="สูง (ซม.)" inputMode="decimal" />
+              </span>
+            </แถวZ>
+          </div>
+        </div>
+      </div>
+      <div className={การ์ด}>
+        <div className="lg:w-1/2 lg:pr-5">
+          <h2 className={หัวการ์ด}>คลังสินค้า</h2>
+          <ยังส่งไม่ได้ label="ยอดยกมา" />
+          <ยังส่งไม่ได้ label="สินค้าเข้าที่" />
+        </div>
+      </div>
+      </>
+      ) : (
+      <>
       <div className="bg-white border border-gray-200 rounded-md p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
         {/* 🔤 **ป้ายช่องลอกจากจอ ZORT จอเดียวกัน** (`/Product/CreateMainProduct` · อ่านอย่างเดียว 16 ก.ย. 2569)
             เดิมเราตั้งชื่อเอง: "ต้นทุน" · "หน่วยนับ" · "บาร์โค้ด" ⇒ คนที่ชิน ZORT ต้องแปลในหัวทุกช่อง
@@ -300,6 +378,8 @@ export default function NewProductPage() {
         <Field label="ยังไม่มีรูปเพราะ" value={f.ไม่มีรูปเพราะ} onChange={set('ไม่มีรูปเพราะ')}
           ph="เช่น ของยังไม่เข้าคลัง" hint="กรอกช่องนี้แล้วผ่านได้ แต่สินค้านี้จะถูกนับเป็นหนี้ในกองที่ไม่มีรูป" />
       </div>
+      </>
+      )}
 
       {/* 🔬 **เทียบกับจอ ZORT จริงแล้วเขียนไว้บนจอ** — ใบงานยืน t_mu2u9mym
           อ่านโครงฟอร์ม `/Product/CreateMainProduct` แบบอ่านอย่างเดียว 16 ก.ย. 2569
@@ -307,6 +387,7 @@ export default function NewProductPage() {
           ZORT แบ่งเป็น 6 กล่อง: รายละเอียดสินค้า · ราคาสินค้า · ข้อมูลขนส่ง · ตั้งค่า · สินค้าหลากคุณสมบัติ · คลังสินค้า
           ⚠️ **ห้ามแปะช่องพวกนี้ไปก่อนแล้วเงียบ** — ยังไม่ได้ยิงตรวจว่าท่อ addproduct รับช่องไหนได้
              และ ZORT **เมินช่องที่ไม่รู้จักแบบไม่บอก** ⇒ เขียนไว้ว่ายังไม่มี ตรงกว่าใส่ช่องที่ส่งไปแล้วหาย */}
+      <ZortLookFold tone="gray" สรุป="ⓘ ช่องที่จอ ZORT มีแต่จอนี้ยังส่งไม่ได้">
       <div className="text-[12.5px] text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-3.5 py-2.5 mt-3 leading-relaxed">
         <b>ช่องที่จอ ZORT มี แต่จอนี้ยังไม่มี</b> (เทียบของจริง 16 ก.ย. 2569)
         <ul className="list-disc ml-5 mt-1 space-y-0.5">
@@ -332,6 +413,7 @@ export default function NewProductPage() {
           <b>จอเรายังไม่มีจอแบบนั้น</b> ⇒ ตอนนี้รูปที่ยังไม่มีต้องไปใส่ที่ ZORT
         </div>
       </div>
+      </ZortLookFold>
 
       {err && <div className="text-[12.5px] text-red-800 bg-red-50 border border-red-300 rounded-md px-3.5 py-2.5 mt-3">{err}</div>}
       <WriteResult r={res} />
