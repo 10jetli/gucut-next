@@ -34,6 +34,9 @@ import StoreScopeLine, { StoreScopeInline } from '@/components/zort/StoreScopeLi
 import StorePicker, { storeLabel, type StoreId } from '@/components/zort/StorePicker'
 import StoreEcho from '@/components/zort/StoreEcho'
 import Link from 'next/link'
+import { ลิงก์ใบขาย } from '@/lib/sale-link'
+import NoImportButton from '@/components/zort/NoImportButton'
+import { HEAD_BTN } from '@/components/zort/headBtn'
 import { fmtMoney, fmtNum } from '@/lib/format'
 import { RETURN_ORDER_STATUS, zortWord } from '@/lib/zort-words'
 import { toThai, thaiMoment } from '@/lib/recipe-fresh'
@@ -360,7 +363,7 @@ export default function ReturnOrdersPage() {
                 {/* 📐 โหมดเหมือน ZORT (18 ต.ค. 2569): หัวจอ ZORT มีแค่ "จำนวน N รายการ, มูลค่าทั้งหมด X"
                     ⇒ วงเล็บไม่นับใบยกเลิก + ที่มาของข้อมูล ย้ายเข้า ⓘ (คำเต็มใน title) · ขอบเขต "เฉพาะ N ใบ" ยังขึ้นบนจอเสมอ */}
                 {เหมือนZORT && (
-                  <span className="text-gray-400 cursor-help ml-1" title={[
+                  <span className="zort-note-inline text-gray-400 cursor-help ml-1" title={[
                     ใช้ยอดกระจก && typeof mt!.amountExcludingVoided === 'number' && mt!.countExcludingVoided !== mt!.count
                       ? `ไม่นับใบยกเลิก ${fmtNum(mt!.count! - (mt!.countExcludingVoided ?? 0))} ใบ = ${fmtMoney(mt!.amountExcludingVoided)}` : '',
                     d?.applied?.source === 'mirror' ? 'ใบคืนของ (CN-) ตอนค้นหาอ่านจากกระจกของเรา (ไม่ได้ค้น = อ่านสดจาก ZORT)' : 'ใบคืนของ (CN-) อ่านสดจาก ZORT',
@@ -368,7 +371,8 @@ export default function ReturnOrdersPage() {
                   ].filter(Boolean).join('\n')}>ⓘ</span>
                 )}
                 {/* 📐 โหมดเหมือน ZORT: กล่องขอบเขตต่อท้ายยอดเงินที่มันเตือน (ป้ายขอบเขตต้องอยู่ติดตัวเลข) · inline-block ⇒ ตอนพับไม่เพิ่มความสูง ตารางเริ่มตำแหน่งเดียวกับ ZORT */}
-                {เหมือนZORT && กล่องขอบเขต && <span className="inline-block align-middle ml-3 font-['Boon',sans-serif]">{กล่องขอบเขต}</span>}
+                {เหมือนZORT && <>{' | '}<Link href="/core/receive" className="text-[#337ab7] hover:underline" title="ตรวจนับ/รับของเข้า: ใส่เลขที่ใบที่จอรับสินค้า">ตรวจสอบการนับสินค้าเข้า</Link></>}
+                {เหมือนZORT && กล่องขอบเขต && <span className="zort-note-inline align-middle ml-3 font-['Boon',sans-serif]">{กล่องขอบเขต}</span>}
                 {!เหมือนZORT && <>
                 {' | '}
                 <span className="text-gray-400">
@@ -387,6 +391,11 @@ export default function ReturnOrdersPage() {
         actions={
           <>
             {/* 🔁 ปุ่ม "รีเฟรช" เอาออก 16 ต.ค. 2569 — ZORT รับคืนสินค้า /Buy/list?sttype=1 (หัวจอ "รายการรับคืนสินค้าเข้า") ไม่มี (อ่านปุ่ม+ฟังก์ชันทั้งหน้า · แก้ที่อ้างผิดจอ 16 ต.ค. 2569) */}
+            <NoImportButton ของ="ใบรับคืน" />
+            {เหมือนZORT && (
+              <button type="button" disabled className={`${HEAD_BTN} cursor-not-allowed opacity-60`} style={{ background: '#4165ed' }}
+                title="ยังสร้างใบรับคืนจากที่นี่ไม่ได้ — ระบบเรายังเขียนใบรับคืนเข้า ZORT ไม่ได้ · สร้างที่ ZORT">สร้าง</button>
+            )}
           </>
         }
       />
@@ -413,7 +422,7 @@ export default function ReturnOrdersPage() {
             zortPlaceholder="พิมพ์คำค้นหา" /* คำในช่องของ ZORT (REA 20 ต.ค. 2569) */
             advanced={<LinkText onClick={() => setAdvOpen((v) => !v)}>ค้นหาขั้นสูง</LinkText>}
             /* 📐 โหมดเหมือน ZORT: ตัวเลือกร้านมาอยู่ขวาของช่องค้นหา (ZORT ไม่มีแถวเลือกร้าน · วัดจอใบซื้อ 51.0 → 27.1) */
-            right={เหมือนZORT ? (
+            right={เหมือนZORT && store === 'z2' ? (
               <StorePicker value={store} disabled={loading}
                 onChange={(v) => { setStore(v); load(q, v) }}
                 ต่อท้าย={d?.storeScope ? <span className="text-[11.5px] text-gray-400 cursor-help" title={`🏬 ${d.storeScope}`}>ⓘ</span> : undefined} />
@@ -547,11 +556,17 @@ export default function ReturnOrdersPage() {
                             className={ROW_LINK}>{r.number || DASH}</Link>
                         : (r.number || DASH)}
                     </td>
-                    <td className={`${TD} text-gray-600`}>{r.reference || DASH}</td>
+                    <td className={`${TD} text-gray-600`}>{r.reference
+                      /* ZORT: เลขอ้างอิงเป็นลิงก์ไปใบขาย · ของเราพาไปค้นเลขนั้นในรายการขาย */
+                      ? <Link href={ลิงก์ใบขาย(r.reference, r.date)} onClick={(e) => e.stopPropagation()} className="text-[#337ab7] hover:underline">{r.reference}</Link>
+                      : DASH}</td>
                     <td className={TD}>
                       {/* ⚠️ แสดงตามที่ท่อส่งมาตรง ๆ — ชื่อที่ยังเป็นดาวคือ **มาร์เก็ตเพลสปิดมาเอง**
                           ไม่ใช่เราปิด และเราแกะคืนไม่ได้ ⇒ ห้ามเขียนบนจอว่า "ระบบปิดชื่อไว้" */}
-                      {r.customer || DASH}
+                      {r.customer && !/\*{3,}/.test(r.customer)
+                        /* ชื่อที่มาร์เก็ตเพลสปิดเป็นดาว จับคู่ผู้ติดต่อไม่ได้ ⇒ ไม่ทำลิงก์ */
+                        ? <Link href={`/core/customers/detail?name=${encodeURIComponent(r.customer)}`} onClick={(e) => e.stopPropagation()} className="text-[#337ab7] hover:underline">{r.customer}</Link>
+                        : (r.customer || DASH)}
                     </td>
                     {/* ⚠️ ไม่มีมูลค่า ≠ มูลค่า 0 — ท่ออาจไม่ส่งช่องนี้มา ต้องขึ้นขีด ไม่ใช่ ฿0 */}
                     {/* ⚠️ คอลัมน์นี้ใช้ช่อง `amount` ของ ZORT — **ไม่ได้พิสูจน์ว่านั่นคือยอดคืนของใบ**
@@ -615,6 +630,14 @@ export default function ReturnOrdersPage() {
               onGo={(off) => load(q, store, from, to, Math.floor(off / LIMIT) + 1)}
             />
           </div>
+          {/* ร้านที่สอง (z2) เป็นเมนูที่ท่านเพิ่มเอง — โหมดเหมือน ZORT พับไว้ใต้ตารางแบบจอรายการซื้อ · เลือก z2 แล้วขึ้นบนหัวตาราง */}
+          {เหมือนZORT && store !== 'z2' && (
+            <div className="mt-3">
+              <ZortLookFold tone="gray" สรุป="ⓘ เลือกดูร้านอื่น (หน้าร้าน z2)">
+                <StorePicker value={store} disabled={loading} onChange={(v) => { setStore(v); load(q, v) }} />
+              </ZortLookFold>
+            </div>
+          )}
           {เหมือนZORT && ปุ่มส่งออก}
 
           {/* ✅ ด่านเทียบหน้าที่จอขอ กับหน้าที่ท่อใช้จริง — เส้นนี้ส่ง `page` กลับมาให้
