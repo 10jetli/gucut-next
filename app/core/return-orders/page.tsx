@@ -45,6 +45,7 @@ import ErrorBox, { isSkip } from '@/components/ui/ErrorBox'
 import { TD_DATE, TH_NO, TD_NO, ROW_LINK,
   PageHead, SearchRow, LinkText, TableWrap, TH, THR, TD, TDR,
   EmptyState, Pill, relDay, thaiDate, EndpointMissing, RowMenu, THC, TDC, คลังใต้ป้าย, PaymentPill,
+  RowCheck, BulkBar, TH_CHECK, TD_CHECK,
 } from '@/components/zort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import ExportButton from '@/components/zort/ExportButton'
@@ -202,6 +203,13 @@ export default function ReturnOrdersPage() {
   useEffect(() => { load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const rows = Array.isArray(d?.rows) ? d!.rows! : []
+  const [picked, setPicked] = useState<string[]>([])
+  const [copyMsg, setCopyMsg] = useState('')
+  const copyNumbers = async (list: string[]) => {
+    try { await navigator.clipboard.writeText(list.join(',')); setCopyMsg(`คัดลอกแล้ว ${list.length.toLocaleString('th-TH')} เลขที่ใบ`) }
+    catch { setCopyMsg('คัดลอกไม่สำเร็จ — เบราว์เซอร์ไม่อนุญาตให้เขียนคลิปบอร์ด') }
+    setTimeout(() => setCopyMsg(''), 6000)
+  }
   /* 🔴 **ไม่กรองซ้ำในเบราว์เซอร์แล้ว** — เซิร์ฟเวอร์กรองมาให้ทั้งชุดแล้ว
      กรองซ้ำที่นี่จะตัดแถวที่เซิร์ฟเวอร์จับคู่ได้แต่ตัวเราจับไม่ได้ (เช่นค้นจากช่องที่จอไม่ได้แสดง)
      ⇒ ตัวเลขบนจอกับตัวเลขที่เซิร์ฟเวอร์นับจะไม่ตรงกันโดยไม่มีใครรู้ว่าทำไม */
@@ -523,6 +531,12 @@ export default function ReturnOrdersPage() {
               <thead className="bg-white border-b border-gray-200">
                 <tr>
                   <th className={TH_NO} style={{ width: 44 }}>#</th>
+                  {/* ☑️ ZORT มีช่องติ๊กหลังเลขลำดับ (คำสั่งชุดของ ZORT เขียนกลับ ⇒ ของเราคัดลอกเลขที่ใบได้อย่างเดียว) */}
+                  {เหมือนZORT && <th className={TH_CHECK} style={{ width: 22 }}>
+                    <RowCheck label="เลือกทั้งหน้า" checked={rows.length > 0 && picked.length === rows.length}
+                      indeterminate={picked.length > 0 && picked.length < rows.length}
+                      onChange={(v) => setPicked(v ? rows.map((r) => String(r.number)) : [])} />
+                  </th>}
                   <th className={TH}>วันที่</th>
                   <th className={TH}>รายการ</th>
                   <th className={TH}>อ้างอิง</th>
@@ -535,7 +549,7 @@ export default function ReturnOrdersPage() {
               </thead>
               <tbody>
                 {shown.length === 0 && (
-                  <EmptyState cols={9} icon="↩️"
+                  <EmptyState cols={เหมือนZORT ? 10 : 9} icon="↩️"
                     title={rows.length === 0 ? 'ยังไม่มีใบคืนของ' : 'ไม่พบใบในคำค้นนี้'}
                     detail={rows.length === 0
                       ? 'ZORT ตอบกลับมาว่าไม่มีใบคืนของสักใบ (ดึงสำเร็จ แต่ว่างจริง)'
@@ -544,6 +558,10 @@ export default function ReturnOrdersPage() {
                 {shown.map((r, i) => (
                   <tr key={`${r.number}-${i}`} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
                     <td className={TD_NO}>{i + 1}</td>
+                    {เหมือนZORT && <td className={TD_CHECK} onClick={(e) => e.stopPropagation()}>
+                      <RowCheck label={`เลือก ${r.number}`} checked={picked.includes(String(r.number))}
+                        onChange={(v) => setPicked((old) => (v ? [...old, String(r.number)] : old.filter((x) => x !== String(r.number))))} />
+                    </td>}
                     <td className={TD_DATE} title={thaiDate(r.date)}>
                       {r.date ? relDay(r.date) : DASH}
                     </td>
@@ -630,6 +648,17 @@ export default function ReturnOrdersPage() {
               onGo={(off) => load(q, store, from, to, Math.floor(off / LIMIT) + 1)}
             />
           </div>
+          {picked.length > 0 && (
+            <BulkBar>
+              <b>เลือก {picked.length.toLocaleString('th-TH')} ใบ</b>
+              <span className="text-gray-500">(เฉพาะหน้านี้)</span>
+              <button type="button" onClick={() => { void copyNumbers(picked) }}
+                className="font-medium text-gray-700 bg-white border border-gray-300 rounded-full px-3 py-1 hover:bg-gray-50">คัดลอกเลขที่ใบที่เลือก</button>
+              <button type="button" onClick={() => setPicked([])} className="text-blue-600 hover:underline">ล้างที่เลือก</button>
+              {copyMsg && <span className="text-gray-600">{copyMsg}</span>}
+              <span className="text-gray-500 basis-full">⚠️ คำสั่งชุดของ ZORT (Tag · ยกเลิก · พิมพ์) เขียนกลับไปที่ ZORT — ของเรายังทำไม่ได้ ทำได้แค่คัดลอกเลขที่ใบ</span>
+            </BulkBar>
+          )}
           {/* ร้านที่สอง (z2) เป็นเมนูที่ท่านเพิ่มเอง — โหมดเหมือน ZORT พับไว้ใต้ตารางแบบจอรายการซื้อ · เลือก z2 แล้วขึ้นบนหัวตาราง */}
           {เหมือนZORT && store !== 'z2' && (
             <div className="mt-3">
