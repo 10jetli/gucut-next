@@ -16,8 +16,10 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { fmtNum } from '@/lib/format'
 import { ลิงก์ใบขาย } from '@/lib/sale-link'
-import { TH_NO, PageHead, SearchRow, TableWrap, TH, TD, EmptyState, thaiDate } from '@/components/zort'
+import { TH_NO, PageHead, SearchRow, TableWrap, TH, TD, EmptyState, thaiDate, Tabs, RowCheck, BulkBar, TH_CHECK, TD_CHECK, RowMenu } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
+import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
+import { fetchAllPages, exportBlocked, downloadCsv, exportFilename, coverageText, thaiTimeCell } from '@/lib/csv-export'
 
 interface FileRow {
   fileid: string; docno?: string; docType?: string; filename?: string | null; kind?: string | null
@@ -32,6 +34,12 @@ interface FilesResp {
 /* ZORT ให้เลือก 10/20/50/100 ต่อหน้า (ตั้งต้น 20) · ท่อรับ limit ≤ 200 */
 const ต่อหน้าที่เลือกได้ = [10, 20, 50, 100]
 const ชนิดเอกสาร = (t?: string) => (t === 'order' ? 'รายการขาย' : t || '—')
+/* 📐 โหมดเหมือน ZORT (สเปก 30 พ.ย. 2569): แท็บบนการ์ดขาว ไม่มีตัวเลข · ข้อความตามจอ ZORT ตัวต่อตัว
+   🔴 ท่อ `list=files` รับแค่ q/limit/offset (applied มีแค่นั้น) และ docType ตอนนี้เป็น order ตายตัว ⇒ **ยังกรองชนิดไฟล์ไม่ได้**
+      ⇒ ทุกแท็บยกเว้น ทั้งหมด ปิดพร้อมเหตุ · ห้ามกรองในเครื่องแล้วอ้างว่าเป็นทั้งชุด (กรองได้แค่หน้าที่โหลดมา) */
+const เหตุแท็บปิด = 'ยังกรองไม่ได้ — ท่อรายการไฟล์รับแค่คำค้นเลขที่ใบ ยังไม่แยกชนิดไฟล์ (กรองในเครื่องจะได้แค่หน้าที่เปิดอยู่ ไม่ใช่ทั้งชุด)'
+const แท็บไฟล์ = ['Slip', 'ใบแปะกล่อง', 'ใบเสร็จรับเงิน', 'ใบทำกับภาษี', 'ใบแจ้งหนี้', 'ใบเสนอราคา', 'ใบหัก ณ ที่จ่าย']
+  .map((label) => ({ id: label, label, ปิดไว้: เหตุแท็บปิด }))
 const ขนาด = (b?: number | null) => (typeof b !== 'number' ? '—' : b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`)
 
 export default function FilesPage() {
@@ -69,12 +77,67 @@ export default function FilesPage() {
 
   const rows = data?.files ?? []
   const total = typeof data?.total === 'number' ? data.total : null
+  /* ☑️ โหมดเหมือน ZORT: ช่องติ๊กรายแถว — ทำได้แค่คัดลอกชื่อไฟล์ (คำสั่งอื่นของ ZORT เช่นลบ = เขียนกลับ ห้ามทำ) */
+  const เลือก = useRowPick(rows, (f) => f.fileid, data)
+  const { msg: copyMsg, copy: คัดลอก } = useCopyList()
+  /* 📤 โหมดเหมือน ZORT: ลิงก์ "Export Excel" ต่อท้ายบรรทัดสรุป — ส่งออก **รายการไฟล์** (ชื่อ ประเภท รายการ โดย วันที่) ไม่มีตัวไฟล์
+     ใช้ชิ้นกลางเดียวกับ ExportButton (ไล่ทุกหน้า · ไม่ครบ = ไม่ให้ไฟล์ออก · หัวไฟล์บอกเวลา/ขอบเขต/ความครบ) แต่วาดเป็นลิงก์แบบ ZORT */
+  const [ส่งออก, setส่งออก] = useState<{ busy: boolean; got: number; err: string }>({ busy: false, got: 0, err: '' })
+  const ส่งออกรายการไฟล์ = async () => {
+    setส่งออก({ busy: true, got: 0, err: '' })
+    const needle = คำค้น.trim()
+    try {
+      const { rows: all, coverage } = await fetchAllPages<FileRow>(async (off, limit) => {
+        const qs = new URLSearchParams({ list: 'files', limit: String(limit), offset: String(off) })
+        if (needle) qs.set('q', needle)
+        const r = await fetch(`/api/web/core?${qs}`)
+        const d: FilesResp = await r.json().catch(() => ({}))
+        if (!Array.isArray(d.files)) throw new Error(d.unknown ? 'อ่านคลังไฟล์ไม่ได้รอบนี้' : `ระบบหลังบ้านตอบผิดพลาด (HTTP ${r.status})`)
+        return { rows: d.files, total: typeof d.total === 'number' ? d.total : null, done: d.nextOffset === null }
+      }, { limit: 200, onProgress: (got) => setส่งออก((o) => ({ ...o, got })) })
+      const ห้าม = exportBlocked(coverage)
+      if (ห้าม) { setส่งออก({ busy: false, got: 0, err: ห้าม }); return }
+      const เวลา = new Date()
+      const ขอบเขต = needle ? `ค้นเลขที่ใบ "${needle}"` : 'ทุกไฟล์ในคลัง'
+      downloadCsv({
+        filename: exportFilename('รายการไฟล์', ขอบเขต, เวลา),
+        preamble: [
+          ['รายการไฟล์ (ส่งออกจาก admin.gucut.com)'],
+          ['เวลาที่ดึงข้อมูล', thaiTimeCell(เวลา.toISOString())],
+          ['ขอบเขตข้อมูล', ขอบเขต],
+          ['ความครบถ้วน', coverageText(coverage)],
+          ['หมายเหตุ', 'มีแต่รายชื่อไฟล์ ไม่มีตัวไฟล์ · ชื่อไฟล์อาจมีชื่อคน — ใช้ภายในร้านเท่านั้น · โดย/วันที่อัพโหลด ZORT ไม่ได้บันทึก'],
+          [''],
+        ],
+        header: ['ชื่อไฟล์', 'ประเภท', 'รายการ', 'โดย', 'วันที่อัพโหลด', 'วันที่เก็บเข้าคลัง'],
+        rows: all.map((f) => [f.filename ?? null, ชนิดเอกสาร(f.docType), f.docno ?? null, f.uploadedBy ?? null,
+          f.uploadedAt ? thaiDate(f.uploadedAt) : null, f.archivedAt ? thaiDate(f.archivedAt) : null]),
+      })
+      // ตรวจแล้ว: บันทึกการส่งออกล้ม ต้องไม่ทำให้จอบอกว่าส่งออกไม่สำเร็จ — ไฟล์ถึงมือผู้ใช้แล้ว (แบบเดียวกับ ExportButton)
+      void fetch('/api/export-log', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ screen: 'รายการไฟล์', scope: ขอบเขต, rows: all.length }) }).catch(() => {})
+      setส่งออก({ busy: false, got: 0, err: '' })
+    } catch (e) {
+      setส่งออก({ busy: false, got: 0, err: `ส่งออกไม่สำเร็จ: ${e instanceof Error ? e.message : String(e)}` })
+    }
+  }
   return (
     <div className="p-4 md:p-6">
       <PageHead
         title={เหมือนZORT ? 'จัดการไฟล์' : 'ไฟล์'}
         summary={total !== null
-          ? <span>จำนวน <b className={เหมือนZORT ? 'font-normal' : undefined}>{fmtNum(total)}</b> รายการ{คำค้น && typeof data?.totalAll === 'number' ? ` (จากทั้งหมด ${fmtNum(data.totalAll)})` : ''}</span>
+          ? <span>จำนวน <b className={เหมือนZORT ? 'font-normal' : undefined}>{fmtNum(total)}</b> รายการ{คำค้น && typeof data?.totalAll === 'number' ? ` (จากทั้งหมด ${fmtNum(data.totalAll)})` : ''}
+              {/* 📐 โหมดเหมือน ZORT: "| Export Excel" เป็นลิงก์สีฟ้าต่อท้ายบรรทัดสรุป */}
+              {เหมือนZORT && (
+                <>
+                  {' | '}
+                  <button type="button" onClick={() => { void ส่งออกรายการไฟล์() }} disabled={ส่งออก.busy}
+                    className="text-[#337ab7] hover:underline disabled:opacity-60" title="ส่งออกรายการไฟล์ (ชื่อไฟล์ ประเภท รายการ โดย วันที่) — ไม่มีตัวไฟล์">
+                    {ส่งออก.busy ? `กำลังส่งออก… (${fmtNum(ส่งออก.got)} รายการ)` : 'Export Excel'}
+                  </button>
+                  {ส่งออก.err && <span className="block text-[12.5px] text-amber-800 mt-1">⚠️ {ส่งออก.err}</span>}
+                </>
+              )}
+            </span>
           : undefined}
       />
 
@@ -92,11 +155,16 @@ export default function FilesPage() {
         </form>
       )}
 
+      {/* 📐 โหมดเหมือน ZORT: การ์ดขาวมีแท็บชนิดไฟล์ (ไม่มีตัวเลข) — ทุกแท็บยกเว้น ทั้งหมด ปิดพร้อมเหตุ เพราะท่อยังกรองชนิดไม่ได้ */}
+      {เหมือนZORT && (
+        <Tabs แถบขาว tabs={[{ id: 'all', label: 'ทั้งหมด' }, ...แท็บไฟล์]} active="all" onChange={() => {}} />
+      )}
       <TableWrap>
         <table className="w-full min-w-[820px]">
           <thead className="bg-white border-b border-gray-200">
             <tr>
               <th className={TH_NO} style={{ width: 44 }}>#</th>
+              {เหมือนZORT && <th className={TH_CHECK} style={{ width: 22 }}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
               <th className={TH}>ไฟล์</th>
               <th className={TH}>ประเภท</th>
               <th className={TH}>รายการ</th>
@@ -104,19 +172,21 @@ export default function FilesPage() {
               <th className={TH}>วันที่อัพโหลด</th>
               {/* ① คอลัมน์ที่ ZORT ไม่มี — วันที่ "เรา" เก็บไฟล์เข้าคลัง (ตอบคนละคำถามกับวันที่อัพโหลด) */}
               <th className={TH}>วันที่เก็บเข้าคลัง</th>
+              {เหมือนZORT && <th className={TH} style={{ width: 40 }}></th>}
             </tr>
           </thead>
           <tbody>
-            {สถานะ === 'loading' && <tr><td colSpan={7} className="py-6 text-center text-[12.5px] text-gray-400">กำลังโหลด…</td></tr>}
+            {สถานะ === 'loading' && <tr><td colSpan={เหมือนZORT ? 9 : 7} className="py-6 text-center text-[12.5px] text-gray-400">กำลังโหลด…</td></tr>}
             {(สถานะ === 'unknown' || สถานะ === 'error') && (
-              <EmptyState cols={7} icon="⚠️" title="ยังไม่รู้ว่ามีไฟล์อะไรบ้าง" detail={`ตารางนี้ว่างเพราะ${ผิด} — ไม่ได้แปลว่าไม่มีไฟล์`} />
+              <EmptyState cols={เหมือนZORT ? 9 : 7} icon="⚠️" title="ยังไม่รู้ว่ามีไฟล์อะไรบ้าง" detail={`ตารางนี้ว่างเพราะ${ผิด} — ไม่ได้แปลว่าไม่มีไฟล์`} />
             )}
             {สถานะ === 'ok' && rows.length === 0 && (
-              <EmptyState cols={7} icon="📁" title={คำค้น ? 'ไม่พบเลขที่ใบที่ค้น' : 'ยังไม่มีไฟล์ในคลัง'} detail={คำค้น ? 'ค้นได้เฉพาะเลขที่ใบ ลองพิมพ์เลขให้ครบ' : 'งานดึงสลิปเติมคลังทุกชั่วโมง'} />
+              <EmptyState cols={เหมือนZORT ? 9 : 7} icon="📁" title={คำค้น ? 'ไม่พบเลขที่ใบที่ค้น' : 'ยังไม่มีไฟล์ในคลัง'} detail={คำค้น ? 'ค้นได้เฉพาะเลขที่ใบ ลองพิมพ์เลขให้ครบ' : 'งานดึงสลิปเติมคลังทุกชั่วโมง'} />
             )}
             {สถานะ === 'ok' && rows.map((f, i) => (
               <tr key={f.fileid} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
                 <td className={`${TD} text-gray-500`}>{fmtNum((data?.offset ?? offset) + i + 1)}</td>
+                {เหมือนZORT && <td className={TD_CHECK}><RowCheck label={`เลือก ${f.filename || f.fileid}`} checked={เลือก.เลือกอยู่(f)} onChange={(v) => เลือก.สลับ(f, v)} /></td>}
                 <td className={TD}>
                   <span className="break-all">{f.filename || <span className="text-gray-400">(ไม่มีชื่อไฟล์)</span>}</span>
                   <span className={`block text-[11px] text-gray-400 ${เหมือนZORT ? 'zort-note' : ''}`}>{f.kind || '—'} · {ขนาด(f.bytes)}</span>
@@ -130,11 +200,35 @@ export default function FilesPage() {
                 <td className={`${TD} text-gray-400 text-[12px]`} title={f.uploadedBy ? undefined : 'ZORT ไม่ได้บันทึก'}>{f.uploadedBy || (เหมือนZORT ? '-' : 'ZORT ไม่ได้บันทึก')}</td>
                 <td className={`${TD} text-gray-400 text-[12px]`} title={f.uploadedAt ? undefined : 'API ของ ZORT ไม่ได้ส่งวันที่อัพโหลดมา'}>{f.uploadedAt ? thaiDate(f.uploadedAt) : เหมือนZORT ? '-' : 'ZORT ไม่ได้บันทึก'}</td>
                 <td className={`${TD} whitespace-nowrap`}>{f.archivedAt ? thaiDate(f.archivedAt) : '—'}</td>
+                {/* 📐 โหมดเหมือน ZORT: เมนู ⋮ ท้ายแถว — มีแค่คัดลอก (คำสั่งอื่นของ ZORT เช่นลบ เขียนกลับไปที่ ZORT ห้ามทำ) */}
+                {เหมือนZORT && (
+                  <td className={TD}>
+                    <RowMenu items={[
+                      { label: 'คัดลอกชื่อไฟล์', disabled: f.filename ? undefined : 'ไฟล์นี้ไม่มีชื่อไฟล์ให้คัดลอก',
+                        onClick: () => { void คัดลอก([String(f.filename)], 'ชื่อไฟล์') } },
+                      { label: 'คัดลอกเลขที่รายการ', disabled: f.docno ? undefined : 'ไฟล์นี้ไม่ได้ผูกกับเลขที่รายการ',
+                        onClick: () => { void คัดลอก([String(f.docno)], 'เลขที่รายการ') } },
+                    ]} />
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
         </table>
       </TableWrap>
+
+      {เหมือนZORT && (เลือก.ที่เลือก.length > 0 || copyMsg) && (
+        <BulkBar>
+          {เลือก.ที่เลือก.length > 0 && <b>เลือก {fmtNum(เลือก.ที่เลือก.length)} ไฟล์</b>}
+          {เลือก.ที่เลือก.length > 0 && <span className="text-gray-500">(เฉพาะหน้านี้)</span>}
+          {เลือก.ที่เลือก.length > 0 && (
+            <CopyBtn label="คัดลอกชื่อไฟล์" values={เลือก.ที่เลือก.map((f) => String(f.filename ?? '')).filter(Boolean)}
+              onCopy={(v) => { void คัดลอก(v, 'ชื่อไฟล์') }} emptyWhy="ไฟล์ที่เลือกไม่มีชื่อไฟล์" />
+          )}
+          {เลือก.ที่เลือก.length > 0 && <button type="button" onClick={เลือก.ล้าง} className="text-blue-600 hover:underline">ล้างที่เลือก</button>}
+          {copyMsg && <span className="text-gray-600">{copyMsg}</span>}
+        </BulkBar>
+      )}
 
       {/* แถบท้ายตารางตามผัง ZORT: จำนวน N รายการ | จำนวนต่อหน้า */}
       <div className="flex flex-wrap items-center justify-between gap-2 mt-3 text-[12.5px] text-gray-500">
