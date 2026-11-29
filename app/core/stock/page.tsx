@@ -660,7 +660,8 @@ function CoreStockInner() {
         advanced={Array.isArray(data?.advancedFiltersSupported)
           ? <LinkText onClick={() => setAdvOpen((v) => !v)}>{advOpen ? 'ปิดค้นหาขั้นสูง' : 'ค้นหาขั้นสูง'}</LinkText>
           : undefined}
-        right={
+        /* โหมดเหมือน ZORT: ZORT ไม่มีดรอปดาวน์เรียงตรงนี้ ⇒ อยู่ใน ค้นหาขั้นสูง */
+        right={เหมือนZORT && !advOpen ? undefined :
           <>
             <span className="text-[12.5px] text-gray-500">เรียง</span>
             <select
@@ -752,7 +753,7 @@ function CoreStockInner() {
           เคยวางท้ายตารางแล้วไม่มีใครเห็น แม้แต่คนที่ตั้งใจหา (4 ก.ย. 2569) */}
       <MarketUnreliableBanner unreliable={data?.marketplacesUnreliable} />
       {/* คำอธิบายจุดส้มมุมโลโก้ — เดิมอยู่แค่ใน title ซึ่งมือถือไม่มี hover · โชว์เฉพาะตอนมีแถวที่เดาจริง */}
-      <MarketGuessNote rows={rows} />
+      {(!เหมือนZORT || advOpen) && <MarketGuessNote rows={rows} />}
 
       {error && <ErrorBox title="ดึงสินค้าไม่ได้">{error}</ErrorBox>}
       {loading && !data && <LoadingState />}
@@ -800,7 +801,8 @@ function CoreStockInner() {
             {/* 🎯 โหมดเหมือน ZORT (lib/โหมดเหมือนzort.ts): ZORT มีแถวนี้แถวเดียวเหนือแท็บ ⇒ ยุบของเราที่เคยกิน 3 แถว
                 (กล่องภาพถ่ายสต็อก · บรรทัดซ่อนบริการ · แถวตัวเลือกหมวด) มาไว้ซ้ายแถวนี้ — **ซ่อน ไม่ใช่ลบ**:
                 ข้อความเต็มอยู่ใน title และปุ่มแสดง/ซ่อนบริการยังกดได้ (วัด REA 18 ต.ค. 2569: ตารางของเราต่ำกว่า ZORT ~170px) */}
-            {เหมือนZORT && (
+            {/* ZORT ไม่มีแถวนี้ ⇒ โชว์ตอนเปิด ค้นหาขั้นสูง หรือเมื่อภาพสต็อกไม่ใช่ของวันนี้ (ต้องเห็นว่าเลขเก่า) */}
+            {เหมือนZORT && (advOpen || !!category || kind !== 'all' || (!!data?.day && String(data.day).slice(0, 10) !== new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10))) && (
               <div className="flex flex-wrap items-center gap-2 mr-auto text-[12px] text-gray-400">
                 {ตัวกรองหมวด}
                 <span className="cursor-help" title={`ตัวเลขนี้คือภาพถ่ายสต็อกของวันที่ ${thaiDate(data.day)} (ถ่ายตอนตี 1) ไม่ใช่ยอดสดวินาทีนี้`}>
