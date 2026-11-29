@@ -110,6 +110,7 @@ export default function LeadTimeGroupPage() {
         ใช้คำนวณว่า <b>ต้องสั่งของก่อนหมดกี่วัน</b> จึงจะไม่ขาดสต็อก
       </div>
 
+      {เหมือนZORT && <div className="h-[30px]" aria-hidden />}
       <TableWrap>
         <table className="w-full min-w-[900px]">
           <thead className="bg-white border-b border-gray-200">
@@ -125,12 +126,13 @@ export default function LeadTimeGroupPage() {
               <th className={THR}>Lead Time เฉลี่ย (วัน)</th>
               <th className={THR}>Lead Time สูงสุด (วัน)</th>
               <th className={THR}>จำนวนรายการสินค้า</th>
+              {เหมือนZORT && <th aria-hidden style={{ width: 32 }} />}
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td colSpan={เหมือนZORT ? 8 : 7} className="py-14 text-center">
-                {เหมือนZORT ? <div className="mb-3"><รูปโฟลเดอร์ว่าง /><p className="font-['Boon',sans-serif] text-[14px] text-[#868e96] mt-[25px]">ไม่มีข้อมูล</p></div> : <span className="text-[34px] block opacity-60">🗂️</span>}
+              <td colSpan={เหมือนZORT ? 9 : 7} className={เหมือนZORT ? "pt-[24px] pb-[20px] text-center" : "py-14 text-center"}>
+                {เหมือนZORT ? <div><รูปโฟลเดอร์ว่าง /><p className="font-['Boon',sans-serif] text-[14px] text-[#868e96] mt-[25px]">ไม่มีข้อมูล</p></div> : <span className="text-[34px] block opacity-60">🗂️</span>}
                 <div className={เหมือนZORT ? 'zort-note' : undefined}>
                 <p className="text-[14px] text-gray-800 mt-2">
                   {/* หลักฐาน+วันที่ยิงตรวจมาจากทะเบียน lib/zort-menu.ts และแสดงในกล่อง "หลักฐาน:" บนจอ (14 ก.ย. 2569) */}
