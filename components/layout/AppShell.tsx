@@ -29,6 +29,22 @@ export default function AppShell({ children, role }: AppShellProps) {
      ⇒ คนนอกเห็นโครงระบบทั้งแผงและชื่อนิติบุคคลฟรี ๆ · role ตัดสินฝั่งเซิร์ฟเวอร์
      จากคุกกี้ (layout.tsx) จึงเชื่อได้ตั้งแต่ render แรก — ไม่มีเปลือกกะพริบ */
   if (!role) return <main>{children}</main>
+  /* 📐 โหมดเหมือน ZORT: จอแพ็คสินค้า/รับสินค้าของ ZORT เป็นจอเต็ม ไม่มีเมนูข้าง (ภาพ /Pickandpack/Main 29 พ.ย. 2569)
+     แถบบนมีแค่โลโก้ (ของเราใช้โลโก้เราเอง กดกลับหน้ารายการขาย) · ปุ่ม ⓘ หมายเหตุยังอยู่ */
+  if (เหมือนZORT && (pathname === '/core/packing/pack' || pathname === '/core/receive')) {
+    return (
+      <div className="min-h-screen bg-[#eef1fa]">
+        <header className="bg-white h-[50px] flex items-center px-4 md:px-[150px] shadow-sm">
+          <a href="/core/sales" className="flex items-center gap-2" title="กลับหน้ารายการขาย">
+            <span className="w-7 h-7 rounded-md bg-[#231F20] flex items-center justify-center"><span className="text-[12.5px] font-black text-white leading-none">G</span></span>
+            <span className="text-[16px] font-black tracking-tight text-[#231F20]">gucut <span className="text-orange-500">Ai</span></span>
+          </a>
+        </header>
+        <main className="max-w-[1141px] mx-auto px-4 md:px-0 pt-[50px]">{children}</main>
+        <ZortNotesToggle />
+      </div>
+    )
+  }
   const [collapsed, setCollapsed] = useState(false)
   const [ready, setReady] = useState(false)
   const [hiddenGroups, setHiddenGroups] = useState<Record<string, boolean>>({})
