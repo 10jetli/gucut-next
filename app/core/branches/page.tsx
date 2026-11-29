@@ -39,6 +39,8 @@ interface Warehouse {
    *  ⇒ ต้อง +7 แล้วเขียนกำกับว่าเป็นเวลาไทย และ **แสดงคู่กับตัวเลขเสมอ**
    *     เพราะมูลค่าขยับได้ทั้งวัน — เลขที่ไม่มีเวลากำกับจะถูกอ่านว่าเป็นของสด */
   valueCollectedAt?: string
+  /** 1 ใช้งาน · 0 ปิดใช้ใน ZORT · null = ไม่รู้ (ห้ามระบายแดง) — ท่อเพิ่ม 30 พ.ย. 2569 */
+  active?: number | null
 }
 interface WarehouseSales { code: string; orders: number; amount: number }
 
@@ -51,6 +53,9 @@ const คลังที่ถูกลบยังไม่รู้ = 'ท่�
 
 /** เกณฑ์ที่ถือว่ารอบคัดมูลค่าค้าง (ชม.) — ตัวคัดวิ่งทุกชั่วโมง ⇒ ข้ามไป 2 รอบติดยังไม่เตือน เกิน 3 ชม. เตือน · ที่เดียว ใช้ทั้งสองโหมด */
 const เกณฑ์คัดค้างชม = 3
+
+/** ZORT ระบายแดงที่รหัส/ชื่อ/วันเคลื่อนไหวของคลังที่ปิดใช้ · ไม่รู้สถานะ (null) = ไม่แดง */
+const ปิดใช้ = (w: { active?: number | null }) => เหมือนZORT && w.active === 0
 
 export default function CoreBranchesPage() {
   const [rows, setRows] = useState<Warehouse[]>([])
@@ -351,14 +356,14 @@ export default function CoreBranchesPage() {
                   return (
                     <tr key={w.code} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
                       <td className={TD_NO}>{หน้าปัจจุบัน * หน้าละ + i + 1}</td>
-                      <td className={`${TD} text-gray-700 font-medium whitespace-nowrap`}>{w.code}</td>
+                      <td className={`${TD} font-medium whitespace-nowrap ${ปิดใช้(w) ? '' : 'text-gray-700'}`} style={ปิดใช้(w) ? { color: '#f25757' } : undefined} title={ปิดใช้(w) ? 'คลังนี้ปิดใช้งานใน ZORT' : undefined}>{w.code}</td>
                       {/* 🔗 ทางเข้าจอรายละเอียด — ZORT มี `/Warehouse/Details?wid=` ของเราเพิ่งทำ 5 ต.ค. 2569
                              ก่อนหน้านี้แถวนี้เป็น **ทางตัน** กดแล้วไม่ไปไหน (ใบเทียบ ZORT ข้อ 13)
                           ⚠️ ของเราใช้ **รหัสคลัง** เป็นกุญแจ ไม่ใช่ `wid` ตัวเลขของ ZORT
                              เพราะท่อส่ง `code` มา ไม่ได้ส่ง id ของ ZORT (ช่อง `id` อยู่ใน zortFields แต่ท่อไม่ส่งต่อ) */}
                       <td className={TD}>
                         <Link href={`/core/branches/${encodeURIComponent(w.code)}`}
-                          className={ROW_LINK}>{w.name || w.code}</Link>
+                          className={ROW_LINK} style={ปิดใช้(w) ? { color: '#f25757' } : undefined}>{w.name || w.code}</Link>
                       </td>
                       <td className={TD}>
                         <span className="text-gray-600">ทั่วไป</span>
@@ -390,7 +395,7 @@ export default function CoreBranchesPage() {
                           ? <span className={เหมือนZORT ? 'font-bold' : undefined} style={{ color: w.stockValue === 0 && !เหมือนZORT ? '#f25757' : '#13af82' }}>{fmtMoney(w.stockValue)}</span>
                           : <span className="text-gray-300" title="ท่อยังไม่เคยคัดมูลค่าของคลังนี้ — ไม่ใช่ว่าคลังไม่มีของ (คลังที่ไม่มีของจะขึ้นเลข 0 สีแดง)">—</span>}
                       </td>
-                      <td className={TD}>
+                      <td className={TD} style={ปิดใช้(w) ? { color: '#f25757' } : undefined}>
                         {w.movedAt
                           /* ⚠️ **ห้ามตัด 10 ตัวแรกก่อนส่งเข้า thaiDate** — ค่านี้มีโซน `+07:00` ติดมา
                              thaiDate อ่านโซนเองได้ถูกอยู่แล้ว · การตัดทิ้งไปก่อนแปลว่าถ้าท่อเปลี่ยนไปส่งแบบ UTC
