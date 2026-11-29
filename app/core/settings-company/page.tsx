@@ -25,6 +25,8 @@ import { useCallback, useEffect, useState } from 'react'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox from '@/components/ui/ErrorBox'
 import { PageHead, BtnGhost, Pill, TableWrap, TH, THR, TD, TDR } from '@/components/zort'
+import ZortLookFold from '@/components/zort/ZortLookFold'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { SettingsNav } from '@/components/zort/SettingsNav'
 import { fmtNum } from '@/lib/format'
 
@@ -218,12 +220,15 @@ export default function SettingsCompanyPage() {
      ก่อน endpoint ขึ้นเว็บ จะไม่มี seller/licensee ⇒ จอขึ้นสถานะรอ ไม่ใช่พัง
      (บทเรียน orderfacets: ยิงเส้นที่ยังไม่ deploy ได้ 200 พร้อม body คนละชุด) */
   const ready = !!(d?.seller || d?.licensee)
+  // กล่องเอกสารพับในโหมดเหมือน ZORT — แต่ใบที่หมดอายุ/เหลือไม่ถึงเกณฑ์ต้องกางให้เห็นเอง
+  const มีใบใกล้หมด = [d?.licenses, d?.trademarks, (d as { distributorships?: Doc[] } | null | undefined)?.distributorships]
+    .some((ชุด) => Array.isArray(ชุด) && ชุด.some((x) => ['red', 'orange'].includes(expiryTone(x.expires).tone)))
 
   return (
     <div className="p-4 md:p-6">
       <PageHead
         title="ข้อมูลบริษัท/ร้านค้า"
-        summary={
+        summary={เหมือนZORT ? undefined :
           <>
             ข้อมูลนิติบุคคลและเอกสารตามกฎหมายที่ระบบใช้อ้างอิงจริง
             {' | '}
@@ -259,6 +264,7 @@ export default function SettingsCompanyPage() {
               ⚠️ แต่ถ้าไม่เขียน คนเทียบสองจอจะเห็นจอเราสั้นกว่ามาก แล้วสรุปว่า "ยังทำไม่เสร็จ"
                  ทั้งที่เป็นการตัดสินใจ ⇒ ต่างกับ "ลืมทำ" คนละเรื่อง
               📖 สเปกเต็มของ 10 แท็บอยู่ที่ `~/claude-shared/สเปก-ตั้งค่า-ZORT-10แท็บ.md` */}
+          <ZortLookFold tone="gray" สรุป="ⓘ แท็บอื่นของ ZORT เราไม่ได้ทำเป็นจอตั้งค่า">
           <p className="text-[11.5px] text-gray-500 mb-3 leading-relaxed">
             ℹ️ <b>ZORT แบ่งจอนี้เป็น 10 แท็บ · จอเราครอบแท็บแรกอย่างเดียว</b> (วัดจอเขา 4 ต.ค. 2569) —
             {' '}แท็บที่เหลือคือ <b>ตั้งค่าโปรแกรม · เอกสาร · ช่องทางจัดส่ง · ช่องทางการขาย · SMS ·
@@ -276,6 +282,7 @@ export default function SettingsCompanyPage() {
             {' '}· <a href="/core/setting-tracking" className="underline text-blue-700">Tracking &amp; Analytics</a>
             {' '}(เดิมไม่มีทางเข้าจากจอนี้เลย ⇒ เติมลิงก์ 4 ต.ค. 2569)
           </p>
+          </ZortLookFold>
           {/* ── ฟอร์มตามผังภาพ 84/85 — สองส่วน: ข้อมูลบริษัท/ร้านค้า + ข้อมูลติดต่อ ──
               ⚠️ ช่องที่ท่อไม่ส่ง = กล่องเส้นประพร้อมเหตุผล **ห้ามพิมพ์ค่าจาก ZORT ใส่เอง**
                  (สาขา/เบอร์/อีเมล เห็นในภาพ 84 แต่แหล่งความจริงคือไฟล์ต้นทางฝั่งหน้าร้าน)
@@ -305,6 +312,10 @@ export default function SettingsCompanyPage() {
           </div>
 
           {/* 🔴 สองนิติบุคคล — ห้ามยุบรวม · ฟอร์มข้างบนคือ "ผู้ขาย" เท่านั้น */}
+          <ZortLookFold
+            เปิดไว้={มีใบใกล้หมด}
+            tone={มีใบใกล้หมด ? 'amber' : 'gray'}
+            สรุป={มีใบใกล้หมด ? '⚠️ มีเอกสารตามกฎหมายหมดอายุหรือใกล้หมดอายุ' : 'ⓘ ผู้ผลิต/ผู้ถือใบอนุญาต และเอกสารตามกฎหมาย'}>
           <div className="mb-5">
             <PartyCard
               role="ผู้ผลิต/ผู้นำเข้า · ผู้ถือใบอนุญาตเลื่อยโซ่ยนต์ — คนละนิติบุคคลกับผู้ขายข้างบน"
@@ -360,6 +371,7 @@ export default function SettingsCompanyPage() {
               </p>
             </div>
           )}
+          </ZortLookFold>
         </>
       )}
 
