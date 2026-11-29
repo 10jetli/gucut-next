@@ -101,7 +101,14 @@ export default function MarketplaceDashboardPage() {
       /* ยิงแยกก้อน: ถ้าเส้นนี้ยังไม่มีหรือช้า **ห้ามทำให้จอหลักพัง** ⇒ catch แล้วปล่อยเป็น null (= ยังไม่รู้) */
       const u = await fetch('/api/web/core?shopeeunlisted=1')
         .then((x) => x.json()).catch(() => null)
-      setData({ ...r, unlisted: (u && !u.error && u.unlisted) ? u.unlisted : null })
+      /* ชื่อร้านกับจำนวนลิสติ้งอยู่ในเส้น connections (ฝั่งท่อเพิ่ม 29 พ.ย. 2569) · null = ไม่รู้ ห้ามโชว์ 0 */
+      const c = await fetch('/api/web/core?connections=1').then((x) => x.json()).catch(() => null)
+      const counts: Record<string, Counts> = { ...(r.marketplaceCounts ?? {}) }
+      for (const m of (c?.groups?.marketplace ?? []) as { name?: string; shopName?: string | null; listedCount?: number | null }[]) {
+        const id = String(m.name ?? '').toLowerCase().split(' ')[0]
+        counts[id] = { ...counts[id], store: m.shopName ?? counts[id]?.store ?? null, listed: typeof m.listedCount === 'number' ? m.listedCount : counts[id]?.listed ?? null }
+      }
+      setData({ ...r, marketplaceCounts: counts, unlisted: (u && !u.error && u.unlisted) ? u.unlisted : null })
     } catch (e) {
       setError(String(e instanceof Error ? e.message : e))
       setData(null)
@@ -200,13 +207,13 @@ export default function MarketplaceDashboardPage() {
                   </div>
 
                   <p className="text-[12.5px] text-gray-500">
-                    {c?.store || <span className="text-gray-400">ท่อยังไม่ส่งชื่อร้านมา</span>}
+                    {c?.store || <span className="text-gray-400">{เหมือนZORT ? p.name : 'ท่อยังไม่ส่งชื่อร้านมา'}</span>}
                   </p>
 
                   <div className="flex items-end justify-between gap-2 mt-3 pt-3 border-t border-gray-100">
-                    <span className="text-[12.5px] text-gray-600 leading-snug">
-                      ลงขายอยู่ตอนนี้
-                      <span className="block text-[11.5px] text-gray-400">
+                    <span className="text-[12.5px] text-gray-600 leading-snug" title="จำนวนลิสติ้งที่ลงขายจริง — ZORT นับสินค้าที่เชื่อมต่อไว้ ซึ่งไม่เปิดให้ดึง">
+                      {เหมือนZORT ? 'จำนวนสินค้าที่ลงขาย' : 'ลงขายอยู่ตอนนี้'}
+                      <span className={`block text-[11.5px] text-gray-400 ${เหมือนZORT ? 'zort-note' : ''}`}>
                         นับเฉพาะที่เปิดขายจริง — ZORT นับ &ldquo;ที่เชื่อมต่อไว้&rdquo; จึงมากกว่า
                       </span>
                     </span>

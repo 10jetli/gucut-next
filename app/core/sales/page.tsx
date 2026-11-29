@@ -36,6 +36,8 @@ import ไอคอนZ from '@/components/zort/ZortIcon'
 import { คลาสวันซ้าย, คลาสวันขวา, ลูกศรวัน, ป้ายแสดง } from '@/components/zort/dateSelect'
 
 interface Row {
+  /** จำนวนรายการชำระ / มีลิงก์แชร์ — null = ZORT ไม่ส่งช่องมา (ห้ามวาดไอคอน) */
+  payCount?: number | null; hasLink?: number | null
   id: string; source: string; number: string; channel: string
   status: string; amount: number; customer: string; order_date: string
   // ── สามช่องที่ ZORT มีแต่จอเรายังไม่มี (ภาพ 01-รายการขาย.jpg) ──
@@ -1453,12 +1455,13 @@ export default function CoreSalesPage() {
                   <th className={THR} style={กว้างZ(50)}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={THC} style={กว้างZ(67)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={THC} style={กว้างZ(75)}><SortHead label="ชำระเงิน" field="payStatus" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  {เหมือนZORT && <th className={TH} style={{ width: 52 }} aria-label="การชำระเงินและลิงก์"></th>}
                   <th className={TH} style={{ width: 40 }}></th>
                 </tr>
               </thead>
               <tbody>
                 {rows.length === 0 && (
-                  <EmptyState cols={12} icon="🧾"
+                  <EmptyState cols={เหมือนZORT ? 13 : 12} icon="🧾"
                     /* 🔴 **เลขศูนย์ต้องมีขอบเขตกำกับ** — "ไม่พบใบขาย" เฉย ๆ อ่านได้ว่า "ไม่มีออเดอร์เลย"
                        ฝั่งท่อวัดเอง 19 ก.ย. 2569: `q=zzzz` ⇒ total **868 → 0** และคำตอบ**ไม่มีคีย์ `q` เลย**
                        ⇒ คนอ่านสรุปว่าไม่มีออเดอร์ ทั้งที่มี 868 ใบ · ท่อเติม `applied` ให้แล้ว (b393950)
@@ -1599,6 +1602,23 @@ export default function CoreSalesPage() {
                         ? <PaymentPill value={r.pay_status} />
                         : <span className="text-gray-300">—</span>}
                     </td>
+                    {/* ไอคอนสองตัวท้ายแถวแบบ ZORT — ท่อส่ง payCount/hasLink (29 พ.ย. 2569) · ไม่ส่ง = ไม่วาด */}
+                    {เหมือนZORT && (
+                      <td className={`${TD} whitespace-nowrap`}>
+                        <span className="inline-flex items-center gap-1.5 text-[#495057]">
+                          {typeof r.payCount === 'number' && (
+                            <span title={`การชำระเงิน ${r.payCount.toLocaleString('th-TH')} รายการ`} className={r.payCount > 0 ? '' : 'opacity-30'}>
+                              <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10.5h18" /></svg>
+                            </span>
+                          )}
+                          {typeof r.hasLink === 'number' && (
+                            <span title={r.hasLink ? 'มีลิงก์ของใบ (เปิดดูที่ ZORT)' : 'ใบนี้ไม่มีลิงก์'} className={r.hasLink ? '' : 'opacity-30'}>
+                              <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" /></svg>
+                            </span>
+                          )}
+                        </span>
+                      </td>
+                    )}
                     <td className={`${TD} text-right`} onClick={(e) => e.stopPropagation()}>
                       <RowMenu
                         items={[

@@ -18,7 +18,8 @@ import { PageHead, Pill, TableWrap, TH, TD, thaiDate, RowMenu, PILL_ZORT_CLASS ,
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 
-interface Line { sku?: string; name?: string; qty?: number }
+interface Line {
+  unit?: string | null; sku?: string; name?: string; qty?: number }
 interface Resp {
   live?: boolean; number?: string; status?: string; date?: string
   from?: string; to?: string; tracking?: string
@@ -275,7 +276,7 @@ function Inner() {
                           <span>{l.name || '—'}</span>
                         </span>
                       </td>
-                      <td className={`${TD} text-right tabular-nums`}>{typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH') : '—'}</td>
+                      <td className={`${TD} text-right tabular-nums whitespace-nowrap`}>{typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH') : '—'}{l.unit ? ` ${l.unit}` : ''}</td>
                     </tr>
                   ))}
                 </tbody>
