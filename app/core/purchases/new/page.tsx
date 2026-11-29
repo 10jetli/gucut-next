@@ -10,10 +10,9 @@
 // ✅ **ยกเลิกใบได้** — VoidPurchaseOrder ผ่านท่อ gucut-web POST ?voidpo (ยิงจริง 14 ก.ย. 2569: PO-202609001 → อ่านกลับ Voided)
 //    ⚠️ จอนี้ยังไม่มีปุ่มยกเลิก ⇒ ใบที่ส่งผิดต้องให้คนมีสิทธิ์ยกเลิกผ่านท่อ หรือเข้าจัดการใน ZORT
 //    ⇒ จอนี้จึงบังคับซ้อมก่อนเหมือนจอใบเสนอราคา และผูกสถานะซ้อมกับ "เนื้อหา" ไม่ใช่ "การกดปุ่ม"
-import { หัวมีไอคอน } from '@/components/zort/ZortForm'
+import { แถวZ, ยังส่งไม่ได้, หัวมีไอคอน } from '@/components/zort/ZortForm'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
-import FieldOff from '@/components/zort/FieldOff'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -123,7 +122,7 @@ function NewPurchaseOrderInner() {
   }, [vendor, note, clean, ref, sig, quick, priced, total, paid, paymentMethod])
 
   return (
-    <div className="p-4 md:p-6 max-w-[900px]">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px]' : 'max-w-[900px]'}`}>
       {/* ZORT มีลิงก์ย้อนกลับเหนือหัวจอ (อ่านจอจริง 29 พ.ย. 2569) */}
       {เหมือนZORT && <Link href="/core/purchases" className="text-[12.5px] text-[#337ab7] hover:underline">‹ รายการซื้อ</Link>}
       <PageHead
@@ -181,29 +180,23 @@ function NewPurchaseOrderInner() {
              ซ้าย ข้อมูล: รายการ · วันที่ · อ้างอิง · ประเภทภาษี  ·  ขวา ผู้ติดต่อ: ชื่อ · รหัส · เบอร์ · อีเมล · ที่อยู่
            ช่องที่ใช้ได้เป็น state ตัวเดิม (vendor · note) — body ที่ส่ง addpo ไม่เปลี่ยน · ช่องที่ยังส่งไม่ได้วาดไว้แต่ปิด */
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-[30px] mb-[30px]">
-          <section className="bg-white rounded-[6px] p-5 space-y-3">
+          <section className="bg-white rounded-[6px] p-6 shadow-[0_3px_6px_#4165ed1a]">
             <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
-            <FieldOff ป้าย="รายการ *" เหตุ="ZORT ออกเลขที่ใบให้เองตอนบันทึก — ท่อไม่ได้ส่งเลขที่ใบไป" />
-            <FieldOff ป้าย="วันที่ *" เหตุ={เหตุช่องใบซื้อ} />
-            <FieldOff ป้าย="อ้างอิง" เหตุ={เหตุช่องใบซื้อ} />
-            <FieldOff ป้าย="ประเภทภาษี" เหตุ={เหตุช่องใบซื้อ} />
-            <label className="block">
-              <span className={FORM_LABEL}>หมายเหตุ</span>
-              <input value={note} onChange={(e) => setNote(e.target.value)}
-                className={`${FORM_INPUT} mt-1`} placeholder="ไม่ใส่ก็ได้" />
-            </label>
+            <ยังส่งไม่ได้ label="รายการ" />
+            <ยังส่งไม่ได้ label="วันที่" />
+            <ยังส่งไม่ได้ label="อ้างอิง" />
+            <ยังส่งไม่ได้ label="ประเภทภาษี" />
+            <แถวZ label="หมายเหตุ"><input value={note} onChange={(e) => setNote(e.target.value)}
+                className={FORM_INPUT} placeholder="ไม่ใส่ก็ได้" /></แถวZ>
           </section>
-          <section className="bg-white rounded-[6px] p-5 space-y-3">
+          <section className="bg-white rounded-[6px] p-6 shadow-[0_3px_6px_#4165ed1a]">
             <หัวมีไอคอน รูป="👤">ผู้ติดต่อ</หัวมีไอคอน>
-            <label className="block">
-              <span className={FORM_LABEL}>ชื่อผู้ติดต่อ</span>
-              <input value={vendor} onChange={(e) => setVendor(e.target.value)}
-                className={`${FORM_INPUT} mt-1`} placeholder="ไม่ใส่ก็ได้" />
-            </label>
-            <FieldOff ป้าย="รหัสผู้ติดต่อ" เหตุ={เหตุช่องใบซื้อ} />
-            <FieldOff ป้าย="เบอร์โทรศัพท์ผู้ติดต่อ" เหตุ={เหตุช่องใบซื้อ} />
-            <FieldOff ป้าย="อีเมลผู้ติดต่อ" เหตุ={เหตุช่องใบซื้อ} />
-            <FieldOff ป้าย="ที่อยู่ผู้ติดต่อ" เหตุ={เหตุช่องใบซื้อ} />
+            <แถวZ label="ชื่อผู้ติดต่อ"><input value={vendor} onChange={(e) => setVendor(e.target.value)}
+                className={FORM_INPUT} placeholder="ไม่ใส่ก็ได้" /></แถวZ>
+            <ยังส่งไม่ได้ label="รหัสผู้ติดต่อ" />
+            <ยังส่งไม่ได้ label="เบอร์โทรศัพท์ผู้ติดต่อ" />
+            <ยังส่งไม่ได้ label="อีเมลผู้ติดต่อ" />
+            <ยังส่งไม่ได้ label="ที่อยู่ผู้ติดต่อ" />
           </section>
           <p className="lg:col-span-2 -mt-4 text-[11.5px] text-gray-500">ช่องสีเทา = ยังส่งไม่ได้ · {เหตุช่องใบซื้อ} · ช่องทางจัดส่ง/วันที่ส่งสินค้า/Tracking No./ส่วนลด/ภาษีมูลค่าเพิ่ม ของ ZORT ก็ยังส่งไม่ได้ด้วยเหตุเดียวกัน</p>
         </div>
