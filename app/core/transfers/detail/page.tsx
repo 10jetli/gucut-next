@@ -30,7 +30,8 @@ function wh(code: string | undefined, names: Record<string, string>) {
   const c = String(code ?? '').trim()
   if (!c) return <span className="text-gray-400">—</span>
   const n = names[c]
-  return <span className="text-gray-800">{n ? `${n} (${c})` : c}</span>
+  /* โหมดเหมือน ZORT: ชื่อคลังอย่างเดียว (จอ ZORT ไม่ต่อท้ายรหัส) · รหัสยังดูได้จาก title */
+  return <span className="text-gray-800" title={c}>{n ? (เหมือนZORT ? n : `${n} (${c})`) : c}</span>
 }
 
 function Inner() {
@@ -190,7 +191,8 @@ function Inner() {
                   ['วันที่', thaiDate(d.date, 'เต็ม')],
                   /* 📐 ZORT แถว ไป = ชื่อคลังปลายทางอย่างเดียว (ภาพ TF-202610025 20 ต.ค. 2569: "โกดัง") · ใบที่มีต้นทาง แยกแถว จาก ไว้ก่อน */
                   ...(d.from ? [['จาก', wh(d.from, names)] as const] : []),
-                  ['ไป', <>{d.to ? (names[String(d.to).trim()] || wh(d.to, names)) : wh(d.to, names)}{whErr && (d.from || d.to) && <span className="block text-[11.5px] text-amber-700 mt-0.5">⚠️ ดึงชื่อคลังไม่ได้ — ที่เห็นคือ<b>รหัสคลัง</b> ไม่ใช่ชื่อ</span>}</>],
+                  /* ZORT ไม่แสดงแถว ไป เมื่อว่างและใบมีต้นทาง (ใบปรับ) — อ่านจอ 29 พ.ย. 2569 */
+                  ...(เหมือนZORT && !d.to && d.from ? [] : [['ไป', <>{d.to ? (names[String(d.to).trim()] || wh(d.to, names)) : wh(d.to, names)}{whErr && (d.from || d.to) && <span className="block text-[11.5px] text-amber-700 mt-0.5">⚠️ ดึงชื่อคลังไม่ได้ — ที่เห็นคือ<b>รหัสคลัง</b> ไม่ใช่ชื่อ</span>}</>] as const]),
                   /* ZORT ไม่มีแถวเลขพัสดุ ⇒ ขึ้นเฉพาะใบที่มีเลขจริง (ใบไม่มีเลข ข้อมูลไม่หาย — ไม่มีอะไรให้แสดง) */
                   ...(d.tracking ? [['เลขพัสดุ', <span key="t" className="font-mono">{d.tracking}</span>] as const] : []),
                 ] as const).map(([k, v]) => (
