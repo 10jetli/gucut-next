@@ -198,7 +198,7 @@ export default function CoreBranchesPage() {
                 ⇒ ปุ่มที่กดแล้วเกิดอะไรขึ้นจริงแต่ไม่ใช่สิ่งที่คนตั้งใจ **หลอกกว่าปุ่มที่กดแล้วเงียบ**
                 ⇒ หน้านำเข้ายังไม่รับชนิดนี้ ⇒ ไม่มีปุ่ม (ฝั่งท่อกำชับ: ชนิดที่ยังไม่รับ อย่าให้ปุ่มโผล่) */}
             {เหมือนZORT && (
-              <button type="button" disabled title="ยังนำเข้าคลังจากไฟล์ไม่ได้ — หน้านำเข้าของเรายังไม่รับชนิดนี้" className={`${HEAD_BTN_GHOST} opacity-60 cursor-not-allowed`}>นำเข้าไฟล์ (Excel)</button>
+              <button type="button" disabled title="ยังนำเข้าคลังจากไฟล์ไม่ได้ — หน้านำเข้าของเรายังไม่รับชนิดนี้" className={`${HEAD_BTN_GHOST} cursor-not-allowed`}>นำเข้าไฟล์ (Excel)</button>
             )}
             <Link href="/core/branches/new"
               className={HEAD_BTN}

@@ -307,7 +307,7 @@ export default function CoreTransfersPage() {
                 ⇒ หน้านำเข้ายังไม่รับชนิดนี้ ⇒ ไม่มีปุ่ม (ฝั่งท่อกำชับ: ชนิดที่ยังไม่รับ อย่าให้ปุ่มโผล่) */}
             {/* โอนสินค้าจริงร้านทำที่เครื่องมือเดิมอยู่แล้ว ⇒ ปุ่มนี้พาไปของจริง ไม่ใช่หน้า soon */}
             {เหมือนZORT && (
-              <button type="button" disabled title="ยังนำเข้าใบโอนจากไฟล์ไม่ได้ — หน้านำเข้าของเรายังไม่รับชนิดนี้" className={`${HEAD_BTN_GHOST} opacity-60 cursor-not-allowed`}>นำเข้าไฟล์ (Excel)</button>
+              <button type="button" disabled title="ยังนำเข้าใบโอนจากไฟล์ไม่ได้ — หน้านำเข้าของเรายังไม่รับชนิดนี้" className={`${HEAD_BTN_GHOST} cursor-not-allowed`}>นำเข้าไฟล์ (Excel)</button>
             )}
             <Link href="/catalog/index.html#trf"
               className={HEAD_BTN}

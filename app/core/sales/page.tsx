@@ -1415,7 +1415,7 @@ export default function CoreSalesPage() {
             const มีไม่ยืนยัน = rows.some((r) => r.shipStatus && r.shipStatus !== '—' && r.shipStatusUnverified)
             if (!มีขนส่ง && !มีไม่ยืนยัน) return null
             return (
-              <p className="text-[11.5px] text-gray-500 mb-1.5 leading-snug">
+              <p className={`text-[11.5px] text-gray-500 mb-1.5 leading-snug ${เหมือนZORT ? 'zort-note' : ''}`}>
                 {มีขนส่ง && <>🚚 = สถานะขนส่งฝั่งแพลตฟอร์ม (ชี้ที่ไอคอนเห็นคำเต็ม)</>}
                 {มีขนส่ง && มีไม่ยืนยัน && <> · </>}
                 {มีไม่ยืนยัน && <><span className="text-amber-600">•</span> = คำแปลสถานะยังไม่ได้ยืนยันกับเอกสารทางการ</>}
