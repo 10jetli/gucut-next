@@ -135,3 +135,5 @@ button[aria-disabled="true"].disabled-readable {
 /* หมายเหตุประกอบในโหมดเหมือน ZORT — ซ่อนจนกว่าจะกดปุ่ม ⓘ (components/layout/ZortNotesToggle.tsx) */
 .zort-note { display: none; }
 body.show-notes .zort-note { display: block; }
+.zort-note-inline { display: none; }
+body.show-notes .zort-note-inline { display: inline; }

@@ -384,7 +384,7 @@ export default function LedgerScreen({
      📐 โหมดเหมือน ZORT: ช่องว่างของ ZORT มีแค่รูป + ไม่มีข้อมูล (ภาพ /Product/Variantlist 21 ต.ค. 2569) ⇒ ย้ายมาใต้ปุ่ม Export · ยังเห็นบรรทัดพับ ไม่ลบ */
   const โน้ตว่าง = (
     <>
-                <ZortLookFold tone="gray" สรุป={<>ⓘ จอนี้ใช้ทำอะไร และทำไมว่าง</>}>
+                <ZortLookFold ซ่อนได้ tone="gray" สรุป={<>ⓘ จอนี้ใช้ทำอะไร และทำไมว่าง</>}>
                 <p className="text-[12.5px] text-gray-500 mt-1 max-w-[520px] mx-auto leading-relaxed">
                   {purpose}
                   <br />
@@ -469,7 +469,7 @@ export default function LedgerScreen({
                     คนอ่านไม่มีทางรู้ว่าใครตรวจ ตรวจเมื่อไหร่ ลองชื่อไหนบ้าง แล้วจะเชื่อหรือไม่เชื่อก็ได้ทั้งคู่
                     ⇒ ดึงข้อความจากทะเบียน (ซึ่งมีวันที่และชื่อเส้นที่ลองยิง) มาแสดงตรงนี้ */}
                 {impossible && (
-                  <ZortLookFold tone="amber" สรุป={<>⚠️ หลักฐานว่าสร้าง/แก้ผ่าน ZORT ไม่ได้</>}>
+                  <ZortLookFold ซ่อนได้ tone="amber" สรุป={<>⚠️ หลักฐานว่าสร้าง/แก้ผ่าน ZORT ไม่ได้</>}>
                   <p className="text-[12.5px] text-red-900 bg-red-50 border border-red-200 rounded-md px-3 py-2 mt-3 max-w-[520px] mx-auto leading-relaxed text-left">
                     <b>หลักฐาน:</b> {impossible}
                     {reg?.meanwhile && <><br /><span className="text-red-800">ระหว่างนี้: {reg.meanwhile}</span></>}
@@ -499,7 +499,7 @@ export default function LedgerScreen({
           ? (เหมือนZORT && sumสั้นZORT
             /* 📐 โหมดเหมือน ZORT (เซลเพจ · DOM 21 ต.ค. 2569 "0 items" บรรทัดเดียว Boon 16): คำสั้นของ ZORT + วันที่ที่เห็น · เหตุผลเต็มอยู่ใน ⓘ */
             ? <span>ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)}: {sumสั้นZORT}{' '}
-                <span className="text-gray-400 cursor-help text-[14px]" title={`ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้${sumLabel ? ` — ${sumLabel}` : ''} · เลขนี้คือภาพจอ ณ วันนั้น ไม่ใช่ค่าสด`}>ⓘ</span></span>
+                <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title={`ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้${sumLabel ? ` — ${sumLabel}` : ''} · เลขนี้คือภาพจอ ณ วันนั้น ไม่ใช่ค่าสด`}>ⓘ</span></span>
             : <span>ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้{sumLabel ? <> — ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)} {sumLabel}</> : null}</span>)
           : !zortList
             ? <span>ยังไม่ได้ต่อกับ ZORT{sumLabel ? <> — ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)} {sumLabel}</> : null}</span>
@@ -520,7 +520,7 @@ export default function LedgerScreen({
                 /* 📐 ขึ้นต้นด้วยคำของ ZORT `จำนวน N รายการ` (หัวจอทุกหน้ารายการของเขา) แล้วค่อยบอกแหล่ง (15 ต.ค. 2569) */
                 /* 📐 โหมดเหมือน ZORT: ตัวเลขไม่หนา · ที่มา (ถาม ZORT สด) ย้ายเป็น ⓘ — ภาพ /Product/Variantlist 20 ต.ค. 2569 */
                 : เหมือนZORT
-                  ? <span>จำนวน {(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ <span className="text-gray-400 cursor-help text-[14px]" title="ถาม ZORT สดรอบนี้">ⓘ</span></span>
+                  ? <span>จำนวน {(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title="ถาม ZORT สดรอบนี้">ⓘ</span></span>
                   : <span>จำนวน <b>{(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ</b> · ถาม ZORT สดรอบนี้</span>}
         actions={
           <>
@@ -726,7 +726,7 @@ export default function LedgerScreen({
                   <div className="mt-[22px] font-['Boon',sans-serif]">
                     <p className="text-[16px] text-[#337ab7]">{ว่างZORT[0]}</p>
                     <p className="text-[13px] text-[#868e96] mt-1">{ว่างZORT[1]}</p>
-                    <p className="text-[11px] text-gray-300 mt-2">{zortAnswered ? 'ZORT ตอบแล้วว่าไม่มีรายการ' : 'อ่านจาก ZORT ตรง ๆ ไม่ได้ — ดูหลักฐานข้างล่าง'}</p>
+                    <p className="zort-note text-[11px] text-gray-300 mt-2">{zortAnswered ? 'ZORT ตอบแล้วว่าไม่มีรายการ' : 'อ่านจาก ZORT ตรง ๆ ไม่ได้ — ดูหลักฐานข้างล่าง'}</p>
                   </div>
                 ) : (
                 <p title={เหมือนZORT && zortAnswered && !zLoading && !zUnknown ? 'ZORT ตอบแล้วว่าไม่มีรายการ (ถามสำเร็จ ไม่ใช่ดึงไม่ได้)' : undefined}
@@ -741,7 +741,7 @@ export default function LedgerScreen({
                         /* 📐 โหมดเหมือน ZORT: คำว่างของ ZORT คือ "ไม่มีข้อมูล" · คำของเรา (ZORT ตอบแล้ว ไม่ใช่ดึงไม่ได้) อยู่ใน title ของย่อหน้า */
                         : zortAnswered ? (เหมือนZORT
                           /* คำของเราต้องเห็นได้โดยไม่ต้อง hover (CEO 21 ต.ค. 2569: มือถือ/แท็บเล็ตหน้าร้านไม่มี hover) */
-                          ? <>ไม่มีข้อมูล<span className="block text-[12px] text-gray-400 mt-0.5">ZORT ตอบแล้วว่าไม่มีรายการ (ถามสำเร็จ ไม่ใช่ดึงไม่ได้)</span></>
+                          ? <>ไม่มีข้อมูล<span className="zort-note text-[12px] text-gray-400 mt-0.5">ZORT ตอบแล้วว่าไม่มีรายการ (ถามสำเร็จ ไม่ใช่ดึงไม่ได้)</span></>
                           : 'ZORT ตอบแล้วว่าไม่มีรายการ')
                           /* 🗓️ **วันที่ยิงตรวจของคำนี้อยู่รายคีย์ในทะเบียน `lib/zort-menu.ts` ช่อง impossible**
                              (นับเมื่อ 16 ก.ย. 2569: 22 คีย์ · วันที่ยิงตรวจ 14 ก.ย. 2569 จำนวน 16 คีย์ · 15 ก.ย. 2569 จำนวน 2 คีย์)
@@ -885,7 +885,7 @@ export default function LedgerScreen({
           ? zortCols.ชื่อ.filter((n) => { const เรา = cols.map((c) => c.label); const แทน = zortCols.แทนด้วย ?? {}; return !เรา.includes(n) && !(แทน[n] && เรา.includes(แทน[n])) })
           : []
         return (
-      <ZortLookFold tone={ขาด.length ? 'amber' : 'gray'}
+      <ZortLookFold ซ่อนได้={!ขาด.length} tone={ขาด.length ? 'amber' : 'gray'}
         สรุป={ขาด.length ? <>⚠️ คอลัมน์ที่ ZORT มีแต่จอนี้ยังไม่มี: <b>{ขาด.join(' · ')}</b> · หมายเหตุผังจอ</> : <>ℹ️ หมายเหตุผังจอ — ชื่อคอลัมน์และปุ่มเทียบกับ ZORT</>}>
       {zortCols && (() => {
         const เรา = cols.map((c) => c.label).filter(Boolean)

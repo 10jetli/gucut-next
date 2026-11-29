@@ -8,7 +8,9 @@
 import type { ReactNode } from 'react'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
-export default function ZortLookFold({ สรุป, children, tone = 'amber', เปิดไว้ = false }: {
+export default function ZortLookFold({ สรุป, children, tone = 'amber', เปิดไว้ = false, ซ่อนได้ = false }: {
+  /** หมายเหตุประกอบล้วน — โหมดเหมือน ZORT ซ่อนไว้หลังปุ่ม ⓘ ลอย */
+  ซ่อนได้?: boolean
   /** บรรทัดเดียวที่ต้องพูดเรื่องหลักของกล่องให้ครบ (ไม่ใช่แค่ "หมายเหตุ") */
   สรุป: ReactNode
   children: ReactNode
@@ -18,7 +20,7 @@ export default function ZortLookFold({ สรุป, children, tone = 'amber', �
 }) {
   if (!เหมือนZORT) return <>{children}</>
   return (
-    <details className={`mb-2 text-[11.5px] ${tone === 'gray' && !เปิดไว้ && typeof สรุป === 'string' && สรุป.startsWith('ⓘ') ? 'zort-note' : ''}`} open={เปิดไว้}>
+    <details className={`mb-2 text-[11.5px] ${!เปิดไว้ && (ซ่อนได้ || (tone === 'gray' && typeof สรุป === 'string' && สรุป.startsWith('ⓘ'))) ? 'zort-note' : ''}`} open={เปิดไว้}>
       <summary className={`cursor-pointer select-none ${tone === 'amber' ? 'text-amber-800' : 'text-gray-500'}`}>
         {สรุป} <span className="text-gray-400">(กดเพื่ออ่าน)</span>
       </summary>
