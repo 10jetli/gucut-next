@@ -455,9 +455,12 @@ export default function CoreContactsPage() {
                  ⇒ เหตุย้ายมาอยู่ที่ตัวปุ่มเอง · คำอธิบายเต็มยังอยู่ใต้แถบแท็บเหมือนเดิม */
               { id: 'customer', label: 'ลูกค้า', ปิดไว้: hasType ? undefined : เหตุปิดแท็บ },
               { id: 'vendor', label: 'คู่ค้า', ปิดไว้: hasType ? undefined : เหตุปิดแท็บ },
+              /* ZORT วาง "+ เพิ่มหมวดหมู่" ต่อท้ายแท็บ (ภาพ /Contact/list) — กดแล้วไปหน้าบอกเหตุ (เราเขียนหมวดหมู่ผู้ติดต่อเข้า ZORT ไม่ได้) */
+              ...(เหมือนZORT ? [{ id: '__add', label: '+ เพิ่มหมวดหมู่' }] : []),
             ]}
             active={tab}
             onChange={(id) => {
+              if (id === '__add') { router.push('/core/soon/contact-group'); return }
               // ยังกรองจริงไม่ได้ — บอกตรง ๆ ดีกว่าพาไปแท็บที่ว่างเปล่า
               if (id && !hasType) return
               setTab(id)
@@ -465,11 +468,11 @@ export default function CoreContactsPage() {
             right={
               <span className="flex items-center gap-4">
                 {เหมือนZORT && !hasType && data?.byType != null && มีชนิดจริง < ชนิดพื้น && (
-                  <span className="text-[11.5px] text-gray-400 cursor-help" title={`แท็บลูกค้ากับคู่ค้ายังกดไม่ได้ — ชนิดผู้ติดต่อที่ ZORT ส่งมาเป็น Undefined เกือบทั้งฐาน (มีชนิดจริง ${fmtNum(มีชนิดจริง)} ราย จาก ${fmtNum(รวมทั้งฐาน)}) และในข้อมูลดิบไม่มีฟิลด์แยกลูกค้า/คู่ค้า ⇒ กรองแล้วได้ศูนย์เสมอ จึงเปิดไว้ให้ผังตรงแต่ยังกดไม่ได้\n\nนี่ไม่ใช่ช่องว่างของระบบเรา แต่เป็นช่องว่างของข้อมูลร้าน — แท็บเดียวกันใน ZORT ก็กรองไม่ได้ ถ้าอยากแยกต้องไปตั้งที่ ZORT ก่อน`}>ⓘ ทำไมแท็บลูกค้า/คู่ค้ากดไม่ได้</span>
+                  <span className="zort-note-inline text-[11.5px] text-gray-400 cursor-help" title={`แท็บลูกค้ากับคู่ค้ายังกดไม่ได้ — ชนิดผู้ติดต่อที่ ZORT ส่งมาเป็น Undefined เกือบทั้งฐาน (มีชนิดจริง ${fmtNum(มีชนิดจริง)} ราย จาก ${fmtNum(รวมทั้งฐาน)}) และในข้อมูลดิบไม่มีฟิลด์แยกลูกค้า/คู่ค้า ⇒ กรองแล้วได้ศูนย์เสมอ จึงเปิดไว้ให้ผังตรงแต่ยังกดไม่ได้\n\nนี่ไม่ใช่ช่องว่างของระบบเรา แต่เป็นช่องว่างของข้อมูลร้าน — แท็บเดียวกันใน ZORT ก็กรองไม่ได้ ถ้าอยากแยกต้องไปตั้งที่ ZORT ก่อน`}>ⓘ ทำไมแท็บลูกค้า/คู่ค้ากดไม่ได้</span>
                 )}
-                <Link href="/core/soon/contact-group" className="text-[12.5px] text-[#337ab7] hover:underline">
+                {!เหมือนZORT && <Link href="/core/soon/contact-group" className="text-[12.5px] text-[#337ab7] hover:underline">
                   + เพิ่มหมวดหมู่
-                </Link>
+                </Link>}
               </span>
             }
           />
