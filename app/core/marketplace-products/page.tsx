@@ -26,6 +26,7 @@ import ExportButton from '@/components/zort/ExportButton'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { skuScopeNote } from '@/lib/sku-scope'
 import ChannelGapsCard from '@/components/zort/ChannelGapsCard'
+import ZortLookFold from '@/components/zort/ZortLookFold'
 
 interface Row {
   sku: string; name: string; qty?: number; available?: number
@@ -58,7 +59,8 @@ interface Resp {
 /** ขนาดหน้าของตาราง — ใช้ทั้งตอนขอจากท่อและตอนเดินหน้า */
 /* 🔢 จำนวนต่อหน้า — ZORT ให้เลือก 10/20/50/100 ทุกจอรายการ
    เส้นนี้ยิง `list=stock` ซึ่งรับได้สูงสุด 200 ⇒ ทั้งสี่ค่าปลอดภัย */
-const PAGE_เริ่มต้น = 50
+/* 📐 โหมดเหมือน ZORT: ค่าตั้งต้น 20 ต่อหน้า (ภาพ /Marketplace/List 29 พ.ย. 2569) · นอกโหมด 50 เท่าเดิม */
+const PAGE_เริ่มต้น = เหมือนZORT ? 20 : 50
 /** เพดานรอบดึงของ **ทางถอย** (ท่อรุ่นเก่าที่ยังไม่รับ channel) · 2,672 ÷ 200 = 14 หน้า เผื่อโต 50% */
 const SWEEP_PAGE = 200
 const MAX_PAGES = 20
@@ -71,12 +73,16 @@ const PLATFORMS = [
   { id: 'tiktok', label: 'Tiktok Shop' },
   { id: 'gucut', label: 'เว็บร้าน' },
 ]
+/* 📐 โหมดเหมือน ZORT (ภาพ 30-ออนไลน์-สินค้าบนMarketplace 29 พ.ย. 2569): แถบแท็บมีแค่ Shopee · Lazada · Tiktok Shop ไม่มีตัวเลข
+   ⇒ แท็บของเราที่ ZORT ไม่มี (ทั้งหมด · เว็บร้าน · ยังไม่ได้ลงที่ไหนเลย) พับไว้ใต้ตาราง กดได้เหมือนเดิม ไม่ทิ้ง */
+const แท็บZORT = ['shopee', 'lazada', 'tiktok']
+const แท็บตั้งต้น = เหมือนZORT ? 'shopee' : 'all'
 
 export default function MarketplaceProductsPage() {
   const [rows, setRows] = useState<Row[]>([])
   const [meta, setMeta] = useState<Resp | null>(null)
   const [q, setQ] = useState('')
-  const [tab, setTab] = useState('all')
+  const [tab, setTab] = useState(แท็บตั้งต้น)
   const [page, setPage] = useState(0)
   const [PAGE, setPAGE] = useState(PAGE_เริ่มต้น)
   /** จำนวนต่อหน้าที่ยิงไปจริงล่าสุด (เหตุผลเดียวกับจอขนส่ง/เอกสารบัญชี) */
@@ -163,7 +169,7 @@ export default function MarketplaceProductsPage() {
     } catch { /* ไม่มีเลขดีกว่าเลขผิด */ }
   }, [])
 
-  useEffect(() => { load('all', 0, ''); loadCounts() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(แท็บตั้งต้น, 0, ''); loadCounts() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   /* 🔴 **เลขบนแท็บ: ไม่รู้ = ไม่โชว์เลข ห้ามนับจากแถวที่โหลดมาหน้าเดียว**
      บั๊กที่เจอบน production 12 ก.ย. 2569 (CEO เปิดจอจริงแล้วจับได้):
@@ -287,8 +293,10 @@ export default function MarketplaceProductsPage() {
       {/* ผังภาพ 83: breadcrumb กลับไป Marketplace Dashboard อยู่เหนือหัวจอ */}
       <Link href="/core/marketplace" className={ZORT_BACK_LINK}>‹ Marketplace Dashboard</Link>
       <PageHead
-        title="สินค้าบน Marketplace"
-        summary={
+        /* 📐 โหมดเหมือน ZORT: หัวจอ "ร้าน" ไม่มีบรรทัดจำนวน (ภาพ 29 พ.ย. 2569) — บรรทัดจำนวนรหัสพับไว้ใต้ตาราง
+           ⚠️ สถานะล้ม/ข้าม ยังขึ้นใต้หัวจอเหมือนเดิม (ห้ามซ่อนว่าดึงไม่ได้) */
+        title={เหมือนZORT ? 'ร้าน' : 'สินค้าบน Marketplace'}
+        summary={เหมือนZORT ? (error ? (isSkip(error) ? 'ยังทำงานส่วนนี้ต่อไม่ได้ — ดูเหตุผลข้างล่าง' : 'ดึงข้อมูลไม่สำเร็จ — ดูรายละเอียดข้างล่าง') : undefined) :
           /* 🔴 ล้มเหลวแล้วห้ามโชว์จำนวนรหัส — จะอ่านเป็น "คลังว่าง" ทั้งที่แค่ดึงไม่ได้ */
           error ? (isSkip(error) ? 'ยังทำงานส่วนนี้ต่อไม่ได้ — ดูเหตุผลข้างล่าง' : 'ดึงข้อมูลไม่สำเร็จ — ดูรายละเอียดข้างล่าง')
             : loading
@@ -323,6 +331,19 @@ export default function MarketplaceProductsPage() {
           </>
         }
       />
+
+      {/* 📐 โหมดเหมือน ZORT: ช่องค้นหาแคปซูลอยู่ใต้หัวจอทันที (ภาพ 29 พ.ย. 2569) · ไม่มีลิงก์ข้างช่อง ⇒ "ล้างคำค้น" ขึ้นเฉพาะตอนมีคำค้น
+          อยู่นอกบล็อก !loading ⇒ ช่องไม่ถูกถอดทิ้งระหว่างโหลด */}
+      {เหมือนZORT && (
+        <SearchRow
+          value={q}
+          onChange={goSearch}
+          onSubmit={() => doSearch(q)}
+          placeholder="รหัสสินค้า หรือชื่อสินค้า"
+          zortPlaceholder="ค้นหา"
+          advanced={q.trim() ? <LinkText onClick={() => doSearch('')}>ล้างคำค้น</LinkText> : undefined}
+        />
+      )}
 
       {error && <ErrorBox title="ดึงรายการสินค้าไม่ได้">{error}</ErrorBox>}
       {loading && rows.length === 0 && <LoadingState />}
@@ -378,7 +399,7 @@ export default function MarketplaceProductsPage() {
           {/* 💤 "เคยขายได้บนช่องทางนั้นแล้วเงียบ" — ท่อมีข้อมูลนี้มาตลอด ไม่มีจอไหนเคยแสดง
               CEO สั่งให้ทำ **แค่การ์ดสรุป** ไม่ใช่จอเต็ม เพราะการลงมือคืองานคน (เปิดหน้าร้านดูทีละรหัส)
               ⇒ รายละเอียดทั้งหมดและเงื่อนไขการถอดทิ้ง อยู่ในหัวไฟล์ของคอมโพเนนต์ */}
-          <ChannelGapsCard />
+          {!เหมือนZORT && <ChannelGapsCard />}
 
           {/* 🔴 กำลังใช้ทางถอย = ต้องเห็น ไม่ใช่ถอยเงียบ ๆ (กฎ fallbacks-must-announce) */}
           {serverFilter === false && (
@@ -398,6 +419,7 @@ export default function MarketplaceProductsPage() {
             </div>
           )}
 
+          {!เหมือนZORT && (
           <SearchRow
             value={q}
             onChange={goSearch}
@@ -406,14 +428,28 @@ export default function MarketplaceProductsPage() {
             zortPlaceholder="ค้นหา" /* คำในช่องของ ZORT (REA 20 ต.ค. 2569) */
             advanced={<LinkText onClick={() => doSearch('')}>ล้างคำค้น</LinkText>}
           />
+          )}
 
-          {/* ⚠️ ไม่มีตัวเลขบนแท็บ = ยังไม่ได้เลขจากท่อ **ต้องเขียนบอก** ไม่ใช่ปล่อยให้เดาเอง */}
-          {serverFilter && !counts && (
+          {/* ⚠️ ไม่มีตัวเลขบนแท็บ = ยังไม่ได้เลขจากท่อ **ต้องเขียนบอก** ไม่ใช่ปล่อยให้เดาเอง
+              (โหมดเหมือน ZORT แท็บไม่มีตัวเลขอยู่แล้ว ⇒ ไม่ต้องขึ้น) */}
+          {!เหมือนZORT && serverFilter && !counts && (
             <p className="text-[11.5px] text-gray-500 mb-1">
               กำลังขอจำนวนรายช่องทางจากเซิร์ฟเวอร์… — แท็บจะยังไม่มีตัวเลขจนกว่าจะได้ของจริง
               (ไม่โชว์ตัวเลขดีกว่าโชว์เลขที่นับจากหน้าเดียว)
             </p>
           )}
+          {เหมือนZORT ? (
+          <Tabs
+            แถบขาว
+            tabs={PLATFORMS.filter((p) => แท็บZORT.includes(p.id)).map((p) => ({ id: p.id, label: p.label,
+              ปิดไว้: เหตุไม่รู้(p.id) ? `${p.label}: ${เหตุไม่รู้(p.id)} — ยังไม่รู้ว่าลงขายอยู่กี่ตัว` : undefined }))}
+            active={tab}
+            onChange={goTab}
+            /* 📐 ZORT มีกล่องเลือกร้านมุมขวาของแถบ · ของเราไม่มีตัวกรองรายร้าน (ท่อกรองได้แค่รายช่องทาง) ⇒ วาดไว้แต่กดไม่ได้พร้อมเหตุ */
+            right={<select disabled aria-label="เลือกร้าน" title="เลือกร้านไม่ได้ — ท่อกรองสินค้าได้แค่รายช่องทาง ยังไม่แยกรายร้าน"
+              className="h-[34px] w-[46px] border border-[#ced4da] rounded bg-white text-[12px] cursor-not-allowed"><option value="">{''}</option></select>}
+          />
+          ) : (
           <Tabs
             tabs={[
               // ไม่มีเลขจากท่อ = ไม่ใส่ count ⇒ แท็บไม่โชว์ตัวเลข (ดีกว่าโชว์เลขของหน้าเดียว)
@@ -427,6 +463,7 @@ export default function MarketplaceProductsPage() {
             active={tab}
             onChange={goTab}
           />
+          )}
 
           {/* 🔴 **แท็บช่องทางซ้อนกันได้ อย่าเอาไปบวก** (วัดของจริง 18 ก.ย. 2569 ด้วยการกดทีละแท็บ)
               ทั้งหมด 2,674 · Shopee 52 + Lazada 1,629 + TikTok 43 + เว็บร้าน 2,010 + ยังไม่ได้ลง 580 = 4,314
@@ -434,10 +471,12 @@ export default function MarketplaceProductsPage() {
               ⚠️ แต่แท็บที่วางเรียงกันในแถบเดียว **สื่อว่าแยกกันคนละกอง** ⇒ คนบวกแล้วคิดว่าตัวเลขเพี้ยน
                  หรือแย่กว่านั้นคือเชื่อว่าเรามีสินค้า 4,314 รายการ
               🔑 กติกาเดียวกับ "อย่าเอาเลขคนละแหล่งมาวางคู่กัน" — ที่นี่แหล่งเดียวกัน แต่ **คนละแกน** */}
+          {!เหมือนZORT && (
           <p className="text-[11.5px] text-gray-500 mt-1">
             ℹ️ แท็บช่องทาง<b>ซ้อนกันได้</b> — สินค้าตัวเดียวลงหลายช่องทางพร้อมกันได้
             ⇒ <b>อย่าเอาตัวเลขของแต่ละช่องทางมาบวกกัน</b> (จะเกินจำนวนสินค้าจริง)
           </p>
+          )}
 
           <TableWrap>
             <table className="w-full min-w-[760px]">
@@ -450,22 +489,27 @@ export default function MarketplaceProductsPage() {
                       ใช้โลโก้บอกว่าลงที่ไหนแทน ซึ่งตอบคำถามเดียวกัน · คอลัมน์คงเหลือเป็นของเกินผัง เก็บไว้ */}
                   <th className={TH}>ลิงก์ Marketplace</th>
                   <th className={TH} title="ZORT มีสวิตช์เปิด/ปิดวางจำหน่าย — ของเราอ่านได้อย่างเดียว สั่งเปิดปิดต้องทำใน ZORT">วางจำหน่ายสินค้า ⓘ</th>
-                  <th className={THR}>คงเหลือ</th>
+                  {/* 📐 โหมดเหมือน ZORT: ZORT ไม่มีคอลัมน์คงเหลือ ⇒ ไม่วาดคอลัมน์ · ยอดคงเหลือยังอยู่ใน title ของชื่อสินค้า และในไฟล์ Export */}
+                  {!เหมือนZORT && <th className={THR}>คงเหลือ</th>}
                 </tr>
               </thead>
               <tbody>
                 {shown.length === 0 && (
-                  <EmptyState cols={6} icon="🛍" title="ไม่พบสินค้าในเงื่อนไขนี้"
-                    detail={needle ? 'ลองพิมพ์คำสั้นลง' : 'ลองเปลี่ยนแท็บช่องทาง'} />
+                  <EmptyState cols={เหมือนZORT ? 5 : 6} icon="🛍"
+                    /* แท็บช่องทางที่ถามไม่สำเร็จ ⇒ ตารางว่างแปลว่า "ไม่รู้" ไม่ใช่ "ไม่มี" (โหมดเหมือน ZORT เปิดที่แท็บ Shopee ตั้งแต่แรก) */
+                    title={เหตุไม่รู้(tab) ? `ยังไม่รู้ — ${เหตุไม่รู้(tab)}` : 'ไม่พบสินค้าในเงื่อนไขนี้'}
+                    detail={เหตุไม่รู้(tab) ? 'ตารางว่างเพราะยังไม่รู้สถานะช่องทางนี้ ไม่ใช่เพราะไม่ได้ลงขาย' : needle ? 'ลองพิมพ์คำสั้นลง' : 'ลองเปลี่ยนแท็บช่องทาง'} />
                 )}
                 {shown.map((r, i) => (
                   <tr key={r.sku} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
-                    <td className={`${TD} text-gray-400`}>{page * 50 + i + 1}</td>
+                    {/* โหมดเหมือน ZORT ต่อหน้าไม่ใช่ 50 ⇒ ลำดับต้องคิดจาก PAGE จริง (นอกโหมดคงสูตรเดิม) */}
+                    <td className={`${TD} text-gray-400`}>{(เหมือนZORT ? page * PAGE : page * 50) + i + 1}</td>
                     <td className={TD}>
                       <Link href={`/core/stock/${encodeURIComponent(r.sku)}`}
                         className="text-[#337ab7] hover:underline font-medium">{r.sku}</Link>
                     </td>
-                    <td className={`${TD} max-w-[380px] truncate`} title={r.name}>{r.name}</td>
+                    <td className={`${TD} max-w-[380px] truncate`}
+                      title={เหมือนZORT && typeof r.qty === 'number' ? `${r.name} · คงเหลือ ${fmtNum(r.qty)}` : r.name}>{r.name}</td>
                     <td className={TD}>
                       {(r.marketplaces ?? []).length > 0
                         ? <MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} />
@@ -483,12 +527,13 @@ export default function MarketplaceProductsPage() {
                           : <span className="inline-block text-[11.5px] text-gray-500 bg-gray-50 border border-gray-200 rounded px-2 py-0.5">ปิดการขาย</span>)
                         : <span className="text-gray-300" title="ทะเบียนสินค้าไม่ได้บอกสถานะตัวนี้มา">—</span>}
                     </td>
-                    <td className={TDR}>{fmtNum(r.qty)}</td>
+                    {!เหมือนZORT && <td className={TDR}>{fmtNum(r.qty)}</td>}
                   </tr>
                 ))}
               </tbody>
             </table>
 
+            {!เหมือนZORT && (
             <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white">
               <span className="text-[12.5px] text-gray-500">
                 แสดง {totalInTab === 0 ? 0 : fmtNum(page * PAGE + 1)}–{fmtNum(Math.min(page * PAGE + shown.length, totalInTab))}
@@ -504,10 +549,65 @@ export default function MarketplaceProductsPage() {
                 total={totalInTab} disabled={loading}
                 onGo={(off) => goPage(Math.max(0, Math.floor(off / PAGE)))} />
             </div>
+            )}
           </TableWrap>
+          {/* 📐 โหมดเหมือน ZORT: ใต้การ์ด ชิดขวา "จำนวน N รายการ | จำนวนต่อหน้า" + เลขหน้า (ภาพ 29 พ.ย. 2569)
+              🔴 ไม่รู้จำนวนของแท็บ (ท่อไม่ส่ง rowsMatched) ⇒ ไม่เขียนเลข ห้ามเอาจำนวนแถวหน้านี้มาแทน */}
+          {เหมือนZORT && (
+            <div className="flex flex-wrap items-center justify-end gap-3 mt-4">
+              <span className="text-[14px] text-[#868e96]">
+                {serverFilter && matched === null
+                  ? 'ยังไม่รู้จำนวนรายการ (ท่อไม่ได้ส่งมา)'
+                  : <>จำนวน {fmtNum(totalInTab)} รายการ</>}
+              </span>
+              <PageNav offset={page * PAGE} perPage={PAGE} rowsOnPage={shown.length}
+                onPerPage={(n) => { setPAGE(n); setPage(0); void load(tab, 0, q, n) }}
+                total={serverFilter && matched === null ? null : totalInTab} disabled={loading}
+                onGo={(off) => goPage(Math.max(0, Math.floor(off / PAGE)))} />
+            </div>
+          )}
           {เหมือนZORT && <div className="mt-[22px]">{ปุ่มส่งออก}</div>}
 
-          <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
+          {/* 📐 โหมดเหมือน ZORT: ของเราที่ ZORT ไม่มีที่วาง ⇒ พับรวมใต้ตาราง กดเปิดได้ครบ ไม่ทิ้ง
+              (เปิดค้างไว้เองเมื่อกำลังดูแท็บของเราที่ ZORT ไม่มี — ไม่ให้คนหลงว่าอยู่แท็บไหน) */}
+          {เหมือนZORT && (
+            <div className="mt-4">
+              <ZortLookFold ซ่อนได้ tone="gray" เปิดไว้={!แท็บZORT.includes(tab)}
+                สรุป="ⓘ มุมมองเพิ่มของเรา: ทั้งหมด · เว็บร้าน · ยังไม่ได้ลงที่ไหนเลย · จำนวนรหัสในคลัง · ช่องทางที่เช็ค · ช่องทางที่เงียบ">
+                <div className="text-[12.5px] text-gray-600 space-y-2">
+                  <p>
+                    {typeof meta?.total === 'number'
+                      ? <>จำนวน {fmtNum(meta.total)} รหัสในคลัง</>
+                      : <span className="text-gray-400">ยังไม่รู้จำนวนรหัสในคลัง (ท่อไม่ได้ส่งยอดรวมมา)</span>}
+                    {' · '}ลงขายอยู่จริงบนแต่ละเจ้า — ไม่ใช่ &ldquo;เชื่อมต่อไว้&rdquo; แบบที่ ZORT นับ
+                  </p>
+                  <Tabs
+                    tabs={[
+                      { id: 'all', label: 'ทั้งหมด', count: typeof meta?.total === 'number' ? meta.total : undefined },
+                      ...PLATFORMS.map((p) => ({ id: p.id, label: p.label, count: countOn(p.id),
+                        ปิดไว้: เหตุไม่รู้(p.id) ? `${p.label}: ${เหตุไม่รู้(p.id)} — ยังไม่รู้ว่าลงขายอยู่กี่ตัว` : undefined })),
+                      { id: 'none', label: 'ยังไม่ได้ลงที่ไหนเลย', count: noneCount },
+                    ]}
+                    active={tab}
+                    onChange={goTab}
+                  />
+                  <p className="text-[11.5px] text-gray-500">
+                    ℹ️ แท็บช่องทาง<b>ซ้อนกันได้</b> — สินค้าตัวเดียวลงหลายช่องทางพร้อมกันได้
+                    ⇒ <b>อย่าเอาตัวเลขของแต่ละช่องทางมาบวกกัน</b> (จะเกินจำนวนสินค้าจริง)
+                    {serverFilter && !counts && <> · ยังไม่ได้จำนวนรายช่องทางจากเซิร์ฟเวอร์ ⇒ แท็บยังไม่มีตัวเลข</>}
+                  </p>
+                  <div className="text-[11.5px] text-gray-500">
+                    <MarketCoverage checked={meta?.checkedMarketplaces}
+                      failed={meta?.marketplacesFailed} notConnected={meta?.marketplacesNotConnected}
+                      at={meta?.marketplacesAt} />
+                  </div>
+                  <ChannelGapsCard />
+                </div>
+              </ZortLookFold>
+            </div>
+          )}
+
+          <p className={`text-[11.5px] text-gray-400 mt-3 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
             {serverFilter
               ? <>✅ <b>ท่อกรองและนับให้ที่เดียว</b> (11 ก.ย. 2569) — จอโหลดเฉพาะหน้าที่เปิดดูจริง
                 เลขบนแท็บกับแถวในตารางมาจาก<b>ชุดเดียวกัน</b> จึงไม่มีทางไม่ตรงกัน ·</>
