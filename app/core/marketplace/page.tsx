@@ -149,7 +149,7 @@ export default function MarketplaceDashboardPage() {
         summary={เหมือนZORT ? (
           /* 📐 โหมดเหมือน ZORT: จอเขามีแต่หัวข้อ ไม่มีบรรทัดอธิบาย ⇒ เหลือเวลาที่ถามแพลตฟอร์ม + ⓘ */
           thaiHm(data?.marketplacesAt)
-            ? <span className="text-[12.5px] text-gray-500" title="ร้านที่ผูกไว้กับแต่ละแพลตฟอร์ม และจำนวนสินค้าที่เรามองเห็นบนเจ้านั้น">
+            ? <span className="zort-note-inline text-[12.5px] text-gray-500" title="ร้านที่ผูกไว้กับแต่ละแพลตฟอร์ม และจำนวนสินค้าที่เรามองเห็นบนเจ้านั้น">
                 ถามแพลตฟอร์มล่าสุด {thaiHm(data?.marketplacesAt)} น. (เวลาไทย) ⓘ</span>
             : undefined
         ) : (
@@ -206,8 +206,18 @@ export default function MarketplaceDashboardPage() {
                     </span>
                   </div>
 
+                  {เหมือนZORT ? (
+                    /* 📐 ผังการ์ด ZORT: ชื่อร้านตัวหนา + ป้ายจำนวนใต้ชื่อ (ซ้าย) · ตัวเลขชิดขวาแถวเดียวกัน (ภาพ /Marketplace/Dashboard 29 พ.ย. 2569) */
+                    <div className="flex items-end justify-between gap-2 mt-2">
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-semibold text-[#3e3e3e] truncate">{c?.store || p.name}</span>
+                        <span className="block text-[12.5px] text-gray-500" title="จำนวนลิสติ้งที่ลงขายจริง — ZORT นับสินค้าที่เชื่อมต่อไว้ ซึ่งไม่เปิดให้ดึง">จำนวนสินค้าที่ลงขาย</span>
+                      </span>
+                      <span className="text-[18px] font-semibold text-[#3e3e3e] leading-none shrink-0">{hasNumber ? fmtNum(listed) : '—'}</span>
+                    </div>
+                  ) : <>
                   <p className="text-[12.5px] text-gray-500">
-                    {c?.store || <span className="text-gray-400">{เหมือนZORT ? p.name : 'ท่อยังไม่ส่งชื่อร้านมา'}</span>}
+                    {c?.store || <span className="text-gray-400">ท่อยังไม่ส่งชื่อร้านมา</span>}
                   </p>
 
                   <div className="flex items-end justify-between gap-2 mt-3 pt-3 border-t border-gray-100">
@@ -221,6 +231,7 @@ export default function MarketplaceDashboardPage() {
                       {hasNumber ? fmtNum(listed) : '—'}
                     </span>
                   </div>
+                  </>}
 
                   {typeof c?.variants === 'number' && (
                     <p className="text-[11.5px] text-gray-500 mt-1.5">
@@ -368,7 +379,7 @@ export default function MarketplaceDashboardPage() {
             </ZortLookFold>
           )}
 
-          <ZortLookFold tone="gray" สรุป="เลขบนจอนี้มาจากไหน">
+          <ZortLookFold tone="gray" ซ่อนได้ สรุป="เลขบนจอนี้มาจากไหน">
           <Card>
             <p className="text-[12.5px] font-semibold text-gray-700 mb-2">เลขบนจอนี้มาจากไหน</p>
             <ul className="text-[12.5px] text-gray-600 space-y-1.5 leading-relaxed list-disc pl-4">
