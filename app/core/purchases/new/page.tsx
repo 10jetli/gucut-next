@@ -10,6 +10,7 @@
 // ✅ **ยกเลิกใบได้** — VoidPurchaseOrder ผ่านท่อ gucut-web POST ?voidpo (ยิงจริง 14 ก.ย. 2569: PO-202609001 → อ่านกลับ Voided)
 //    ⚠️ จอนี้ยังไม่มีปุ่มยกเลิก ⇒ ใบที่ส่งผิดต้องให้คนมีสิทธิ์ยกเลิกผ่านท่อ หรือเข้าจัดการใน ZORT
 //    ⇒ จอนี้จึงบังคับซ้อมก่อนเหมือนจอใบเสนอราคา และผูกสถานะซ้อมกับ "เนื้อหา" ไม่ใช่ "การกดปุ่ม"
+import { หัวมีไอคอน } from '@/components/zort/ZortForm'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import FieldOff from '@/components/zort/FieldOff'
@@ -181,7 +182,7 @@ function NewPurchaseOrderInner() {
            ช่องที่ใช้ได้เป็น state ตัวเดิม (vendor · note) — body ที่ส่ง addpo ไม่เปลี่ยน · ช่องที่ยังส่งไม่ได้วาดไว้แต่ปิด */
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-[30px] mb-[30px]">
           <section className="bg-white rounded-[6px] p-5 space-y-3">
-            <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">ข้อมูล</h2>
+            <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
             <FieldOff ป้าย="รายการ *" เหตุ="ZORT ออกเลขที่ใบให้เองตอนบันทึก — ท่อไม่ได้ส่งเลขที่ใบไป" />
             <FieldOff ป้าย="วันที่ *" เหตุ={เหตุช่องใบซื้อ} />
             <FieldOff ป้าย="อ้างอิง" เหตุ={เหตุช่องใบซื้อ} />
@@ -193,7 +194,7 @@ function NewPurchaseOrderInner() {
             </label>
           </section>
           <section className="bg-white rounded-[6px] p-5 space-y-3">
-            <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">ผู้ติดต่อ</h2>
+            <หัวมีไอคอน รูป="👤">ผู้ติดต่อ</หัวมีไอคอน>
             <label className="block">
               <span className={FORM_LABEL}>ชื่อผู้ติดต่อ</span>
               <input value={vendor} onChange={(e) => setVendor(e.target.value)}

@@ -1,6 +1,7 @@
 /* ชิ้นส่วนฟอร์มสร้างเอกสารแบบ ZORT (การ์ดขาว · ป้ายซ้าย ช่องขวา) — อ่านผังจาก /Sell/Add และ /Product/CreateMainProduct 29 พ.ย. 2569
  * ใช้ร่วม: สร้างรายการขาย · เพิ่มสินค้า · ประกาศระดับโมดูลเสมอ (ประกาศในคอมโพเนนต์จะทำให้ช่องพิมพ์หลุดโฟกัส) */
 import type { ReactNode } from 'react'
+import ZortCardTitle from './ZortCardTitle'
 
 export const การ์ด = 'bg-white rounded-md p-6 mt-4 shadow-[0_3px_6px_#4165ed1a]'
 export const หัวการ์ด = 'text-[16px] font-medium text-[#3e3e3e] mb-4'
@@ -17,4 +18,9 @@ export function แถวZ({ label, required, hint, children }: { label: string;
 
 export function ยังส่งไม่ได้({ label }: { label: string }) {
   return <แถวZ label={label}><input className={ปิด} disabled placeholder="ยังส่งไม่ได้" aria-label={`${label} (ยังส่งไม่ได้)`} /></แถวZ>
+}
+
+/** หัวการ์ดมีวงไอคอนแบบ ZORT */
+export function หัวมีไอคอน({ รูป, ห่างบน, children }: { รูป: string; ห่างบน?: boolean; children: string }) {
+  return <h2 className={`mb-4 m-0 ${ห่างบน ? 'mt-5' : ''}`}><ZortCardTitle รูป={รูป}>{children}</ZortCardTitle></h2>
 }

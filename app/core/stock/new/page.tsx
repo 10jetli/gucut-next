@@ -52,7 +52,7 @@
 //
 // 🚫 **ยังไม่เปิด และห้ามเปิดพร้อมกัน**: ลบสินค้าเป็นชุด · แก้ไขเป็นชุด (รอท่านประธานสั่งแยก)
 // 🚫 **ห้ามลบ TEST-20260918 ก่อน 20 ก.ย. 2569** (ต้องดูข้ามวันว่ามันเข้ากระจกเมื่อไหร่)
-import { การ์ด, หัวการ์ด, แถวZ, ยังส่งไม่ได้ } from '@/components/zort/ZortForm'
+import { การ์ด, แถวZ, ยังส่งไม่ได้, หัวมีไอคอน } from '@/components/zort/ZortForm'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -243,7 +243,7 @@ export default function NewProductPage() {
       <div className={การ์ด}>
         <div className="grid lg:grid-cols-2 gap-x-10">
           <div>
-            <h2 className={หัวการ์ด}>รายละเอียดสินค้า</h2>
+            <หัวมีไอคอน รูป="📄">รายละเอียดสินค้า</หัวมีไอคอน>
             <ยังส่งไม่ได้ label="คุณสมบัติ" />
             <แถวZ label="ประเภท">
               <span className="block pt-2 text-[13px] space-y-1">
@@ -272,7 +272,7 @@ export default function NewProductPage() {
               <แถวZ label="รูป" hint="สินค้าใหม่ต้องกรอกช่องนี้หรือช่องล่าง · จดไว้ฝั่งเรา ไม่ส่งเข้า ZORT"><input className={FORM_INPUT} value={f.รูป} onChange={set('รูป')} placeholder="ลิงก์รูป หรือ “ถ่ายแล้ว”" /></แถวZ>
               <แถวZ label="ยังไม่มีรูปเพราะ"><input className={FORM_INPUT} value={f.ไม่มีรูปเพราะ} onChange={set('ไม่มีรูปเพราะ')} placeholder="เช่น ของยังไม่เข้าคลัง" /></แถวZ>
             </div>
-            <h2 className={`${หัวการ์ด} mt-5`}>ตั้งค่า</h2>
+            <หัวมีไอคอน รูป="☰" ห่างบน>ตั้งค่า</หัวมีไอคอน>
             {['แสดงในหน้าสั่งซื้อ', 'Serial Number', 'ล็อต/วันหมดอายุ', 'สินค้าแถม'].map((t) => (
               <label key={t} className="block text-[13px] text-gray-400 mb-1" title="ยังส่งไม่ได้"><input type="checkbox" disabled className="mr-2" />{t}</label>
             ))}
@@ -280,7 +280,7 @@ export default function NewProductPage() {
         </div>
         <div className="grid lg:grid-cols-2 gap-x-10 mt-4">
           <div>
-            <h2 className={หัวการ์ด}>ราคาสินค้า</h2>
+            <หัวมีไอคอน รูป="฿">ราคาสินค้า</หัวมีไอคอน>
             <แถวZ label="ราคาขาย"><input className={FORM_INPUT} value={f.price} onChange={set('price')} placeholder="0" inputMode="decimal" /></แถวZ>
             <แถวZ label="ราคาซื้อ"><input className={FORM_INPUT} value={f.cost} onChange={set('cost')} placeholder="0" inputMode="decimal" /></แถวZ>
             <แถวZ label="VAT ขาย">
@@ -293,7 +293,7 @@ export default function NewProductPage() {
                 <option value="">ไม่ระบุ</option><option value="0">0</option><option value="1">1</option><option value="2">2</option>
               </select>
             </แถวZ>
-            <h2 className={`${หัวการ์ด} mt-5`}>ข้อมูลขนส่ง</h2>
+            <หัวมีไอคอน รูป="🚚" ห่างบน>ข้อมูลขนส่ง</หัวมีไอคอน>
             <แถวZ label="น้ำหนัก (กรัม)"><input className={FORM_INPUT} value={f.weight} onChange={set('weight')} placeholder="0" inputMode="decimal" /></แถวZ>
             <แถวZ label="ขนาด (กว้าง ยาว สูง) (ซม.)">
               <span className="grid grid-cols-3 gap-2">
@@ -307,7 +307,7 @@ export default function NewProductPage() {
       </div>
       <div className={การ์ด}>
         <div className="lg:w-1/2 lg:pr-5">
-          <h2 className={หัวการ์ด}>คลังสินค้า</h2>
+          <หัวมีไอคอน รูป="▦">คลังสินค้า</หัวมีไอคอน>
           <ยังส่งไม่ได้ label="ยอดยกมา" />
           <ยังส่งไม่ได้ label="สินค้าเข้าที่" />
         </div>

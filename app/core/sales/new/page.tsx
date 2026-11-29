@@ -23,7 +23,7 @@
 //    pricepernumber → totalprice → amount · **แต่เส้นนี้ท่อคิดให้ทุกชั้นเอง ไม่รับ amount จากจอ**
 //    ⇒ จอห้ามส่งยอดรวมไปเอง และต้องเอา `linesTotal` ที่ท่อคิด มาเทียบกับยอดที่จอคิด
 //       ต่างเมื่อไหร่ = คนละกติกา ต้องฟ้อง ไม่ใช่เลือกเชื่อข้างใดข้างหนึ่งเงียบ ๆ
-import { การ์ด, หัวการ์ด, ปิด, แถวZ, ยังส่งไม่ได้ } from '@/components/zort/ZortForm'
+import { การ์ด, ปิด, แถวZ, ยังส่งไม่ได้, หัวมีไอคอน } from '@/components/zort/ZortForm'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -241,7 +241,7 @@ export default function NewSalePage() {
       <>
       <div className={`${การ์ด} grid lg:grid-cols-2 gap-x-10`}>
         <div>
-          <h2 className={หัวการ์ด}>ข้อมูล</h2>
+          <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
           <แถวZ label="ประเภท"><span className="block pt-2 text-[13px]">ขายสินค้าออก</span></แถวZ>
           <ยังส่งไม่ได้ label="รายการ" />
           <ยังส่งไม่ได้ label="วันที่" />
@@ -250,7 +250,7 @@ export default function NewSalePage() {
           <ยังส่งไม่ได้ label="ประเภทภาษี" />
         </div>
         <div>
-          <h2 className={หัวการ์ด}>ลูกค้า</h2>
+          <หัวมีไอคอน รูป="👤">ลูกค้า</หัวมีไอคอน>
           <ยังส่งไม่ได้ label="ประเภทผู้เสียภาษี" />
           <แถวZ label="ชื่อลูกค้า" required><input className={inp} value={customer} onChange={(e) => setCustomer(e.target.value)} /></แถวZ>
           <ยังส่งไม่ได้ label="รหัสลูกค้า" />
@@ -261,7 +261,7 @@ export default function NewSalePage() {
       </div>
 
       <div className={การ์ด}>
-        <h2 className={หัวการ์ด}>สินค้า</h2>
+        <หัวมีไอคอน รูป="📦">สินค้า</หัวมีไอคอน>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px]">
             <thead className="bg-[#e8ecef]">
@@ -313,14 +313,14 @@ export default function NewSalePage() {
 
       <div className={`${การ์ด} grid lg:grid-cols-2 gap-x-10`}>
         <div>
-          <h2 className={หัวการ์ด}>ข้อมูลที่อยู่ผู้รับ</h2>
+          <หัวมีไอคอน รูป="📍">ข้อมูลที่อยู่ผู้รับ</หัวมีไอคอน>
           <ยังส่งไม่ได้ label="ชื่อผู้รับ" />
           <ยังส่งไม่ได้ label="เบอร์โทรศัพท์ผู้รับ" />
           <ยังส่งไม่ได้ label="อีเมลผู้รับ" />
           <แถวZ label="ที่อยู่/จัดส่ง"><textarea className={`${inp} min-h-[90px]`} value={address} onChange={(e) => setAddress(e.target.value)} /></แถวZ>
         </div>
         <div>
-          <h2 className={หัวการ์ด}>ข้อมูลการจัดส่งสินค้า</h2>
+          <หัวมีไอคอน รูป="🚚">ข้อมูลการจัดส่งสินค้า</หัวมีไอคอน>
           <ยังส่งไม่ได้ label="วันส่งสินค้า" />
           <ยังส่งไม่ได้ label="Tracking No." />
         </div>
@@ -328,7 +328,7 @@ export default function NewSalePage() {
 
       <div className={`${การ์ด} grid lg:grid-cols-2 gap-x-10`}>
         <div>
-          <h2 className={หัวการ์ด}>การชำระเงิน</h2>
+          <หัวมีไอคอน รูป="฿">การชำระเงิน</หัวมีไอคอน>
           <แถวZ label="รับชำระแล้ว (บาท)"><input className={inp} value={paid} onChange={(e) => setPaid(e.target.value)} inputMode="decimal" /></แถวZ>
           <แถวZ label="วิธีชำระเงิน">
             <select className={inp} value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
@@ -339,7 +339,7 @@ export default function NewSalePage() {
           <แถวZ label="เก็บเงินปลายทาง"><input type="checkbox" checked={cod} onChange={(e) => setCod(e.target.checked)} className="w-4 h-4 mt-2.5" /></แถวZ>
         </div>
         <div>
-          <h2 className={หัวการ์ด}>คลังสินค้า/สาขา</h2>
+          <หัวมีไอคอน รูป="▦">คลังสินค้า/สาขา</หัวมีไอคอน>
           <แถวZ label="การโอนสินค้า">
             <select
               className={inp}
@@ -466,6 +466,7 @@ export default function NewSalePage() {
       {err && <div className="text-[12.5px] text-red-800 bg-red-50 border border-red-300 rounded-md px-3.5 py-2.5 mt-3">{err}</div>}
 
       <div className="flex flex-wrap items-center gap-2 mt-4">
+        {เหมือนZORT && <Link href="/core/sales" className="mr-auto text-[14px] text-gray-500 px-4">กลับ</Link>}
         <button onClick={() => send(false)} disabled={busy || !ref || locked}
           className="rounded-full px-5 py-2 text-[12.5px] font-semibold text-white disabled-readable" style={{ background: '#4165ed' }}>
           {busy ? 'กำลังส่ง…' : '🧪 ทดลองส่ง (ยังไม่เข้า ZORT)'}
