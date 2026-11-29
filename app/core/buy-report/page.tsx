@@ -161,6 +161,9 @@ function BuyChart({ points }: { points: { label: string; value: number }[] }) {
  *  (เจอ 18 ก.ย. 2569 ตอนไล่หาจอที่ยิงท่อทุกตัวอักษร ต่อจากจอสินค้าบน Marketplace) */
 const วันครบ = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && Number(v.slice(0, 4)) >= 1000
 
+/* ZORT: หัวคอลัมน์ที่เรียงได้เป็นสีลิงก์ (ภาพ /Dashboard/BuyReport) */
+const หัวฟ้า = เหมือนZORT ? '!text-[#337ab7]' : ''
+
 export default function BuyReportPage() {
   const [rows, setRows] = useState<Po[] | null>(null)
   const [all, setAll] = useState<Resp | null>(null)
@@ -366,7 +369,7 @@ export default function BuyReportPage() {
         <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[20px] leading-[30px] font-normal text-[#3e3e3e]" : 'text-[17px] font-semibold text-gray-800'}>
           {เหมือนZORT && from === ต้นเดือนแบบZORT(3) ? <>ย้อนหลัง 3 เดือน ({thaiShort(from)} - {thaiShort(to)})</> : <>{thaiShort(from)} – {thaiShort(to)}</>}
         </p>
-        <button onClick={() => setAdv((v) => !v)} className="text-[12.5px] text-blue-600 hover:underline">
+        <button onClick={() => setAdv((v) => !v)} className={`text-[12.5px] hover:underline ${เหมือนZORT ? 'text-gray-400' : 'text-blue-600'}`}>
           ค้นหาขั้นสูง
         </button>
         {เหมือนZORT && store === 'z2' && <div className="ml-auto min-w-0"><StorePicker value={store} disabled={loading}
@@ -616,14 +619,14 @@ export default function BuyReportPage() {
                 <thead className="bg-white border-b border-gray-200">
                   <tr>
                     {/* หัวคอลัมน์เปลี่ยนตามการจัดกลุ่ม — ไม่งั้นคนอ่านว่า "รหัสสินค้า" แต่เห็นชื่อหมวด */}
-                    <th className={TH_KANIT}>{
+                    <th className={`${TH_KANIT} ${หัวฟ้า}`}>{
                       by === 'sku' ? 'รหัสสินค้า'
                         : by === 'category' ? 'หมวดหมู่'
                           : by === 'vendor' ? 'ผู้ติดต่อ (ผู้ขาย)' : 'คลัง / สาขา'
                     }</th>
-                    <th className={TH_KANIT}>{by === 'sku' ? 'สินค้า' : 'จำนวนรหัสในกลุ่ม'}</th>
-                    <th className={THR_KANIT}>จำนวน</th>
-                    <th className={THR_KANIT}>ยอดซื้อ (บาท)</th>
+                    <th className={`${TH_KANIT} ${หัวฟ้า}`}>{by === 'sku' ? 'สินค้า' : 'จำนวนรหัสในกลุ่ม'}</th>
+                    <th className={`${THR_KANIT} ${หัวฟ้า}`}>จำนวน</th>
+                    <th className={`${THR_KANIT} ${หัวฟ้า}`}>ยอดซื้อ (บาท)</th>
                     <th className={THR_KANIT}>ยอดซื้อ (%)</th>
                   </tr>
                 </thead>
