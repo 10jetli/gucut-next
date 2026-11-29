@@ -23,6 +23,10 @@ import { fetchAllPages, exportBlocked, downloadCsv, exportFilename, coverageText
 
 interface FileRow {
   fileid: string; docno?: string; docType?: string; filename?: string | null; kind?: string | null
+  /** ประเภทไฟล์ของ ZORT เช่น 'Slip' (ท่อเพิ่ม 30 พ.ย. 2569) · ไม่มีค่า = ท่อไม่ส่ง ⇒ จอเขียน "-" ห้ามเดา */
+  zortUploadType?: string | null
+  /** ชนิดไฟล์ JPG/PNG ตามที่ ZORT บอก */
+  zortType?: string | null
   bytes?: number | null; archivedAt?: string | null; uploadedAt?: string | null; uploadedBy?: string | null
 }
 interface FilesResp {
@@ -37,9 +41,16 @@ const ชนิดเอกสาร = (t?: string) => (t === 'order' ? 'รา�
 /* 📐 โหมดเหมือน ZORT (สเปก 30 พ.ย. 2569): แท็บบนการ์ดขาว ไม่มีตัวเลข · ข้อความตามจอ ZORT ตัวต่อตัว
    🔴 ท่อ `list=files` รับแค่ q/limit/offset (applied มีแค่นั้น) และ docType ตอนนี้เป็น order ตายตัว ⇒ **ยังกรองชนิดไฟล์ไม่ได้**
       ⇒ ทุกแท็บยกเว้น ทั้งหมด ปิดพร้อมเหตุ · ห้ามกรองในเครื่องแล้วอ้างว่าเป็นทั้งชุด (กรองได้แค่หน้าที่โหลดมา) */
-const เหตุแท็บปิด = 'ยังกรองไม่ได้ — ท่อรายการไฟล์รับแค่คำค้นเลขที่ใบ ยังไม่แยกชนิดไฟล์ (กรองในเครื่องจะได้แค่หน้าที่เปิดอยู่ ไม่ใช่ทั้งชุด)'
-const แท็บไฟล์ = ['Slip', 'ใบแปะกล่อง', 'ใบเสร็จรับเงิน', 'ใบทำกับภาษี', 'ใบแจ้งหนี้', 'ใบเสนอราคา', 'ใบหัก ณ ที่จ่าย']
-  .map((label) => ({ id: label, label, ปิดไว้: เหตุแท็บปิด }))
+/* 🔄 30 พ.ย. 2569: ท่อส่ง zortUploadType ต่อแถวแล้ว (ยังไม่มีตัวกรองประเภท) · วัดแล้ว: ไฟล์ทั้งคลังเป็น 'Slip' ทั้งหมด
+     เพราะตัวดึงเก็บเฉพาะไฟล์แนบของใบขาย ⇒
+     · แท็บ Slip ใช้คำขอเดียวกับ ทั้งหมด (คลังมีแต่ Slip) — เจอแถวไม่ใช่ Slip ในหน้าที่โหลด ⇒ ขึ้นคำเตือนว่ากรองไม่ได้จริง
+     · แท็บประเภทอื่น กดได้ แต่ตารางบอกว่า **ยังไม่ได้เก็บไฟล์ประเภทนี้จาก ZORT** (ไม่ใช่ 0 รายการ / ไม่มีข้อมูล — เราไม่รู้ว่า ZORT มีกี่ไฟล์)
+   ⚠️ ห้ามกรองหน้าเดียวในเครื่องแล้วอ้างว่าเป็นทั้งชุด */
+const แท็บที่ยังไม่เก็บ = ['ใบแปะกล่อง', 'ใบเสร็จรับเงิน', 'ใบทำกับภาษี', 'ใบแจ้งหนี้', 'ใบเสนอราคา', 'ใบหัก ณ ที่จ่าย']
+const แท็บไฟล์ = [
+  { id: 'Slip', label: 'Slip' },
+  ...แท็บที่ยังไม่เก็บ.map((label) => ({ id: label, label })),
+]
 const ขนาด = (b?: number | null) => (typeof b !== 'number' ? '—' : b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`)
 
 export default function FilesPage() {
@@ -75,8 +86,14 @@ export default function FilesPage() {
   }, [])
   useEffect(() => { load(offset, ต่อหน้า, คำค้น) }, [load, offset, ต่อหน้า, คำค้น])
 
-  const rows = data?.files ?? []
-  const total = typeof data?.total === 'number' ? data.total : null
+  /** โหมดเหมือน ZORT: แท็บประเภทไฟล์ที่เลือก (all/Slip ใช้คำขอเดียวกัน · ประเภทอื่นยังไม่ได้เก็บ) */
+  const [แท็บ, setแท็บ] = useState('all')
+  const แท็บยังไม่เก็บ = เหมือนZORT && แท็บที่ยังไม่เก็บ.includes(แท็บ)
+  const rows = แท็บยังไม่เก็บ ? [] : (data?.files ?? [])
+  const total = แท็บยังไม่เก็บ ? null : typeof data?.total === 'number' ? data.total : null
+  /** แท็บ Slip: หน้าที่โหลดมีแถวที่ไม่ใช่ Slip / ไม่รู้ประเภท ⇒ แท็บนี้กรองไม่ได้จริง ต้องบอก */
+  const ไม่ใช่Slip = rows.filter((f) => typeof f.zortUploadType === 'string' && f.zortUploadType && f.zortUploadType !== 'Slip').length
+  const ไม่รู้ประเภท = rows.filter((f) => !f.zortUploadType).length
   /* ☑️ โหมดเหมือน ZORT: ช่องติ๊กรายแถว — ทำได้แค่คัดลอกชื่อไฟล์ (คำสั่งอื่นของ ZORT เช่นลบ = เขียนกลับ ห้ามทำ) */
   const เลือก = useRowPick(rows, (f) => f.fileid, data)
   const { msg: copyMsg, copy: คัดลอก } = useCopyList()
@@ -109,8 +126,9 @@ export default function FilesPage() {
           ['หมายเหตุ', 'มีแต่รายชื่อไฟล์ ไม่มีตัวไฟล์ · ชื่อไฟล์อาจมีชื่อคน — ใช้ภายในร้านเท่านั้น · โดย/วันที่อัพโหลด ZORT ไม่ได้บันทึก'],
           [''],
         ],
-        header: ['ชื่อไฟล์', 'ประเภท', 'รายการ', 'โดย', 'วันที่อัพโหลด', 'วันที่เก็บเข้าคลัง'],
-        rows: all.map((f) => [f.filename ?? null, ชนิดเอกสาร(f.docType), f.docno ?? null, f.uploadedBy ?? null,
+        /* ประเภท = zortUploadType ของ ZORT (ไม่มี = ว่าง ห้ามเดา) · ชนิดเอกสารที่ไฟล์ผูกอยู่แยกคอลัมน์ */
+        header: ['ชื่อไฟล์', 'ประเภท', 'ชนิดไฟล์', 'ชนิดเอกสาร', 'รายการ', 'โดย', 'วันที่อัพโหลด', 'วันที่เก็บเข้าคลัง'],
+        rows: all.map((f) => [f.filename ?? null, f.zortUploadType || null, f.zortType || null, ชนิดเอกสาร(f.docType), f.docno ?? null, f.uploadedBy ?? null,
           f.uploadedAt ? thaiDate(f.uploadedAt) : null, f.archivedAt ? thaiDate(f.archivedAt) : null]),
       })
       // ตรวจแล้ว: บันทึกการส่งออกล้ม ต้องไม่ทำให้จอบอกว่าส่งออกไม่สำเร็จ — ไฟล์ถึงมือผู้ใช้แล้ว (แบบเดียวกับ ExportButton)
@@ -124,7 +142,9 @@ export default function FilesPage() {
     <div className="p-4 md:p-6">
       <PageHead
         title={เหมือนZORT ? 'จัดการไฟล์' : 'ไฟล์'}
-        summary={total !== null
+        summary={แท็บยังไม่เก็บ
+          ? <span className="text-gray-500">ยังไม่ได้เก็บไฟล์ประเภท {แท็บ} จาก ZORT</span>
+          : total !== null
           ? <span>จำนวน <b className={เหมือนZORT ? 'font-normal' : undefined}>{fmtNum(total)}</b> รายการ{คำค้น && typeof data?.totalAll === 'number' ? ` (จากทั้งหมด ${fmtNum(data.totalAll)})` : ''}
               {/* 📐 โหมดเหมือน ZORT: "| Export Excel" เป็นลิงก์สีฟ้าต่อท้ายบรรทัดสรุป */}
               {เหมือนZORT && (
@@ -157,7 +177,22 @@ export default function FilesPage() {
 
       {/* 📐 โหมดเหมือน ZORT: การ์ดขาวมีแท็บชนิดไฟล์ (ไม่มีตัวเลข) — ทุกแท็บยกเว้น ทั้งหมด ปิดพร้อมเหตุ เพราะท่อยังกรองชนิดไม่ได้ */}
       {เหมือนZORT && (
-        <Tabs แถบขาว tabs={[{ id: 'all', label: 'ทั้งหมด' }, ...แท็บไฟล์]} active="all" onChange={() => {}} />
+        <Tabs แถบขาว active={แท็บ} onChange={(id) => { setแท็บ(id); เลือก.ล้าง() }}
+          tabs={[{ id: 'all', label: 'ทั้งหมด' }, ...แท็บไฟล์]} />
+      )}
+      {เหมือนZORT && แท็บ === 'Slip' && สถานะ === 'ok' && (
+        /* แท็บ Slip ใช้คำขอเดียวกับ ทั้งหมด — ถ้าหน้านี้มีของที่ไม่ใช่ Slip/ไม่รู้ประเภท ต้องบอก (ห้ามกรองหน้าเดียวแล้วอ้างทั้งชุด) */
+        ไม่ใช่Slip > 0 ? (
+          <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded px-3 py-2 mt-2">
+            ⚠️ <b>แท็บ Slip กรองไม่ได้จริง</b> — หน้านี้มีไฟล์ที่ไม่ใช่ Slip {fmtNum(ไม่ใช่Slip)} ไฟล์ · ท่อยังไม่มีตัวกรองประเภท ⇒ ตารางข้างล่างคือ<b>ทุกประเภท</b>
+          </p>
+        ) : ไม่รู้ประเภท > 0 ? (
+          <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded px-3 py-2 mt-2">
+            ⚠️ หน้านี้มี {fmtNum(ไม่รู้ประเภท)} ไฟล์ที่ท่อไม่ได้ส่งประเภทมา ⇒ <b>ยังยืนยันไม่ได้ว่าเป็น Slip</b> · แท็บนี้ใช้คำขอเดียวกับ ทั้งหมด
+          </p>
+        ) : (
+          <p className="zort-note text-[11.5px] text-gray-400 mt-1">คลังมีแต่ Slip — แท็บนี้ใช้คำขอเดียวกับ ทั้งหมด (ท่อยังไม่มีตัวกรองประเภท)</p>
+        )
       )}
       <TableWrap>
         <table className="w-full min-w-[820px]">
@@ -176,11 +211,17 @@ export default function FilesPage() {
             </tr>
           </thead>
           <tbody>
-            {สถานะ === 'loading' && <tr><td colSpan={เหมือนZORT ? 9 : 7} className="py-6 text-center text-[12.5px] text-gray-400">กำลังโหลด…</td></tr>}
-            {(สถานะ === 'unknown' || สถานะ === 'error') && (
+            {แท็บยังไม่เก็บ && (
+              <tr><td colSpan={9} className="py-10 text-center text-[13px] text-gray-500">
+                ยังไม่ได้เก็บไฟล์ประเภท <b>{แท็บ}</b> จาก ZORT
+                <span className="block text-[11.5px] text-gray-400 mt-1">ตอนนี้ระบบเราดึงเก็บเฉพาะไฟล์แนบของใบขาย (Slip) — ไม่ได้แปลว่า ZORT ไม่มีไฟล์ประเภทนี้</span>
+              </td></tr>
+            )}
+            {!แท็บยังไม่เก็บ && สถานะ === 'loading' && <tr><td colSpan={เหมือนZORT ? 9 : 7} className="py-6 text-center text-[12.5px] text-gray-400">กำลังโหลด…</td></tr>}
+            {!แท็บยังไม่เก็บ && (สถานะ === 'unknown' || สถานะ === 'error') && (
               <EmptyState cols={เหมือนZORT ? 9 : 7} icon="⚠️" title="ยังไม่รู้ว่ามีไฟล์อะไรบ้าง" detail={`ตารางนี้ว่างเพราะ${ผิด} — ไม่ได้แปลว่าไม่มีไฟล์`} />
             )}
-            {สถานะ === 'ok' && rows.length === 0 && (
+            {!แท็บยังไม่เก็บ && สถานะ === 'ok' && rows.length === 0 && (
               <EmptyState cols={เหมือนZORT ? 9 : 7} icon="📁" title={คำค้น ? 'ไม่พบเลขที่ใบที่ค้น' : 'ยังไม่มีไฟล์ในคลัง'} detail={คำค้น ? 'ค้นได้เฉพาะเลขที่ใบ ลองพิมพ์เลขให้ครบ' : 'งานดึงสลิปเติมคลังทุกชั่วโมง'} />
             )}
             {สถานะ === 'ok' && rows.map((f, i) => (
@@ -191,7 +232,14 @@ export default function FilesPage() {
                   <span className="break-all">{f.filename || <span className="text-gray-400">(ไม่มีชื่อไฟล์)</span>}</span>
                   <span className={`block text-[11px] text-gray-400 ${เหมือนZORT ? 'zort-note' : ''}`}>{f.kind || '—'} · {ขนาด(f.bytes)}</span>
                 </td>
-                <td className={TD}>{ชนิดเอกสาร(f.docType)}</td>
+                {/* 📐 โหมดเหมือน ZORT: ประเภท = ประเภทไฟล์ของ ZORT (zortUploadType) · ชนิดเอกสารที่ผูก (รายการขาย) + JPG/PNG อยู่ใน title */}
+                {เหมือนZORT
+                  ? <td className={TD} title={f.zortUploadType
+                      ? `ชนิดเอกสาร: ${ชนิดเอกสาร(f.docType)}${f.zortType ? ` · ไฟล์ ${f.zortType}` : ''}`
+                      : `ท่อไม่ได้ส่งประเภทไฟล์มา · ชนิดเอกสาร: ${ชนิดเอกสาร(f.docType)}`}>
+                      {f.zortUploadType || <span className="text-gray-400">-</span>}
+                    </td>
+                  : <td className={TD}>{ชนิดเอกสาร(f.docType)}</td>}
                 <td className={TD}>
                   {f.docno
                     ? <Link href={ลิงก์ใบขาย(f.docno)} className="text-[#337ab7] hover:underline whitespace-nowrap">{f.docno}</Link>
@@ -236,9 +284,9 @@ export default function FilesPage() {
           {total !== null && rows.length > 0 && <>แสดง {fmtNum((data?.offset ?? offset) + 1)}–{fmtNum((data?.offset ?? offset) + rows.length)} จาก {fmtNum(total)} รายการ</>}
         </span>
         <span className="flex items-center gap-2">
-          <button type="button" disabled={offset <= 0 || สถานะ === 'loading'} onClick={() => setOffset(Math.max(0, offset - ต่อหน้า))}
+          <button type="button" disabled={offset <= 0 || สถานะ === 'loading' || แท็บยังไม่เก็บ} onClick={() => setOffset(Math.max(0, offset - ต่อหน้า))}
             className="px-2.5 py-1 rounded border border-gray-300 bg-white disabled:opacity-40">← ก่อนหน้า</button>
-          <button type="button" disabled={typeof data?.nextOffset !== 'number' || สถานะ === 'loading'} onClick={() => { if (typeof data?.nextOffset === 'number') setOffset(data.nextOffset) }}
+          <button type="button" disabled={typeof data?.nextOffset !== 'number' || สถานะ === 'loading' || แท็บยังไม่เก็บ} onClick={() => { if (typeof data?.nextOffset === 'number') setOffset(data.nextOffset) }}
             className="px-2.5 py-1 rounded border border-gray-300 bg-white disabled:opacity-40">ถัดไป →</button>
           <label className="ml-2">จำนวนต่อหน้า</label>
           <select value={ต่อหน้า} onChange={(e) => { setOffset(0); setต่อหน้า(Number(e.target.value)) }}
