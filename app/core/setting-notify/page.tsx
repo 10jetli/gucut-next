@@ -164,6 +164,7 @@ export default function SettingNotifyPage() {
         </div>
       </div>
 
+      <ZortLookFold tone="gray" สรุป="ⓘ ที่มาของรายการ และเรื่องที่ ZORT แจ้งเทียบกับของเรา">
       <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
         ⚠️ รายการนี้คัดจากโค้ดด้วยมือ (ตรวจล่าสุด {CHECKED_AT}) — เพิ่ม/ลบตัวแจ้งเตือนแล้วต้องกลับมาแก้จอนี้ ·
         แต่ละรายการชี้ไฟล์ต้นทางไว้ให้ตรวจย้อนได้
@@ -210,6 +211,7 @@ export default function SettingNotifyPage() {
           </table>
         </div>
       </div>
+      </ZortLookFold>
     </div>
   )
 }
