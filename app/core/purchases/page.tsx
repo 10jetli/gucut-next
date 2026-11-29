@@ -285,7 +285,7 @@ export default function CorePurchasesPage() {
                   (ต้องรู้ id ของใบใน ZORT ก่อน จึงไม่มีหน้ารวมแยก) ⇒ บอกทางตรง ๆ แทนการพาไปหน้า "ยังไม่ได้ทำ" */}
               {/* 🎯 โหมดเหมือน ZORT: ZORT เขียนแค่ "ตรวจสอบการนับสินค้าเข้า" ⇒ วิธีใช้ย้ายไปอยู่ใน title ของ ⓘ */}
               {เหมือนZORT
-                ? <span className="text-gray-600 cursor-help" title={'กดเลขที่ใบ แล้วใช้ช่อง "รับของ / ตรวจนับ"'}>ตรวจสอบการนับสินค้าเข้า <span className="text-gray-400">ⓘ</span></span>
+                ? <Link href="/core/receive" className="text-[#337ab7] hover:underline" title={'ตรวจนับ/รับของเข้า: ใส่เลขที่ใบที่จอรับสินค้า หรือกดเลขที่ใบแล้วใช้ช่อง "รับของ / ตรวจนับ"'}>ตรวจสอบการนับสินค้าเข้า</Link>
                 : <span className="text-gray-600">ตรวจสอบการนับสินค้าเข้า: <b>กดเลขที่ใบ</b> แล้วใช้ช่อง &ldquo;รับของ / ตรวจนับ&rdquo;</span>}
             </>
             : 'กำลังโหลด…'
@@ -546,7 +546,7 @@ export default function CorePurchasesPage() {
                       /* ZORT: ชื่อผู้ติดต่อเป็นลิงก์ไปหน้าผู้ติดต่อ · หน้าเรารับชื่อเต็ม (?name=) และหาเจอทั้งผู้ขาย (ยิงตรวจ 30 พ.ย. 2569) */
                       ? <Link href={`/core/customers/detail?name=${encodeURIComponent(r.vendor)}`} onClick={(e) => e.stopPropagation()}
                           className={`text-[#337ab7] hover:underline ${เหมือนZORT ? 'inline-block max-w-[240px] whitespace-normal' : ''}`}>{r.vendor}</Link>
-                      : <span className="text-gray-800">—</span>}</td>
+                      : <span className="text-gray-800">{เหมือนZORT ? '-' : '—'}</span>}</td>
                     <td className={`${TDR} ${เหมือนZORT ? "font-['Lato','Boon',sans-serif]" : ''}`}>{fmtMoney(r.amount)}</td>
                     <td className={TDC}>
                       <Pill tone={statusTone(r.status)}>{statusTh(r.status)}</Pill>
