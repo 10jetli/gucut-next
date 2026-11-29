@@ -23,6 +23,7 @@
 //    pricepernumber → totalprice → amount · **แต่เส้นนี้ท่อคิดให้ทุกชั้นเอง ไม่รับ amount จากจอ**
 //    ⇒ จอห้ามส่งยอดรวมไปเอง และต้องเอา `linesTotal` ที่ท่อคิด มาเทียบกับยอดที่จอคิด
 //       ต่างเมื่อไหร่ = คนละกติกา ต้องฟ้อง ไม่ใช่เลือกเชื่อข้างใดข้างหนึ่งเงียบ ๆ
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { fmtMoney, เลขอ้างอิงเอกสาร } from '@/lib/format'
@@ -92,6 +93,22 @@ const ดูเหมือนZORTล่ม = (r?: SaleResp | null) => {
 
 const inp = FORM_INPUT
 const PAY = ['เงินสด', 'โอนเงิน', 'บัตรเครดิต', 'เก็บปลายทาง']
+
+/* ผังการ์ดตาม ZORT /Sell/Add (อ่านจอจริง 29 พ.ย. 2569) — ช่องที่ท่อเรายังรับไม่ได้วาดไว้ตำแหน่งเดียวกันแต่ปิด */
+const การ์ด = 'bg-white rounded-md p-6 mt-4 shadow-[0_3px_6px_#4165ed1a]'
+const หัวการ์ด = 'text-[16px] font-medium text-[#3e3e3e] mb-4'
+const ปิด = 'w-full border border-gray-200 rounded px-3 py-2 text-[12.5px] bg-gray-100 text-gray-400'
+function แถวZ({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
+  return (
+    <label className="grid sm:grid-cols-[150px_1fr] items-start gap-x-3 gap-y-1 mb-3">
+      <span className="text-[13px] text-[#3e3e3e] pt-2">{label}{required && <span className="text-red-500"> *</span>}</span>
+      <span className="block min-w-0">{children}</span>
+    </label>
+  )
+}
+function ยังส่งไม่ได้({ label }: { label: string }) {
+  return <แถวZ label={label}><input className={ปิด} disabled placeholder="ยังส่งไม่ได้" aria-label={`${label} (ยังส่งไม่ได้)`} /></แถวZ>
+}
 
 export default function NewSalePage() {
   const [customer, setCustomer] = useState('')
@@ -215,7 +232,7 @@ export default function NewSalePage() {
     setLines((cur) => cur.map((l, j) => (j === i ? { ...l, [k]: v } : l)))
 
   return (
-    <div className="p-4 md:p-6 max-w-[980px]">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px]' : 'max-w-[980px]'}`}>
       <PageHead
         title="สร้างรายการขาย"
         summary={
@@ -233,6 +250,125 @@ export default function NewSalePage() {
         {' '}· ZORT <b>ลบใบผ่าน API ไม่ได้</b> ใบที่ส่งผิดจะค้างถาวร ⇒ ต้องทดลองส่งก่อนทุกครั้ง
       </div>
 
+      {เหมือนZORT ? (
+      <>
+      <div className={`${การ์ด} grid lg:grid-cols-2 gap-x-10`}>
+        <div>
+          <h2 className={หัวการ์ด}>ข้อมูล</h2>
+          <แถวZ label="ประเภท"><span className="block pt-2 text-[13px]">ขายสินค้าออก</span></แถวZ>
+          <ยังส่งไม่ได้ label="รายการ" />
+          <ยังส่งไม่ได้ label="วันที่" />
+          <แถวZ label="อ้างอิง"><input className={ปิด} value={ref} readOnly title="ระบบออกให้ ใช้กันการส่งซ้ำ" /></แถวZ>
+          <แถวZ label="ช่องทางการขาย"><input className={inp} value={channel} onChange={(e) => setChannel(e.target.value)} placeholder="เช่น หน้าร้าน" /></แถวZ>
+          <ยังส่งไม่ได้ label="ประเภทภาษี" />
+        </div>
+        <div>
+          <h2 className={หัวการ์ด}>ลูกค้า</h2>
+          <ยังส่งไม่ได้ label="ประเภทผู้เสียภาษี" />
+          <แถวZ label="ชื่อลูกค้า" required><input className={inp} value={customer} onChange={(e) => setCustomer(e.target.value)} /></แถวZ>
+          <ยังส่งไม่ได้ label="รหัสลูกค้า" />
+          <แถวZ label="เบอร์โทรศัพท์ลูกค้า"><input className={inp} value={phone} onChange={(e) => setPhone(e.target.value)} /></แถวZ>
+          <ยังส่งไม่ได้ label="อีเมลลูกค้า" />
+          <ยังส่งไม่ได้ label="ที่อยู่ลูกค้า" />
+        </div>
+      </div>
+
+      <div className={การ์ด}>
+        <h2 className={หัวการ์ด}>สินค้า</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px]">
+            <thead className="bg-[#e8ecef]">
+              <tr><th className={TH}>#</th><th className={TH}>รหัส</th><th className={TH}>ชื่อสินค้า *</th>
+                <th className={THR}>จำนวน *</th><th className={THR}>มูลค่าต่อหน่วย *</th><th className={THR}>ส่วนลดต่อหน่วย</th><th className={THR}>รวม</th><th className={TH} /></tr>
+            </thead>
+            <tbody>
+              {lines.map((l, i) => {
+                const q = Number(l.qty), p = Number(l.price)
+                const lineTotal = Number.isFinite(q) && Number.isFinite(p) && l.qty !== '' && l.price !== '' ? q * p : null
+                return (
+                  <tr key={i}>
+                    <td className={TD}>{i + 1}</td>
+                    <td className={TD}><input className={inp} value={l.sku} onChange={(e) => setLine(i, 'sku', e.target.value)} aria-label="รหัสสินค้า" /></td>
+                    <td className={TD}><input className={inp} value={l.name} onChange={(e) => setLine(i, 'name', e.target.value)} aria-label="ชื่อสินค้า" /></td>
+                    <td className={TDR}><input className={`${inp} text-right`} value={l.qty} onChange={(e) => setLine(i, 'qty', e.target.value)} inputMode="decimal" aria-label="จำนวน" /></td>
+                    <td className={TDR}><input className={`${inp} text-right`} value={l.price} onChange={(e) => setLine(i, 'price', e.target.value)} inputMode="decimal" aria-label="มูลค่าต่อหน่วย" /></td>
+                    <td className={TDR}><input className={`${ปิด} text-right`} disabled placeholder="ยังส่งไม่ได้" aria-label="ส่วนลดต่อหน่วย (ยังส่งไม่ได้)" /></td>
+                    <td className={`${TDR} tabular-nums`}>{lineTotal === null ? <span className="text-gray-300">—</span> : fmtMoney(lineTotal)}</td>
+                    <td className={TD}>
+                      {lines.length > 1 && (
+                        <button type="button" onClick={() => setLines((cur) => cur.filter((_, j) => j !== i))}
+                          className="text-[14px] text-blue-600" aria-label="ลบบรรทัด">✕</button>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+        <button type="button" onClick={() => setLines((v) => [...v, { ...BLANK }])} className="mt-3 text-[13px] text-gray-500">＋ เพิ่มสินค้า</button>
+
+        <div className="grid lg:grid-cols-2 gap-x-10 border-t border-gray-200 mt-4 pt-4">
+          <div>
+            <ยังส่งไม่ได้ label="ช่องทางจัดส่ง" />
+            <แถวZ label="หมายเหตุ"><textarea className={`${inp} min-h-[90px]`} value={note} onChange={(e) => setNote(e.target.value)} /></แถวZ>
+          </div>
+          <div>
+            <แถวZ label="ส่วนลด"><input className={`${inp} text-right`} value={discount} onChange={(e) => setDiscount(e.target.value)} inputMode="decimal" placeholder="จำนวนเงิน (บาท)" /></แถวZ>
+            <แถวZ label="ค่าส่ง"><input className={`${inp} text-right`} value={shipping} onChange={(e) => setShipping(e.target.value)} inputMode="decimal" placeholder="ที่เรียกเก็บจากลูกค้า" /></แถวZ>
+            <div className="flex justify-between bg-[#e8ecef] px-4 py-3 text-[14px] font-medium" title="ยอดที่จอคิดเอง = ยอดสินค้า − ส่วนลด + ค่าส่ง · ใบจริงเชื่อเลขของ ZORT">
+              <span>มูลค่ารวมสุทธิ</span>
+              <span className="tabular-nums text-[17px]">{ready.length ? fmtMoney(ourNet) : '—'}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className={`${การ์ด} grid lg:grid-cols-2 gap-x-10`}>
+        <div>
+          <h2 className={หัวการ์ด}>ข้อมูลที่อยู่ผู้รับ</h2>
+          <ยังส่งไม่ได้ label="ชื่อผู้รับ" />
+          <ยังส่งไม่ได้ label="เบอร์โทรศัพท์ผู้รับ" />
+          <ยังส่งไม่ได้ label="อีเมลผู้รับ" />
+          <แถวZ label="ที่อยู่/จัดส่ง"><textarea className={`${inp} min-h-[90px]`} value={address} onChange={(e) => setAddress(e.target.value)} /></แถวZ>
+        </div>
+        <div>
+          <h2 className={หัวการ์ด}>ข้อมูลการจัดส่งสินค้า</h2>
+          <ยังส่งไม่ได้ label="วันส่งสินค้า" />
+          <ยังส่งไม่ได้ label="Tracking No." />
+        </div>
+      </div>
+
+      <div className={`${การ์ด} grid lg:grid-cols-2 gap-x-10`}>
+        <div>
+          <h2 className={หัวการ์ด}>การชำระเงิน</h2>
+          <แถวZ label="รับชำระแล้ว (บาท)"><input className={inp} value={paid} onChange={(e) => setPaid(e.target.value)} inputMode="decimal" /></แถวZ>
+          <แถวZ label="วิธีชำระเงิน">
+            <select className={inp} value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
+              <option value="">— ยังไม่ระบุ —</option>
+              {PAY.map((p) => <option key={p} value={p}>{p}</option>)}
+            </select>
+          </แถวZ>
+          <แถวZ label="เก็บเงินปลายทาง"><input type="checkbox" checked={cod} onChange={(e) => setCod(e.target.checked)} className="w-4 h-4 mt-2.5" /></แถวZ>
+        </div>
+        <div>
+          <h2 className={หัวการ์ด}>คลังสินค้า/สาขา</h2>
+          <แถวZ label="การโอนสินค้า">
+            <select
+              className={inp}
+              value={status}
+              title={`ค่าที่ส่งให้ ZORT: ${status}`}
+              onChange={(e) => setStatus(e.target.value as 'Pending' | 'Success')}>
+              <option value="Pending">{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Pending').text}</option>
+              <option value="Success">{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Success').text}</option>
+            </select>
+          </แถวZ>
+          <แถวZ label="คลัง"><input className={inp} value={warehouse} onChange={(e) => setWarehouse(e.target.value)} placeholder="เช่น KLD" /></แถวZ>
+        </div>
+      </div>
+      </>
+      ) : (
+      <>
       <div className="grid md:grid-cols-3 gap-3 mt-4">
         <label className="block"><span className={FORM_LABEL}>ชื่อลูกค้า *</span>
           <input className={inp} value={customer} onChange={(e) => setCustomer(e.target.value)} /></label>
@@ -319,6 +455,9 @@ export default function NewSalePage() {
       </div>
 
       {/* บรรทัดที่กรอกไม่ครบ — ท่อปฏิเสธทั้งใบ ไม่ใช่ข้ามเฉพาะบรรทัดนั้น ⇒ ต้องบอกก่อนกด */}
+      </>
+      )}
+
       {incomplete > 0 && (
         <div className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-3.5 py-2.5 mt-3">
           ⚠️ มี <b>{incomplete} บรรทัด</b>ที่กรอกไม่ครบทั้งสี่ช่อง — เส้นนี้<b>บังคับครบทุกช่อง</b>
