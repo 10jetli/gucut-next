@@ -52,7 +52,8 @@ export default function SettingsProfilePage() {
     <div className="p-4 md:p-6">
       <PageHead
         title="ข้อมูลส่วนตัว"
-        summary={เหมือนZORT ? undefined :
+        /* มติ CEO 30 พ.ย. 2569: ต้องบอกบนจอว่าเป็นบัญชีหลังร้านของเรา ไม่ใช่บัญชี ZORT */
+        summary={เหมือนZORT ? <span className="text-[12.5px] text-gray-500">บัญชีหลังร้าน admin.gucut.com (ไม่ใช่บัญชีผู้ใช้ใน ZORT)</span> :
           <>
             ตอนนี้คุณล็อกอินเป็นใคร และเข้าได้ถึงไหน
             {' | '}
