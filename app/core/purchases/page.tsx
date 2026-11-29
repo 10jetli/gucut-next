@@ -542,7 +542,11 @@ export default function CorePurchasesPage() {
                       <Link href={`/core/purchases/detail?no=${encodeURIComponent(r.number)}${store ? `&store=${store}` : ''}`}
                         className={`${ROW_LINK} whitespace-nowrap`}>{r.number}</Link>
                     </td>
-                    <td className={TD}><span className="text-gray-800">{r.vendor || '—'}</span></td>
+                    <td className={TD}>{r.vendor
+                      /* ZORT: ชื่อผู้ติดต่อเป็นลิงก์ไปหน้าผู้ติดต่อ · หน้าเรารับชื่อเต็ม (?name=) และหาเจอทั้งผู้ขาย (ยิงตรวจ 30 พ.ย. 2569) */
+                      ? <Link href={`/core/customers/detail?name=${encodeURIComponent(r.vendor)}`} onClick={(e) => e.stopPropagation()}
+                          className={`text-[#337ab7] hover:underline ${เหมือนZORT ? 'inline-block max-w-[240px] whitespace-normal' : ''}`}>{r.vendor}</Link>
+                      : <span className="text-gray-800">—</span>}</td>
                     <td className={`${TDR} ${เหมือนZORT ? "font-['Lato','Boon',sans-serif]" : ''}`}>{fmtMoney(r.amount)}</td>
                     <td className={TDC}>
                       <Pill tone={statusTone(r.status)}>{statusTh(r.status)}</Pill>
