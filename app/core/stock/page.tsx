@@ -1091,7 +1091,14 @@ function CoreStockInner() {
                     </td>
                     </>)}
                     <td className={TD}>
+                      <span className={เหมือนZORT ? 'flex items-center justify-end gap-2 w-full' : 'inline-flex items-center gap-2'}>
                       <MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} />
+                      {/* ZORT มีปุ่ม Connect ทุกแถว (เชื่อมสินค้ากับร้านบนแพลตฟอร์ม = เขียนเข้า ZORT) ⇒ วาดตามผังแต่กดไม่ได้ */}
+                      {เหมือนZORT && (
+                        <button type="button" disabled title="เชื่อมสินค้ากับ Marketplace ต้องทำที่ ZORT — ระบบเรายังเขียนเข้า ZORT ไม่ได้"
+                          className="shrink-0 text-[11px] text-[#3e3e3e] bg-white border border-[#ced4da] rounded-full px-2.5 py-[3px] cursor-not-allowed">Connect</button>
+                      )}
+                      </span>
                     </td>
                     <td className={`${TD} text-right`}>
                       {/* เมนูชุดเดียวกับปุ่ม "คำสั่ง ▾" ในหน้ารายละเอียด — อยู่ที่ lib/product-menu.ts */}
