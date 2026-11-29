@@ -22,6 +22,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { สีจำนวนZORT } from '@/components/zort/qtyColor'
 import SortHead, { SortNotApplied, type สถานะเรียง } from '@/components/zort/SortHead'
 import Link from 'next/link'
+import AdvancedSearch, { AdvancedSearchLink } from '@/components/zort/AdvancedSearch'
 import { fmtMoney, fmtNum } from '@/lib/format'
 import { recipeFreshness, thaiMoment, stockSyncFreshness, agoText, ป้ายรอบซิงก์ } from '@/lib/recipe-fresh'
 import LoadingState from '@/components/ui/LoadingState'
@@ -217,6 +218,13 @@ export default function CoreBundlesPage() {
   }, [q, perPage, tab])
 
   useEffect(() => { load(0) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  /* 🔍 ค้นหาขั้นสูงแบบ ZORT /Bundle/list (อ่านแผงจริง 30 พ.ย. 2569: รหัสสินค้า · ชื่อสินค้า · ราคาขาย · แสดงสินค้าที่ถูกลบ)
+     ท่อกรองได้แค่ q (ค้นทั้งรหัสและชื่อ) ⇒ รหัส/ชื่อ ใช้ได้จริง · ราคา/สินค้าที่ถูกลบ ปิดพร้อมเหตุ */
+  const [advOpen, setAdvOpen] = useState(false)
+  const [advSku, setAdvSku] = useState('')
+  const [advName, setAdvName] = useState('')
+  const [สั่งค้น, setสั่งค้น] = useState(0)
+  useEffect(() => { if (สั่งค้น) load(0) }, [สั่งค้น]) // eslint-disable-line react-hooks/exhaustive-deps
   /** ท่อรุ่นที่เรียงได้สะท้อน applied.sortDefaulted — มีคีย์ = รองรับ · เชื่อว่าเรียงจริงเฉพาะ false */
   const ที่ใช้เรียง = (data as { applied?: { sortDefaulted?: boolean } } | null)?.applied
   const รองรับเรียง = !!ที่ใช้เรียง && 'sortDefaulted' in ที่ใช้เรียง
@@ -342,8 +350,26 @@ export default function CoreBundlesPage() {
         onSubmit={() => load(0)}
         placeholder="ค้นหา รหัสชุด หรือชื่อชุด"
         zortPlaceholder="ค้นหา" /* คำในช่องของ ZORT (REA 20 ต.ค. 2569) */
+        advanced={เหมือนZORT ? <AdvancedSearchLink open={advOpen} onToggle={() => setAdvOpen((v) => !v)} /> : undefined}
         /* ลิงก์ "ค้นหา" เอาออก 16 ต.ค. 2569 — ZORT ไม่มี · กด Enter ในช่องค้นแทน */
       />
+      {เหมือนZORT && (
+        <AdvancedSearch
+          open={advOpen}
+          fields={[
+            { label: 'รหัสสินค้า', kind: 'text', value: advSku, onChange: (v) => setAdvSku(String(v)), width: 180 },
+            { label: 'ชื่อสินค้า', kind: 'text', value: advName, onChange: (v) => setAdvName(String(v)), width: 220 },
+            { label: 'ราคาขาย', kind: 'number', value: '', onChange: () => {}, width: 140, ปิดไว้: 'ท่อยังกรองช่วงราคาไม่ได้' },
+            { label: 'แสดงสินค้าที่ถูกลบ', kind: 'check', value: false, onChange: () => {}, ปิดไว้: 'กระจกของเราไม่เก็บชุดที่ถูกลบ' },
+          ]}
+          onApply={() => { setQ((advSku || advName).trim()); setสั่งค้น((n) => n + 1) }}
+          onClear={() => { setAdvSku(''); setAdvName(''); setQ(''); setสั่งค้น((n) => n + 1) }}
+          canClear={!!advSku || !!advName}
+          serverFiltered="รหัสสินค้า หรือ ชื่อสินค้า (ระบบค้นทั้งรหัสและชื่อด้วยคำเดียวกัน)"
+          notAvailable={[{ what: 'ราคาขาย · แสดงสินค้าที่ถูกลบ', why: 'ท่อกรองได้แค่คำค้น' }]}
+          extraNote="ใส่ช่องเดียว — ถ้าใส่ทั้งสองช่อง จะค้นด้วยรหัสสินค้า"
+        />
+      )}
 
       {/* แท็บ เปิด/ปิดใช้งาน — ผังเดียวกับจอสินค้า (ลอก ZORT มาอีกที)
           🔑 **ตัวนับมาจากท่อทั้งสามกอง และไม่ถูกกรองด้วยแท็บที่เลือก** (`total`/`active`/`inactive`
