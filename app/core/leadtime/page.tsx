@@ -22,6 +22,8 @@ import Link from 'next/link'
 import { TH_NO, PageHead, TableWrap, TH, THR } from '@/components/zort'
 import { SOON } from '@/lib/zort-menu'
 import ZortLookFold from '@/components/zort/ZortLookFold'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
+import { รูปโฟลเดอร์ว่าง } from '@/components/zort/LedgerScreen'
 
 /* 🔴 **จอนี้เขียนว่า "ยังไม่ได้ต่อท่อ" ทั้งที่ทะเบียนบอกว่า "ทำไม่ได้จริง"** (เจอตอนกวาดจริง 14 ก.ย. 2569)
    ทะเบียนคีย์ `leadtime` มี impossible: ยิงตรวจแล้วไม่พบเส้น 404 ครบ (ยิงบน production 14 ก.ย. 2569)
@@ -32,7 +34,8 @@ const REG = SOON.leadtime
 
 /** วันที่ไปเปิดดูจอ ZORT ของจริงล่าสุด — แก้ที่นี่เมื่อไปตรวจใหม่
  *  (กติกาเดียวกับ LedgerScreen — เลขที่คัดมาด้วยมือต้องบอกอายุตัวเอง) */
-const CHECKED_AT = '2026-09-04'
+/* 📸 เปิดจอ ZORT จริงอีกครั้ง 29 พ.ย. 2569 (ภาพ ~/claude-shared/zort-ui/20261129/40-แผน-กลุ่มLeadTime.png): 'จำนวน 0 รายการ' ⇒ จอ ZORT เปิดขึ้นแล้ว · เปลี่ยนวันได้เฉพาะเมื่อเปิดดูใหม่จริง */
+const CHECKED_AT = '2026-11-29'
 const STALE_DAYS = 45
 
 /** ค่า Lead Time ที่ **ระบบเราใช้จริง** อยู่ตอนนี้ — อยู่ที่ `lib/reorder.ts`
@@ -69,9 +72,16 @@ export default function LeadTimeGroupPage() {
   return (
     <div className="p-4 md:p-6">
       <PageHead
-        title="กลุ่ม Lead Time"
-        summary={
-          <>
+        title={เหมือนZORT
+          /* ZORT วาง '| ⓘ Lead Time คืออะไร?' ต่อท้ายชื่อจอ — กดแล้วเปิดคำอธิบายที่พับไว้ (ปุ่ม ⓘ หมายเหตุ) */
+          ? <>กลุ่ม Lead Time <span className="font-normal text-[16px] text-[#3e3e3e]">|</span>{' '}
+              <button type="button" onClick={() => document.body.classList.add('show-notes')}
+                className="font-normal text-[13px] text-[#337ab7] hover:underline align-middle">ⓘ Lead Time คืออะไร?</button></>
+          : 'กลุ่ม Lead Time'}
+        summary={เหมือนZORT
+          /* มติ CEO 30 พ.ย. 2569: จอที่ ZORT ไม่เปิดเส้น เขียนยอดที่เห็นบนจอ ZORT พร้อมวันที่ */
+          ? <span>ที่ ZORT เมื่อ {thai(CHECKED_AT)}: 0 รายการ</span>
+          : <>
             {/* ⚠️ ZORT เขียน "จำนวน 0 รายการ" — ของเราเขียนแบบนั้นไม่ได้ เพราะยังไม่ได้นับอะไร */}
             {/* หลักฐาน+วันที่ยิงตรวจมาจากทะเบียน lib/zort-menu.ts และแสดงในกล่อง "หลักฐาน:" บนจอ (14 ก.ย. 2569) */}
             {REG?.impossible ? 'ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้' : 'ยังไม่ได้ต่อกับ ZORT'} — ที่ ZORT เมื่อ <b>{thai(CHECKED_AT)}</b>
@@ -94,7 +104,7 @@ export default function LeadTimeGroupPage() {
       {/* ลิงก์ "ⓘ Lead Time คืออะไร?" ที่ ZORT วางต่อท้ายชื่อจอ
           ⚠️ ของเราวางเป็นบรรทัดของตัวเองเพราะ PageHead ไม่รับของต่อท้ายชื่อ
              — ผังต่างตรงนี้จุดเดียว และเป็นการวางที่อ่านง่ายกว่าบนจอแคบ */}
-      <div className="text-[12.5px] text-gray-600 mb-3">
+      <div className={`text-[12.5px] text-gray-600 mb-3 ${เหมือนZORT ? 'zort-note' : ''}`}>
         <span className="text-gray-400">ⓘ</span>{' '}
         <b>Lead Time คืออะไร?</b> — จำนวนวันตั้งแต่สั่งของกับผู้ผลิต จนของมาถึงคลัง ·
         ใช้คำนวณว่า <b>ต้องสั่งของก่อนหมดกี่วัน</b> จึงจะไม่ขาดสต็อก
@@ -106,6 +116,8 @@ export default function LeadTimeGroupPage() {
             <tr>
               {/* ⚠️ ZORT มีช่องติ๊กหน้าแถว — ของเราไม่ทำ เพราะยังไม่มีคำสั่งหมู่ที่ทำงานจริง
                   ช่องติ๊กที่ติ๊กแล้วทำอะไรไม่ได้คือของหลอก (กติกาเดิมของโปรเจกต์) */}
+              {/* ZORT มีช่องติ๊กหน้าแถว — ตารางว่าง ⇒ หัวช่องอย่างเดียว (ไม่มีแถวให้ติ๊ก จึงไม่ใช่ของหลอก) */}
+              {เหมือนZORT && <th className={TH_NO} style={{ width: 30 }}><input type="checkbox" readOnly checked={false} aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>}
               <th className={TH_NO} style={{ width: 44 }}>#</th>
               <th className={TH}>ชื่อกลุ่ม</th>
               <th className={TH}>คู่ค้า</th>
@@ -117,8 +129,9 @@ export default function LeadTimeGroupPage() {
           </thead>
           <tbody>
             <tr>
-              <td colSpan={7} className="py-14 text-center">
-                <span className="text-[34px] block opacity-60">🗂️</span>
+              <td colSpan={เหมือนZORT ? 8 : 7} className="py-14 text-center">
+                {เหมือนZORT ? <div className="mb-3"><รูปโฟลเดอร์ว่าง /><p className="font-['Boon',sans-serif] text-[14px] text-[#868e96] mt-[25px]">ไม่มีข้อมูล</p></div> : <span className="text-[34px] block opacity-60">🗂️</span>}
+                <div className={เหมือนZORT ? 'zort-note' : undefined}>
                 <p className="text-[14px] text-gray-800 mt-2">
                   {/* หลักฐาน+วันที่ยิงตรวจมาจากทะเบียน lib/zort-menu.ts และแสดงในกล่อง "หลักฐาน:" บนจอ (14 ก.ย. 2569) */}
                   {REG?.impossible ? 'ZORT ไม่เปิดเส้นให้ทำเรื่องนี้ — ไม่ใช่ยังไม่ได้ทำ' : 'ยังไม่ได้ต่อท่อกับ ZORT'}
@@ -140,12 +153,13 @@ export default function LeadTimeGroupPage() {
                     ⇒ ได้หน้าข้อผิดพลาดของ ZORT ("มีปัญหาบางประการ, กรุณาลองใหม่อีกครั้ง") ไม่มีตารางเลย
                     ⇒ ประโยคข้างบนที่บอกว่า "ร้านยังไม่ได้ตั้งกลุ่ม (0 รายการ)" เป็นของที่เห็นเมื่อ 4 ก.ย. 2569
                        **วันนี้ยืนยันซ้ำไม่ได้** และยังไม่รู้ว่าเพราะแพ็คเกจ หรือฝั่ง ZORT ขัดข้อง ⇒ ไม่เดา */}
+                {CHECKED_AT < '2026-09-17' && (
                 <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-3 py-2 mt-3 max-w-[560px] mx-auto leading-relaxed text-left">
                   ⚠️ <b>16 ก.ย. 2569: จอ &ldquo;กลุ่ม Lead Time&rdquo; ของ ZORT เองเปิดไม่ขึ้น</b> —
                   เปิดจากลิงก์ที่เมนู ZORT ใช้เอง ยิงซ้ำ 3 รอบ ได้หน้าข้อผิดพลาดของ ZORT ทุกรอบ (ไม่มีตาราง)
                   {' '}⇒ ประโยคด้านบนที่ว่า &ldquo;ร้านยังไม่ได้ตั้งกลุ่ม 0 รายการ&rdquo; คือสิ่งที่เห็นเมื่อ 4 ก.ย. 2569 ·
                   {' '}<b>วันนี้ยืนยันซ้ำไม่ได้</b> และ<b>ยังไม่รู้สาเหตุ</b> (แพ็คเกจ หรือ ZORT ขัดข้องฝั่งเขา) — ไม่เดาแทน ZORT
-                </p>
+                </p>)}
                 {/* หลักฐานต้องอยู่บนจอ ไม่ใช่แค่ในทะเบียน — คนอ่านต้องรู้ว่าใครตรวจ เมื่อไหร่ ลองชื่อไหน */}
                 {REG?.impossible && (
                   <p className="text-[12.5px] text-red-900 bg-red-50 border border-red-200 rounded-md px-3 py-2 mt-3 max-w-[560px] mx-auto leading-relaxed text-left">
@@ -170,6 +184,7 @@ export default function LeadTimeGroupPage() {
                 </div>
 
                 </ZortLookFold>
+                </div>
                 {/* ตาข่ายที่ประกาศวันหมดอายุของตัวเอง — กฎ nets-expire-silently */}
                 {age != null && age > STALE_DAYS && (
                   <p className="text-[12.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 mt-3 max-w-[560px] mx-auto leading-relaxed">
@@ -186,13 +201,17 @@ export default function LeadTimeGroupPage() {
       {/* มุมขวาล่างของตาราง ZORT เขียน "จำนวน 0 รายการ" ซ้ำอีกครั้ง
           ⚠️ ของเราเขียนเป็น "ยังไม่ได้ดึงข้อมูล" ด้วยเหตุผลเดียวกับหัวจอ */}
       <div className="flex justify-end mt-3">
+        {เหมือนZORT
+          ? <span className="text-[14.5px] text-[#6c757d]" title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thai(CHECKED_AT)} — ไม่ใช่การนับสด`}>จำนวน 0 รายการ</span>
+          : <>
         <span className="text-[12.5px] text-gray-400">
           {/* หลักฐาน+วันที่ยิงตรวจมาจากทะเบียน lib/zort-menu.ts และแสดงในกล่อง "หลักฐาน:" บนจอ (14 ก.ย. 2569) */}
           {REG?.impossible ? 'ไม่มีข้อมูลให้ดึง (ZORT ไม่เปิดเส้น)' : 'ยังไม่ได้ดึงข้อมูล'}
         </span>
+          </>}
       </div>
 
-      <ZortLookFold tone="gray" สรุป="ⓘ หมายเหตุผังจอ">
+      <ZortLookFold tone="gray" ซ่อนได้ สรุป="ⓘ หมายเหตุผังจอ">
       <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
         ผังลอกจาก ZORT ของจริง · ปุ่ม <b>เพิ่มกลุ่มใหม่</b> ยังทำงานไม่ได้ กดแล้วจะบอกว่าติดอะไรอยู่ ·
         ZORT มี<b>ช่องติ๊กหน้าแถว</b> ของเราไม่ทำ เพราะยังไม่มีคำสั่งหมู่ที่ทำงานจริง —
