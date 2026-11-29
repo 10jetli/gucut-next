@@ -4,6 +4,7 @@ import { authToken, sameToken } from '@/lib/auth-token'
 import { isStaffToken, roleOf, verifyStaffToken } from '@/lib/staff-token'
 import { allowedBy } from '@/lib/route-allow'
 import { ต้องปฏิเสธเพราะข้ามเว็บ } from '@/lib/origin-allow'
+import { ที่อยู่จริง } from '@/lib/ที่อยู่จริงของคำขอ'
 
 // ป้องกันทั้งเว็บด้วยรหัสผ่าน (ตั้งค่าใน env)
 // - SITE_PASSWORD  = แอดมิน เข้าได้ทุกหน้า
@@ -138,6 +139,12 @@ const หน้าแรกของโดเมน: Record<string, string> = {
   '3d.gucut.com': '/core/stock/map',
 }
 
+/* หลัง reverse proxy `req.nextUrl` ถือชื่อโฮสต์เป็น localhost:3001 ⇒ ต้องประกอบจากที่อยู่จริง
+   ไม่งั้นคนที่ยังไม่ล็อกอินถูกเด้งไป https://localhost:3001/login (วัดบน admin.gucut.com 29 พ.ย. 2569) */
+function สำเนาที่อยู่(req: NextRequest): URL {
+  return new URL(req.nextUrl.pathname + req.nextUrl.search, ที่อยู่จริง(req))
+}
+
 async function ตัดสินคำขอ(req: NextRequest): Promise<NextResponse> {
   const { pathname } = req.nextUrl
 
@@ -160,7 +167,7 @@ async function ตัดสินคำขอ(req: NextRequest): Promise<NextRes
   const โดเมน = (req.headers.get('host') || '').split(':')[0].toLowerCase()
   const หน้าแรก = หน้าแรกของโดเมน[โดเมน]
   if (หน้าแรก && pathname === '/') {
-    const url = req.nextUrl.clone()
+    const url = สำเนาที่อยู่(req)
     url.pathname = หน้าแรก
     return NextResponse.redirect(url)
   }
@@ -204,7 +211,7 @@ async function ตัดสินคำขอ(req: NextRequest): Promise<NextRes
     if (pathname.startsWith('/api')) {
       return NextResponse.json({ error: 'Unauthorized', message: 'กรุณาเข้าสู่ระบบก่อน' }, { status: 401 })
     }
-    const url = req.nextUrl.clone()
+    const url = สำเนาที่อยู่(req)
     url.pathname = '/login'
     url.searchParams.set('next', pathname)
     return NextResponse.redirect(url)
@@ -231,7 +238,7 @@ async function ตัดสินคำขอ(req: NextRequest): Promise<NextRes
           { status: 403 },
         )
       }
-      const url = req.nextUrl.clone()
+      const url = สำเนาที่อยู่(req)
       url.pathname = '/core/finance'
       return NextResponse.redirect(url)
     }
@@ -242,7 +249,7 @@ async function ตัดสินคำขอ(req: NextRequest): Promise<NextRes
     if (pathname.startsWith('/api')) {
       return NextResponse.json({ error: 'Forbidden', message: 'บัญชีนี้มีสิทธิ์เฉพาะโอนสินค้า' }, { status: 403 })
     }
-    const url = req.nextUrl.clone()
+    const url = สำเนาที่อยู่(req)
     url.pathname = '/catalog/index.html'
     url.hash = '#trf'
     return NextResponse.redirect(url)

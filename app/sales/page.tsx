@@ -621,7 +621,7 @@ export default function SalesReportPage() {
   const [error, setError] = useState('')
   const [refreshed, setRefreshed] = useState(new Date())
   const [tab, setTab] = useState<'all' | 'branch' | 'chan' | 'mkt'>('all')
-  const [bucket, setBucket] = useState<Bucket>('day')
+  const [bucket, setBucket] = useState<Bucket>(เหมือนZORT ? 'month' : 'day')
   /** กล่องกราฟ: ยอดขายรวม | ยอดขายตามหมวดหมู่ (ตัววาดร่วมกับจอยอดซื้อ — CategorySeriesChart) */
   const [chartView, setChartView] = useState<'total' | 'cat'>('total')
 

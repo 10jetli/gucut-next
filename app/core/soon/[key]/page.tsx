@@ -5,9 +5,38 @@
 //    หน้าเปล่าทำให้คนใช้นึกว่าระบบพัง แล้วเสียเวลากดซ้ำหรือโทรถาม
 import Link from 'next/link'
 import { SOON } from '@/lib/zort-menu'
+import LedgerScreen from '@/components/zort/LedgerScreen'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
-export default function SoonPage({ params }: { params: { key: string } }) {
+/* 🎯 สามจอที่ ZORT เป็นตารางว่างมีหัวคอลัมน์ (เปิดอ่านจอจริง 29 พ.ย. 2569 · จำนวน 0 รายการทั้งสาม)
+   โหมดเหมือน ZORT วาดผังเดียวกัน · เหตุที่ทำไม่ได้ยังอยู่ครบ — กดปุ่มสร้างแล้วเห็นหน้าคำอธิบายเดิม (?why=1) */
+const ตารางว่างแบบZORT: Record<string, { cols: string[]; createLabel: string; purpose: string }> = {
+  'customer-group': { cols: ['ชื่อกลุ่มลูกค้า', 'ส่วนลดตั้งต้น'], createLabel: 'เพิ่มกลุ่มลูกค้า', purpose: 'จัดกลุ่มลูกค้าเพื่อตั้งราคาหรือส่วนลดต่างกัน' },
+  dealer: { cols: ['ชื่อ', 'เบอร์โทรศัพท์', 'อีเมล'], createLabel: 'เพิ่มตัวแทนใหม่', purpose: 'ทะเบียนตัวแทนจำหน่าย' },
+  'order-page': { cols: ['ชื่อ', 'ส่วนลดตั้งต้น'], createLabel: 'เพิ่มหน้าสั่งซื้อ', purpose: 'หน้าสั่งซื้อ (E-catalog) ให้ตัวแทนหรือลูกค้า' },
+}
+
+export default function SoonPage({ params, searchParams }: { params: { key: string }; searchParams?: { why?: string } }) {
   const info = SOON[params.key]
+  const ว่าง = ตารางว่างแบบZORT[params.key]
+
+  if (เหมือนZORT && info && ว่าง && !searchParams?.why) {
+    return (
+      <LedgerScreen
+        title={info.title}
+        cols={ว่าง.cols.map((label) => ({ label }))}
+        createLabel={ว่าง.createLabel}
+        createHref={`/core/soon/${params.key}?why=1`}
+        soonKey={params.key}
+        sumLabel="จอ ZORT โชว์ 0 รายการ (ZORT ไม่เปิด API ให้นับเอง)"
+        sumSeenAt="2026-11-29"
+        sumสั้นZORT="0 รายการ"
+        zortCols={{ วัดเมื่อ: '29 พ.ย. 2569', ชื่อ: ว่าง.cols }}
+        purpose={ว่าง.purpose}
+        meanwhile={info.meanwhile ?? 'ต้องดูที่ ZORT'}
+      />
+    )
+  }
 
   return (
     <div className="p-4 md:p-6">
