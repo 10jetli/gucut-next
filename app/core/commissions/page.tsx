@@ -9,7 +9,6 @@
 // ⚠️ อ่านอย่างเดียว — ไม่มีปุ่มที่เขียนข้อมูล
 import Link from 'next/link'
 import LedgerScreen from '@/components/zort/LedgerScreen'
-import { ZORT_EXPORT_BTN, ไอคอนไฟล์ } from '@/components/zort/ExportButton'
 
 const คอลัมน์ZORT = ['รายการ', 'ตัวแทนจำหน่าย', 'วันที่เริ่มต้น', 'วันที่สิ้นสุด', 'ยอดขาย', 'คอมมิชชั่น', 'สถานะ']
 
@@ -27,6 +26,7 @@ export default function AgentsCommissionPage() {
         ว่างZORT={['ไม่มีข้อมูล', '']}
         /* ZORT จอนี้ไม่มีปุ่มสร้าง — คอมมิชชั่นออกจากจอตัวแทนจำหน่าย */
         noCreate
+        มีปุ่มส่งออกZORT
         createLabel="สร้างคอมมิชชั่น"
         soonKey="dealer"
         sumLabel="จอ ZORT โชว์ 0 รายการ (ZORT ไม่เปิด API ให้นับเอง)"
@@ -35,13 +35,6 @@ export default function AgentsCommissionPage() {
         purpose="ดูรายการคอมมิชชั่นของตัวแทนจำหน่ายตามช่วงวัน — ยอดขายและคอมมิชชั่นของแต่ละรอบ"
         meanwhile="ดูที่ ZORT — ระบบเราอ่านคอมมิชชั่นจาก ZORT ไม่ได้ (ZORT ไม่เปิด API เรื่องนี้)"
       />
-      {/* 📐 ZORT มีปุ่ม Export to Excel ใต้ตาราง · ของเราไม่มีแถวให้ส่งออก ⇒ ปุ่มกดไม่ได้พร้อมเหตุ (ไม่ใช่ปุ่มหลอก) */}
-      <div className="px-4 md:px-6 -mt-3 pb-6">
-        <button type="button" disabled className={ZORT_EXPORT_BTN}
-          title="ส่งออกไม่ได้ — ZORT ไม่เปิด API คอมมิชชั่น ระบบเราจึงไม่มีรายการให้ส่งออก">
-          <ไอคอนไฟล์ />Export to Excel
-        </button>
-      </div>
     </>
   )
 }

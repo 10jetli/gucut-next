@@ -26,6 +26,7 @@ export default function SoonPage({ params, searchParams }: { params: { key: stri
         title={info.title}
         /* ตำแหน่งคอลัมน์วัดจากภาพจอ ZORT (กว้าง 1440) */
         cols={ว่าง.cols.map((label, i) => ({ label, กว้าง: i === 0 ? ({ 'customer-group': 493, 'order-page': 542 } as Record<string, number>)[params.key] : undefined }))}
+        มีปุ่มส่งออกZORT={params.key === 'dealer'}
         กว้างเลขลำดับ={({ 'customer-group': 92, 'order-page': 135 } as Record<string, number>)[params.key]}
         createLabel={ว่าง.createLabel}
         ว่างZORT={ว่าง.ว่าง}
