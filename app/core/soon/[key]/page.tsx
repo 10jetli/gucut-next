@@ -24,11 +24,13 @@ export default function SoonPage({ params, searchParams }: { params: { key: stri
     return (
       <LedgerScreen
         title={info.title}
-        cols={ว่าง.cols.map((label) => ({ label }))}
+        /* ตำแหน่งคอลัมน์วัดจากภาพจอ ZORT (กว้าง 1440) */
+        cols={ว่าง.cols.map((label, i) => ({ label, กว้าง: i === 0 ? ({ 'customer-group': 493, 'order-page': 542 } as Record<string, number>)[params.key] : undefined }))}
+        กว้างเลขลำดับ={({ 'customer-group': 92, 'order-page': 135 } as Record<string, number>)[params.key]}
         createLabel={ว่าง.createLabel}
         ว่างZORT={ว่าง.ว่าง}
         createHref={`/core/soon/${params.key}?why=1`}
-        ไม่มีค้นหาขั้นสูง={params.key === 'customer-group'}
+        ไม่มีค้นหาขั้นสูง={params.key === 'customer-group' || params.key === 'order-page'}
         คำต่อหน้า={params.key === 'customer-group' ? 'จำนวนรายการต่อหน้า' : undefined}
         soonKey={params.key}
         sumLabel="จอ ZORT โชว์ 0 รายการ (ZORT ไม่เปิด API ให้นับเอง)"
