@@ -13,7 +13,7 @@ export default function ZortLineChart({ points, legend, xTitle = 'ช่วง�
   xTitle?: string
   /** aria-label ของกราฟ */
   ป้ายกำกับ: string
-  /** จุดกลมทุกค่า + จุดบนคำอธิบายเส้น — แบบกราฟยอดซื้อของ ZORT (/Dashboard/BuyReport) · กราฟยอดขาย ZORT ไม่มีจุด */
+  /** จุดกลมทุกค่า + จุดบนคำอธิบายเส้น — แบบกราฟของ ZORT (ภาพ /Dashboard/BuyReport และ /Dashboard/SalesReport 29 พ.ย. 2569 มีจุดทั้งคู่) */
   จุด?: boolean
 }) {
   const W = 449, H = 300, L = 72, R = 443, T = 59, B = 243
