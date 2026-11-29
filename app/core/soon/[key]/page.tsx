@@ -28,6 +28,7 @@ export default function SoonPage({ params, searchParams }: { params: { key: stri
         createLabel={ว่าง.createLabel}
         ว่างZORT={ว่าง.ว่าง}
         createHref={`/core/soon/${params.key}?why=1`}
+        ไม่มีค้นหาขั้นสูง={params.key === 'customer-group'}
         soonKey={params.key}
         sumLabel="จอ ZORT โชว์ 0 รายการ (ZORT ไม่เปิด API ให้นับเอง)"
         sumSeenAt="2026-11-29"

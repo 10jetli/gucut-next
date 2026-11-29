@@ -142,7 +142,7 @@ const ROW_MAPS: Record<string, (r: Record<string, unknown>) => ช่อง[]> =
 }
 
 export default function LedgerScreen({
-  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, purpose, meanwhile,
+  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, purpose, meanwhile,
   emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT,
 }: {
   /** ข้อความตารางว่างของ ZORT จอนั้น [หัว, คำอธิบาย] — อ่านจาก DOM จริงเท่านั้น ห้ามแต่ง */
@@ -200,6 +200,8 @@ export default function LedgerScreen({
   zortไม่มีช่องค้นหา?: boolean
   /** โหมดเหมือน ZORT: จอ ZORT ของคู่นี้เป็นแอปคนละชุด (Chakra) เนื้อหาอยู่ในกรอบกลางจอกว้างสุด 906 และไม่มีแถบจำนวนต่อหน้า
    *  (วัด DOM /SalePage/List 20 ต.ค. 2569: chakra-container max-width 906 · ไม่มีตัวเลือกจำนวนต่อหน้า) */
+  /** จอ ZORT คู่นี้ไม่มีลิงก์ ค้นหาขั้นสูง */
+  ไม่มีค้นหาขั้นสูง?: boolean
   กรอบแคบZORT?: boolean
   /** ZORT เขียนอะไรไว้ในกล่องว่าง — เอาไว้บอกว่าจอนี้มีไว้ทำอะไร */
   purpose: string
@@ -588,7 +590,7 @@ export default function LedgerScreen({
               )}
             </>
           )
-          : (
+          : ไม่มีค้นหาขั้นสูง ? null : (
             /* ⚠️ เทาอ่อน = กดไม่ได้ แต่ **เทาเฉย ๆ ไม่ได้บอกว่าทำไม** ⇒ ใส่คำอธิบายตอนชี้ค้าง */
             <span className="text-[12.5px] text-gray-300 cursor-help"
               title="จอนี้ยังไม่ได้ต่อท่อกับ ZORT จึงยังไม่มีข้อมูลให้ค้นหา">
@@ -676,7 +678,10 @@ export default function LedgerScreen({
         <table className="w-full min-w-[720px]">
           <thead className="bg-white border-b border-gray-200">
             <tr>
-              <th className={TH_NO} style={{ width: 44 }}>#</th>
+              {/* เซลเพจของ ZORT ขึ้นต้นด้วยช่องติ๊ก ไม่มีเลขลำดับ (ภาพ /SalePage/List) */}
+              {กรอบแคบ && เหมือนZORT
+                ? <th className={TH_NO} style={{ width: 44 }}><input type="checkbox" disabled aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>
+                : <th className={TH_NO} style={{ width: 44 }}>#</th>}
               {cols.map((c) => <th key={c.label} className={`${c.right ? THR : TH} ${เหมือนZORT && c.เรียงได้ ? '!text-[#337ab7]' : ''}`} style={c.กว้าง ? { width: c.กว้าง } : undefined}>{c.label}</th>)}
             </tr>
           </thead>
