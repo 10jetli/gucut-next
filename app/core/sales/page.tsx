@@ -287,24 +287,6 @@ const ช่วงปฏิทินทั้งหมด: { ค่า: ชน�
   { ค่า: 'เดือนนี้', label: 'เดือนนี้' },
 ]
 
-/** ปุ่ม โหมด [กรวย][แว่น] แบบ ZORT /Sell/list — วัด DOM 20 ต.ค. 2569: ป้าย Kanit 12 #868e96 เว้นขวา 8 · ปุ่มละ 29.6×26.7
- *  ตัวที่เลือกอยู่ พื้น #f1f3f5 ตัว #868e96 ขอบ #adb5bd · อีกตัว พื้นขาว ตัว #333 ขอบ #ccc · มุมนอก 4
- *  ไอคอนวาดเอง (ไม่ใช้ฟอนต์ไอคอนของ ZORT) */
-function ปุ่มโหมดแผง({ โหมด, เปลี่ยน }: { โหมด: 'กรอง' | 'ขั้นสูง'; เปลี่ยน: (m: 'กรอง' | 'ขั้นสูง') => void }) {
-  const ปุ่ม = (m: 'กรอง' | 'ขั้นสูง', ชื่อ: string, มุม: string, รูป: React.ReactNode) => (
-    <button type="button" title={ชื่อ} aria-label={ชื่อ} aria-pressed={โหมด === m} onClick={() => เปลี่ยน(m)}
-      className={`w-[29.6px] h-[26.7px] inline-flex items-center justify-center border-[0.8px] ${มุม} ${โหมด === m ? 'bg-[#f1f3f5] text-[#868e96] border-[#adb5bd]' : 'bg-white text-[#333] border-[#ccc] hover:bg-gray-50'}`}>
-      {รูป}
-    </button>
-  )
-  return (
-    <span className="inline-flex items-center ml-3">
-      <span className="font-['Kanit',sans-serif] text-[12px] text-[#868e96] mr-2">โหมด</span>
-      {ปุ่ม('กรอง', 'ตัวกรอง', 'rounded-l-[4px]', <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z" /></svg>)}
-      {ปุ่ม('ขั้นสูง', 'ค้นหาขั้นสูง', 'rounded-r-[4px] -ml-[0.8px]', <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg>)}
-    </span>
-  )
-}
 
 /** วันส่งสินค้าแบบ ZORT — เหมือน relDay แต่มี "พรุ่งนี้" ด้วย (ใบมาร์เก็ตเพลสนัดส่งล่วงหน้า) · คิดเป็นวันไทย */
 function วันส่งแบบZORT(day: string): string {
@@ -362,6 +344,12 @@ export default function CoreSalesPage() {
   const setโหมดแผง = (m: 'กรอง' | 'ขั้นสูง') => {
     setโหมดแผงดิบ(m)
     try { localStorage.setItem('gucut:core-sales:panel-mode', m) } catch { /* จำไม่ได้ก็ใช้ได้ในรอบนี้ */ }
+  }
+  /* ZORT /Sell/list (อ่านจอ 29 พ.ย. 2569) ไม่มีปุ่มสลับ โหมด แล้ว — ลิงก์ ค้นหาขั้นสูง ข้างช่องค้น กับปุ่ม ตัวกรอง ท้ายแถว
+     เปิดคนละแผง · กดอันที่เปิดอยู่ซ้ำ = ปิด */
+  const เปิดแผง = (m: 'กรอง' | 'ขั้นสูง') => {
+    if (advOpen && โหมดแผง === m) { setAdvOpen(false); return }
+    setโหมดแผง(m); setAdvOpen(true)
   }
   /* 🔴 **รับ `?from=` `?to=` จาก URL ด้วย** (แก้ 17 ก.ย. 2569 · ใบ t_mu2u9mym)
      ลิงก์ `?q=<เลขที่ใบ>` อย่างเดียวค้นได้แค่ในช่วง 90 วันของจอ
@@ -1008,7 +996,7 @@ export default function CoreSalesPage() {
         onSubmit={() => load(0)}
         placeholder="เลขรายการขาย ชื่อลูกค้า ช่องทางการขาย และอื่นๆ"
         /* 🧭 โหมด ค้นหาขั้นสูง (แว่น) ของ ZORT: ลิงก์อยู่ข้างช่องค้น แทนปุ่มตัวกรองท้ายแถว */
-        advanced={เหมือนZORT && โหมดแผง === 'ขั้นสูง' ? <AdvancedSearchLink open={advOpen} onToggle={() => setAdvOpen((v) => !v)} /> : undefined}
+        advanced={เหมือนZORT ? <AdvancedSearchLink open={advOpen && โหมดแผง === 'ขั้นสูง'} onToggle={() => เปิดแผง('ขั้นสูง')} /> : undefined}
         /* 🔴 เดิมลิงก์ตรงนี้เขียนว่า "ค้นหา" และกดแล้วแค่โหลดซ้ำ — ผัง ZORT ตรงนี้คือ "ค้นหาขั้นสูง"
            ⇒ ตอนนี้กดแล้วกางแผงช่วงวันที่จริง (ท่อรับ from/to) ไม่ใช่ลิงก์ประดับ */
         /* 🔴 ผัง ZORT จอนี้ไม่มีลิงก์ "ค้นหาขั้นสูง" ข้างช่องค้น — มีปุ่ม "ตัวกรอง" ต่อท้ายตัวเลือกช่วงวัน
@@ -1059,8 +1047,7 @@ export default function CoreSalesPage() {
               {RANGES.map((r) => <option key={r.days} value={r.days}>{r.label}</option>)}
             </select>
             </span>
-            {!(เหมือนZORT && โหมดแผง === 'ขั้นสูง') && <AdvancedSearchLink open={advOpen} onToggle={() => setAdvOpen((v) => !v)} แบบ="ปุ่มตัวกรอง" />}
-            {เหมือนZORT && <ปุ่มโหมดแผง โหมด={โหมดแผง} เปลี่ยน={setโหมดแผง} />}
+            <AdvancedSearchLink open={advOpen && (!เหมือนZORT || โหมดแผง === 'กรอง')} onToggle={() => (เหมือนZORT ? เปิดแผง('กรอง') : setAdvOpen((v) => !v))} แบบ="ปุ่มตัวกรอง" />
             {/* ร้าน/ช่องทาง ZORT ไม่มีในแถวนี้ (บัญชีเดียว · ช่องทางอยู่ในตัวกรอง) — ของเรารวมสองบัญชี จึงต้องมี
                 วางต่อท้ายหลังปุ่มตัวกรอง ให้ลำดับต้นแถวตรงกับ ZORT */}
             {/* ⚠️ ชื่อร้านมาจากบัญชี ZORT สองบัญชีของร้าน — z1 คือบริษัทที่ขายบนเว็บ
