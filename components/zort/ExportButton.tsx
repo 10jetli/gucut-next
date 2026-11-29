@@ -56,14 +56,17 @@ export function ไอคอนไฟล์() {
   return <svg aria-hidden width="11" height="13" viewBox="0 0 11 13" fill="none" stroke="#3e3e3e" strokeWidth="1"><path d="M1 .5h6l3.5 3.5v8.5h-9.5z" /><path d="M3 6l4 4M7 6l-4 4" /></svg>
 }
 
-export default function ExportButton<T>({ spec, disabled, label = '📤 ส่งออก Excel', onDone }: {
+export default function ExportButton<T>({ spec, disabled, label = '📤 ส่งออก Excel', onDone, เมนูZORT }: {
   spec: ExportSpec<T>
+  /** โหมดเหมือน ZORT: ปุ่มเป็นเมนู แบบสรุป (= ไฟล์นี้) / แบบละเอียด (ของเรายังไม่มี ⇒ กดไม่ได้พร้อมเหตุ) */
+  เมนูZORT?: boolean
   disabled?: boolean
   label?: string
   /** แจ้งจอเมื่อได้ไม่ครบ — จอควรขึ้นให้เห็นด้วย ไม่ใช่ซ่อนไว้ในไฟล์อย่างเดียว */
   onDone?: (c: Coverage) => void
 }) {
   const [busy, setBusy] = useState(false)
+  const [เมนูเปิด, setเมนูเปิด] = useState(false)
   const [got, setGot] = useState(0)
   const [err, setErr] = useState('')
 
@@ -124,11 +127,22 @@ export default function ExportButton<T>({ spec, disabled, label = '📤 ส่�
       {/* 📐 โหมดเหมือน ZORT (ภาพ /Quotation/list · /Marketplace/List 19 ต.ค. 2569): ปุ่มเล็กพื้นขาวขอบเทา — วัด DOM /Quotation/list: Kanit 12/400 ขอบ #adb5bd มุม 4 สูง 28 ช่องใน 8 (เดิมเดาจากภาพ Lato 13 หนา ผิด)
            ไอคอนไฟล์วาดเอง (ไม่เอาไอคอนของ ZORT) · ตัดอีโมจินำหน้าป้ายออก · การทำงานเหมือนเดิมทุกอย่าง */}
       {เหมือนZORT ? (
-        <button type="button" onClick={run} disabled={busy || disabled}
+        <span className="relative inline-block">
+        <button type="button" onClick={เมนูZORT ? () => setเมนูเปิด((v) => !v) : run} disabled={busy || disabled}
+          aria-expanded={เมนูZORT ? เมนูเปิด : undefined}
           className={ZORT_EXPORT_BTN}>
           <ไอคอนไฟล์ />
           {busy ? `กำลังรวบรวม… ${got.toLocaleString('th-TH')} แถว` : label.replace(อีโมจินำหน้า, '')}
+          {เมนูZORT && <span aria-hidden className="text-[9px]">▾</span>}
         </button>
+        {เมนูZORT && เมนูเปิด && (
+          <span className="absolute left-0 top-full mt-1 z-10 flex flex-col min-w-[120px] bg-white border border-gray-200 rounded shadow">
+            <button type="button" onClick={() => { setเมนูเปิด(false); void run() }} className="text-left px-3 py-1.5 text-[13px] hover:bg-gray-50">แบบสรุป</button>
+            <button type="button" disabled title="ยังไม่มีไฟล์แบบละเอียด (รายสินค้าในแต่ละใบ) — ใช้แบบสรุปไปก่อน"
+              className="text-left px-3 py-1.5 text-[13px] text-gray-400 cursor-not-allowed">แบบละเอียด</button>
+          </span>
+        )}
+        </span>
       ) : (
       <BtnGhost onClick={run} disabled={busy || disabled}>
         {busy ? `กำลังรวบรวม… ${got.toLocaleString('th-TH')} แถว` : label}

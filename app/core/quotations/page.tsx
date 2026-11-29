@@ -186,6 +186,7 @@ export default function QuotationsPage() {
                  เพราะวันหนึ่งใบเยอะขึ้น แล้วจะไม่มีใครกลับมาแก้ปุ่มนี้ */}
              <ExportButton
                label="📗 Export to Excel"
+               เมนูZORT
                disabled={loading}
                spec={{
                  filename: 'ใบเสนอราคา',
@@ -580,14 +581,14 @@ export default function QuotationsPage() {
           <div className="flex flex-wrap items-center gap-3 mt-3">
             <span
               title="จอนี้ดึงใบเสนอราคาครั้งเดียวทั้งหมด จึงมีหน้าเดียวเสมอ"
-              className="text-[12.5px] text-gray-400 bg-gray-50 border border-gray-200 rounded px-2.5 py-1 cursor-not-allowed"
+              className={เหมือนZORT ? 'text-[12.5px] text-[#3e3e3e] bg-[#e9ecef] border border-[#ccc] rounded px-2.5 py-1' : 'text-[12.5px] text-gray-400 bg-gray-50 border border-gray-200 rounded px-2.5 py-1 cursor-not-allowed'}
             >
               1
             </span>
-            <span className="ml-auto text-[12.5px] text-gray-500">
+            <span className={`ml-auto ${เหมือนZORT ? 'text-[14.5px] text-[#6c757d]' : 'text-[12.5px] text-gray-500'}`}>
               จำนวน {fmtNum(Number(data.total ?? all.length))} รายการ
             </span>
-            <span className="text-[12.5px] text-gray-400">| จำนวนต่อหน้า</span>
+            <span className={เหมือนZORT ? 'text-[14.5px] text-[#6c757d]' : 'text-[12.5px] text-gray-400'}>| จำนวนต่อหน้า</span>
             <select
               disabled
               title="จอนี้ดึงครั้งเดียวทั้งหมด ยังไม่มีการแบ่งหน้า — เลือกได้ก็ไม่มีอะไรเปลี่ยน"
