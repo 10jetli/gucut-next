@@ -6,11 +6,13 @@
 import type { ReactNode } from 'react'
 import ZortLookFold from './ZortLookFold'
 
-export default function ZortFoldIf({ พับ, สรุป, tone = 'gray', children }: {
+export default function ZortFoldIf({ พับ, สรุป, tone = 'gray', children, ซ่อนได้ }: {
   พับ: boolean
+  /** ซ่อนทั้งกล่องจนกดปุ่ม ⓘ (หมายเหตุที่ ZORT ไม่มี) */
+  ซ่อนได้?: boolean
   สรุป: ReactNode
   tone?: 'amber' | 'gray'
   children: ReactNode
 }) {
-  return พับ ? <div className="mt-2"><ZortLookFold tone={tone} สรุป={สรุป}>{children}</ZortLookFold></div> : <>{children}</>
+  return พับ ? <div className="mt-2"><ZortLookFold tone={tone} สรุป={สรุป} ซ่อนได้={ซ่อนได้}>{children}</ZortLookFold></div> : <>{children}</>
 }

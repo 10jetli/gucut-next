@@ -91,7 +91,14 @@ export default function CoreBranchesPage() {
   const valueCollectedAt = (() => {
     const raw = rows.find((w) => w.valueCollectedAt)?.valueCollectedAt
     const d = parseUtc(raw)
-    return d ? thaiDayTime(d) : ''
+    if (!d) return ''
+    /* โหมดเหมือน ZORT: รูปเดียวกับจอ ZORT "29 พ.ย. 2026 14:12" (ปี ค.ศ. ตามที่ ZORT เขียน · เวลาไทย) */
+    if (เหมือนZORT) {
+      const t = new Date(d.getTime() + 7 * 3600e3)
+      const iso = t.toISOString()
+      return `${thaiDate(iso.slice(0, 10)).replace(/\d{4}$/, String(t.getUTCFullYear()))} ${iso.slice(11, 16)}`
+    }
+    return thaiDayTime(d)
   })()
   /** 🔴 อายุของรอบคัด (ชม.) — จอบอกว่า "ตัวคัดวิ่งทุกชั่วโมง เก่ากว่า ZORT เล็กน้อย" แต่ 21 ต.ค. 2569 13:30 เจอค่าคัด 19/10 17:51 (~44 ชม.)
    *  ⇒ ถ้อยคำ "เล็กน้อย" กลายเป็นคำยืนยันเท็จ ⇒ เกิน เกณฑ์คัดค้าง ต้องขึ้นคำเตือนบนจอ (ไม่ใช่ใน title) · null = ไม่รู้เวลาคัด (มีข้อความของมันเองแล้ว) */
@@ -253,7 +260,7 @@ export default function CoreBranchesPage() {
             <div className="bg-white shadow rounded-[6px] px-4 py-[14px] mb-5 text-[16px] text-[#3e3e3e] flex items-center justify-between gap-3">
               <span>
               มูลค่าสินค้าคงเหลือ วันที่อัพเดทล่าสุด: {valueCollectedAt}{' '}
-              <span className="text-gray-400 cursor-help text-[14px]"
+              <span className="zort-note-inline text-gray-400 cursor-help text-[14px]"
                 title="มูลค่าสินค้าคงเหลือรายคลังคัดมาจากจอ ZORT ไม่ใช่คิดจากคลังเงา (เวลาไทย) · ตัวคัดวิ่งทุกชั่วโมง ⇒ ซื้อของเข้าหรือโอนของระหว่างรอบ เลขจะเก่ากว่าจอ ZORT เล็กน้อยเสมอ">ⓘ</span>
               {/* โหมดเหมือน ZORT: คำเตือนอยู่บรรทัดเดียวกัน (ไม่ดันกล่องสูงขึ้น — แบบ block ทำให้ทั้งตารางเลื่อนลง พิกเซล 17.9 → 25.1 บน preview 7a9a0004)
                   · ข้อเท็จจริงหลัก (ค้างกี่ชม. · ปกติทุกชั่วโมง) ยังเห็นบนจอ · ผลที่ตามมาอยู่ใน title */}
@@ -459,7 +466,7 @@ export default function CoreBranchesPage() {
           </div>
 
           {/* 📐 โหมดเหมือน ZORT: หมายเหตุใต้ตารางพับไว้ · ถ้ามีใบที่ยังไม่รู้คลัง บรรทัดสรุปบอกเลย (คำเตือนจริงห้ามซ่อน) */}
-          <ZortFoldIf tone="gray" พับ={เหมือนZORT} สรุป={<>หมายเหตุคลัง · บิล/ยอดขาย 30 วันนับอย่างไร{unknownWh ? <> · <b className="text-amber-800">⚠️ มีใบที่ยังไม่รู้คลัง {fmtNum(unknownWh.orders)} ใบ</b></> : null}</>}>
+          <ZortFoldIf tone="gray" ซ่อนได้ พับ={เหมือนZORT} สรุป={<>หมายเหตุคลัง · บิล/ยอดขาย 30 วันนับอย่างไร{unknownWh ? <> · <b className="text-amber-800">⚠️ มีใบที่ยังไม่รู้คลัง {fmtNum(unknownWh.orders)} ใบ</b></> : null}</>}>
           <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
             {note || 'คลังสินค้าดึงมาจาก ZORT ทั้งหมด'} ·
             {/* ⚠️ ข้อความของท่อ (note) บอกว่าโกดัง "ไม่มียอดขาย" — หมายถึงขายหน้าร้าน (POS) ไม่ได้
