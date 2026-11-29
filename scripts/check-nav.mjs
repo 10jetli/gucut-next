@@ -111,7 +111,8 @@ const เปิดจากจออื่น = new Map([
   ['/core/customers/detail', ['app/core/customers/page.tsx']],
   ['/core/customers/new', ['app/core/customers/page.tsx']],
   ['/core/import', ['components/zort/ImportButton.tsx']],
-  ['/core/packing/pack', ['app/core/packing/page.tsx']],
+  /* 29 พ.ย. 2569: เมนู แพ็คสินค้า ชี้ไปตัวช่วยแบบ ZORT แล้ว ⇒ รายการงานค้างเข้าจากลิงก์ท้ายตัวช่วย */
+  ['/core/packing', ['app/core/packing/pack/page.tsx']],
   ['/core/purchases/detail', ['app/core/purchases/page.tsx']],
   ['/core/purchases/returns/new', ['app/core/purchases/returns/page.tsx']],
   ['/core/quotations/detail', ['app/core/quotations/page.tsx']],
