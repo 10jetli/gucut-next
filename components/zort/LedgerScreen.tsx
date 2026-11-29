@@ -567,7 +567,7 @@ export default function LedgerScreen({
           /* 📐 โหมดเหมือน ZORT: แว่นขยายซ้าย + เว้นซ้าย 42 แบบช่องค้นหาของ ZORT (วัด DOM 20 ต.ค. 2569) */
           style={แว่นช่องค้น}
           className={`w-full max-w-[400px] h-10 text-[14px] text-[#3e3e3e] border border-[#adb5bd] rounded-[24px] ${เหมือนZORT ? "font-['Boon',sans-serif] pl-[42px] pr-4 bg-no-repeat" : 'px-4'} py-2 ${
-            zortList ? 'bg-white' : 'bg-gray-50 text-gray-400'}`}
+            zortList || (เหมือนZORT && cantRead && sumสั้นZORT) ? 'bg-white' : 'bg-gray-50 text-gray-400'}`}
         />
         {zortList
           ? (
@@ -839,7 +839,7 @@ export default function LedgerScreen({
              และ **ห้ามเขียนจำนวนเป็นเลข** เพราะเรายังไม่ได้นับอะไรเลย ศูนย์ของเรา = "ยังไม่รู้" */}
       {/* กรอบแคบ (เซลเพจ): ZORT ไม่มีแถบนี้ — ข้อความ ไม่เปิดเส้น อยู่ในแถวตารางว่างครบแล้ว ⇒ ไม่วาดซ้ำ */}
       {!กรอบแคบ && <div className={`flex flex-wrap items-center justify-end gap-3 mt-3 ${เหมือนZORT ? 'order-first' : ''}`}>
-        <span className="text-[12.5px] text-gray-400">
+        <span className={`text-[12.5px] ${เหมือนZORT ? 'text-[#6c757d]' : 'text-gray-400'}`}>
                   {/* หลักฐาน+วันที่ยิงตรวจของคีย์นี้อยู่ในกล่อง "หลักฐาน:" ข้างบน (ทะเบียน 14 ก.ย. 2569) */}
           {/* 🔴 ต่อท่อแล้วต้องบอกจำนวนจริง — ปล่อยเป็น "ยังไม่ได้ดึงข้อมูล" ทั้งที่ดึงมาแล้ว
               คือข้อความที่ขัดกับตารางข้างบนในจอเดียวกัน (14 ก.ย. 2569) */}
