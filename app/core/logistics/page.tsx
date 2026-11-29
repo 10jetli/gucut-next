@@ -99,7 +99,9 @@ const เหตุปิดส่งสินค้า = {
 export default function LogisticsPage() {
   const router = useRouter()
   const [data, setData] = useState<Resp | null>(null)
-  const [only, setOnly] = useState('')
+  /* 📐 โหมดเหมือน ZORT: แถวของ ZORT มีแต่พัสดุที่มีเลขแล้ว ⇒ ตั้งต้นที่ชุด "ส่งแล้ว" (ท่อกรอง only=shipped จริง — วัด 18 ก.ย. 2569
+     ยังไม่มีเลข + ส่งแล้ว = ทั้งหมดพอดี · และมีด่าน mismatch ข้างล่างฟ้องถ้าแถวหลุดเงื่อนไข) · นอกโหมดตั้งต้นทั้งหมดเหมือนเดิม */
+  const [only, setOnly] = useState(เหมือนZORT ? 'shipped' : '')
   const [q, setQ] = useState('')
   const [offset, setOffset] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -194,6 +196,8 @@ export default function LogisticsPage() {
      ถ้าทุกคีย์หายไปหมด `tabTotal` จะตกมาเป็น 0 แล้วจอเขียนว่า **"แสดง 1 จาก 0 รายการ"**
      ซึ่งขัดกันในตัวเอง (มีแถวให้เห็น 1 แถว แต่บอกว่าทั้งชุดมี 0)
      ⇒ แยกสถานะ "ไม่รู้จำนวน" ออกมา แล้วให้จอพูดว่าไม่รู้ ไม่ใช่พูดเลข 0 */
+  /** ท่อบอกจำนวนของชุดที่เลือกอยู่ตรง ๆ (rowsMatched/shown) — ใช้ตัดสินว่าโหมดเหมือน ZORT เขียนเลขของชุดนี้บนหัวจอได้ไหม */
+  const ชุดนี้รู้จำนวน = typeof data?.rowsMatched === 'number' || typeof data?.shown === 'number'
   const รู้จำนวน = [data?.rowsMatched, data?.shown, data?.unshipped, data?.shipped, data?.cod, data?.total]
     .some((v) => typeof v === 'number' && Number.isFinite(v))
 
@@ -346,9 +350,11 @@ export default function LogisticsPage() {
                     ส่วนเก็บเงินปลายทาง/ที่มาของข้อมูล ย้ายไปอยู่ใน title ของ ⓘ */}
                 {เหมือนZORT ? (
                   <>
-                    จำนวน {fmtNum(data.total)} รายการ
-                    <span className="text-[13px] font-normal text-gray-400" title={`${typeof data.cod === 'number' ? `เก็บเงินปลายทาง ${fmtNum(data.cod)} ใบ · ` : ''}อ่านจากกระจกออเดอร์ ไม่ได้ยิง ZORT · จอ ZORT นับการจองขนส่งผ่านระบบของเขา ส่วนจอนี้นับใบขายทุกใบที่มีข้อมูลขนส่ง ⇒ เลขสองจอไม่เท่ากันโดยธรรมชาติ`}>
-                      {' '}(ใบขายที่มีข้อมูลขนส่ง — คนละชุดกับจอ ZORT ⓘ)
+                    {/* 📐 30 พ.ย. 2569: เลขหัวจอ = จำนวนของชุดที่ตารางโชว์ (ตั้งต้น ส่งแล้ว) ถ้าท่อบอกจำนวนของชุดนั้น · ไม่บอก ⇒ ถอยไป total พร้อมคำเตือนเดิมข้างล่าง
+                        คำบอกหน่วยในวงเล็บย้ายไปหลัง ⓘ (zort-note-inline) — ข้อความเต็มยังอยู่ใน title และในกล่อง ⚠️ หมายเหตุ ที่ขึ้นบนจอ */}
+                    จำนวน {fmtNum(ชุดนี้รู้จำนวน ? tabTotal : data.total)} รายการ
+                    <span className="text-[13px] font-normal text-gray-400 cursor-help" title={`ใบขายที่มีข้อมูลขนส่ง — คนละชุดกับจอ ZORT · ${typeof data.cod === 'number' ? `เก็บเงินปลายทาง ${fmtNum(data.cod)} ใบ · ` : ''}อ่านจากกระจกออเดอร์ ไม่ได้ยิง ZORT · จอ ZORT นับการจองขนส่งผ่านระบบของเขา ส่วนจอนี้นับใบขายทุกใบที่มีข้อมูลขนส่ง ⇒ เลขสองจอไม่เท่ากันโดยธรรมชาติ`}>
+                      {' '}ⓘ<span className="zort-note-inline"> (ใบขายที่มีข้อมูลขนส่ง — คนละชุดกับจอ ZORT)</span>
                     </span>
                   </>
                 ) : <>นับจาก<b>ใบขายที่มีข้อมูลขนส่ง</b> <b>{fmtNum(data.total)}</b> ใบ</>}
@@ -356,7 +362,7 @@ export default function LogisticsPage() {
                     `total` นับ **ก่อน** `only` ⇒ กดแท็บ "ยังไม่มีเลขพัสดุ" แล้วเลขหัวจอไม่ขยับ
                     คนอ่านจะนึกว่าแท็บไม่ทำงาน หรือแย่กว่านั้นคือเชื่อว่าเลขนี้คือจำนวนของแท็บ
                     ⇒ พูดออกมาตรง ๆ ตอนที่ต่างกันจริง · ใช้ประโยคของท่อ ไม่พิมพ์เอง */}
-                {only && (
+                {only && !(เหมือนZORT && ชุดนี้รู้จำนวน) && (
                   <span className="text-amber-800">
                     {' '}(ยังไม่รวมตัวกรองแท็บ
                     {data['ขอบเขตตัวนับ']?.['🔑 ใช้ตัวไหน']
@@ -505,7 +511,16 @@ export default function LogisticsPage() {
             <>{โน้ตขนส่ง(data)}</>
           )}
 
+          {/* 📐 โหมดเหมือน ZORT: ZORT ไม่มีแถบแท็บ ⇒ แท็บของเรา (ทั้งหมด/ยังไม่มีเลขพัสดุ/ส่งแล้ว/เก็บเงินปลายทาง) พับหลังปุ่ม ⓘ กดได้ครบ
+              เปิดค้างเองเมื่อกำลังดูแท็บที่ไม่ใช่ตั้งต้น — ไม่ให้คนหลงว่าตารางเป็นชุดไหน */}
+          {เหมือนZORT ? (
+            <ZortLookFold tone="gray" ซ่อนได้ เปิดไว้={only !== 'shipped'}
+              สรุป={<>ⓘ ชุดที่แสดง: {tabs.find((t) => t.id === only)?.label ?? 'ทั้งหมด'} — เปลี่ยนเป็น ทั้งหมด / ยังไม่มีเลขพัสดุ / เก็บเงินปลายทาง ได้</>}>
+              <Tabs แถบขาว tabs={tabs} active={only} onChange={(id) => { setOnly(id); load(0, id) }} />
+            </ZortLookFold>
+          ) : (
           <Tabs แถบขาว tabs={tabs} active={only} onChange={(id) => { setOnly(id); load(0, id) }} />
+          )}
 
           {/* 🔴 **"เก็บเงินปลายทาง" เป็นตัวกรองคนละแกนกับสองแท็บแรก** (วัดของจริง 18 ก.ย. 2569)
               ยังไม่มีเลขพัสดุ 1,181 + ส่งแล้ว 34,583 = 35,764 = ทั้งหมด **พอดีเป๊ะ**
@@ -534,7 +549,8 @@ export default function LogisticsPage() {
                   <th className={TH_KANIT} style={กว้างZ(174)}>รายการ</th>
                   <th className={TH_KANIT} style={กว้างZ(103)}><span title={data?.dateBasis ? `วันที่ในคอลัมน์นี้ = ${data.dateBasis}` : undefined}>วันที่</span></th>
                   <th className={TH_KANIT} style={กว้างZ(222)}>ชื่อผู้รับ</th>
-                  <th className={THR_KANIT} style={กว้างZ(133)}>จำนวนรายการขาย</th>
+                  {/* 📐 โหมดเหมือน ZORT: จำนวนรายการขายจัดกลาง */}
+                  <th className={เหมือนZORT ? `${TH_KANIT} !text-center` : THR_KANIT} style={กว้างZ(133)}>จำนวนรายการขาย</th>
                   <th className={TH_KANIT} style={กว้างZ(69)}>ชำระเงิน</th>
                   {/* 🔴 **คำว่า "สถานะ" ของสองจอไม่ใช่เรื่องเดียวกัน** (กดอ่านจอ ZORT 16 ก.ย. 2569)
                       ZORT คอลัมน์นี้คือ **สถานะการส่ง** — ตารางเห็นจริง "กำลังส่ง" · "สำเร็จ"
@@ -562,6 +578,21 @@ export default function LogisticsPage() {
                       {/* ⚠️ เดิมเขียน `r.trackingNo || r.number` ⇒ ใบที่ยังไม่มีเลขพัสดุ
                           จะโชว์เลขที่ใบขาย**ซ้ำกับคอลัมน์ "หมายเลขออเดอร์" ในแถวเดียวกัน**
                           อ่านแล้วนึกว่าเลขนั้นคือเลขพัสดุ ⇒ ยังไม่มีก็ต้องบอกว่ายังไม่มี */}
+                      {เหมือนZORT ? (
+                        /* 📐 โหมดเหมือน ZORT (สเปก 30 พ.ย. 2569): โลโก้ขนส่งวงกลมเล็กซ้าย · เลขพัสดุสีลิงก์ · เลขพัสดุซ้ำตัวเล็กสีเทาใต้
+                           ชื่อขนส่งย้ายเข้า title ของแถวนี้ (ยังอ่านได้ และอยู่ในไฟล์ Export) · ยังไม่มีเลข ⇒ เขียนว่ายังไม่มี ไม่ซ้ำเลขใบขาย */
+                        <span className="flex items-start gap-1.5" title={r.carrier || 'ไม่ระบุขนส่ง'}>
+                          <span className="mt-0.5 shrink-0"><CarrierMark name={r.carrier} /></span>
+                          <span className="min-w-0">
+                            <Link href={`/core/sales/detail?id=${encodeURIComponent(r.id)}`}
+                              className={r.trackingNo ? ROW_LINK : 'text-gray-400 hover:underline'}>
+                              {r.trackingNo || 'ยังไม่มีเลขพัสดุ'}
+                            </Link>
+                            {r.trackingNo && <span className="block text-[11.5px] text-gray-400 mt-0.5">{r.trackingNo}</span>}
+                          </span>
+                        </span>
+                      ) : (
+                      <>
                       <Link href={`/core/sales/detail?id=${encodeURIComponent(r.id)}`}
                         className={r.trackingNo ? ROW_LINK : 'text-gray-400 hover:underline'}>
                         {r.trackingNo || 'ยังไม่มีเลขพัสดุ'}
@@ -570,6 +601,8 @@ export default function LogisticsPage() {
                         <CarrierMark name={r.carrier} />
                         {r.carrier || 'ไม่ระบุขนส่ง'}
                       </span>
+                      </>
+                      )}
                     </td>
                     {/* 📐 โหมดเหมือน ZORT: ใบล่าสุดเขียน "วันนี้ / เมื่อวานนี้" (ภาพ /Logistics/list 20 ต.ค. 2569) · วันที่เต็มอยู่ใน title */}
                     <td className={`${TD} whitespace-nowrap`} title={เหมือนZORT && r.date ? thaiDate(r.date) : undefined}>
@@ -577,7 +610,7 @@ export default function LogisticsPage() {
                     </td>
                     <td className={`${TD} max-w-[200px] truncate`}>{r.receiver || <span className="text-gray-300">—</span>}</td>
                     {/* ไม่รู้จำนวนรายการในใบ ⇒ ขีด (0 แปลว่าใบนี้ไม่มีสินค้าเลย ซึ่งคนละเรื่อง) */}
-                    <td className={TDR}>{typeof r.lines === 'number' ? fmtNum(r.lines) : <span className="text-gray-300">—</span>}</td>
+                    <td className={เหมือนZORT ? `${TD} text-center` : TDR}>{typeof r.lines === 'number' ? fmtNum(r.lines) : <span className="text-gray-300">—</span>}</td>
                     <td className={TD}>
                       {/* ⚠️ COD = เก็บเงินปลายทาง (ยังไม่ได้เงิน) ไม่ใช่ "จ่ายแล้ว" — ห้ามใช้สีเขียว */}
                       {r.isCod
@@ -697,7 +730,7 @@ export default function LogisticsPage() {
             />
           </div>
 
-          <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
+          <p className={`text-[12.5px] text-gray-500 mt-2 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
             {/* 🔴 ข้อความเดิมตรงนี้เขียนว่า "สะกดหลายแบบ จึงยังจับคู่โลโก้ไม่ได้"
                 ซึ่งค้างข้ามวันที่ฝั่งท่อรวมชื่อให้แล้ว (4 ก.ย. 2569) — เขียนใหม่ตามสภาพจริง
                 กฎ stale-state-comments แต่เป็นข้อความบนจอ ไม่ใช่คอมเมนต์ */}
@@ -710,7 +743,7 @@ export default function LogisticsPage() {
 
           {/* 🔎 ของที่ ZORT มีในจอนี้แต่เรายังไม่มี — กดอ่านแผงจริงของเขา 16 ก.ย. 2569
               เขียนไว้บนจอเพราะคนที่ชิน ZORT จะไล่หา แล้วถ้าไม่บอกจะคิดว่าเราลืม */}
-          {!canAdv && <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
+          {!canAdv && <p className={`text-[12.5px] text-gray-500 mt-2 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
             <b>ค้นหาขั้นสูงของ ZORT ในจอนี้มี</b> รายการ · ชื่อผู้รับ · ช่วงวันที่ ·
             ติ๊กเลือก<b>ขนส่ง 9 เจ้า</b> · ติ๊กเลือก<b>สถานะการส่ง 5 ค่า</b>
             (สำเร็จ · รอชำระ · รอส่ง · กำลังส่ง · ถูกยกเลิก) —
