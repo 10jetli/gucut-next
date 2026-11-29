@@ -447,10 +447,10 @@ export default function CoreBundlesPage() {
                   {/* 🕰 สองคอลัมน์นี้คือของที่แถบอายุข้างบนกำกับอยู่ — ใส่นาฬิกาให้ชี้ตรงกัน
                       ไม่งั้นแถบลอยอยู่ข้างบนแล้วคนเดาไม่ออกว่ามันพูดถึงคอลัมน์ไหน */}
                   <th className={THR} style={กว้างZ(96)} title={`ตัวเลขนี้ซิงก์จาก ZORT${รอบสต็อก ? ` ${รอบสต็อก}` : ''}${stock.state === 'ok' ? ` — ล่าสุด ${thaiMoment(stock.syncedThai)} (${agoText(stock.ageMinutes)})` : ' — ดูอายุที่แถบเหนือตาราง'}`}>
-                    คงเหลือ <span className="opacity-50 font-normal">🕰</span>
+                    คงเหลือ <span className={`opacity-50 font-normal ${เหมือนZORT ? 'zort-note-inline' : ''}`}>🕰</span>
                   </th>
                   <th className={THR} style={กว้างZ(96)} title={`ตัวเลขนี้ซิงก์จาก ZORT${รอบสต็อก ? ` ${รอบสต็อก}` : ''}${stock.state === 'ok' ? ` — ล่าสุด ${thaiMoment(stock.syncedThai)} (${agoText(stock.ageMinutes)})` : ' — ดูอายุที่แถบเหนือตาราง'} · และ 0 อาจหมายถึงติดลบ เพราะ ZORT API ไม่ส่งค่าติดลบของพร้อมขาย`}>
-                    พร้อมขาย <span className="opacity-50 font-normal">🕰</span>
+                    พร้อมขาย <span className={`opacity-50 font-normal ${เหมือนZORT ? 'zort-note-inline' : ''}`}>🕰</span>
                   </th>
                   <th className={หัวC} style={กว้างZ(105)}>วันหมดอายุรายการ</th>
                   <th className={หัวC} style={กว้างZ(97)}>สถานะ</th>
@@ -537,7 +537,8 @@ export default function CoreBundlesPage() {
                         /* 📐 ZORT ป้ายนี้กว้าง ~80 แล้วตัดเป็น 2 บรรทัด "เปิดการใช้ / งาน" (ภาพ 19 ต.ค. 2569)
                            เดิมใส่ whitespace-nowrap กันตัด 4 บรรทัด ⇒ คอลัมน์สถานะกว้างขึ้น บีบชื่อชุดเป็น 6 บรรทัด แถวสูงเกิน ZORT (20.9 → 29.4)
                            ⇒ กว้างคงที่ 80 ให้ตัด 2 บรรทัดเท่า ZORT */
-                        ? <span className="inline-block w-[80px] rounded-[24px] px-2 py-1 text-[14px] leading-[16px]"
+                        /* 🔄 ภาพ ZORT 29 พ.ย. 2569: ป้ายบรรทัดเดียวแล้ว */
+                        ? <span className="inline-block whitespace-nowrap rounded-[24px] px-2.5 py-[3px] text-[12px] leading-[16px]"
                             style={r.active === false ? { color: '#6b7280', background: '#f3f4f6' } : { color: 'rgb(31,144,112)', background: 'rgb(206,255,241)' }}>
                             {r.active === false ? 'ปิดการใช้งาน' : 'เปิดการใช้งาน'}
                           </span>
