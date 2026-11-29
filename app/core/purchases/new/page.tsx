@@ -215,6 +215,8 @@ function NewPurchaseOrderInner() {
       </div>
       )}
 
+      <div className={เหมือนZORT ? 'bg-white rounded-[6px] p-6 shadow-[0_3px_6px_#4165ed1a]' : ''}>
+      {เหมือนZORT && <หัวมีไอคอน รูป="📦">สินค้า</หัวมีไอคอน>}
       <TableWrap>
         <table className="w-full min-w-[640px]">
           <thead className="bg-white border-b border-gray-200">
@@ -277,6 +279,7 @@ function NewPurchaseOrderInner() {
           </tbody>
         </table>
       </TableWrap>
+      </div>
 
       {/* 🔴 **สี่ชิ้นที่ฟอร์ม ZORT มีแต่เรายังไม่มี — ต้องเขียน ไม่ใช่เงียบ**
           อ่าน DOM สด `/Buy/Add` 4 ต.ค. 2569: นอกจากคอลัมน์ ส่วนลดต่อหน่วย ยังมี
@@ -286,6 +289,7 @@ function NewPurchaseOrderInner() {
           ⚠️ **ห้ามใส่ช่องพวกนี้ก่อนท่อรับ** — กรอกแล้วค่าไม่ถูกส่งเข้า ZORT คือช่องหลอก
              และเป็นช่องหลอกที่อันตราย เพราะคนจะเชื่อว่าตั้งภาษี/คลังไปแล้ว
           🔑 เขียนบนจอว่า ZORT ตั้งค่าอะไรได้ที่เราตั้งไม่ได้ ⇒ คนรู้ว่าต้องไปตั้งที่ ZORT */}
+      <ZortLookFold tone="gray" สรุป="ⓘ ช่องที่ฟอร์มนี้ยังตั้งไม่ได้เทียบกับ ZORT">
       <p className="text-[11.5px] text-gray-500 mt-2 leading-relaxed">
         ℹ️ <b>ที่ฟอร์มนี้ยังตั้งไม่ได้เทียบกับ ZORT</b> (วัดจอ `/Buy/Add` เมื่อ 4 ต.ค. 2569) —
         {' '}<b>ส่วนลดต่อหน่วย</b> (รายบรรทัด) · <b>ชนิดภาษี</b> (ไม่มีภาษี / แยก VAT 7% / รวม VAT 7%)
@@ -293,6 +297,7 @@ function NewPurchaseOrderInner() {
         {' '}⇒ ท่อส่งใบเข้า ZORT ยังไม่รับสี่ช่องนี้ · <b>ใส่ช่องให้กรอกแล้วค่าไม่ถูกส่ง = ช่องหลอก</b>
         {' '}· ใบที่ต้องระบุค่าเหล่านี้ให้สร้างที่ ZORT โดยตรง
       </p>
+      </ZortLookFold>
 
       <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
         <BtnGhost onClick={() => setLines((v) => [...v, { ...BLANK }])}>+ เพิ่มบรรทัด</BtnGhost>
@@ -343,12 +348,14 @@ function NewPurchaseOrderInner() {
             : !dryOk && <span className="text-[12.5px] text-gray-500">{okDry === '' ? 'ต้องกดทดลองส่งให้ผ่านก่อน' : 'เนื้อหาเปลี่ยนหลังทดลองส่ง — ต้องทดลองใหม่'}</span>}
       </div>
 
+      <ZortLookFold tone="amber" สรุป="⚠️ ใบสั่งซื้อที่ส่งแล้วแก้ผ่านระบบไม่ได้ ทำให้ถูกตั้งแต่แรก">
       <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
         เลขอ้างอิง <b>{ref}</b> สร้างครั้งเดียวตอนเปิดหน้า ใช้เป็นตัวกันส่งซ้ำ — อยากสร้างใบใหม่ให้เปิดหน้านี้ใหม่ ·
         ⚠️ ZORT <b>ไม่มีเส้นแก้ใบสั่งซื้อที่ยืนยันแล้ว</b> (ยิงตรวจ 6 ก.ย. 2569: UpdatePurchaseOrder ตอบ 404
         {' '}· พบชื่อ EditPurchaseOrder อยู่จริงแต่ยังไม่มีใครยิงจริง) ⇒
         ระหว่างนี้ถือว่า <b>ทำใบให้ถูกตั้งแต่แรก</b>
       </p>
+      </ZortLookFold>
     </div>
   )
 }
