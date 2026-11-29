@@ -958,7 +958,7 @@ export default function LedgerScreen({
 }
 
 /** โฟลเดอร์เปิดมีกระดาษ + วงกลมบวก — วาดเองตามขนาดรูปตารางว่างของ ZORT (98×85) · ไม่ใช้ไฟล์ภาพของเขา */
-function รูปโฟลเดอร์ว่าง() {
+export function รูปโฟลเดอร์ว่าง() {
   return (
     <svg aria-hidden width="98" height="85" viewBox="0 0 98 85" className="block mx-auto">
       <ellipse cx="49" cy="80" rx="42" ry="4" fill="#e9ecef" />

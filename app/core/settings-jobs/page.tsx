@@ -20,6 +20,8 @@
 //
 // ⚠️ **เวลาที่เขียนเป็นเวลาไทย** — ตารางเวลาเก็บเป็น UTC ต้องบวก 7 เสมอ
 //    เขียน UTC ดิบบนจอ = คนอ่านคิดว่างานวิ่งตอนบ่าย ทั้งที่วิ่งตอนตีสาม
+import { TableWrap, TH } from '@/components/zort'
+import { รูปโฟลเดอร์ว่าง } from '@/components/zort/LedgerScreen'
 import Link from 'next/link'
 import CronFromPipe from '@/components/zort/CronFromPipe'
 /* 🔑 นับรอบต่อวันจากช่อง `cron` ที่มีอยู่แล้ว — **ห้ามพิมพ์เลขนี้ลงตาราง**
@@ -369,6 +371,27 @@ export default function SettingsJobsPage() {
         }
       />
 
+      {เหมือนZORT ? (
+        /* ผังตาม /Setting/SchedulerExportReport (อ่านจอ 29 พ.ย. 2569): ตารางว่างรูปโฟลเดอร์ · ร้านยังไม่ได้ตั้งรายงานไว้เลย */
+        <>
+          <TableWrap>
+            <table className="w-full min-w-[720px]">
+              <thead><tr>{['#', 'ประเภทรายงาน', 'ข้อมูลรายงาน', 'ช่วงข้อมูล', 'ครั้งล่าสุด', 'รอบส่ง', 'รอบถัดไป', 'สถานะ'].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
+              <tbody>
+                <tr><td colSpan={8} className="pt-[38px] pb-[30px] text-center !bg-white" title="ZORT ของร้านตั้งรายงานไว้ไม่มีรายการ (ตรวจจากจอจริง 7 ก.ย. และ 29 พ.ย. 2569)">
+                  <รูปโฟลเดอร์ว่าง />
+                  <p className="text-[14px] text-[#868e96] mt-[25px]">ไม่มีข้อมูล</p>
+                </td></tr>
+              </tbody>
+            </table>
+          </TableWrap>
+          <div className="flex justify-end items-center gap-2 mt-5 mb-3 text-[14px] text-gray-500">
+            <span>จำนวน 0 รายการ | จำนวนต่อหน้า</span>
+            <select disabled className="border border-gray-300 rounded px-2 py-1 bg-white"><option>20</option></select>
+          </div>
+        </>
+      ) : (
+        <>
       {/* ── ผังตามภาพ 102: ตารางรายงานอัตโนมัติของ ZORT — ของจริงร้านตั้ง 0 รายการ ── */}
       <div className="border rounded-md overflow-hidden mb-2" style={{ background: '#f8f9fa', borderColor: '#e3e8f4' }}>
         <div className="overflow-x-auto">
@@ -392,6 +415,8 @@ export default function SettingsJobsPage() {
         </div>
       </div>
       <p className="text-[12.5px] text-gray-500 mb-3">จำนวน 0 รายการ | จำนวนต่อหน้า 20</p>
+        </>
+      )}
 
       <ZortLookFold tone="gray" สรุป="ⓘ งานตามเวลาของระบบเราที่วิ่งอยู่จริง (สถานะและเวลาของแต่ละงาน) และเหตุที่ดึงรายงานอัตโนมัติจาก ZORT ไม่ได้">
       {เหมือนZORT && <p className="text-[12.5px] text-gray-700 mb-2">{สรุปงานของเรา}</p>}
