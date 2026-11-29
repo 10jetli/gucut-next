@@ -22,6 +22,7 @@ import { fmtNum, TH_MONTHS } from '@/lib/format'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip } from '@/components/ui/ErrorBox'
 import { TH_NO, PageHead, BtnGhost, TableWrap, TH, THR, TD, TDR, Pill, EmptyState } from '@/components/zort'
+import ZortLookFold from '@/components/zort/ZortLookFold'
 import ExportButton from '@/components/zort/ExportButton'
 import LinkStock from '@/components/zort/LinkStock'
 
@@ -242,6 +243,7 @@ export default function ReorderPage() {
               ต้องเขียนให้เห็นชัด ไม่ใช่ซ่อนในบรรทัดสีเทา — คนอ่านเลข "เหลือ 12"
               แล้วเดินไปหยิบที่สาขาตัวเอง จะไม่เจอของ เพราะ 12 นั้นอาจอยู่ในโกดังทั้งก้อน
               ⚠️ นี่คือ **ความเข้าใจผิดที่ทำให้สั่งของผิดจริง** ไม่ใช่แค่รายละเอียดทางเทคนิค */}
+          <ZortLookFold tone="amber" สรุป="⚠️ ตัวเลขคงเหลือบนจอนี้รวมทุกคลัง ไม่ได้แยกตามคลังแบบ ZORT">
           <div className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-3.5 py-2.5 mb-3 leading-relaxed">
             ⚠️ <b>ตัวเลขคงเหลือทุกตัวในจอนี้คือของทุกคลังรวมกัน</b> (โกดัง + จุดขาย 2 แห่ง) —
             ของที่ &ldquo;เหลืออยู่&rdquo; อาจอยู่ในโกดังทั้งก้อน ไม่ได้อยู่ที่หน้าร้าน ·
@@ -254,6 +256,7 @@ export default function ReorderPage() {
             ตัวเลขไม่เปลี่ยนสักท่า — ZORT เมินตัวกรองคลัง) ·{' '}
             <Link href="/core/branches" className="underline">ดูรายชื่อคลัง</Link>
           </div>
+          </ZortLookFold>
 
           <div className="bg-white border border-gray-200 rounded-md px-4 py-3 mb-3 flex items-center justify-between gap-3 flex-wrap">
             <p className="text-[14px] font-semibold text-gray-800">โกดัง</p>
@@ -286,12 +289,15 @@ export default function ReorderPage() {
 
           {/* 🔴 ขอบเขตของตัวเลขต้องอยู่บนจอ ไม่ใช่ในคอมเมนต์ */}
           {d.scope && (
+            <ZortLookFold tone="gray" สรุป="ⓘ ยอดใช้คิดจากช่วงไหนและหน่วยอะไร">
             <p className="text-[12.5px] text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-3.5 py-2.5 mb-3 leading-relaxed">
               {d.scope}
             </p>
+            </ZortLookFold>
           )}
 
           {/* 🔴 ข้อจำกัดถาวรของระบบ — ต้องเขียนบอก ไม่ใช่ปล่อยให้คนเข้าใจว่าตัวเลขนับได้ครบ */}
+          <ZortLookFold tone="amber" สรุป="⚠️ ช่องตัดได้กี่เส้นเป็นช่วง ไม่ใช่เลขเดียว">
           <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded-md px-3.5 py-2.5 mb-3 leading-relaxed">
             ⚠️ <b>ช่อง “ตัดไปกี่เส้น” เป็นช่วง ไม่ใช่เลขเดียว และจะเป็นแบบนี้ตลอดไป</b> —
             ร้านคีย์ขายโซ่ตัดด้วย<b>รหัสม้วนกับจำนวนฟัน</b> ไม่ได้คีย์รหัสความยาว
@@ -299,6 +305,7 @@ export default function ReorderPage() {
             {' '}(5,060 ฟัน เป็นได้ทั้ง 169 เส้นถ้าเป็น 30 ฟัน และ 107 เส้นถ้าเป็น 47 ฟัน)
             {' '}<b>นับไม่ได้ ไม่ได้แปลว่าไม่มีการตัด</b>
           </p>
+          </ZortLookFold>
 
           {/* 🔴 ข้อต่อมาก่อนม้วน — ม้วนเต็มแต่ไม่มีข้อต่อก็ตัดขายไม่ได้อยู่ดี
               ถ้าวางไว้ล่างตาราง คนจะเห็นแต่ "ม้วนยังเหลือเยอะ" แล้วนึกว่าไม่ต้องสั่งอะไร */}

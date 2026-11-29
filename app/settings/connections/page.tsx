@@ -23,6 +23,7 @@ import Link from 'next/link'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { SKIP } from '@/components/ui/ErrorBox'
 import { PageHead, BtnGhost, TableWrap, TH, TD, EmptyState } from '@/components/zort'
+import ZortLookFold from '@/components/zort/ZortLookFold'
 import { อ่านสถานะดันสต็อก, type ผลดันสต็อก } from '@/lib/stock-push-state'
 import { parseUtc, thaiDayTime } from '@/components/zort/DataFreshness'
 
@@ -282,6 +283,7 @@ export default function ConnectionsRegistryPage() {
              ⇒ ตรงกับกฎใน CLAUDE.md ข้อ 4: ตัวเลขสองแหล่งวางคู่กันโดยไม่บอกว่าต่างกันตรงไหน
                 คนอ่านจะเชื่อว่าเป็นชุดเดียวกันเสมอ — และที่นี่มันเท่ากันพอดีจนไม่มีอะไรสะดุดตาเลย */}
       {data && !data.skip && (
+        <ZortLookFold tone="amber" สรุป="⚠️ จำนวนบนจอนี้นับคนละแบบกับจอการเชื่อมต่อของ ZORT">
         <p className="text-[12.5px] mb-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-3 py-2 leading-relaxed">
           ℹ️ <b>เลขบนหัวจอนี้ไม่ใช่เลขเดียวกับ “จำนวน N รายการ” ในจอการเชื่อมต่อของ ZORT</b> — คนละชุดกัน
           <br />· จอนี้นับเจ้าที่ระบบเรา<b>ยิงตรวจได้จริง</b> รวมหน้าร้านของเราเองและบัญชี ZORT ซึ่ง ZORT ไม่ได้นับ
@@ -294,11 +296,16 @@ export default function ConnectionsRegistryPage() {
           <br />⇒ เจ้าที่ ZORT ขึ้นว่าเชื่อมอยู่ อาจขึ้นที่นี่ว่า<b>ยังไม่ได้เชื่อม</b>ได้ ถ้าเรายังยิงตรวจไม่ผ่าน —
           <b> สองอย่างนี้ไม่ขัดกัน</b> แต่ต้องอ่านให้ถูกว่าอันไหนตอบอะไร
         </p>
+        </ZortLookFold>
       )}
 
       {data && !data.skip && (
         <>
           {/* 🔴 บรรทัดนี้คือสิ่งที่ทำให้จอนี้มีค่ากว่า "ยังไม่มีจอ" — มันคือรายการงานที่เหลือ */}
+          <ZortLookFold
+            เปิดไว้={หลุด.length > 0 || (data.timedOut ?? 0) > 0}
+            tone={หลุด.length > 0 ? 'amber' : 'gray'}
+            สรุป={หลุด.length > 0 ? '⚠️ มีการเชื่อมต่อหลุดเพราะ token หมดอายุ' : 'ⓘ ผลการตรวจการเชื่อมต่อรอบล่าสุด'}>
           <div className="text-[12.5px] text-gray-700 bg-gray-50 border border-gray-200 rounded-md px-3.5 py-2.5 mb-3 leading-relaxed">
             ทุกบรรทัดในจอนี้<b>มาจากการยิงของจริง</b> ไม่มีบรรทัดไหนเขียนตายตัว
             {data.checkedAt && <> · ตรวจเมื่อ {new Date(data.checkedAt).toLocaleString('th-TH')}</>}
@@ -372,6 +379,7 @@ export default function ConnectionsRegistryPage() {
               </>
             )}
           </div>
+          </ZortLookFold>
 
           {all.length === 0 && (
             <TableWrap>
