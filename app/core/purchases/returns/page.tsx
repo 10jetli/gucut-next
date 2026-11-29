@@ -54,6 +54,7 @@ export default function PurchaseReturnsPage() {
           'ชำระเงิน': 'การชำระเงิน',
         },
       }}
+      ว่างZORT={['สร้างรายการคืนสินค้าได้ที่นี่', 'เพื่อบันทึกประวัติการส่งคืนสินค้า']}
       createLabel="สร้างใบคืนให้ผู้ขาย"
       /* ✅ จอสร้างทำเสร็จแล้ว (ใบ t_mu0rliug) ⇒ พาไปของจริง ไม่ใช่หน้า soon */
       createHref="/core/purchases/returns/new"

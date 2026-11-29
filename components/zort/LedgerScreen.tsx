@@ -141,8 +141,10 @@ const ROW_MAPS: Record<string, (r: Record<string, unknown>) => ช่อง[]> =
 
 export default function LedgerScreen({
   title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, purpose, meanwhile,
-  emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols,
+  emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT,
 }: {
+  /** ข้อความตารางว่างของ ZORT จอนั้น [หัว, คำอธิบาย] — อ่านจาก DOM จริงเท่านั้น ห้ามแต่ง */
+  ว่างZORT?: [string, string]
   title: string
   cols: LedgerCol[]
   createLabel: string
@@ -720,6 +722,13 @@ export default function LedgerScreen({
                    · ข้อความ Boon 14 #868e96 ใต้รูป ~25 — รูปวาดเองเป็น SVG (ไม่ใช้ภาพของ ZORT) · ข้อความสถานะของเราคงเดิมทุกคำ */}
               <td colSpan={cols.length + 1} className={แถวเตี้ย ? 'py-4 text-center' : เหมือนZORT ? 'pt-[38px] pb-[30px] text-center !bg-white' : 'py-14 text-center'}>
                 {!แถวเตี้ย && (เหมือนZORT ? <รูปโฟลเดอร์ว่าง /> : <span className="text-[34px] block opacity-60">🗂️</span>)}
+                {เหมือนZORT && ว่างZORT && !zLoading && !zUnknown && !zErr ? (
+                  <div className="mt-[22px] font-['Boon',sans-serif]">
+                    <p className="text-[16px] text-[#337ab7]">{ว่างZORT[0]}</p>
+                    <p className="text-[13px] text-[#868e96] mt-1">{ว่างZORT[1]}</p>
+                    <p className="text-[11px] text-gray-300 mt-2">{zortAnswered ? 'ZORT ตอบแล้วว่าไม่มีรายการ' : 'อ่านจาก ZORT ตรง ๆ ไม่ได้ — ดูหลักฐานข้างล่าง'}</p>
+                  </div>
+                ) : (
                 <p title={เหมือนZORT && zortAnswered && !zLoading && !zUnknown ? 'ZORT ตอบแล้วว่าไม่มีรายการ (ถามสำเร็จ ไม่ใช่ดึงไม่ได้)' : undefined}
                   className={แถวเตี้ย ? 'text-[14px] text-gray-800' : เหมือนZORT ? "font-['Boon',sans-serif] text-[14px] text-[#868e96] mt-[25px]" : 'text-[14px] text-gray-800 mt-2'}>
                   {/* หลักฐาน+วันที่ยิงตรวจของคีย์นี้อยู่ในกล่อง "หลักฐาน:" ข้างบน (ทะเบียน 14 ก.ย. 2569) */}
@@ -742,6 +751,7 @@ export default function LedgerScreen({
                             : impossible ? 'ยังไม่ได้ต่อท่อกับ ZORT (และสร้าง/แก้ผ่าน ZORT ไม่ได้ — ดูหลักฐานข้างล่าง)'
                               : 'ยังไม่ได้ต่อท่อกับ ZORT'}
                 </p>
+                )}
                 {!เหมือนZORT && โน้ตว่าง}
                 {/* ✅ ถ้ามีหลักฐานว่าว่างจริง ให้พูดให้ต่างจาก "ยังไม่ได้ดึง" อย่างชัดเจน
                     — และชี้ไปที่ของที่เก็บไว้ ไม่งั้นคนหาไม่เจอว่ามีคนตรวจให้แล้ว
@@ -749,6 +759,7 @@ export default function LedgerScreen({
                        แล้วมีป้ายเขียว "ตรวจแล้วว่างจริง" ต่อท้าย = พูดสองอย่างขัดกันในกล่องเดียว
                        และป้ายนี้เป็นของที่คัดด้วยมือเมื่อ 6 ก.ย. ไม่ใช่คำตอบของรอบนี้ */}
                 {emptyProof && !zUnknown && !zErr && (
+                  <ZortLookFold tone="gray" สรุป="ⓘ ตรวจแล้วว่าว่างจริง">
                   <p className="text-[12.5px] text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-md px-3 py-2 mt-3 max-w-[520px] mx-auto leading-relaxed">
                     ✅ <b>ตรวจแล้วว่างจริง</b> — {emptyProof}
                     <br />
@@ -756,6 +767,7 @@ export default function LedgerScreen({
                     {' · '}
                     <Link href="/core/zort-archive" className="underline">ดูของที่คัดเก็บไว้</Link>
                   </p>
+                  </ZortLookFold>
                 )}
 
                 {/* 🔴 **ตาข่ายที่ประกาศวันหมดอายุของตัวเอง** — กฎ nets-expire-silently

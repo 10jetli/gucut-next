@@ -10,10 +10,10 @@ import { เหมือนZORT } from '@/lib/โหมดเหมือนzort
 
 /* 🎯 สามจอที่ ZORT เป็นตารางว่างมีหัวคอลัมน์ (เปิดอ่านจอจริง 29 พ.ย. 2569 · จำนวน 0 รายการทั้งสาม)
    โหมดเหมือน ZORT วาดผังเดียวกัน · เหตุที่ทำไม่ได้ยังอยู่ครบ — กดปุ่มสร้างแล้วเห็นหน้าคำอธิบายเดิม (?why=1) */
-const ตารางว่างแบบZORT: Record<string, { cols: string[]; createLabel: string; purpose: string }> = {
-  'customer-group': { cols: ['ชื่อกลุ่มลูกค้า', 'ส่วนลดตั้งต้น'], createLabel: 'เพิ่มกลุ่มลูกค้า', purpose: 'จัดกลุ่มลูกค้าเพื่อตั้งราคาหรือส่วนลดต่างกัน' },
-  dealer: { cols: ['ชื่อ', 'เบอร์โทรศัพท์', 'อีเมล'], createLabel: 'เพิ่มตัวแทนใหม่', purpose: 'ทะเบียนตัวแทนจำหน่าย' },
-  'order-page': { cols: ['ชื่อ', 'ส่วนลดตั้งต้น'], createLabel: 'เพิ่มหน้าสั่งซื้อ', purpose: 'หน้าสั่งซื้อ (E-catalog) ให้ตัวแทนหรือลูกค้า' },
+const ตารางว่างแบบZORT: Record<string, { cols: string[]; createLabel: string; ว่าง: [string, string]; purpose: string }> = {
+  'customer-group': { cols: ['ชื่อกลุ่มลูกค้า', 'ส่วนลดตั้งต้น'], createLabel: 'เพิ่มกลุ่มลูกค้า', ว่าง: ['เพิ่มกลุ่มลูกค้าได้ที่นี่', 'จัดกลุ่มลูกค้าให้ง่ายต่อการจัดการลูกค้า'], purpose: 'จัดกลุ่มลูกค้าเพื่อตั้งราคาหรือส่วนลดต่างกัน' },
+  dealer: { cols: ['ชื่อ', 'เบอร์โทรศัพท์', 'อีเมล'], createLabel: 'เพิ่มตัวแทนใหม่', ว่าง: ['เพิ่มตัวแทนจำหน่ายใหม่ได้ที่นี่', 'เพื่อเก็บข้อมูลและจัดการคอมมิชชั่นตัวแทน'], purpose: 'ทะเบียนตัวแทนจำหน่าย' },
+  'order-page': { cols: ['ชื่อ', 'ส่วนลดตั้งต้น'], createLabel: 'เพิ่มหน้าสั่งซื้อ', ว่าง: ['เพิ่ม หน้าสั่งซื้อได้ที่นี่', 'เพื่อสร้างหน้าสั่งซื้อ (E-catalog) ให้กับตัวแทน/ลูกค้า'], purpose: 'หน้าสั่งซื้อ (E-catalog) ให้ตัวแทนหรือลูกค้า' },
 }
 
 export default function SoonPage({ params, searchParams }: { params: { key: string }; searchParams?: { why?: string } }) {
@@ -26,6 +26,7 @@ export default function SoonPage({ params, searchParams }: { params: { key: stri
         title={info.title}
         cols={ว่าง.cols.map((label) => ({ label }))}
         createLabel={ว่าง.createLabel}
+        ว่างZORT={ว่าง.ว่าง}
         createHref={`/core/soon/${params.key}?why=1`}
         soonKey={params.key}
         sumLabel="จอ ZORT โชว์ 0 รายการ (ZORT ไม่เปิด API ให้นับเอง)"
