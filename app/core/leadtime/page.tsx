@@ -21,6 +21,7 @@ import { HEAD_BTN } from '@/components/zort/headBtn'
 import Link from 'next/link'
 import { TH_NO, PageHead, TableWrap, TH, THR } from '@/components/zort'
 import { SOON } from '@/lib/zort-menu'
+import ZortLookFold from '@/components/zort/ZortLookFold'
 
 /* 🔴 **จอนี้เขียนว่า "ยังไม่ได้ต่อท่อ" ทั้งที่ทะเบียนบอกว่า "ทำไม่ได้จริง"** (เจอตอนกวาดจริง 14 ก.ย. 2569)
    ทะเบียนคีย์ `leadtime` มี impossible: ยิงตรวจแล้วไม่พบเส้น 404 ครบ (ยิงบน production 14 ก.ย. 2569)
@@ -133,6 +134,7 @@ export default function LeadTimeGroupPage() {
                     : <>ตารางว่างเพราะ<b>ยังไม่ได้ดึงข้อมูล</b> ไม่ใช่เพราะร้านไม่มีกลุ่ม ·
                       ตอนไปเปิดดูจอ ZORT ของจริง <b>ร้านก็ยังไม่ได้ตั้งกลุ่มไว้เหมือนกัน (0 รายการ)</b></>}
                 </p>
+                <ZortLookFold tone="gray" สรุป="ⓘ หลักฐานว่าทำไมตารางว่าง และค่าที่ระบบสั่งของของเราใช้อยู่">
                 {/* 🔴 **ของใหม่ 16 ก.ย. 2569 — จอ ZORT ตัวจริงเปิดไม่ขึ้นแล้ว**
                     เปิดจาก href ที่เมนู ZORT ใช้เองเป๊ะ ๆ (`/LeadTimeGroup?`) ยิงซ้ำ 3 รอบ
                     ⇒ ได้หน้าข้อผิดพลาดของ ZORT ("มีปัญหาบางประการ, กรุณาลองใหม่อีกครั้ง") ไม่มีตารางเลย
@@ -167,6 +169,7 @@ export default function LeadTimeGroupPage() {
                   </span>
                 </div>
 
+                </ZortLookFold>
                 {/* ตาข่ายที่ประกาศวันหมดอายุของตัวเอง — กฎ nets-expire-silently */}
                 {age != null && age > STALE_DAYS && (
                   <p className="text-[12.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 mt-3 max-w-[560px] mx-auto leading-relaxed">
@@ -189,11 +192,13 @@ export default function LeadTimeGroupPage() {
         </span>
       </div>
 
+      <ZortLookFold tone="gray" สรุป="ⓘ หมายเหตุผังจอ">
       <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
         ผังลอกจาก ZORT ของจริง · ปุ่ม <b>เพิ่มกลุ่มใหม่</b> ยังทำงานไม่ได้ กดแล้วจะบอกว่าติดอะไรอยู่ ·
         ZORT มี<b>ช่องติ๊กหน้าแถว</b> ของเราไม่ทำ เพราะยังไม่มีคำสั่งหมู่ที่ทำงานจริง —
         ช่องติ๊กที่ติ๊กแล้วทำอะไรไม่ได้คือของหลอก
       </p>
+      </ZortLookFold>
     </div>
   )
 }

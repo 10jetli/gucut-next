@@ -30,6 +30,7 @@ import SweepTiming from '@/components/zort/SweepTiming'
 import JobTiming from '@/components/zort/JobTiming'
 import { PageHead, Pill } from '@/components/zort'
 import { pipeText } from '@/components/ui/PipeNote'
+import ZortLookFold from '@/components/zort/ZortLookFold'
 
 /* 🔄 **ตารางของตัวดันสต็อกเปลี่ยนสองรอบในวันเดียว — ไม่ใช่ใครพิมพ์ผิด**
    เช้า: ทุก 15 นาที → ลดเหลือวันละครั้ง (commit ท่อ aacde9e · เหตุผลตอนนั้นคือประหยัดเครดิต)
@@ -386,6 +387,7 @@ export default function SettingsJobsPage() {
       </div>
       <p className="text-[12.5px] text-gray-500 mb-3">จำนวน 0 รายการ | จำนวนต่อหน้า 20</p>
 
+      <ZortLookFold tone="gray" สรุป="ⓘ งานตามเวลาของระบบเราที่วิ่งอยู่จริง (สถานะและเวลาของแต่ละงาน) และเหตุที่ดึงรายงานอัตโนมัติจาก ZORT ไม่ได้">
       {/* 🚫 ทำไม่ได้จริงฝั่ง API — หลักฐานต้องอยู่บนจอ ไม่ใช่แค่ในคอมเมนต์ (งานกระดาน t_mu1bks0u) */}
       <div className="bg-gray-50 border border-gray-200 rounded-md px-3.5 py-2.5 mb-5 text-[12.5px] text-gray-600 leading-relaxed">
         🚫 <b>ตั้ง/ดูรายงานอัตโนมัติของ ZORT จากที่นี่ไม่ได้</b> — ZORT ไม่เปิด API ให้ ·
@@ -462,6 +464,7 @@ export default function SettingsJobsPage() {
         ดูสุขภาพระบบแบบยิงจริงได้ที่{' '}
         <Link href="/web/status" className="text-[#337ab7] hover:underline">สถานะระบบ</Link>
       </p>
+      </ZortLookFold>
     </div>
   )
 }
