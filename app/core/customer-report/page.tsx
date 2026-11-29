@@ -458,7 +458,7 @@ export default function CoreCustomersPage() {
 
   /** กล่องพับ "ช่วงที่ใช้จริง" และ "ตารางแสดง 500" — ตัวเดียว วางได้สองที่ตามโหมด (ไม่เขียนซ้ำ) */
   const กล่องช่วง = (
-        <ZortLookFold tone="gray" ซ่อนได้ สรุป={<>ช่วงที่ใช้จริง {thaiDate(range.from)} – {thaiDate(range.to)}</>}>
+        <ZortLookFold tone="gray" สรุป={<>ช่วงที่ใช้จริง {thaiDate(range.from)} – {thaiDate(range.to)}{ช่วงมาจาก && ช่วงมาจาก.startsWith('from/to') ? <span className="text-amber-700"> · ⚠️ แบ่งกลุ่มลูกค้ายังไม่ตรง ZORT</span> : null}</>}>
         <p className="text-[11.5px] text-gray-500 -mt-1 mb-3">
           ช่วงที่ใช้จริง <b>{thaiDate(range.from)} – {thaiDate(range.to)}</b>
           <span className="text-gray-400">
