@@ -3,6 +3,7 @@
 // เส้น: ?transfer=<id ZORT ไม่ใช่เลขที่ใบ> → {live, number, status, date, from, to, tracking,
 //   lines:[{sku,name,qty}]|null, fields} — โครงจากซอร์สท่อจริง getTransferDetail
 // ⚠️ สามสถานะบรรทัดสินค้า: null = ZORT ไม่ส่งช่องบรรทัดมา · [] = ใบนี้ไม่มีของ — คนละคำ
+import { useSkuImages, pickImage } from '@/lib/sku-images'
 import AttachLinkOff from '@/components/zort/AttachLinkOff'
 import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
 import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
@@ -35,6 +36,7 @@ function wh(code: string | undefined, names: Record<string, string>) {
 }
 
 function Inner() {
+  const imgOf = useSkuImages()
   const id = useSearchParams().get('id') ?? ''
   const [d, setD] = useState<Resp | null>(null)
   const [loading, setLoading] = useState(true)
@@ -264,7 +266,15 @@ function Inner() {
                     <tr key={`${l.sku}-${i}`} className="border-b border-[#e8ecf8] last:border-0">
                       <td className={`${TD} text-gray-400`}>{i + 1}</td>
                       <td className={`${TD} font-mono text-[12.5px]`}>{l.sku || '—'}</td>
-                      <td className={TD}>{l.name || '—'}</td>
+                      <td className={TD}>
+                        <span className="flex items-center gap-2.5">
+                          {l.sku && pickImage(imgOf(l.sku), null, 128, false) && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={pickImage(imgOf(l.sku), null, 128, false) as string} alt="" loading="lazy" className="w-12 h-12 border border-gray-200 object-cover bg-white shrink-0" />
+                          )}
+                          <span>{l.name || '—'}</span>
+                        </span>
+                      </td>
                       <td className={`${TD} text-right tabular-nums`}>{typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH') : '—'}</td>
                     </tr>
                   ))}

@@ -552,7 +552,12 @@ function CoreStockInner() {
               {typeof data.total !== 'number'
                 ? <>จำนวน — รายการ (เซิร์ฟเวอร์ไม่ได้ส่งจำนวนมา)</>
                 : inTab === data.total
-                  ? <>จำนวน {data.total.toLocaleString('th-TH')} รายการ</>
+                  /* โหมดเหมือน ZORT: ตอนไม่กรองอะไร หัวจอใช้ยอดของ ZORT เอง (ฝั่งท่อยืนยัน 29 พ.ย. 2569: zortTotal รวมสินค้าไม่มีรหัส
+                     ซึ่งตารางเรายังไม่มีแถว ⇒ บอกไว้ใน title และหลังปุ่ม ⓘ) */
+                  ? เหมือนZORT && typeof data.zortTotal === 'number' && !category && !q.trim() && tab === 'all' && kind === 'all'
+                    ? <span title={`ยอดของ ZORT · ตารางแสดง ${data.total.toLocaleString('th-TH')} รายการที่มีรหัส`}>จำนวน {data.zortTotal.toLocaleString('th-TH')} รายการ
+                        <span className="zort-note-inline text-gray-400 text-[13px]"> (ตารางมี {data.total.toLocaleString('th-TH')} ที่มีรหัส)</span></span>
+                    : <>จำนวน {data.total.toLocaleString('th-TH')} รายการ</>
                   : <>จำนวน {inTab.toLocaleString('th-TH')} รายการ{' '}
                       <span className="text-gray-400">(จากทั้งคลัง {data.total.toLocaleString('th-TH')})</span></>}
               {hiddenRows.length > 0 && !showTest && (
@@ -573,7 +578,7 @@ function CoreStockInner() {
                      เพราะพอกรองหมวดแล้วเลขหน้าประโยคกลายเป็น 218 ⇒ อ่านได้ว่า "218 จาก 2,898"
                      ซึ่งเป็นการ **วางเลขสองประชากรคู่กัน** (กฎข้อ 4 ใน CLAUDE.md ห้ามไว้ตรง ๆ)
                      ⇒ ตอนกรองอยู่ให้เงียบเรื่อง ZORT แล้วให้ป้าย "กรองอยู่: หมวด …" พูดแทน */}
-              {Number(data.noSkuInZort) > 0 && !category && !q.trim() && tab === 'all' && (
+              {!เหมือนZORT && Number(data.noSkuInZort) > 0 && !category && !q.trim() && tab === 'all' && (
                 /* 🔴 **ต้องหักให้ลงตัวกับเลขที่โชว์อยู่ ไม่ใช่หักกับเลขอื่น** (แก้ 18 ก.ย. 2569)
                    ยิงพิสูจน์เอง: `list=stock` ได้ 2,674 · `list=stock&kind=goods` ได้ 2,668 (บริการ 6)
                    แต่แท็บเริ่มต้นของจอนี้คือ **เฉพาะสินค้า** ⇒ หัวจอโชว์ 2,668
@@ -797,7 +802,7 @@ function CoreStockInner() {
 
           {/* แถบเหนือแท็บตามผัง ZORT (`zort-ui/35-zort-สินค้า-รายการ.jpg`)
               ขวามือมี ปุ่ม "Marketplace Dashboard" + ไอคอนสลับมุมมอง (รายการ / ตาราง) */}
-          <div className={`flex flex-wrap items-center gap-2 mb-1 ${เหมือนZORT ? 'justify-between' : 'justify-end'}`}>
+          <div className="flex flex-wrap items-center justify-end gap-2 mb-1">
             {/* 🎯 โหมดเหมือน ZORT (lib/โหมดเหมือนzort.ts): ZORT มีแถวนี้แถวเดียวเหนือแท็บ ⇒ ยุบของเราที่เคยกิน 3 แถว
                 (กล่องภาพถ่ายสต็อก · บรรทัดซ่อนบริการ · แถวตัวเลือกหมวด) มาไว้ซ้ายแถวนี้ — **ซ่อน ไม่ใช่ลบ**:
                 ข้อความเต็มอยู่ใน title และปุ่มแสดง/ซ่อนบริการยังกดได้ (วัด REA 18 ต.ค. 2569: ตารางของเราต่ำกว่า ZORT ~170px) */}
