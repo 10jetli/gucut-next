@@ -28,6 +28,7 @@ import EmptyExportButton from '@/components/zort/EmptyExportButton'
 import ExportButton from '@/components/zort/ExportButton'
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
+import NoImportButton from '@/components/zort/NoImportButton'
 import { SOON } from '@/lib/zort-menu'
 import AdvancedSearch from './AdvancedSearch'
 import { fmtMoney } from '@/lib/format'
@@ -145,7 +146,7 @@ const ROW_MAPS: Record<string, (r: Record<string, unknown>) => ช่อง[]> =
 }
 
 export default function LedgerScreen({
-  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, purpose, meanwhile,
+  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, purpose, meanwhile,
   emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT,
 }: {
   /** ข้อความตารางว่างของ ZORT จอนั้น [หัว, คำอธิบาย] — อ่านจาก DOM จริงเท่านั้น ห้ามแต่ง */
@@ -155,7 +156,8 @@ export default function LedgerScreen({
   createLabel: string
   /** คีย์ใน lib/zort-menu.ts — หน้าที่บอกว่ายังทำอะไรไม่ได้ */
   soonKey: string
-  withImport?: boolean
+  /** true = ลิงก์ไปหน้าบอกเหตุของ soonKey · 'ปิด' = ปุ่มตามผัง ZORT แต่กดไม่ได้ (นำเข้าชนิดนี้ยังไม่ได้) */
+  withImport?: boolean | 'ปิด'
   /** ZORT มีแท็บ ทั้งหมด · รอชำระ (0) · สำเร็จ เฉพาะจอรายได้/รายจ่าย */
   withTabs?: boolean
   /** แท็บชุดอื่น — ใส่มาแล้วทับ withTabs
@@ -213,6 +215,12 @@ export default function LedgerScreen({
   มีปุ่มส่งออกZORT?: boolean
   /** ตาราง ZORT เว้นคอลัมน์ท้าย (ที่วางเมนูแถว) กว้างเท่านี้ */
   คอลัมน์ท้ายว่าง?: number
+  /** โหมด ZORT: ต่อท้ายหัวจอ ', มูลค่าทั้งหมด X บาท' จากยอดรวมของท่อช่องนี้ (ไม่ส่ง = ไม่เขียน) */
+  มูลค่าหัวจอKey?: string
+  /** โหมด ZORT: ลิงก์ต่อท้ายบรรทัดสรุปแบบ ZORT เช่น ' | แพ็คสินค้า' */
+  ลิงก์หัวจอ?: { label: string; href: string }
+  /** คำในช่องค้นหาของจอ ZORT คู่นี้ (ใช้เฉพาะจอที่ส่งคำค้นให้ ZORT ค้นเอง) */
+  คำในช่องค้นZORT?: string
   กรอบแคบZORT?: boolean
   /** ZORT เขียนอะไรไว้ในกล่องว่าง — เอาไว้บอกว่าจอนี้มีไว้ทำอะไร */
   purpose: string
@@ -539,11 +547,12 @@ export default function LedgerScreen({
                 /* 📐 ขึ้นต้นด้วยคำของ ZORT `จำนวน N รายการ` (หัวจอทุกหน้ารายการของเขา) แล้วค่อยบอกแหล่ง (15 ต.ค. 2569) */
                 /* 📐 โหมดเหมือน ZORT: ตัวเลขไม่หนา · ที่มา (ถาม ZORT สด) ย้ายเป็น ⓘ — ภาพ /Product/Variantlist 20 ต.ค. 2569 */
                 : เหมือนZORT
-                  ? <span>จำนวน {(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ{withTabs && !tabs && (zCount ?? rows?.length) === 0 ? ', มูลค่าทั้งหมด 0 บาท' : ''} <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title="ถาม ZORT สดรอบนี้">ⓘ</span></span>
+                  ? <span>จำนวน {(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ{withTabs && !tabs && (zCount ?? rows?.length) === 0 ? ', มูลค่าทั้งหมด 0 บาท' : มูลค่าหัวจอKey && typeof zTotals[มูลค่าหัวจอKey] === 'number' ? `, มูลค่าทั้งหมด ${fmtMoney(zTotals[มูลค่าหัวจอKey] as number)} บาท` : ''}{ลิงก์หัวจอ && <>{' | '}<Link href={ลิงก์หัวจอ.href} className="text-[#337ab7] hover:underline">{ลิงก์หัวจอ.label}</Link></>} <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title="ถาม ZORT สดรอบนี้">ⓘ</span></span>
                   : <span>จำนวน <b>{(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ</b> · ถาม ZORT สดรอบนี้</span>}
         actions={
           <>
-            {withImport && (
+            {withImport === 'ปิด' && <NoImportButton ของ={title} />}
+            {withImport === true && (
               <Link href={`/core/soon/${soonKey}`}
                 className={HEAD_BTN_GHOST}>
                 นำเข้าไฟล์ (Excel)
@@ -570,7 +579,7 @@ export default function LedgerScreen({
             (เส้น ?zortlist= รับ keyword มาตั้งแต่แรก แค่จอไม่เคยเปิดให้ใช้)
             ⚠️ จอที่ยังไม่ต่อท่อยังเทาเหมือนเดิม และบอกเหตุผลตอนชี้ค้าง — ไม่ใช่เทาเฉย ๆ */}
         <input
-          placeholder="พิมพ์คำค้นหา"
+          placeholder={คำในช่องค้นZORT ?? "พิมพ์คำค้นหา"}
           disabled={!zortList}
           value={zortList ? kw : ''}
           onChange={(e) => setKw(e.target.value)}
@@ -842,7 +851,7 @@ export default function LedgerScreen({
       {/* ⚖️ ตัดสินจากยอดทั้งชุดที่ ZORT บอก (zCount) ไม่ใช่แถวที่ดึงมา — เลขเพื่อแสดงผลห้ามใช้ตัดสิน */}
       {เหมือนZORT && zortAnswered && (zCount ?? rows!.length) === 0 && zortList && ROW_MAPS[zortList] && (
         <div className="mt-3 flex items-center gap-2">
-          <EmptyExportButton title={title} header={cols.map((c) => c.label)} ที่มา="ถาม ZORT สดแล้วตอบว่าไม่มีรายการ" เมนู={zortList === 'incomes' || zortList === 'expenses'} />
+          <EmptyExportButton title={title} header={cols.map((c) => c.label)} ที่มา="ถาม ZORT สดแล้วตอบว่าไม่มีรายการ" เมนู={zortList === 'incomes' || zortList === 'expenses' || zortList === 'returnpurchaseorders'} />
         </div>
       )}
 
@@ -865,7 +874,7 @@ export default function LedgerScreen({
           {/* 🔴 ยอดรวมจากท่อ — วางไว้ข้างจำนวน เพราะคนอ่านสองอันนี้คู่กันเสมอ
               ⚠️ null = ท่อไม่ได้ส่งช่องนั้นมา ⇒ "ยังไม่รู้" **ห้ามเป็น 0** */}
           {zortAnswered && (totals ?? []).map((spec) => (
-            <span key={spec.key} className="text-[12.5px] text-gray-500 mr-3">
+            <span key={spec.key} className={`text-[12.5px] text-gray-500 mr-3 ${เหมือนZORT ? 'zort-note-inline' : ''}`}>
               {spec.label}{' '}
               {zTotals[spec.key] === null || zTotals[spec.key] === undefined
                 ? <span className="text-amber-700" title="ท่อไม่ได้ส่งยอดรวมช่องนี้มา — ไม่ใช่ศูนย์">ยังไม่รู้</span>
