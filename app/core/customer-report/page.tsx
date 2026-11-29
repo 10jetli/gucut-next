@@ -455,7 +455,7 @@ export default function CoreCustomersPage() {
 
   /** กล่องพับ "ช่วงที่ใช้จริง" และ "ตารางแสดง 500" — ตัวเดียว วางได้สองที่ตามโหมด (ไม่เขียนซ้ำ) */
   const กล่องช่วง = (
-        <ZortLookFold tone="gray" สรุป={<>ช่วงที่ใช้จริง {thaiDate(range.from)} – {thaiDate(range.to)}</>}>
+        <ZortLookFold tone="gray" ซ่อนได้ สรุป={<>ช่วงที่ใช้จริง {thaiDate(range.from)} – {thaiDate(range.to)}</>}>
         <p className="text-[11.5px] text-gray-500 -mt-1 mb-3">
           ช่วงที่ใช้จริง <b>{thaiDate(range.from)} – {thaiDate(range.to)}</b>
           <span className="text-gray-400">
@@ -625,7 +625,7 @@ export default function CoreCustomersPage() {
                       /* 📐 DOM ZORT 21 ต.ค. 2569 (การ์ดกว้าง 489): วงกลม 210 เริ่มที่ x54 y143 ของการ์ด · คำอธิบายอยู่ขวา x317 y142 ตัว 12 ห่างแถวละ 19
                          ⇒ วาดวง 219 (รัศมี 48 จาก 100 = 210) ไม่ตัดบรรทัด · บรรทัดคำอธิบายยาวลงล่างเต็มกว้าง (ไม่บีบอยู่คอลัมน์ขวา) */
                       const บรรทัดท้าย = (
-                        <p className={`text-[11.5px] text-gray-400 leading-relaxed pt-1 ${เหมือนZORT ? 'mt-4' : 'max-w-[330px]'}`}>
+                        <p className={`text-[11.5px] text-gray-400 leading-relaxed pt-1 ${เหมือนZORT ? 'mt-4 zort-note' : 'max-w-[330px]'}`}>
                           {gt
                             ? <>ยอดของทุกกลุ่มเป็นของ<b>ทั้งช่วง</b> (ท่อแยกกลุ่มให้ทั้งช่วง ไม่ได้นับจากเฉพาะรายที่โหลดมา){totalSales !== null && <> · ยอดทั้งช่วง {fmtMoney(totalSales)} บาท</>}</>
                             : totalSales !== null

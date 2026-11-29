@@ -1169,7 +1169,7 @@ export default function SalesReportPage() {
                 {/* 🔴 **ขอบเขตของช่องค้นหานี้ต้องเขียนไว้** — มันกรองเฉพาะแถวที่โหลดมาแล้ว
                        ไม่ใช่ค้นทั้งช่วงเวลาที่เซิร์ฟเวอร์ ⇒ ไม่เขียน คนจะเชื่อว่าค้นครบทุกใบ
                        (คลาสเดียวกับ "ตัวนับกับตัวแถวมาคนละกติกา" ใน CLAUDE.md) */}
-                <p className="text-[11.5px] text-gray-400 px-4 md:px-5 pt-1">
+                <p className={`text-[11.5px] text-gray-400 px-4 md:px-5 pt-1 ${เหมือนZORT ? 'zort-note' : ''}`}>
                   ช่องค้นหานี้กรอง<b>เฉพาะรายการที่โหลดมาแล้ว</b> ({fmtNum(tableBy === 'cat' ? (catRows ?? []).length : tableBy === 'channel' ? new Set(report.channels.map((c) => c.name)).size : tableBy === 'wh' ? (whSales ?? []).length : tableBy === 'customer' ? (custData?.rows ?? []).length : (report.topProducts ?? []).length)} {tableBy === 'cat' ? 'หมวด' : tableBy === 'channel' ? 'ช่องทาง' : tableBy === 'wh' ? 'คลัง' : tableBy === 'customer' ? 'ราย' : 'รายการ'})
                   {' '}ไม่ใช่ค้นทั้งช่วงเวลาที่เซิร์ฟเวอร์
                   {/* ⑦ หมวดหมู่ใต้ชื่อสินค้า — ท่อส่งมาแล้ว (b0a4aa3) ⇒ ขึ้นจริงในตารางข้างล่าง */}
@@ -1177,8 +1177,8 @@ export default function SalesReportPage() {
                 {/* ⚠️ ขอบเขตของ "ยอดขาย(บาท)" — มาจากท่อ ไม่ได้พิมพ์เอง
                     พิมพ์เองเมื่อไหร่ก็กลายเป็นคำค้างวันที่ท่อเปลี่ยนกติกา (บทเรียนใบ S4) */}
                 {report.amountScope && tableBy === 'sku' && (
-                  <p className="text-[11.5px] text-amber-900 bg-amber-50 border border-amber-200
-                    rounded px-3 py-1.5 mx-4 md:mx-5 mt-1.5">
+                  <p className={`text-[11.5px] text-amber-900 bg-amber-50 border border-amber-200
+                    rounded px-3 py-1.5 mx-4 md:mx-5 mt-1.5 ${เหมือนZORT ? 'zort-note' : ''}`}>
                     📌 ขอบเขตของคอลัมน์ <b>ยอดขาย(บาท)</b> — {report.amountScope.replace(/\*\*/g, '')}
                   </p>
                 )}
