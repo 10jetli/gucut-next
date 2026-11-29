@@ -559,8 +559,11 @@ export default function BuyReportPage() {
                 <option value="user" disabled>ผู้ใช้งาน (กระจกใบซื้อไม่เก็บผู้สร้างใบ)</option>
                 <option value="warehouse">คลัง/สาขา</option>
               </select>
-              <input value={itemQ} onChange={(e) => setItemQ(e.target.value)} placeholder="พิมพ์คำค้นหา"
-                className="text-[12.5px] border border-gray-300 rounded px-2.5 py-1.5 w-[200px]" />
+              <span className="relative inline-block">
+                {เหมือนZORT && <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#adb5bd" strokeWidth="2" className="absolute left-3.5 top-1/2 -translate-y-1/2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>}
+                <input value={itemQ} onChange={(e) => setItemQ(e.target.value)} placeholder="พิมพ์คำค้นหา"
+                  className={`text-[12.5px] border border-gray-300 w-[200px] ${เหมือนZORT ? 'rounded-full pl-9 pr-3 py-2' : 'rounded px-2.5 py-1.5'}`} />
+              </span>
             </div>
 
             {/* 🔴 **ป้ายบอกขอบเขตของตารางทั้งใบ ต้องอยู่เหนือตาราง** (ย้ายขึ้นมา 12 ก.ย. 2569)

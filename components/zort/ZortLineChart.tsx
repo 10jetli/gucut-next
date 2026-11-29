@@ -17,12 +17,14 @@ export default function ZortLineChart({ points, legend, xTitle = 'ช่วง�
   จุด?: boolean
 }) {
   const W = 449, H = 300, L = 72, R = 443, T = 59, B = 243
-  const max = Math.max(1, ...points.map((p) => p.value))
+  /* ZORT วาดแกน 0–40 ตอนทุกค่าเป็นศูนย์ (ภาพ /Dashboard/BuyReport 29 พ.ย. 2569) */
+  const max = points.every((p) => !p.value) ? 40 : Math.max(1, ...points.map((p) => p.value))
   const ขั้น = ขั้นแกน(max, 4)
   const ยอด = Math.ceil(max / ขั้น) * ขั้น
   const ขีด = Array.from({ length: Math.round(ยอด / ขั้น) + 1 }, (_, i) => i * ขั้น)
   const n = points.length
-  const x = (i: number) => n <= 1 ? (L + R) / 2 : L + 9 + ((R - L - 18) * i) / (n - 1)
+  const ขอบ = n <= 6 ? 26 : 9 // ป้ายแนวนอนต้องเว้นขอบไม่ให้ป้ายท้ายถูกตัด
+  const x = (i: number) => n <= 1 ? (L + R) / 2 : L + ขอบ + ((R - L - ขอบ * 2) * i) / (n - 1)
   const y = (v: number) => B - (v / ยอด) * (B - T)
   const ทุก = Math.max(1, Math.ceil(n / 11))
   return (
@@ -40,8 +42,8 @@ export default function ZortLineChart({ points, legend, xTitle = 'ช่วง�
         fill="none" stroke="#97adfd" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
       {จุด && points.map((p, i) => <circle key={`c${i}`} cx={x(i)} cy={y(p.value)} r={3.5} fill="#97adfd" />)}
       {points.map((p, i) => i % ทุก === 0 && (
-        <text key={i} x={x(i)} y={B + 18} fontSize={11} fill="#222" textAnchor="end"
-          transform={`rotate(-30 ${x(i)} ${B + 14})`}>{p.label}</text>
+        <text key={i} x={x(i)} y={B + 18} fontSize={11} fill="#222" textAnchor={n <= 6 ? 'middle' : 'end'}
+          transform={n <= 6 ? undefined : `rotate(-30 ${x(i)} ${B + 14})`}>{p.label}</text>
       ))}
       <text x={(L + R) / 2} y={H - 4} fontSize={11} fill="#222" textAnchor="middle" fontStyle="italic">{xTitle}</text>
     </svg>
