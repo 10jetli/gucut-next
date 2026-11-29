@@ -62,10 +62,21 @@ const json = (o, s = 200) =>
 async function pipeFetch(qs) {
   const key = process.env.GUCUT_WEB_ADMIN_KEY;
   if (!key) throw new Error("ยังไม่ได้ตั้ง GUCUT_WEB_ADMIN_KEY");
-  const r = await fetch(`${PIPE}?${qs}`, { headers: { "x-admin-key": key }, signal: AbortSignal.timeout(20000) });
-  const d = await r.json().catch(() => null);
-  if (!r.ok || !d || d.error) throw new Error(`ท่อตอบ ${r.status}: ${d?.error ?? "อ่าน body ไม่ได้"}`);
-  return d;
+  /* 🔁 ฐาน D1 มีเพดาน "ทรัพยากรต่อ 10 วินาที" — งานนี้ยิงคำถามหนักติดกันสิบกว่าครั้ง แล้วครั้งท้าย ๆ โดน
+        `D1 429: DB is overloaded` (ท่อห่อมาเป็น 500) **ทุกวัน ที่จุดเดิม** ⇒ เปิดใบค้างไม่ได้สักใบ
+        แล้วรายงานว่า "ไม่มีของค้าง" ทั้งที่มีใบค้าง 2 ใบ (เจอ 29 พ.ย. 2569 · itemsFailed=2 · state=empty)
+        ⇒ โดนเพดานเมื่อไหร่ รอให้พ้นหน้าต่าง 10 วิ แล้วถามใหม่ (สูงสุด 3 รอบ) · ผิดแบบอื่นไม่ลองซ้ำ */
+  let ล่าสุด = "";
+  for (let รอบ = 0; รอบ < 4; รอบ++) {
+    if (รอบ) await new Promise((ok) => setTimeout(ok, 11000));
+    const r = await fetch(`${PIPE}?${qs}`, { headers: { "x-admin-key": key }, signal: AbortSignal.timeout(20000) });
+    const d = await r.json().catch(() => null);
+    if (r.ok && d && !d.error) return d;
+    ล่าสุด = `ท่อตอบ ${r.status}: ${d?.error ?? "อ่าน body ไม่ได้"}`;
+    const เพดาน = r.status === 429 || /D1 429|overloaded|7429/i.test(String(d?.error ?? ""));
+    if (!เพดาน) break;
+  }
+  throw new Error(ล่าสุด);
 }
 
 /** เดินงานจริง — คืนผลของ buildShelfReport พร้อมตัวเลขดิบให้ตรวจได้
