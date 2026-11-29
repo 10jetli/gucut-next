@@ -31,7 +31,9 @@ import { skuScopeNote } from '@/lib/sku-scope'
 import ErrorBox, { isSkip } from '@/components/ui/ErrorBox'
 import {
   TH_KANIT, THR_KANIT, ROW_LINK, PageHead, TableWrap, TD, TDR, EmptyState, RowMenu,
+  RowCheck, BulkBar, TH_CHECK, TD_CHECK,
 } from '@/components/zort'
+import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 interface Row {
@@ -139,6 +141,8 @@ export default function CoreCategoriesPage() {
     const พิเศษ = (r: (typeof ลำดับ)[number]) => !!r.name?.includes('ยังไม่ได้จัดหมวด')
     return [...ลำดับ.filter((r) => !พิเศษ(r)), ...ลำดับ.filter(พิเศษ)]
   }, [d, q, เรียง])
+  const เลือก = useRowPick(rows, (r) => String(r.name ?? ''), d)
+  const { msg: copyMsg, copy: คัดลอก } = useCopyList()
 
   const onhandOf = (r: Row) => (
     basis === 'zort' ? (r.zortValue ?? undefined)
@@ -156,7 +160,7 @@ export default function CoreCategoriesPage() {
    *  ⚠️ สีจึงมีความหมาย ไม่ใช่ของตกแต่ง — ทำแดงหมดคือทิ้งข้อมูลไปหนึ่งชั้น */
   const val = (n?: number, same?: boolean) => {
     if (typeof n !== 'number') return <span className="text-gray-300">—</span>
-    return <span style={{ color: same ? ZORT_GREEN : ZORT_RED }}>{fmtMoney(n)}</span>
+    return <span className={เหมือนZORT ? 'font-bold' : undefined} style={{ color: same ? ZORT_GREEN : ZORT_RED }}>{fmtMoney(n)}</span>
   }
 
   // แถวพิเศษที่ ZORT ไม่มี — สินค้าที่ยังไม่ได้จัดหมวดในระบบเขา
@@ -192,7 +196,7 @@ export default function CoreCategoriesPage() {
                 {/* 📐 โหมดเหมือน ZORT: รูปคำ จำนวน N รายการ แบบ ZORT · กลุ่มที่ยังไม่ได้จัดหมวด **ยังเห็นบนบรรทัด** (ตัวเทาเล็ก) — หัวจอต้องอธิบายแถวที่ 43 ได้ */}
                 จำนวน {typeof d.categories === 'number' ? fmtNum(d.categories) : 'ไม่รู้ (ท่อไม่ได้ส่งมา)'} {เหมือนZORT ? 'รายการ' : 'หมวด'}
                 {extraBucket && (เหมือนZORT
-                  ? <span className="text-[13px] text-gray-400"> (+1 กลุ่มที่ยังไม่ได้จัดหมวด)</span>
+                  ? <span className="zort-note-inline text-[13px] text-gray-400"> (+1 กลุ่มที่ยังไม่ได้จัดหมวด)</span>
                   : <> + 1 กลุ่มที่ยังไม่ได้จัดหมวด</>)}
               </>
             )
@@ -349,6 +353,8 @@ export default function CoreCategoriesPage() {
                   เพราะท่อเมิน `sort` ⇒ ติด tooltip บอก ไม่ทำปุ่มหลอก · ติดเฉพาะช่องที่วัดมาแล้ว */}
               <thead className="bg-white border-b border-gray-200">
                 <tr>
+                  {/* ☑️ ZORT ขึ้นต้นตารางด้วยช่องติ๊ก (ภาพ /Product/Categorylist) — คำสั่งชุดของ ZORT เขียนกลับ ⇒ เราคัดลอกชื่อหมวดได้อย่างเดียว */}
+                  {เหมือนZORT && <th className={TH_CHECK} style={{ width: 22 }}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
                   <th className={TH_KANIT}><SortHead label="ชื่อหมวดหมู่" field="name" firstDir="asc" current={เรียง} supported={Array.isArray(d?.rows)} onSort={setเรียง} fallbackTitle="กำลังโหลดรายชื่อหมวด — เรียงได้เมื่อโหลดครบ" /></th>
                   <th className={THR_KANIT}>จำนวน SKU</th>
                   <th className={THR_KANIT}>มูลค่าสินค้าคงเหลือ</th>
@@ -359,12 +365,13 @@ export default function CoreCategoriesPage() {
               <tbody>
                 {rows.length === 0 && (
                   q
-                    ? <EmptyState cols={5} icon="🔍" title="ไม่พบหมวดหมู่ที่ค้นหา" detail="ลองพิมพ์คำสั้นลง" />
-                    : <EmptyState cols={5} icon="🗂️" title="ยังไม่มีหมวดหมู่"
+                    ? <EmptyState cols={เหมือนZORT ? 6 : 5} icon="🔍" title="ไม่พบหมวดหมู่ที่ค้นหา" detail="ลองพิมพ์คำสั้นลง" />
+                    : <EmptyState cols={เหมือนZORT ? 6 : 5} icon="🗂️" title="ยังไม่มีหมวดหมู่"
                         detail="หมวดหมู่ดึงมาจาก ZORT — เพิ่มหมวดที่ ZORT แล้วรอบซิงก์ถัดไปจะเข้ามาเอง" />
                 )}
                 {rows.map((r) => (
                   <tr key={r.name} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
+                    {เหมือนZORT && <td className={TD_CHECK}><RowCheck label={`เลือก ${r.name ?? ''}`} checked={เลือก.เลือกอยู่(r)} onChange={(v) => เลือก.สลับ(r, v)} /></td>}
                     <td className={TD}>
                       {/* กดชื่อหมวด → จอสินค้ากรองหมวดนั้น (ZORT กดได้ ของเราต้องกดได้ —
                           เจ้าของร้านจับได้ 8 ก.ย. 2569 · ท่อรับ &category= จับคู่ตรงตัวแล้ว 66d2c0f
@@ -389,7 +396,7 @@ export default function CoreCategoriesPage() {
                     {/* 📏 ZORT ช่องจำนวน SKU = Lato สีเขียว rgb(19,175,130) (ดูภาพจอคู่กัน 18 ต.ค. 2569)
                         🔴 17 ต.ค. เราถอดสีเขียวออกเพราะวัด getComputedStyle ได้ #3e3e3e — แต่นั่นคือสีของ <td>
                            ZORT ทาสีที่ตัวลูกข้างใน ⇒ วัดผิดชั้น ⇒ คืนสีเขียว */}
-                    <td className={`${TDR} font-['Lato','Boon',sans-serif]`} style={{ color: ZORT_GREEN }}>
+                    <td className={`${TDR} font-['Lato','Boon',sans-serif] ${เหมือนZORT ? 'font-bold' : ''}`} style={{ color: ZORT_GREEN }}>
                       {fmtNum(r.skus)}
                       {typeof r.zortSkus === 'number' && r.zortSkus !== r.skus && (
                         <span className="block text-[10px] text-amber-700" title="จำนวนใน ZORT ไม่ตรงกับคลังเงา">
@@ -487,6 +494,15 @@ export default function CoreCategoriesPage() {
                 )}
             </div>
           </TableWrap>
+          {เลือก.ที่เลือก.length > 0 && (
+            <BulkBar>
+              <b>เลือก {เลือก.ที่เลือก.length.toLocaleString('th-TH')} หมวด</b>
+              <CopyBtn label="คัดลอกชื่อหมวด" values={เลือก.ที่เลือก.map((r) => String(r.name ?? '')).filter(Boolean)} onCopy={(v) => { void คัดลอก(v, 'หมวด') }} emptyWhy="ไม่มีชื่อหมวด" />
+              <button type="button" onClick={เลือก.ล้าง} className="text-blue-600 hover:underline">ล้างที่เลือก</button>
+              {copyMsg && <span className="text-gray-600">{copyMsg}</span>}
+              <span className="text-gray-500 basis-full">⚠️ คำสั่งชุดของ ZORT (ปักหมุด · ลบ) เขียนกลับไปที่ ZORT — ของเรายังทำไม่ได้</span>
+            </BulkBar>
+          )}
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) */}
           <div className="mt-3 flex items-center gap-2">
