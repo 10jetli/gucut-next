@@ -385,7 +385,7 @@ export default function QuotationsPage() {
             />
             </div>
             {/* 📐 โหมดเหมือน ZORT: ตัวเลือกร้านอยู่ในแถบแท็บ (ZORT ไม่มีแถวเลือกร้าน · วัดจอใบซื้อ 51.0 → 27.1) */}
-            {เหมือนZORT && (
+            {เหมือนZORT && store === 'z2' && (
               <div className="ml-auto min-w-0">
                 <StorePicker value={store} disabled={loading}
                   onChange={(v) => { setStore(v); load(v) }}
@@ -611,6 +611,17 @@ export default function QuotationsPage() {
           </p>
           </ZortLookFold>
         </>
+      )}
+
+      {/* โหมดเหมือน ZORT: ZORT บัญชีเดียว ไม่มีตัวเลือกร้าน ⇒ พับไว้ท้ายจอ · เลือกหน้าร้าน (z2) อยู่จะกลับไปแสดงข้างบนด้วย */}
+      {เหมือนZORT && store !== 'z2' && (
+        <ZortLookFold tone="gray" สรุป="ⓘ เลือกดูร้านอื่น (หน้าร้าน z2) และหมายเหตุตัวเลข">
+          <div className="ml-auto min-w-0">
+          <StorePicker value={store} disabled={loading}
+          onChange={(v) => { setStore(v); load(v) }}
+          ต่อท้าย={<>{data?.storeScope && <span className="text-[11.5px] text-gray-400 cursor-help" title={`🏬 ${data.storeScope}`}>ⓘ</span>}{tab === '' && all.filter((r) => r.status === 'Voided').length > 0 && <span className="text-[11.5px] text-amber-800"> · ⚠️ รวมยกเลิก {fmtNum(all.filter((r) => r.status === 'Voided').length)}</span>}</>} />
+          </div>
+        </ZortLookFold>
       )}
     </div>
   )

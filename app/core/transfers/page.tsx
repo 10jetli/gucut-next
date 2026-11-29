@@ -12,6 +12,7 @@
 //    ⇒ แสดง "-" เหมือน ZORT ไม่ใช่เขียนว่าข้อมูลหาย
 // ⚠️ **ห้ามเอาไปรวมกับ stock_moves** — ตารางนั้นคือของที่ "เราปรับเอง"
 //    ส่วนจอนี้คือกระจกของ ZORT · รวมกันเมื่อไหร่ = ตัดสต็อกสองรอบ
+import ZortLookFold from '@/components/zort/ZortLookFold'
 import { HEAD_BTN } from '@/components/zort/headBtn'
 import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -410,7 +411,7 @@ export default function CoreTransfersPage() {
             />
             </div>
             {/* 📐 โหมดเหมือน ZORT: ตัวเลือกร้านอยู่ในแถบแท็บ (ZORT ไม่มีแถวเลือกร้าน · วัดจอใบซื้อ 51.0 → 27.1) */}
-            {เหมือนZORT && (
+            {เหมือนZORT && store === 'z2' && (
               <div className="ml-auto min-w-0">
                 <StorePicker value={store} disabled={loading}
                   onChange={(v) => { setStore(v); load(0, tab, v) }}
@@ -712,6 +713,17 @@ export default function CoreTransfersPage() {
             {data.note && <span className="block mt-1">📖 <PipeNote>{data.note}</PipeNote></span>}
           </div>
         </>
+      )}
+
+      {/* โหมดเหมือน ZORT: ZORT บัญชีเดียว ไม่มีตัวเลือกร้าน ⇒ พับไว้ท้ายจอ · เลือกหน้าร้าน (z2) อยู่จะกลับไปแสดงข้างบนด้วย */}
+      {เหมือนZORT && store !== 'z2' && (
+        <ZortLookFold tone="gray" สรุป="ⓘ เลือกดูร้านอื่น (หน้าร้าน z2) และหมายเหตุตัวเลข">
+          <div className="ml-auto min-w-0">
+          <StorePicker value={store} disabled={loading}
+          onChange={(v) => { setStore(v); load(0, tab, v) }}
+          ต่อท้าย={data?.storeScope ? <span className="text-[11.5px] text-gray-400 cursor-help" title={`🏬 ${data.storeScope}`}>ⓘ</span> : undefined} />
+          </div>
+        </ZortLookFold>
       )}
     </div>
   )

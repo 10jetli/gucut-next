@@ -13,6 +13,7 @@
 //    เคยคิดจะดัดจอเดิมให้หัวคอลัมน์ตรงภาพแล้วจบ ซึ่งง่ายกว่าและดูเหมือนเสร็จทันที
 //    แต่จะได้จอที่ **หน้าตาผ่านแต่ข้อมูลผิดความหมาย** — "เหมือน ZORT 100%"
 //    หมายถึงเหมือนทั้งหน้าตาและความหมายของข้อมูล ไม่ใช่เหมือนแค่หน้าตา
+import ZortLookFold from '@/components/zort/ZortLookFold'
 import { HEAD_BTN } from '@/components/zort/headBtn'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import SortHead, { SortNotApplied, type สถานะเรียง } from '@/components/zort/SortHead'
@@ -403,7 +404,7 @@ export default function CorePurchasesPage() {
               onChange={(id) => { setTab(id); load(0, id) }}
             />
             </div>
-            {เหมือนZORT && (
+            {เหมือนZORT && store === 'z2' && (
               <div className="ml-auto min-w-0">
                 {/* ขอบเขตร้านเข้า ⓘ เพื่อให้พอดีแถว · หมายเหตุใบยกเลิกยังขึ้นบนจอ (กฎแท็บ: ยอดทั้งหมดรวมใบยกเลิกต้องบอก) */}
                 <StorePicker value={store} disabled={loading}
@@ -696,6 +697,18 @@ export default function CorePurchasesPage() {
             {' '}ที่ร้านใช้ติดตามมัดจำและกำหนดส่ง
           </p>
         </>
+      )}
+
+      {/* โหมดเหมือน ZORT: ZORT บัญชีเดียว ไม่มีตัวเลือกร้าน ⇒ พับไว้ท้ายจอ · เลือกหน้าร้าน (z2) อยู่จะกลับไปแสดงข้างบนด้วย */}
+      {เหมือนZORT && store !== 'z2' && (
+        <ZortLookFold tone="gray" สรุป="ⓘ เลือกดูร้านอื่น (หน้าร้าน z2) และหมายเหตุตัวเลข">
+          <div className="ml-auto min-w-0">
+          {/* ขอบเขตร้านเข้า ⓘ เพื่อให้พอดีแถว · หมายเหตุใบยกเลิกยังขึ้นบนจอ (กฎแท็บ: ยอดทั้งหมดรวมใบยกเลิกต้องบอก) */}
+          <StorePicker value={store} disabled={loading}
+          onChange={(v) => { setStore(v); load(0, tab, v) }}
+          ต่อท้าย={<>{data?.storeScope && <span className="text-[11.5px] text-gray-400 cursor-help" title={`🏬 ${data.storeScope}`}>ⓘ</span>}{tab === 'all' && typeof ยกเลิกในทั้งหมด === 'number' && ยกเลิกในทั้งหมด > 0 && <span className="text-[11.5px] text-amber-800"> · ⚠️ รวมยกเลิก {fmtNum(ยกเลิกในทั้งหมด)}</span>}</>} />
+          </div>
+        </ZortLookFold>
       )}
     </div>
   )
