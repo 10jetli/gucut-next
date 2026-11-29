@@ -280,7 +280,7 @@ export default function CoreCategoriesPage() {
               </span>}
             </p>
             {/* 📱 ปุ่มสลับวิธีคิดมูลค่าสามปุ่มกว้างเกินจอ 375 (หน้ากว้าง 391 · 21 ต.ค. 2569) ⇒ ตัดบรรทัดได้ ไม่ล้นจอ */}
-            <div className={`flex flex-wrap items-center gap-1.5 max-w-full ${เหมือนZORT ? 'zort-note' : ''}`}>
+            <div className="flex flex-wrap items-center gap-1.5 max-w-full">
               <button
                 onClick={() => setBasis('zort')}
                 className={`text-[12.5px] rounded-full px-3 py-1 border ${
