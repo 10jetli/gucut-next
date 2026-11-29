@@ -17,6 +17,7 @@
 //    ⚠️ ราคาขายบังเอิญใกล้เลข ZORT มากกว่าต้นทุน — **ห้ามเลือกอันนั้นเพราะมันใกล้กว่า**
 //       ได้จอที่หน้าตาเหมือนแต่ตัวเลขคนละเรื่อง แล้วคนที่เอาไปเทียบจะเชื่อว่าตรงกัน
 //       **ใกล้ไม่ใช่เหมือน**
+import NoImportButton from '@/components/zort/NoImportButton'
 import { HEAD_BTN } from '@/components/zort/headBtn'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import SortHead, { type สถานะเรียง } from '@/components/zort/SortHead'
@@ -130,9 +131,13 @@ export default function CoreCategoriesPage() {
     const all = Array.isArray(d?.rows) ? d!.rows! : []
     const s = q.trim().toLowerCase()
     const กรอง = s ? all.filter((r) => (r.name || '').toLowerCase().includes(s)) : all
-    if (เรียง?.sort !== 'name') return กรอง
-    const ทิศ = เรียง.dir === 'asc' ? 1 : -1
-    return [...กรอง].sort((a, b) => ทิศ * String(a.name || '').localeCompare(String(b.name || ''), 'th'))
+    const ทิศ = เรียง?.dir === 'asc' ? 1 : -1
+    const ลำดับ = เรียง?.sort !== 'name' ? กรอง
+      : [...กรอง].sort((a, b) => ทิศ * String(a.name || '').localeCompare(String(b.name || ''), 'th'))
+    // ถังรวมของที่ยังไม่ได้จัดหมวดเป็นแถวที่ ZORT ไม่มี — โหมดเหมือน ZORT ย้ายไปท้ายตาราง ไม่แทรกกลาง
+    if (!เหมือนZORT) return ลำดับ
+    const พิเศษ = (r: (typeof ลำดับ)[number]) => !!r.name?.includes('ยังไม่ได้จัดหมวด')
+    return [...ลำดับ.filter((r) => !พิเศษ(r)), ...ลำดับ.filter(พิเศษ)]
   }, [d, q, เรียง])
 
   const onhandOf = (r: Row) => (
@@ -202,6 +207,7 @@ export default function CoreCategoriesPage() {
                 ⇒ คนกดเพราะอยากนำเข้าหมวดหมู่ แต่ไปโผล่หน้านำเข้า**สินค้า** ซึ่งคอลัมน์คนละชุด
                 ⇒ ปุ่มที่กดแล้วเกิดอะไรขึ้นจริงแต่ไม่ใช่สิ่งที่คนตั้งใจ **หลอกกว่าปุ่มที่กดแล้วเงียบ**
                 ⇒ หน้านำเข้ายังไม่รับชนิดนี้ ⇒ ไม่มีปุ่ม (ฝั่งท่อกำชับ: ชนิดที่ยังไม่รับ อย่าให้ปุ่มโผล่) */}
+            <NoImportButton ของ="หมวดหมู่" />
             <Link href="/core/soon/category-add"
               className={HEAD_BTN}
               style={{ background: '#4165ed' }}>
@@ -274,7 +280,7 @@ export default function CoreCategoriesPage() {
               </span>}
             </p>
             {/* 📱 ปุ่มสลับวิธีคิดมูลค่าสามปุ่มกว้างเกินจอ 375 (หน้ากว้าง 391 · 21 ต.ค. 2569) ⇒ ตัดบรรทัดได้ ไม่ล้นจอ */}
-            <div className="flex flex-wrap items-center gap-1.5 max-w-full">
+            <div className={`flex flex-wrap items-center gap-1.5 max-w-full ${เหมือนZORT ? 'zort-note' : ''}`}>
               <button
                 onClick={() => setBasis('zort')}
                 className={`text-[12.5px] rounded-full px-3 py-1 border ${

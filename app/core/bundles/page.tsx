@@ -16,6 +16,7 @@
 //  2. **เรื่องนี้กระทบสต็อกโดยตรง** ขายชุดหนึ่งชุดต้องตัดของหลายตัว
 //     ตราบใดที่คลังเงายังไม่รู้จักส่วนประกอบ การตัดสต็อกจะไม่ตรงความจริงทุกครั้งที่ขายชุด
 //     (แม้แต่ ZORT เองก็มีชุดคงเหลือติดลบ แปลว่ามันก็ตามไม่ทันเหมือนกัน)
+import NoImportButton from '@/components/zort/NoImportButton'
 import { HEAD_BTN } from '@/components/zort/headBtn'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { สีจำนวนZORT } from '@/components/zort/qtyColor'
@@ -322,6 +323,7 @@ export default function CoreBundlesPage() {
                 ⇒ คนกดเพราะอยากนำเข้าสินค้าเป็นชุด แต่ไปโผล่หน้านำเข้า**สินค้า** ซึ่งคอลัมน์คนละชุด
                 ⇒ ปุ่มที่กดแล้วเกิดอะไรขึ้นจริงแต่ไม่ใช่สิ่งที่คนตั้งใจ **หลอกกว่าปุ่มที่กดแล้วเงียบ**
                 ⇒ หน้านำเข้ายังไม่รับชนิดนี้ ⇒ ไม่มีปุ่ม (ฝั่งท่อกำชับ: ชนิดที่ยังไม่รับ อย่าให้ปุ่มโผล่) */}
+            <NoImportButton ของ="สินค้าเป็นชุด" />
             <Link href="/core/bundles/new"
               className={HEAD_BTN}
               style={{ background: '#4165ed' }}>
