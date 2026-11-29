@@ -69,7 +69,8 @@ interface Resp {
   totalPages?: number
   hasMore?: boolean
   rows?: DocRow[]
-  applied?: { page?: number; limit?: number; type?: number | null; typeLabel?: string }
+  /** `from`/`to`/`dateField` = ท่อกรองช่วงวันให้ (ขึ้น 30 พ.ย. 2569) · **ไม่มี dateField = ท่อรุ่นที่ยังไม่กรองวัน** ⇒ ห้ามโชว์แถวเหมือนกรองแล้ว */
+  applied?: { page?: number; limit?: number; type?: number | null; typeLabel?: string; from?: string | null; to?: string | null; dateField?: string | null }
   /** 🔴 **สามสถานะ ห้ามยุบเหลือสอง** (ฝั่งท่อทำให้ 19 ก.ย. 2569 ตามที่ขอ)
    *  `true` = ท่อลดจำนวนต่อหน้าให้เอง · `false` = ไม่ได้ลด · **`null` = ท่อยังบอกไม่ได้**
    *  ⇒ `null` **ไม่ใช่ "ไล่ครบแล้ว"** — ก่อนหน้านี้คีย์หายไปเลยเมื่อไม่รู้
@@ -146,17 +147,20 @@ export default function AccountingDocsPage() {
         ⇒ ทางที่ซื่อสัตย์คือ **โหลดครบทุกหน้าก่อนกรอง** (694 ใบ = 4 คำขอ) แล้วเขียนบนจอว่ากรองจากทั้งหมด
      ⚠️ ระหว่างยังโหลดไม่ครบ **ห้ามโชว์ผลกรอง** เพราะจะอ่านได้ว่า "มีเท่านี้" ทั้งที่ยังอ่านไม่จบ */
   const [ค้น, setค้น] = useState('')
-  /* 📐 โหมดเหมือน ZORT: ตั้งต้นช่วงวันแบบ ZORT (ย้อนหลัง 3 เดือนถึงวันนี้) — กรองจริงด้วยกลไกเดิม (โหลดครบทุกหน้าแล้วกรองวันที่เอกสาร)
-     ⚠️ ไม่ส่ง from/to ให้ท่อ: คอมเมนต์ข้างบนจดไว้ว่า `?zortdocrows` รับแค่ page · limit · type และกองที่โหลดครบถูกเก็บไว้ใช้ซ้ำ
-        ถ้าท่อกรองวันแล้วคนเปลี่ยนช่วง กองเก่าจะเป็นของช่วงเก่า ⇒ กรองในจอจากกองเต็มปลอดภัยกว่า */
+  /* 📐 โหมดเหมือน ZORT: ตั้งต้นช่วงวันแบบ ZORT (ย้อนหลัง 3 เดือนถึงวันนี้ ตามวันไทย) — **ส่ง from/to ให้ท่อกรอง** (30 พ.ย. 2569)
+     🔴 เดิมไล่อ่านครบทุกหน้า (~694 ใบ) ทุกครั้งที่เปิดจอแล้วกรองในเครื่อง — `?zortdocrows` อ่าน ZORT สด ⇒ ยิง ZORT หลายครั้งต่อการเปิดหนึ่งครั้ง
+        กินภาระระบบที่ร้านใช้จริง ⇒ ตอนนี้ท่อรับ from/to แล้ว จอส่งไปกับคำขอปกติ (page/limit/type เดิม) และใช้จำนวน/แถวจากคำตอบตรง ๆ
+     ⚠️ ท่อกรองด้วย **วันที่สร้างเอกสาร** ไม่ใช่วันที่บนเอกสาร (บอกใน applied.dateField) ⇒ บรรทัดวันที่บนจอต้องเขียนกำกับ
+     📌 นอกโหมดเหมือน ZORT: ช่องค้น/วันที่ยังกรองในเครื่องแบบเดิม (ไล่ครบเฉพาะตอนคนเริ่มกรองเอง ไม่ใช่ทุกครั้งที่เปิดจอ) */
   const [ตั้งแต่, setตั้งแต่] = useState(เหมือนZORT ? ย้อนสามเดือน(วันนี้Z) : '')
   const [ถึง, setถึง] = useState(เหมือนZORT ? วันนี้Z : '')
   const [ทั้งหมด, setทั้งหมด] = useState<DocRow[] | null>(null)
-  /** โหมดเหมือน ZORT: กองที่โหลดครบเป็นของชนิดไหน (แท็บชนิดต้องกรองจริงแม้กำลังกรองวันที่อยู่) */
-  const [ทั้งหมดชนิด, setทั้งหมดชนิด] = useState('')
   const [advOpen, setAdvOpen] = useState(false)
-  /** โหมดเหมือน ZORT: ตำแหน่งหน้าของผลกรอง (แบ่งหน้าในจอจากกองที่โหลดครบ) */
-  const [zOff, setZOff] = useState(0)
+  /** โหมดเหมือน ZORT: ช่วงวันที่ส่งให้ท่อจริงในคำขอล่าสุด (อ่านจาก ref ใน load เหมือน typeRef — load ไม่ผูกกับ state) */
+  const ช่วงRef = useRef({ from: เหมือนZORT ? ย้อนสามเดือน(วันนี้Z) : '', to: เหมือนZORT ? วันนี้Z : '' })
+  const [ช่วงที่ส่ง, setช่วงที่ส่ง] = useState(ช่วงRef.current)
+  /** โหมดเหมือน ZORT: ท่อตอบ 400 = วันที่เสีย/กลับด้าน */
+  const [วันผิด, setวันผิด] = useState('')
   const [picked, setPicked] = useState<string[]>([])
   const [copyMsg, setCopyMsg] = useState('')
   const copyNumbers = async (list: string[]) => {
@@ -180,8 +184,21 @@ export default function AccountingDocsPage() {
       const ต่อหน้า = ขนาด ?? perRef.current
       const qs = new URLSearchParams({ zortdocrows: '1', limit: String(ต่อหน้า), page: String(p) })
       if (t) qs.set('type', t)
+      /* 📐 โหมดเหมือน ZORT: ช่วงวันไปกับคำขอปกติ (ท่อกรองด้วยวันที่สร้างเอกสาร) */
+      const ช่วง = ช่วงRef.current
+      if (เหมือนZORT) {
+        if (ช่วง.from) qs.set('from', ช่วง.from)
+        if (ช่วง.to) qs.set('to', ช่วง.to)
+        setวันผิด('')
+      }
       const res = await fetch(`/api/web/core?${qs}`)
-      const j = await res.json()
+      const j = await res.json().catch(() => null)
+      /* 🔴 400 = วันที่เสียหรือกลับด้าน (สัญญาของท่อ) ⇒ บอกว่าวันที่ไม่ถูกต้อง ไม่ใช่ "อ่านไม่สำเร็จ" และไม่ใช่ 0 ใบ */
+      if (เหมือนZORT && res.status === 400) {
+        setData(null); setวันผิด(String(j?.error ?? 'ท่อไม่รับช่วงวันที่นี้'))
+        return
+      }
+      if (!j) throw new Error(`อ่านคำตอบไม่ออก (HTTP ${res.status})`)
       /* ⚠️ `skip` มาก่อน error เสมอ (สัญญาของท่อ) — "ทำต่อไม่ได้" ไม่ใช่ error */
       /* 🔴 **ต้องใส่ SKIP นำหน้า** ไม่งั้น isSkip() มองไม่เห็น ⇒ จอขึ้นกล่อง**แดง** + หัวจอว่า "ไม่สำเร็จ"
          ทั้งที่เป็นสถานะที่สาม (เจอด้วยท่อปลอมโหมด skip 16 ก.ย. 2569: จอนี้ขึ้นทั้งแดงและเหลืองพร้อมกัน)
@@ -190,6 +207,7 @@ export default function AccountingDocsPage() {
       if (!res.ok || j?.error) throw new Error(j?.error ?? `ท่อตอบ ${res.status}`)
       if (!Array.isArray(j?.rows)) throw new Error('เซิร์ฟเวอร์ตอบมาไม่ครบ (ไม่มี rows)')
       setData(j); setPage(p); typeRef.current = t; perRef.current = ต่อหน้า
+      if (เหมือนZORT) { setช่วงที่ส่ง({ ...ช่วง }); setPicked([]) }
     } catch (e) {
       /* 🔴 อ่านไม่ได้ ≠ ไม่มีเอกสาร — ล้างข้อมูลแล้วให้กล่องแดงพูด ห้ามโชว์ 0 ใบ */
       setData(null)
@@ -201,16 +219,12 @@ export default function AccountingDocsPage() {
      ⚠️ เดินหน้าด้วย **จำนวนหน้าที่ท่อบอก** และหยุดเมื่อหน้าไหนไม่มีแถว
         (บทเรียน 18 ก.ย. 2569: ห้ามเดินหน้าด้วยเลขที่เราขอเอง) */
   const โหลดครบ = useCallback(async () => {
-    /* โหมดเหมือน ZORT: กองต้องเป็นของชนิดที่เลือกอยู่ — ชนิดเปลี่ยน ⇒ โหลดกองใหม่ (นอกโหมดพฤติกรรมเดิม) */
-    const ชนิดที่ต้องการ = เหมือนZORT ? typeRef.current : ''
-    if (กำลังโหลดครบ) return
-    if (ทั้งหมด && (!เหมือนZORT || ทั้งหมดชนิด === ชนิดที่ต้องการ)) return
+    if (ทั้งหมด || กำลังโหลดครบ) return
     setกำลังโหลดครบ(true); setครบผิดพลาด(''); setโหลดครบถึงหน้า(0)
     const กอง: DocRow[] = []
     try {
       for (let p = 1; p <= 40; p++) {
         const qs = new URLSearchParams({ zortdocrows: '1', limit: String(PAGE), page: String(p) })
-        if (ชนิดที่ต้องการ) qs.set('type', ชนิดที่ต้องการ)
         // eslint-disable-next-line no-await-in-loop -- ตั้งใจไล่ทีละหน้า ไม่ยิงพร้อมกัน
         const res = await fetch(`/api/web/core?${qs}`)
         // eslint-disable-next-line no-await-in-loop
@@ -223,16 +237,17 @@ export default function AccountingDocsPage() {
         if (!หน้า.length) break
         if (typeof j.totalPages === 'number' && p >= j.totalPages) break
       }
-      setทั้งหมด(กอง); setทั้งหมดชนิด(ชนิดที่ต้องการ); setZOff(0)
+      setทั้งหมด(กอง)
     } catch (e) {
       /* ⚠️ โหลดไม่ครบ = **ยังกรองไม่ได้** ห้ามเอาที่โหลดมาได้ไปกรองแล้วโชว์เป็นคำตอบ */
       setครบผิดพลาด(String(e instanceof Error ? e.message : e))
       setทั้งหมด(null)
     } finally { setกำลังโหลดครบ(false) }
-  }, [ทั้งหมด, กำลังโหลดครบ, ทั้งหมดชนิด]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ทั้งหมด, กำลังโหลดครบ])
 
   const มีตัวกรอง = Boolean(ค้น.trim() || ตั้งแต่ || ถึง)
-  useEffect(() => { if (มีตัวกรอง) void โหลดครบ() }, [มีตัวกรอง, โหลดครบ, type])
+  /* โหมดเหมือน ZORT ไม่ไล่อ่านครบ — ท่อกรองวันให้แล้ว (ดูคอมเมนต์ที่ state ช่วงวัน) */
+  useEffect(() => { if (!เหมือนZORT && มีตัวกรอง) void โหลดครบ() }, [มีตัวกรอง, โหลดครบ])
 
   useEffect(() => { void load(1, '') }, [load])
 
@@ -250,16 +265,18 @@ export default function AccountingDocsPage() {
     if (ถึง && (!d || d > ถึง)) return false
     return true
   }
-  /** โหมดเหมือน ZORT: กองที่โหลดครบยังเป็นของชนิดเก่า (เพิ่งกดแท็บ) ⇒ ยังไม่ใช่คำตอบ */
-  const กองตรงชนิด = !เหมือนZORT || ทั้งหมดชนิด === type
-  const rows = มีตัวกรอง
-    ? (กองตรงชนิด ? (ทั้งหมด ?? []) : []).filter(เข้าเงื่อนไข)
-    : (data?.rows ?? [])
-  /** โหมดเหมือน ZORT + กำลังกรอง: รู้คำตอบครบแล้วหรือยัง (ห้ามเขียนจำนวน/ตารางว่างก่อนอ่านจบ) */
-  const ผลกรองพร้อม = มีตัวกรอง && !!ทั้งหมด && กองตรงชนิด && !กำลังโหลดครบ && !ครบผิดพลาด
-  /** แถวที่วาดในตาราง — โหมดเหมือน ZORT แบ่งหน้าผลกรองในจอ · นอกนั้นเท่าเดิม */
-  const แถวบนจอ = เหมือนZORT && มีตัวกรอง ? rows.slice(zOff, zOff + PAGE) : rows
-  const ลำดับแรก = เหมือนZORT && มีตัวกรอง ? zOff : (page - 1) * PAGE
+  /** โหมดเหมือน ZORT: ส่งช่วงวันไปแต่ท่อไม่ได้บอกว่ากรองด้วยช่องไหน (ท่อรุ่นเก่า) ⇒ แถวที่ได้คือทั้งกอง **ห้ามโชว์เหมือนกรองแล้ว** */
+  const ขอช่วงวัน = เหมือนZORT && Boolean(ช่วงที่ส่ง.from || ช่วงที่ส่ง.to)
+  const ช่องวันที่กรอง = data?.applied?.dateField || ''
+  const ช่วงไม่ถูกกรอง = ขอช่วงวัน && !!data && !ช่องวันที่กรอง
+  const ชื่อช่องวัน = (f: string) => (/create/i.test(f) ? 'วันที่สร้างเอกสาร' : `ช่อง ${f}`)
+  const rows = เหมือนZORT
+    ? (ช่วงไม่ถูกกรอง ? [] : (data?.rows ?? []))
+    : มีตัวกรอง
+      ? (ทั้งหมด ?? []).filter(เข้าเงื่อนไข)
+      : (data?.rows ?? [])
+  const แถวบนจอ = rows
+  const ลำดับแรก = (page - 1) * PAGE
   const count = data?.count
   const totalPages = data?.totalPages ?? 1
 
@@ -271,14 +288,14 @@ export default function AccountingDocsPage() {
           error ? (isSkip(error) ? 'ยังทำงานส่วนนี้ต่อไม่ได้ — ดูเหตุผลข้างล่าง' : 'อ่านเอกสารไม่สำเร็จ — ดูรายละเอียดข้างล่าง')
             /* 📐 โหมดเหมือน ZORT: "จำนวน N รายการ" เท่านั้น — N = ผลกรองเมื่ออ่านครบแล้ว · ยังอ่านไม่จบ/อ่านไม่ครบ ⇒ ไม่เขียนเลข
                ชนิด/หน้า ของเราพับหลัง ⓘ (zort-note-inline) */
+            : เหมือนZORT && วันผิด ? 'ช่วงวันที่ไม่ถูกต้อง — ดูข้างล่าง'
             : เหมือนZORT && data
               ? <>
-                  {มีตัวกรอง
-                    ? (ผลกรองพร้อม ? <>จำนวน {fmtNum(rows.length)} รายการ</>
-                      : ครบผิดพลาด ? 'ยังไม่รู้จำนวน — อ่านเอกสารไม่ครบ (ดูข้างล่าง)' : 'กำลังอ่านเอกสารให้ครบทุกหน้า…')
+                  {ช่วงไม่ถูกกรอง
+                    ? 'ยังไม่รู้จำนวนในช่วงวันที่เลือก — ท่อรุ่นนี้ยังกรองวันที่ไม่ได้'
                     : typeof count === 'number' ? <>จำนวน {fmtNum(count)} รายการ</> : 'ยังไม่รู้จำนวน (ท่อไม่ได้บอก)'}
                   <span className="zort-note-inline text-gray-400">
-                    {data.applied?.typeLabel ? ` · ชนิด: ${data.applied.typeLabel}` : ''}{!มีตัวกรอง ? ` · หน้า ${data.applied?.page ?? page}/${totalPages}` : ''}
+                    {data.applied?.typeLabel ? ` · ชนิด: ${data.applied.typeLabel}` : ''} · หน้า {data.applied?.page ?? page}/{totalPages}
                   </span>
                 </>
             : data
@@ -417,40 +434,55 @@ export default function AccountingDocsPage() {
       </ZortLookFold>
 
       {/* 📐 โหมดเหมือน ZORT (สเปก 30 พ.ย. 2569): ช่องค้นหาแคปซูล + ลิงก์ ค้นหาขั้นสูง · ใต้ช่องเป็นบรรทัด "วันที่:ตั้งแต่-ถึง"
-          ช่องตั้งแต่/ถึงวันที่ย้ายเข้าแผงค้นหาขั้นสูง (ท่าเดียวกับจอยอดซื้อ) · กรองด้วยกลไกเดิม (โหลดครบแล้วกรองในจอ) */}
+          ช่องตั้งแต่/ถึงวันที่อยู่ในแผงค้นหาขั้นสูง · เปลี่ยนวัน ⇒ ยิงท่อใหม่ (ท่อกรองให้) */}
       {เหมือนZORT && (
         <>
-          <SearchRow value={ค้น} onChange={(v) => { setค้น(v); setZOff(0); setPicked([]) }} onSubmit={() => setZOff(0)}
-            placeholder="เลขที่เอกสาร · ประเภท · เลขที่อ้างอิง" zortPlaceholder="พิมพ์คำค้นหา"
-            advanced={<LinkText onClick={() => setAdvOpen((v) => !v)}>{advOpen ? 'ปิดค้นหาขั้นสูง' : 'ค้นหาขั้นสูง'}</LinkText>} />
+          {/* 🔴 ช่องค้นหาคำ: ท่อเส้นนี้ยังไม่รับคำค้น และโหมดนี้เลิกไล่อ่านครบแล้ว (ภาระ ZORT) ⇒ กรองได้แค่หน้าที่เปิด = ห้าม
+              ⇒ วาดช่องตามผัง ZORT แต่ปิดพร้อมเหตุ (ไม่ใช่ช่องที่พิมพ์แล้วไม่มีผล) */}
+          <div className="flex flex-wrap items-center gap-3 pt-1 mb-5">
+            <div className="relative w-[400px] max-w-full">
+              <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#868e96" strokeWidth={1.4} strokeLinecap="round" className="absolute left-4 top-1/2 -translate-y-1/2"><circle cx={7} cy={7} r={5.5} /><path d="M11 11l4 4" /></svg>
+              <input disabled placeholder="พิมพ์คำค้นหา" aria-label="ค้นหาเอกสาร (ยังใช้ไม่ได้)"
+                title="ยังค้นด้วยคำไม่ได้ — ท่อเอกสารรับแค่ช่วงวัน/ชนิด/หน้า · ใช้ช่วงวันที่ ค้นหาขั้นสูง หรือแท็บชนิดแทน"
+                className="w-full rounded-full border border-[#ced4da] bg-white pl-11 pr-4 py-2 text-[14px] cursor-not-allowed opacity-70" />
+            </div>
+            <LinkText onClick={() => setAdvOpen((v) => !v)}>{advOpen ? 'ปิดค้นหาขั้นสูง' : 'ค้นหาขั้นสูง'}</LinkText>
+          </div>
           <p className="text-[14px] text-[#3e3e3e] -mt-3 mb-4">
-            {ตั้งแต่ || ถึง ? <>วันที่:{ตั้งแต่ ? วันตัวเลข(ตั้งแต่) : 'เริ่มแรก'}-{ถึง ? วันตัวเลข(ถึง) : 'ล่าสุด'}</> : 'วันที่: ทุกช่วง'}
+            {ช่วงที่ส่ง.from || ช่วงที่ส่ง.to
+              ? <>วันที่:{ช่วงที่ส่ง.from ? วันตัวเลข(ช่วงที่ส่ง.from) : 'เริ่มแรก'}-{ช่วงที่ส่ง.to ? วันตัวเลข(ช่วงที่ส่ง.to) : 'ล่าสุด'}</>
+              : 'วันที่: ทุกช่วง'}
+            {/* ท่อกรองด้วยวันที่สร้างเอกสาร — อ่านจาก applied.dateField ไม่เขียนเดาเอง */}
+            {ช่องวันที่กรอง && <span className="text-[12.5px] text-gray-500"> (กรองตาม{ชื่อช่องวัน(ช่องวันที่กรอง)})</span>}
           </p>
+          {ช่วงไม่ถูกกรอง && (
+            <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded px-3 py-2 mb-3">
+              ⚠️ <b>ยังกรองวันที่ไม่ได้</b> — ท่อรุ่นที่ขึ้นอยู่ไม่ได้บอกว่ากรองช่วงวันด้วยช่องไหน (ไม่มี dateField) ⇒ <b>ไม่แสดงแถว</b> เพื่อไม่ให้อ่านว่าเป็นของช่วงนี้
+            </p>
+          )}
+          {วันผิด && (
+            <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded px-3 py-2 mb-3">
+              ⚠️ <b>ช่วงวันที่ไม่ถูกต้อง</b> (วันที่เสีย หรือวันเริ่มอยู่หลังวันสิ้นสุด) — ท่อไม่รับ: {วันผิด} · แก้ช่วงวันที่ ค้นหาขั้นสูง
+            </p>
+          )}
           {advOpen && (
             <div className="bg-white border border-gray-200 rounded-md px-4 py-3 mb-4 flex flex-wrap items-end gap-3 text-[12.5px]">
               <label className="flex flex-col gap-0.5">
                 <span className="text-gray-500">ตั้งแต่วันที่</span>
-                <input type="date" value={ตั้งแต่} onChange={(e) => { setตั้งแต่(e.target.value); setZOff(0); setPicked([]) }}
+                <input type="date" value={ตั้งแต่} onChange={(e) => { setตั้งแต่(e.target.value); ช่วงRef.current = { ...ช่วงRef.current, from: e.target.value }; void load(1) }}
                   className="border border-gray-300 rounded px-2 py-1" />
               </label>
               <label className="flex flex-col gap-0.5">
                 <span className="text-gray-500">ถึงวันที่</span>
-                <input type="date" value={ถึง} onChange={(e) => { setถึง(e.target.value); setZOff(0); setPicked([]) }}
+                <input type="date" value={ถึง} onChange={(e) => { setถึง(e.target.value); ช่วงRef.current = { ...ช่วงRef.current, to: e.target.value }; void load(1) }}
                   className="border border-gray-300 rounded px-2 py-1" />
               </label>
               {(ตั้งแต่ || ถึง) && (
-                <button type="button" onClick={() => { setตั้งแต่(''); setถึง(''); setZOff(0); setPicked([]) }}
+                <button type="button" onClick={() => { setตั้งแต่(''); setถึง(''); ช่วงRef.current = { from: '', to: '' }; void load(1) }}
                   className="text-gray-600 border border-gray-300 rounded-full px-3 py-1 hover:bg-gray-50">ดูทุกช่วงวัน</button>
               )}
-              <span className="text-gray-400 basis-full">กรองจากเอกสารทุกหน้าที่โหลดครบแล้ว (ไม่ใช่เฉพาะหน้าที่เปิดอยู่) · วันที่ = วันที่เอกสาร</span>
+              <span className="text-gray-400 basis-full">ท่อกรองช่วงวันให้ทั้งชุด{ช่องวันที่กรอง ? ` · กรองตาม${ชื่อช่องวัน(ช่องวันที่กรอง)} (ไม่ใช่วันที่บนเอกสาร)` : ''}</span>
             </div>
-          )}
-          {/* ระหว่างอ่าน/อ่านไม่ครบ ต้องพูด — ตัวเลขและตารางว่างยังไม่ใช่คำตอบ */}
-          {มีตัวกรอง && กำลังโหลดครบ && (
-            <p className="text-[12.5px] text-gray-600 mb-2">⏳ กำลังอ่านให้ครบทุกหน้า (อ่านแล้ว {fmtNum(โหลดครบถึงหน้า * PAGE)} ใบ) — <b>ยังไม่ใช่คำตอบสุดท้าย</b></p>
-          )}
-          {มีตัวกรอง && ครบผิดพลาด && (
-            <p className="text-[12.5px] text-amber-800 mb-2">⚠️ อ่านไม่ครบ ({ครบผิดพลาด}) — <b>ยังกรองไม่ได้</b> ไม่ใช่ว่าไม่มีใบที่ตรง</p>
           )}
         </>
       )}
@@ -528,7 +560,7 @@ export default function AccountingDocsPage() {
           {/* 📐 โหมดเหมือน ZORT: การ์ดขาวมีแท็บตามชื่อเอกสารของ ZORT ไม่มีตัวเลข · มุมขวาว่าง */}
           {เหมือนZORT && (
             <Tabs แถบขาว tabs={แท็บZORT} active={type}
-              onChange={(id) => { setType(id); typeRef.current = id; setPicked([]); setZOff(0); void load(1, id) }} />
+              onChange={(id) => { setType(id); typeRef.current = id; setPicked([]); void load(1, id) }} />
           )}
           <TableWrap>
             {เหมือนZORT ? (
@@ -555,19 +587,19 @@ export default function AccountingDocsPage() {
               <tbody>
                 {แถวบนจอ.length === 0 && (
                   <tr><td colSpan={8} className="px-3 py-12 text-center">
-                    {(มีตัวกรอง ? ผลกรองพร้อม : !loading) ? (
+                    {!loading && !ช่วงไม่ถูกกรอง ? (
                       <>
                         <svg aria-hidden width="96" height="80" viewBox="0 0 96 80" className="mx-auto mb-3"><path d="M6 14a6 6 0 0 1 6-6h22l8 8h42a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#f7c95c" /><path d="M6 26h84v42a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#fbd877" /></svg>
                         <p className="text-[14px] font-semibold text-[#3e3e3e]">ไม่มีเอกสารที่ถูกจัดเก็บ</p>
                         <p className="text-[12px] text-[#868e96] mt-1">เลือกคำสั่ง &quot;จัดเก็บ&quot; เพื่อให้เอกสารของร้านค้าถูกบันทึกในระบบ</p>
                         {/* ของเรา: เหตุที่ว่าง (ช่วงวัน/ชนิด) — ZORT ไม่มี ⇒ พับหลัง ⓘ */}
                         <p className="zort-note text-[11.5px] text-gray-400 mt-2">
-                          {มีตัวกรอง ? 'ไม่มีเอกสารในช่วงวัน/คำค้นที่เลือก — เอกสารของร้านส่วนใหญ่เป็นปี 2565 (ขยายช่วงที่ ค้นหาขั้นสูง)' : 'ท่ออ่านได้แต่ไม่มีแถวในหน้านี้'}
+                          {ขอช่วงวัน ? 'ไม่มีเอกสารในช่วงวันที่เลือก (กรองตามวันที่สร้าง) — เอกสารของร้านส่วนใหญ่เป็นปี 2565 (ขยายช่วงที่ ค้นหาขั้นสูง)' : 'ท่ออ่านได้แต่ไม่มีแถวในหน้านี้'}
                           {type ? ' · ชนิดของ ZORT ครอบแค่ 63 ใบจาก 694 ลองแท็บ ทั้งหมด' : ''}
                         </p>
                       </>
                     ) : (
-                      <p className="text-[12.5px] text-gray-500">{ครบผิดพลาด ? 'อ่านเอกสารไม่ครบ — ยังบอกไม่ได้ว่ามีเอกสารไหม' : 'กำลังอ่านเอกสาร…'}</p>
+                      <p className="text-[12.5px] text-gray-500">{ช่วงไม่ถูกกรอง ? 'ยังกรองวันที่ไม่ได้ — ไม่แสดงแถว (ดูกล่องเหลืองข้างบน)' : 'กำลังอ่านเอกสาร…'}</p>
                     )}
                   </td></tr>
                 )}
@@ -679,21 +711,12 @@ export default function AccountingDocsPage() {
           {เหมือนZORT && (
             <div className="flex flex-wrap items-center justify-end gap-3 mt-4 text-[12.5px] text-gray-600">
               <span className="text-[14px] text-[#868e96]">
-                {มีตัวกรอง
-                  ? (ผลกรองพร้อม ? <>จำนวน {fmtNum(rows.length)} รายการ</> : 'ยังไม่รู้จำนวน')
-                  : typeof count === 'number' ? <>จำนวน {fmtNum(count)} รายการ</> : 'ยังไม่รู้จำนวน'}
+                {ช่วงไม่ถูกกรอง ? 'ยังไม่รู้จำนวน' : typeof count === 'number' ? <>จำนวน {fmtNum(count)} รายการ</> : 'ยังไม่รู้จำนวน'}
               </span>
-              {มีตัวกรอง ? (
-                <PageNav offset={zOff} perPage={PAGE} rowsOnPage={แถวบนจอ.length}
-                  total={ผลกรองพร้อม ? rows.length : null} disabled={!ผลกรองพร้อม}
-                  onGo={(off) => { setZOff(Math.max(0, off)); setPicked([]) }}
-                  onPerPage={(n) => { setPAGE(n); perRef.current = n; setZOff(0); setPicked([]) }} />
-              ) : (
-                <PageNav offset={(page - 1) * PAGE} perPage={PAGE} rowsOnPage={rows.length}
-                  total={typeof count === 'number' ? count : null} disabled={loading}
-                  onGo={(off) => { setPicked([]); void load(Math.max(1, Math.floor(off / PAGE) + 1)) }}
-                  onPerPage={(n) => { setPAGE(n); setPicked([]); void load(1, typeRef.current, n) }} />
-              )}
+              <PageNav offset={(page - 1) * PAGE} perPage={PAGE} rowsOnPage={rows.length}
+                total={!ช่วงไม่ถูกกรอง && typeof count === 'number' ? count : null} disabled={loading || ช่วงไม่ถูกกรอง}
+                onGo={(off) => { setPicked([]); void load(Math.max(1, Math.floor(off / PAGE) + 1)) }}
+                onPerPage={(n) => { setPAGE(n); setPicked([]); void load(1, typeRef.current, n) }} />
             </div>
           )}
 
@@ -710,9 +733,8 @@ export default function AccountingDocsPage() {
                 title: 'เอกสารบัญชีจาก ZORT (จัดการเอกสาร)',
                 filters: [
                   ['ชนิดเอกสาร', data?.applied?.typeLabel || (type ? `ชนิด ${type}` : 'ทั้งหมด')],
-                  ...(เหมือนZORT && มีตัวกรอง ? [
-                    ['ช่วงวันที่เอกสาร', `${ตั้งแต่ || 'เริ่มแรก'} ถึง ${ถึง || 'ล่าสุด'}`] as [string, string],
-                    ['คำค้นหา', ค้น.trim() || '(ไม่ได้ค้น)'] as [string, string],
+                  ...(เหมือนZORT ? [
+                    [`ช่วง${ช่องวันที่กรอง ? ชื่อช่องวัน(ช่องวันที่กรอง) : 'วันที่ (ท่อยังไม่บอกช่อง)'}`, `${ช่วงที่ส่ง.from || 'เริ่มแรก'} ถึง ${ช่วงที่ส่ง.to || 'ล่าสุด'}`] as [string, string],
                   ] : []),
                   ['จำนวนที่ท่อบอกว่ามีทั้งชุด', typeof count === 'number' ? String(count) : 'ท่อไม่ได้บอก'],
                 ],
@@ -726,17 +748,20 @@ export default function AccountingDocsPage() {
                 limit: 200,
                 /* 📐 โหมดเหมือน ZORT + กำลังกรอง: ไฟล์ต้องเป็นชุดเดียวกับที่จอโชว์ (ผลกรองจากกองที่อ่านครบ) — ยังอ่านไม่ครบ ⇒ ไม่ให้ไฟล์ออก */
                 fetchPage: async (offset: number, limit: number) => {
-                  if (เหมือนZORT && มีตัวกรอง) {
-                    if (!ผลกรองพร้อม) throw new Error('ยังอ่านเอกสารไม่ครบทุกหน้า — รอให้อ่านครบก่อนส่งออก')
-                    return { rows: rows.slice(offset, offset + limit), total: rows.length }
-                  }
+                  /* โหมดเหมือน ZORT: ไล่หน้าตอนกดส่งออกเท่านั้น ด้วยคำขอชุดเดียวกับจอ (type + from/to) */
+                  if (เหมือนZORT && ช่วงไม่ถูกกรอง) throw new Error('ท่อรุ่นนี้ยังกรองวันที่ไม่ได้ — ไม่ส่งออกเพื่อไม่ให้ไฟล์เป็นทั้งกองแทนช่วงที่เลือก')
                   /* แปลง offset ของตัวส่งออกกลาง → `page` ของท่อ (ท่อไม่รับ offset) */
                   const p = Math.floor(offset / limit) + 1
                   const qs = new URLSearchParams({ zortdocrows: '1', limit: String(limit), page: String(p) })
                   if (type) qs.set('type', type)
+                  if (เหมือนZORT) {
+                    if (ช่วงที่ส่ง.from) qs.set('from', ช่วงที่ส่ง.from)
+                    if (ช่วงที่ส่ง.to) qs.set('to', ช่วงที่ส่ง.to)
+                  }
                   const res = await fetch(`/api/web/core?${qs}`)
                   const j = await res.json()
                   if (!res.ok || j?.error) throw new Error(j?.error ?? `ท่อตอบ ${res.status}`)
+                  if (เหมือนZORT && (ช่วงที่ส่ง.from || ช่วงที่ส่ง.to) && !j?.applied?.dateField) throw new Error('ท่อไม่ได้กรองช่วงวันในรอบส่งออก — หยุดเพื่อไม่ให้ไฟล์ผิดชุด')
                   return { rows: Array.isArray(j?.rows) ? j.rows : [], total: typeof j?.count === 'number' ? j.count : null }
                 },
               }}
@@ -751,13 +776,13 @@ export default function AccountingDocsPage() {
           {เหมือนZORT ? (
             /* คำเตือนชนิด/หน้า/เพดานของท่อ ยังขึ้นบนจอในโหมดเหมือน ZORT (เลขหน้าย้ายไปแถบชิดขวาข้างบนแล้ว) */
             <div className="flex flex-wrap items-center gap-2 mt-2 text-[12.5px]">
-              {!มีตัวกรอง && type !== '' && data.applied != null && String(data.applied.type ?? '') !== type && (
+              {type !== '' && data.applied != null && String(data.applied.type ?? '') !== type && (
                 <span className="text-amber-800">⚠️ จอขอชนิด <b>{type}</b> แต่ท่อใช้ <b>{data.applied.typeLabel ?? (data.applied.type == null ? 'ทุกชนิด' : String(data.applied.type))}</b> — แถวที่เห็นไม่ได้กรองตามที่เลือก</span>
               )}
-              {!มีตัวกรอง && type !== '' && data.applied == null && (
+              {type !== '' && data.applied == null && (
                 <span className="text-amber-800">⚠️ ท่อ<b>ไม่ได้บอกว่าใช้ชนิดไหน</b> — อย่าเชื่อว่ากรองแล้ว</span>
               )}
-              {!มีตัวกรอง && typeof data.applied?.page === 'number' && data.applied.page !== page && (
+              {typeof data.applied?.page === 'number' && data.applied.page !== page && (
                 <span className="text-amber-800">⚠️ ท่อบอกว่ากำลังอยู่หน้า <b>{data.applied.page}</b> แต่จอขอหน้า <b>{page}</b></span>
               )}
               {data.limitClamped === true && <span className="text-amber-700">⚠️ ท่อลดจำนวนต่อหน้าให้เองเพราะชนเพดาน</span>}
