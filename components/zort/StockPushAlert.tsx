@@ -65,7 +65,7 @@ export default function StockPushAlert() {
     )
   }
   return (
-    <p className="text-[11.5px] text-gray-500">
+    <p className="zort-note text-[11.5px] text-gray-500">
       ✓ ดันสต็อกไป {r.ราย.map((x) => ชื่อช่องทาง(x.ช่องทาง)).join(' · ')} ปกติ{กำกับ}
     </p>
   )

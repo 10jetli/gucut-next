@@ -364,12 +364,12 @@ export default function BuyReportPage() {
       {/* 📐 โหมดเหมือน ZORT (ภาพ /Dashboard/BuyReport 19 ต.ค. 2569): บรรทัดช่วงวัน Kanit 24 ห่างหัวจอ ~24 */}
       <div className={เหมือนZORT ? 'flex flex-wrap items-center gap-x-6 gap-y-2 mt-[28px] mb-6' : 'flex flex-wrap items-center gap-3 -mt-1 mb-4'}>
         <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[20px] leading-[30px] font-normal text-[#3e3e3e]" : 'text-[17px] font-semibold text-gray-800'}>
-          {thaiShort(from)} – {thaiShort(to)}
+          {เหมือนZORT && from === ต้นเดือนแบบZORT(3) ? <>ย้อนหลัง 3 เดือน ({thaiShort(from)} - {thaiShort(to)})</> : <>{thaiShort(from)} – {thaiShort(to)}</>}
         </p>
         <button onClick={() => setAdv((v) => !v)} className="text-[12.5px] text-blue-600 hover:underline">
           ค้นหาขั้นสูง
         </button>
-        {เหมือนZORT && <div className="ml-auto min-w-0"><StorePicker value={store} disabled={loading}
+        {เหมือนZORT && store === 'z2' && <div className="ml-auto min-w-0"><StorePicker value={store} disabled={loading}
           onChange={(v) => { setStore(v); load(v) }}
           note="ยอดซื้อทั้งหน้านี้เป็นของร้านที่เลือกเท่านั้น — เส้นใบซื้อตอบทีละร้าน" /></div>}
       </div>
@@ -448,7 +448,8 @@ export default function BuyReportPage() {
                     </p>
                   )
                   : <p className="text-[30px] font-bold text-blue-600 leading-none">ไม่มียอดซื้อ</p>}
-                <p className="text-[12.5px] text-gray-500 mt-2">
+                {/* โหมดเหมือน ZORT: การ์ดมีแค่ยอด — บรรทัดนับใบอยู่หลังปุ่ม ⓘ · มีคำเตือนเมื่อไหร่โชว์เสมอ */}
+                <p className={`text-[12.5px] text-gray-500 mt-2 ${เหมือนZORT && !cutRows && !(voided.length > 0 && !หักยกเลิกได้) ? 'zort-note' : ''}`}>
                   {fmtNum(จำนวนใบหัว)} ใบ ในช่วงที่เลือก
                   {voided.length > 0 && (หักยกเลิกได้
                     ? <span className="block text-gray-400">ไม่นับใบยกเลิก {fmtNum(voided.length)} ใบ ({fmtMoney(voidedSum)} บาท) แบบ ZORT</span>
@@ -568,7 +569,9 @@ export default function BuyReportPage() {
                 กฎที่ CEO ยกขึ้นเป็นกติกา 12 ก.ย.: ป้ายขอบเขตมาก่อนตัวเลข ·
                 รายละเอียดวิธีคิด (เช่น "ที่ขาดคือรหัสยอดน้อยสุด") ปล่อยไว้ท้ายตารางได้ */}
             {items && (
-              <p className="text-[12.5px] text-amber-900 bg-amber-50 border-y border-amber-300 px-4 py-2.5 leading-relaxed">
+              <p className={`text-[12.5px] text-amber-900 bg-amber-50 border-y border-amber-300 px-4 py-2.5 leading-relaxed ${
+                /* ยอดสองชั้นต่างกัน = ต้องเห็นเสมอ · ตรงกัน = เป็นข้อมูลประกอบ อยู่หลังปุ่ม ⓘ */
+                เหมือนZORT && !(typeof all?.amount === 'number' && Math.abs((items.amount ?? 0) - all.amount) > 1) ? 'zort-note' : ''}`}>
                 {/* 🔄 **ข้อความนี้เคยเขียนว่า "ตารางนี้เป็นยอดทุกช่วงเวลา ไม่ได้ขยับตามช่วงวันที่"**
                        ซึ่งจริงตอนนั้น (ท่อไม่รับ from/to) แต่ **16 ก.ย. 2569 ท่อรับแล้ว** (gucut-web e3071fb)
                        ⇒ ถ้าปล่อยไว้จะกลายเป็นคำโกหกทันที · ตอนนี้ตารางนี้กรองช่วงเดียวกับหัวจอแล้ว
@@ -597,12 +600,12 @@ export default function BuyReportPage() {
                       **นั่นคืออาการที่อันตรายที่สุด — ถูกด้วยความบังเอิญ**
                    ⇒ ตอนนี้ท่อส่งแล้ว (gucut-web ab69ec5) จึงอ่านของตัวเองได้ตรง ๆ
                 ⚠️ ไม่มีช่อง = ไม่แสดง · ห้ามยืมจากเส้นอื่นแม้จะเป็นเรื่องซื้อเหมือนกัน */}
-            <StoreScopeLine scope={items?.storeScope} />
+            <div className={เหมือนZORT ? 'zort-note' : undefined}><StoreScopeLine scope={items?.storeScope} /></div>
             {/* 🗓️ **ขอบเขตวันของตารางนี้ มาจากท่อ (`dateScope`) ไม่ใช่จอเขียนเอง**
                    เพราะบั๊กที่เพิ่งแก้คือ "ตารางนี้เป็นยอดตลอดกาลทั้งที่จอเลือกช่วงไว้"
                    ⇒ ให้ท่อเป็นคนบอกว่ากรองด้วยวันอะไร จะได้ไม่มีวันหลุดอีก */}
             {items?.dateScope && (
-              <p className="text-[11.5px] text-gray-500 px-4 md:px-5 pb-1">🗓️ {items.dateScope}</p>
+              <p className={`text-[11.5px] text-gray-500 px-4 md:px-5 pb-1 ${เหมือนZORT ? 'zort-note' : ''}`}>🗓️ {items.dateScope}</p>
             )}
 
             <TableWrap>
@@ -625,7 +628,7 @@ export default function BuyReportPage() {
                   {itemRows.length === 0 && (
                     <EmptyState
                       cols={5}
-                      icon={itemsErr ? '⚠️' : '📦'}
+                      icon={itemsErr ? '⚠️' : เหมือนZORT ? '' : '📦'}
                       title={itemsErr ? 'ดึงรายการสินค้าในใบซื้อไม่ได้' : 'ไม่มีข้อมูล'}
                       detail={itemsErr
                         ? `ตารางนี้ว่างเพราะระบบถามข้อมูลไม่สำเร็จ ไม่ใช่เพราะไม่เคยซื้อสินค้า — ${itemsErr}`
@@ -761,6 +764,11 @@ export default function BuyReportPage() {
           </ZortLookFold>
           </div>
         </>
+      )}
+      {เหมือนZORT && store !== 'z2' && (
+        <ZortLookFold tone="gray" สรุป="ⓘ เลือกดูร้านอื่น (หน้าร้าน z2)">
+          <StorePicker value={store} disabled={loading} onChange={(v) => { setStore(v); load(v) }} />
+        </ZortLookFold>
       )}
     </div>
   )
