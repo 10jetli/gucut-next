@@ -314,6 +314,7 @@ export default function CoreBranchesPage() {
                       ⇒ **ยังไม่ทำสีคอลัมน์นี้** · ตั้งเกณฑ์วันเองแล้วจะเป็นการเดาที่ดูเหมือนลอกมา
                          ต้องรอเจอคลังที่สี่ (เก่านาน แต่มีของ) หรือถามฝั่ง ZORT ก่อน */}
                   <th className={TH}>เคลื่อนไหวล่าสุด</th>
+                  <th className={TH} style={{ width: 40 }}></th>
                   {/* 🔵 **สองคอลัมน์นี้ ZORT ไม่มี — เราเพิ่มเอง** (ตกลงกับฝั่งท่อ 4 ก.ย. 2569)
                       เหตุผลที่เก็บไว้: กฎ "เหมือน ZORT 100%" มีไว้กันคนใช้ต้องเรียนใหม่
                       ⇒ อันตรายคือ**ย้ายของเดิม** ไม่ใช่**เพิ่มของใหม่ต่อท้ายแถว**
@@ -328,7 +329,6 @@ export default function CoreBranchesPage() {
                     ยอดขาย 30 วัน
                     <span className="ml-1 text-[10px] font-normal text-blue-500" title="คอลัมน์นี้ ZORT ไม่มี — เราเพิ่มเอง">+เรา</span>
                   </th>
-                  <th className={TH} style={{ width: 40 }}></th>
                 </tr>
               </thead>
               <tbody>
@@ -391,12 +391,6 @@ export default function CoreBranchesPage() {
                           : <span className="text-gray-300" title="ท่อยังไม่ได้ส่งวันเคลื่อนไหวของคลังนี้มา">—</span>}
                       </td>
                       {/* ⚠️ ระหว่างรอ ห้ามโชว์ 0 — 0 แปลว่า "ขายไม่ได้เลย" ซึ่งคนละเรื่องกับ "ยังไม่รู้" */}
-                      <td className={TDR}>{salesLoading ? <span className="text-gray-300" title="กำลังโหลดยอดขาย 30 วัน">…</span>
-                        : salesFailed ? <span className="text-red-500" title="ดึงยอดขาย 30 วันไม่สำเร็จ — ไม่ใช่ว่าไม่มียอด">?</span>
-                        : fmtNum(s.orders)}</td>
-                      <td className={TDR}>{salesLoading ? <span className="text-gray-300" title="กำลังโหลดยอดขาย 30 วัน">…</span>
-                        : salesFailed ? <span className="text-red-500" title="ดึงยอดขาย 30 วันไม่สำเร็จ — ไม่ใช่ว่าไม่มียอด">?</span>
-                        : fmtMoney(s.amount)}</td>
                       <td className={`${TD} text-right`}>
                         <RowMenu
                           items={[
@@ -405,6 +399,12 @@ export default function CoreBranchesPage() {
                           ]}
                         />
                       </td>
+                      <td className={TDR}>{salesLoading ? <span className="text-gray-300" title="กำลังโหลดยอดขาย 30 วัน">…</span>
+                        : salesFailed ? <span className="text-red-500" title="ดึงยอดขาย 30 วันไม่สำเร็จ — ไม่ใช่ว่าไม่มียอด">?</span>
+                        : fmtNum(s.orders)}</td>
+                      <td className={TDR}>{salesLoading ? <span className="text-gray-300" title="กำลังโหลดยอดขาย 30 วัน">…</span>
+                        : salesFailed ? <span className="text-red-500" title="ดึงยอดขาย 30 วันไม่สำเร็จ — ไม่ใช่ว่าไม่มียอด">?</span>
+                        : fmtMoney(s.amount)}</td>
                     </tr>
                   )
                 })}
