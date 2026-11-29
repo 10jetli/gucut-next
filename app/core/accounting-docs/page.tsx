@@ -46,6 +46,7 @@ import { fmtNum } from '@/lib/format'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
 import { PageHead, TableWrap, TH, TD, EmptyState, RowMenu, PageNav} from '@/components/zort'
+import ZortLookFold from '@/components/zort/ZortLookFold'
 import ExportButton from '@/components/zort/ExportButton'
 
 interface DocRow {
@@ -234,6 +235,7 @@ export default function AccountingDocsPage() {
 
       {/* 🔴 ขอบเขตของตัวกรอง — เขียนบนจอ ไม่ซ่อนในคอมเมนต์
           ตัวกรองที่ครอบแค่ 9% ของกอง ถ้าไม่บอก คนจะเชื่อว่ากรองได้ทั้งหมด */}
+      <ZortLookFold tone="amber" สรุป="⚠️ ตัวกรองชนิดครอบเอกสารแค่ส่วนน้อย และไฟล์เอกสารตัวจริงยังโหลดไม่ได้">
       <div className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded-md px-3.5 py-2.5 mb-3 leading-relaxed">
         ⚠️ <b>ตัวกรองชนิดของ ZORT ครอบไม่ครบทั้งกอง — และรู้สาเหตุแล้ว</b>
         ตัวกรองนี้ส่งค่า <b>ชนิดของตัวเอกสาร</b> ให้ ZORT · แต่เอกสาร <b>631 ใบจาก 694</b> ไม่มีชนิดอยู่ในช่วง 1–5
@@ -255,6 +257,7 @@ export default function AccountingDocsPage() {
           <span className="block mt-0.5">จอนี้ใช้เป็นสารบัญเทียบว่าเก็บครบ 694 ใบหรือยัง</span>
         </span>
       </div>
+      </ZortLookFold>
 
       {/* 🔴 **จอชื่อเดียวกันของ ZORT ว่างเปล่า — ต้องเขียนไว้ ไม่งั้นคนเทียบสองจอแล้วสรุปว่าจอใดจอหนึ่งพัง**
           กดอ่านเอง 16 ก.ย. 2569: `/ZDocument/list` (ชื่อจอ "จัดการเอกสาร") ขึ้น **จำนวน 0 รายการ**
@@ -273,6 +276,7 @@ export default function AccountingDocsPage() {
              ✅ พิสูจน์ครบ 18 ก.ย. 2569: ตั้งช่วงวันเป็นปี 2565 ทั้งปีแล้วค้นหา จอเขาขึ้น **689 รายการ**
                 = จำนวนใบปี 2565 ของเราพอดี และในแถวเขามีใบส่งสินค้าด้วย ⇒ ตรงกันทั้งสองฝั่ง
              📌 ข้อจำกัดของจอเขา: ค้นหาช่วงวันเกิน 1 ปีไม่ได้ (โค้ดเขาเตือนเอง "ช่วงวันที่ห้ามเกิน 1 ปี") */}
+      <ZortLookFold tone="gray" สรุป="ⓘ จำนวนบนจอนี้เทียบกับจอ ZORT ตรง ๆ ไม่ได้ เพราะ ZORT ตั้งช่วงวันเริ่มต้นแคบ">
       <div className="text-[12.5px] text-gray-700 bg-gray-50 border border-gray-200 rounded-md px-3.5 py-2.5 mb-3 leading-relaxed">
         📊 <b>จอ &ldquo;จัดการเอกสาร&rdquo; ของ ZORT เองแสดง 0 รายการ</b> (อ่านสด 16 ก.ย. 2569 · กดครบทุกแท็บได้ 0 ทุกแท็บ · แท็บของเขามี 5 อัน วัดซ้ำ 4 ต.ค. 2569)
         {' '}ส่วนจอนี้แสดง <b>694 ใบ</b> จากเส้น API ที่คืน<b>ประวัติเอกสารที่ถูกออกให้ใบขาย</b> (ส่วนใหญ่เป็นใบส่งสินค้า)
@@ -311,6 +315,7 @@ export default function AccountingDocsPage() {
           {' '}(ขั้นต่อไป: ถามฝั่งท่อว่า 694 ใบมาจากเส้นไหนของ ZORT แล้วเทียบกับ log ของ PEAK เป็นรายชนิด/รายวัน)
         </div>
       </div>
+      </ZortLookFold>
 
       {/* ตัวกรองชนิด — ตัวเลขข้างปุ่มคือ "เคยวัดได้" ไม่ใช่ค่าสด จึงเขียนกำกับ */}
       <div className="flex flex-wrap items-center gap-1.5 mb-3">
@@ -335,6 +340,7 @@ export default function AccountingDocsPage() {
              และกองของเรายังไม่เคยมีเอกสารชนิด 3–5 โผล่เลย ⇒ เดาแล้วจะกลายเป็นป้ายที่โกหกถาวร
           🔑 ที่ทำได้คือ **เขียนบนจอว่ายังไม่รู้** ไม่ใช่ปล่อยเลขเปล่าให้คนเดาเอง
              (กฎ "ไม่รู้ ห้ามกลายเป็นปกติ" — ความเงียบจะถูกอ่านเป็นคำยืนยัน) */}
+      <ZortLookFold tone="gray" สรุป="ⓘ ชนิดเอกสารที่ยังไม่มีชื่อ">
       <p className="text-[11.5px] text-gray-500 -mt-1.5 mb-3 leading-relaxed">
         {/* แก้ 16 ต.ค. 2569: อ่าน `ul.nav-tabs` ของ ZORT ได้ครบ **6 แท็บ** (เดิมจดไว้ 5 — ขาดใบเสนอราคา)
             ZORT ใช้เลขบนจอของตัวเอง getDocument(4)=ใบเสร็จ · (3)=ใบกำกับ · (2)=ใบแจ้งหนี้ · (1)=ใบเสนอราคา · (5)=ใบหัก ณ ที่จ่าย
@@ -344,6 +350,7 @@ export default function AccountingDocsPage() {
         ⇒ เหลือ 3 ชื่อกับ 3 เลขพอดี แต่<b>เลขที่ ZORT ใช้บนจอไม่ใช่เลขชนิดเดียวกับของเรา</b> (ใบเสร็จรับเงินบนจอ ZORT เป็นเลข 4 แต่ในข้อมูลเป็นเลข 1)
         และกองของเรายังไม่เคยมีเอกสารชนิด 3–5 เลยสักใบ ⇒ <b>ตั้งชื่อตอนนี้คือการเดา</b>
       </p>
+      </ZortLookFold>
 
       {/* ⚠️ โน้ต "ลองรีเฟรช" ใช้ได้เฉพาะตอน **ผิดพลาดจริง** — สถานะที่สามรีเฟรชกี่ครั้งก็เหมือนเดิม
           (ต้องไปตั้งค่าปลายทางก่อน) ⇒ แนะนำผิดจะทำให้คนกดรีเฟรชวนอยู่อย่างนั้น */}
@@ -404,6 +411,7 @@ export default function AccountingDocsPage() {
                  (จอนี้มีทั้ง "วันที่เอกสาร" และ "สร้างเมื่อ" ⇒ คำว่า "วันที่" เปล่า ๆ กำกวมทันที)
               ⚠️ ที่ **ขาดจริง** คือคอลัมน์ **"โดย"** (ใครออกเอกสาร) — ท่อ `?zortdocrows` ไม่ส่งมา
               ⚠️ ที่ **เรามีเกิน** คือ "สร้างเมื่อ" ⇒ บอกไว้ไม่ให้ใครนับว่าเป็นคอลัมน์ของ ZORT */}
+          <ZortLookFold tone="gray" สรุป="ⓘ ชื่อคอลัมน์ที่ต่างจาก ZORT">
           <p className="text-[11.5px] text-gray-500 mb-1.5 leading-relaxed">
             ℹ️ <b>ชื่อคอลัมน์ต่างจาก ZORT โดยตั้งใจ</b> (อ่านจอเขา 4 ต.ค. 2569) — เขาใช้
             {' '}<b>รายการ · อ้างอิง · วันที่</b> ของเราเติมคำให้ชัดเป็น
@@ -411,6 +419,7 @@ export default function AccountingDocsPage() {
             {' '}· <b>ที่ขาดจริงคือคอลัมน์ &ldquo;โดย&rdquo;</b> (ใครออกเอกสาร) — ท่อยังไม่ส่งช่องนั้นมา
             {' '}· <b>&ldquo;สร้างเมื่อ&rdquo; เป็นของเราเพิ่ม</b> ZORT ไม่มี
           </p>
+          </ZortLookFold>
           <TableWrap>
             <table className="w-full min-w-[820px]">
               <thead className="bg-white border-b border-gray-200">
