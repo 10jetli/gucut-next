@@ -16,7 +16,8 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { fmtNum } from '@/lib/format'
 import { ลิงก์ใบขาย } from '@/lib/sale-link'
-import { TH_NO, PageHead, TableWrap, TH, TD, EmptyState, thaiDate } from '@/components/zort'
+import { TH_NO, PageHead, SearchRow, TableWrap, TH, TD, EmptyState, thaiDate } from '@/components/zort'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 interface FileRow {
   fileid: string; docno?: string; docType?: string; filename?: string | null; kind?: string | null
@@ -71,19 +72,25 @@ export default function FilesPage() {
   return (
     <div className="p-4 md:p-6">
       <PageHead
-        title="ไฟล์"
+        title={เหมือนZORT ? 'จัดการไฟล์' : 'ไฟล์'}
         summary={total !== null
-          ? <span>จำนวน <b>{fmtNum(total)}</b> รายการ{คำค้น && typeof data?.totalAll === 'number' ? ` (จากทั้งหมด ${fmtNum(data.totalAll)})` : ''}</span>
+          ? <span>จำนวน <b className={เหมือนZORT ? 'font-normal' : undefined}>{fmtNum(total)}</b> รายการ{คำค้น && typeof data?.totalAll === 'number' ? ` (จากทั้งหมด ${fmtNum(data.totalAll)})` : ''}</span>
           : undefined}
       />
 
-      <form className="flex flex-wrap items-center gap-2 mb-3" onSubmit={(e) => { e.preventDefault(); setOffset(0); setคำค้น(q) }}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นเลขที่ใบ"
-          className="text-[12.5px] border border-gray-300 rounded px-2.5 py-1.5 w-[220px] max-w-full" />
-        <button type="submit" className="text-[12.5px] font-medium text-white rounded px-3 py-1.5" style={{ background: '#4165ed' }}>ค้นหา</button>
-        {/* ② ท่อค้นได้แค่เลขที่ใบ — เขียนตรงนี้ คนพิมพ์ชื่อไฟล์แล้วได้ 0 จะได้ไม่สรุปว่าไม่มีไฟล์ */}
-        <span className="text-[11.5px] text-gray-400">ค้นได้เฉพาะเลขที่ใบ ยังค้นชื่อไฟล์ไม่ได้</span>
-      </form>
+      {/* ② ท่อค้นได้แค่เลขที่ใบ — คนพิมพ์ชื่อไฟล์แล้วได้ 0 จะได้ไม่สรุปว่าไม่มีไฟล์ (โหมดเหมือน ZORT บอกในช่องค้นเอง) */}
+      {เหมือนZORT ? (
+        <SearchRow value={q} onChange={setQ} onSubmit={() => { setOffset(0); setคำค้น(q) }}
+          placeholder="ค้นเลขที่ใบ" zortPlaceholder="พิมพ์เลขที่ใบ (ยังค้นชื่อไฟล์ไม่ได้)" />
+      ) : (
+        <form className="flex flex-wrap items-center gap-2 mb-3" onSubmit={(e) => { e.preventDefault(); setOffset(0); setคำค้น(q) }}>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นเลขที่ใบ"
+            className="text-[12.5px] border border-gray-300 rounded px-2.5 py-1.5 w-[220px] max-w-full" />
+          <button type="submit" className="text-[12.5px] font-medium text-white rounded px-3 py-1.5" style={{ background: '#4165ed' }}>ค้นหา</button>
+          {/* ② ท่อค้นได้แค่เลขที่ใบ — เขียนตรงนี้ คนพิมพ์ชื่อไฟล์แล้วได้ 0 จะได้ไม่สรุปว่าไม่มีไฟล์ */}
+          <span className="text-[11.5px] text-gray-400">ค้นได้เฉพาะเลขที่ใบ ยังค้นชื่อไฟล์ไม่ได้</span>
+        </form>
+      )}
 
       <TableWrap>
         <table className="w-full min-w-[820px]">
@@ -112,7 +119,7 @@ export default function FilesPage() {
                 <td className={`${TD} text-gray-500`}>{fmtNum((data?.offset ?? offset) + i + 1)}</td>
                 <td className={TD}>
                   <span className="break-all">{f.filename || <span className="text-gray-400">(ไม่มีชื่อไฟล์)</span>}</span>
-                  <span className="block text-[11px] text-gray-400">{f.kind || '—'} · {ขนาด(f.bytes)}</span>
+                  <span className={`block text-[11px] text-gray-400 ${เหมือนZORT ? 'zort-note' : ''}`}>{f.kind || '—'} · {ขนาด(f.bytes)}</span>
                 </td>
                 <td className={TD}>{ชนิดเอกสาร(f.docType)}</td>
                 <td className={TD}>
@@ -120,8 +127,8 @@ export default function FilesPage() {
                     ? <Link href={ลิงก์ใบขาย(f.docno)} className="text-[#337ab7] hover:underline whitespace-nowrap">{f.docno}</Link>
                     : '—'}
                 </td>
-                <td className={`${TD} text-gray-400 text-[12px]`}>{f.uploadedBy || 'ZORT ไม่ได้บันทึก'}</td>
-                <td className={`${TD} text-gray-400 text-[12px]`}>{f.uploadedAt ? thaiDate(f.uploadedAt) : 'ZORT ไม่ได้บันทึก'}</td>
+                <td className={`${TD} text-gray-400 text-[12px]`} title={f.uploadedBy ? undefined : 'ZORT ไม่ได้บันทึก'}>{f.uploadedBy || (เหมือนZORT ? '-' : 'ZORT ไม่ได้บันทึก')}</td>
+                <td className={`${TD} text-gray-400 text-[12px]`} title={f.uploadedAt ? undefined : 'API ของ ZORT ไม่ได้ส่งวันที่อัพโหลดมา'}>{f.uploadedAt ? thaiDate(f.uploadedAt) : เหมือนZORT ? '-' : 'ZORT ไม่ได้บันทึก'}</td>
                 <td className={`${TD} whitespace-nowrap`}>{f.archivedAt ? thaiDate(f.archivedAt) : '—'}</td>
               </tr>
             ))}
