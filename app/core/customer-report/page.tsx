@@ -209,7 +209,8 @@ function TrendSalesChart({ rows }: { rows: MonthlyRow[] }) {
       <p className="text-center text-[11px] text-gray-400 -mt-1">ช่วงเวลา</p>
       {/* ตารางตัวเลขใต้กราฟ — เส้นบอกทิศ ตัวเลขบอกขนาด · คอลัมน์รวมมาจาก totalSales ของท่อ ไม่ได้บวกเอง
           📐 โหมดเหมือน ZORT: ZORT ไม่มีตารางนี้ ⇒ พับไว้ (ตัวเลขยังเปิดอ่านได้) */}
-      <ZortLookFold tone="gray" สรุป={<>ตัวเลขรายเดือนของกราฟ (บาท)</>}>
+      {/* โหมดเหมือน ZORT: ZORT ไม่มีตารางนี้ ⇒ พับหลังปุ่ม ⓘ (ซ่อนได้) · นอกโหมดแสดงเต็มเหมือนเดิม */}
+      <ZortLookFold tone="gray" ซ่อนได้ สรุป={<>ตัวเลขรายเดือนของกราฟ (บาท)</>}>
       <div className="overflow-x-auto mt-2">
         <table className="w-full text-[11.5px] tabular-nums">
           <thead><tr className="text-gray-500">
@@ -236,6 +237,8 @@ function TrendSalesChart({ rows }: { rows: MonthlyRow[] }) {
 
 export default function CoreCustomersPage() {
   const [days, setDays] = useState(90)
+  /** โหมดเหมือน ZORT: แผง ค้นหาขั้นสูง (ที่อยู่ของกล่องเลือกช่วง — หัวจอ ZORT เป็นข้อความ ไม่ใช่กล่องเลือก) */
+  const [advOpen, setAdvOpen] = useState(false)
   const [q, setQ] = useState('')
   /* แท็บตั้งต้น = ลูกค้าใหม่ แบบ ZORT (`tableoption` ของ /Dashboard/ContactReport ตั้งต้นที่ "ลูกค้าใหม่" · ZORT ไม่มีแท็บ "ทั้งหมด"
      — ของเราเก็บไว้เป็นตัวเลือกเพิ่ม · อ่านจอจริง 16 ต.ค. 2569) */
@@ -507,14 +510,26 @@ export default function CoreCustomersPage() {
               ? <> ({วันตัวเลข(range.from)} - {วันตัวเลข(range.to)})</>
               : <> ({thaiDate(range.from)} – {thaiDate(range.to)})</>)}
           </p>
+          {/* 📐 ภาพ ZORT 29 พ.ย. 2569 (05-รายงาน-ลูกค้า): ข้างบรรทัดช่วงวันมีแค่ลิงก์ "ค้นหาขั้นสูง" สีเทา (แบบจอยอดซื้อ)
+              ⇒ กล่องเลือกช่วงย้ายเข้าแผงที่ลิงก์นี้เปิด — เลือกช่วงได้เหมือนเดิม */}
+          <button type="button" onClick={() => setAdvOpen((v) => !v)} className="text-[12.5px] text-gray-400 hover:underline">
+            ค้นหาขั้นสูง
+          </button>
+          {(range.from || range.to) && <span className="inline-block">{กล่องช่วง}</span>}
+        </div>
+      )}
+      {เหมือนZORT && advOpen && (
+        <div className="bg-white border border-gray-200 rounded-md px-4 py-3 mb-4 flex flex-wrap items-center gap-2">
+          <label className="text-[12.5px] text-gray-600" htmlFor="ช่วงเวลา-รายงานลูกค้า">ช่วงเวลา</label>
           <select
+            id="ช่วงเวลา-รายงานลูกค้า"
             value={days}
             onChange={(e) => load(Number(e.target.value))}
             className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2.5 py-1 bg-white")}
           >
             {RANGES.map((r) => <option key={r.days} value={r.days}>{r.label}</option>)}
           </select>
-          {(range.from || range.to) && <span className="inline-block">{กล่องช่วง}</span>}
+          <span className="text-[11.5px] text-gray-400">จอนี้กรองได้แค่ช่วงเวลา — ตัวกรองอื่นของ ZORT ยังไม่มี</span>
         </div>
       )}
       {!เหมือนZORT && <SearchRow
@@ -759,6 +774,7 @@ export default function CoreCustomersPage() {
                         <div className="inline-flex border border-gray-300 rounded overflow-hidden text-[12px]">
                           {ปุ่ม.map((b) => (
                             <button key={b.k} type="button" disabled={!b.ใช้ได้}
+                              title={เหมือนZORT && !b.ใช้ได้ ? (b.k === 'day' ? 'ท่อส่งข้อมูลเป็นรายเดือนเท่านั้น' : 'ใช้ได้ในมุมมองยอดขาย (จำนวนคนรวมข้ามเดือนไม่ได้ คนเดียวจะถูกนับซ้ำ)') : undefined}
                               aria-pressed={gran === b.k}
                               onClick={() => b.k !== 'day' && setTrendGran(b.k)}
                               className={`px-2.5 py-1 border-l first:border-l-0 border-gray-300 ${gran === b.k ? 'bg-gray-100 font-semibold underline' : 'bg-white'} disabled:text-gray-300 disabled:cursor-not-allowed`}>
@@ -768,7 +784,8 @@ export default function CoreCustomersPage() {
                         </div>
                       </div>
                       {/* ปุ่มที่ปิดต้องบอกเหตุบนจอ — title อย่างเดียวอ่านข้ามได้ */}
-                      <p className="text-[11px] text-gray-400 mt-1 text-right">
+                      {/* โหมดเหมือน ZORT: ZORT ไม่มีบรรทัดนี้ ⇒ พับหลังปุ่ม ⓘ · เหตุยังอยู่ใน title ของปุ่มที่ปิด */}
+                      <p className={`text-[11px] text-gray-400 mt-1 text-right ${เหมือนZORT ? 'zort-note' : ''}`}>
                         วัน: ท่อส่งข้อมูลเป็นรายเดือนเท่านั้น
                         {!ยอด && ' · ไตรมาส/ปี: ใช้ได้ในมุมมองยอดขาย (จำนวนคนรวมข้ามเดือนไม่ได้ คนเดียวจะถูกนับซ้ำ)'}
                       </p>
@@ -800,6 +817,8 @@ export default function CoreCustomersPage() {
           <div className="bg-white border border-gray-200 rounded-md mb-4">
             <div className="flex flex-wrap items-center gap-3 px-4 pt-4 pb-2">
               {เหมือนZORT ? <span className="mr-auto"><ZortCardTitle รูป="📍">จังหวัด</ZortCardTitle></span> : <p className="text-[15px] font-semibold text-gray-900 mr-auto">📍 จังหวัด</p>}
+              {/* 📐 โหมดเหมือน ZORT (ภาพ 29 พ.ย. 2569): กล่องเลือกอยู่เหนือตารางชิดซ้าย ไม่ใช่มุมขวาหัวการ์ด ⇒ ขึ้นบรรทัดใหม่เต็มแถว */}
+              {เหมือนZORT && <span className="basis-full h-0" aria-hidden />}
               <select value={provBy} onChange={(e) => { setProvBy(e.target.value as 'customers' | 'orders' | 'sales'); setProvPage(0) }}
                 disabled={!provinces}
                 className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white max-w-full min-w-0 disabled:text-gray-400", 'w-[200px] max-w-full min-w-0 disabled:text-gray-400')}>
@@ -848,10 +867,14 @@ export default function CoreCustomersPage() {
                       <button type="button" disabled={pg >= pages - 1} onClick={() => setProvPage(pg + 1)} className="px-2 py-0.5 rounded border border-gray-300 disabled:opacity-40">ถัดไป →</button>
                     </span>
                   </div>
-                  <p className="px-4 pb-3 text-[11.5px] text-gray-400 leading-relaxed">
+                  {/* โหมดเหมือน ZORT: ที่มาของจังหวัดพับหลังปุ่ม ⓘ · ⚠️ คำเตือนว่าใบก่อนวันที่มีข้อมูลไปอยู่แถว ไม่ระบุ (เลขผิดได้) ยังขึ้นบนจอเสมอ */}
+                  {เหมือนZORT && range.from && range.from < จังหวัดมีตั้งแต่ && (
+                    <p className="px-4 pb-2 text-[11.5px] text-amber-700">⚠️ ข้อมูลจังหวัดมีตั้งแต่ {thaiDate(จังหวัดมีตั้งแต่)} ⇒ ใบก่อนนั้นอยู่แถว ไม่ระบุ</p>
+                  )}
+                  <p className={`px-4 pb-3 text-[11.5px] text-gray-400 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
                     {provSource && <>ที่มาของจังหวัด: {Object.entries(provSource).map(([k, v]) => `${k} ${Number(v).toLocaleString('th-TH')} ใบ`).join(' · ')} · </>}
                     นับเฉพาะใบที่มีชื่อเป็นลูกค้า ใบไม่ระบุชื่อแยกไว้
-                    {range.from && range.from < จังหวัดมีตั้งแต่ && (
+                    {!เหมือนZORT && range.from && range.from < จังหวัดมีตั้งแต่ && (
                       <span className="text-amber-700"> · ⚠️ ข้อมูลจังหวัดมีตั้งแต่ {thaiDate(จังหวัดมีตั้งแต่)} ⇒ ใบก่อนนั้นอยู่แถว ไม่ระบุ</span>
                     )}
                   </p>
