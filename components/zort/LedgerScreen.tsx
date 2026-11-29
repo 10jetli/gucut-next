@@ -45,6 +45,8 @@ export interface LedgerCol {
   กว้าง?: number
   /** ZORT ให้คอลัมน์นี้กดเรียงได้ (หัวเป็นสีลิงก์) */
   เรียงได้?: boolean
+  /** หัวคอลัมน์จัดกลาง (วัดจากภาพจอ ZORT) */
+  กลาง?: boolean
 }
 
 /** วันที่ไปเปิดดูจอ ZORT ของจริงล่าสุด — **แก้ที่นี่ที่เดียวเมื่อไปตรวจใหม่**
@@ -638,7 +640,7 @@ export default function LedgerScreen({
       {dateLine && <p className="text-[12.5px] text-gray-600 mb-2">{dateLine}</p>}
 
       {(withTabs || tabs) && (
-        <div className={`flex flex-wrap items-center gap-6 border-b border-gray-200 mb-0 ${เหมือนZORT ? 'bg-white rounded-t-lg px-3' : 'px-1'}`}>
+        <div className={`flex flex-wrap items-center border-b border-gray-200 mb-0 ${เหมือนZORT ? 'bg-white rounded-t-lg pr-3' : 'gap-6 px-1'}`}>
           {/* ⚠️ ป้าย "รอชำระ (0)" มีวงเล็บศูนย์ตามจอจริง (zort-ui/53) — ZORT ใส่ตัวเลขเฉพาะแท็บนี้
               และศูนย์ตรงนี้เป็นความจริง (ร้านไม่ใช้จอนี้ ตัวจริงลงที่ PEAK) ไม่ใช่เลขแต่ง */}
           {/* 🔴 **แท็บชุดนี้เป็น `<span>` ไม่มี `onClick` — กดไม่ได้จริง** (เจอ 4 ต.ค. 2569)
@@ -652,7 +654,7 @@ export default function LedgerScreen({
               title={i === 0
                 ? 'แท็บนี้คือชุดที่กำลังแสดงอยู่'
                 : 'ลอกผังจาก ZORT มาแสดง แต่ยังเลือกไม่ได้ — ท่อยังไม่ส่งแถวของชุดนี้มา'}
-              className={`${เหมือนZORT ? 'text-[16px] py-2' : 'text-[12.5px] pb-2'} ${i === 0 ? 'text-blue-600 border-b-2 border-blue-600 font-medium' : 'text-gray-400 cursor-not-allowed'}`}>
+              className={`${เหมือนZORT ? "font-['Kanit','Boon',sans-serif] text-[16px] px-4 py-[11px]" : 'text-[12.5px] pb-2'} ${i === 0 ? 'text-blue-600 border-b-2 border-blue-600 font-medium' : 'text-gray-400 cursor-not-allowed'}`}>
               {t}
             </span>
           ))}
@@ -691,7 +693,7 @@ export default function LedgerScreen({
               {กรอบแคบ && เหมือนZORT
                 ? <th className={TH_NO} style={{ width: 44 }}><input type="checkbox" readOnly checked={false} aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>
                 : <th className={`${TH_NO} ${กว้างเลขลำดับ ? '!text-center' : ''}`} style={{ width: กว้างเลขลำดับ ?? 44 }}>#</th>}
-              {cols.map((c) => <th key={c.label} className={`${c.right ? THR : TH} ${เหมือนZORT && c.เรียงได้ ? '!text-[#337ab7]' : ''}`} style={c.กว้าง ? { width: c.กว้าง } : undefined}>{c.label}</th>)}
+              {cols.map((c) => <th key={c.label} className={`${c.right ? THR : TH} ${เหมือนZORT && c.เรียงได้ ? '!text-[#337ab7]' : ''} ${เหมือนZORT && c.กลาง ? '!text-center' : ''}`} style={c.กว้าง ? { width: c.กว้าง } : undefined}>{c.label}</th>)}
               {เหมือนZORT && !!คอลัมน์ท้ายว่าง && <th aria-hidden style={{ width: คอลัมน์ท้ายว่าง }} />}
             </tr>
           </thead>
@@ -836,7 +838,7 @@ export default function LedgerScreen({
       {/* ⚖️ ตัดสินจากยอดทั้งชุดที่ ZORT บอก (zCount) ไม่ใช่แถวที่ดึงมา — เลขเพื่อแสดงผลห้ามใช้ตัดสิน */}
       {เหมือนZORT && zortAnswered && (zCount ?? rows!.length) === 0 && zortList && ROW_MAPS[zortList] && (
         <div className="mt-3 flex items-center gap-2">
-          <EmptyExportButton title={title} header={cols.map((c) => c.label)} ที่มา="ถาม ZORT สดแล้วตอบว่าไม่มีรายการ" />
+          <EmptyExportButton title={title} header={cols.map((c) => c.label)} ที่มา="ถาม ZORT สดแล้วตอบว่าไม่มีรายการ" เมนู={zortList === 'incomes' || zortList === 'expenses'} />
         </div>
       )}
 
