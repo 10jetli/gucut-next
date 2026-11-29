@@ -521,7 +521,7 @@ export default function LedgerScreen({
           /* ไม่มี sumLabel = ไม่มีเลขที่คัดมาด้วยมือให้อ้าง ⇒ พูดแค่สถานะ ห้ามเดาจำนวน */
           ? (เหมือนZORT && sumสั้นZORT
             /* 📐 โหมดเหมือน ZORT (เซลเพจ · DOM 21 ต.ค. 2569 "0 items" บรรทัดเดียว Boon 16): คำสั้นของ ZORT + วันที่ที่เห็น · เหตุผลเต็มอยู่ใน ⓘ */
-            ? <span>ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)}: {sumสั้นZORT}{' '}
+            ? <span>ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)}: {sumสั้นZORT}{ลิงก์หัวจอ && <>{' | '}<Link href={ลิงก์หัวจอ.href} className="text-[#337ab7] hover:underline">{ลิงก์หัวจอ.label}</Link></>}{' '}
                 <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title={`ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้${sumLabel ? ` — ${sumLabel}` : ''} · เลขนี้คือภาพจอ ณ วันนั้น ไม่ใช่ค่าสด`}>ⓘ</span></span>
             : <span>ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้{sumLabel ? <> — ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)} {sumLabel}</> : null}</span>)
           : !zortList
