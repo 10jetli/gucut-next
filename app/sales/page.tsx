@@ -386,7 +386,8 @@ function TrendChart({ daily, kind }: { daily: Report['daily']; kind: 'line' | 'b
     .join(' ')
   /* 📐 โหมดเหมือน ZORT: เส้นล้วนวาดแบบ ZORT (แกนตั้ง · เส้นตาราง · คำอธิบายเส้น · ป้ายวันเอียง) — เลขชุดเดียวกัน · ชนิดแท่งยังเป็นของเดิม */
   if (เหมือนZORT && kind === 'line') {
-    return <ZortLineChart legend="ยอดขายรวม" ป้ายกำกับ="กราฟเส้นยอดขายรายวัน"
+    /* 📐 ภาพ ZORT 29 พ.ย. 2569 (02-รายงาน-ยอดขาย): กราฟยอดขายมีจุดกลมทุกค่า + จุดบนคำอธิบายเส้น ⇒ เปิด จุด (แกนเริ่ม 0 · ป้ายแนวนอนเมื่อ ≤6 จุด มาจากตัวร่วม) */
+    return <ZortLineChart จุด legend="ยอดขายรวม" ป้ายกำกับ="กราฟเส้นยอดขายรายวัน"
       points={daily.map((d) => ({ label: ป้ายช่วงZORT(String(d.date ?? '')), value: d.sales }))} />
   }
   return (
@@ -778,6 +779,8 @@ export default function SalesReportPage() {
   /* 🔑 ส่ง **ช่วงวันที่จอกำลังโชว์** ให้ `?costsince=1` ไม่ใช่ทั้งประวัติร้าน
      (สัญญากำกับไว้: ไม่ส่ง from/to = ได้แต่เลขทั้งกระจกซึ่งตัดสินใจไม่ได้) */
   const ประตูกำไร = useประตูกำไร(report?.range.from ?? null, report?.range.to ?? null)
+  /** โหมดเหมือน ZORT: บรรทัดสภาพกำไรใต้หัวการ์ดพับหลัง ⓘ ได้ — เว้นตอนเป็นคำเตือน (ถามไม่สำเร็จ) */
+  const บรรทัดกำไรพับได้ = เหมือนZORT && ประตูกำไร.ชนิด !== 'ถามไม่สำเร็จ'
 
   /* 🏬 ยอดตามคลัง — **คำขอเดียว** `list=orderfacets&warehouses=1` (ท่อ gucut-web 01fbeb1)
      🔴 **เลิกยิงทีละคลังแล้ว และเลิกคิดกอง "ยังไม่รู้คลัง" ด้วยการลบ** (แก้ 15 ก.ย. 2569 · ฝั่งท่อจับได้)
@@ -871,6 +874,9 @@ export default function SalesReportPage() {
       {/* 📐 โหมดเหมือน ZORT (ภาพ /Dashboard/SalesReport 19 ต.ค. 2569): ใต้หัวจอเป็นบรรทัดช่วงวันตัวใหญ่ Kanit 24 "(1/8/2569 – 31/8/2569)" + ค้นหาขั้นสูง
            ⇒ ช่วงวันจริงตัวใหญ่ · เวลาอัพเดตย้ายเข้า title · ตัวเลือกช่วงคงไว้หน้าบรรทัด */}
       <div className={เหมือนZORT ? 'flex flex-wrap items-center gap-x-6 gap-y-2 mt-[31px] mb-6' : 'flex flex-wrap items-center gap-3 mb-3'}>
+        {/* 📐 โหมดเหมือน ZORT (ภาพ 02-รายงาน-ยอดขาย 29 พ.ย. 2569): ZORT เขียน "ย้อนหลัง 3 เดือน (1/8/2569 - 29/11/2569)" เป็นข้อความ ไม่ใช่กล่องเลือก
+            ⇒ กล่องเลือกช่วงย้ายเข้าแผง ค้นหาขั้นสูง (แบบจอยอดซื้อ) — เลือกช่วงได้เหมือนเดิม · นอกโหมดคงกล่องเลือกที่นี่ */}
+        {!เหมือนZORT && (
         <select
           value={days}
           onChange={(e) => setDays(Number(e.target.value))}
@@ -878,6 +884,7 @@ export default function SalesReportPage() {
         >
           {PERIODS.map((p) => <option key={p.days} value={p.days}>{p.label}</option>)}
         </select>
+        )}
         <span className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[20px] leading-[30px] font-normal text-[#3e3e3e]" : 'text-[12.5px] text-gray-400'} suppressHydrationWarning
           title={เหมือนZORT ? `อัพเดต ${refreshed.toLocaleTimeString('th-TH')}` : undefined}>
           {/* 🔴 **วันที่บนจอต้องผ่าน `thaiDate` เสมอ** — ของเดิมโชว์ `2026-07-08 – 2026-10-05` ดิบ ๆ
@@ -887,7 +894,7 @@ export default function SalesReportPage() {
                  ⇒ จดไว้เป็นจุดบอดของด่าน ไม่ได้แก้ด่านในใบนี้ (ต้องมีตัวควบคุมของตัวเอง) */}
           {เหมือนZORT
             /* 📐 ZORT เขียนช่วงเป็นตัวเลข "(1/8/2569 - 31/8/2569)" (ภาพ 20 ต.ค. 2569) */
-            ? (report ? `(${วันตัวเลข(report.range.from)} - ${วันตัวเลข(report.range.to)})` : '')
+            ? (report ? `${PERIODS.find((p) => p.days === days)?.label ?? ''} (${วันตัวเลข(report.range.from)} - ${วันตัวเลข(report.range.to)})`.trim() : '')
             : <>{report ? `${thaiDate(report.range.from)} – ${thaiDate(report.range.to)}` : ''} · อัพเดต {refreshed.toLocaleTimeString('th-TH')}</>}
         </span>
         {/* ② ลิงก์ "ค้นหาขั้นสูง" — ZORT มีตรงนี้ (สเปกข้อ 2)
@@ -895,15 +902,31 @@ export default function SalesReportPage() {
         <button
           type="button"
           onClick={() => setAdvOpen((v) => !v)}
-          className="text-[12.5px] text-blue-600 hover:underline"
+          /* โหมดเหมือน ZORT: ลิงก์สีเทาแบบ ZORT (เหมือนจอยอดซื้อ) */
+          className={`text-[12.5px] hover:underline ${เหมือนZORT ? 'text-gray-400' : 'text-blue-600'}`}
         >
           ค้นหาขั้นสูง
         </button>
       </div>
 
+      {/* โหมดเหมือน ZORT: กล่องเลือกช่วงเวลาอยู่ในแผงนี้ (หัวจอเป็นข้อความแบบ ZORT) */}
+      {เหมือนZORT && advOpen && (
+        <div className="bg-white border border-gray-200 rounded-md px-4 py-3 mb-3 flex flex-wrap items-center gap-2">
+          <label className="text-[12.5px] text-gray-600" htmlFor="ช่วงเวลา-ยอดขาย">ช่วงเวลา</label>
+          <select
+            id="ช่วงเวลา-ยอดขาย"
+            value={days}
+            onChange={(e) => setDays(Number(e.target.value))}
+            className="text-[12.5px] border border-gray-300 rounded px-2.5 py-1.5 bg-white text-gray-700"
+          >
+            {PERIODS.map((p) => <option key={p.days} value={p.days}>{p.label}</option>)}
+          </select>
+        </div>
+      )}
+
       {advOpen && (
         <div className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-3.5 py-2.5 mb-3 leading-relaxed">
-          ⚠️ <b>ค้นหาขั้นสูงของจอนี้ยังทำไม่ได้</b> — จอนี้กรองได้แค่ <b>ช่วงเวลา</b> ที่เลือกข้างบน
+          ⚠️ <b>ค้นหาขั้นสูงของจอนี้ยังทำไม่ได้</b> — จอนี้กรองได้แค่ <b>ช่วงเวลา</b> {เหมือนZORT ? 'ที่เลือกในช่องข้างบนนี้' : 'ที่เลือกข้างบน'}
           <br />เพราะเส้นที่จอนี้ใช้ (ยอดรายวัน · ยอดขายรายสินค้า) <b>รับแค่ช่วงวันที่</b> ยังไม่มีตัวกรองอื่น
           <br />⇒ ถ้าต้องกรองตามร้าน/ช่องทาง/สถานะ ให้ใช้จอ{' '}
           <Link href="/core/sales" className="text-blue-600 hover:underline">รายการขาย</Link>{' '}ซึ่งกรองได้จริงที่เซิร์ฟเวอร์
@@ -942,8 +965,12 @@ export default function SalesReportPage() {
                     <ReportKindSelect ประตู={ประตูกำไร} />
                   </div>
                   {/* บรรทัดเหตุที่ **มองเห็น** — ตัวเลือกที่ปิดไว้ hover ยาก บนมือถือ hover ไม่ได้เลย */}
+                  {/* 📐 โหมดเหมือน ZORT: การ์ด ZORT ไม่มีบรรทัดใต้หัว ⇒ บรรทัด "ยังคิดกำไรรวมไม่ได้" ปกติพับหลังปุ่ม ⓘ (zort-note)
+                      🔴 ยกเว้นตอนถามสภาพต้นทุนไม่สำเร็จ (คำเตือน) — ยังขึ้นบนจอเหมือนเดิม · นอกโหมดไม่เปลี่ยน */}
+                  <div className={บรรทัดกำไรพับได้ ? 'zort-note' : undefined}>
                   <CostStateNote ประตู={ประตูกำไร}
                     ช่วง={report ? `${thaiDate(report.range.from)} – ${thaiDate(report.range.to)}` : undefined} />
+                  </div>
                   <div className="flex flex-col items-center justify-center py-8">
                     {/* 🔴 **ท่อไม่ส่งตัวเลขมา ≠ ยอดเป็นศูนย์** (เจอด้วยท่อปลอมโหมด partialgood 16 ก.ย. 2569)
                         เดิมจอเขียน "0 ใบ · เฉลี่ยใบละ 0 บาท" เมื่อ `totals` ขาดช่อง
@@ -1076,8 +1103,12 @@ export default function SalesReportPage() {
                     <ReportKindSelect ประตู={ประตูกำไร} withCategory value={chartView} onChange={setChartView} />
                   </div>
                   {/* บรรทัดเหตุที่ **มองเห็น** — ตัวเลือกที่ปิดไว้ hover ยาก บนมือถือ hover ไม่ได้เลย */}
+                  {/* 📐 โหมดเหมือน ZORT: การ์ด ZORT ไม่มีบรรทัดใต้หัว ⇒ บรรทัด "ยังคิดกำไรรวมไม่ได้" ปกติพับหลังปุ่ม ⓘ (zort-note)
+                      🔴 ยกเว้นตอนถามสภาพต้นทุนไม่สำเร็จ (คำเตือน) — ยังขึ้นบนจอเหมือนเดิม · นอกโหมดไม่เปลี่ยน */}
+                  <div className={บรรทัดกำไรพับได้ ? 'zort-note' : undefined}>
                   <CostStateNote ประตู={ประตูกำไร}
                     ช่วง={report ? `${thaiDate(report.range.from)} – ${thaiDate(report.range.to)}` : undefined} />
+                  </div>
                   {chartView === 'cat'
                     ? <CategorySeriesChart data={catSeries.data} err={catSeries.err} />
                     : <TrendChart daily={grouped} kind={chartKind} />}
@@ -1094,7 +1125,10 @@ export default function SalesReportPage() {
                             onClick={() => setChartKind(k)}
                             title={title}
                             aria-pressed={chartKind === k}
-                            className={`text-[12.5px] w-7 h-7 rounded border ${
+                            /* 📐 โหมดเหมือน ZORT: ไอคอนเปล่าไม่มีกรอบ ตัวที่ไม่ได้เลือกสีจาง (ภาพ 29 พ.ย. 2569) */
+                            className={เหมือนZORT
+                              ? `w-7 h-7 ${chartKind === k ? '' : 'opacity-40 hover:opacity-70'}`
+                              : `text-[12.5px] w-7 h-7 rounded border ${
                               chartKind === k ? 'bg-violet-50 border-violet-400' : 'bg-white border-gray-300 hover:bg-gray-50'}`}
                           >
                             {/* โหมดเหมือน ZORT: ไอคอนเส้นวาดเอง (ZortIcon ↗ เส้น · ▥ แท่ง) แทนอีโมจิ */}
@@ -1102,16 +1136,20 @@ export default function SalesReportPage() {
                           </button>
                         ))}
                       {/* 🔴 สลับแล้วต้องรู้ว่ากำลังดูอะไร — สองชนิดนี้ตอบคนละคำถาม */}
-                      <span className="text-[11.5px] text-gray-400 ml-1">
+                      {/* โหมดเหมือน ZORT: ZORT ไม่มีป้ายนี้ ⇒ พับหลังปุ่ม ⓘ (ความหมายของแต่ละชนิดยังอยู่ใน title ของปุ่ม) */}
+                      <span className={`text-[11.5px] text-gray-400 ml-1 ${เหมือนZORT ? 'zort-note-inline' : ''}`}>
                         {chartKind === 'line' ? 'เส้น = ยอดขาย' : 'แท่ง = ยอดขาย · เส้นเขียว = จำนวนใบ'}
                       </span>
                     </div>
-                    <div className="flex justify-end gap-1">
+                    {/* 📐 โหมดเหมือน ZORT: ปุ่ม วัน|เดือน|ไตรมาส|ปี เป็นกลุ่มปุ่มมีกรอบติดกัน ตัวที่เลือกขีดเส้นใต้ (ภาพ 29 พ.ย. 2569) */}
+                    <div className={เหมือนZORT ? 'flex justify-end' : 'flex justify-end gap-1'}>
                     {BUCKETS.map((b) => (
                       <button
                         key={b.id}
                         onClick={() => setBucket(b.id)}
-                        className={`text-[12.5px] px-2.5 py-1 rounded ${
+                        className={เหมือนZORT
+                          ? `text-[12px] px-2.5 h-[28px] bg-white border border-[#ced4da] -ml-px first:ml-0 first:rounded-l last:rounded-r text-[#3e3e3e] hover:bg-gray-50 ${bucket === b.id ? 'underline' : ''}`
+                          : `text-[12.5px] px-2.5 py-1 rounded ${
                           bucket === b.id ? 'text-blue-600 font-semibold underline' : 'text-gray-500 hover:text-gray-700'
                         }`} aria-pressed={bucket === b.id}
                       >
@@ -1159,12 +1197,16 @@ export default function SalesReportPage() {
                     <option value="user" disabled>ผู้ใช้งาน (ยังไม่มี — กระจกใบขายไม่เก็บผู้สร้างใบ)</option>
                     <option value="wh">คลัง/สาขา</option>
                   </select>
-                  <input
-                    value={tableQ}
-                    onChange={(e) => setTableQ(e.target.value)}
-                    placeholder="พิมพ์คำค้นหา"
-                    className="text-[12.5px] border border-gray-300 rounded px-2.5 py-1.5 w-[200px]"
-                  />
+                  {/* 📐 โหมดเหมือน ZORT: ช่องค้นหาทรงแคปซูลมีแว่นขยาย (ภาพ 29 พ.ย. 2569 · แบบเดียวกับจอยอดซื้อ) */}
+                  <span className="relative inline-block">
+                    {เหมือนZORT && <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#adb5bd" strokeWidth="2" className="absolute left-3.5 top-1/2 -translate-y-1/2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>}
+                    <input
+                      value={tableQ}
+                      onChange={(e) => setTableQ(e.target.value)}
+                      placeholder="พิมพ์คำค้นหา"
+                      className={`text-[12.5px] border border-gray-300 w-[200px] ${เหมือนZORT ? 'rounded-full pl-9 pr-3 py-2' : 'rounded px-2.5 py-1.5'}`}
+                    />
+                  </span>
                 </div>
                 {/* 🔴 **ขอบเขตของช่องค้นหานี้ต้องเขียนไว้** — มันกรองเฉพาะแถวที่โหลดมาแล้ว
                        ไม่ใช่ค้นทั้งช่วงเวลาที่เซิร์ฟเวอร์ ⇒ ไม่เขียน คนจะเชื่อว่าค้นครบทุกใบ
@@ -1184,7 +1226,7 @@ export default function SalesReportPage() {
                 )}
                 {tableBy === 'customer' ? (
                   <>
-                    <p className="text-[11.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-1.5 mx-4 md:mx-5 mt-1.5">
+                    <p className={`text-[11.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-1.5 mx-4 md:mx-5 mt-1.5 ${เหมือนZORT ? 'zort-note' : ''}`}>
                       📌 เฉพาะใบที่มีชื่อลูกค้า (ใบไม่ระบุชื่อ เช่นหน้าร้าน{custData?.unnamedSales != null ? ` ${fmtMoney(custData.unnamedSales)} บาท` : ''} แยกไว้ ไม่นับเป็นคน)
                       {' '}· ร้อยละเทียบกับ{custData?.namedTotal != null ? <>ยอดขายลูกค้าที่มีชื่อทั้งช่วง <b>{fmtMoney(custData.namedTotal)}</b> บาท</> : 'ยอดรวมของรายที่แสดง'}
                       {' '}· ยอดตัดใบยกเลิกแล้ว ยังรวมใบค้างจ่าย
@@ -1247,7 +1289,7 @@ export default function SalesReportPage() {
                   const shownRows = (rows ?? []).filter((r) => !t || r.label.toLowerCase().includes(t)).sort((a, b) => (b.sales ?? -Infinity) - (a.sales ?? -Infinity))
                   return (
                     <>
-                      <p className="text-[11.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-1.5 mx-4 md:mx-5 mt-1.5">
+                      <p className={`text-[11.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-1.5 mx-4 md:mx-5 mt-1.5 ${เหมือนZORT ? 'zort-note' : ''}`}>
                         {แบบZORT
                           ? <>📌 ยอด<b>แบบ ZORT</b> — ยอดหัวใบ ตัดใบที่ยังไม่จ่าย และหักใบคืนที่ออกในช่วงนี้ (ท่อคิดให้) ทุกร้านรวมกัน</>
                           : <>📌 ยอดในมุมมองนี้คิดจาก<b>หัวใบ</b> (รวมส่วนลดท้ายบิลกับค่าส่ง) ทุกร้านรวมกัน{tableBy === 'channel' ? (report.channels.some((c) => c.salesZortStyle === null) ? ' · ยังไม่ตัดใบค้างจ่าย/ใบคืนแบบ ZORT เพราะรอบนี้ระบบอ่านใบคืนไม่ได้ (ไม่รู้ ไม่ใช่ศูนย์)' : ' · ยังไม่ตัดใบค้างจ่าย/ใบคืนแบบ ZORT') : ''}</>}
@@ -1286,7 +1328,7 @@ export default function SalesReportPage() {
                 })() : tableBy === 'cat' ? (
                   <>
                     {catScope && (
-                      <p className="text-[11.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-1.5 mx-4 md:mx-5 mt-1.5">
+                      <p className={`text-[11.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-1.5 mx-4 md:mx-5 mt-1.5 ${เหมือนZORT ? 'zort-note' : ''}`}>
                         📌 ขอบเขตของตารางหมวด — {catScope} · ร้อยละเทียบกับผลรวมทุกหมวด (แบบ ZORT) ไม่ใช่ยอดขายรวมของช่วง
                       </p>
                     )}
