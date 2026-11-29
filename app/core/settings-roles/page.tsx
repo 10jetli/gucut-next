@@ -53,7 +53,7 @@ export default function SettingsRolesPage() {
         title="สิทธิ์การใช้งาน"
         summary={เหมือนZORT
           /* 📐 โหมดเหมือน ZORT: หัวจอ ZORT มีแค่ "จำนวน N รายการ" ⇒ คำอธิบายเข้า ⓘ */
-          ? <>จำนวน {ROLES.length} รายการ{' '}<span className="text-gray-400 cursor-help" title="ครบสามชั้นเท่า ZORT แล้ว (14 ก.ย. 2569) — Admin · พนักงาน · บัญชี">ⓘ</span></>
+          ? <>จำนวน {ROLES.length} รายการ{' '}<span className="zort-note-inline text-gray-400 cursor-help" title="ครบสามชั้นเท่า ZORT แล้ว (14 ก.ย. 2569) — Admin · พนักงาน · บัญชี">ⓘ</span></>
           : <>จำนวน {ROLES.length} รายการ{' | '}
           <span className="text-gray-400">
             ครบสามชั้นเท่า ZORT แล้ว (14 ก.ย. 2569) — Admin · พนักงาน · บัญชี
@@ -106,12 +106,18 @@ export default function SettingsRolesPage() {
       {/* 📏 ZORT: แถบเลขหน้าห่างตาราง 21 · ปุ่มเลขหน้าพื้นเทาขอบเทา (ภาพเดียวกัน) */}
       <div className={แถบเลขหน้านิ่ง}>
         <span className={ปุ่มเลขหน้านิ่ง}>1</span>
-        <span>จำนวน {ROLES.length} รายการ | จำนวนต่อหน้า 20</span>
+        {เหมือนZORT
+          /* ZORT: 'จำนวน N รายการ | จำนวนต่อหน้า' + กล่องเลือก [20] (ภาพ /Setting/UserRolelist) · สิทธิ์มี 3 ชั้น อยู่หน้าเดียวเสมอ */
+          ? <span className="flex items-center gap-2 text-[14.5px] text-[#6c757d]">จำนวน {ROLES.length} รายการ | จำนวนต่อหน้า
+              <select defaultValue="20" aria-label="จำนวนต่อหน้า" className="font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white">
+                {['10', '20', '50', '100'].map((n) => <option key={n}>{n}</option>)}
+              </select></span>
+          : <span>จำนวน {ROLES.length} รายการ | จำนวนต่อหน้า 20</span>}
       </div>
 
       {/* โหมดเหมือน ZORT: รายละเอียดสิทธิ์ (เดิมเป็นสองคอลัมน์) พับไว้ตรงนี้ — <details> ใช้ได้โดยไม่ต้องมี JS (จอนี้เป็น server component) */}
       {เหมือนZORT && (
-        <details className="mt-3 text-[11.5px]">
+        <details className="zort-note mt-3 text-[11.5px]">
           <summary className="cursor-pointer select-none text-gray-500">แต่ละสิทธิ์เข้าอะไรได้บ้าง · ใครอยู่ในสิทธิ์นี้ <span className="text-gray-400">(กดเพื่ออ่าน)</span></summary>
           <dl className="mt-1 space-y-1.5 text-gray-600">
             {ROLES.map((r) => (
@@ -121,7 +127,7 @@ export default function SettingsRolesPage() {
         </details>
       )}
 
-      <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
+      <p className={`text-[11.5px] text-gray-400 mt-3 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
         รายชื่อคนดูที่{' '}
         <Link href="/core/settings-users" className="text-[#337ab7] hover:underline">ผู้ใช้งาน</Link> ·
         อยากได้สิทธิ์ชั้นที่สาม (เช่น &ldquo;บัญชี&rdquo; เห็นเฉพาะการเงิน) ต้องแก้ middleware —
