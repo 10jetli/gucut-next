@@ -76,6 +76,7 @@ export default function SettingNotifyPage() {
   const [chan, setChan] = useState(CHANNELS[0].id)
   const [แท็บZORT, setแท็บZORT] = useState('program')  // โหมด ZORT: แท็บ ZORT 3 แท็บ + 'gucut' = ช่องแจ้งเตือนจริงของร้าน
   const [ชนิด, setชนิด] = useState(0)
+  const [เลือกดู, setเลือกดู] = useState('ค่าเริ่มต้น (Admin)')  // โหมดดูตัวอย่าง: เลือกได้ในจอ ไม่ส่งไปไหน (ปุ่มบันทึกปิด)
   const [sel, setSel] = useState(CHANNELS[0].items[0].id)
   const active = CHANNELS.find((c) => c.id === chan) ?? CHANNELS[0]
   const item = active.items.find((i) => i.id === sel) ?? active.items[0]
@@ -227,28 +228,28 @@ export default function SettingNotifyPage() {
     </div>
   )
   return (
-    <div className="px-[30px] pt-[24px] pb-6 font-['Kanit','Boon',sans-serif]">
+    <div className="px-[24px] pt-[24px] pb-[46px] font-['Kanit','Boon',sans-serif]">
       <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mb-[28px]">ตั้งค่าการแจ้งเตือน</h1>
       <แถบแท็บZORT แท็บ={แท็บZORT} ตั้ง={setแท็บZORT} />
-      <div className="flex bg-white rounded-[6px] shadow-sm mt-[28px] min-h-[420px]">
+      <div className="flex bg-white rounded-[6px] shadow-sm mt-[28px] min-h-[427px]">
         <div className="w-[200px] shrink-0 border-r border-[#e8ecf8] py-0">
           {ชนิดZORT.map((x, i) => (
             <button key={x} type="button" onClick={() => setชนิด(i)}
-              className={`block w-full text-left h-[44px] px-[16px] text-[16px] ${i === ชนิด ? 'text-[#4165ed] font-normal border-l-[3px] border-[#4165ed] bg-[#f4f6fe]' : 'text-[#868e96] font-light'}`}>{x}</button>
+              className={`block w-full text-left h-[44px] px-[20px] text-[16px] ${i === ชนิด ? 'pl-[17px] text-[#4165ed] font-normal border-l-[3px] border-[#4165ed] bg-[#f4f6fe]' : 'text-[#868e96] font-light'}`}>{x}</button>
           ))}
         </div>
         {/* 📏 แผงขวาของ ZORT: หัวแถบเส้นคั่น · ตัวหนังสือ Boon · radio ห่าง 39 · ช่องเลือกห่างป้าย 17 (วัด DOM 30 พ.ย.) */}
         <div className="flex-1 text-[#3e3e3e] font-['Boon',sans-serif]">
           <h2 className="text-[14px] font-normal px-[30px] h-[40px] flex items-center border-b border-[#e8ecf8]">{ชนิดZORT[ชนิด]}</h2>
           <div className="pl-[30px] pt-[22px] pr-6 pb-6">
-          <p className="text-[14px] mb-[14px]">กำหนดสิทธิ์การใช้งาน</p>
+          <p className="text-[16px] leading-[23px] mb-[8px]">กำหนดสิทธิ์การใช้งาน</p>
           {[['ทั้งหมด'], ['ตามสิทธิ์การใช้งาน', 'select'], ['กำหนดเอง'], ['ค่าเริ่มต้น (Admin)', 'on'], ['ปิดการแจ้งเตือน']].map(([ป้าย, แบบ]) => (
-            <div key={ป้าย} className={แบบ === 'select' ? 'mb-[22px]' : 'mb-[16px]'}>
-              <label className="flex items-center gap-[12px] text-[14px] font-medium leading-[23px]"><input type="radio" disabled checked={แบบ === 'on'} readOnly className="w-[13px] h-[13px]" />{ป้าย}</label>
-              {แบบ === 'select' && <select disabled className="ml-[25px] mt-[4px] h-[40px] w-[107px] border border-[#ced4da] rounded px-2 text-[14px] bg-[#e9ecef]"><option>Admin</option><option>พนักงาน</option><option>บัญชี</option></select>}
+            <div key={ป้าย} className={แบบ === 'select' ? 'mb-[12px]' : 'mb-[16px]'}>
+              <label className="flex items-center gap-[12px] text-[16px] font-medium leading-[23px]"><input type="radio" name="zort-noti-preview" checked={เลือกดู === ป้าย} onChange={() => setเลือกดู(ป้าย)} className="w-[13px] h-[13px]" />{ป้าย}</label>
+              {แบบ === 'select' && <select aria-label="สิทธิ์ (ดูตัวอย่าง ไม่บันทึก)" className="ml-[25px] mt-[4px] h-[40px] w-[107px] border border-[#ced4da] rounded px-2 text-[14px] bg-[#e9ecef]"><option>Admin</option><option>พนักงาน</option><option>บัญชี</option></select>}
             </div>
           ))}
-          <div className="flex items-center gap-3 mt-[28px]">
+          <div className="flex items-center gap-3 mt-[33px]">
             <button type="button" disabled title="ZORT ไม่มี API ตั้งค่าการแจ้งเตือน — ยังไม่บันทึกเข้า ZORT" className="rounded-full w-[101px] h-[42px] text-[16px] text-white bg-[#4165ed] cursor-not-allowed">บันทึก</button>
             <span className="text-[12px] text-amber-800">โหมดดูตัวอย่าง ยังไม่บันทึกเข้า ZORT (ZORT ไม่มี API ตั้งค่านี้)</span>
           </div>
