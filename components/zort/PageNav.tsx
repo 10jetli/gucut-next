@@ -14,6 +14,7 @@
  *       เหลือแค่ปุ่มก่อนหน้า/ถัดไป + เขียนตรง ๆ ว่ายังไม่รู้ว่ามีกี่หน้า
  */
 'use client'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 type Props = {
   /** แถวแรกของหน้านี้ (0 = หน้าแรก) */
@@ -68,14 +69,15 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="text-[12.5px] text-gray-500 mr-1">
+      {/* 📐 โหมดเหมือน ZORT: ZORT ไม่เขียน 'หน้า x จาก y' (ปุ่มเลขหน้าบอกอยู่แล้ว) · ไม่รู้จำนวน = ยังเตือนเหมือนเดิม */}
+      {!(เหมือนZORT && รู้จำนวนทั้งชุด) && <span className="text-[12.5px] text-gray-500 mr-1">
         {รู้จำนวนทั้งชุด
           ? <>หน้า {cur.toLocaleString('th-TH')} จาก {(last as number).toLocaleString('th-TH')}</>
           : <span className="text-amber-800">หน้า {cur.toLocaleString('th-TH')} · ยังไม่รู้ว่าทั้งชุดมีกี่หน้า (ท่อไม่ได้บอกจำนวนทั้งหมด)</span>}
-      </span>
+      </span>}
 
       <button type="button" className={PLAIN} disabled={disabled || cur === 1}
-        onClick={() => onGo(Math.max(0, offset - perPage))}>← ก่อนหน้า</button>
+        onClick={() => onGo(Math.max(0, offset - perPage))} aria-label="หน้าก่อนหน้า">{เหมือนZORT ? '‹' : '← ก่อนหน้า'}</button>
 
       {last !== null && pagesToShow(cur, last).map((p, i) => (
         p === '…'
@@ -93,7 +95,7 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
       ))}
 
       <button type="button" className={PLAIN} disabled={disabled || !มีหน้าถัดไป}
-        onClick={() => onGo(offset + perPage)}>ถัดไป →</button>
+        onClick={() => onGo(offset + perPage)} aria-label="หน้าถัดไป">{เหมือนZORT ? '›' : 'ถัดไป →'}</button>
 
       {onPerPage && (
         <>
