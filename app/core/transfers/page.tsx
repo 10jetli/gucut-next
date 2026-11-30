@@ -83,7 +83,7 @@ interface Resp {
   rows: Row[]
 }
 
-const PAGE = 50
+const PAGE = เหมือนZORT ? 20 : 50  // โหมด ZORT: หน้าละ 20 แบบ ZORT (วัด /Warehouse/Transferlist 30 พ.ย.) · ท่อกรองสถานะเอง ⇒ แบ่งหน้าที่ท่อได้ตรง
 
 // ชื่อสถานะดิบจาก ZORT — **แปลบนจอเท่านั้น** ค่าที่ส่งกลับ API ต้องเป็นค่าดิบ
 /* คำสถานะมาจาก `lib/zort-words.ts` ที่เดียว — เดิมไฟล์นี้มีแผนที่คำของตัวเอง
@@ -592,7 +592,7 @@ export default function CoreTransfersPage() {
               </tbody>
             </table>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white">
+            {!เหมือนZORT && <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white">
               <span className="text-[12.5px] text-gray-500">
                 แสดง {fmtNum(offset + 1)}–{fmtNum(shown)} จาก {fmtNum(data.total)} รายการ
               </span>
@@ -600,8 +600,17 @@ export default function CoreTransfersPage() {
                 total={typeof data.total === 'number' ? data.total : null}
                 disabled={loading} onGo={(off) => load(off)}
                   onPerPage={(n) => { setPerPage(n); load(0, undefined, undefined, n) }} />
-            </div>
+            </div>}
           </TableWrap>
+          {/* 📐 โหมด ZORT: แถบเลขหน้านอกตาราง ห่าง 20 · เลขหน้าซ้าย · 'จำนวน N รายการ | จำนวนต่อหน้า' ขวา */}
+          {เหมือนZORT && (
+            <div className="mt-[20px]">
+              <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={rows.length}
+                total={typeof data.total === 'number' ? data.total : null}
+                disabled={loading} onGo={(off) => load(off)}
+                onPerPage={(n) => { setPerPage(n); load(0, undefined, undefined, n) }} />
+            </div>
+          )}
 
           {/* ☑️ แถบคำสั่งของแถวที่เลือก — มีเฉพาะคำสั่งที่ทำได้จริง (คัดลอกเลขที่ใบ) · คำสั่งเขียนของ ZORT (อนุมัติ/ยกเลิก/พิมพ์รวม) ยังไม่มีท่อเขียน ⇒ ไม่ทำปุ่มหลอก */}
           {เลือก.ที่เลือก.length > 0 && (
