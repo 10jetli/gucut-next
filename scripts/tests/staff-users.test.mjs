@@ -131,10 +131,20 @@ export function getStore() {
     const เจอ = await findStaffUserByPassword('รหัสเหมือนกันเป๊ะ')
     ok('รหัสของคนแรกยังเข้าได้ และเป็นคนแรก', เจอ?.id === a.user?.id, JSON.stringify(เจอ))
     if (typeof m.removeStaffUser === 'function' && a.ok) {
-      await m.removeStaffUser(a.user.id)
-      const a2 = await addStaffUser('ฝาแฝดหนึ่งรอบสอง', 'รหัสเหมือนกันเป๊ะ')
-      const sa2 = อ่านดิบ().find((u) => u.name === 'ฝาแฝดหนึ่งรอบสอง')?.salt
-      ok('รหัสเดิมเป๊ะ ตั้งใหม่ ⇒ เกลือใหม่ (เกลือสุ่มจริง ไม่ได้คิดจากรหัส)', a2.ok === true && !!sa2 && sa2 !== sa, JSON.stringify(a2).slice(0, 120))
+      /* ชื่อเดิม + รหัสเดิมเป๊ะ สองรอบ (ลบก่อนทุกรอบ) ⇒ ถ้าเกลือคิดจากชื่อ/รหัส/ทั้งคู่ จะได้เกลือเดิมซ้ำ (ผู้ตรวจ 05:38 P3) */
+      const ตั้งใหม่ = async (idเดิม) => {
+        const ลบ = await m.removeStaffUser(idเดิม)
+        const ยังอยู่ = อ่านดิบ().some((u) => u.id === idเดิม)
+        const r = await addStaffUser('ฝาแฝดหนึ่ง', 'รหัสเหมือนกันเป๊ะ')
+        const salt = r.ok ? อ่านดิบ().find((u) => u.id === r.user.id)?.salt : undefined
+        return { ลบ, ยังอยู่, r, salt }
+      }
+      const x1 = await ตั้งใหม่(a.user.id)
+      ok('ลบคนเดิมสำเร็จ และไม่เหลือบันทึกเก่า', x1.ลบ === true && x1.ยังอยู่ === false, JSON.stringify({ ลบ: x1.ลบ, ยังอยู่: x1.ยังอยู่ }))
+      const x2 = x1.r.ok ? await ตั้งใหม่(x1.r.user.id) : null
+      ok('ตั้งใหม่ได้ทั้งสองรอบ', x1.r.ok === true && x2?.r.ok === true, JSON.stringify([x1.r, x2?.r]).slice(0, 140))
+      ok('ชื่อเดิม+รหัสเดิมเป๊ะ สามรอบ ⇒ เกลือไม่ซ้ำกันเลย (ไม่ได้คิดจากชื่อหรือรหัส)',
+        !!sa && !!x1.salt && !!x2?.salt && new Set([sa, x1.salt, x2.salt]).size === 3)
     } else ok('มี removeStaffUser ให้ทดสอบเกลือซ้ำ', false, 'ไม่พบ removeStaffUser')
     ok('ไม่มีคนชื่อ ฝาแฝดสอง ในค่าเก็บ (ถูกปฏิเสธจริง ไม่ใช่แค่คืน false)', !ดิบ.some((u) => u.name === 'ฝาแฝดสอง'))
   }
