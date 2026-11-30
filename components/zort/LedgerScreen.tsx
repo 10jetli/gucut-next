@@ -147,7 +147,7 @@ const ROW_MAPS: Record<string, (r: Record<string, unknown>) => ช่อง[]> =
 }
 
 export default function LedgerScreen({
-  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, ช่องติ๊กหลังเลข, ป๊อปอัปสร้าง, ป๊อปอัปนำเข้า, purpose, meanwhile,
+  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, ช่องติ๊กหลังเลข, ช่องว่างหลังเลข, ป๊อปอัปสร้าง, ป๊อปอัปนำเข้า, purpose, meanwhile,
   emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT,
 }: {
   /** ข้อความตารางว่างของ ZORT จอนั้น [หัว, คำอธิบาย] — อ่านจาก DOM จริงเท่านั้น ห้ามแต่ง */
@@ -214,6 +214,8 @@ export default function LedgerScreen({
   กว้างเลขลำดับ?: number
   /** โหมด ZORT: ช่องติ๊กต่อจาก # (กว้าง px) — ZORT มีในจอรายการขาย/คืน */
   ช่องติ๊กหลังเลข?: number
+  /** โหมด ZORT: คอลัมน์ว่างต่อจาก # (กว้าง px) — เช่น /Contact/Agentlist มีช่องว่าง 132 */
+  ช่องว่างหลังเลข?: number
   /** จอ ZORT คู่นี้ (ที่เราอ่านข้อมูลไม่ได้) มีปุ่ม Export to Excel */
   มีปุ่มส่งออกZORT?: boolean
   /** ตาราง ZORT เว้นคอลัมน์ท้าย (ที่วางเมนูแถว) กว้างเท่านี้ */
@@ -221,7 +223,7 @@ export default function LedgerScreen({
   /** โหมด ZORT: ต่อท้ายหัวจอ ', มูลค่าทั้งหมด X บาท' จากยอดรวมของท่อช่องนี้ (ไม่ส่ง = ไม่เขียน) */
   มูลค่าหัวจอKey?: string
   /** โหมด ZORT: ลิงก์ต่อท้ายบรรทัดสรุปแบบ ZORT เช่น ' | แพ็คสินค้า' */
-  ลิงก์หัวจอ?: { label: string; href: string }
+  ลิงก์หัวจอ?: { label: string; href: string } | { label: string; href: string }[]
   /** คำในช่องค้นหาของจอ ZORT คู่นี้ (ใช้เฉพาะจอที่ส่งคำค้นให้ ZORT ค้นเอง) */
   คำในช่องค้นZORT?: string
   /** โหมด ZORT: ปุ่มสร้างเปิดป๊อปอัปแบบ ZORT (โหมดดูตัวอย่าง) แทนลิงก์ */
@@ -296,6 +298,7 @@ export default function LedgerScreen({
   const [zCount, setZCount] = useState<number | null>(null)
   const [zErr, setZErr] = useState('')
   const [เปิดสร้าง, setเปิดสร้าง] = useState(false)
+  const [บอกค้นขั้นสูง, setบอกค้นขั้นสูง] = useState(false)
   const [zUnknown, setZUnknown] = useState(false)
   /* 🔴 **สาเหตุฝั่ง ZORT แยกจาก "ยังไม่รู้"** (ฝั่งท่อส่งมาให้ 14 ก.ย. 2569 · gucut-web 3b2b147)
      `zortCode === '500'` + `zortDesc` = ZORT ขัดข้องภายในตัวเอง ไม่ใช่พารามิเตอร์เราผิด
@@ -531,7 +534,7 @@ export default function LedgerScreen({
           ? (เหมือนZORT && sumสั้นZORT
             /* 📐 โหมดเหมือน ZORT (เซลเพจ · DOM 21 ต.ค. 2569 "0 items" บรรทัดเดียว Boon 16): คำสั้นของ ZORT + วันที่ที่เห็น · เหตุผลเต็มอยู่ใน ⓘ */
             /* data-zone: บรรทัดวันที่ = ต่างโดยตั้งใจ (CEO 12:03) — วันที่ต้องเห็นบนจอเสมอ ห้ามซ่อน เพราะเลขนี้ไม่ใช่ของสด */
-            ? <span data-zone="บรรทัดวันที่ของตัวเลขจากภาพ ZORT (ต่างโดยตั้งใจ — ห้ามซ่อนวันที่)">ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)}: {sumสั้นZORT}{ลิงก์หัวจอ && <>{' | '}<Link href={ลิงก์หัวจอ.href} className="text-[#337ab7] hover:underline">{ลิงก์หัวจอ.label}</Link></>}{' '}
+            ? <span data-zone="บรรทัดวันที่ของตัวเลขจากภาพ ZORT (ต่างโดยตั้งใจ — ห้ามซ่อนวันที่)">ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)}: {sumสั้นZORT}{ลิงก์หัวจอ && (Array.isArray(ลิงก์หัวจอ) ? ลิงก์หัวจอ : [ลิงก์หัวจอ]).map((l) => <span key={l.href}>{' | '}<Link href={l.href} className="text-[#337ab7] hover:underline">{l.label}</Link></span>)}{' '}
                 <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title={`ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้${sumLabel ? ` — ${sumLabel}` : ''} · เลขนี้คือภาพจอ ณ วันนั้น ไม่ใช่ค่าสด`}>ⓘ</span></span>
             : <span>ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้{sumLabel ? <> — ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)} {sumLabel}</> : null}</span>)
           : !zortList
@@ -557,7 +560,7 @@ export default function LedgerScreen({
                 /* 📐 ขึ้นต้นด้วยคำของ ZORT `จำนวน N รายการ` (หัวจอทุกหน้ารายการของเขา) แล้วค่อยบอกแหล่ง (15 ต.ค. 2569) */
                 /* 📐 โหมดเหมือน ZORT: ตัวเลขไม่หนา · ที่มา (ถาม ZORT สด) ย้ายเป็น ⓘ — ภาพ /Product/Variantlist 20 ต.ค. 2569 */
                 : เหมือนZORT
-                  ? <span>จำนวน {(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ{withTabs && !tabs && (zCount ?? rows?.length) === 0 ? ', มูลค่าทั้งหมด 0 บาท' : มูลค่าหัวจอKey && typeof zTotals[มูลค่าหัวจอKey] === 'number' ? `, มูลค่าทั้งหมด ${fmtMoney(zTotals[มูลค่าหัวจอKey] as number)} บาท` : ''}{ลิงก์หัวจอ && <>{' | '}<Link href={ลิงก์หัวจอ.href} className="text-[#337ab7] hover:underline">{ลิงก์หัวจอ.label}</Link></>} <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title="ถาม ZORT สดรอบนี้">ⓘ</span></span>
+                  ? <span>จำนวน {(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ{withTabs && !tabs && (zCount ?? rows?.length) === 0 ? ', มูลค่าทั้งหมด 0 บาท' : มูลค่าหัวจอKey && typeof zTotals[มูลค่าหัวจอKey] === 'number' ? `, มูลค่าทั้งหมด ${fmtMoney(zTotals[มูลค่าหัวจอKey] as number)} บาท` : ''}{ลิงก์หัวจอ && (Array.isArray(ลิงก์หัวจอ) ? ลิงก์หัวจอ : [ลิงก์หัวจอ]).map((l) => <span key={l.href}>{' | '}<Link href={l.href} className="text-[#337ab7] hover:underline">{l.label}</Link></span>)} <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title="ถาม ZORT สดรอบนี้">ⓘ</span></span>
                   : <span>จำนวน <b>{(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ</b> · ถาม ZORT สดรอบนี้</span>}
         actions={
           <>
@@ -629,7 +632,13 @@ export default function LedgerScreen({
           )
           : ไม่มีค้นหาขั้นสูง ? null : (
             /* ⚠️ เทาอ่อน = กดไม่ได้ แต่ **เทาเฉย ๆ ไม่ได้บอกว่าทำไม** ⇒ ใส่คำอธิบายตอนชี้ค้าง */
-            <span className="text-[12.5px] text-gray-300 cursor-help"
+            เหมือนZORT
+              /* 📐 โหมด ZORT: ลิงก์ฟ้าแบบ ZORT · กดแล้วบอกเหตุ (ห้ามปุ่มที่กดแล้วเงียบ) */
+              ? <span className="relative">
+                  <button type="button" onClick={() => setบอกค้นขั้นสูง((v) => !v)} className="text-[14px] text-[#337ab7] hover:underline">ค้นหาขั้นสูง</button>
+                  {บอกค้นขั้นสูง && <span className="absolute left-0 top-full mt-1 z-10 whitespace-nowrap text-[12px] text-gray-600 bg-white border border-gray-200 rounded shadow px-2 py-1">จอนี้ยังไม่ได้ต่อท่อกับ ZORT จึงยังไม่มีข้อมูลให้ค้นหา</span>}
+                </span>
+              : <span className="text-[12.5px] text-gray-300 cursor-help"
               title="จอนี้ยังไม่ได้ต่อท่อกับ ZORT จึงยังไม่มีข้อมูลให้ค้นหา">
               ค้นหาขั้นสูง
             </span>
@@ -721,6 +730,7 @@ export default function LedgerScreen({
                 ? <th className={TH_NO} style={{ width: 44 }}><input type="checkbox" readOnly checked={false} className="w-4 h-4 align-middle" aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>
                 : <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : กว้างเลขลำดับ ? '!text-center' : ''}`} style={{ width: กว้างเลขลำดับ ?? 44 }}>#</th>}
               {/* 📐 ZORT บางจอมีช่องติ๊กต่อจาก # (/Sell/list?&sttype=1 วัด th 30 พ.ย.: # 33 + ช่องติ๊ก 22) — กดเลือกทั้งหมดไม่ได้ (ไม่มีงานกลุ่ม) */}
+              {เหมือนZORT && !!ช่องว่างหลังเลข && <th aria-hidden style={{ width: ช่องว่างหลังเลข }} />}
               {เหมือนZORT && !!ช่องติ๊กหลังเลข && <th className="!p-0 text-center" style={{ width: ช่องติ๊กหลังเลข }}><input type="checkbox" disabled checked={false} readOnly className="w-[13px] h-[13px] align-middle" aria-label="เลือกทั้งหมด (ยังไม่มีงานกลุ่ม)" /></th>}
               {cols.map((c) => <th key={c.label} className={`${c.right ? THR : TH} ${เหมือนZORT && c.เรียงได้ ? '!text-[#337ab7]' : ''} ${เหมือนZORT && c.กลาง ? '!text-center' : ''}`} style={c.กว้าง ? { width: c.กว้าง } : undefined}>{c.label}</th>)}
               {เหมือนZORT && !!คอลัมน์ท้ายว่าง && <th aria-hidden style={{ width: คอลัมน์ท้ายว่าง }} />}
@@ -734,6 +744,7 @@ export default function LedgerScreen({
               return (
                 <tr key={i} className="border-b border-[#e8ecf8] last:border-0 bg-white">
                   <td className={TD_NO}>{i + 1}</td>
+                  {เหมือนZORT && !!ช่องว่างหลังเลข && <td aria-hidden />}
                   {เหมือนZORT && !!ช่องติ๊กหลังเลข && <td className="!p-0 text-center"><input type="checkbox" disabled readOnly checked={false} className="w-[13px] h-[13px] align-middle" aria-label="เลือกแถว (ยังไม่มีงานกลุ่ม)" /></td>}
                   {cols.map((c, j) => (
                     <td key={c.label} className={c.right ? TDR : TD}>
@@ -750,7 +761,7 @@ export default function LedgerScreen({
               )
             })}
             {zortAnswered && rows!.length > 0 && !(zortList && ROW_MAPS[zortList]) && (
-              <tr><td colSpan={cols.length + 1 + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0) + (เหมือนZORT && ช่องติ๊กหลังเลข ? 1 : 0)} className="px-3 py-2 text-[12.5px] text-amber-800 bg-amber-50">
+              <tr><td colSpan={cols.length + 1 + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0) + (เหมือนZORT && ช่องติ๊กหลังเลข ? 1 : 0) + (เหมือนZORT && ช่องว่างหลังเลข ? 1 : 0)} className="px-3 py-2 text-[12.5px] text-amber-800 bg-amber-50">
                 ⚠️ ได้ข้อมูลมาแล้วแต่จอยังไม่รู้ว่าช่องไหนคืออะไร — ช่องที่ท่อส่งมา: {rowKeys.join(' · ') || '(ไม่ได้บอก)'}
               </td></tr>
             )}
@@ -759,7 +770,7 @@ export default function LedgerScreen({
                    ⇒ ถ้าไม่เขียนกำกับ คนจะอ่านว่าแถวที่เห็น = ทั้งหมด แล้วสรุปยอดผิด
                    (เคยพลาดมาแล้วสามเคสในวันเดียว: แท็บยกเลิก 44 · หมวดโซ่ · แท็บของหมด) */}
             {zortAnswered && rows!.length > 0 && zCount !== null && zCount > rows!.length && (
-              <tr><td colSpan={cols.length + 1 + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0) + (เหมือนZORT && ช่องติ๊กหลังเลข ? 1 : 0)} className="px-3 py-2 text-[12.5px] text-amber-800 bg-amber-50">
+              <tr><td colSpan={cols.length + 1 + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0) + (เหมือนZORT && ช่องติ๊กหลังเลข ? 1 : 0) + (เหมือนZORT && ช่องว่างหลังเลข ? 1 : 0)} className="px-3 py-2 text-[12.5px] text-amber-800 bg-amber-50">
                 ⚠️ ZORT บอกว่ามีทั้งหมด <b>{zCount} รายการ</b> แต่จอนี้ดึงมาได้ <b>{rows!.length} แถว</b> (ครั้งละ 200)
                 — แถวที่เห็นยังไม่ใช่ทั้งหมด
               </td></tr>
@@ -773,7 +784,7 @@ export default function LedgerScreen({
               {/* 📐 โหมดเหมือน ZORT (ภาพ /Product/Variantlist 19 ต.ค. 2569): กล่องว่างพื้นขาว (ไม่ใช่สีแถวสลับ) · ความสูงคง py-14 — ZORT สูงไม่เท่ากันทุกจอ (ลอง py-10: หลากคุณสมบัติดีขึ้น แต่คืนสินค้าให้ผู้ขาย/โอนเงินแย่ลง ⇒ ถอย) */}
               {/* 📏 โหมดเหมือน ZORT (DOM /Product/Variantlist 20 ต.ค. 2569): กล่องว่างช่องใน 30 บนล่าง · รูปโฟลเดอร์ ~98×85 ห่างหัวตาราง 38
                    · ข้อความ Boon 14 #868e96 ใต้รูป ~25 — รูปวาดเองเป็น SVG (ไม่ใช้ภาพของ ZORT) · ข้อความสถานะของเราคงเดิมทุกคำ */}
-              <td colSpan={cols.length + 1 + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0) + (เหมือนZORT && ช่องติ๊กหลังเลข ? 1 : 0)} className={แถวเตี้ย ? 'py-4 text-center' : เหมือนZORT ? `pt-[38px] ${ว่างZORT ? 'pb-[28px]' : 'pb-[25px]'} text-center !bg-white` : 'py-14 text-center'}>
+              <td colSpan={cols.length + 1 + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0) + (เหมือนZORT && ช่องติ๊กหลังเลข ? 1 : 0) + (เหมือนZORT && ช่องว่างหลังเลข ? 1 : 0)} className={แถวเตี้ย ? 'py-4 text-center' : เหมือนZORT ? `pt-[38px] ${ว่างZORT ? 'pb-[28px]' : 'pb-[25px]'} text-center !bg-white` : 'py-14 text-center'}>
                 {!แถวเตี้ย && (เหมือนZORT ? <รูปโฟลเดอร์ว่าง /> : <span className="text-[34px] block opacity-60">🗂️</span>)}
                 {เหมือนZORT && ว่างZORT && !zLoading && ((!zUnknown && !zErr) || (sumสั้นZORT && sumSeenAt)) ? (
                   /* 📏 วัด DOM ZORT /Fin/Transferlist 30 พ.ย.: ลิงก์ y410 สูง 23 · คำอธิบาย 14px y438 */

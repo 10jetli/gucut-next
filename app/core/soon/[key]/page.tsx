@@ -17,6 +17,8 @@ const ตารางว่างแบบZORT: Record<string, { cols: string[];
   'order-page': { cols: ['ชื่อ', 'ส่วนลดตั้งต้น'], createLabel: 'เพิ่มหน้าสั่งซื้อ', ว่าง: ['เพิ่ม หน้าสั่งซื้อได้ที่นี่', 'เพื่อสร้างหน้าสั่งซื้อ (E-catalog) ให้กับตัวแทน/ลูกค้า'], purpose: 'หน้าสั่งซื้อ (E-catalog) ให้ตัวแทนหรือลูกค้า' },
 }
 
+const กว้างZORT: Record<string, number[]> = { 'customer-group': [492, 506], dealer: [147, 418, 206], 'order-page': [242, 690] }
+
 export default function SoonPage({ params, searchParams }: { params: { key: string }; searchParams?: { why?: string } }) {
   const info = SOON[params.key]
   const ว่าง = ตารางว่างแบบZORT[params.key]
@@ -26,12 +28,15 @@ export default function SoonPage({ params, searchParams }: { params: { key: stri
       <LedgerScreen
         title={info.title}
         /* ตำแหน่งคอลัมน์วัดจากภาพจอ ZORT (กว้าง 1440) */
-        cols={ว่าง.cols.map((label, i) => ({ label, กว้าง: i === 0 ? ({ 'customer-group': 493, 'order-page': 542 } as Record<string, number>)[params.key] : undefined }))}
+        /* 📏 th ของ ZORT วัดตรงที่ 1440 (30 พ.ย. 2569): กลุ่มลูกค้า # 94·492·506·ท้าย 88 · ตัวแทน # 77·ว่าง 132·147·418·206·ท้าย 200 · หน้าสั่งซื้อ # 128·242·690(กลาง)·ท้าย 120 */
+        cols={ว่าง.cols.map((label, i) => ({ label, กว้าง: (กว้างZORT[params.key] ?? [])[i], กลาง: params.key === 'order-page' && i === 1, เรียงได้: params.key === 'dealer' && i === 0 }))}
+        คอลัมน์ท้ายว่าง={({ 'customer-group': 88, dealer: 200, 'order-page': 120 } as Record<string, number>)[params.key]}
+        ช่องติ๊กหลังเลข={params.key === 'dealer' ? 132 : undefined}
         มีปุ่มส่งออกZORT={params.key === 'dealer'}
         /* ZORT /Contact/Agentlist: ปุ่มนำเข้า + ลิงก์ 'คอมมิชชั่น' ต่อท้ายบรรทัดสรุป (หน้าคอมมิชชั่นของเรามีแล้ว) */
         withImport={params.key === 'dealer' ? 'ปิด' : undefined}
-        ลิงก์หัวจอ={params.key === 'dealer' ? { label: 'คอมมิชชั่น', href: '/core/commissions' } : undefined}
-        กว้างเลขลำดับ={({ 'customer-group': 92, 'order-page': 135 } as Record<string, number>)[params.key]}
+        ลิงก์หัวจอ={params.key === 'dealer' ? [{ label: 'คอมมิชชั่น', href: '/core/commissions' }, { label: 'รูปแบบคอมมิชชั่น', href: '/core/commissions/templates' }] : undefined}
+        กว้างเลขลำดับ={({ 'customer-group': 94, dealer: 77, 'order-page': 128 } as Record<string, number>)[params.key]}
         createLabel={ว่าง.createLabel}
         ป๊อปอัปสร้าง={ป๊อปอัปZORT[params.key]}
         ป๊อปอัปนำเข้า={params.key === 'dealer' ? ป๊อปอัปZORT['dealer-import'] : undefined}
