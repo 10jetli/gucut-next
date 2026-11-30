@@ -29,6 +29,7 @@ import ExportButton from '@/components/zort/ExportButton'
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import NoImportButton from '@/components/zort/NoImportButton'
+import ZortPreviewModal, { type ช่องป๊อปอัป } from '@/components/zort/ZortPreviewModal'
 import { SOON } from '@/lib/zort-menu'
 import AdvancedSearch from './AdvancedSearch'
 import { fmtMoney } from '@/lib/format'
@@ -146,7 +147,7 @@ const ROW_MAPS: Record<string, (r: Record<string, unknown>) => ช่อง[]> =
 }
 
 export default function LedgerScreen({
-  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, purpose, meanwhile,
+  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, ป๊อปอัปสร้าง, ป๊อปอัปนำเข้า, purpose, meanwhile,
   emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT,
 }: {
   /** ข้อความตารางว่างของ ZORT จอนั้น [หัว, คำอธิบาย] — อ่านจาก DOM จริงเท่านั้น ห้ามแต่ง */
@@ -221,6 +222,10 @@ export default function LedgerScreen({
   ลิงก์หัวจอ?: { label: string; href: string }
   /** คำในช่องค้นหาของจอ ZORT คู่นี้ (ใช้เฉพาะจอที่ส่งคำค้นให้ ZORT ค้นเอง) */
   คำในช่องค้นZORT?: string
+  /** โหมด ZORT: ปุ่มสร้างเปิดป๊อปอัปแบบ ZORT (โหมดดูตัวอย่าง) แทนลิงก์ */
+  ป๊อปอัปสร้าง?: { title: string; fields: ช่องป๊อปอัป[] }
+  /** โหมด ZORT: ปุ่มนำเข้าเปิดป๊อปอัปแบบ ZORT (ใช้คู่ withImport='ปิด') */
+  ป๊อปอัปนำเข้า?: { title: string; fields: ช่องป๊อปอัป[] }
   กรอบแคบZORT?: boolean
   /** ZORT เขียนอะไรไว้ในกล่องว่าง — เอาไว้บอกว่าจอนี้มีไว้ทำอะไร */
   purpose: string
@@ -288,6 +293,7 @@ export default function LedgerScreen({
   const [rows, setRows] = useState<Record<string, unknown>[] | null>(null)
   const [zCount, setZCount] = useState<number | null>(null)
   const [zErr, setZErr] = useState('')
+  const [เปิดสร้าง, setเปิดสร้าง] = useState(false)
   const [zUnknown, setZUnknown] = useState(false)
   /* 🔴 **สาเหตุฝั่ง ZORT แยกจาก "ยังไม่รู้"** (ฝั่งท่อส่งมาให้ 14 ก.ย. 2569 · gucut-web 3b2b147)
      `zortCode === '500'` + `zortDesc` = ZORT ขัดข้องภายในตัวเอง ไม่ใช่พารามิเตอร์เราผิด
@@ -552,14 +558,17 @@ export default function LedgerScreen({
                   : <span>จำนวน <b>{(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ</b> · ถาม ZORT สดรอบนี้</span>}
         actions={
           <>
-            {withImport === 'ปิด' && <NoImportButton ของ={title} />}
+            {withImport === 'ปิด' && <NoImportButton ของ={title} ป๊อปอัป={ป๊อปอัปนำเข้า} />}
             {withImport === true && (
               <Link href={`/core/soon/${soonKey}`}
                 className={HEAD_BTN_GHOST}>
                 นำเข้าไฟล์ (Excel)
               </Link>
             )}
-            {!noCreate && (
+            {!noCreate && เหมือนZORT && ป๊อปอัปสร้าง && (
+              <button type="button" onClick={() => setเปิดสร้าง(true)} className={HEAD_BTN} style={{ background: '#4165ed' }}>{createLabel}</button>
+            )}
+            {!noCreate && !(เหมือนZORT && ป๊อปอัปสร้าง) && (
               /* ✅ มีจอจริงแล้วต้องพาไปของจริง — ปล่อยให้ชี้หน้า soon ทั้งที่ของเสร็จแล้ว
                  คือโรคที่เคยเจอกับ /core/purchases/new (คนอ่านว่า "ยังไม่ได้ทำ" ทั้งที่มีมา 8 วัน) */
               <Link href={createHref ?? `/core/soon/${soonKey}`}
@@ -651,6 +660,7 @@ export default function LedgerScreen({
       />
       </>}
 
+      {เปิดสร้าง && ป๊อปอัปสร้าง && <ZortPreviewModal title={ป๊อปอัปสร้าง.title} fields={ป๊อปอัปสร้าง.fields} onClose={() => setเปิดสร้าง(false)} />}
       {dateLine && <p className="text-[12.5px] text-gray-600 mb-2">{dateLine}</p>}
 
       {(withTabs || tabs) && (

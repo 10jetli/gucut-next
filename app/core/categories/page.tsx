@@ -17,7 +17,8 @@
 //    ⚠️ ราคาขายบังเอิญใกล้เลข ZORT มากกว่าต้นทุน — **ห้ามเลือกอันนั้นเพราะมันใกล้กว่า**
 //       ได้จอที่หน้าตาเหมือนแต่ตัวเลขคนละเรื่อง แล้วคนที่เอาไปเทียบจะเชื่อว่าตรงกัน
 //       **ใกล้ไม่ใช่เหมือน**
-import NoImportButton from '@/components/zort/NoImportButton'
+import ZortPopupLink from '@/components/zort/ZortPopupLink'
+import NoImportButton, { นำเข้าไฟล์เดียว } from '@/components/zort/NoImportButton'
 import { HEAD_BTN } from '@/components/zort/headBtn'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import SortHead, { type สถานะเรียง } from '@/components/zort/SortHead'
@@ -211,12 +212,8 @@ export default function CoreCategoriesPage() {
                 ⇒ คนกดเพราะอยากนำเข้าหมวดหมู่ แต่ไปโผล่หน้านำเข้า**สินค้า** ซึ่งคอลัมน์คนละชุด
                 ⇒ ปุ่มที่กดแล้วเกิดอะไรขึ้นจริงแต่ไม่ใช่สิ่งที่คนตั้งใจ **หลอกกว่าปุ่มที่กดแล้วเงียบ**
                 ⇒ หน้านำเข้ายังไม่รับชนิดนี้ ⇒ ไม่มีปุ่ม (ฝั่งท่อกำชับ: ชนิดที่ยังไม่รับ อย่าให้ปุ่มโผล่) */}
-            <NoImportButton ของ="หมวดหมู่" />
-            <Link href="/core/soon/category-add"
-              className={HEAD_BTN}
-              style={{ background: '#4165ed' }}>
-              เพิ่มหมวดหมู่
-            </Link>
+            <NoImportButton ของ="หมวดหมู่" ป๊อปอัป={{ title: 'นำเข้าหมวดหมู่', fields: นำเข้าไฟล์เดียว }} />
+            <ZortPopupLink คีย์="category" href="/core/soon/category-add">เพิ่มหมวดหมู่</ZortPopupLink>
           </>
         }
       />

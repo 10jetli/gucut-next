@@ -17,6 +17,7 @@
 //    🚫 เลิกใช้แล้ว       (retired: true)     เช่น Shopify ที่ปิดถาวรไปแล้ว
 //    ⚠️ ยุบ null รวมกับ false เมื่อไหร่ = จอบอกว่า "ไม่ได้เชื่อม" ทั้งที่ความจริงคือ "ยังไม่ได้ตรวจ"
 //       และไม่มีอะไรมาบังคับให้เห็นว่าตัวตรวจไหนยังขาด
+import ZortPopupLink from '@/components/zort/ZortPopupLink'
 import { HEAD_BTN } from '@/components/zort/headBtn'
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -244,11 +245,7 @@ export default function ConnectionsRegistryPage() {
         actions={
           <>
             <BtnGhost onClick={load} disabled={loading}>{loading ? 'กำลังตรวจ…' : 'ตรวจอีกครั้ง'}</BtnGhost>
-            <Link href="/core/soon/connection-add"
-              className={HEAD_BTN}
-              style={{ background: '#4165ed' }}>
-              เพิ่มการเชื่อมต่อ
-            </Link>
+            <ZortPopupLink คีย์="connection" href="/core/soon/connection-add">เพิ่มการเชื่อมต่อ</ZortPopupLink>
           </>
         }
       />

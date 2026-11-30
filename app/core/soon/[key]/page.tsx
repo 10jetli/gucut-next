@@ -6,6 +6,7 @@
 import Link from 'next/link'
 import { SOON } from '@/lib/zort-menu'
 import LedgerScreen from '@/components/zort/LedgerScreen'
+import { ป๊อปอัปZORT } from '@/lib/zort-popups'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 /* 🎯 สามจอที่ ZORT เป็นตารางว่างมีหัวคอลัมน์ (เปิดอ่านจอจริง 29 พ.ย. 2569 · จำนวน 0 รายการทั้งสาม)
@@ -32,6 +33,8 @@ export default function SoonPage({ params, searchParams }: { params: { key: stri
         ลิงก์หัวจอ={params.key === 'dealer' ? { label: 'คอมมิชชั่น', href: '/core/commissions' } : undefined}
         กว้างเลขลำดับ={({ 'customer-group': 92, 'order-page': 135 } as Record<string, number>)[params.key]}
         createLabel={ว่าง.createLabel}
+        ป๊อปอัปสร้าง={ป๊อปอัปZORT[params.key]}
+        ป๊อปอัปนำเข้า={params.key === 'dealer' ? ป๊อปอัปZORT['dealer-import'] : undefined}
         ว่างZORT={ว่าง.ว่าง}
         createHref={`/core/soon/${params.key}?why=1`}
         ไม่มีค้นหาขั้นสูง={params.key === 'customer-group' || params.key === 'order-page'}
