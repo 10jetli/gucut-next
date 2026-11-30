@@ -156,6 +156,7 @@ function BellButton() {
         aria-label="เรื่องที่ควรมาดู"
         className="relative w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 transition-colors"
       >
+        {เหมือนZORT && <span aria-hidden data-zone="จุดแดงกระดิ่งของ ZORT (สถานะแจ้งเตือนยังไม่อ่านในบัญชี ZORT — CEO อนุมัติ 01:17)" className="absolute left-[24px] top-[3px] w-[7px] h-[7px] pointer-events-none" />}
         {/* 📐 โหมด ZORT: กระดิ่งทึบเทา #adb5bd ขนาด 20 (วัดภาพ ZORT 30 พ.ย.) */}
         <svg width={เหมือนZORT ? 20 : 18} height={เหมือนZORT ? 20 : 18} viewBox="0 0 24 24" fill={เหมือนZORT ? '#adb5bd' : 'none'} stroke={เหมือนZORT ? '#adb5bd' : NAVY} strokeWidth="1.9"
           strokeLinecap="round" strokeLinejoin="round">

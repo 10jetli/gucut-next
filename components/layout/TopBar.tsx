@@ -61,7 +61,7 @@ export default function TopBar({ mainMl, anim }: TopBarProps) {
           <>
             <span className="flex flex-col items-start mr-2" title="จำนวนรายการเดือนนี้ตามแพ็กเกจ ZORT — API ของ ZORT ไม่ส่งมา จึงยังไม่รู้">
               <span className="text-[10px] text-[#868e96] leading-none mb-[3px]">จำนวนรายการเดือนนี้</span>
-              <span className="relative w-[76px] h-[14px] rounded-[3px] bg-[#e9ecef] text-[10px] leading-[14px] text-[#666] text-center">— / —</span>
+              <span data-zone-ink="1" data-zone="ค่าจำนวนรายการเดือนนี้ (โควตาแพ็กเกจบัญชี ZORT — ท่านสั่งข้ามเรื่องแพ็กเกจ · CEO อนุมัติ 01:17)" className="relative w-[76px] h-[14px] rounded-[3px] bg-[#e9ecef] text-[10px] leading-[14px] text-[#666] text-center">— / —</span>
             </span>
             <span className="w-px h-6 bg-gray-200 mr-2" />
             <Link href="/core/logistics" className="flex items-center gap-1.5 h-[30px] pl-[10px] pr-3 mr-[6px] rounded-full border border-[#029cf2] font-['Kanit',sans-serif] text-[14px] font-normal text-[#029cf2] hover:bg-[#eaf6fe]">
