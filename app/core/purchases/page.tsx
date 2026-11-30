@@ -31,7 +31,7 @@ import { TH_NO, ROW_LINK, TD_NO,
 import ImportButton from '@/components/zort/ImportButton'
 import ExportButton from '@/components/zort/ExportButton'
 import AdvancedSearch, { type AdvField } from '@/components/zort/AdvancedSearch'
-import { ขอบเขตกรองในเครื่อง } from '@/lib/client-filter-scope'
+import { ขอบเขตกรองในเครื่อง, หน้าในเครื่อง } from '@/lib/client-filter-scope'
 import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
@@ -222,7 +222,9 @@ export default function CorePurchasesPage() {
   /* 🔴 ผู้ตรวจ GPT ชี้ 15:51: อยู่แท็บ/กรอง ⇒ กรองในเครื่อง แล้วแบ่งหน้าด้วย offset ของข้อมูลดิบ = แถวซ้ำ/ข้ามได้
      ⇒ กรองอยู่: ดึงจาก offset 0 ครั้งเดียว แล้วแบ่งหน้าในเครื่องบนชุดที่กรองแล้ว (หน้ากรอง) · ไม่กรอง: แบ่งหน้าที่ท่อเหมือนเดิม */
   const กรองในเครื่อง = tab !== 'all' || กรองอยู่
-  const แสดง = กรองในเครื่อง ? rows.slice(หน้ากรอง * perPage, (หน้ากรอง + 1) * perPage) : rows.slice(0, perPage)  // แถวที่อยู่บนจอหน้านี้
+  /* แบ่งหน้าตอนกรองในเครื่องใช้ฟังก์ชันกลางที่มีเทส (lib/client-filter-scope.ts · CEO 17:57: แก้ที่ราก ไม่แก้ทีละจุด) */
+  const ผลหน้ากรอง = หน้าในเครื่อง({ แถวที่กรอง: rows, หน้า: หน้ากรอง, ต่อหน้า: perPage, โหลดมา: allRows.length, ทั้งหมด: data?.total })
+  const แสดง = กรองในเครื่อง ? ผลหน้ากรอง.แถว : rows.slice(0, perPage)  // แถวที่อยู่บนจอหน้านี้
   const shown = offset + แสดง.length
   const byStatus = Array.isArray(data?.byStatus) ? data!.byStatus! : []
   /** ท่อรุ่นนี้เรียงได้ไหม — ดูจาก "มีคีย์ sortDefaulted ในคำตอบ" ไม่ใช่ค่า (ไม่ส่ง sort ⇒ ท่อรุ่นใหม่ตอบ true แต่ยังรองรับ) */
@@ -636,10 +638,10 @@ export default function CorePurchasesPage() {
                 ? <>
                   {/* นับตามแถวที่กรองแล้วจากชุดที่โหลดมา (รู้จำนวนแน่นอน ⇒ ไม่มีหน้าว่าง) · โหลดไม่ครบชุด ⇒ บอกบนจอ ไม่ซ่อน */}
                   <PageNav ผังZORT offset={หน้ากรอง * perPage} perPage={perPage} rowsOnPage={แสดง.length}
-                    total={rows.length}
+                    total={ผลหน้ากรอง.รวม}
                     disabled={loading} onGo={(off) => setหน้ากรอง(Math.floor(off / perPage))}
                     onPerPage={(n) => { setPerPage(n); setหน้ากรอง(0); load(0, undefined, undefined, n) }} />
-                  {!loadedAll && <p className="mt-2 text-[12px] text-amber-800">⚠️ กรองเฉพาะ {fmtNum(allRows.length)} รายการที่โหลดมา (ทั้งหมด {fmtNum(data.total)}) — อาจมีรายการที่ตรงเงื่อนไขแต่ยังไม่ได้โหลด</p>}
+                  {ผลหน้ากรอง.ประกาศ && <p className="mt-2 text-[12px] text-amber-800">{ผลหน้ากรอง.ประกาศ}</p>}
                 </>
                 : <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={แสดง.length}
                     total={typeof data.total === 'number' ? data.total : null}
