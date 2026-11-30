@@ -199,14 +199,14 @@ function DocTable({ title, rows, empty }: { title: string; rows?: Doc[]; empty: 
 /* 📐 โหมด ZORT: การ์ดฟอร์มตามผัง DOM ZORT /Setting/Detail (วัด 30 พ.ย. 23:15 — เก็บเฉพาะพิกัด/สไตล์ ไม่เก็บค่าในช่อง)
    การ์ด x430 · หัวแถบ 14px · ป้าย Boon 16 กว้าง 182 · ช่อง 334×40 (ที่อยู่ 58) · ระยะแถว 60 (ที่อยู่ 78)
    🔒 ที่อยู่ไม่แสดงเด็ดขาด (เจ้าของร้านสั่ง) · ทุกช่องอ่านอย่างเดียว · ปุ่มบันทึกกดไม่ได้ (แก้ข้อมูลที่ไฟล์ต้นทาง) */
-const ช่องZ = "w-full max-w-[334px] xl:w-[334px] border border-[#ced4da] rounded-[4px] px-3 text-[14px] font-['Boon',sans-serif] text-[#3e3e3e] bg-white placeholder:text-[#adb5bd]"
+const ช่องZ = "w-full max-w-[334px] xl:w-[334px] border border-[#adb5bd] rounded-[4px] px-3 text-[14px] font-['Boon',sans-serif] text-[#3e3e3e] bg-white placeholder:text-[#adb5bd]"
 function แถวZ({ ป้าย, ค่า, ว่าง, สูง = 40 }: { ป้าย: string; ค่า?: string; ว่าง?: string; สูง?: number }) {
   return (
     <div className="flex items-start gap-[15px]" style={{ height: สูง + 20 }}>
       <label className="w-[182px] shrink-0 pt-[9px] pl-[14px] font-['Boon',sans-serif] text-[16px] font-medium text-[#3e3e3e] leading-[23px]">{ป้าย.endsWith(' (English)') ? <>{ป้าย.slice(0, -10)} <span className="text-[12px] font-normal">(English)</span></> : ป้าย}</label>
       {สูง > 40
-        ? <textarea readOnly rows={2} className={`${ช่องZ} py-2 resize-none`} style={{ height: สูง }} value={ค่า ?? ''} placeholder={ว่าง} />
-        : <input readOnly className={ช่องZ} style={{ height: สูง }} value={ค่า ?? ''} placeholder={ว่าง} />}
+        ? <textarea data-zone="ข้อความในช่องกรอก (ข้อมูลบัญชี/ที่อยู่ห้ามแสดง — CEO 23:47 · ตรวจสไตล์ช่องแทน)" data-zone-content="1" data-zone-ink="1" readOnly rows={2} className={`${ช่องZ} py-2 resize-none`} style={{ height: สูง }} value={ค่า ?? ''} placeholder={ว่าง} />
+        : <input type="text" data-zone="ข้อความในช่องกรอก (ข้อมูลบัญชี/ที่อยู่ห้ามแสดง — CEO 23:47 · ตรวจสไตล์ช่องแทน)" data-zone-content="1" data-zone-ink="1" readOnly className={`${ช่องZ} py-[4px]`} style={{ height: สูง }} value={ค่า ?? ''} placeholder={ว่าง} />}
     </div>
   )
 }
@@ -249,7 +249,7 @@ function การ์ดบริษัทZORT({ d }: { d: Resp | null }) {
           <p className="font-['Boon',sans-serif] text-[16px] font-medium text-[#3e3e3e] leading-[23px] px-[38px]">รูปโลโก้บริษัท/ร้านค้า</p>
           <div className="mt-[4px] border border-dashed border-[#ced4da] h-[186px] grid place-items-center">
             <div>
-              <div data-zone="รูปโลโก้บริษัท (ของเราไม่มีรูปบัญชี — แบบเดียวกับรูปโปรไฟล์หน้า 41)" className="inline-flex"><StMark size={60} /></div>
+              <div data-zone="รูปโลโก้บริษัท (ของเราไม่มีรูปบัญชี · CEO อนุมัติ 23:47)" className="inline-flex w-[100px] h-[60px] items-center justify-center"><StMark size={60} /></div>
               <div><span aria-disabled="true" title="ระบบเรายังไม่เก็บรูปโลโก้" className="inline-block mt-3 px-3 py-1 border border-[#adb5bd] rounded text-[12px] text-[#3e3e3e] cursor-not-allowed">ลบรูปภาพ</span></div>
             </div>
           </div>
