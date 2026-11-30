@@ -35,7 +35,7 @@ import { TH_NO, ROW_LINK, TD_NO,
   LinkText, RowMenu, EmptyState, thaiDate, MarketLogos, MarketCoverage, MarketUnreliableBanner, MarketGuessNote, PageNav, RowCheck, BulkBar, TH_CHECK, TD_CHECK,} from '@/components/zort'
 import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
 import ExportButton from '@/components/zort/ExportButton'
-import { เหมือนZORT, กว้างZ } from '@/lib/โหมดเหมือนzort'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortNoImage from '@/components/zort/ZortNoImage'
 
 interface Row {
@@ -123,7 +123,7 @@ interface Resp {
   rows: Row[]
 }
 
-const PAGE = 50
+const PAGE = เหมือนZORT ? 20 : 50  // โหมด ZORT: หน้าละ 20 แบบ ZORT (วัด /Bundle/list 30 พ.ย.) · แบ่งหน้าที่ท่อ
 
 /** จำนวนพร้อมหน่วย เช่น "15 SET" — ติดลบเป็นสีแดงเหมือน ZORT
  *
@@ -160,6 +160,7 @@ function Qty({ n, unit, maybeNegative }: { n?: number; unit?: string; maybeNegat
   )
 }
 
+const zw = (n: number) => (เหมือนZORT ? { width: n } : undefined)
 export default function CoreBundlesPage() {
   const [q, setQ] = useState('')
   const [offset, setOffset] = useState(0)
@@ -457,28 +458,29 @@ export default function CoreBundlesPage() {
             <table className="w-full min-w-[940px]">
               {/* 🔃 ช่องที่ **จอ ZORT กดเรียงได้** (วัดจอจริง 16 ก.ย. 2569) — ของเรายังเรียงไม่ได้
                   เพราะท่อเมิน `sort` ⇒ ติด tooltip บอก ไม่ทำปุ่มหลอก · ติดเฉพาะช่องที่วัดมาแล้ว */}
-              <thead className="bg-white border-b border-gray-200">
+              <thead className={เหมือนZORT ? 'bg-white' : 'bg-white border-b border-gray-200'}>
                 <tr>
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Bundle/list ที่ 1280 (21 ต.ค. 2569) · # รวมช่องติ๊ก 13 ของ ZORT (24+13) */}
-                  <th className={TH_NO} style={{ width: เหมือนZORT ? 37 : 44 }}>#</th>
+                  {/* 📏 th ZORT /Bundle/list วัดตรงที่ 1440 (30 พ.ย.): # 24 · ติ๊ก 13 · 134 · 137 · 123 · 123 · 112 · 112 · 123 กลาง · 113 กลาง · 112 กลาง · ท้าย 38 */}
+                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 24 : 44 }}>#</th>
                   {/* ☑️ ZORT มีช่องติ๊กหลัง # (คำสั่งชุดของ ZORT เขียนกลับ ⇒ เราคัดลอกรหัสที่เลือกได้อย่างเดียว) */}
-                  {เหมือนZORT && <th className={TH_CHECK} style={{ width: 22 }}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
-                  <th className={TH} style={กว้างZ(115)}><SortHead label="รหัส" field="sku" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569) · ขอฝั่งท่อไว้แล้ว" /></th>
-                  <th className={TH} style={กว้างZ(119)}><SortHead label="สินค้าเป็นชุด" field="name" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569) · ขอฝั่งท่อไว้แล้ว" /></th>
-                  <th className={THR} style={กว้างZ(105)}>ราคาสินค้ารวม</th>
-                  <th className={THR} style={กว้างZ(105)}>ราคาขาย</th>
+                  {เหมือนZORT && <th className={TH_CHECK} style={{ width: 13 }}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
+                  <th className={TH} style={zw(134)}><SortHead label="รหัส" field="sku" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569) · ขอฝั่งท่อไว้แล้ว" /></th>
+                  <th className={TH} style={zw(137)}><SortHead label="สินค้าเป็นชุด" field="name" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569) · ขอฝั่งท่อไว้แล้ว" /></th>
+                  <th className={THR} style={zw(123)}>ราคาสินค้ารวม</th>
+                  <th className={THR} style={zw(123)}>ราคาขาย</th>
                   {/* 🕰 สองคอลัมน์นี้คือของที่แถบอายุข้างบนกำกับอยู่ — ใส่นาฬิกาให้ชี้ตรงกัน
                       ไม่งั้นแถบลอยอยู่ข้างบนแล้วคนเดาไม่ออกว่ามันพูดถึงคอลัมน์ไหน */}
-                  <th className={THR} style={กว้างZ(96)} title={`ตัวเลขนี้ซิงก์จาก ZORT${รอบสต็อก ? ` ${รอบสต็อก}` : ''}${stock.state === 'ok' ? ` — ล่าสุด ${thaiMoment(stock.syncedThai)} (${agoText(stock.ageMinutes)})` : ' — ดูอายุที่แถบเหนือตาราง'}`}>
+                  <th className={THR} style={zw(112)} title={`ตัวเลขนี้ซิงก์จาก ZORT${รอบสต็อก ? ` ${รอบสต็อก}` : ''}${stock.state === 'ok' ? ` — ล่าสุด ${thaiMoment(stock.syncedThai)} (${agoText(stock.ageMinutes)})` : ' — ดูอายุที่แถบเหนือตาราง'}`}>
                     คงเหลือ <span className={`opacity-50 font-normal ${เหมือนZORT ? 'zort-note-inline' : ''}`}>🕰</span>
                   </th>
-                  <th className={THR} style={กว้างZ(96)} title={`ตัวเลขนี้ซิงก์จาก ZORT${รอบสต็อก ? ` ${รอบสต็อก}` : ''}${stock.state === 'ok' ? ` — ล่าสุด ${thaiMoment(stock.syncedThai)} (${agoText(stock.ageMinutes)})` : ' — ดูอายุที่แถบเหนือตาราง'} · และ 0 อาจหมายถึงติดลบ เพราะ ZORT API ไม่ส่งค่าติดลบของพร้อมขาย`}>
+                  <th className={THR} style={zw(112)} title={`ตัวเลขนี้ซิงก์จาก ZORT${รอบสต็อก ? ` ${รอบสต็อก}` : ''}${stock.state === 'ok' ? ` — ล่าสุด ${thaiMoment(stock.syncedThai)} (${agoText(stock.ageMinutes)})` : ' — ดูอายุที่แถบเหนือตาราง'} · และ 0 อาจหมายถึงติดลบ เพราะ ZORT API ไม่ส่งค่าติดลบของพร้อมขาย`}>
                     พร้อมขาย <span className={`opacity-50 font-normal ${เหมือนZORT ? 'zort-note-inline' : ''}`}>🕰</span>
                   </th>
-                  <th className={หัวC} style={กว้างZ(105)}>วันหมดอายุรายการ</th>
-                  <th className={หัวC} style={กว้างZ(97)}>สถานะ</th>
-                  <th className={TH} style={กว้างZ(96)}>Marketplace</th>
-                  <th className={TH} style={{ width: 40 }}></th>
+                  <th className={หัวC} style={zw(123)}>วันหมดอายุรายการ</th>
+                  <th className={หัวC} style={zw(113)}>สถานะ</th>
+                  <th className={เหมือนZORT ? หัวC : TH} style={zw(112)}>Marketplace</th>
+                  <th className={TH} style={{ width: เหมือนZORT ? 38 : 40 }}></th>
                 </tr>
               </thead>
               <tbody>
@@ -597,7 +599,7 @@ export default function CoreBundlesPage() {
               </tbody>
             </table>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white">
+            {!เหมือนZORT && <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white">
               {/* 🔴 **ตอนอยู่แท็บ ต้องใช้จำนวนของแท็บนั้น ไม่ใช่ `total`**
                   `total` ข้ามตัวกรอง only โดยตั้งใจ (ไว้ทำตัวนับแท็บ) ⇒ เอามาทำ "จาก Y" จะเกินจริง
                   ⚠️ ท่อรุ่นเก่าไม่ส่ง rowsMatched ⇒ ไม่รู้ ห้ามเดา · ถอยไปใช้ total เฉพาะตอนอยู่แท็บทั้งหมด */}
@@ -615,8 +617,17 @@ export default function CoreBundlesPage() {
                 total={typeof จำนวนแท็บนี้ === 'number' ? จำนวนแท็บนี้ : null}
                 disabled={loading} onGo={(off) => load(off)}
                 onPerPage={(n) => { setPerPage(n); load(0, n) }} />
-            </div>
+            </div>}
           </TableWrap>
+          {/* 📐 โหมด ZORT: แถบเลขหน้านอกตาราง (เลขหน้าซ้าย · 'จำนวน N รายการ | จำนวนต่อหน้า' ขวา) */}
+          {เหมือนZORT && (
+            <div className="mt-[20px]">
+              <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={rows.length}
+                total={typeof จำนวนแท็บนี้ === 'number' ? จำนวนแท็บนี้ : null}
+                disabled={loading} onGo={(off) => load(off)}
+                onPerPage={(n) => { setPerPage(n); load(0, n) }} />
+            </div>
+          )}
           {เลือก.ที่เลือก.length > 0 && (
             <BulkBar>
               <b>เลือก {เลือก.ที่เลือก.length.toLocaleString('th-TH')} รายการ</b>
