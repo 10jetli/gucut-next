@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { StMark } from './TopBarActions'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 export default function UserMenu() {
   const router = useRouter()
@@ -73,9 +74,10 @@ export default function UserMenu() {
         onClick={() => setOpen((v) => !v)}
         className="flex items-center gap-1.5 whitespace-nowrap px-1.5 py-1 rounded hover:bg-gray-100 transition-colors"
       >
-        <StMark size={15} />
-        <span className={`text-[12.5px] font-medium ${อ่านไม่ได้ ? 'text-amber-600' : 'text-gray-400'}`}>{label}</span>
-        <span className={`text-[10px] text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
+        <StMark size={เหมือนZORT ? 19 : 15} />
+        {/* 📐 โหมด ZORT: ชื่อบัญชีตัว 18 บาง สีเทาอ่อน ไม่มีลูกศร (ภาพ ZORT 30 พ.ย.) · ชื่อยังเป็นคนที่ล็อกอินจริง (ต่างโดยตั้งใจ) */}
+        <span className={`${เหมือนZORT ? 'text-[18px] font-light ml-1' : 'text-[12.5px] font-medium'} ${อ่านไม่ได้ ? 'text-amber-600' : เหมือนZORT ? 'text-[#adb5bd]' : 'text-gray-400'}`}>{label}</span>
+        {!เหมือนZORT && <span className={`text-[10px] text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>}
       </button>
 
       {open && (

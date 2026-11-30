@@ -14,6 +14,7 @@
 //    ⇒ ตรวจตอนกดกระดิ่งเท่านั้น แล้วจำผลไว้ใน sessionStorage ให้หน้าอื่นใช้ต่อ (ปิดแท็บก็หาย)
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { ป้ายจากทะเบียน } from '@/lib/nav-config'
 
 const CACHE_KEY = 'gucut-bell'
@@ -155,7 +156,8 @@ function BellButton() {
         aria-label="เรื่องที่ควรมาดู"
         className="relative w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 transition-colors"
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={NAVY} strokeWidth="1.9"
+        {/* 📐 โหมด ZORT: กระดิ่งทึบเทา #adb5bd ขนาด 20 (วัดภาพ ZORT 30 พ.ย.) */}
+        <svg width={เหมือนZORT ? 20 : 18} height={เหมือนZORT ? 20 : 18} viewBox="0 0 24 24" fill={เหมือนZORT ? '#adb5bd' : 'none'} stroke={เหมือนZORT ? '#adb5bd' : NAVY} strokeWidth="1.9"
           strokeLinecap="round" strokeLinejoin="round">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
           <path d="M13.7 21a2 2 0 0 1-3.4 0" />
@@ -241,7 +243,7 @@ function HelpButton() {
         aria-label="ช่วยเหลือ"
         className="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 transition-colors"
       >
-        <span className="w-[19px] h-[19px] rounded-full bg-gray-500 text-white text-[12.5px] font-bold flex items-center justify-center leading-none">
+        <span className={`w-[19px] h-[19px] rounded-full ${เหมือนZORT ? 'bg-[#adb5bd] w-[20px] h-[20px] text-[14px]' : 'bg-gray-500 text-[12.5px]'} text-white font-bold flex items-center justify-center leading-none`}>
           ?
         </span>
       </button>
@@ -351,7 +353,7 @@ function AppsButton() {
       >
         <span className="grid grid-cols-3 gap-[3px]">
           {Array.from({ length: 9 }, (_, i) => (
-            <span key={i} className="w-[3.5px] h-[3.5px] rounded-[1px]" style={{ background: NAVY }} />
+            <span key={i} className={เหมือนZORT ? 'w-[5px] h-[5px] rounded-full' : 'w-[3.5px] h-[3.5px] rounded-[1px]'} style={{ background: เหมือนZORT ? '#1f2a5c' : NAVY }} />
           ))}
         </span>
       </button>
@@ -401,7 +403,7 @@ export function StMark({ size = 15 }: { size?: number }) {
 
 export default function TopBarActions() {
   return (
-    <div className="flex items-center gap-0.5">
+    <div className={`flex items-center ${เหมือนZORT ? 'gap-2' : 'gap-0.5'}`}>
       <BellButton />
       <HelpButton />
       <AppsButton />

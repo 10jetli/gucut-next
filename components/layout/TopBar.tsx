@@ -60,12 +60,12 @@ export default function TopBar({ mainMl, anim }: TopBarProps) {
         {เหมือนZORT && (
           <>
             <span className="flex flex-col items-start mr-2" title="จำนวนรายการเดือนนี้ตามแพ็กเกจ ZORT — API ของ ZORT ไม่ส่งมา จึงยังไม่รู้">
-              <span className="text-[9px] text-gray-400 leading-none mb-0.5">จำนวนรายการเดือนนี้</span>
-              <span className="relative w-[76px] h-[12px] rounded-sm bg-gray-100 border border-gray-200 text-[8px] leading-[11px] text-gray-400 text-center">— / —</span>
+              <span className="text-[10px] text-[#868e96] leading-none mb-[3px]">จำนวนรายการเดือนนี้</span>
+              <span className="relative w-[76px] h-[14px] rounded-[3px] bg-[#e9ecef] text-[10px] leading-[14px] text-[#666] text-center">— / —</span>
             </span>
             <span className="w-px h-6 bg-gray-200 mr-2" />
-            <Link href="/core/logistics" className="flex items-center gap-1.5 h-[30px] px-3 mr-2 rounded-full border border-[#4165ed] text-[13px] text-[#4165ed] hover:bg-[#eef1fa]">
-              <span className="inline-grid place-items-center w-[18px] h-[18px] rounded-full bg-[#4165ed] text-white text-[10px] font-bold">L</span>
+            <Link href="/core/logistics" className="flex items-center gap-1.5 h-[30px] px-3 mr-[18px] rounded-full border border-[#029cf2] text-[14px] font-normal text-[#029cf2] hover:bg-[#eaf6fe]">
+              <span className="inline-grid place-items-center w-[18px] h-[18px] rounded-full bg-[#029cf2] text-white text-[10px]">L</span>
               Shipping Point
             </Link>
           </>
