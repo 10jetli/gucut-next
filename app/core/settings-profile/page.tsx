@@ -19,6 +19,7 @@
 // 🔴 **ห้ามแสดงค่าคุกกี้ `gucut_auth` ไม่ว่ากรณีใด**
 //    (แก้แล้ว 6 ก.ย. 2569: ตอนนี้เก็บ "ลายนิ้วมือของรหัส" ไม่ใช่ตัวรหัส — lib/auth-token.ts
 //     ก่อนหน้านั้นเก็บตัวรหัสเองจริง ๆ) จอนี้ถาม /api/auth/whoami ซึ่งคืนแค่ role กับชื่อ
+import { StMark } from '@/components/layout/TopBarActions'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import LoadingState from '@/components/ui/LoadingState'
@@ -53,7 +54,9 @@ export default function SettingsProfilePage() {
       <PageHead
         title="ข้อมูลส่วนตัว"
         /* มติ CEO 30 พ.ย. 2569: ต้องบอกบนจอว่าเป็นบัญชีหลังร้านของเรา ไม่ใช่บัญชี ZORT */
-        summary={เหมือนZORT ? <span className="text-[12.5px] text-gray-500">บัญชีหลังร้าน admin.gucut.com (ไม่ใช่บัญชีผู้ใช้ใน ZORT)</span> :
+        /* 📐 โหมด ZORT: ป้ายบัญชีย้ายไปมุมขวาบน (ที่เดียวกับลิงก์ "ชวนเพื่อนใช้งาน ZORT" ของ ZORT) — ยังเห็นบนจอเสมอตามมติ CEO แต่ไม่ดันการ์ดลง */
+        actions={เหมือนZORT ? <span data-zone="ป้ายบัญชีหลังร้านเรา (CEO สั่งให้เห็นบนจอ)" className="text-[13px] text-gray-500">บัญชีหลังร้าน admin.gucut.com (ไม่ใช่บัญชีผู้ใช้ใน ZORT)</span> : undefined}
+        summary={เหมือนZORT ? undefined :
           <>
             ตอนนี้คุณล็อกอินเป็นใคร และเข้าได้ถึงไหน
             {' | '}
@@ -66,20 +69,24 @@ export default function SettingsProfilePage() {
       {loading && <LoadingState />}
 
       {!loading && !error && เหมือนZORT && (
-        /* ผังตาม ZORT /User/Profile (อ่านจอจริง 29 พ.ย. 2569) — ระบบเราอ่านอย่างเดียว ปุ่มและช่องจึงปิด */
-        <div className={`${การ์ด} max-w-[1100px] !mt-0`}>
-          <div className="max-w-[520px] mx-auto py-4">
-            <div className="text-center text-[42px] font-bold text-[#1d7fc4] mb-8">ST</div>
-            <หัวมีไอคอน รูป="👤">ข้อมูลส่วนตัว</หัวมีไอคอน>
-            <แถวZ label="ชื่อผู้ใช้งาน"><input className={ปิด} readOnly value={role === 'admin' ? 'แอดมิน (เจ้าของร้าน)' : w?.name || (role === 'staff' ? 'พนักงาน' : role === 'account' ? 'ฝ่ายบัญชี' : '—')} /></แถวZ>
-            <แถวZ label="อีเมล"><span className="block pt-2 text-[13px] text-gray-400" title="บัญชีระบบเราผูกกับรหัสผ่าน ไม่ใช่อีเมล">ไม่มีในระบบเรา</span></แถวZ>
-            <แถวZ label="รหัสผ่าน"><span className="block pt-2 text-[13px]">******</span></แถวZ>
-            <แถวZ label="รหัสยืนยันสองขั้นตอน"><input type="checkbox" disabled className="mt-2.5" title="ไม่มีในระบบเรา" /></แถวZ>
-            <หัวมีไอคอน รูป="☰" ห่างบน>ตั้งค่าอื่นๆ</หัวมีไอคอน>
-            <แถวZ label="ลายเซ็นอิเล็กทรอนิกส์"><span className="block pt-2 text-[13px] text-gray-400">ไม่มีในระบบเรา</span></แถวZ>
-            <แถวZ label="ภาษา"><select className={ปิด} disabled><option>ภาษาไทย</option></select></แถวZ>
-            <div className="text-center mt-6">
-              <button type="button" disabled title="จอนี้อ่านอย่างเดียว" className="rounded-full px-8 py-2 text-[13px] text-white bg-[#4165ed] opacity-40 cursor-not-allowed">บันทึก</button>
+        /* 📐 ผังตาม DOM ZORT /User/Profile (วัด 30 พ.ย. 2569 ที่ 1440): ป้าย x498 กว้าง 158 · ช่อง x670 กว้าง 443 ·
+           แถว y301/361/408/455 · หัวตอน y253/537 · ปุ่มบันทึกกลาง y702 · ค่าในช่องเป็นบัญชีหลังร้านเรา (data-zone — ต่างโดยตั้งใจ) */
+        <div className={`${การ์ด} !mt-0 font-['Kanit','Boon',sans-serif]`}>
+          <div className="relative pl-[266px] pr-6 pt-[34px] pb-[12px] text-[#3e3e3e]">
+            <div className="w-[615px] text-center">
+              <div className="flex justify-center h-[60px] items-center"><StMark size={90} /></div>
+              <span className="inline-flex items-center gap-1 mt-[26px] text-[14px] text-[#337ab7] cursor-not-allowed" title="ระบบเรายังไม่เก็บรูปบัญชี">🗑 ลบรูปภาพ</span>
+            </div>
+            <หัวZ>ข้อมูลส่วนตัว</หัวZ>
+            <แถวZORT ป้าย="ชื่อผู้ใช้งาน" สูง={60}><input data-zone="ค่าบัญชี (บัญชีหลังร้านเรา — ต่างโดยตั้งใจ)" className="w-[443px] h-[40px] border border-[#ced4da] rounded px-3 text-[14px] bg-white" readOnly value={role === 'admin' ? 'แอดมิน (เจ้าของร้าน)' : w?.name || (role === 'staff' ? 'พนักงาน' : '-')} /></แถวZORT>
+            <แถวZORT ป้าย="อีเมล"><span className="flex w-[443px] justify-between pt-[2px] text-[14px]"><span data-zone="ค่าบัญชี (บัญชีหลังร้านเรา — ต่างโดยตั้งใจ)" className="text-gray-400">ไม่มีในระบบเรา</span><span className="text-[#337ab7] cursor-not-allowed" title="บัญชีระบบเราผูกกับรหัสผ่าน ไม่ใช่อีเมล">ยืนยันอีเมล</span></span></แถวZORT>
+            <แถวZORT ป้าย="รหัสผ่าน"><span className="flex w-[443px] justify-between pt-[2px] text-[14px]"><span>******</span><span className="text-[#337ab7] cursor-not-allowed" title="เปลี่ยนรหัสที่หน้าผู้ใช้งาน (เจ้าของร้าน)">✎ เปลี่ยนรหัสผ่าน</span></span></แถวZORT>
+            <แถวZORT ป้าย="รหัสยืนยันสองขั้นตอน"><span className="inline-block w-[60px] h-[34px] rounded-full bg-[#ccc] relative cursor-not-allowed" title="ไม่มีในระบบเรา"><span className="absolute left-[4px] top-[4px] w-[26px] h-[26px] rounded-full bg-white" /></span></แถวZORT>
+            <หัวZ ห่างบน>ตั้งค่าอื่นๆ</หัวZ>
+            <แถวZORT ป้าย="ลายเซ็นอิเล็กทรอนิกส์"><span className="text-[15px] font-light text-[#337ab7] cursor-not-allowed" title="ไม่มีในระบบเรา">เพิ่มรูปภาพ</span></แถวZORT>
+            <แถวZORT ป้าย="ภาษา" สูง={70}><select disabled className="w-[200px] h-[40px] border border-[#ced4da] rounded px-3 text-[14px] bg-white"><option>ภาษาไทย</option></select></แถวZORT>
+            <div className="w-[629px] text-center">
+              <button type="button" disabled title="จอนี้อ่านอย่างเดียว — บัญชีหลังร้านเรา ไม่ใช่บัญชี ZORT" className="rounded-full w-[101px] h-[42px] text-[16px] text-white bg-[#4165ed] cursor-not-allowed">บันทึก</button>
             </div>
           </div>
         </div>
@@ -234,6 +241,25 @@ export default function SettingsProfilePage() {
         </>
         </ZortLookFold>
       )}
+    </div>
+  )
+}
+
+/** หัวตอนแบบ ZORT: วงกลมไอคอนฟ้าอ่อน + ตัวหนา 16 (y253/537 · วัด DOM 30 พ.ย.) */
+function หัวZ({ children, ห่างบน }: { children: React.ReactNode; ห่างบน?: boolean }) {
+  return (
+    <div className={`flex items-center gap-[8px] w-[615px] pl-[4px] ${ห่างบน ? 'mt-[36px]' : 'mt-[34px]'} mb-[19px]`}>
+      <span className="w-[30px] h-[30px] rounded-full bg-[#d0daff] grid place-items-center text-[#4165ed] text-[13px]">●</span>
+      <span className="text-[20px] font-medium ml-[2px]">{children}</span>
+    </div>
+  )
+}
+/** แถวแบบ ZORT: ป้ายกับช่องชิดบนเท่ากัน · ระยะต่อแถวตาม DOM ZORT (แถวช่องกรอก 60 · แถวทั่วไป 47) */
+function แถวZORT({ ป้าย, children, สูง = 47 }: { ป้าย: string; children: React.ReactNode; สูง?: number }) {
+  return (
+    <div className="flex items-start gap-0" style={{ height: สูง }}>
+      <span className="w-[158px] shrink-0 font-['Boon',sans-serif] text-[16px] font-medium leading-[23px]">{ป้าย}</span>
+      <div>{children}</div>
     </div>
   )
 }
