@@ -78,8 +78,19 @@ interface CoreChan {
   salesZortStyle?: number | null; unpaidAmount?: number | null; returnedAmount?: number | null
 }
 
-const thaiDay = (back = 0) =>
-  new Date(Date.now() + 7 * 3600e3 - back * 864e5).toISOString().slice(0, 10)
+const thaiDay = (back = 0, ฐานMs = Date.now()) =>
+  new Date(ฐานMs + 7 * 3600e3 - back * 864e5).toISOString().slice(0, 10)
+
+/** 🗓 ?asof=YYYY-MM-DD — ดูรายงาน 'ณ วันนั้น' (ใช้เทียบกับภาพ ZORT ที่ถ่ายวันนั้น · CEO 02:56 เทียบช่วงวันเดียวกัน)
+ *  ช่วง 'ย้อนหลัง N เดือน' คิดจากวันอ้างอิงนี้แทนวันนี้ · ไม่ถูกต้อง/อนาคต = ไม่ใช้ (กลับไปวันนี้) · จอขึ้นป้ายบอกเสมอ */
+function วันอ้างอิงจากลิงก์(): { iso: string; ms: number } | null {
+  if (typeof window === 'undefined') return null
+  const v = new URLSearchParams(window.location.search).get('asof') ?? ''
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null
+  const ms = Date.parse(`${v}T12:00:00+07:00`)
+  if (!Number.isFinite(ms) || ms > Date.now()) return null
+  return { iso: v, ms }
+}
 
 /** ดึงยอดรวมของช่วง — **ไม่ดึงแถวออเดอร์แล้ว** (แก้ 5 ก.ย. 2569)
  *  🔴 เดิมวนดึงทีละ 200 ใบ สูงสุด 12 หน้า = 2,400 ใบ มาบวกเป็นกราฟรายวันเองในเบราว์เซอร์
@@ -138,10 +149,12 @@ async function fetchRange(from: string, to: string, ยอดแบบZORT = fal
  *  ⚠️ **วันที่ไม่มีออเดอร์จะไม่มีแถวคืนมา** (ท่อเขียนเตือนไว้ในคำตอบเอง)
  *     ฝั่งกราฟต้องเติมวันว่างเป็น 0 เสมอ ไม่งั้นเส้นลากข้ามวันที่ขายไม่ได้
  *     แล้วกราฟจะดูเหมือนร้านขายได้ทุกวัน */
-async function fetchDaily(days: number) {
-  const res = await fetch(`/api/web/core?daily=1&days=${days}`)
+async function fetchDaily(days: number, ช่วง?: { from: string; to: string }) {
+  const res = await fetch(ช่วง ? `/api/web/core?daily=1&from=${ช่วง.from}&to=${ช่วง.to}` : `/api/web/core?daily=1&days=${days}`)
   const d = await res.json()
   if (!res.ok || d?.error) throw new Error(d?.error ?? `HTTP ${res.status}`)
+  /* ขอช่วงวันเอง ⇒ ต้องเห็น from/to สะท้อนกลับก่อนเชื่อ (ท่อรุ่นเก่าเมิน from/to แล้วตอบช่วงนับจากวันนี้ · CEO 02:57) */
+  if (ช่วง && (d?.from !== ช่วง.from || d?.to !== ช่วง.to)) throw new Error(`ท่อยอดรายวันไม่ได้ใช้ช่วง ${ช่วง.from}–${ช่วง.to} ที่ขอ`)
   return (Array.isArray(d.days) ? d.days : []) as { day: string; orders: number; sales: number }[]
 }
 
@@ -594,6 +607,8 @@ export default function SalesReportPage() {
   const [whItems, setWhItems] = useState<{ sku: string; name: string; qty: number; amount: number }[] | null>(null)
   const [whItemsErr, setWhItemsErr] = useState('')
   const [report, setReport] = useState<Report | null>(null)
+  /** วันอ้างอิงจาก ?asof= (ว่าง = วันนี้) — ใช้ขึ้นป้ายบอกบนจอ */
+  const [ณวัน, setณวัน] = useState('')
   /* 📄 เลขหน้าของตารางยอดขายรายสินค้า (โหมดเหมือน ZORT) — ZORT ไล่ได้ทุกรหัส หน้าละ 10 เรียงตามยอดขาย (REA+ภาพ /Dashboard/SalesReport 20 ต.ค. 2569)
      หน้าแรกใช้ 10 แถวที่โหลดมากับรายงาน · หน้าอื่นยิง topproducts เองด้วยช่วงเดียวกัน (ท่อรับ offset/limit · ทดสอบแล้ว 5+4=9 ไม่ซ้ำ) */
   const [สินค้าหน้า, setสินค้าหน้า] = useState<{ offset: number; rows: Report['topProducts']; err: string }>({ offset: 0, rows: null, err: '' })
@@ -630,14 +645,17 @@ export default function SalesReportPage() {
     setLoading(true)
     setError('')
     try {
-      const to = thaiDay(0)
+      const อ้างอิง = วันอ้างอิงจากลิงก์()
+      setณวัน(อ้างอิง?.iso ?? '')
+      const ฐาน = อ้างอิง?.ms ?? Date.now()
+      const to = thaiDay(0, ฐาน)
       /* ช่วงแบบ ZORT (ต้นเดือน) ⇒ แปลงเป็นจำนวนวันจริงของช่วง แล้วใช้ `d` ตัวเดียวทั้งฟังก์ชัน
          (ยอดเทียบช่วงก่อน · กราฟรายวัน · ยอดรายวันจากท่อ ต้องยาวเท่ากันหมด ไม่งั้นเทียบคนละขนาด) */
-      const ต้นเดือน = ต้นเดือนย้อนหลังแบบZORT(PERIODS.find((p) => p.days === เลือก)?.เดือนแบบZORT)
+      const ต้นเดือน = ต้นเดือนย้อนหลังแบบZORT(PERIODS.find((p) => p.days === เลือก)?.เดือนแบบZORT, ฐาน)
       const d = ต้นเดือน ? Math.round((Date.parse(to) - Date.parse(ต้นเดือน)) / 86400000) + 1 : เลือก
-      const from = thaiDay(d - 1)
-      const prevTo = thaiDay(d)
-      const prevFrom = thaiDay(d * 2 - 1)
+      const from = thaiDay(d - 1, ฐาน)
+      const prevTo = thaiDay(d, ฐาน)
+      const prevFrom = thaiDay(d * 2 - 1, ฐาน)
 
       const [cur, prev, best, daily] = await Promise.all([
         fetchRange(from, to, true),
@@ -646,7 +664,7 @@ export default function SalesReportPage() {
         fetch(`/api/web/core?list=topproducts&from=${from}&to=${to}&limit=10${เหมือนZORT ? '&sort=amount' : ''}`)
           .then((r) => r.json())
           .catch(() => null),
-        fetchDaily(d),
+        fetchDaily(d, อ้างอิง ? { from, to } : undefined),
       ])
       /* 🔴 **เลิกนับใบคืนเองแล้ว** — ท่อคิดมาให้ในคำขอเดียวกับยอดขาย (15 ก.ย. 2569)
          ของเดิมวนดึง `list=returnorders` ทุกหน้าแล้วจับคู่เองในเบราว์เซอร์ ซึ่งมีปัญหาสองชั้น:
@@ -897,6 +915,8 @@ export default function SalesReportPage() {
             ? (report ? `${PERIODS.find((p) => p.days === days)?.label ?? ''} (${วันตัวเลข(report.range.from)} - ${วันตัวเลข(report.range.to)})`.trim() : '')
             : <>{report ? `${thaiDate(report.range.from)} – ${thaiDate(report.range.to)}` : ''} · อัพเดต {refreshed.toLocaleTimeString('th-TH')}</>}
         </span>
+        {/* 🗓 ดูย้อน ณ วันที่ (?asof=) — ต้องบอกบนจอเสมอ ห้ามให้ดูเหมือนตัวเลขวันนี้ */}
+        {ณวัน && <span className="text-[12.5px] font-semibold text-amber-700" title="เปิดผ่านลิงก์ ?asof= — ตัวเลขทั้งหน้าเป็นของช่วงนั้น ไม่ใช่วันนี้">⚠️ ดูย้อน ณ {วันตัวเลข(ณวัน)}</span>}
         {/* ② ลิงก์ "ค้นหาขั้นสูง" — ZORT มีตรงนี้ (สเปกข้อ 2)
             🔴 **ห้ามเป็นลิงก์หลอก** ⇒ กดแล้วต้องได้คำตอบว่าตอนนี้กรองอะไรได้จริงบ้าง */}
         <button
