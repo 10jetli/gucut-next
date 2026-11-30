@@ -971,7 +971,8 @@ export default function SalesReportPage() {
                   <CostStateNote ประตู={ประตูกำไร}
                     ช่วง={report ? `${thaiDate(report.range.from)} – ${thaiDate(report.range.to)}` : undefined} />
                   </div>
-                  <div className="flex flex-col items-center justify-center py-8">
+                  {/* 📐 ZORT วางยอดกลางการ์ดสูง (ภาพ /Dashboard/SalesReport 30 พ.ย. 2569) */}
+                  <div className={`flex flex-col items-center justify-center ${เหมือนZORT ? 'pt-[90px] pb-8' : 'py-8'}`}>
                     {/* 🔴 **ท่อไม่ส่งตัวเลขมา ≠ ยอดเป็นศูนย์** (เจอด้วยท่อปลอมโหมด partialgood 16 ก.ย. 2569)
                         เดิมจอเขียน "0 ใบ · เฉลี่ยใบละ 0 บาท" เมื่อ `totals` ขาดช่อง
                         ⇒ ยืนยันเลข 0 เป็นข้อเท็จจริงทั้งที่แค่ยังไม่รู้ · เลข 0 บนจอเงินคือเลขที่แพงที่สุด
