@@ -33,6 +33,7 @@
 //          เพราะเซิร์ฟเวอร์ปิดมาก่อนถึงจอ — ไฟล์จึงไม่มีทางมีเลขเต็ม **และห้ามทำทางให้มี**
 //    ③ เดินลึกเกินแถวที่ 500 โดยไม่ค้นหา เซิร์ฟเวอร์จะตอบ needQuery — ต้องอธิบายให้คนใช้เข้าใจ
 //       ไม่ใช่โชว์ตารางว่างเฉย ๆ (ตาข่ายกันไล่ดึงทั้งฐานทีละหน้า)
+import ZortPopupLink from '@/components/zort/ZortPopupLink'
 import { HEAD_BTN } from '@/components/zort/headBtn'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import SortHead, { SortNotApplied, type สถานะเรียง } from '@/components/zort/SortHead'
@@ -311,11 +312,7 @@ export default function CoreContactsPage() {
             <ImportButton kind="contact" />
             {/* ชี้หน้าจริง 14 ก.ย. 2569 — ปุ่มส่งจริงในหน้านั้นยังปิด แต่ซ้อมได้เต็มที่
                 ซึ่งต่างจาก "ยังไม่ได้ทำ" คนละเรื่อง */}
-            <Link href="/core/customers/new"
-              className={HEAD_BTN}
-              style={{ background: '#4165ed' }}>
-              เพิ่มผู้ติดต่อใหม่
-            </Link>
+            <ZortPopupLink คีย์="contact-add" href="/core/customers/new" หน้าเต็ม>เพิ่มผู้ติดต่อใหม่</ZortPopupLink>
           </>
         }
       />

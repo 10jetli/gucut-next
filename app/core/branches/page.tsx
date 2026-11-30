@@ -9,6 +9,7 @@
 //    รวมกันเมื่อไหร่ จะมีคนเปิดบิลขายจากโกดังได้ ซึ่งไม่ตรงกับที่ร้านทำจริง
 //    ⇒ อ่านธง `isPos` จากเซิร์ฟเวอร์ **ห้ามเดาจากรหัส** วันหนึ่งร้านเพิ่มคลัง
 //      รหัสจะไม่ใช่ KLD/ANJ อีก แล้วการเดาจะพังเงียบ ๆ
+import ZortPopupLink from '@/components/zort/ZortPopupLink'
 import { HEAD_BTN, HEAD_BTN_GHOST } from '@/components/zort/headBtn'
 import { useCallback, useEffect, useState } from 'react'
 import SortHead, { type สถานะเรียง } from '@/components/zort/SortHead'
@@ -212,11 +213,7 @@ export default function CoreBranchesPage() {
             {เหมือนZORT && (
               <button type="button" disabled title="ยังนำเข้าคลังจากไฟล์ไม่ได้ — หน้านำเข้าของเรายังไม่รับชนิดนี้" className={`${HEAD_BTN_GHOST} cursor-not-allowed`}>นำเข้าไฟล์ (Excel)</button>
             )}
-            <Link href="/core/branches/new"
-              className={HEAD_BTN}
-              style={{ background: '#4165ed' }}>
-              เพิ่มคลังสินค้า/สาขา
-            </Link>
+            <ZortPopupLink คีย์="warehouse-add" href="/core/branches/new" หน้าเต็ม>เพิ่มคลังสินค้า/สาขา</ZortPopupLink>
           </>
         }
       />
