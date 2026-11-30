@@ -37,6 +37,7 @@ try {
   writeFileSync(join(bl, 'package.json'), '{"name":"@netlify/blobs","type":"module","main":"index.js"}')
   writeFileSync(join(bl, 'index.js'), `
 const ถัง = new Map();
+globalThis.__ถังเทส = ถัง;  // ให้เทสอ่านค่าเก็บดิบได้ (ข้อ ⑤ เกลือประจำคน)
 export function getStore() {
   return {
     async list({ prefix } = {}) {
@@ -103,14 +104,25 @@ export function getStore() {
   {
     /* ถ้าไม่มีเกลือประจำคน คนที่ใช้รหัสเหมือนกันจะมีค่าเก็บเหมือนกัน
        ⇒ ใครที่อ่านฐานได้จะรู้ทันทีว่าสองคนนี้ใช้รหัสเดียวกัน */
+    /* 🔄 เปลี่ยน 1 ธ.ค. 2569: รหัสซ้ำคนอื่นถูกปฏิเสธแล้ว (CEO 01:10 P1 — หน้าล็อกอินใช้รหัสอย่างเดียวบอกว่าเป็นใคร
+       ซ้ำ = เข้าเป็นอีกคน) ⇒ ทดสอบเกลือด้วยการอ่านค่าเก็บดิบแทน: สองคนต้องได้เกลือคนละชุด
+       ⚠️ เดิมข้อนี้เพิ่มสองคนรหัสเดียวกัน — ด่านรอบ 31 ตกเพราะข้อนี้ ไม่ใช่ของเสีย */
     const a = await addStaffUser('ฝาแฝดหนึ่ง', 'รหัสเหมือนกันเป๊ะ')
     const b = await addStaffUser('ฝาแฝดสอง', 'รหัสเหมือนกันเป๊ะ')
-    /* ⚠️ ข้อนี้เคยถูก "ข้าม" เพราะรันหลังข้อเพดาน แล้วเพิ่มผู้ใช้ไม่ได้
-       ⇒ ข้อที่ถูกข้ามคือข้อที่ไม่ได้ทดสอบอะไร แต่ยังนับว่าผ่าน ⇒ ย้ายมาก่อนข้อเพดาน */
-    ok('เพิ่มคนที่ใช้รหัสเดียวกันได้ทั้งสองคน', a.ok === true && b.ok === true,
-      JSON.stringify([a, b]).slice(0, 140))
+    const c = await addStaffUser('ฝาแฝดสาม', 'รหัสอีกแบบหนึ่ง')
+    ok('คนแรกเพิ่มได้', a.ok === true, JSON.stringify(a).slice(0, 140))
+    ok('🔴 คนที่สองรหัสซ้ำ ⇒ ถูกปฏิเสธ', b.ok === false, JSON.stringify(b).slice(0, 140))
+    ok('คนที่สามรหัสต่าง ⇒ เพิ่มได้', c.ok === true, JSON.stringify(c).slice(0, 140))
+    const ดิบ = []
+    const ไล่ = (v) => { if (Array.isArray(v)) v.forEach(ไล่); else if (v && typeof v === 'object') { if (typeof v.salt === 'string' && v.name) ดิบ.push(v); else Object.values(v).forEach(ไล่) } }
+    for (const v of globalThis.__ถังเทส.values()) ไล่(typeof v === 'string' ? (() => { try { return JSON.parse(v) } catch { return null } })() : v)
+    const sa = ดิบ.find((u) => u.name === 'ฝาแฝดหนึ่ง')?.salt
+    const sc = ดิบ.find((u) => u.name === 'ฝาแฝดสาม')?.salt
+    ok('อ่านเกลือจากค่าเก็บได้ทั้งสองคน', !!sa && !!sc, `พบ ${ดิบ.length} บันทึก`)
+    ok('เกลือคนละชุด (ไม่ใช่เกลือร่วมทั้งระบบ)', !!sa && !!sc && sa !== sc)
+    ok('ไม่มีคนชื่อ ฝาแฝดสอง ในค่าเก็บ (ถูกปฏิเสธจริง ไม่ใช่แค่คืน false)', !ดิบ.some((u) => u.name === 'ฝาแฝดสอง'))
     const เจอ = await findStaffUserByPassword('รหัสเหมือนกันเป๊ะ')
-    ok('รหัสซ้ำกันยังเข้าได้ (เจอคนใดคนหนึ่ง)', !!เจอ, JSON.stringify(เจอ))
+    ok('รหัสของคนแรกยังเข้าได้ และเป็นคนแรก', เจอ?.id === a.user?.id, JSON.stringify(เจอ))
   }
   console.log('⑥ เพดานจำนวนผู้ใช้ — ต้องกันจริง ไม่ใช่เขียนไว้เฉย ๆ')
   {

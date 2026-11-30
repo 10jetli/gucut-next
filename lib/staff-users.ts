@@ -277,7 +277,8 @@ export async function resetStaffUserPassword(id: string, now = new Date()): Prom
     const v = { ...u, salt: b64(salt), hash, iter: ITER, tokenVersion: (Number(u.tokenVersion) || 0) + 1, mustChange: true, tempExpires: new Date(now.getTime() + TEMP_PASS_TTL_MS).toISOString() }
     return { ok: true, u: v, ผล: publicView(v) }
   })
-  if (!r.ok) return { ok: false, error: r.error, status: r.status ?? 500 }
+  /* `'error' in r` ไม่ใช่ `!r.ok` — เทส staff-users คอมไพล์ไฟล์นี้เดี่ยว ๆ แบบไม่ strict ซึ่งไม่แคบ union ด้วย boolean (ด่านรอบ 31 ตก) */
+  if ('error' in r) return { ok: false, error: r.error, status: r.status ?? 500 }
   return { ok: true, temp, user: r.ผล }
 }
 
@@ -304,7 +305,7 @@ export async function changeOwnStaffPassword(id: string, newPassword: string, op
     delete v.tempExpires
     return { ok: true, u: v, ผล: { version: v.tokenVersion as number, user: publicView(v) } }
   })
-  if (!r.ok) return { ok: false, error: r.error, status: r.status }
+  if ('error' in r) return { ok: false, error: r.error, status: r.status }  /* `in` แทน `!r.ok` — เหตุเดียวกับข้างบน */
   return { ok: true, version: r.ผล.version, user: r.ผล.user }
 }
 
