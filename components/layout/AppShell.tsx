@@ -1,9 +1,10 @@
 'use client'
 // โครงหน้าหลักของระบบ: Sidebar + TopBar + MobileNav + พื้นที่เนื้อหา
 // state การย่อ/ขยาย sidebar และการกางเมนูย่อยอยู่ที่นี่
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { getNavItems } from '@/lib/nav-config'
+import { เรียงแบบZORT } from '@/lib/เมนูเรียงแบบzort'
 import Sidebar from './Sidebar'
 import TopBar from './TopBar'
 import { MobileHeader, MobileBottomNav, MobileDrawer } from './MobileNav'
@@ -51,7 +52,9 @@ export default function AppShell({ children, role }: AppShellProps) {
   const [ready, setReady] = useState(false)
   const [hiddenGroups, setHiddenGroups] = useState<Record<string, boolean>>({})
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const navItems = getNavItems(role)
+  /* 📐 โหมด ZORT: เมนูที่ ZORT ไม่มีย้ายไปกลุ่ม 'เมนูเสริมของ GUCUT' ท้ายสุด (CEO 30 พ.ย. 2569) · พนักงานเห็นเมนูเดียวเหมือนเดิม
+     useMemo: รายการใหม่ทุก render จะทำให้ effect ที่พึ่ง navItems วิ่งซ้ำไม่จบ */
+  const navItems = useMemo(() => (เหมือนZORT && role !== 'staff' ? เรียงแบบZORT(getNavItems(role)) : getNavItems(role)), [role])
 
   // ⚠️ **ทุกกลุ่มต้องกางไว้เป็นค่าเริ่มต้น** — ของเดิมเป็นเมนูแบน เห็นทุกอันพร้อมกัน
   //    พอจัดเป็นกลุ่มแบบ ZORT แล้วตั้งค่าเริ่มต้นเป็นพับ เจ้าของร้านทักทันทีว่า

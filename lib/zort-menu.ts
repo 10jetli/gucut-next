@@ -67,6 +67,11 @@ export interface SoonPage {
 export const SOON: Record<string, SoonPage> = {
   /* ── ลิงก์ท้ายหน้าแบบ ZORT (Log · SMS Log · VerifySlip Log · Accounting Log · ไฟล์ส่งออก) — ท่านประธานสั่ง 30 พ.ย. 2569 ผ่าน CEO
         เป็นประวัติในบัญชี ZORT เอง ไม่มี API ⇒ หน้าว่างพร้อมเหตุ (ไม่ต่อของจริง) */
+  'zort-package-main': { title: 'แพ็คเกจหลัก', what: 'แพ็คเกจหลักของบัญชี ZORT', meanwhile: 'ดูที่ ZORT — เป็นเรื่องค่าบริการบัญชี ZORT ไม่ใช่ข้อมูลร้าน API ไม่เปิดให้' },
+  'zort-package-addon': { title: 'แพ็คเกจเสริม', what: 'แพ็คเกจเสริมของบัญชี ZORT', meanwhile: 'ดูที่ ZORT — เป็นเรื่องค่าบริการบัญชี ZORT ไม่ใช่ข้อมูลร้าน API ไม่เปิดให้' },
+  'zort-package-extension': { title: 'ส่วนเสริม', what: 'ส่วนเสริมที่ซื้อเพิ่มในบัญชี ZORT', meanwhile: 'ดูที่ ZORT — เป็นเรื่องค่าบริการบัญชี ZORT ไม่ใช่ข้อมูลร้าน API ไม่เปิดให้' },
+  'zort-package-mine': { title: 'แพ็คเกจของคุณ', what: 'แพ็คเกจที่บัญชี ZORT ใช้อยู่', meanwhile: 'ดูที่ ZORT — เป็นเรื่องค่าบริการบัญชี ZORT ไม่ใช่ข้อมูลร้าน API ไม่เปิดให้' },
+  'zort-package-history': { title: 'ประวัติการสั่งซื้อ', what: 'ประวัติการซื้อแพ็คเกจของบัญชี ZORT', meanwhile: 'ดูที่ ZORT — เป็นเรื่องค่าบริการบัญชี ZORT ไม่ใช่ข้อมูลร้าน API ไม่เปิดให้' },
   'zort-log': { title: 'Log', what: 'ประวัติการใช้งานในบัญชี ZORT', meanwhile: 'ดูที่ ZORT — API ของ ZORT ไม่เปิดประวัติการใช้งาน' },
   'zort-sms-log': { title: 'SMS Log', what: 'ประวัติการส่ง SMS จากบัญชี ZORT', meanwhile: 'ดูที่ ZORT — API ของ ZORT ไม่เปิดประวัติ SMS' },
   'zort-verifyslip-log': { title: 'VerifySlip Log', what: 'ประวัติการตรวจสลิปอัตโนมัติของ ZORT', meanwhile: 'ดูที่ ZORT — API ของ ZORT ไม่เปิดประวัติตรวจสลิป' },

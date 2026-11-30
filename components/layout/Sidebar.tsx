@@ -117,7 +117,7 @@ export default function Sidebar({
                     className={`w-full flex items-center ${เหมือนZORT ? 'gap-[13px] py-[9px]' : 'gap-2.5 py-[8.5px]'} text-[16px] leading-6 transition-colors ${
                       collapsed ? 'justify-center px-0' : 'px-3'
                     } ${open ? 'text-white font-normal' : 'text-[#ced4da] font-extralight hover:bg-white/10'}`}
-                    style={open ? { borderBottom: `2px solid ${GROUP_LINE}`, paddingBottom: เหมือนZORT ? '7px' : '6.5px' } /* เส้น 2px กินความสูง ⇒ ลด padding ล่างให้รวม 41 เท่า ZORT */ : undefined} aria-expanded={open}
+                    style={open && !เหมือนZORT ? { borderBottom: `2px solid ${GROUP_LINE}`, paddingBottom: '6.5px' } /* เส้น 2px กินความสูง ⇒ ลด padding ล่างให้รวม 41 เท่า ZORT */ : undefined} aria-expanded={open}
                   >
                     {/* 📐 โหมดเหมือน ZORT: ไอคอนเส้น 20 สีตามตัวหนังสือ (วาดเอง · NavIcon) · โหมดปกติคงอีโมจิ */}
                     <span className={เหมือนZORT ? 'w-5 h-5 grid place-items-center shrink-0 mr-1' : 'text-[16px] w-5 text-center shrink-0'}>{เหมือนZORT ? <NavIcon k={item.icon} /> : item.icon}</span>
@@ -145,7 +145,7 @@ export default function Sidebar({
                   </button>
                   {/* กางลงมาในแถบเดียวกัน — ZORT ไม่ใช้ flyout · ทั้งบล็อกเป็นพื้นน้ำเงินเข้ม */}
                   {open && (
-                    <div className="py-1">
+                    <div className={เหมือนZORT ? 'pt-[2px] pb-1' : 'py-1'}>{/* ZORT ไม่มีเส้นใต้หัวกลุ่ม · ลูกแถวแรกกลางที่ y255 (วัด DOM 30 พ.ย.) */}
                       {item.children!.map((c) => {
                         const active = isActive(c.href) && !(c.href === '/bills' && pathname !== '/bills')
                         // ระยะห่าง/ขนาดวัดจากภาพซูมของ ZORT — ลูกเมนูตัวโตเกือบเท่าหัวข้อ
