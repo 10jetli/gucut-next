@@ -1551,8 +1551,10 @@ export default function CoreSalesPage() {
                            `overflow: visible` **ไม่มีจุดไข่ปลา** ⇒ ชื่อยาวเขาขึ้นบรรทัดใหม่ ไม่ได้ถูกตัดทิ้ง
                            ของเดิมเราใช้ `truncate` ⇒ ชื่อลูกค้าที่ยาวกว่าช่อง **หายไปจากสายตาโดยไม่มีอะไรบอก** */}
                     <td className={`${TD} break-words`}>{r.customer
-                      ? (เหมือนZORT ? <Link href={`/core/customers/detail?name=${encodeURIComponent(r.customer)}`} onClick={(e) => e.stopPropagation()} className="text-[#337ab7] hover:underline">{r.customer}</Link> : r.customer)
-                      : '—'}</td>{/* ZORT: ชื่อลูกค้าเป็นลิงก์สีน้ำเงิน (computed style /Sell/list 1 ธ.ค.) */}
+                      ? (เหมือนZORT && !r.customer.includes('*') ? <Link href={`/core/customers/detail?name=${encodeURIComponent(r.customer)}`} onClick={(e) => e.stopPropagation()} className="text-[#337ab7] hover:underline">{r.customer}</Link> : r.customer)
+                      : '—'}</td>{/* ZORT: ชื่อลูกค้าเป็นลิงก์สีน้ำเงิน (computed style /Sell/list 1 ธ.ค.)
+                        🔒 แถวขายไม่มีรหัสลูกค้า ⇒ ลิงก์ด้วยชื่อ (หน้า detail เตือน 'ชื่อซ้ำกันหลายราย' เองเมื่อเปิดด้วยชื่อ · แบบเดียวกับหน้ารับคืน/รายงานลูกค้า)
+                        ชื่อที่มาร์เก็ตเพลสปิดบางส่วน (มี *) ไม่ทำลิงก์ — จับคู่ไปผิดคนได้ (ผู้ตรวจ 03:57 P2) */}
                     <td className={`${TD} max-w-[120px]`}><ChannelTag name={r.channel} /></td>
                     {/* ⚠️ ไม่มีข้อมูลให้ขีด ห้ามเว้นว่าง — ช่องว่างอ่านได้ว่า "ไม่มีขนส่ง" */}
                     <td className={`${TD} break-words`} title={r.tracking_no || ''}>

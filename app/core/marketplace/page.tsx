@@ -282,8 +282,8 @@ export default function MarketplaceDashboardPage() {
                       {hasNumber ? fmtNum(listed) : '—'}
                     </span>
                   </div>
-                  {ป้ายยก(p.id)}
                   </>}
+                  {ป้ายยก(p.id)}
 
                   {typeof c?.variants === 'number' && (
                     <p className="text-[11.5px] text-gray-500 mt-1.5">
