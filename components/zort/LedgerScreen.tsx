@@ -843,7 +843,7 @@ export default function LedgerScreen({
           ขึ้นเฉพาะตอนมีแถวจริง (ไม่มีแถว = ไฟล์เปล่า แย่กว่าไม่มีปุ่ม) · ส่งออกจากแถวที่ดึงมาแล้ว
           🔴 total ส่งเลขทั้งชุดของ ZORT ⇒ ดึงได้ไม่ครบ ด่าน exportBlocked ไม่ให้ไฟล์ออก (ไม่ใช่ได้ไฟล์ครึ่งเดียวเงียบ ๆ) */}
       {zortAnswered && rows!.length > 0 && zortList && ROW_MAPS[zortList] && (
-        <div className="mt-3 flex items-center gap-2">
+        <div className={`${เหมือนZORT ? 'mt-[20px]' : 'mt-3'} flex items-center gap-2`}>
           <ExportButton
             label="📗 Export to Excel"
             spec={{
@@ -861,13 +861,13 @@ export default function LedgerScreen({
           ของเราไม่มีแถว = ไฟล์เปล่า ⇒ วาดเป็นปุ่มกดไม่ได้พร้อมเหตุ (ไม่ใช่ปุ่มหลอก) */}
       {/* ⚖️ ตัดสินจากยอดทั้งชุดที่ ZORT บอก (zCount) ไม่ใช่แถวที่ดึงมา — เลขเพื่อแสดงผลห้ามใช้ตัดสิน */}
       {เหมือนZORT && zortAnswered && (zCount ?? rows!.length) === 0 && zortList && ROW_MAPS[zortList] && (
-        <div className="mt-3 flex items-center gap-2">
+        <div className={`${เหมือนZORT ? 'mt-[20px]' : 'mt-3'} flex items-center gap-2`}>
           <EmptyExportButton title={title} header={cols.map((c) => c.label)} ที่มา="ถาม ZORT สดแล้วตอบว่าไม่มีรายการ" เมนู={zortList === 'incomes' || zortList === 'expenses' || zortList === 'returnpurchaseorders'} />
         </div>
       )}
 
       {เหมือนZORT && มีปุ่มส่งออกZORT && sumSeenAt && (cantRead || zUnknown) && (
-        <div className="mt-3 flex items-center gap-2">
+        <div className={`${เหมือนZORT ? 'mt-[20px]' : 'mt-3'} flex items-center gap-2`}>
           <EmptyExportButton title={title} header={cols.map((c) => c.label)}
             ที่มา={`ระบบเราอ่านข้อมูลชุดนี้จาก ZORT ไม่ได้ · ที่จอ ZORT เมื่อ ${thaiDate(sumSeenAt)} ไม่มีรายการ (ไม่ใช่การนับสด)`} />
         </div>

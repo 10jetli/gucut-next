@@ -8,7 +8,7 @@ export default function ZortFooter() {
   if (!เหมือนZORT) return null
   const L = 'text-[#337ab7] hover:underline'
   return (
-    <footer className="text-center font-['Boon',sans-serif] text-[13px] text-[#3e3e3e] pt-[45px] pb-8 leading-[22px]">
+    <footer className="text-center font-['Boon',sans-serif] text-[14px] font-light text-[#3e3e3e] pt-[35px] pb-8 leading-[20px]">
       <p>
         Copyright © 2026 บริษัท ศีตกาล เทรดดิ้ง จำกัด All rights reserved.{' '}
         <Link href="/core/soon/zort-log" className={L}>Log</Link>{'   '}
@@ -16,7 +16,8 @@ export default function ZortFooter() {
         <Link href="/core/soon/zort-verifyslip-log" className={L}>VerifySlip Log</Link>{' '}
         <Link href="/core/soon/zort-accounting-log" className={L}>Accounting Log</Link>
       </p>
-      <p className="mt-2">
+      {/* ZORT วัด DOM 30 พ.ย.: บรรทัด Copyright → Privacy ห่าง 39px (บรรทัด 20 + เว้น 19) · ตัว 14 บาง */}
+      <p className="mt-[19px]">
         <a href="https://gucut.com/policy/privacy/" className={L}>Privacy Policy</a> | <a href="https://gucut.com/policy/terms/" className={L}>Terms and Conditions</a>
       </p>
       <p><a href="https://gucut.com" className={`${L} underline`}>www.gucut.com</a></p>

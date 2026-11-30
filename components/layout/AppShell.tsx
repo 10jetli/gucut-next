@@ -182,7 +182,7 @@ export default function AppShell({ children, role }: AppShellProps) {
           แล้วช่องว่างบน 30 ⇒ หัวจอ y=82 · ของเรา = แถบบน 52 + 6 ตรงนี้ + padding ของเพจ 24 = 82
           (ท่าเดียวกับ margin ซ้าย 206 ข้างบน) ⚠️ แถบป้ายใช้แทน ZORT ดันลงอีกเท่าความสูงของมัน — ZORT ไม่มีแถบนี้
           ⇒ โหมดเหมือน ZORT: ย้ายแถบป้ายไปติดขอบล่าง (CEO ตัดสิน 19 ต.ค. 2569) ⇒ หัวจอ y=82 */}
-      <main className={`${mainMl} md:pt-[58px] ${anim}`}><ZortReadyBar />{children}<ZortReadyBar ตำแหน่ง="ท้าย" /><ZortFooter /><ZortNotesToggle /><ZortWidgets /></main>
+      <main className={`${mainMl} md:pt-[58px] ${เหมือนZORT && !collapsed ? 'md:pr-[6px]' : ''} ${anim}`}>{/* pr 6: ขวาก็ต้อง 30 เท่า ZORT (24+6) — วัด DOM 30 พ.ย. ปุ่มหัวจอเดิมเกินขวา 6px */}<ZortReadyBar />{children}<ZortReadyBar ตำแหน่ง="ท้าย" /><ZortFooter /><ZortNotesToggle /><ZortWidgets /></main>
 
       <MobileBottomNav navItems={navItems} onMenu={() => setDrawerOpen(true)} />
       <MobileDrawer navItems={navItems} open={drawerOpen} onClose={() => setDrawerOpen(false)} />

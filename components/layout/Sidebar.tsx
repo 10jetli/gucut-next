@@ -153,7 +153,7 @@ export default function Sidebar({
                         // ⚠️ เมนูที่ยังไม่ได้ทำเนื้อหา (soon) แสดง **จางกว่า** ของที่ใช้ได้จริง
                         //    เจ้าของร้านสั่งให้เมนูครบก่อน เนื้อหาใส่ทีหลัง — ถ้าดูไม่ออกว่าอันไหนพร้อม
                         //    คนใช้จะเสียเวลากดหาทีละอัน
-                        const cls = `flex items-center gap-1.5 py-[7px] pl-10 pr-3 text-[14px] leading-6 font-light transition-colors ${
+                        const cls = `flex items-center gap-1.5 ${เหมือนZORT ? 'py-[7px] pl-[50px]' : 'py-[7px] pl-10'} pr-3 text-[14px] leading-6 font-light transition-colors ${
                           active
                             ? 'text-white'
                             : c.soon
@@ -240,16 +240,17 @@ export default function Sidebar({
              การ์ดนี้จึงเป็นทางเข้าเฉย ๆ ไม่ยิงอะไรตอนโหลดหน้า และ **ห้ามเขียนว่า "ทุกระบบปกติ"**
              เพราะเราไม่ได้ตรวจ — เขียนแบบนั้นคือจอที่โกหก */}
       {!collapsed && (
-        <div className="p-2 shrink-0">
+        /* 📐 โหมด ZORT (วัด DOM 30 พ.ย.): กล่องเริ่ม y813 x10 กว้าง 180 สูง 160 ล้นขอบจอล่าง ⇒ ช่องสูง 87 ตัดส่วนเกิน */
+        <div className={เหมือนZORT ? 'h-[87px] overflow-hidden px-[10px] shrink-0' : 'p-2 shrink-0'}>
           <Link
             href="/web/status"
-            className="block rounded-lg bg-white px-3 py-2.5 hover:bg-gray-50 transition-colors shadow-sm"
+            className={เหมือนZORT ? 'block rounded-[10px] bg-white p-[10px] min-h-[160px] hover:bg-gray-50' : 'block rounded-lg bg-white px-3 py-2.5 hover:bg-gray-50 transition-colors shadow-sm'}
           >
             {/* 📐 ผังกล่องท้ายเมนูแบบ ZORT (ปุ่ม แจ้งเตือน | อัพเดต) — หุ่นนิ่ง · เนื้อหาเป็นสถานะระบบของเรา ไม่เขียนว่า 'ทุกระบบปกติ' เพราะไม่ได้ตรวจ */}
             {เหมือนZORT && (
               <span className="flex gap-1 mb-2" title="เครื่องมือของ ZORT — ไม่ได้ใช้ในระบบนี้">
-                <span className="flex-1 text-center text-[11px] rounded-full bg-[#1f2a5c] text-white py-1">แจ้งเตือน</span>
-                <span className="flex-1 text-center text-[11px] rounded-full bg-gray-100 text-gray-500 py-1">อัพเดต</span>
+                <span className="flex-1 h-[29px] grid place-items-center text-[13px] font-light rounded-full bg-[#1f2a5c] text-white">แจ้งเตือน</span>
+                <span className="flex-1 h-[29px] grid place-items-center text-[13px] font-light rounded-full bg-gray-100 text-gray-500">อัพเดต</span>
               </span>
             )}
             <p className="text-[12.5px] font-semibold text-gray-700">สถานะระบบ</p>
