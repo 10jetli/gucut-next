@@ -9,7 +9,8 @@ export default function ZortFooter() {
   const L = 'text-[#337ab7] hover:underline'
   return (
     <footer className="text-center font-['Boon',sans-serif] text-[14px] font-light text-[#3e3e3e] pt-[35px] pb-8 leading-[20px]">
-      <p>
+      {/* data-zone: ตัวถ่ายภาพเทียบอ่านกรอบบรรทัดนี้ไปเป็นโซนยกเว้นรายหน้า (ชื่อบริษัท = ต่างโดยตั้งใจที่ท่านอนุมัติ · บรรทัดจัดกลางจึงเลื่อนทั้งบรรทัด) */}
+      <p data-zone="ชื่อบริษัทท้ายหน้า">
         Copyright © 2026 บริษัท ศีตกาล เทรดดิ้ง จำกัด All rights reserved.{' '}
         <Link href="/core/soon/zort-log" className={L}>Log</Link>{'   '}
         <Link href="/core/soon/zort-sms-log" className={L}>SMS Log</Link>{' '}
@@ -20,7 +21,7 @@ export default function ZortFooter() {
       <p className="mt-[19px]">
         <a href="https://gucut.com/policy/privacy/" className={L}>Privacy Policy</a> | <a href="https://gucut.com/policy/terms/" className={L}>Terms and Conditions</a>
       </p>
-      <p><a href="https://gucut.com" className={`${L} underline`}>www.gucut.com</a></p>
+      <p data-zone="เว็บของเราท้ายหน้า"><a href="https://gucut.com" className={`${L} underline`}>www.gucut.com</a></p>
     </footer>
   )
 }

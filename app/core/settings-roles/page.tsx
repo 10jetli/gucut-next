@@ -71,7 +71,7 @@ export default function SettingsRolesPage() {
       {/* 📐 โหมดเหมือน ZORT: กล่องตารางค่าเดียวกับ TableWrap ร่วม (หัวเทา #e8ecef · ไม่มีขอบ · เงาน้ำเงินจาง · แถวสูง 41.3) */}
       {/* 📏 21 ต.ค. 2569 ภาพ ZORT /Setting/UserRolelist (1600 = 1280×1.25): กล่องเริ่ม y165 · แถวสูง 36 (ไม่ใช่ 41.3 ของจอรายการทั่วไป) · ของเรา 160 / 41
           ⇒ จอนี้ใช้แถว 36 (= TD ช่องใน 8+8 + บรรทัด 20 พอดี) และเลื่อนลง 5 */}
-      <div className={เหมือนZORT ? 'zort-table bg-white overflow-hidden [&_tbody_tr]:h-[36px] mt-[5px]' : 'border rounded-md overflow-hidden'}
+      <div className={เหมือนZORT ? 'zort-table bg-white overflow-hidden [&_tbody_tr]:h-[36px] mt-[9px]' : 'border rounded-md overflow-hidden'}
         style={เหมือนZORT ? { boxShadow: ZORT_TABLE_SHADOW } : { background: '#f8f9fa', borderColor: '#e3e8f4' }}>
         <table className="w-full min-w-[640px]">
           <thead className="bg-white border-b border-gray-200">
@@ -93,9 +93,12 @@ export default function SettingsRolesPage() {
                 {!เหมือนZORT && <td className={TD}><span className="text-gray-500">{r.who}</span></td>}
                 <td className={TD} style={{ textAlign: 'right' }}>
                   {/* ZORT ตรงนี้เป็นลิงก์ "แก้ไข" — ของเราแก้ที่โค้ด บอกตรง ๆ ดีกว่าลิงก์ที่กดแล้วไปไหนไม่ได้ */}
-                  <span className="text-[11.5px] text-gray-400" title="สิทธิ์กำหนดใน middleware.ts — แก้ต้องแก้โค้ดแล้ว deploy">
+                  {/* 📐 โหมด ZORT: ลิงก์ "แก้ไข" สีฟ้าแบบ ZORT (วัด DOM 30 พ.ย.) → หน้าที่บอกตรง ๆ ว่าสิทธิ์กำหนดในโค้ด */}
+                  {เหมือนZORT
+                    ? <Link href="/core/soon/role-add" className="text-[14px] text-[#337ab7] hover:underline" title="สิทธิ์กำหนดใน middleware.ts — แก้ต้องแก้โค้ดแล้ว deploy">แก้ไข</Link>
+                    : <span className="text-[11.5px] text-gray-400" title="สิทธิ์กำหนดใน middleware.ts — แก้ต้องแก้โค้ดแล้ว deploy">
                     กำหนดในโค้ด
-                  </span>
+                  </span>}
                 </td>
               </tr>
             ))}
@@ -104,11 +107,12 @@ export default function SettingsRolesPage() {
       </div>
 
       {/* 📏 ZORT: แถบเลขหน้าห่างตาราง 21 · ปุ่มเลขหน้าพื้นเทาขอบเทา (ภาพเดียวกัน) */}
-      <div className={แถบเลขหน้านิ่ง}>
+      {/* 📏 ZORT: ท้ายหน้าห่างแถบเลขหน้า 80 (จอที่ไม่มีปุ่ม Export · วัด DOM 30 พ.ย.) ⇒ เติม 21 */}
+      <div className={`${แถบเลขหน้านิ่ง} ${เหมือนZORT ? 'mb-[21px]' : ''}`}>
         <span className={ปุ่มเลขหน้านิ่ง}>1</span>
         {เหมือนZORT
           /* ZORT: 'จำนวน N รายการ | จำนวนต่อหน้า' + กล่องเลือก [20] (ภาพ /Setting/UserRolelist) · สิทธิ์มี 3 ชั้น อยู่หน้าเดียวเสมอ */
-          ? <span className="flex items-center gap-2 text-[14.5px] text-[#6c757d]">จำนวน {ROLES.length} รายการ | จำนวนต่อหน้า
+          ? <span className="flex items-center gap-2 text-[14px] font-light text-[#868e96]">จำนวน {ROLES.length} รายการ | จำนวนต่อหน้า
               <select defaultValue="20" aria-label="จำนวนต่อหน้า" className="font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white">
                 {['10', '20', '50', '100'].map((n) => <option key={n}>{n}</option>)}
               </select></span>
