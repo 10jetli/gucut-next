@@ -336,6 +336,7 @@ export default function BuyReportPage() {
     return !s || String(r.number ?? '').toLowerCase().includes(s) || (r.vendor ?? '').toLowerCase().includes(s)
   })
 
+  const [ดูรายใบ, setดูรายใบ] = useState(false)
   function downloadExcel() {
     const head = ['เลขที่ใบซื้อ', 'วันที่', 'ผู้ขาย', 'ยอดซื้อ (บาท)']
     const body = listed.map((r) => [r.number, r.po_date ?? '', r.vendor ?? '', String(r.amount ?? 0)])
@@ -365,10 +366,12 @@ export default function BuyReportPage() {
   const newest = (rows ?? []).reduce((a: string, r) => (r.po_date && r.po_date > a ? r.po_date : a), '')
 
   return (
-    <div className="p-4 md:p-6">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'md:pb-[45px]' : ''}`}>{/* ZORT: การ์ดสุดท้าย→ท้ายหน้าห่าง 87 */}
       <PageHead
         title="ยอดซื้อ"
         /* 🔁 ปุ่ม "รีเฟรช" เอาออก 16 ต.ค. 2569 — จอ ZORT /Dashboard/BuyReport ไม่มี (ภาพที่เก็บไว้) */
+        /* 🧩 ฟีเจอร์เสริมของเรา (ZORT ไม่มี) ⇒ ย่อเป็น ⓘ บนแถวหัวจอ (CEO 02:37 — กติกาทุกหน้า) · กดแล้วตารางเปิดเต็มที่ตำแหน่งเดิม */
+        actions={เหมือนZORT ? <button type="button" onClick={() => setดูรายใบ((v) => !v)} aria-expanded={ดูรายใบ} className="text-[12.5px] text-gray-500 hover:underline">ⓘ ตารางรายใบ</button> : undefined}
       />
 
       {/* 🏬 เลือกร้าน — ส่งให้ทั้งตารางรายใบและตารางรายสินค้า (ยิงทั้งสองเส้นด้วย store เดียวกัน) */}
@@ -467,7 +470,7 @@ export default function BuyReportPage() {
                       {fmtMoney(หัวยอด)}<span className="text-[15px] text-gray-500 font-normal"> บาท</span>
                     </p>
                   )
-                  : <p className={`${เหมือนZORT ? "font-['Kanit',sans-serif] text-[36px] font-semibold text-[#337ab7] leading-[44px]" : "text-[30px] font-bold text-blue-600 leading-none"}`}>ไม่มียอดซื้อ</p>}
+                  : <p className={`${เหมือนZORT ? "font-['Lato'] text-[36px] font-semibold text-[#337ab7] leading-[51.43px] -mt-[8px]" : "text-[30px] font-bold text-blue-600 leading-none"}`}>ไม่มียอดซื้อ</p>}
                 {/* โหมดเหมือน ZORT: การ์ดมีแค่ยอด — บรรทัดนับใบอยู่หลังปุ่ม ⓘ · มีคำเตือนเมื่อไหร่โชว์เสมอ */}
                 <p className={`text-[12.5px] text-gray-500 mt-2 ${เหมือนZORT && !cutRows && !(voided.length > 0 && !หักยกเลิกได้) ? 'zort-note' : ''}`}>
                   {fmtNum(จำนวนใบหัว)} ใบ ในช่วงที่เลือก
@@ -477,7 +480,7 @@ export default function BuyReportPage() {
                   {cutRows && <span className="block text-amber-800">⚠️ กราฟและตารางข้างล่างคิดจาก {fmtNum(inRange.length)} ใบที่โหลดมาเท่านั้น</span>}
                 </p>
                 <button onClick={downloadExcel}
-                  className={เหมือนZORT ? `mt-3 ${ZORT_EXPORT_BTN}` : 'mt-5 text-[12.5px] font-medium text-gray-600 bg-white border border-gray-300 rounded px-3.5 py-1.5 hover:bg-gray-50'}>
+                  className={เหมือนZORT ? `mt-[2px] ${ZORT_EXPORT_BTN}` : 'mt-5 text-[12.5px] font-medium text-gray-600 bg-white border border-gray-300 rounded px-3.5 py-1.5 hover:bg-gray-50'}>
                   {เหมือนZORT && <ไอคอนไฟล์ />}Download Excel
                 </button>
               </div>
@@ -711,7 +714,7 @@ export default function BuyReportPage() {
             </TableWrap>
             {เหมือนZORT && (
               <div className="flex justify-end px-5 pb-[18px] -mt-[16px] relative">{/* ZORT: Download Excel ขวาล่างในการ์ดรายสินค้า (ภาพ /Dashboard/BuyReport 29 พ.ย.) */}
-                <button onClick={downloadItemsExcel} disabled={itemRows.length === 0} className={`${ZORT_EXPORT_BTN} disabled:cursor-not-allowed`} title={itemRows.length === 0 ? 'ยังไม่มีแถวให้ส่งออก' : undefined}><ไอคอนไฟล์ />Download Excel</button>
+                <button onClick={downloadItemsExcel} className={ZORT_EXPORT_BTN} title={itemRows.length === 0 ? 'ยังไม่มีแถว — ไฟล์จะมีแค่หัวคอลัมน์' : undefined}><ไอคอนไฟล์ />Download Excel</button>
               </div>
             )}
 
@@ -732,8 +735,8 @@ export default function BuyReportPage() {
 
           {/* ── ตารางรายใบซื้อ (ของเราเอง ZORT ไม่มีจอนี้) ──
               📐 โหมดเหมือน ZORT (REA 20 ต.ค. 2569: จอ ZORT มีตารางรายสินค้าตารางเดียว) ⇒ พับไว้ใต้บรรทัดสรุป ไม่ลบ */}
-          <div className={เหมือนZORT ? 'mt-4' : ''}>
-          <ZortLookFold tone="gray" สรุป={<>ตารางยอดซื้อรายใบ — ของเราเพิ่มเอง (ZORT มีแต่ตารางรายสินค้า)</>}>
+          {(!เหมือนZORT || ดูรายใบ) && <div className={เหมือนZORT ? 'mt-4' : ''}>
+          <ZortLookFold เปิดไว้={เหมือนZORT && ดูรายใบ} tone="gray" สรุป={<>ตารางยอดซื้อรายใบ — ของเราเพิ่มเอง (ZORT มีแต่ตารางรายสินค้า)</>}>
           <Card padded={false} className="mt-4">
             <div className="flex flex-wrap items-center gap-3 px-4 md:px-5 pt-4 pb-2">
               <div className="flex items-center gap-2 mr-auto">
@@ -802,7 +805,7 @@ export default function BuyReportPage() {
             เพราะช่วงเวลาที่เลือกด้านบนมีผลกับตารางนั้นจริง (ตารางรายสินค้ายังไม่ขยับตามช่วงเวลา)
           </p>
           </ZortLookFold>
-          </div>
+          </div>}
         </>
       )}
       {เหมือนZORT && store !== 'z2' && (
