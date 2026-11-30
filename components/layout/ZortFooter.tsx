@@ -4,11 +4,12 @@ import { เหมือนZORT } from '@/lib/โหมดเหมือนzort
 /** 📐 ท้ายหน้าแบบ ZORT (ทุกหน้า) — ท่านประธานสั่ง 30 พ.ย. 2569 ผ่าน CEO
  *  ผังและลิงก์ตาม ZORT · ชื่อบริษัท/โดเมนเป็นของเรา (ต่างโดยตั้งใจ: ชื่อแบรนด์ — ห้ามอ้างลิขสิทธิ์ของ ZORTOUT)
  *  ลิงก์ Log ทั้งสี่เป็นประวัติในบัญชี ZORT ⇒ ไปหน้าบอกเหตุ (ไม่ต่อของจริง) */
-export default function ZortFooter({ กลางจอเต็ม = false }: { กลางจอเต็ม?: boolean } = {}) {
+/** แอปแยก = จอเซลเพจของ ZORT (แอป Chakra): ท้ายหน้าตัวเข้มทั้งบรรทัด ลิงก์ไม่ฟ้า ตัวปกติไม่บาง ชิดตารางกว่า (ภาพ /SalePage/List 29 พ.ย.) */
+export default function ZortFooter({ กลางจอเต็ม = false, แอปแยก = false }: { กลางจอเต็ม?: boolean; แอปแยก?: boolean } = {}) {
   if (!เหมือนZORT) return null
-  const L = 'text-[#337ab7] hover:underline'
+  const L = แอปแยก ? 'hover:underline' : 'text-[#337ab7] hover:underline'
   return (
-    <footer className={`${กลางจอเต็ม ? 'xl:-ml-[200px]' : ''} text-center font-['Boon',sans-serif] text-[14px] font-light text-[#3e3e3e] pt-[35px] pb-[47px] leading-[20px]`}>
+    <footer className={`${กลางจอเต็ม ? 'xl:-ml-[200px]' : ''} text-center font-['Boon',sans-serif] text-[14px] leading-[20px] ${แอปแยก ? 'font-normal text-[#222] pt-0 pb-[47px]' : 'font-light text-[#3e3e3e] pt-[35px] pb-[47px]'}`}>
       {/* data-zone: ตัวถ่ายภาพเทียบอ่านกรอบบรรทัดนี้ไปเป็นโซนยกเว้นรายหน้า (ชื่อบริษัท = ต่างโดยตั้งใจที่ท่านอนุมัติ · บรรทัดจัดกลางจึงเลื่อนทั้งบรรทัด) */}
       {/* 📏 โซนห่อเฉพาะตัวบรรทัด (ไม่ใช่กว้างเต็มแถว 1180) — แคบลงตามหลัก CEO 18:51 'ห่อเฉพาะที่ต่างจริง' · เผื่อ 4px ซ้ายขวาให้ครอบบรรทัดของ ZORT ที่สั้นกว่า */}
       <p><span data-zone="ชื่อบริษัทท้ายหน้า" className="inline-block px-1">
@@ -19,7 +20,7 @@ export default function ZortFooter({ กลางจอเต็ม = false }: {
         <Link href="/core/soon/zort-accounting-log" className={L}>Accounting Log</Link>
       </span></p>
       {/* ZORT วัด DOM 30 พ.ย.: บรรทัด Copyright → Privacy ห่าง 39px (บรรทัด 20 + เว้น 19) · ตัว 14 บาง */}
-      <p className="mt-[19px]">
+      <p className={แอปแยก ? 'mt-[22px]' : 'mt-[19px]'}>
         <a href="https://gucut.com/policy/privacy/" className={L}>Privacy Policy</a> | <a href="https://gucut.com/policy/terms/" className={L}>Terms and Conditions</a>
       </p>
       <p><span data-zone="เว็บของเราท้ายหน้า" className="inline-block px-[6px]"><a href="https://gucut.com" className={`${L} underline`}>www.gucut.com</a></span></p>

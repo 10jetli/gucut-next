@@ -61,6 +61,7 @@ export default function Sidebar({
 }: SidebarProps) {
   /* 🙈 กลุ่มที่ซ่อนได้มีเฉพาะ JET — กันเผลอซ่อนเมนูหลักของ ZORT จนหาไม่เจอ */
   const ซ่อนได้ = (label: string) => label === 'JET'
+  const หัวสูงแบบแอปเซลเพจ = เหมือนZORT && (pathname ?? '').startsWith('/core/salepages')
   const กลุ่มที่ซ่อนอยู่ = navItems.filter((i) => i.children && hiddenGroups[i.label])
   /* 📍 เครดิต Netlify ย้ายไปเป็นชิ้นเดียวที่ components/ui/CreditBadge.tsx (18 ก.ย. 2569)
      เดิมโค้ดชุดนี้ถูกคัดลอกไว้ทั้งที่นี่และใน MobileNav.tsx **พร้อมเกณฑ์เตือนที่คัดลอกไปด้วย** */
@@ -101,8 +102,10 @@ export default function Sidebar({
       className={`hidden md:flex fixed inset-y-0 left-0 ${sidebarW} flex-col z-30 ${anim}`}
       style={{ background: BAR_BG }}
     >
-      {/* โลโก้ + ปุ่มพับเมนู — ZORT วางโลโก้ซ้าย ปุ่มพับขวา */}
-      <div className="h-14 px-3 flex items-center gap-2 shrink-0">
+      {/* โลโก้ + ปุ่มพับเมนู — ZORT วางโลโก้ซ้าย ปุ่มพับขวา
+          📏 จอเซลเพจของ ZORT เป็นแอปแยก หัวเมนูสูงกว่าจออื่น ~27px (ภาพ 29 พ.ย.: แถวเมนูแรก y115 vs 88)
+             ⇒ หัวสูงขึ้นเฉพาะหน้านี้ ให้แถวเมนูตรง (CEO ตัดสิน 1 ธ.ค. 05:51 ข้อ 1 ก — เหมือนจริงดีกว่าซ่อน) */}
+      <div className={`${หัวสูงแบบแอปเซลเพจ ? 'h-[83px]' : 'h-14'} px-3 flex items-center gap-2 shrink-0`}>
         <div className="w-7 h-7 rounded-md bg-white/15 flex items-center justify-center shrink-0">
           <span className="text-[12.5px] font-black text-white leading-none">G</span>
         </div>

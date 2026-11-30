@@ -11,6 +11,7 @@
 //    ⇒ ความเสี่ยงของจอนี้ต่ำกว่ามาก (เซลเพจไม่ใช่เอกสารที่ต้องเก็บก่อนปิดบัญชี)
 //       แต่ **ถ้อยคำต้องซื่อเท่ากัน** ไม่งั้นคนอ่านจะเรียนรู้ว่าเลขบนจอนี้เชื่อได้เสมอ
 import LedgerScreen from '@/components/zort/LedgerScreen'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 export default function SalePagesPage() {
   return (
@@ -33,8 +34,8 @@ export default function SalePagesPage() {
       sumสั้นZORT="0 items"
       cols={[
         /* 📏 ความกว้างจากภาพ ZORT 29 พ.ย. (ตำแหน่งหัวคอลัมน์ · /SalePage/List ตอนนี้เด้งไปฟอร์มสร้าง อ่าน DOM ไม่ได้) */
-        { label: 'ชื่อ', กว้าง: 325 },
-        { label: 'สินค้า', กว้าง: 272 },
+        { label: 'ชื่อ', กว้าง: เหมือนZORT ? 325 : undefined },
+        { label: 'สินค้า', กว้าง: เหมือนZORT ? 272 : undefined },
         { label: 'คลังสินค้า/สาขา' },
       ]}
       /* ชื่อคอลัมน์ของจอ ZORT คู่นี้ — อ่าน DOM สด 4 ต.ค. 2569 · จอคำนวณความต่างเอง

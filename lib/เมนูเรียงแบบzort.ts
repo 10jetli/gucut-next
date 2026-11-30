@@ -30,6 +30,8 @@ export const ชื่อกลุ่มเสริม = 'เมนูเสร
  *  'สร้างรายการขาย' → /core/sales/new — CEO ตัดสิน 30 พ.ย. 22:56 ข้อ 1 (POS คงอยู่เมนูเสริมตามเดิม) */
 const เติมโหมดZORT: Record<string, NavChild[]> = {
   'รายการขาย': [{ href: '/core/sales/new', label: 'สร้างรายการขาย' }],
+  /* CEO ตัดสิน 1 ธ.ค. 05:51 ข้อ 2: เมนูลูก 'เพิ่มเซลเพจ' ตาม ZORT → หน้า soon ที่บอกตรง ๆ ว่าทำไม่ได้ (ZORT ไม่เปิดเส้นเซลเพจ) ไม่ใช่ปุ่มหลอก */
+  'ร้านค้าออนไลน์': [{ href: '/core/soon/salepage', label: 'เพิ่มเซลเพจ' }],
 }
 
 export function เรียงแบบZORT(items: NavItem[]): NavItem[] {

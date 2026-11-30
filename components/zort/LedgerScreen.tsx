@@ -723,6 +723,8 @@ export default function LedgerScreen({
         </p>
       )}
 
+      {/* 📏 กรอบแคบ (เซลเพจ): ZORT ตารางห่างบรรทัดจำนวน 9px มากกว่าของเรา · แถวว่างสูง 28 (ภาพ 29 พ.ย.) */}
+      {กรอบแคบ && <div aria-hidden className="h-[9px]" />}
       <TableWrap>
         <table className="w-full min-w-[720px]">
           <thead className={`bg-white ${เหมือนZORT && !กรอบแคบ ? '' : 'border-b border-gray-200'} ${กรอบแคบ ? '[&_th]:!font-bold [&_th]:!text-[#222] [&_th]:!py-[14px] [&_th]:!text-[14px]' : ''}`}>
@@ -778,7 +780,8 @@ export default function LedgerScreen({
               </td></tr>
             )}
             {!(zortAnswered && rows!.length > 0) && (
-            <tr>
+            /* กรอบแคบ: TableWrap บังคับแถว 41.3 — แถวว่างของจอเซลเพจ ZORT สูง 28 (ภาพ 29 พ.ย.) */
+            <tr className={กรอบแคบ ? '!h-[28px]' : undefined}>
               {/* 📐 ตารางว่าง: จอ ZORT ส่วนใหญ่เป็น **กล่องสูงมีรูปโฟลเดอร์กลางจอ** (ภาพ /Sell/list?sttype=1 · /Marketplace/List 19 ต.ค. 2569)
                    ⇒ ค่าตั้งต้นคงแบบสูงไว้ · มีแค่บางจอที่เป็นแถวเตี้ย (/SalePage/List) ⇒ จอนั้นส่ง `ว่างแถวเตี้ย` เอง
                    🔴 บทเรียน: เคยทำแถวเตี้ยให้ทุกจอจากภาพจอเดียว ⇒ คืนสินค้าให้ผู้ขาย 18.1 → 32.1 · โอนเงิน 17.3 → 31.3 (ถอยกลับ 19 ต.ค. 2569)
@@ -786,7 +789,7 @@ export default function LedgerScreen({
               {/* 📐 โหมดเหมือน ZORT (ภาพ /Product/Variantlist 19 ต.ค. 2569): กล่องว่างพื้นขาว (ไม่ใช่สีแถวสลับ) · ความสูงคง py-14 — ZORT สูงไม่เท่ากันทุกจอ (ลอง py-10: หลากคุณสมบัติดีขึ้น แต่คืนสินค้าให้ผู้ขาย/โอนเงินแย่ลง ⇒ ถอย) */}
               {/* 📏 โหมดเหมือน ZORT (DOM /Product/Variantlist 20 ต.ค. 2569): กล่องว่างช่องใน 30 บนล่าง · รูปโฟลเดอร์ ~98×85 ห่างหัวตาราง 38
                    · ข้อความ Boon 14 #868e96 ใต้รูป ~25 — รูปวาดเองเป็น SVG (ไม่ใช้ภาพของ ZORT) · ข้อความสถานะของเราคงเดิมทุกคำ */}
-              <td colSpan={cols.length + 1 + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0) + (เหมือนZORT && ช่องติ๊กหลังเลข ? 1 : 0) + (เหมือนZORT && ช่องว่างหลังเลข ? 1 : 0)} className={แถวเตี้ย ? 'py-4 text-center' : เหมือนZORT ? `pt-[38px] ${ว่างZORT ? 'pb-[28px]' : 'pb-[25px]'} text-center !bg-white` : 'py-14 text-center'}>
+              <td colSpan={cols.length + 1 + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0) + (เหมือนZORT && ช่องติ๊กหลังเลข ? 1 : 0) + (เหมือนZORT && ช่องว่างหลังเลข ? 1 : 0)} className={แถวเตี้ย ? (กรอบแคบ ? 'py-[4px] text-center' : 'py-4 text-center') : เหมือนZORT ? `pt-[38px] ${ว่างZORT ? 'pb-[28px]' : 'pb-[25px]'} text-center !bg-white` : 'py-14 text-center'}>
                 {!แถวเตี้ย && (เหมือนZORT ? <รูปโฟลเดอร์ว่าง /> : <span className="text-[34px] block opacity-60">🗂️</span>)}
                 {เหมือนZORT && ว่างZORT && !zLoading && ((!zUnknown && !zErr) || (sumสั้นZORT && sumSeenAt)) ? (
                   /* 📏 วัด DOM ZORT /Fin/Transferlist 30 พ.ย.: ลิงก์ y410 สูง 23 · คำอธิบาย 14px y438 */

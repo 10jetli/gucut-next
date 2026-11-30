@@ -217,12 +217,12 @@ export default function FilesPage() {
           </thead>
           <tbody>
             {แท็บยังไม่เก็บ && (
-              <tr><td colSpan={9} className="py-10 text-center text-[13px] text-gray-500">
+              <tr><td colSpan={เหมือนZORT ? (ดูวันเก็บ ? 9 : 8) : 7} className="py-10 text-center text-[13px] text-gray-500">
                 ยังไม่ได้เก็บไฟล์ประเภท <b>{แท็บ}</b> จาก ZORT
                 <span className="block text-[11.5px] text-gray-400 mt-1">ตอนนี้ระบบเราดึงเก็บเฉพาะไฟล์แนบของใบขาย (Slip) — ไม่ได้แปลว่า ZORT ไม่มีไฟล์ประเภทนี้</span>
               </td></tr>
             )}
-            {!แท็บยังไม่เก็บ && สถานะ === 'loading' && <tr><td colSpan={เหมือนZORT ? 9 : 7} className="py-6 text-center text-[12.5px] text-gray-400">กำลังโหลด…</td></tr>}
+            {!แท็บยังไม่เก็บ && สถานะ === 'loading' && <tr><td colSpan={เหมือนZORT ? (ดูวันเก็บ ? 9 : 8) : 7} className="py-6 text-center text-[12.5px] text-gray-400">กำลังโหลด…</td></tr>}
             {!แท็บยังไม่เก็บ && (สถานะ === 'unknown' || สถานะ === 'error') && (
               <EmptyState cols={เหมือนZORT ? (ดูวันเก็บ ? 9 : 8) : 7} icon="⚠️" title="ยังไม่รู้ว่ามีไฟล์อะไรบ้าง" detail={`ตารางนี้ว่างเพราะ${ผิด} — ไม่ได้แปลว่าไม่มีไฟล์`} />
             )}
