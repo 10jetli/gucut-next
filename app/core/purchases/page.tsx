@@ -424,7 +424,7 @@ export default function CorePurchasesPage() {
             {/* 🔴 แท็บห้ามถูกบีบจนตกขอบ (เห็นจริงบน preview 19 ต.ค.: แท็บ "ยกเลิก (1)" หายไปหลังแถบเลื่อน) ⇒ shrink-0 · ให้ตัวเลือกร้านเป็นฝ่ายตัดบรรทัด
                 · จอเล็กกว่า lg: แถบแท็บเลื่อนแนวนอนในกล่องตัวเอง (ไม่ดันทั้งหน้า — ใบซื้อเคยกว้าง 516 บนจอ 375 · 810 บนจอ 768 ที่มีแถบซ้าย · 21 ต.ค. 2569) */}
             <div className={เหมือนZORT ? 'min-w-0 max-w-full overflow-x-auto lg:shrink-0 lg:max-w-none lg:overflow-visible' : 'contents'}>
-            <Tabs
+            <Tabs แถบขาว /* ระยะแท็บ 36 + เส้นใต้ 3px เท่า ZORT /Buy/list (ภาพ 29 พ.ย.) */
               tabs={tabs}
               active={tab}
               onChange={(id) => { setTab(id); setหน้ากรอง(0); load(0, id) }}
@@ -657,7 +657,7 @@ export default function CorePurchasesPage() {
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (พิกัดจอ /Buy/list 16 ต.ค. 2569 — หลังแถวสุดท้าย) */}
           {/* ⚠️ ZORT สด 30 พ.ย. ท้ายหน้าชิดกว่าภาพอ้างอิง 29 พ.ย. ~28px — ยึดภาพอ้างอิง (CEO 14:45) จึงไม่ทำให้กล่อง Export สูง 0 */}
-          <div className={`${เหมือนZORT ? 'mt-[20px]' : 'mt-3'} flex items-center gap-2`}>
+          <div className={`${เหมือนZORT ? 'mt-[25px] mb-[5px]' : 'mt-3'} flex items-center gap-2`}>{/* ภาพ /Buy/list: เลขหน้า→Export 25 · Export→ท้ายหน้า 74 */}
             {/* 📤 ZORT มีปุ่มนี้ทุกหน้ารายการ — ส่งออก **ตามตัวกรองที่เลือกอยู่ ครบทุกหน้า** */}
             <ExportButton เมนูZORT={เหมือนZORT}
               disabled={loading}
