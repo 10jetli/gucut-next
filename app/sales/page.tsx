@@ -89,6 +89,8 @@ function วันอ้างอิงจากลิงก์(): { iso: string
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null
   const ms = Date.parse(`${v}T12:00:00+07:00`)
   if (!Number.isFinite(ms) || ms > Date.now()) return null
+  /* วันที่ไม่มีจริง (2026-02-30) Date.parse เลื่อนเป็น 2 มี.ค. ⇒ แปลงกลับต้องได้ค่าเดิม (ผู้ตรวจ 03:26 P3) */
+  if (thaiDay(0, ms) !== v) return null
   return { iso: v, ms }
 }
 
@@ -109,7 +111,8 @@ async function fetchRange(from: string, to: string, ยอดแบบZORT = fal
   if (!res.ok || d?.error) throw new Error(d?.error ?? `HTTP ${res.status}`)
   if (d?.skip) throw new Error(SKIP + d.skip)
   /* ขอ store=z1 แล้วท่อต้องสะท้อนกลับ — ไม่สะท้อน = ท่อรุ่นที่เมิน store (จะได้ยอดรวมสองร้านแบบเงียบ ๆ) ⇒ error ไม่เชื่อ */
-  if (เหมือนZORT && d?.applied && 'store' in d.applied && d.applied.store !== ร้านรายงาน) throw new Error(`ท่อไม่ได้ใช้ร้าน ${ร้านรายงาน} ที่ขอ (ได้ ${String(d.applied.store)})`)
+  /* 🔴 ไม่มี applied/ไม่มีคีย์ store ก็ต้องกันด้วย (ผู้ตรวจ 03:26 P2) — ท่อรุ่นปัจจุบันสะท้อน applied.store ยืนยันแล้ว 1 ธ.ค. */
+  if (เหมือนZORT && d?.applied?.store !== ร้านรายงาน) throw new Error(`ท่อไม่ได้ใช้ร้าน ${ร้านรายงาน} ที่ขอ (ได้ ${String(d?.applied?.store)})`)
   /* 🔴 ช่องใบคืนเป็น null ได้ = **อ่านตารางใบคืนไม่ได้** ⇒ ส่ง null ต่อไปให้จอเขียนว่า "ยังไม่รู้"
      ห้ามแปลงเป็น 0 ตรงนี้ — 0 แปลว่าไม่มีใครคืนของ ซึ่งคนละเรื่องกัน */
   const num = (v: unknown) => (typeof v === 'number' ? v : null)
@@ -162,6 +165,8 @@ async function fetchDaily(days: number, ช่วง?: { from: string; to: strin
   if (!res.ok || d?.error) throw new Error(d?.error ?? `HTTP ${res.status}`)
   /* ขอช่วงวันเอง ⇒ ต้องเห็น from/to สะท้อนกลับก่อนเชื่อ (ท่อรุ่นเก่าเมิน from/to แล้วตอบช่วงนับจากวันนี้ · CEO 02:57) */
   if (ช่วง && (d?.from !== ช่วง.from || d?.to !== ช่วง.to)) throw new Error(`ท่อยอดรายวันไม่ได้ใช้ช่วง ${ช่วง.from}–${ช่วง.to} ที่ขอ`)
+  /* ขอ store แล้วต้องเห็นสะท้อน (ท่อ daily ตอบคีย์ store ระดับบน — ยืนยัน 1 ธ.ค.) ไม่งั้นกราฟรวมสองร้านเงียบ ๆ */
+  if (เหมือนZORT && d?.store !== ร้านรายงาน) throw new Error(`ท่อยอดรายวันไม่ได้ใช้ร้าน ${ร้านรายงาน} ที่ขอ (ได้ ${String(d?.store)})`)
   return (Array.isArray(d.days) ? d.days : []) as { day: string; orders: number; sales: number }[]
 }
 
@@ -627,6 +632,7 @@ export default function SalesReportPage() {
     try {
       const d = await fetch(`/api/web/core?list=topproducts&from=${report.range.from}&to=${report.range.to}&limit=10&offset=${off}&sort=amount${เหมือนZORT ? `&store=${ร้านรายงาน}` : ''}`).then((r) => r.json())
       if (!d || !Array.isArray(d.items)) throw new Error(String(d?.error ?? 'ท่อตอบผิดรูป'))
+      if (เหมือนZORT && d?.applied?.store !== ร้านรายงาน) throw new Error(`ท่อสินค้าไม่ได้ใช้ร้าน ${ร้านรายงาน} ที่ขอ`)
       setสินค้าหน้า({ offset: off, err: '', rows: (d.items as { sku: string; name?: string; qty: number; amount?: number; category?: string }[])
         .map((r) => ({ name: r.name || r.sku, sku: r.sku, qty: r.qty, amount: r.amount, category: r.category })) })
     } catch (e) { setสินค้าหน้า({ offset: off, rows: [], err: e instanceof Error ? e.message : String(e) }) }
@@ -670,6 +676,8 @@ export default function SalesReportPage() {
         // ยอดขายรายสินค้าพร้อม "ยอดเงินจริง" จาก order_items (ไม่ใช่ qty คูณราคาขาย ซึ่งเป็นการเดา)
         fetch(`/api/web/core?list=topproducts&from=${from}&to=${to}&limit=10${เหมือนZORT ? `&sort=amount&store=${ร้านรายงาน}` : ''}`)
           .then((r) => r.json())
+          /* ขอ store แล้วไม่เห็นสะท้อน = ตารางรวมสองร้าน ⇒ ทำเป็น error ให้จอบอก ไม่โชว์ตัวเลขผิด */
+          .then((j) => (เหมือนZORT && j && !j.error && j?.applied?.store !== ร้านรายงาน ? { error: `ท่อสินค้าขายดีไม่ได้ใช้ร้าน ${ร้านรายงาน} ที่ขอ` } : j))
           .catch(() => null),
         fetchDaily(d, อ้างอิง ? { from, to } : undefined),
       ])

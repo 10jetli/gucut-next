@@ -337,8 +337,9 @@ export default function BuyReportPage() {
   })
 
   const [ดูรายใบ, setดูรายใบ] = useState(false)
-  /** กันสูตรใน Excel (CSV formula injection) — ค่าขึ้นต้น = + - @ แท็บ ⇒ เติม ' นำหน้า (ผู้ตรวจ 03:01 P3) */
-  const ช่องCSV = (v: unknown) => { const t = String(v ?? ''); const ปลอดภัย = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t; return `"${ปลอดภัย.replace(/"/g, '""')}"` }
+  /** กันสูตรใน Excel (CSV formula injection) — ค่าขึ้นต้น = + - @ แท็บ ⇒ เติม ' นำหน้า (ผู้ตรวจ 03:01 P3)
+   *  ยกเว้นตัวเลขล้วน (-100) ให้ Excel ยังรวม SUM ได้ (ผู้ตรวจ 03:26 P3) */
+  const ช่องCSV = (v: unknown) => { const t = String(v ?? ''); const ปลอดภัย = /^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t) ? `'${t}` : t; return `"${ปลอดภัย.replace(/"/g, '""')}"` }
   function downloadExcel() {
     const head = ['เลขที่ใบซื้อ', 'วันที่', 'ผู้ขาย', 'ยอดซื้อ (บาท)']
     const body = listed.map((r) => [r.number, r.po_date ?? '', r.vendor ?? '', String(r.amount ?? 0)])
