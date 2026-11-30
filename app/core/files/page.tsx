@@ -16,7 +16,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { fmtNum } from '@/lib/format'
 import { ลิงก์ใบขาย } from '@/lib/sale-link'
-import { TH_NO, PageHead, SearchRow, TableWrap, TH, TD, EmptyState, thaiDate, Tabs, RowCheck, BulkBar, TH_CHECK, TD_CHECK, RowMenu } from '@/components/zort'
+import { TH_NO, TD_NO, PageHead, SearchRow, TableWrap, TH, TD, EmptyState, thaiDate, Tabs, RowCheck, BulkBar, TH_CHECK, TD_CHECK, RowMenu } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
 import { fetchAllPages, exportBlocked, downloadCsv, exportFilename, coverageText, thaiTimeCell } from '@/lib/csv-export'
@@ -55,6 +55,9 @@ const ขนาด = (b?: number | null) => (typeof b !== 'number' ? '—' : b >
 
 export default function FilesPage() {
   const [q, setQ] = useState('')
+  /** ⓘ บนแถวหัวจอ (CEO 02:37): คอลัมน์ 'วันที่เก็บเข้าคลัง' ของเรา (ZORT ไม่มี) — กดแล้วโชว์คอลัมน์ ไม่ลบข้อมูล */
+  const [ดูวันเก็บ, setดูวันเก็บ] = useState(false)
+  const โชว์วันเก็บ = !เหมือนZORT || ดูวันเก็บ
   const [คำค้น, setคำค้น] = useState('')
   const [ต่อหน้า, setต่อหน้า] = useState(20)
   const [offset, setOffset] = useState(0)
@@ -159,6 +162,7 @@ export default function FilesPage() {
               )}
             </span>
           : undefined}
+        actions={เหมือนZORT ? <button type="button" onClick={() => setดูวันเก็บ((v) => !v)} aria-expanded={ดูวันเก็บ} className="text-[12.5px] text-gray-500 hover:underline">ⓘ วันที่เก็บเข้าคลัง</button> : undefined}
       />
 
       {/* ② ท่อค้นได้แค่เลขที่ใบ — คนพิมพ์ชื่อไฟล์แล้วได้ 0 จะได้ไม่สรุปว่าไม่มีไฟล์ (โหมดเหมือน ZORT บอกในช่องค้นเอง) */}
@@ -198,15 +202,16 @@ export default function FilesPage() {
         <table className="w-full min-w-[820px]">
           <thead className="bg-white border-b border-gray-200">
             <tr>
-              <th className={TH_NO} style={{ width: 44 }}>#</th>
-              {เหมือนZORT && <th className={TH_CHECK} style={{ width: 22 }}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
-              <th className={TH}>ไฟล์</th>
-              <th className={TH}>ประเภท</th>
-              <th className={TH}>รายการ</th>
-              <th className={TH}>โดย</th>
-              <th className={TH}>วันที่อัพโหลด</th>
+              {/* 📏 ความกว้างจากภาพ ZORT /FileUpload/list 29 พ.ย. (ตำแหน่งหัวคอลัมน์ · DOM อ่านไม่ได้ — zguard บล็อก URL ที่มีคำ upload โดยตั้งใจ) */}
+              <th className={TH_NO} style={{ width: เหมือนZORT ? 20 : 44 }}>#</th>
+              {เหมือนZORT && <th className={`${TH_CHECK} !text-left`} style={{ width: 15 }}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
+              <th className={`${TH} ${เหมือนZORT ? '!pl-0' : ''}`} style={เหมือนZORT ? { width: 332 } : undefined}>ไฟล์</th>
+              <th className={TH} style={เหมือนZORT ? { width: 221 } : undefined}>ประเภท</th>
+              <th className={TH} style={เหมือนZORT ? { width: 220 } : undefined}>รายการ</th>
+              <th className={TH} style={เหมือนZORT ? { width: 222 } : undefined}>โดย</th>
+              <th className={TH} style={เหมือนZORT && !ดูวันเก็บ ? { width: 109 } : undefined}>วันที่อัพโหลด</th>
               {/* ① คอลัมน์ที่ ZORT ไม่มี — วันที่ "เรา" เก็บไฟล์เข้าคลัง (ตอบคนละคำถามกับวันที่อัพโหลด) */}
-              <th className={TH}>วันที่เก็บเข้าคลัง</th>
+              {โชว์วันเก็บ && <th className={TH}>วันที่เก็บเข้าคลัง</th>}
               {เหมือนZORT && <th className={TH} style={{ width: 40 }}></th>}
             </tr>
           </thead>
@@ -219,16 +224,16 @@ export default function FilesPage() {
             )}
             {!แท็บยังไม่เก็บ && สถานะ === 'loading' && <tr><td colSpan={เหมือนZORT ? 9 : 7} className="py-6 text-center text-[12.5px] text-gray-400">กำลังโหลด…</td></tr>}
             {!แท็บยังไม่เก็บ && (สถานะ === 'unknown' || สถานะ === 'error') && (
-              <EmptyState cols={เหมือนZORT ? 9 : 7} icon="⚠️" title="ยังไม่รู้ว่ามีไฟล์อะไรบ้าง" detail={`ตารางนี้ว่างเพราะ${ผิด} — ไม่ได้แปลว่าไม่มีไฟล์`} />
+              <EmptyState cols={เหมือนZORT ? (ดูวันเก็บ ? 9 : 8) : 7} icon="⚠️" title="ยังไม่รู้ว่ามีไฟล์อะไรบ้าง" detail={`ตารางนี้ว่างเพราะ${ผิด} — ไม่ได้แปลว่าไม่มีไฟล์`} />
             )}
             {!แท็บยังไม่เก็บ && สถานะ === 'ok' && rows.length === 0 && (
-              <EmptyState cols={เหมือนZORT ? 9 : 7} icon="📁" title={คำค้น ? 'ไม่พบเลขที่ใบที่ค้น' : 'ยังไม่มีไฟล์ในคลัง'} detail={คำค้น ? 'ค้นได้เฉพาะเลขที่ใบ ลองพิมพ์เลขให้ครบ' : 'งานดึงสลิปเติมคลังทุกชั่วโมง'} />
+              <EmptyState cols={เหมือนZORT ? (ดูวันเก็บ ? 9 : 8) : 7} icon="📁" title={คำค้น ? 'ไม่พบเลขที่ใบที่ค้น' : 'ยังไม่มีไฟล์ในคลัง'} detail={คำค้น ? 'ค้นได้เฉพาะเลขที่ใบ ลองพิมพ์เลขให้ครบ' : 'งานดึงสลิปเติมคลังทุกชั่วโมง'} />
             )}
             {สถานะ === 'ok' && rows.map((f, i) => (
               <tr key={f.fileid} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
-                <td className={`${TD} text-gray-500`}>{fmtNum((data?.offset ?? offset) + i + 1)}</td>
-                {เหมือนZORT && <td className={TD_CHECK}><RowCheck label={`เลือก ${f.filename || f.fileid}`} checked={เลือก.เลือกอยู่(f)} onChange={(v) => เลือก.สลับ(f, v)} /></td>}
-                <td className={TD}>
+                <td className={เหมือนZORT ? TD_NO : `${TD} text-gray-500`}>{fmtNum((data?.offset ?? offset) + i + 1)}</td>
+                {เหมือนZORT && <td className={`${TD_CHECK} !text-left`}><RowCheck label={`เลือก ${f.filename || f.fileid}`} checked={เลือก.เลือกอยู่(f)} onChange={(v) => เลือก.สลับ(f, v)} /></td>}
+                <td className={`${TD} ${เหมือนZORT ? '!pl-0' : ''}`}>{/* ZORT: ชื่อไฟล์ชิดช่องติ๊ก ช่องติ๊กชิดซ้าย (ภาพ 29 พ.ย.) */}
                   <span className="break-all">{f.filename || <span className="text-gray-400">(ไม่มีชื่อไฟล์)</span>}</span>
                   <span className={`block text-[11px] text-gray-400 ${เหมือนZORT ? 'zort-note' : ''}`}>{f.kind || '—'} · {ขนาด(f.bytes)}</span>
                 </td>
@@ -247,7 +252,7 @@ export default function FilesPage() {
                 </td>
                 <td className={`${TD} text-gray-400 text-[12px]`} title={f.uploadedBy ? undefined : 'ZORT ไม่ได้บันทึก'}>{f.uploadedBy || (เหมือนZORT ? '-' : 'ZORT ไม่ได้บันทึก')}</td>
                 <td className={`${TD} text-gray-400 text-[12px]`} title={f.uploadedAt ? undefined : 'API ของ ZORT ไม่ได้ส่งวันที่อัพโหลดมา'}>{f.uploadedAt ? thaiDate(f.uploadedAt) : เหมือนZORT ? '-' : 'ZORT ไม่ได้บันทึก'}</td>
-                <td className={`${TD} whitespace-nowrap`}>{f.archivedAt ? thaiDate(f.archivedAt) : '—'}</td>
+                {โชว์วันเก็บ && <td className={`${TD} whitespace-nowrap`}>{f.archivedAt ? thaiDate(f.archivedAt) : '—'}</td>}
                 {/* 📐 โหมดเหมือน ZORT: เมนู ⋮ ท้ายแถว — มีแค่คัดลอก (คำสั่งอื่นของ ZORT เช่นลบ เขียนกลับไปที่ ZORT ห้ามทำ) */}
                 {เหมือนZORT && (
                   <td className={TD}>
