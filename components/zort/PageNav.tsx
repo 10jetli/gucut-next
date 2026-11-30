@@ -70,7 +70,8 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
   if (เหมือนZORT && ผังZORT) return (
     <div className="flex w-full items-center justify-between gap-3">
       <div className="flex items-center gap-1.5">
-        {last !== null && pagesToShow(cur, last).map((p, i) => (
+        {/* ZORT: 0 รายการ = ไม่มีปุ่มเลขหน้าเลย (จอ /ZDocument/list · /MarketplaceProduct ว่าง 1 ธ.ค.) */}
+        {last !== null && total !== 0 && pagesToShow(cur, last).map((p, i) => (
           p === '…'
             ? <span key={`gap${i}`} className="px-1 text-gray-400 select-none">…</span>
             : <button key={p} type="button" className={p === cur ? HERE : PLAIN} aria-current={p === cur ? 'page' : undefined}
@@ -83,7 +84,7 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
           <button type="button" className={PLAIN} disabled={disabled || !มีหน้าถัดไป} onClick={() => onGo(offset + perPage)} aria-label="หน้าถัดไป">›</button>
         </>}
       </div>
-      <span className="flex items-center gap-2 text-[14px] font-light text-[#868e96]">
+      <span className="flex items-center gap-2 font-['Kanit','Boon',sans-serif] text-[14px] font-light text-[#868e96]">{/* ZORT: Kanit 14/300 (DOM /ZDocument/list 1 ธ.ค.) */}
         จำนวน {รู้จำนวนทั้งชุด ? (total as number).toLocaleString('th-TH') : '—'} รายการ | จำนวนต่อหน้า
         {onPerPage && (
           <select value={perPage} disabled={disabled} aria-label="จำนวนต่อหน้า" onChange={(e) => onPerPage(Number(e.target.value))}

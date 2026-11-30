@@ -278,7 +278,8 @@ export function Tabs({
           /* 📐 แท็บตาม ZORT: Kanit 16px น้ำหนัก 400 · แท็บที่เลือกสีน้ำเงิน rgb(65,101,237) (วัด 17 ต.ค. 2569) */
           className={`text-[16px] ${แถบขาว && เหมือนZORT ? 'px-4 border-b-[3px]' : 'px-3.5 border-b-2'} py-[11px] -mb-px transition-colors whitespace-nowrap flex-none ${
             t.ปิดไว้
-              ? 'border-transparent text-gray-300 cursor-not-allowed'
+              /* โหมด ZORT: ZORT ไม่มีแท็บปิด — หน้าตาเท่าแท็บปกติ บอกเหตุด้วย title + cursor (CEO 20:26 รับ aria-disabled แทนจาง) */
+              ? (เหมือนZORT ? 'border-transparent font-light text-[#adb5bd] cursor-not-allowed' : 'border-transparent text-gray-300 cursor-not-allowed')
               : active === t.id
                 ? 'border-[#4165ed] text-[#4165ed]'
                 : 'border-transparent font-light text-[#adb5bd] hover:text-[#3e3e3e]' /* ZORT แท็บที่ไม่ได้เลือก: น้ำหนัก 300 สี #adb5bd สูง 48 (วัด 17 ต.ค. 2569) */

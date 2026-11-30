@@ -45,7 +45,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { fmtNum, วันนี้วันไทย, วันตัวเลข } from '@/lib/format'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
-import { PageHead, TableWrap, TH, TD, EmptyState, RowMenu, PageNav, SearchRow, LinkText, Tabs, RowCheck, BulkBar, TH_CHECK, TD_CHECK, TH_KANIT } from '@/components/zort'
+import { PageHead, TableWrap, TH, TD, EmptyState, RowMenu, PageNav, SearchRow, Tabs, RowCheck, BulkBar, TH_CHECK, TD_CHECK, TH_KANIT } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import ExportButton from '@/components/zort/ExportButton'
@@ -156,6 +156,8 @@ export default function AccountingDocsPage() {
   const [ถึง, setถึง] = useState(เหมือนZORT ? วันนี้Z : '')
   const [ทั้งหมด, setทั้งหมด] = useState<DocRow[] | null>(null)
   const [advOpen, setAdvOpen] = useState(false)
+  /** ⓘ บนแถวหัวจอ (CEO 02:37): คำเตือนขอบเขตตัวกรอง — กดแล้วกางที่ตำแหน่งเดิม ไม่ลบเนื้อ */
+  const [ดูขอบเขต, setดูขอบเขต] = useState(false)
   /** โหมดเหมือน ZORT: ช่วงวันที่ส่งให้ท่อจริงในคำขอล่าสุด (อ่านจาก ref ใน load เหมือน typeRef — load ไม่ผูกกับ state) */
   const ช่วงRef = useRef({ from: เหมือนZORT ? ย้อนสามเดือน(วันนี้Z) : '', to: เหมือนZORT ? วันนี้Z : '' })
   const [ช่วงที่ส่ง, setช่วงที่ส่ง] = useState(ช่วงRef.current)
@@ -293,7 +295,7 @@ export default function AccountingDocsPage() {
               ? <>
                   {ช่วงไม่ถูกกรอง
                     ? 'ยังไม่รู้จำนวนในช่วงวันที่เลือก — ท่อรุ่นนี้ยังกรองวันที่ไม่ได้'
-                    : typeof count === 'number' ? <>จำนวน {fmtNum(count)} รายการ</> : 'ยังไม่รู้จำนวน (ท่อไม่ได้บอก)'}
+                    : typeof count === 'number' ? <>จำนวน <span className="font-['Lato','Kanit',sans-serif]">{fmtNum(count)}</span> รายการ</> : 'ยังไม่รู้จำนวน (ท่อไม่ได้บอก)'}
                   <span className="zort-note-inline text-gray-400">
                     {data.applied?.typeLabel ? ` · ชนิด: ${data.applied.typeLabel}` : ''} · หน้า {data.applied?.page ?? page}/{totalPages}
                   </span>
@@ -309,13 +311,18 @@ export default function AccountingDocsPage() {
         actions={
           <>
             {/* 🔁 ปุ่ม "รีเฟรช" บนหัวจอเอาออก 16 ต.ค. 2569 — ZORT ไม่มี (อ่านจอ ZORT รายการนี้) */}
+            {/* 🧩 คำเตือนขอบเขตตัวกรอง (ZORT ไม่มี) ⇒ ⓘ บนแถวหัวจอ ข้อความหลักโชว์โดยไม่ต้องกด (CEO 02:37) */}
+            {เหมือนZORT && (
+              <button type="button" onClick={() => setดูขอบเขต((v) => !v)} aria-expanded={ดูขอบเขต}
+                className="text-[12.5px] text-amber-800 hover:underline">⚠️ ⓘ ตัวกรองชนิดครอบไม่ครบ · ไฟล์ยังโหลดไม่ได้</button>
+            )}
           </>
         }
       />
 
       {/* 🔴 ขอบเขตของตัวกรอง — เขียนบนจอ ไม่ซ่อนในคอมเมนต์
           ตัวกรองที่ครอบแค่ 9% ของกอง ถ้าไม่บอก คนจะเชื่อว่ากรองได้ทั้งหมด */}
-      <ZortLookFold tone="amber" สรุป="⚠️ ตัวกรองชนิดครอบเอกสารแค่ส่วนน้อย และไฟล์เอกสารตัวจริงยังโหลดไม่ได้">
+      {(!เหมือนZORT || ดูขอบเขต) && (
       <div className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded-md px-3.5 py-2.5 mb-3 leading-relaxed">
         ⚠️ <b>ตัวกรองชนิดของ ZORT ครอบไม่ครบทั้งกอง — และรู้สาเหตุแล้ว</b>
         ตัวกรองนี้ส่งค่า <b>ชนิดของตัวเอกสาร</b> ให้ ZORT · แต่เอกสาร <b>631 ใบจาก 694</b> ไม่มีชนิดอยู่ในช่วง 1–5
@@ -337,7 +344,7 @@ export default function AccountingDocsPage() {
           <span className="block mt-0.5">จอนี้ใช้เป็นสารบัญเทียบว่าเก็บครบ 694 ใบหรือยัง</span>
         </span>
       </div>
-      </ZortLookFold>
+      )}
 
       {/* 🔴 **จอชื่อเดียวกันของ ZORT ว่างเปล่า — ต้องเขียนไว้ ไม่งั้นคนเทียบสองจอแล้วสรุปว่าจอใดจอหนึ่งพัง**
           กดอ่านเอง 16 ก.ย. 2569: `/ZDocument/list` (ชื่อจอ "จัดการเอกสาร") ขึ้น **จำนวน 0 รายการ**
@@ -444,16 +451,16 @@ export default function AccountingDocsPage() {
               <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#868e96" strokeWidth={1.4} strokeLinecap="round" className="absolute left-4 top-1/2 -translate-y-1/2"><circle cx={7} cy={7} r={5.5} /><path d="M11 11l4 4" /></svg>
               <input disabled placeholder="พิมพ์คำค้นหา" aria-label="ค้นหาเอกสาร (ยังใช้ไม่ได้)"
                 title="ยังค้นด้วยคำไม่ได้ — ท่อเอกสารรับแค่ช่วงวัน/ชนิด/หน้า · ใช้ช่วงวันที่ ค้นหาขั้นสูง หรือแท็บชนิดแทน"
-                className="w-full rounded-full border border-[#ced4da] bg-white pl-11 pr-4 py-2 text-[14px] cursor-not-allowed opacity-70" />
+                className="w-full h-[40px] rounded-full border border-[#adb5bd] bg-white pl-[42px] pr-4 text-[14px] placeholder:text-[#adb5bd] cursor-not-allowed" />{/* ZORT ช่องขาวปกติ — ปิดอยู่บอกด้วย title/cursor ไม่จาง */}
             </div>
-            <LinkText onClick={() => setAdvOpen((v) => !v)}>{advOpen ? 'ปิดค้นหาขั้นสูง' : 'ค้นหาขั้นสูง'}</LinkText>
+            <button type="button" onClick={() => setAdvOpen((v) => !v)} className="ml-1 text-[14px] leading-[14px] text-[#337ab7] hover:underline">{advOpen ? 'ปิดค้นหาขั้นสูง' : 'ค้นหาขั้นสูง'}</button>{/* ZORT: Boon 14 #337ab7 (DOM 1 ธ.ค.) */}
           </div>
-          <p className="text-[14px] text-[#3e3e3e] -mt-3 mb-4">
+          <p className="text-[16px] leading-[16px] text-[#3e3e3e] mt-[7px] mb-[4px]" title={ช่องวันที่กรอง ? `กรองตาม${ชื่อช่องวัน(ช่องวันที่กรอง)}` : undefined}>
             {ช่วงที่ส่ง.from || ช่วงที่ส่ง.to
-              ? <>วันที่:{ช่วงที่ส่ง.from ? วันตัวเลข(ช่วงที่ส่ง.from) : 'เริ่มแรก'}-{ช่วงที่ส่ง.to ? วันตัวเลข(ช่วงที่ส่ง.to) : 'ล่าสุด'}</>
+              ? <>วันที่:<span data-zone-ink="1" data-zone="ช่วงวันที่ (ย้อน 3 เดือนนับจากวันที่ถ่าย — ภาพ ZORT ถ่ายคนละวัน · สูตรตรง ZORT: วันเดียวกันของ 3 เดือนก่อน)">{ช่วงที่ส่ง.from ? วันตัวเลข(ช่วงที่ส่ง.from) : 'เริ่มแรก'}-{ช่วงที่ส่ง.to ? วันตัวเลข(ช่วงที่ส่ง.to) : 'ล่าสุด'}</span></>
               : 'วันที่: ทุกช่วง'}
             {/* ท่อกรองด้วยวันที่สร้างเอกสาร — อ่านจาก applied.dateField ไม่เขียนเดาเอง */}
-            {ช่องวันที่กรอง && <span className="text-[12.5px] text-gray-500"> (กรองตาม{ชื่อช่องวัน(ช่องวันที่กรอง)})</span>}
+            {/* โหมด ZORT: บรรทัดนี้ ZORT เขียนแค่ช่วงวัน ⇒ 'กรองตามวันที่สร้าง' ย้ายไป title ของบรรทัด (ไม่ลบ) */}
           </p>
           {ช่วงไม่ถูกกรอง && (
             <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded px-3 py-2 mb-3">
@@ -570,28 +577,28 @@ export default function AccountingDocsPage() {
             <table className="w-full min-w-[820px]">
               <thead className="bg-white border-b border-gray-200">
                 <tr>
-                  <th className={TH} style={{ width: 44 }}>#</th>
+                  <th className={`${TH} !text-center !font-['Lato','Boon',sans-serif] !text-[12px] !text-[#868e96]`} style={{ width: 70 }}>#</th>{/* ZORT: # กว้าง 70 · Lato 12 เทา (DOM /ZDocument/list 1 ธ.ค.) */}
                   <th className={TH_CHECK} style={{ width: 22 }}>
                     <RowCheck label="เลือกทั้งหน้า" checked={แถวบนจอ.length > 0 && picked.length === แถวบนจอ.length}
                       indeterminate={picked.length > 0 && picked.length < แถวบนจอ.length}
                       onChange={(v) => setPicked(v ? แถวบนจอ.map((r) => String(r.documentnumber ?? '')).filter(Boolean) : [])} />
                   </th>
-                  <th className={TH_KANIT}>ประเภท</th>
-                  <th className={TH_KANIT}>รายการ</th>
-                  <th className={TH_KANIT}>อ้างอิง</th>
-                  <th className={TH_KANIT} title="ใครออกเอกสาร — ท่อยังไม่ส่งช่องนี้มา">โดย</th>
-                  <th className={TH_KANIT}>วันที่</th>
-                  <th className={TH} style={{ width: 40 }}></th>
+                  <th className={TH_KANIT} style={{ width: 238 }}>ประเภท</th>
+                  <th className={TH_KANIT} style={{ width: 244 }}>รายการ</th>
+                  <th className={TH_KANIT} style={{ width: 222 }}>อ้างอิง</th>
+                  <th className={TH_KANIT} style={{ width: 155 }} title="ใครออกเอกสาร — ท่อยังไม่ส่งช่องนี้มา">โดย</th>
+                  <th className={TH_KANIT} style={{ width: 164 }}>วันที่</th>
+                  <th className={TH} style={{ width: 65 }}></th>
                 </tr>
               </thead>
               <tbody>
                 {แถวบนจอ.length === 0 && (
-                  <tr><td colSpan={8} className="px-3 py-12 text-center">
+                  <tr><td colSpan={8} className="px-3 pt-[38px] pb-[38px] text-center">
                     {!loading && !ช่วงไม่ถูกกรอง ? (
                       <>
-                        <svg aria-hidden width="96" height="80" viewBox="0 0 96 80" className="mx-auto mb-3"><path d="M6 14a6 6 0 0 1 6-6h22l8 8h42a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#f7c95c" /><path d="M6 26h84v42a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#fbd877" /></svg>
-                        <p className="text-[14px] font-semibold text-[#3e3e3e]">ไม่มีเอกสารที่ถูกจัดเก็บ</p>
-                        <p className="text-[12px] text-[#868e96] mt-1">เลือกคำสั่ง &quot;จัดเก็บ&quot; เพื่อให้เอกสารของร้านค้าถูกบันทึกในระบบ</p>
+                        <svg aria-hidden data-zone="ภาพประกอบช่องว่าง (ลายภาพเป็นของ ZORT — ไม่ลอก · แบบเดียวกับไอคอนเมนูซ้าย) กรอบ 99×85 ตาม DOM" width="99" height="85" viewBox="0 0 96 80" className="mx-auto mb-[19px]"><path d="M6 14a6 6 0 0 1 6-6h22l8 8h42a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#f7c95c" /><path d="M6 26h84v42a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#fbd877" /></svg>
+                        <p className="font-['Kanit','Boon',sans-serif] text-[16px] text-[#3e3e3e]">ไม่มีเอกสารที่ถูกจัดเก็บ</p>
+                        <p className="text-[14px] leading-[14px] text-[#868e96] mt-[5px]">เลือกคำสั่ง “จัดเก็บ” เพื่อให้เอกสารของร้านค้าถูกบันทึกในระบบ</p>
                         {/* ของเรา: เหตุที่ว่าง (ช่วงวัน/ชนิด) — ZORT ไม่มี ⇒ พับหลัง ⓘ */}
                         <p className="zort-note text-[11.5px] text-gray-400 mt-2">
                           {ขอช่วงวัน ? 'ไม่มีเอกสารในช่วงวันที่เลือก (กรองตามวันที่สร้าง) — เอกสารของร้านส่วนใหญ่เป็นปี 2565 (ขยายช่วงที่ ค้นหาขั้นสูง)' : 'ท่ออ่านได้แต่ไม่มีแถวในหน้านี้'}
@@ -709,11 +716,9 @@ export default function AccountingDocsPage() {
           {/* 📐 โหมดเหมือน ZORT: ใต้ตาราง "จำนวน N รายการ | จำนวนต่อหน้า" ชิดขวา แล้วปุ่ม Export ชิดซ้าย
               กำลังกรอง ⇒ แบ่งหน้าในจอจากผลกรอง (รู้จำนวนเมื่ออ่านครบเท่านั้น) · ไม่กรอง ⇒ แบ่งหน้าด้วย page= ของท่อเหมือนเดิม */}
           {เหมือนZORT && (
-            <div className="flex flex-wrap items-center justify-end gap-3 mt-4 text-[12.5px] text-gray-600">
-              <span className="text-[14px] text-[#868e96]">
-                {ช่วงไม่ถูกกรอง ? 'ยังไม่รู้จำนวน' : typeof count === 'number' ? <>จำนวน {fmtNum(count)} รายการ</> : 'ยังไม่รู้จำนวน'}
-              </span>
-              <PageNav offset={(page - 1) * PAGE} perPage={PAGE} rowsOnPage={rows.length}
+            <div className="mt-4">
+              {/* 📐 ผัง ZORT: เลขหน้าซ้าย · "จำนวน N รายการ | จำนวนต่อหน้า" ชิดขวา (PageNav ผังZORT · DOM /ZDocument/list 1 ธ.ค.) */}
+              <PageNav ผังZORT offset={(page - 1) * PAGE} perPage={PAGE} rowsOnPage={rows.length}
                 total={!ช่วงไม่ถูกกรอง && typeof count === 'number' ? count : null} disabled={loading || ช่วงไม่ถูกกรอง}
                 onGo={(off) => { setPicked([]); void load(Math.max(1, Math.floor(off / PAGE) + 1)) }}
                 onPerPage={(n) => { setPAGE(n); setPicked([]); void load(1, typeRef.current, n) }} />
@@ -721,7 +726,7 @@ export default function AccountingDocsPage() {
           )}
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) */}
-          <div className="mt-3 flex items-center gap-2">
+          <div className={`${เหมือนZORT ? 'mt-[16px]' : 'mt-3'} flex items-center gap-2`}>
             {/* 📤 Export — ไล่ **ทุกหน้าด้วย `page=`** แล้วกันของซ้ำด้วย id
                 🔴 ถ้าไล่ด้วย offset จะได้ของซ้ำเต็มไฟล์แต่จำนวนตรง count พอดี ⇒ ต้องนับ id ไม่ซ้ำ */}
             <ExportButton
