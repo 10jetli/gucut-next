@@ -15,6 +15,7 @@
 //    และข้อความผิดพลาดห้ามมีเนื้อรหัสติดไป (เช่นห้ามเขียนว่า "รหัส abc สั้นเกินไป")
 import { NextRequest, NextResponse } from 'next/server'
 import { authToken, sameToken } from '@/lib/auth-token'
+import { envPasswords } from '@/lib/env-passwords'
 import { listStaffUsers, addStaffUser, setStaffUserActive, removeStaffUser, MAX_USERS, resetStaffUserPassword, appendResetAudit } from '@/lib/staff-users'
 
 export const dynamic = 'force-dynamic'
@@ -48,7 +49,7 @@ export async function POST(req: NextRequest) {
      ห้ามรับค่าจากภายนอกแบบเปิดกว้าง — พิมพ์ผิดหรือยิงมั่วต้องได้สิทธิ์ต่ำสุดเสมอ ไม่ใช่สูงสุด */
   const role = body?.role === 'account' ? 'account' : 'staff'
   try {
-    const r = await addStaffUser(name, password, new Date(), role)
+    const r = await addStaffUser(name, password, new Date(), role, envPasswords())
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 })
     return NextResponse.json({ ok: true, user: r.user })
   } catch (e: any) {
@@ -114,9 +115,12 @@ export async function PUT(req: NextRequest) {
   try {
     const r = await resetStaffUserPassword(id)
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status })
-    await appendResetAudit({ at: new Date().toISOString(), by: 'เจ้าของร้าน (แอดมิน)', targetId: r.user.id, targetName: r.user.name })
+    /* รีเซ็ตสำเร็จแล้ว ⇒ บันทึกล้มต้องไม่ทำให้รหัสชั่วคราวหาย — คืนรหัส + เตือนว่าบันทึกไม่สำเร็จ (ผู้ตรวจ 01:09 P2) */
+    let auditWarn: string | undefined
+    try { await appendResetAudit({ at: new Date().toISOString(), by: 'เจ้าของร้าน (แอดมิน)', targetId: r.user.id, targetName: r.user.name }) }
+    catch (e: any) { auditWarn = 'รีเซ็ตแล้ว แต่บันทึกประวัติการรีเซ็ตไม่สำเร็จ'; console.error('[staff-users] audit ล้ม', String(e?.message ?? e)) }
     return NextResponse.json(
-      { ok: true, temp: r.temp, user: r.user, note: 'รหัสชั่วคราวใช้ได้ 24 ชม. · ล็อกอินแล้วต้องเปลี่ยนรหัสทันที · เครื่องที่ล็อกอินค้างของคนนี้หลุดภายใน 30 วิ' },
+      { ok: true, temp: r.temp, user: r.user, ...(auditWarn ? { auditWarn } : {}), note: 'รหัสชั่วคราวใช้ได้ 24 ชม. · ล็อกอินแล้วต้องเปลี่ยนรหัสทันที · เครื่องที่ล็อกอินค้างของคนนี้หลุดภายใน 30 วิ' },
       { headers: { 'cache-control': 'no-store' } },
     )
   } catch (e: any) {

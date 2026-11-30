@@ -18,24 +18,46 @@ export async function sessionMapKey(secret: string): Promise<string> {
 
 type Fetcher = () => Promise<SessionMap>
 let แคช: { map: SessionMap; at: number } | null = null
-let กำลังถาม: Promise<void> | null = null
+let กำลังถาม: { p: Promise<void>; เริ่ม: number } | null = null
+let ล้มล่าสุด: number | null = null
+let บังคับล่าสุด = -Infinity
+/** อ่านไม่ได้แล้วพัก 5 วิก่อนลองใหม่ — ไม่ให้ทุกคำขอรอเส้นที่ล่มซ้ำ ๆ (ผู้ตรวจ 01:09 P2) */
+export const SESSION_MAP_BACKOFF_MS = 5_000
+/** ถามใหม่แบบบังคับได้ไม่เกินครั้งละ 5 วิ — กันโทเคนของคนที่ถูกลบบังคับอ่านทุกคำขอ (ผู้ตรวจ P3) */
+export const SESSION_MAP_FORCE_GAP_MS = 5_000
 
-/** คืนแผนที่ (หรือ null = ไม่เคยมี) — ถามใหม่เมื่อเก่าเกิน 30 วิ · ถามพร้อมกันหลายคำขอ = ถามครั้งเดียว */
+/** คืนแผนที่ (หรือ null = ไม่เคยมี) — ถามใหม่เมื่อเก่าเกิน 30 วิ · คำขอพร้อมกันใช้คำถามเดียว
+ *  บังคับถามใหม่ = เริ่มคำถามใหม่เสมอ (ไม่เกาะคำถามเก่าที่เริ่มก่อน) · ผลที่เริ่มก่อนห้ามทับผลที่ใหม่กว่า
+ *  ⚠️ ฝั่งเรียกต้องใส่ timeout ใน fetcher (middleware ใช้ AbortSignal.timeout) */
 export async function getSessionMap(fetcher: Fetcher, now = Date.now(), บังคับถามใหม่ = false): Promise<SessionMap | null> {
-  if (!แคช || บังคับถามใหม่ || now - แคช.at >= SESSION_MAP_TTL_MS) {
-    if (!กำลังถาม) {
-      /* นับอายุแคชจาก 'ตอนเริ่มถาม' ไม่ใช่ตอนได้คำตอบ ⇒ เพิกถอนมีผล ≤30 วิ จริง (เทสจับได้ว่าเดิมเกินไปเท่าเวลาถาม) */
+  let บังคับ = บังคับถามใหม่
+  if (บังคับ) { if (now - บังคับล่าสุด < SESSION_MAP_FORCE_GAP_MS) บังคับ = false; else บังคับล่าสุด = now }
+  const หมดอายุ = !แคช || now - แคช.at >= SESSION_MAP_TTL_MS
+  const พักอยู่ = !บังคับ && ล้มล่าสุด !== null && now - ล้มล่าสุด < SESSION_MAP_BACKOFF_MS
+  if ((บังคับ || หมดอายุ) && !พักอยู่) {
+    if (!กำลังถาม || บังคับ) {
+      /* นับอายุแคชจาก 'ตอนเริ่มถาม' ไม่ใช่ตอนได้คำตอบ ⇒ เพิกถอนมีผล ≤30 วิ จริง */
       const เริ่มถาม = now
-      กำลังถาม = fetcher().then((map) => { แคช = { map, at: เริ่มถาม } }).catch((e) => {
-        const อายุ = แคช ? Date.now() - แคช.at : null
+      const p = fetcher().then((map) => {
+        if (!แคช || เริ่มถาม >= แคช.at) แคช = { map, at: เริ่มถาม }
+        if (ล้มล่าสุด !== null && ล้มล่าสุด <= เริ่มถาม) ล้มล่าสุด = null
+      }).catch((e) => {
+        ล้มล่าสุด = เริ่มถาม
+        const อายุ = แคช ? เริ่มถาม - แคช.at : null
         if (อายุ !== null && อายุ > SESSION_MAP_STALE_MS) console.error(`[session-map] 🔴 อ่านแผนที่ไม่ได้และแผนที่ล่าสุดเก่า ${Math.round(อายุ / 60000)} นาที — การรีเซ็ต/ปิดผู้ใช้ยังไม่มีผล: ${String(e?.message ?? e)}`)
         else console.warn(`[session-map] ⚠️ อ่านแผนที่ไม่ได้ ใช้${แคช ? 'แผนที่ล่าสุด' : 'ทางเดิม (ปล่อยผ่าน)'}: ${String(e?.message ?? e)}`)
-      }).finally(() => { กำลังถาม = null })
+      })
+      const คำถาม = { p, เริ่ม: เริ่มถาม }
+      กำลังถาม = คำถาม
+      p.finally(() => { if (กำลังถาม === คำถาม) กำลังถาม = null })
     }
-    await กำลังถาม
+    await กำลังถาม!.p
   }
   return แคช ? แคช.map : null
 }
+
+/** คำถามล่าสุดล้มและยังไม่มีผลที่ใหม่กว่า — ใช้ให้ middleware พังทางเปิดกับโทเคนที่ใหม่กว่าแคช (ผู้ตรวจ 01:09 P2) */
+export const ถามล่าสุดล้ม = (): boolean => ล้มล่าสุด !== null && (!แคช || ล้มล่าสุด >= แคช.at)
 
 /** ตัดสินโทเคนพนักงานกับแผนที่ — 'ok' ผ่าน · 'revoked' รุ่นไม่ตรง/ถูกปิด/ถูกลบ · 'must-change' ต้องเปลี่ยนรหัสก่อน
  *  ไม่มีแผนที่ (null) = 'ok' (fail-open ตามที่ตกลง) · ไม่มีชื่อในแผนที่ = ถูกลบแล้ว ⇒ revoked */
@@ -59,4 +81,4 @@ export function ต้องถามใหม่(map: SessionMap | null, claims
 }
 
 /** สำหรับเทส: ล้างแคช */
-export function _resetSessionMapCache() { แคช = null; กำลังถาม = null }
+export function _resetSessionMapCache() { แคช = null; กำลังถาม = null; ล้มล่าสุด = null; บังคับล่าสุด = -Infinity }

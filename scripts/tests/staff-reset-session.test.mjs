@@ -50,7 +50,8 @@ test('รีเซ็ตแล้วโทเคนเก่าถูกปฏ�
 
 test('เปลี่ยนรหัสแล้ว: โทเคนชั่วคราวถูกปฏิเสธ · โทเคนรุ่นใหม่ผ่าน', async () => {
   sm._resetSessionMapCache()
-  const c = await users.changeOwnStaffPassword(u.id, 'รหัสใหม่-ยาวพอ-1')
+  const vNow = (await users.staffSessionMap())[u.id].v
+  const c = await users.changeOwnStaffPassword(u.id, 'รหัสใหม่-ยาวพอ-1', { expectVersion: vNow })
   assert.equal(c.ok, true)
   const map = await แผนที่ตอน(Date.now())
   assert.equal(sm.ตัดสินโทเคน(map, { u: u.id, v: c.version - 1, m: 1 }), 'revoked')
@@ -89,4 +90,65 @@ test('เพิ่งเปลี่ยนรหัส (โทเคนใหม
   assert.equal(sm.ต้องถามใหม่(map, { u: 'a', v: 1 }), false)
   assert.equal(sm.ต้องถามใหม่(map, { u: 'ใหม่', v: 0 }), true)
   assert.equal(sm.ต้องถามใหม่(null, { u: 'a', v: 3 }), false)
+})
+
+test('โทเคนที่ถูกเพิกถอนเรียกเปลี่ยนรหัส = ปฏิเสธ (ทั้งด่านตัดสินแบบเดียวกับ middleware และในฟังก์ชันเปลี่ยนรหัส)', async () => {
+  const vเก่า = (await users.staffSessionMap())[u.id].v
+  const r = await users.resetStaffUserPassword(u.id)
+  assert.equal(r.ok, true)
+  // ด่านที่เส้น /api/auth/change-password ใช้: ตัดสินโทเคน(staffSessionMap() สด, claims)
+  assert.equal(sm.ตัดสินโทเคน(await users.staffSessionMap(), { u: u.id, v: vเก่า }), 'revoked')
+  const c = await users.changeOwnStaffPassword(u.id, 'ยึดบัญชีคืน-9999', { expectVersion: vเก่า })
+  assert.equal(c.ok, false)
+  assert.equal(c.status, 401)
+  // รหัสชั่วคราวยังใช้ได้ (ไม่ถูกเปลี่ยนโดยโทเคนเก่า)
+  assert.ok(await users.findStaffUserByPassword(r.temp))
+})
+
+test('เปลี่ยนเป็นรหัสที่ซ้ำ = ปฏิเสธ (ซ้ำพนักงานอื่น · ซ้ำ env · รหัสชั่วคราวเดิม) ด้วยข้อความกลาง', async () => {
+  const b = await users.addStaffUser('คนที่สอง', 'รหัสของบี-1234', new Date())
+  assert.equal(b.ok, true)
+  const r = await users.resetStaffUserPassword(u.id)
+  const v = (await users.staffSessionMap())[u.id].v
+  const ซ้ำคน = await users.changeOwnStaffPassword(u.id, 'รหัสของบี-1234', { expectVersion: v })
+  assert.equal(ซ้ำคน.ok, false); assert.equal(ซ้ำคน.error, 'รหัสนี้ใช้ไม่ได้ — เลือกรหัสอื่น')
+  const ซ้ำenv = await users.changeOwnStaffPassword(u.id, 'รหัสแอดมิน-xyz', { expectVersion: v, envPasswords: ['รหัสแอดมิน-xyz'] })
+  assert.equal(ซ้ำenv.ok, false); assert.equal(ซ้ำenv.error, 'รหัสนี้ใช้ไม่ได้ — เลือกรหัสอื่น')
+  const ซ้ำชั่วคราว = await users.changeOwnStaffPassword(u.id, r.temp, { expectVersion: v })
+  assert.equal(ซ้ำชั่วคราว.ok, false)
+  // ข้อความไม่บอกว่าซ้ำกับใคร
+  assert.doesNotMatch(String(ซ้ำคน.error), /บี|คนที่สอง|แอดมิน/)
+  // เพิ่มผู้ใช้ใหม่ด้วยรหัสซ้ำก็ไม่ได้
+  const c = await users.addStaffUser('คนที่สาม', 'รหัสของบี-1234', new Date())
+  assert.equal(c.ok, false)
+})
+
+test('แคช: อ่านไม่ได้แล้วพัก 5 วิ (ไม่ถามซ้ำทุกคำขอ) · บังคับถามใหม่ไม่เกาะคำถามเก่า · ผลเก่าไม่ทับผลใหม่', async () => {
+  sm._resetSessionMapCache()
+  let ครั้ง = 0
+  const พัง = () => { ครั้ง++; return Promise.reject(new Error('ล่ม')) }
+  const t = 1_000_000
+  await sm.getSessionMap(พัง, t)
+  await sm.getSessionMap(พัง, t + 1000)
+  assert.equal(ครั้ง, 1, 'ในช่วงพักต้องไม่ถามซ้ำ')
+  assert.equal(sm.ถามล่าสุดล้ม(), true)
+  await sm.getSessionMap(พัง, t + sm.SESSION_MAP_BACKOFF_MS + 1)
+  assert.equal(ครั้ง, 2)
+  // บังคับถามใหม่ขณะคำถามเก่าค้าง ⇒ เริ่มใหม่ และผลเก่าที่มาทีหลังไม่ทับ
+  sm._resetSessionMapCache()
+  let ปล่อยเก่า
+  const เก่า = () => new Promise((res) => { ปล่อยเก่า = () => res({ x: { v: 1, a: true, m: false } }) })
+  const pเก่า = sm.getSessionMap(เก่า, t)
+  const ใหม่ = await sm.getSessionMap(() => Promise.resolve({ x: { v: 2, a: true, m: false } }), t + 10, true)
+  assert.equal(ใหม่.x.v, 2)
+  ปล่อยเก่า(); await pเก่า
+  assert.equal((await sm.getSessionMap(() => Promise.reject(new Error('ไม่ควรถาม')), t + 20)).x.v, 2)
+})
+
+test('โทเคนใหม่กว่าแคชแต่ถามใหม่ไม่ได้ ⇒ พังทางเปิด (ไม่เตะ) แต่ยังเคารพธงต้องเปลี่ยนรหัส', async () => {
+  // ตรรกะเดียวกับ middleware: ต้องถามใหม่ && ถามล่าสุดล้ม ⇒ ตัดสินโทเคน(null, claims)
+  const map = { a: { v: 1, a: true, m: false } }
+  assert.equal(sm.ต้องถามใหม่(map, { u: 'a', v: 2 }), true)
+  assert.equal(sm.ตัดสินโทเคน(null, { u: 'a', v: 2 }), 'ok')
+  assert.equal(sm.ตัดสินโทเคน(null, { u: 'a', v: 2, m: 1 }), 'must-change')
 })

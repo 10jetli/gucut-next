@@ -9,11 +9,11 @@ export const dynamic = 'force-dynamic'
 export async function GET(req: NextRequest) {
   const secret = (process.env.SITE_PASSWORD ?? '').trim()
   const got = req.headers.get('x-session-map-key') ?? ''
-  if (!secret || !got) return NextResponse.json({ error: 'forbidden' }, { status: 403 })
+  if (!secret || !got) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   const want = await sessionMapKey(secret)
   let diff = got.length ^ want.length
   for (let i = 0; i < Math.min(got.length, want.length); i++) diff |= got.charCodeAt(i) ^ want.charCodeAt(i)
-  if (diff !== 0) return NextResponse.json({ error: 'forbidden' }, { status: 403 })
+  if (diff !== 0) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   try {
     return NextResponse.json({ ok: true, map: await staffSessionMap() }, { headers: { 'cache-control': 'no-store' } })
   } catch (e: any) {

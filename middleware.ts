@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { ค่าหัวที่ปลอดภัย } from '@/lib/หัวยุค'
 import { authToken, sameToken } from '@/lib/auth-token'
 import { isStaffToken, roleOf, verifyStaffToken } from '@/lib/staff-token'
-import { getSessionMap, sessionMapKey, ตัดสินโทเคน, ต้องถามใหม่ } from '@/lib/session-map'
+import { getSessionMap, sessionMapKey, ตัดสินโทเคน, ต้องถามใหม่, ถามล่าสุดล้ม } from '@/lib/session-map'
 import { allowedBy } from '@/lib/route-allow'
 import { ต้องปฏิเสธเพราะข้ามเว็บ } from '@/lib/origin-allow'
 import { ที่อยู่จริง } from '@/lib/ที่อยู่จริงของคำขอ'
@@ -197,16 +197,19 @@ async function ตัดสินคำขอ(req: NextRequest): Promise<NextRes
       const claims = await verifyStaffToken(auth, adminPass)
       if (claims) {
         /* 🔐 รีเซ็ตรหัส/ปิดผู้ใช้มีผลภายใน ≤30 วิ (CEO 30 พ.ย. 00:35) — ถามแผนที่สถานะ (แคช 30 วิ · พังทางเปิด + log เตือน) */
-        const ฐาน = process.env.PORT ? `http://127.0.0.1:${process.env.PORT}` : req.nextUrl.origin
+        /* ปลายทางตายตัว — ห้ามอิงหัว Host ของคนเรียก (ปลอม Host = ชี้ไปเซิร์ฟเวอร์ตัวเองแล้วได้กุญแจ/ยัดแผนที่ปลอม · ผู้ตรวจ 01:09 P2)
+           โปรดักชันมี PORT เสมอ (systemd) · ไม่มี PORT ในโปรดักชัน = 3000 ค่าตั้งต้นของ next start · dev เท่านั้นที่ใช้ origin ของคำขอ */
+        const ฐาน = process.env.PORT ? `http://127.0.0.1:${process.env.PORT}` : process.env.NODE_ENV === 'production' ? 'http://127.0.0.1:3000' : req.nextUrl.origin
         const ถาม = async () => {
-          const r = await fetch(`${ฐาน}/api/auth/session-map`, { headers: { 'x-session-map-key': await sessionMapKey(adminPass) }, cache: 'no-store' })
+          const r = await fetch(`${ฐาน}/api/auth/session-map`, { headers: { 'x-session-map-key': await sessionMapKey(adminPass) }, cache: 'no-store', signal: AbortSignal.timeout(2000) })
           const j = await r.json().catch(() => null)
           if (!r.ok || !j?.ok || typeof j.map !== 'object') throw new Error(`session-map ${r.status}`)
           return j.map
         }
         let แผนที่ = await getSessionMap(ถาม)
         if (ต้องถามใหม่(แผนที่, claims)) แผนที่ = await getSessionMap(ถาม, Date.now(), true)
-        const ผล = ตัดสินโทเคน(แผนที่, claims)
+        /* โทเคนใหม่กว่าแคช แต่ถามใหม่ไม่ได้ ⇒ พังทางเปิด (ไม่เตะคนที่เพิ่งเปลี่ยนรหัส/ผู้ใช้ใหม่) · ยังเคารพธงต้องเปลี่ยนรหัส (ผู้ตรวจ 01:09 P2) */
+        const ผล = ต้องถามใหม่(แผนที่, claims) && ถามล่าสุดล้ม() ? ตัดสินโทเคน(null, claims) : ตัดสินโทเคน(แผนที่, claims)
         if (ผล === 'must-change') {
           /* ต้องเปลี่ยนรหัสก่อน — กันทั้งหน้าและ API ยกเว้นเส้นเปลี่ยนรหัส + ล็อกอิน/ออกจากระบบ */
           const ผ่านได้ = pathname === '/change-password' || pathname === '/api/auth/change-password' || pathname === '/api/auth/login' || pathname === '/login'

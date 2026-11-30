@@ -160,7 +160,7 @@ export async function listStaffUsers(): Promise<StaffUserPublic[]> {
 
 /* ⚠️ `role` เป็นพารามิเตอร์ท้ายสุดและมีค่าเริ่มต้น ⇒ **คนเรียกเดิมไม่ต้องแก้**
    และค่าที่ไม่รู้จักตกเป็น 'staff' เสมอ — ห้ามให้ค่าจากภายนอกยกระดับสิทธิ์ตัวเองได้ */
-export async function addStaffUser(name: string, password: string, now = new Date(), role: StaffRole = 'staff'): Promise<{ ok: true; user: StaffUserPublic } | { ok: false; error: string }> {
+export async function addStaffUser(name: string, password: string, now = new Date(), role: StaffRole = 'staff', envPws: string[] = []): Promise<{ ok: true; user: StaffUserPublic } | { ok: false; error: string }> {
   const n = String(name ?? '').trim()
   const p = String(password ?? '')
   if (n.length < 2 || n.length > 40) return { ok: false, error: 'ชื่อต้องยาว 2–40 ตัวอักษร' }
@@ -168,6 +168,8 @@ export async function addStaffUser(name: string, password: string, now = new Dat
   const all = await readAll()
   if (all.length >= MAX_USERS) return { ok: false, error: `เพิ่มได้ไม่เกิน ${MAX_USERS} คน (ตอนล็อกอินต้องไล่เทียบทุกคน)` }
   if (all.some((u) => u.name.trim().toLowerCase() === n.toLowerCase())) return { ok: false, error: 'มีชื่อนี้อยู่แล้ว' }
+  /* รหัสห้ามซ้ำกับคนอื่น (ล็อกอินจับคู่ด้วยรหัสอย่างเดียว · ผู้ตรวจ 01:09) */
+  if (await รหัสชนคนอื่น(p, null, envPws)) return { ok: false, error: 'รหัสนี้ใช้ไม่ได้ — เลือกรหัสอื่น' }
 
   const salt = crypto.getRandomValues(new Uint8Array(16))
   const id = b64(crypto.getRandomValues(new Uint8Array(8)))
@@ -200,6 +202,19 @@ export async function removeStaffUser(id: string): Promise<boolean> {
 /** หาคนที่รหัสตรง — **เฉพาะคนที่ยังเปิดใช้งาน**
  *  ⚠️ ไล่เทียบทุกคนแบบไม่ลัดวงจร เพื่อไม่ให้เวลาตอบบอกว่ามีชื่อนี้อยู่จริงไหม
  *  ⚠️ คนที่ถูกปิด **ไม่ผ่าน** และต้องไม่มีข้อความต่างจากรหัสผิด (ด่านอยู่ที่เส้นล็อกอิน) */
+/** รหัสนี้ชนกับรหัสของคนอื่นไหม (ผู้ใช้เว็บทุกคนยกเว้น exceptId + รายการรหัส env ที่ส่งมา)
+ *  ⚠️ ล็อกอินจับคู่ด้วยรหัสอย่างเดียว ⇒ ซ้ำ = เข้าเป็นอีกคน (ผู้ตรวจ 01:09 P1) · เทียบทุกคนไม่ลัดวงจร */
+export async function รหัสชนคนอื่น(password: string, exceptId: string | null, env: string[] = []): Promise<boolean> {
+  const p = String(password ?? '')
+  let ชน = false
+  for (const e of env) if (e && e === p) ชน = true
+  for (const u of await readAll()) {
+    if (u.id === exceptId) continue
+    try { if (sameHash(await derive(p, unb64(u.salt), Number(u.iter) || ITER), u.hash)) ชน = true } catch { /* บันทึกเสียข้ามได้ */ }
+  }
+  return ชน
+}
+
 /* ── 🔐 รีเซ็ตรหัสผ่าน (CEO อนุมัติแบบ 30 พ.ย. 00:35) ───────────────────────────
    รหัสชั่วคราวสุ่มด้วย crypto · เก็บแค่ hash · คืนรหัสเปล่าให้คนเรียกครั้งเดียว (ห้าม log/เก็บ) */
 export const TEMP_PASS_TTL_MS = 24 * 60 * 60 * 1000
@@ -231,12 +246,18 @@ export async function resetStaffUserPassword(id: string, now = new Date()): Prom
 }
 
 /** เปลี่ยนรหัสของตัวเอง (หลังล็อกอินด้วยรหัสชั่วคราว) — ล้าง mustChange · รุ่นโทเคน +1 (โทเคนชั่วคราวใช้ต่อไม่ได้) */
-export async function changeOwnStaffPassword(id: string, newPassword: string): Promise<{ ok: true; version: number; user: StaffUserPublic } | { ok: false; error: string }> {
+export async function changeOwnStaffPassword(id: string, newPassword: string, opts: { expectVersion: number; envPasswords?: string[] }): Promise<{ ok: true; version: number; user: StaffUserPublic } | { ok: false; error: string; status?: number }> {
   const p = String(newPassword ?? '')
   if (p.length < 8) return { ok: false, error: 'รหัสใหม่ต้องยาวอย่างน้อย 8 ตัวอักษร' }
   const all = await readAll()
   const u = all.find((x) => x.id === id)
-  if (!u || !u.active) return { ok: false, error: 'ไม่พบผู้ใช้หรือถูกปิดใช้งาน' }
+  if (!u || !u.active) return { ok: false, error: 'ไม่พบผู้ใช้หรือถูกปิดใช้งาน', status: 401 }
+  /* 🔴 โทเคนต้องเป็นรุ่นปัจจุบัน — โทเคนที่ถูกเพิกถอน (เครื่องหาย/ถูกรีเซ็ต) ห้ามตั้งรหัสใหม่ยึดบัญชีคืน (ผู้ตรวจ 01:09 P1) */
+  if ((Number(u.tokenVersion) || 0) !== opts.expectVersion) return { ok: false, error: 'เซสชันนี้ถูกยกเลิกแล้ว — ล็อกอินใหม่', status: 401 }
+  /* ห้ามใช้รหัสเดิม (รวมรหัสชั่วคราวที่เจ้าของร้านเห็น) เป็นรหัสถาวร */
+  try { if (sameHash(await derive(p, unb64(u.salt), Number(u.iter) || ITER), u.hash)) return { ok: false, error: 'ห้ามใช้รหัสเดิม/รหัสชั่วคราว — ตั้งรหัสใหม่' } } catch { /* ข้าม */ }
+  /* ห้ามซ้ำกับคนอื่น — ข้อความกลาง ไม่บอกว่าซ้ำกับใคร */
+  if (await รหัสชนคนอื่น(p, u.id, opts.envPasswords ?? [])) return { ok: false, error: 'รหัสนี้ใช้ไม่ได้ — เลือกรหัสอื่น' }
   const salt = crypto.getRandomValues(new Uint8Array(16))
   u.salt = b64(salt); u.hash = await derive(p, salt, ITER); u.iter = ITER
   u.tokenVersion = (Number(u.tokenVersion) || 0) + 1
