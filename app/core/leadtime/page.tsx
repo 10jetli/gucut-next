@@ -77,11 +77,11 @@ export default function LeadTimeGroupPage() {
           /* ZORT วาง '| ⓘ Lead Time คืออะไร?' ต่อท้ายชื่อจอ — กดแล้วเปิดคำอธิบายที่พับไว้ (ปุ่ม ⓘ หมายเหตุ) */
           ? <>กลุ่ม Lead Time <span className="font-normal text-[16px] text-[#3e3e3e]">|</span>{' '}
               <button type="button" onClick={() => document.body.classList.add('show-notes')}
-                className="font-normal text-[13px] text-[#337ab7] hover:underline align-middle">ⓘ Lead Time คืออะไร?</button></>
+                className="font-medium text-[15px] text-[#337ab7] hover:underline align-middle">ⓘ Lead Time คืออะไร?</button></>
           : 'กลุ่ม Lead Time'}
         summary={เหมือนZORT
           /* มติ CEO 30 พ.ย. 2569: จอที่ ZORT ไม่เปิดเส้น เขียนยอดที่เห็นบนจอ ZORT พร้อมวันที่ */
-          ? <span>ที่ ZORT เมื่อ {thai(CHECKED_AT)}: 0 รายการ</span>
+          ? <span data-zone="บรรทัดวันที่ของตัวเลขจากภาพ ZORT (ต่างโดยตั้งใจ — ห้ามซ่อนวันที่)">ที่ ZORT เมื่อ {thai(CHECKED_AT)}: 0 รายการ</span>
           : <>
             {/* ⚠️ ZORT เขียน "จำนวน 0 รายการ" — ของเราเขียนแบบนั้นไม่ได้ เพราะยังไม่ได้นับอะไร */}
             {/* หลักฐาน+วันที่ยิงตรวจมาจากทะเบียน lib/zort-menu.ts และแสดงในกล่อง "หลักฐาน:" บนจอ (14 ก.ย. 2569) */}
@@ -126,7 +126,7 @@ export default function LeadTimeGroupPage() {
           </thead>
           <tbody>
             <tr>
-              <td colSpan={เหมือนZORT ? 9 : 7} className={เหมือนZORT ? "pt-[24px] pb-[20px] text-center" : "py-14 text-center"}>
+              <td colSpan={เหมือนZORT ? 9 : 7} className={เหมือนZORT ? "pt-[32px] pb-[20px] text-center" : "py-14 text-center"}>
                 {เหมือนZORT ? <div><รูปโฟลเดอร์ว่าง /><p className="font-['Boon',sans-serif] text-[14px] text-[#868e96] mt-[25px]">ไม่มีข้อมูล</p></div> : <span className="text-[34px] block opacity-60">🗂️</span>}
                 <div className={เหมือนZORT ? 'zort-note' : undefined}>
                 <p className="text-[14px] text-gray-800 mt-2">
@@ -197,9 +197,10 @@ export default function LeadTimeGroupPage() {
 
       {/* มุมขวาล่างของตาราง ZORT เขียน "จำนวน 0 รายการ" ซ้ำอีกครั้ง
           ⚠️ ของเราเขียนเป็น "ยังไม่ได้ดึงข้อมูล" ด้วยเหตุผลเดียวกับหัวจอ */}
-      <div className="flex justify-end mt-3">
+      {/* 📏 วัดภาพอ้างอิง 29 พ.ย. (แถวตัวหนังสือ): ไม่มีข้อมูล +8 · บรรทัดจำนวนห่างตาราง 31 · ท้ายหน้าห่าง 100 (จอไม่มีปุ่ม Export) */}
+      <div className={`flex justify-end ${เหมือนZORT ? 'mt-[31px] mb-[21px]' : 'mt-3'}`}>
         {เหมือนZORT
-          ? <span className="text-[14.5px] text-[#6c757d]" title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thai(CHECKED_AT)} — ไม่ใช่การนับสด`}>จำนวน 0 รายการ</span>
+          ? <span className="text-[14px] font-light text-[#868e96]" title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thai(CHECKED_AT)} — ไม่ใช่การนับสด`}>จำนวน 0 รายการ</span>
           : <>
         <span className="text-[12.5px] text-gray-400">
           {/* หลักฐาน+วันที่ยิงตรวจมาจากทะเบียน lib/zort-menu.ts และแสดงในกล่อง "หลักฐาน:" บนจอ (14 ก.ย. 2569) */}
