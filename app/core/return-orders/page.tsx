@@ -116,6 +116,8 @@ const เหตุปิดใบคืน = {
   วันอื่น: 'ท่อกรองได้แค่วันที่ของใบ (from/to) — วันชนิดอื่นยังไม่มี',
 }
 
+const zw = (n: number) => (เหมือนZORT ? { width: n } : undefined)
+
 export default function ReturnOrdersPage() {
   const [d, setD] = useState<Resp | null>(null)
   const [q, setQ] = useState('')
@@ -401,7 +403,7 @@ export default function ReturnOrdersPage() {
             {/* 🔁 ปุ่ม "รีเฟรช" เอาออก 16 ต.ค. 2569 — ZORT รับคืนสินค้า /Buy/list?sttype=1 (หัวจอ "รายการรับคืนสินค้าเข้า") ไม่มี (อ่านปุ่ม+ฟังก์ชันทั้งหน้า · แก้ที่อ้างผิดจอ 16 ต.ค. 2569) */}
             <NoImportButton ของ="ใบรับคืน" />
             {เหมือนZORT && (
-              <button type="button" disabled className={`${HEAD_BTN} cursor-not-allowed opacity-60`} style={{ background: '#4165ed' }}
+              <button type="button" disabled aria-disabled="true" className={`${HEAD_BTN} cursor-not-allowed`} style={{ background: '#4165ed' }}  /* สีเต็มแบบ ZORT + aria-disabled (แนวเดียวกับปุ่มบันทึกหน้า 41 ที่ CEO รับ 20:26) — เหตุอยู่ใน title */
                 title="ยังสร้างใบรับคืนจากที่นี่ไม่ได้ — ระบบเรายังเขียนใบรับคืนเข้า ZORT ไม่ได้ · สร้างที่ ZORT">สร้าง</button>
             )}
           </>
@@ -530,24 +532,24 @@ export default function ReturnOrdersPage() {
             <table className="w-full min-w-[860px]">
               <thead className="bg-white border-b border-gray-200">
                 <tr>
-                  <th className={TH_NO} style={{ width: 44 }}>#</th>
+                  <th className={TH_NO} style={{ width: เหมือนZORT ? 32 : 44 }}>#</th>
                   {/* ☑️ ZORT มีช่องติ๊กหลังเลขลำดับ (คำสั่งชุดของ ZORT เขียนกลับ ⇒ ของเราคัดลอกเลขที่ใบได้อย่างเดียว) */}
-                  {เหมือนZORT && <th className={TH_CHECK} style={{ width: 22 }}>
+                  {เหมือนZORT && <th className={TH_CHECK} style={{ width: 29 }}>
                     <RowCheck label="เลือกทั้งหน้า" checked={rows.length > 0 && picked.length === rows.length}
                       indeterminate={picked.length > 0 && picked.length < rows.length}
                       onChange={(v) => setPicked(v ? rows.map((r) => String(r.number)) : [])} />
                   </th>}
-                  <th className={TH}>วันที่</th>
-                  <th className={TH}>รายการ</th>
-                  <th className={TH}>อ้างอิง</th>
-                  <th className={TH}>ลูกค้า</th>
-                  <th className={THR}>มูลค่า</th>
-                  <th className={THC}>สถานะ</th>
-                  <th className={THC}>ชำระเงิน</th>
-                  <th className={TH} style={{ width: 40 }}></th>
+                  <th className={TH} style={zw(127)}>วันที่</th>
+                  <th className={TH} style={zw(243)}>รายการ</th>
+                  <th className={TH} style={zw(209)}>อ้างอิง</th>
+                  <th className={TH} style={zw(177)}>ลูกค้า</th>
+                  <th className={THR} style={zw(84)}>มูลค่า</th>
+                  <th className={THC} style={zw(95)}>สถานะ</th>
+                  <th className={THC} style={zw(118)}>ชำระเงิน</th>
+                  <th className={TH} style={{ width: เหมือนZORT ? 51 : 40 }}></th>{/* ความกว้างคอลัมน์ตาม DOM ZORT /Buy/list?sttype=1 (30 พ.ย. 23:10) */}
                 </tr>
               </thead>
-              <tbody>
+              <tbody>{เหมือนZORT && <tr hidden aria-hidden />}{/* แถวซ่อน: ให้แถวแรกเป็นแถวสีเทาเหมือน ZORT */}
                 {shown.length === 0 && (
                   <EmptyState cols={เหมือนZORT ? 10 : 9} icon="↩️"
                     title={rows.length === 0 ? 'ยังไม่มีใบคืนของ' : 'ไม่พบใบในคำค้นนี้'}
@@ -568,13 +570,13 @@ export default function ReturnOrdersPage() {
                     {/* เลขที่ใบกดเข้ารายละเอียดได้ตั้งแต่ 9 ก.ย. 2569 — ต้องมี id เท่านั้น
                         ไม่มี id (ท่อรุ่นก่อน) = แสดงเป็นข้อความ **ห้ามส่ง number ไปแทน**
                         เพราะจะได้หน้าที่เปิดไม่ได้ซึ่งดูเหมือนระบบพัง (บทเรียนจอแพ็คสินค้า) */}
-                    <td className={`${TD} font-medium text-gray-800`}>
+                    <td className={เหมือนZORT ? TD : `${TD} font-medium text-gray-800`}>{/* ZORT: 400 #3e3e3e (computed style 30 พ.ย.) */}
                       {r.id
                         ? <Link href={`/core/return-orders/detail?id=${encodeURIComponent(String(r.id))}`}
                             className={ROW_LINK}>{r.number || DASH}</Link>
                         : (r.number || DASH)}
                     </td>
-                    <td className={`${TD} text-gray-600`}>{r.reference
+                    <td className={เหมือนZORT ? TD : `${TD} text-gray-600`}>{r.reference
                       /* ZORT: เลขอ้างอิงเป็นลิงก์ไปใบขาย · ของเราพาไปค้นเลขนั้นในรายการขาย */
                       ? <Link href={ลิงก์ใบขาย(r.reference, r.date)} onClick={(e) => e.stopPropagation()} className="text-[#337ab7] hover:underline">{r.reference}</Link>
                       : DASH}</td>
@@ -591,7 +593,7 @@ export default function ReturnOrdersPage() {
                         จอรายละเอียดของใบเดียวกันเขียนไว้ว่า "ท่อยังไม่ได้ตั้งชื่อช่องยอดคืน จอจะไม่เดา"
                         ⇒ สองจอต้องพูดให้เข้ากัน ไม่งั้นคนอ่านไม่รู้ว่าตกลงระบบรู้หรือไม่รู้ (14 ก.ย. 2569) */}
                     <td className={TDR}>{typeof r.amount === 'number' ? fmtMoney(r.amount) : DASH}</td>
-                    <td className={TD}>
+                    <td className={เหมือนZORT ? TDC : TD}>{/* ZORT: สถานะจัดกลาง */}
                       {/* 🔴 เดิมโชว์ค่าดิบ ("Success") — คำอังกฤษบนจอคือเรื่องที่ท่านประธานทักไว้
                           ⚠️ คำนี้ **ยืมจากใบ PO บนจอ `/Buy/list` ของ ZORT** เพราะยังไม่เคยเห็นแถว CN- บนจอเขา
                              (ดูที่มาใน lib/zort-words.ts — เจอแถว CN เมื่อไหร่ต้องกลับมาแก้) */}
@@ -611,7 +613,7 @@ export default function ReturnOrdersPage() {
                     {/* ⋮ เมนูแถวแบบ ZORT รับคืนสินค้า /Buy/list?sttype=1 (อ่าน `.dropdown-menu` ของแถวจริง 16 ต.ค. 2569 · ไม่ได้กด)
                         ZORT: ปักหมุดไว้บนสุด · คัดลอก · แก้ไข · พิมพ์เอกสาร · พิมพ์ใบแปะจดหมาย/กล่อง · เพิ่ม Tag · ซ่อน · ยกเลิกรายการ
                         ของเรากดได้แค่ เปิดรายละเอียด (ต้องมี id) · ที่เหลือเป็นการเขียนกลับ ZORT/ยังไม่มีหน้าพิมพ์ ⇒ สีเทาพร้อมเหตุ */}
-                    <td className={`${TD} text-right`}>
+                    <td className={`${TD} ${เหมือนZORT ? 'text-left' : 'text-right'}`}>
                       <RowMenu items={[
                         ...(r.id ? [{ label: 'เปิดรายละเอียด', onClick: () => { window.location.href = `/core/return-orders/detail?id=${encodeURIComponent(String(r.id))}` } }] : []),
                         ...([
