@@ -18,7 +18,7 @@ export default function ZortNotesToggle() {
   return (
     <button type="button" onClick={() => setเปิด((v) => !v)} aria-pressed={เปิด}
       title={เปิด ? 'ซ่อนหมายเหตุของจอนี้' : 'ดูหมายเหตุของจอนี้'} aria-label="หมายเหตุของจอ"
-      className="fixed right-5 bottom-[76px] md:bottom-5 z-30 w-11 h-11 rounded-full bg-[#0a3d91] text-white text-[18px] shadow-lg">
+      className="fixed right-5 bottom-[76px] md:bottom-[100px] z-30 w-11 h-11 rounded-full bg-[#0a3d91] text-white text-[18px] shadow-lg">
       ⓘ
     </button>
   )

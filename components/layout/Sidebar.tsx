@@ -245,6 +245,13 @@ export default function Sidebar({
             href="/web/status"
             className="block rounded-lg bg-white px-3 py-2.5 hover:bg-gray-50 transition-colors shadow-sm"
           >
+            {/* 📐 ผังกล่องท้ายเมนูแบบ ZORT (ปุ่ม แจ้งเตือน | อัพเดต) — หุ่นนิ่ง · เนื้อหาเป็นสถานะระบบของเรา ไม่เขียนว่า 'ทุกระบบปกติ' เพราะไม่ได้ตรวจ */}
+            {เหมือนZORT && (
+              <span className="flex gap-1 mb-2" title="เครื่องมือของ ZORT — ไม่ได้ใช้ในระบบนี้">
+                <span className="flex-1 text-center text-[11px] rounded-full bg-[#1f2a5c] text-white py-1">แจ้งเตือน</span>
+                <span className="flex-1 text-center text-[11px] rounded-full bg-gray-100 text-gray-500 py-1">อัพเดต</span>
+              </span>
+            )}
             <p className="text-[12.5px] font-semibold text-gray-700">สถานะระบบ</p>
             {/* 🔴 **ห้ามเขียนจำนวนเรื่องที่ตรวจตายตัวตรงนี้** (แก้ 6 ก.ย. 2569)
                 เดิมเขียน "24 เรื่อง" · ของจริงตอนนี้ 33 (นับ `check(` ใน status.mjs ฝั่งท่อ)
