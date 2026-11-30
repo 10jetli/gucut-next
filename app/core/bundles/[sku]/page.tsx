@@ -44,6 +44,7 @@ import ErrorBox from '@/components/ui/ErrorBox'
 import { useSkuImages } from '@/lib/sku-images'
 import { TH_NO, PageHead, TableWrap, TH, THR, TD, TDR, BtnGhost, EmptyState, DETAIL_BTN, ZORT_BACK_LINK, ZORT_INFO_LABEL, ZORT_INFO_VALUE, ZORT_INFO_NAME, ลูกศรลง } from '@/components/zort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
+import ZortCardTitle from '@/components/zort/ZortCardTitle'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { สภาพแถวชุด } from '@/lib/bundleitems'
 import ZortKpiCards from '@/components/zort/ZortKpiCards'
@@ -571,11 +572,15 @@ export default function BundleDetailPage() {
           </>)}
 
           {/* ── (4) กราฟยอดขายรายเดือน ─────────────────────────────────────── */}
-          <div className="flex flex-wrap items-center justify-between gap-2 mt-5 mb-2">
-            <p className="text-[15px] font-semibold text-gray-900">ยอดขายรายเดือน (ย้อนหลัง 6 เดือน)</p>
+          {/* 📐 โหมดเหมือน ZORT (/Bundle/Details 30 พ.ย. 2569): การ์ดคู่ ยอดขาย | จำนวนสินค้าคงเหลือ รายคลัง · คำอธิบายยาวไปหลัง ⓘ (CEO 09:27) */}
+          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] mt-[30px] items-start' : undefined}>
+          <div className={เหมือนZORT ? 'bg-white rounded-[6px] shadow-sm p-5' : undefined}>
+          <div className={`flex flex-wrap items-center justify-between gap-2 ${เหมือนZORT ? 'mb-3' : 'mt-5 mb-2'}`}>
+            {เหมือนZORT ? <ZortCardTitle รูป="฿">ยอดขาย</ZortCardTitle> : <p className="text-[15px] font-semibold text-gray-900">ยอดขายรายเดือน (ย้อนหลัง 6 เดือน)</p>}
+            {เหมือนZORT && <select disabled title="ยอดขายรายเดือน ย้อนหลัง 6 เดือน (มุมมองเดียวที่ทำได้)" className="text-[12px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[155px]"><option>ยอดขาย</option></select>}
             {/* 🔴 **ไม่มีปุ่ม "ดูกราฟ" อีกแล้ว** — เดิมต้องกดเพราะยิงเดือนละครั้ง 6 ครั้ง
                    ตอนนี้คิดจากแถวขายที่หน้านี้โหลดมาอยู่แล้ว ⇒ ขึ้นเองทันที ไม่มีการยิงเพิ่ม */}
-            <span className="text-[11.5px] text-gray-400">จากบัตรสต็อกของรหัสชุด — ไม่ต้องกดโหลด</span>
+            <span className={`text-[11.5px] text-gray-400 ${เหมือนZORT ? 'zort-note-inline' : ''}`}>จากบัตรสต็อกของรหัสชุด — ไม่ต้องกดโหลด</span>
           </div>
           <div className="bg-white border border-gray-200 rounded-md p-4">
             {!sales && !salesErr && <p className="text-[12.5px] text-gray-400">กำลังอ่านรายการขายของชุดนี้…</p>}
@@ -603,7 +608,7 @@ export default function BundleDetailPage() {
                     </div>
                   ))}
                 </div>
-                <p className="text-[12.5px] text-gray-500 mt-3 leading-relaxed">
+                <p className={`text-[12.5px] text-gray-500 mt-3 leading-relaxed ${เหมือนZORT && chartKnown !== 0 ? 'zort-note' : ''}`}>
                   {chartKnown === 0
                     ? <>⚠️ <b>ทั้ง 6 เดือนยังไม่รู้ยอด</b> — แถบลายเทาคือ &ldquo;ยังไม่รู้&rdquo; <b>ไม่ใช่ 0 บาท</b>{salesUnknownWhy ? ` (${salesUnknownWhy})` : ''}</>
                     : <>แท่งเตี้ยสุด = เดือนนั้น<b>ไม่มีการขายจริง</b> · แถบลายเทา = <b>ยังไม่รู้ยอด ไม่ใช่ 0 บาท</b></>}
@@ -617,9 +622,13 @@ export default function BundleDetailPage() {
           </div>
 
           {/* ── (5) คงเหลือรายคลัง ─────────────────────────────────────────── */}
-          <div className="flex flex-wrap items-center justify-between gap-2 mt-5 mb-2">
-            <p className="text-[15px] font-semibold text-gray-900">จำนวนคงเหลือ รายคลัง</p>
-            <BtnGhost onClick={loadWarehouses} disabled={wh === null && !whErr}>ถาม ZORT อีกครั้ง</BtnGhost>
+          </div>
+          <div className={เหมือนZORT ? 'bg-white rounded-[6px] shadow-sm p-5' : undefined}>
+          <div className={`flex flex-wrap items-center justify-between gap-2 ${เหมือนZORT ? 'mb-3' : 'mt-5 mb-2'}`}>
+            {เหมือนZORT ? <ZortCardTitle รูป="▦">จำนวนสินค้าคงเหลือ รายคลัง</ZortCardTitle> : <p className="text-[15px] font-semibold text-gray-900">จำนวนคงเหลือ รายคลัง</p>}
+            {เหมือนZORT
+              ? <button type="button" onClick={loadWarehouses} disabled={wh === null && !whErr} title="ถาม ZORT รายคลังอีกครั้ง" className="text-[12px] border border-[#adb5bd] rounded-[4px] px-2 h-[28px] bg-white text-[#3e3e3e] hover:bg-gray-50 disabled:opacity-50">รายละเอียด</button>
+              : <BtnGhost onClick={loadWarehouses} disabled={wh === null && !whErr}>ถาม ZORT อีกครั้ง</BtnGhost>}
           </div>
           {whErr && <ErrorBox title="ถามคงเหลือรายคลังไม่ได้">{whErr}</ErrorBox>}
           <TableWrap>
@@ -653,7 +662,7 @@ export default function BundleDetailPage() {
                                ⇒ ข้อความนี้ **แยกไม่ได้** ว่า "ไม่มีสิทธิ์" หรือ "ไม่มีคลังนี้"
                                ที่ยังพูดได้คือ: รหัสคลังนี้มาจาก `?list=warehouses` ของร้านเอง และเราดูตัวเลขของมันไม่ได้ */}
                         {denied && (
-                          <span className="block text-[11.5px] text-amber-800 mt-0.5 leading-relaxed">
+                          <span className={`block text-[11.5px] text-amber-800 mt-0.5 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
                             🔐 ดูตัวเลขของคลังนี้ไม่ได้ — ZORT ตอบว่า
                             {' '}<span className="font-mono">&ldquo;{w.zortDesc}&rdquo;</span>
                             {w.zortCode && <span className="text-gray-400"> (resCode {w.zortCode})</span>}
@@ -665,7 +674,7 @@ export default function BundleDetailPage() {
                           </span>
                         )}
                         {silent && (
-                          <span className="block text-[11.5px] text-gray-500 mt-0.5 leading-relaxed">
+                          <span className={`block text-[11.5px] text-gray-500 mt-0.5 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
                             ⚠️ ZORT ไม่ส่งตัวเลขของคลังนี้มา <b>และไม่ได้บอกเหตุผล</b> — ยังไม่รู้ว่าเพราะอะไร
                           </span>
                         )}
@@ -689,7 +698,11 @@ export default function BundleDetailPage() {
                          ⇒ **เส้นชุดเองบอกเหตุผลของรอบนั้น** ⇒ เอาข้อความจริงไปติดข้างแถวคลังนั้น
                  ⚠️ บทเรียน: คำว่า "น่าจะ" ที่เขียนไว้เพราะหลักฐานมาจากเส้นข้างเคียง
                     **ต้องถอดทิ้งทันทีที่เส้นตรงตอบได้** ไม่งั้นจอจะค้างอยู่กับคำคาดเดาตลอดไป */}
-          <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 mt-2 leading-relaxed">
+          {/* บรรทัดสั้นแทนคำอธิบายรายแถว — ตัวเลขที่ไม่รู้ยังขึ้นเป็นขีด ไม่ใช่ 0 (CEO 30 พ.ย. 09:27) */}
+          {เหมือนZORT && (wh ?? []).some((w) => w.stock === null && w.available === null) && (
+            <p className="text-[12px] text-amber-800 mt-2">⚠️ บางคลังไม่มีสิทธิ์ดูตัวเลข (ZORT: Access Denied) — ขีด = ยังไม่รู้ ไม่ใช่ 0</p>
+          )}
+          <p className={`text-[12.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 mt-2 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
             ⚠️ <b>ขีด (—) = ZORT ไม่ส่งตัวเลขของคลังนั้นมา ไม่ใช่ &ldquo;คลังนั้นมี 0&rdquo;</b>
             {' '}เหตุผลของแต่ละคลัง<b>อยู่ข้างชื่อคลังในตาราง</b> — เป็นข้อความที่ ZORT ตอบในรอบนี้เอง<br />
             ⚠️ และคลัง <b>NEW</b> คืนเลข<b>เท่ากับตอนไม่ระบุคลังเป๊ะ</b> ⇒ ยังแยกไม่ได้ว่าเป็นของคลัง NEW
@@ -700,7 +713,15 @@ export default function BundleDetailPage() {
           </p>
 
           {/* ── (6) ตารางรายการขายของชุดนี้ ────────────────────────────────── */}
-          <p className="text-[15px] font-semibold text-gray-900 mt-5 mb-2">รายการขายของชุดนี้</p>
+          </div>
+          </div>
+          {เหมือนZORT ? (
+            <div className="flex items-center justify-between gap-3 mt-[30px] mb-3">
+              <ZortCardTitle รูป="▤">รายงาน: รายการขายเท่านั้น</ZortCardTitle>
+              <span className="flex items-center gap-2 text-[13px] text-[#3e3e3e]">คลังสินค้า/สาขา
+                <select disabled title="ยังกรองรายการขายของชุดตามคลังไม่ได้ — แสดงทุกคลัง" className="text-[12px] border border-[#ced4da] rounded px-3 h-9 bg-white w-[150px]"><option>ทั้งหมด</option></select></span>
+            </div>
+          ) : <p className="text-[15px] font-semibold text-gray-900 mt-5 mb-2">รายการขายของชุดนี้</p>}
           <TableWrap>
             <table className="w-full min-w-[820px]">
               <thead className="bg-white border-b border-gray-200">
