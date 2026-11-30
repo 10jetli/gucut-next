@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { ค่าหัวที่ปลอดภัย } from '@/lib/หัวยุค'
 import { authToken, sameToken } from '@/lib/auth-token'
 import { isStaffToken, roleOf, verifyStaffToken } from '@/lib/staff-token'
+import { getSessionMap, sessionMapKey, ตัดสินโทเคน, ต้องถามใหม่ } from '@/lib/session-map'
 import { allowedBy } from '@/lib/route-allow'
 import { ต้องปฏิเสธเพราะข้ามเว็บ } from '@/lib/origin-allow'
 import { ที่อยู่จริง } from '@/lib/ที่อยู่จริงของคำขอ'
@@ -55,7 +56,7 @@ const PUBLIC_PATHS = ['/login', '/api/auth', '/api/google', '/api/telegram', '/a
    ต่างจาก `PUBLIC_PATHS` ข้างบนซึ่งเปิดลูกทั้งกิ่งด้วย — รายการนี้เปิด **เฉพาะเส้นนั้นเส้นเดียว**
    เหตุ: เปิดแบบกิ่งคือการเปิดของที่ **ยังไม่มีในอนาคต** ให้ฟรี ⇒ วันที่มีคนสร้าง
    `/api/build-time/<อะไรก็ได้>` มันจะหลุดออกนอกกำแพงโดยไม่มีใครตัดสินใจ */
-const PUBLIC_EXACT = ['/api/build-time']
+const PUBLIC_EXACT = ['/api/build-time', '/api/auth/session-map']
 // เส้นทางที่พนักงาน (สิทธิ์โอนสินค้าเท่านั้น) เข้าได้
 /* /returns/receive + /api/returns เพิ่ม 7 ก.ย. 2569 (ร่าง /returns v2 ข้อ 6 — ผ่านเวทีสามเสียง):
    จอรับคืนบนมือถือพนักงาน · ท่อ /api/returns เป็น whitelist เฉพาะเส้นจอนี้ ไม่ใช่ /api/web ทั้งก้อน */
@@ -195,9 +196,35 @@ async function ตัดสินคำขอ(req: NextRequest): Promise<NextRes
     if (isStaffToken(auth)) {
       const claims = await verifyStaffToken(auth, adminPass)
       if (claims) {
-        isStaff = true
+        /* 🔐 รีเซ็ตรหัส/ปิดผู้ใช้มีผลภายใน ≤30 วิ (CEO 30 พ.ย. 00:35) — ถามแผนที่สถานะ (แคช 30 วิ · พังทางเปิด + log เตือน) */
+        const ฐาน = process.env.PORT ? `http://127.0.0.1:${process.env.PORT}` : req.nextUrl.origin
+        const ถาม = async () => {
+          const r = await fetch(`${ฐาน}/api/auth/session-map`, { headers: { 'x-session-map-key': await sessionMapKey(adminPass) }, cache: 'no-store' })
+          const j = await r.json().catch(() => null)
+          if (!r.ok || !j?.ok || typeof j.map !== 'object') throw new Error(`session-map ${r.status}`)
+          return j.map
+        }
+        let แผนที่ = await getSessionMap(ถาม)
+        if (ต้องถามใหม่(แผนที่, claims)) แผนที่ = await getSessionMap(ถาม, Date.now(), true)
+        const ผล = ตัดสินโทเคน(แผนที่, claims)
+        if (ผล === 'must-change') {
+          /* ต้องเปลี่ยนรหัสก่อน — กันทั้งหน้าและ API ยกเว้นเส้นเปลี่ยนรหัส + ล็อกอิน/ออกจากระบบ */
+          const ผ่านได้ = pathname === '/change-password' || pathname === '/api/auth/change-password' || pathname === '/api/auth/login' || pathname === '/login'
+          if (!ผ่านได้) {
+            if (pathname.startsWith('/api')) return NextResponse.json({ error: 'Forbidden', mustChange: true, message: 'ต้องเปลี่ยนรหัสผ่านก่อนใช้งาน' }, { status: 403 })
+            const url = สำเนาที่อยู่(req)
+            url.pathname = '/change-password'
+            url.search = ''
+            return NextResponse.redirect(url)
+          }
+          return NextResponse.next()
+        }
+        if (ผล === 'ok') {
+          isStaff = true
         /* ⚠️ โทเคนเก่าที่ยังไม่หมดอายุไม่มีช่อง r ⇒ roleOf คืน 'staff' ⇒ พฤติกรรมเดิมเป๊ะ */
-        isAccount = roleOf(claims) === 'account'
+          isAccount = roleOf(claims) === 'account'
+        }
+        /* 'revoked' ⇒ ไม่ตั้ง isStaff ⇒ ตกไปด่าน "ยังไม่ล็อกอิน" ข้างล่าง (401 / ไปหน้าล็อกอิน) */
       }
     } else if (staffPass && sameToken(auth, await authToken(staffPass))) isStaff = true
     else {

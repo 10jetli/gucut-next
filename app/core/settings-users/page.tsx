@@ -30,6 +30,7 @@
 //    ⚠️ **ห้ามส่งค่ารหัสผ่านออกไปไม่ว่ากรณีใด** — บอกแค่ "ตั้งแล้วหรือยัง ยาวกี่ตัว"
 import { HEAD_BTN } from '@/components/zort/headBtn'
 import Link from 'next/link'
+import ResetPasswordButton from '@/components/zort/ResetPasswordButton'
 /* หัวตาราง/ช่อง: ZORT /User/list กับ /Setting/UserRolelist ใช้ Kanit 14 #3e3e3e / เซลล์ 14 #3e3e3e (วัด 17 ต.ค. 2569)
    ⇒ ใช้ชิ้นกลาง ไม่ประกาศสำเนาในไฟล์ */
 import { PageHead, TH_KANIT as TH, TD, FORM_INPUT, Pill, ZORT_TABLE_BOX, ZORT_TABLE_SHADOW } from '@/components/zort'
@@ -67,6 +68,8 @@ interface UserRow {
   source: 'env' | 'web'
   createdAt?: string
   active?: boolean
+  /** รหัสผู้ใช้จากหน้าเว็บ (ใช้รีเซ็ตรหัส) — ผู้ใช้ env ไม่มี */
+  id?: string
 }
 
 export default async function SettingsUsersPage({ searchParams }: { searchParams?: { q?: string | string[]; qname?: string | string[] } }) {
@@ -114,6 +117,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
          ไม่งั้นได้ "เข้าไม่ได้ — ถูกปิดใช้งาน — เข้าระบบไม่ได้" (เจอตอนเปิดดูด้วยตา) */
       passNote: u.active ? 'ตั้งรหัสแล้ว (เก็บแบบย้อนกลับไม่ได้)' : 'ถูกปิดใช้งาน',
       source: 'web' as const,
+      id: u.id,
       createdAt: u.createdAt,
       active: u.active,
     }))
@@ -246,8 +250,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
                 {/* ⚠️ สองคอลัมน์นี้ ZORT มีข้อมูล เราไม่มี — ระบบเก็บผู้ใช้ใน env ไม่มีใครบันทึกเวลา */}
                 <th className={TH} style={กว้างZ(254)} title="ผู้ใช้ที่ตั้งใน env ไม่มีการบันทึกวันสมัคร (ผู้ใช้ที่เพิ่มจากหน้าเว็บมี createdAt แต่ตารางนี้ยังไม่ได้อ่านมาแสดง)">วันที่สมัคร</th>
                 <th className={TH} style={กว้างZ(254)} title="ระบบเรายังไม่บันทึกเวลาล็อกอิน">เข้าใช้งานล่าสุด</th>
-                {/* ⚠️ ไม่ล็อก 108 ตาม ZORT — ค่าของเรายาวกว่า (พนักงาน — เฉพาะโอนสินค้า) ล็อกแล้วตัดสองบรรทัด แถวสูงขึ้นทุกแถว
-                    (preview 3b1ba7a2 วัดพิกเซล 25.8 → 31.0) ⇒ ปล่อยให้ช่องนี้กินที่เหลือ ข้อความเต็มยังอยู่บนจอ */}
+                {/* 📏 30 พ.ย. 2569 ล็อก 127 ตาม DOM ZORT ที่ 1440 — ค่ายาว (พนักงาน — เฉพาะโอนสินค้า) ตัด 2 บรรทัดได้ · วัดโครงแล้ว 1.9% ผ่าน (เดิม 108 ที่ 1280 ทำแถวสูง) */}
                 <th className={TH} style={กว้างZ(127)}>สิทธิ์การใช้งาน</th>
                 <th className={TH} style={กว้างZ(127)}>สถานะ</th>
                 {เหมือนZORT && <th className={TH} style={กว้างZ(100)} aria-hidden />}{/* ZORT: คอลัมน์ปุ่มรีเซ็ตรหัสผ่าน — ของเราไม่มีปุ่มนี้ เว้นคอลัมน์ให้ผังตรง */}
@@ -286,7 +289,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
                         : <span className="inline-block text-[11.5px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-2 py-0.5">ใช้งานได้</span>)
                       : <span className="inline-block text-[11.5px] text-red-700 bg-red-50 border border-red-200 rounded px-2 py-0.5" title={r.passNote}>เข้าไม่ได้ — {r.passNote}</span>}
                   </td>
-                  {เหมือนZORT && <td className="px-2 py-2 text-[14px] leading-5 text-right align-top" />}
+                  {เหมือนZORT && <td className="px-2 py-2 text-[14px] leading-5 text-right align-top"><ResetPasswordButton id={r.source === 'web' ? r.id : undefined} name={r.name} /></td>}
                 </tr>
               ))}
               {rows.length === 0 && (

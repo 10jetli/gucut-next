@@ -45,6 +45,13 @@ export interface StaffUser {
   salt: string
   hash: string
   iter: number
+  /** 🔐 รุ่นโทเคน — รีเซ็ตรหัส/เปลี่ยนรหัสแล้ว +1 ⇒ โทเคนรุ่นเก่าถูกปฏิเสธ (middleware ตรวจ · CEO 30 พ.ย. 00:35)
+   *  ไม่มีช่อง = 0 · โทเคนเก่าที่ไม่มี v ก็ = 0 ⇒ deploy แล้วไม่มีใครหลุดเอง */
+  tokenVersion?: number
+  /** ต้องเปลี่ยนรหัสก่อนใช้งาน (ล็อกอินด้วยรหัสชั่วคราว) — กันทั้งหน้าและ API ใน middleware */
+  mustChange?: boolean
+  /** รหัสชั่วคราวหมดอายุเมื่อไหร่ (ISO) — เกินแล้วล็อกอินไม่ได้ ต้องรีเซ็ตใหม่ */
+  tempExpires?: string
 }
 /** สิ่งเดียวที่หน้าจอได้เห็น — ไม่มี salt/hash และไม่มีเงาของรหัสเลย */
 export interface StaffUserPublic {
@@ -193,7 +200,74 @@ export async function removeStaffUser(id: string): Promise<boolean> {
 /** หาคนที่รหัสตรง — **เฉพาะคนที่ยังเปิดใช้งาน**
  *  ⚠️ ไล่เทียบทุกคนแบบไม่ลัดวงจร เพื่อไม่ให้เวลาตอบบอกว่ามีชื่อนี้อยู่จริงไหม
  *  ⚠️ คนที่ถูกปิด **ไม่ผ่าน** และต้องไม่มีข้อความต่างจากรหัสผิด (ด่านอยู่ที่เส้นล็อกอิน) */
-export async function findStaffUserByPassword(password: string): Promise<StaffUserPublic | null> {
+/* ── 🔐 รีเซ็ตรหัสผ่าน (CEO อนุมัติแบบ 30 พ.ย. 00:35) ───────────────────────────
+   รหัสชั่วคราวสุ่มด้วย crypto · เก็บแค่ hash · คืนรหัสเปล่าให้คนเรียกครั้งเดียว (ห้าม log/เก็บ) */
+export const TEMP_PASS_TTL_MS = 24 * 60 * 60 * 1000
+const ตัวอักษรรหัส = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'  // ตัดตัวที่สับสน 0 O 1 l I
+export function สุ่มรหัสชั่วคราว(ยาว = 16): string {
+  const out: string[] = []
+  const n = ตัวอักษรรหัส.length
+  const lim = 256 - (256 % n)  // กันเอนเอียงจากการหารเหลือเศษ
+  while (out.length < ยาว) {
+    for (const b of Array.from(crypto.getRandomValues(new Uint8Array(32)))) {
+      if (b < lim && out.length < ยาว) out.push(ตัวอักษรรหัส[b % n])
+    }
+  }
+  return out.join('')
+}
+
+export async function resetStaffUserPassword(id: string, now = new Date()): Promise<{ ok: true; temp: string; user: StaffUserPublic } | { ok: false; error: string; status: number }> {
+  const all = await readAll()
+  const u = all.find((x) => x.id === id)
+  if (!u) return { ok: false, error: 'ไม่พบผู้ใช้นี้', status: 404 }
+  const temp = สุ่มรหัสชั่วคราว()
+  const salt = crypto.getRandomValues(new Uint8Array(16))
+  u.salt = b64(salt); u.hash = await derive(temp, salt, ITER); u.iter = ITER
+  u.tokenVersion = (Number(u.tokenVersion) || 0) + 1
+  u.mustChange = true
+  u.tempExpires = new Date(now.getTime() + TEMP_PASS_TTL_MS).toISOString()
+  await writeOne(u)
+  return { ok: true, temp, user: publicView(u) }
+}
+
+/** เปลี่ยนรหัสของตัวเอง (หลังล็อกอินด้วยรหัสชั่วคราว) — ล้าง mustChange · รุ่นโทเคน +1 (โทเคนชั่วคราวใช้ต่อไม่ได้) */
+export async function changeOwnStaffPassword(id: string, newPassword: string): Promise<{ ok: true; version: number; user: StaffUserPublic } | { ok: false; error: string }> {
+  const p = String(newPassword ?? '')
+  if (p.length < 8) return { ok: false, error: 'รหัสใหม่ต้องยาวอย่างน้อย 8 ตัวอักษร' }
+  const all = await readAll()
+  const u = all.find((x) => x.id === id)
+  if (!u || !u.active) return { ok: false, error: 'ไม่พบผู้ใช้หรือถูกปิดใช้งาน' }
+  const salt = crypto.getRandomValues(new Uint8Array(16))
+  u.salt = b64(salt); u.hash = await derive(p, salt, ITER); u.iter = ITER
+  u.tokenVersion = (Number(u.tokenVersion) || 0) + 1
+  u.mustChange = false
+  delete u.tempExpires
+  await writeOne(u)
+  return { ok: true, version: u.tokenVersion, user: publicView(u) }
+}
+
+/** 📝 บันทึกการรีเซ็ตรหัส (ใคร รีเซ็ตใคร เมื่อไร) — **ไม่มีรหัส** · แยกที่เก็บจากผู้ใช้ */
+export interface ResetAudit { at: string; by: string; targetId: string; targetName: string }
+export async function appendResetAudit(rec: ResetAudit): Promise<void> {
+  const key = `a/${rec.at}-${b64(crypto.getRandomValues(new Uint8Array(4)))}`
+  const dir = localDir()
+  if (dir) {
+    const { mkdir, writeFile } = await import('node:fs/promises')
+    await mkdir(`${dir}/_audit`, { recursive: true })
+    await writeFile(`${dir}/_audit/${key.replace(/[/:]/g, '_')}.json`, JSON.stringify(rec), 'utf8')
+    return
+  }
+  await getStore({ name: 'gucut-staff-audit', consistency: 'strong' }).setJSON(key, rec)
+}
+
+/** แผนที่สถานะโทเคนสำหรับ middleware — ไม่มีชื่อ ไม่มีรหัส: id → { v รุ่น · a เปิดใช้ · m ต้องเปลี่ยนรหัส } */
+export async function staffSessionMap(): Promise<Record<string, { v: number; a: boolean; m: boolean }>> {
+  const out: Record<string, { v: number; a: boolean; m: boolean }> = {}
+  for (const u of await readAll()) out[u.id] = { v: Number(u.tokenVersion) || 0, a: !!u.active, m: !!u.mustChange }
+  return out
+}
+
+export async function findStaffUserByPassword(password: string): Promise<(StaffUserPublic & { tokenVersion?: number; mustChange?: boolean }) | null> {
   const p = String(password ?? '')
   if (!p) return null
   const all = await readAll()
@@ -203,7 +277,9 @@ export async function findStaffUserByPassword(password: string): Promise<StaffUs
     try {
       ok = sameHash(await derive(p, unb64(u.salt), Number(u.iter) || ITER), u.hash)
     } catch { ok = false }
-    if (ok && u.active && !found) found = u
+    /* รหัสชั่วคราวหมดอายุ = ไม่ผ่าน (ข้อความเดียวกับรหัสผิด) */
+    const หมดอายุ = !!u.mustChange && (!u.tempExpires || Date.parse(u.tempExpires) <= Date.now())
+    if (ok && u.active && !หมดอายุ && !found) found = u
   }
-  return found ? publicView(found) : null
+  return found ? { ...publicView(found), tokenVersion: Number(found.tokenVersion) || 0, mustChange: !!found.mustChange } as StaffUserPublic & { tokenVersion: number; mustChange: boolean } : null
 }

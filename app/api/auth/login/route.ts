@@ -90,14 +90,14 @@ export async function POST(req: NextRequest) {
         (และหน้าผู้ใช้งานอ่านจาก /api/staff-users เพื่อขึ้นแถบเตือน)
         ไม่งั้นทางถอยจะกลายเป็นทางหลักโดยไม่มีใครรู้ ([[fallbacks-must-announce]])
      ⚠️ ไม่ลองทางนี้ถ้าเป็นแอดมิน — ประหยัดเวลาแฮช และแอดมินไม่เกี่ยวกับรายชื่อนี้ */
-  let webUser: { id: string; name: string; role: 'staff' | 'account' } | null = null
+  let webUser: { id: string; name: string; role: 'staff' | 'account'; v: number; m: boolean } | null = null
   let storeError: string | null = null
   if (!isAdmin) {
     try {
       const u = await findStaffUserByPassword(password)
       /* ⚠️ อ่านชั้นสิทธิ์จากฐาน **ไม่ใช่จากสิ่งที่ผู้ใช้ส่งมา** — ผู้ใช้ส่งมาแค่รหัสผ่าน
          ⇒ ไม่มีทางที่คนล็อกอินจะเลือกชั้นสิทธิ์ให้ตัวเองได้ · ค่าไม่รู้จัก = พนักงาน */
-      if (u) webUser = { id: u.id, name: u.name, role: u.role === 'account' ? 'account' : 'staff' }
+      if (u) webUser = { id: u.id, name: u.name, role: u.role === 'account' ? 'account' : 'staff', v: Number(u.tokenVersion) || 0, m: !!u.mustChange }
     } catch (e: any) {
       storeError = String(e?.message ?? e)
     }
@@ -119,7 +119,7 @@ export async function POST(req: NextRequest) {
      ระบบใหม่ทำงาน หรือเรากำลังอยู่บนทางถอยโดยไม่รู้ตัว */
   const via = isAdmin ? 'admin' : webUser ? 'web-user' : staffMatch ? 'env-slot' : 'env-legacy'
   const res = NextResponse.json({
-    ok: true, role, name, via,
+    ok: true, role, name, via, ...(webUser?.m ? { mustChange: true, next: '/change-password' } : {}),
     ...(storeError ? { fallback: true, fallbackReason: `อ่านรายชื่อผู้ใช้จากที่เก็บไม่ได้ (${storeError}) — ใช้ช่อง env แทน` } : {}),
   })
 
@@ -131,7 +131,7 @@ export async function POST(req: NextRequest) {
     /* ⚠️ ใส่ชั้นสิทธิ์ลงโทเคนเฉพาะตอนเป็น 'account' — พนักงานไม่ใส่ช่องนี้
        ⇒ โทเคนของพนักงานหน้าตาเหมือนเดิมเป๊ะ (เข้ากันได้ย้อนหลังทั้งสองทาง) */
     ? await signStaffToken(
-      { u: webUser.id, n: webUser.name, ...(webUser.role === 'account' ? { r: 'account' as const } : {}) },
+      { u: webUser.id, n: webUser.name, ...(webUser.role === 'account' ? { r: 'account' as const } : {}), ...(webUser.v ? { v: webUser.v } : {}), ...(webUser.m ? { m: 1 as const } : {}) },
       adminPass,
     )
     : await authToken(password)

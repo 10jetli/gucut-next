@@ -22,7 +22,8 @@ function LoginForm() {
       const json = await res.json()
       if (!res.ok) throw new Error(json.error ?? 'เข้าสู่ระบบไม่สำเร็จ')
       const next = params.get('next')
-      const dest = next || (json.role === 'staff' ? '/catalog/index.html#trf' : '/')
+      /* 🔐 ล็อกอินด้วยรหัสชั่วคราว ⇒ ไปหน้าเปลี่ยนรหัสก่อนเสมอ (middleware กันที่อื่นอยู่แล้ว) */
+      const dest = json.mustChange ? '/change-password' : next || (json.role === 'staff' ? '/catalog/index.html#trf' : '/')
       // ปลายทางที่เป็นไฟล์ static (/catalog/...) ต้องโหลดหน้าจริง ไม่ใช่ client-router ของ Next
       if (dest.startsWith('/catalog/')) {
         window.location.href = dest

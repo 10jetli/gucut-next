@@ -1,0 +1,36 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { verifyStaffToken, signStaffToken, STAFF_TOKEN_TTL_SEC } from '@/lib/staff-token'
+import { changeOwnStaffPassword } from '@/lib/staff-users'
+
+/** 🔐 เปลี่ยนรหัสของตัวเอง (หลังล็อกอินด้วยรหัสชั่วคราว · CEO 30 พ.ย. 00:35)
+ *  /api/auth อยู่ใน PUBLIC_PATHS ของ middleware ⇒ เส้นนี้ตรวจโทเคนเอง · เฉพาะผู้ใช้จากหน้าเว็บ (โทเคนเซ็นชื่อ)
+ *  สำเร็จ = รุ่นโทเคน +1 แล้วออกคุกกี้ใหม่ทันที (โทเคนชั่วคราวใช้ต่อไม่ได้) · ห้าม log รหัส */
+export const dynamic = 'force-dynamic'
+const ครั้ง = new Map<string, number[]>()
+
+export async function POST(req: NextRequest) {
+  const secret = (process.env.SITE_PASSWORD ?? '').trim()
+  const claims = await verifyStaffToken(req.cookies.get('gucut_auth')?.value, secret)
+  if (!secret || !claims) return NextResponse.json({ error: 'กรุณาเข้าสู่ระบบด้วยรหัสชั่วคราวก่อน' }, { status: 401 })
+  const now = Date.now()
+  const รอบ = (ครั้ง.get(claims.u) ?? []).filter((t) => now - t < 10 * 60 * 1000)
+  if (รอบ.length >= 10) return NextResponse.json({ error: 'ลองถี่เกินไป — รออีกสักครู่' }, { status: 429 })
+  ครั้ง.set(claims.u, [...รอบ, now])
+  let body: any = null
+  try { body = await req.json() } catch { /* ไม่มี body */ }
+  const pass = String(body?.password ?? '')
+  if (pass !== String(body?.confirm ?? '')) return NextResponse.json({ error: 'รหัสใหม่สองช่องไม่ตรงกัน' }, { status: 400 })
+  try {
+    const r = await changeOwnStaffPassword(claims.u, pass)
+    if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 })
+    const token = await signStaffToken(
+      { u: r.user.id, n: r.user.name, ...(r.user.role === 'account' ? { r: 'account' as const } : {}), v: r.version },
+      secret,
+    )
+    const res = NextResponse.json({ ok: true, role: r.user.role })
+    res.cookies.set('gucut_auth', token, { httpOnly: true, secure: true, sameSite: 'none', path: '/', maxAge: STAFF_TOKEN_TTL_SEC })
+    return res
+  } catch (e: any) {
+    return NextResponse.json({ error: `บันทึกไม่สำเร็จ: ${String(e?.message ?? e)}` }, { status: 503 })
+  }
+}

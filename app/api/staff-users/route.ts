@@ -15,7 +15,7 @@
 //    และข้อความผิดพลาดห้ามมีเนื้อรหัสติดไป (เช่นห้ามเขียนว่า "รหัส abc สั้นเกินไป")
 import { NextRequest, NextResponse } from 'next/server'
 import { authToken, sameToken } from '@/lib/auth-token'
-import { listStaffUsers, addStaffUser, setStaffUserActive, removeStaffUser, MAX_USERS } from '@/lib/staff-users'
+import { listStaffUsers, addStaffUser, setStaffUserActive, removeStaffUser, MAX_USERS, resetStaffUserPassword, appendResetAudit } from '@/lib/staff-users'
 
 export const dynamic = 'force-dynamic'
 
@@ -89,5 +89,37 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ ok: true })
   } catch (e: any) {
     return NextResponse.json({ error: `ลบไม่สำเร็จ: ${String(e?.message ?? e)}` }, { status: 503 })
+  }
+}
+
+/* ── 🔐 รีเซ็ตรหัสผ่าน (CEO อนุมัติแบบ 30 พ.ย. 00:35) ─────────────────────────────
+   PUT { id, confirm: true } — เจ้าของร้านเท่านั้น (ตรวจคุกกี้แอดมินที่เซิร์ฟเวอร์ ไม่ใช่แค่ซ่อนปุ่ม)
+   · ห้ามรีเซ็ตตัวเอง: แอดมินไม่อยู่ในที่เก็บพนักงาน ⇒ id ที่รีเซ็ตได้ต้องเป็นพนักงานเสมอ + ปฏิเสธถ้าคนเรียกเป็นเจ้าของ id นั้น
+   · กันกดรัว 5 ครั้ง/10 นาที · รหัสชั่วคราวคืนในคำตอบครั้งเดียว — ห้าม log/Telegram/เก็บ · บันทึก {ใคร ใคร เมื่อไร} ไม่มีรหัส */
+const รีเซ็ตล่าสุด: number[] = []
+const เพดานรีเซ็ต = 5
+const ช่วงรีเซ็ต = 10 * 60 * 1000
+
+export async function PUT(req: NextRequest) {
+  if (!(await isAdmin(req))) return deny()
+  let body: any = null
+  try { body = await req.json() } catch { /* ไม่มี body */ }
+  const id = String(body?.id ?? '')
+  if (!id) return NextResponse.json({ error: 'ต้องส่ง id' }, { status: 400 })
+  if (body?.confirm !== true) return NextResponse.json({ error: 'ต้องยืนยันก่อนรีเซ็ต (confirm: true)' }, { status: 400 })
+  const ตอนนี้ = Date.now()
+  while (รีเซ็ตล่าสุด.length && ตอนนี้ - รีเซ็ตล่าสุด[0] > ช่วงรีเซ็ต) รีเซ็ตล่าสุด.shift()
+  if (รีเซ็ตล่าสุด.length >= เพดานรีเซ็ต) return NextResponse.json({ error: 'รีเซ็ตถี่เกินไป — รออีกสักครู่' }, { status: 429 })
+  รีเซ็ตล่าสุด.push(ตอนนี้)
+  try {
+    const r = await resetStaffUserPassword(id)
+    if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status })
+    await appendResetAudit({ at: new Date().toISOString(), by: 'เจ้าของร้าน (แอดมิน)', targetId: r.user.id, targetName: r.user.name })
+    return NextResponse.json(
+      { ok: true, temp: r.temp, user: r.user, note: 'รหัสชั่วคราวใช้ได้ 24 ชม. · ล็อกอินแล้วต้องเปลี่ยนรหัสทันที · เครื่องที่ล็อกอินค้างของคนนี้หลุดภายใน 30 วิ' },
+      { headers: { 'cache-control': 'no-store' } },
+    )
+  } catch (e: any) {
+    return NextResponse.json({ error: `รีเซ็ตไม่สำเร็จ: ${String(e?.message ?? e)}` }, { status: 503 })
   }
 }
