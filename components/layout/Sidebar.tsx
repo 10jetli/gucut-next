@@ -253,6 +253,8 @@ export default function Sidebar({
                 <span className="flex-1 h-[29px] grid place-items-center text-[13px] font-light rounded-full bg-gray-100 text-gray-500">อัพเดต</span>
               </span>
             )}
+            {/* data-zone: ข้อความสถานะต่างจาก ZORT โดยตั้งใจ (CEO 30 พ.ย. 11:32) — ห้ามเขียน "ทุกระบบปกติ" เพราะไม่ได้ตรวจ */}
+            <span data-zone="ข้อความสถานะ (ต่างโดยตั้งใจ — ไม่เขียนว่าปกติโดยไม่ได้ตรวจ)" className="block">
             <p className="text-[12.5px] font-semibold text-gray-700">สถานะระบบ</p>
             {/* 🔴 **ห้ามเขียนจำนวนเรื่องที่ตรวจตายตัวตรงนี้** (แก้ 6 ก.ย. 2569)
                 เดิมเขียน "24 เรื่อง" · ของจริงตอนนี้ 33 (นับ `check(` ใน status.mjs ฝั่งท่อ)
@@ -264,6 +266,7 @@ export default function Sidebar({
             <p className="text-[11.5px] text-gray-400 leading-snug mt-0.5">
               กดเพื่อตรวจของจริง
             </p>
+            </span>
           </Link>
         </div>
       )}

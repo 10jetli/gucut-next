@@ -770,9 +770,10 @@ export default function LedgerScreen({
               <td colSpan={cols.length + 1 + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0)} className={แถวเตี้ย ? 'py-4 text-center' : เหมือนZORT ? 'pt-[38px] pb-[30px] text-center !bg-white' : 'py-14 text-center'}>
                 {!แถวเตี้ย && (เหมือนZORT ? <รูปโฟลเดอร์ว่าง /> : <span className="text-[34px] block opacity-60">🗂️</span>)}
                 {เหมือนZORT && ว่างZORT && !zLoading && ((!zUnknown && !zErr) || (sumสั้นZORT && sumSeenAt)) ? (
-                  <div className="mt-[22px] font-['Boon',sans-serif]">
-                    <p className="text-[16px] text-[#337ab7]">{ว่างZORT[0]}</p>
-                    <p className="text-[13px] text-[#868e96] mt-1">{ว่างZORT[1]}</p>
+                  /* 📏 วัด DOM ZORT /Fin/Transferlist 30 พ.ย.: ลิงก์ y410 สูง 23 · คำอธิบาย 14px y438 */
+                  <div className="mt-[18px] font-['Boon',sans-serif]">
+                    <p className="text-[16px] leading-[23px] text-[#337ab7]">{ว่างZORT[0]}</p>
+                    <p className="text-[14px] leading-[20px] text-[#868e96] mt-[5px]">{ว่างZORT[1]}</p>
                     <p className="zort-note text-[11px] text-gray-300 mt-2">{zortAnswered ? 'ZORT ตอบแล้วว่าไม่มีรายการ' : 'อ่านจาก ZORT ตรง ๆ ไม่ได้ — ดูหลักฐานข้างล่าง'}</p>
                   </div>
                 ) : (
