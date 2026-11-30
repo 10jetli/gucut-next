@@ -103,6 +103,8 @@ export default function LogisticsPage() {
      ยังไม่มีเลข + ส่งแล้ว = ทั้งหมดพอดี · และมีด่าน mismatch ข้างล่างฟ้องถ้าแถวหลุดเงื่อนไข) · นอกโหมดตั้งต้นทั้งหมดเหมือนเดิม */
   const [only, setOnly] = useState(เหมือนZORT ? 'shipped' : '')
   const [q, setQ] = useState('')
+  /** ⓘ บนแถวหัวจอ (CEO 02:37): หมายเหตุของเรา — กดแล้วกางที่ตำแหน่งเดิม ไม่ลบเนื้อ */
+  const [ดูหมายเหตุ, setดูหมายเหตุ] = useState(false)
   const [offset, setOffset] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -384,6 +386,11 @@ export default function LogisticsPage() {
         actions={
           <>
             {/* 🔁 ปุ่ม "รีเฟรช" บนหัวจอเอาออก 16 ต.ค. 2569 — ZORT ไม่มี (อ่านจอ ZORT รายการนี้) */}
+            {/* 🧩 หมายเหตุของเรา (ZORT ไม่มี) ⇒ ⓘ บนแถวหัวจอ ข้อความหลักโชว์โดยไม่ต้องกด (CEO 02:37) */}
+            {เหมือนZORT && data && (
+              <button type="button" onClick={() => setดูหมายเหตุ((v) => !v)} aria-expanded={ดูหมายเหตุ}
+                className="mr-2 text-[12.5px] text-amber-800 hover:underline">⚠️ ⓘ จองขนส่งที่ ZORT</button>
+            )}
             <Link href="/core/soon/shipping"
               className={HEAD_BTN_GHOST}>
               นำเข้ารายการไฟล์ Excel
@@ -494,7 +501,7 @@ export default function LogisticsPage() {
             const มีCOD = typeof data?.cod === 'number' && data.cod > 0
             const จำนวน = 2 + (มีขนส่ง ? 1 : 0) + (มีCOD ? 1 : 0)
             return (
-              <ZortLookFold tone="amber" สรุป={<>⚠️ หมายเหตุ {จำนวน} ข้อ — จองขนส่งยังทำที่ ZORT · เลขจอนี้เทียบกับ ZORT ตรง ๆ ไม่ได้</>}>
+              !ดูหมายเหตุ ? null : <ZortLookFold tone="amber" เปิดไว้ สรุป={<>⚠️ หมายเหตุ {จำนวน} ข้อ — จองขนส่งยังทำที่ ZORT · เลขจอนี้เทียบกับ ZORT ตรง ๆ ไม่ได้</>}>
                 {โน้ตจองขนส่ง()}
                 {โน้ตประชากร(data)}
                 {มีขนส่ง && โน้ตขนส่ง(data)}
@@ -546,26 +553,27 @@ export default function LogisticsPage() {
             <table className="w-full min-w-[900px]">
               <thead className="bg-white border-b border-gray-200">
                 <tr>
-                  <th className={TH_KANIT} style={กว้างZ(174)}>รายการ</th>
-                  <th className={TH_KANIT} style={กว้างZ(103)}><span title={data?.dateBasis ? `วันที่ในคอลัมน์นี้ = ${data.dateBasis}` : undefined}>วันที่</span></th>
-                  <th className={TH_KANIT} style={กว้างZ(222)}>ชื่อผู้รับ</th>
+                  <th className={TH_KANIT} style={กว้างZ(230)}>รายการ</th>
+                  <th className={TH_KANIT} style={กว้างZ(137)}><span title={data?.dateBasis ? `วันที่ในคอลัมน์นี้ = ${data.dateBasis}` : undefined}>วันที่</span></th>
+                  <th className={TH_KANIT} style={กว้างZ(172)}>ชื่อผู้รับ</th>
                   {/* 📐 โหมดเหมือน ZORT: จำนวนรายการขายจัดกลาง */}
-                  <th className={เหมือนZORT ? `${TH_KANIT} !text-center` : THR_KANIT} style={กว้างZ(133)}>จำนวนรายการขาย</th>
-                  <th className={TH_KANIT} style={กว้างZ(69)}>ชำระเงิน</th>
+                  <th className={เหมือนZORT ? `${TH_KANIT} !text-center` : THR_KANIT} style={กว้างZ(175)}>จำนวนรายการขาย</th>
+                  <th className={`${TH_KANIT} ${เหมือนZORT ? '!text-center' : ''}`} style={กว้างZ(91)}>ชำระเงิน</th>
                   {/* 🔴 **คำว่า "สถานะ" ของสองจอไม่ใช่เรื่องเดียวกัน** (กดอ่านจอ ZORT 16 ก.ย. 2569)
                       ZORT คอลัมน์นี้คือ **สถานะการส่ง** — ตารางเห็นจริง "กำลังส่ง" · "สำเร็จ"
                       (แผงค้นหาของเขามี สำเร็จ · รอชำระ · รอส่ง · กำลังส่ง · ถูกยกเลิก)
                       ของเราได้มาจากท่อเป็น **สถานะใบขาย** (Success/Pending/Voided) ⇒ ไม่มี "กำลังส่ง" เลย
                       ⇒ ตั้งชื่อคอลัมน์ให้ตรงกับของที่มีจริง **ห้ามแปะคำ ZORT ทับของที่ไม่ใช่เรื่องเดียวกัน**
                          (กติกาในสกิล zort-words: เจอสถานะที่เราไม่มี = งานแก้ระบบ ต้องแจ้ง ไม่ใช่แปะคำ) */}
-                  <th className={TH_KANIT} style={กว้างZ(122)} title="สถานะของใบขาย — ไม่ใช่สถานะการส่งของบริษัทขนส่ง">สถานะใบขาย</th>
-                  <th className={TH_KANIT}>หมายเลขออเดอร์</th>
-                  <th className={TH_KANIT} style={{ width: 56 }}></th>
+                  <th className={`${TH_KANIT} ${เหมือนZORT ? '!text-center' : ''}`} style={กว้างZ(117)} title="สถานะของใบขาย — ไม่ใช่สถานะการส่งของบริษัทขนส่ง">สถานะใบขาย</th>
+                  <th className={`${TH_KANIT} ${เหมือนZORT ? '!text-center' : ''}`} style={กว้างZ(164)}>หมายเลขออเดอร์</th>{/* 📏 DOM ZORT /Logistics/list ที่ 1440 (1 ธ.ค.): 230·137·172·175·91·117·164·23·55 */}
+                  {เหมือนZORT && <th aria-hidden style={{ width: 23 }} />}
+                  <th className={TH_KANIT} style={{ width: เหมือนZORT ? 55 : 56 }}></th>
                 </tr>
               </thead>
               <tbody>
                 {rows.length === 0 && (
-                  <EmptyState cols={8} icon="🚚" title="ไม่พบรายการขนส่ง"
+                  <EmptyState cols={เหมือนZORT ? 9 : 8} icon="🚚" title="ไม่พบรายการขนส่ง"
                     detail={q ? 'ลองพิมพ์คำสั้นลง หรือค้นด้วยเลขพัสดุเต็ม' : 'ยังไม่มีใบที่มีเลขพัสดุในเงื่อนไขนี้'} />
                 )}
                 {rows.map((r) => (
@@ -588,7 +596,7 @@ export default function LogisticsPage() {
                               className={r.trackingNo ? ROW_LINK : 'text-gray-400 hover:underline'}>
                               {r.trackingNo || 'ยังไม่มีเลขพัสดุ'}
                             </Link>
-                            {r.trackingNo && <span className="block text-[11.5px] text-gray-400 mt-0.5">{r.trackingNo}</span>}
+                            {r.trackingNo && <span className="block text-[12px] leading-[17px] text-gray-400">{r.trackingNo}</span>}{/* ZORT fs-xs: แถวสูง 53 (DOM 1 ธ.ค.) */}
                           </span>
                         </span>
                       ) : (
@@ -610,20 +618,21 @@ export default function LogisticsPage() {
                     </td>
                     <td className={`${TD} max-w-[200px] truncate`}>{r.receiver || <span className="text-gray-300">—</span>}</td>
                     {/* ไม่รู้จำนวนรายการในใบ ⇒ ขีด (0 แปลว่าใบนี้ไม่มีสินค้าเลย ซึ่งคนละเรื่อง) */}
-                    <td className={เหมือนZORT ? `${TD} text-center` : TDR}>{typeof r.lines === 'number' ? fmtNum(r.lines) : <span className="text-gray-300">—</span>}</td>
-                    <td className={TD}>
+                    <td className={เหมือนZORT ? `${TD} text-center font-['Lato','Boon',sans-serif]` : TDR}>{typeof r.lines === 'number' ? fmtNum(r.lines) : <span className="text-gray-300">—</span>}</td>
+                    <td className={เหมือนZORT ? `${TD} text-center` : TD}>
                       {/* ⚠️ COD = เก็บเงินปลายทาง (ยังไม่ได้เงิน) ไม่ใช่ "จ่ายแล้ว" — ห้ามใช้สีเขียว */}
                       {r.isCod
                         ? <span className={COD_BADGE}>COD</span>
                         : <span className="text-gray-400 text-[12.5px]">โอน/ชำระก่อน</span>}
                     </td>
-                    <td className={TD}><Pill tone={toneOfStatus(r.status ?? '')}>{statusTh(r.status)}</Pill></td>
+                    <td className={เหมือนZORT ? `${TD} text-center` : TD}><Pill tone={toneOfStatus(r.status ?? '')}>{statusTh(r.status)}</Pill></td>
                     {/* กดเลขที่ใบ → จอรายละเอียด (ลอกจาก ZORT ที่กดแถวแล้วไป /Logistics/Details) */}
-                    <td className={`${TD} whitespace-nowrap`}>
+                    <td className={`${TD} whitespace-nowrap ${เหมือนZORT ? "text-center font-['Lato','Boon',sans-serif]" : ''}`}>{/* ZORT: กลาง Lato (DOM 1 ธ.ค.) · ของเราคงเป็นลิงก์ไปจอรายละเอียด (ต่างโดยตั้งใจ) */}
                       <Link href={`/core/logistics/${encodeURIComponent(r.number)}`}
                         className={ROW_LINK}>{r.number}</Link>
                     </td>
-                    <td className={`${TD} text-right`}>
+                    {เหมือนZORT && <td aria-hidden className={TD} />}{/* ZORT มีคอลัมน์ว่าง 23px ก่อน ⋮ */}
+                    <td className={`${TD} ${เหมือนZORT ? 'text-left' : 'text-right'}`}>
                       <RowMenu
                         items={[
                           /* 📐 สามข้อแรกตามเมนูแถวของ ZORT /Logistics/list (อ่าน `.dropdown-menu` 16 ต.ค. 2569 · ไม่ได้กด):
