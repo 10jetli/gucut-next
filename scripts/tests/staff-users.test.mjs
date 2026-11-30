@@ -112,17 +112,31 @@ export function getStore() {
     const c = await addStaffUser('ฝาแฝดสาม', 'รหัสอีกแบบหนึ่ง')
     ok('คนแรกเพิ่มได้', a.ok === true, JSON.stringify(a).slice(0, 140))
     ok('🔴 คนที่สองรหัสซ้ำ ⇒ ถูกปฏิเสธ', b.ok === false, JSON.stringify(b).slice(0, 140))
+    ok('และถูกปฏิเสธ **เพราะรหัสชน** ไม่ใช่เหตุอื่น (ผู้ตรวจ 05:13)', b.ok === false && /รหัสนี้ใช้ไม่ได้/.test(String(b.error)), JSON.stringify(b).slice(0, 140))
     ok('คนที่สามรหัสต่าง ⇒ เพิ่มได้', c.ok === true, JSON.stringify(c).slice(0, 140))
-    const ดิบ = []
-    const ไล่ = (v) => { if (Array.isArray(v)) v.forEach(ไล่); else if (v && typeof v === 'object') { if (typeof v.salt === 'string' && v.name) ดิบ.push(v); else Object.values(v).forEach(ไล่) } }
-    for (const v of globalThis.__ถังเทส.values()) ไล่(typeof v === 'string' ? (() => { try { return JSON.parse(v) } catch { return null } })() : v)
+    /** อ่านบันทึกผู้ใช้ดิบทั้งหมดจากที่เก็บปลอม (มี salt) */
+    const อ่านดิบ = () => {
+      const all = []
+      const ไล่ = (v) => { if (Array.isArray(v)) v.forEach(ไล่); else if (v && typeof v === 'object') { if (typeof v.salt === 'string' && v.name) all.push(v); else Object.values(v).forEach(ไล่) } }
+      for (const v of globalThis.__ถังเทส.values()) ไล่(typeof v === 'string' ? (() => { try { return JSON.parse(v) } catch { return null } })() : v)
+      return all
+    }
+    const ดิบ = อ่านดิบ()
     const sa = ดิบ.find((u) => u.name === 'ฝาแฝดหนึ่ง')?.salt
     const sc = ดิบ.find((u) => u.name === 'ฝาแฝดสาม')?.salt
     ok('อ่านเกลือจากค่าเก็บได้ทั้งสองคน', !!sa && !!sc, `พบ ${ดิบ.length} บันทึก`)
     ok('เกลือคนละชุด (ไม่ใช่เกลือร่วมทั้งระบบ)', !!sa && !!sc && sa !== sc)
-    ok('ไม่มีคนชื่อ ฝาแฝดสอง ในค่าเก็บ (ถูกปฏิเสธจริง ไม่ใช่แค่คืน false)', !ดิบ.some((u) => u.name === 'ฝาแฝดสอง'))
+    /* 🔑 ข้อข้างบนยังผ่านถ้าเกลือ "คิดจากรหัส" แบบตายตัว (ผู้ตรวจ 05:13 P3) ⇒ ตั้งรหัสเดิมซ้ำให้คนเดิม
+       ด้วย addStaffUser หลังลบคนนั้นทิ้ง (รหัสเหมือนเดิมเป๊ะ) — เกลือต้องเปลี่ยน ถ้าเกลือมาจากรหัส มันจะเท่าเดิม */
     const เจอ = await findStaffUserByPassword('รหัสเหมือนกันเป๊ะ')
     ok('รหัสของคนแรกยังเข้าได้ และเป็นคนแรก', เจอ?.id === a.user?.id, JSON.stringify(เจอ))
+    if (typeof m.removeStaffUser === 'function' && a.ok) {
+      await m.removeStaffUser(a.user.id)
+      const a2 = await addStaffUser('ฝาแฝดหนึ่งรอบสอง', 'รหัสเหมือนกันเป๊ะ')
+      const sa2 = อ่านดิบ().find((u) => u.name === 'ฝาแฝดหนึ่งรอบสอง')?.salt
+      ok('รหัสเดิมเป๊ะ ตั้งใหม่ ⇒ เกลือใหม่ (เกลือสุ่มจริง ไม่ได้คิดจากรหัส)', a2.ok === true && !!sa2 && sa2 !== sa, JSON.stringify(a2).slice(0, 120))
+    } else ok('มี removeStaffUser ให้ทดสอบเกลือซ้ำ', false, 'ไม่พบ removeStaffUser')
+    ok('ไม่มีคนชื่อ ฝาแฝดสอง ในค่าเก็บ (ถูกปฏิเสธจริง ไม่ใช่แค่คืน false)', !ดิบ.some((u) => u.name === 'ฝาแฝดสอง'))
   }
   console.log('⑥ เพดานจำนวนผู้ใช้ — ต้องกันจริง ไม่ใช่เขียนไว้เฉย ๆ')
   {
