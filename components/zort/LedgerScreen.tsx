@@ -580,7 +580,7 @@ export default function LedgerScreen({
               /* ✅ มีจอจริงแล้วต้องพาไปของจริง — ปล่อยให้ชี้หน้า soon ทั้งที่ของเสร็จแล้ว
                  คือโรคที่เคยเจอกับ /core/purchases/new (คนอ่านว่า "ยังไม่ได้ทำ" ทั้งที่มีมา 8 วัน) */
               <Link href={createHref ?? `/core/soon/${soonKey}`}
-                className={HEAD_BTN}
+                className={กรอบแคบ ? `${HEAD_BTN} !text-[14px] !px-[18px] !h-[40px]` : HEAD_BTN}
                 style={{ background: '#4165ed' }}>
                 {createLabel}
               </Link>
@@ -725,11 +725,11 @@ export default function LedgerScreen({
 
       <TableWrap>
         <table className="w-full min-w-[720px]">
-          <thead className={`bg-white ${เหมือนZORT && !กรอบแคบ ? '' : 'border-b border-gray-200'} ${กรอบแคบ ? '[&_th]:!font-bold [&_th]:!text-[#222] [&_th]:!py-[11px] [&_th]:!text-[14px]' : ''}`}>
+          <thead className={`bg-white ${เหมือนZORT && !กรอบแคบ ? '' : 'border-b border-gray-200'} ${กรอบแคบ ? '[&_th]:!font-bold [&_th]:!text-[#222] [&_th]:!py-[14px] [&_th]:!text-[14px]' : ''}`}>
             <tr>
               {/* เซลเพจของ ZORT ขึ้นต้นด้วยช่องติ๊ก ไม่มีเลขลำดับ (ภาพ /SalePage/List) */}
               {กรอบแคบ && เหมือนZORT
-                ? <th className={TH_NO} style={{ width: 44 }}><input type="checkbox" readOnly checked={false} className="w-4 h-4 align-middle" aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>
+                ? <th className={TH_NO} style={{ width: 46 }}><input type="checkbox" readOnly checked={false} className="w-5 h-5 align-middle" aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>
                 : <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : กว้างเลขลำดับ ? '!text-center' : ''}`} style={{ width: กว้างเลขลำดับ ?? 44 }}>#</th>}
               {/* 📐 ZORT บางจอมีช่องติ๊กต่อจาก # (/Sell/list?&sttype=1 วัด th 30 พ.ย.: # 33 + ช่องติ๊ก 22) — กดเลือกทั้งหมดไม่ได้ (ไม่มีงานกลุ่ม) */}
               {เหมือนZORT && !!ช่องว่างหลังเลข && <th aria-hidden style={{ width: ช่องว่างหลังเลข }} />}
