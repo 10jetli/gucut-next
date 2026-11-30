@@ -32,6 +32,7 @@ export default function SoonPage({ params, searchParams }: { params: { key: stri
         cols={ว่าง.cols.map((label, i) => ({ label, กว้าง: (กว้างZORT[params.key] ?? [])[i], กลาง: params.key === 'order-page' && i === 1, เรียงได้: params.key === 'dealer' && i === 0 }))}
         คอลัมน์ท้ายว่าง={({ 'customer-group': 88, dealer: 200, 'order-page': 120 } as Record<string, number>)[params.key]}
         ช่องติ๊กหลังเลข={params.key === 'dealer' ? 132 : undefined}
+        ท้ายหน้าเว้นเพิ่ม={params.key === 'customer-group' || params.key === 'order-page' ? 14 : undefined}
         มีปุ่มส่งออกZORT={params.key === 'dealer'}
         /* ZORT /Contact/Agentlist: ปุ่มนำเข้า + ลิงก์ 'คอมมิชชั่น' ต่อท้ายบรรทัดสรุป (หน้าคอมมิชชั่นของเรามีแล้ว) */
         withImport={params.key === 'dealer' ? 'ปิด' : undefined}

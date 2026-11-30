@@ -147,7 +147,7 @@ const ROW_MAPS: Record<string, (r: Record<string, unknown>) => ช่อง[]> =
 }
 
 export default function LedgerScreen({
-  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, ช่องติ๊กหลังเลข, ช่องว่างหลังเลข, ป๊อปอัปสร้าง, ป๊อปอัปนำเข้า, purpose, meanwhile,
+  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, ช่องติ๊กหลังเลข, ช่องว่างหลังเลข, ท้ายหน้าเว้นเพิ่ม, ป๊อปอัปสร้าง, ป๊อปอัปนำเข้า, purpose, meanwhile,
   emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT,
 }: {
   /** ข้อความตารางว่างของ ZORT จอนั้น [หัว, คำอธิบาย] — อ่านจาก DOM จริงเท่านั้น ห้ามแต่ง */
@@ -216,6 +216,8 @@ export default function LedgerScreen({
   ช่องติ๊กหลังเลข?: number
   /** โหมด ZORT: คอลัมน์ว่างต่อจาก # (กว้าง px) — เช่น /Contact/Agentlist มีช่องว่าง 132 */
   ช่องว่างหลังเลข?: number
+  /** โหมด ZORT: เว้นเพิ่มก่อนท้ายหน้า (px) — จอที่ ZORT ท้ายหน้าห่างกว่าปกติ */
+  ท้ายหน้าเว้นเพิ่ม?: number
   /** จอ ZORT คู่นี้ (ที่เราอ่านข้อมูลไม่ได้) มีปุ่ม Export to Excel */
   มีปุ่มส่งออกZORT?: boolean
   /** ตาราง ZORT เว้นคอลัมน์ท้าย (ที่วางเมนูแถว) กว้างเท่านี้ */
@@ -1029,6 +1031,8 @@ export default function LedgerScreen({
       </ZortLookFold>
         )
       })()}
+      {/* 📏 ZORT บางจอท้ายหน้าห่างกว่าจอที่มีปุ่ม Export (วัดภาพ 24/26: ช่วง 14px) */}
+      {เหมือนZORT && !!ท้ายหน้าเว้นเพิ่ม && <div aria-hidden style={{ height: ท้ายหน้าเว้นเพิ่ม }} />}
     </div>
   )
 }
