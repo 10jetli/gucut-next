@@ -413,6 +413,7 @@ async function drawLineOaPdf(data: LineOaData): Promise<Buffer> {
   /* 🔒 ที่อยู่ผู้ซื้อ (บริษัทเรา) อ่านจาก env ฝั่งเซิร์ฟเวอร์ BILL_TO_ADDRESS — ห้ามพิมพ์ที่อยู่ร้านลงโค้ด (repo สาธารณะ · กฎห้ามลงที่อยู่ร้าน)
      CEO ตัดสิน 30 พ.ย. 23:52 · ไม่มีค่า = ไม่พิมพ์บรรทัดที่อยู่ (ไม่ล้ม) · ใบกำกับที่ต้องมีที่อยู่ให้ตั้งค่าใน /root/app-next/.env */
   const ที่อยู่ผู้ซื้อ = (process.env.BILL_TO_ADDRESS ?? '').trim()
+  if (!ที่อยู่ผู้ซื้อ) console.warn('[emailPdf] ไม่ได้ตั้ง BILL_TO_ADDRESS — PDF ออกโดยไม่มีบรรทัดที่อยู่ผู้ซื้อ')
   const customerLines = [
     'บริษัท ศีตกาล เทรดดิ้ง จำกัด',
     ...(ที่อยู่ผู้ซื้อ ? [ที่อยู่ผู้ซื้อ] : []),
