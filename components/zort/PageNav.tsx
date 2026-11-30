@@ -59,13 +59,36 @@ function pagesToShow(cur: number, last: number): (number | '…')[] {
   return out
 }
 
-export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPerPage, disabled }: Props) {
+export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPerPage, disabled, ผังZORT }: Props & { /** โหมด ZORT แบบเต็ม: เลขหน้าซ้าย (ไม่มีลูกศร) · ขวา 'จำนวน N รายการ | จำนวนต่อหน้า [ ]' (วัด /Buy/list 30 พ.ย.) — เลือกใช้ทีละจอ */ ผังZORT?: boolean }) {
   const cur = Math.floor(offset / perPage) + 1
   const รู้จำนวนทั้งชุด = typeof total === 'number'
   const last = รู้จำนวนทั้งชุด ? Math.max(1, Math.ceil((total as number) / perPage)) : null
   /* ไม่รู้ total ⇒ เดาไม่ได้ว่าหน้านี้เป็นหน้าสุดท้ายไหม
      ใช้หลักฐานที่มี: ได้แถวเต็มหน้า = น่าจะยังมีต่อ · ไม่เต็ม = จบแล้ว */
   const มีหน้าถัดไป = รู้จำนวนทั้งชุด ? cur < (last as number) : rowsOnPage >= perPage
+
+  if (เหมือนZORT && ผังZORT) return (
+    <div className="flex w-full items-center justify-between gap-3">
+      <div className="flex items-center gap-1.5">
+        {last !== null && pagesToShow(cur, last).map((p, i) => (
+          p === '…'
+            ? <span key={`gap${i}`} className="px-1 text-gray-400 select-none">…</span>
+            : <button key={p} type="button" className={p === cur ? HERE : PLAIN} aria-current={p === cur ? 'page' : undefined}
+                disabled={disabled || p === cur} onClick={() => onGo((p - 1) * perPage)}>{p.toLocaleString('th-TH')}</button>
+        ))}
+        {last === null && <button type="button" className={PLAIN} disabled={disabled || !มีหน้าถัดไป} onClick={() => onGo(offset + perPage)} aria-label="หน้าถัดไป">›</button>}
+      </div>
+      <span className="flex items-center gap-2 text-[14px] font-light text-[#868e96]">
+        จำนวน {รู้จำนวนทั้งชุด ? (total as number).toLocaleString('th-TH') : '—'} รายการ | จำนวนต่อหน้า
+        {onPerPage && (
+          <select value={perPage} disabled={disabled} aria-label="จำนวนต่อหน้า" onChange={(e) => onPerPage(Number(e.target.value))}
+            className="font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white">
+            {PAGE_CHOICES.map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        )}
+      </span>
+    </div>
+  )
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">

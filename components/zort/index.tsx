@@ -118,7 +118,7 @@ export function RowCheck({ checked, onChange, label, disabled, title, indetermin
          32×32 เป็นขั้นต่ำที่พอสำหรับนิ้ว (ยังไม่ถึง 44 ของ Apple แต่ไม่ดันคอลัมน์อื่นจนเบียด) */
       /* ⚠️ ไม่ใช้ระยะขอบติดลบดึงเป้ากดออกนอกช่อง — เคยลองแล้วเป้าไปทับแถว/หัวตารางข้าง ๆ
          แล้วกดมุมล่างซ้ายไม่ติ๊ก (วัดจริง 16 ก.ย. 2569) ⇒ ให้เป้าอยู่ในช่องของตัวเอง */
-      className={`flex min-w-[32px] min-h-[32px] items-center justify-center ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+      className={`flex ${เหมือนZORT ? 'min-w-[22px]' : 'min-w-[32px]'} min-h-[32px] items-center justify-center ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
       title={title}
       onClick={(e) => e.stopPropagation()}
     >

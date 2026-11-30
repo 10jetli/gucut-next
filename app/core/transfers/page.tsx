@@ -32,7 +32,7 @@ import { relDay, TD_DATE, TH_NO, TD_NO, ROW_LINK,
 import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
 import ExportButton from '@/components/zort/ExportButton'
 import PipeNote from '@/components/ui/PipeNote'
-import { เหมือนZORT, กว้างZ } from '@/lib/โหมดเหมือนzort'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 /* 🔴 **ชื่อฟิลด์เคยผิดทั้งชุด — คอลัมน์ขึ้นขีดกลางทุกแถวโดยไม่มีอะไรฟ้อง** (แก้ 5 ก.ย. 2569)
    จอเดาชื่อไว้ว่า transferdate · transferType · fromwarehousecode · towarehousecode
@@ -123,6 +123,7 @@ const เหตุปิดใบโอน = {
   วันโอน: 'กระจกของเราเก็บแต่วันที่เอกสาร ยังไม่มีคอลัมน์วันเคลื่อนสต็อก — ทำช่องไปก็กรองไม่ได้',
 }
 
+const zw = (n: number) => (เหมือนZORT ? { width: n } : undefined)
 export default function CoreTransfersPage() {
   const [q, setQ] = useState('')
   /* 🔎 **ยอดตอนไม่ได้ค้น** — เก็บไว้เทียบว่าผลค้นหาเท่ากับทั้งกองไหม
@@ -531,20 +532,21 @@ export default function CoreTransfersPage() {
             <table className="w-full min-w-[860px]">
               {/* 🔃 คอลัมน์ที่ **จอ ZORT กดเรียงได้** มี tooltip บอกว่าของเรายังเรียงไม่ได้ (ท่อเมิน sort ทุกค่า)
                     วัดจอ ZORT จริง 16 ก.ย. 2569 — ติดเฉพาะช่องที่วัดมาแล้ว ห้ามเดา */}
-                <thead className="bg-white border-b border-gray-200">
+                <thead className={เหมือนZORT ? 'bg-white' : 'bg-white border-b border-gray-200'}>
                 <tr>
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Warehouse/Transferlist ที่ 1280 (21 ต.ค. 2569) · # 38 แล้วช่องติ๊ก (ZORT 22 · ของเราเป้ากด 34 ⇒ รายการหัก 12) */}
-                  <th className={TH_NO} style={{ width: เหมือนZORT ? 38 : 44 }}>#</th>
-                  <th className={TH_CHECK} style={{ width: 34 }}>
+                  {/* 📏 30 พ.ย. 2569: วัด th ZORT ตรงที่ 1440 แทนค่าคูณจาก 1280 — # 48 · ช่องติ๊ก 22 · 175 · 233 · 175 · 175 · 175 · สถานะ 117 · ท้าย 47 */}
+                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 48 : 44 }}>#</th>
+                  <th className={TH_CHECK} style={{ width: เหมือนZORT ? 22 : 34 }}>
                     <RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} />
                   </th>
-                  <th className={TH} style={กว้างZ(151)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={กว้างZ(190)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={กว้างZ(151)}>ประเภท</th>
-                  <th className={TH} style={กว้างZ(151)}>จาก</th>
-                  <th className={TH} style={กว้างZ(151)}>ไป</th>
-                  <th className={THC} style={กว้างZ(101)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={{ width: 40 }}></th>
+                  <th className={TH} style={zw(175)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={zw(233)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={zw(175)}>ประเภท</th>
+                  <th className={TH} style={zw(175)}>จาก</th>
+                  <th className={TH} style={zw(175)}>ไป</th>
+                  <th className={THC} style={zw(117)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={{ width: เหมือนZORT ? 47 : 40 }}></th>
                 </tr>
               </thead>
               <tbody>

@@ -33,7 +33,7 @@ import ExportButton from '@/components/zort/ExportButton'
 import AdvancedSearch, { type AdvField } from '@/components/zort/AdvancedSearch'
 import { ขอบเขตกรองในเครื่อง } from '@/lib/client-filter-scope'
 import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
-import { เหมือนZORT, กว้างZ } from '@/lib/โหมดเหมือนzort'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 interface Row {
   number: string
@@ -77,7 +77,9 @@ interface Resp {
   rows: Row[]
 }
 
-const PAGE = 50
+/* 📐 โหมด ZORT: ค่าเริ่มต้นหน้าละ 20 แบบ ZORT (วัด /Buy/list 30 พ.ย.) · แต่ยังดึงครั้งละ ≥50 เพราะแท็บสถานะกรองในเครื่อง (ท่อเมิน status) ⇒ ตัวนับแท็บถูก แสดงแค่หน้าละ perPage */
+const PAGE = เหมือนZORT ? 20 : 50
+const ดึงอย่างน้อย = 50
 
 // ชื่อสถานะในคลังเงาเป็นภาษาอังกฤษดิบจาก ZORT — **แปลบนจอเท่านั้น**
 // ค่าที่ส่งกลับ API ต้องเป็นค่าดิบ ไม่งั้นกรองไม่ตรง (กติกาเดียวกับจอรายการขาย)
@@ -99,6 +101,7 @@ const เหตุปิดใบซื้อ = {
   สถานะ: 'ท่อยังไม่รับเป็นตัวกรอง — ยิงยืนยันซ้ำ 18 ก.ย. 2569 (ส่ง status= แล้ว total ค้าง 33) · แท็บด้านบนกรองสถานะให้แล้ว (กรองในเครื่อง)',
 }
 
+const zw = (n: number) => (เหมือนZORT ? { width: n } : undefined)
 export default function CorePurchasesPage() {
   const [q, setQ] = useState('')
   /* 🏬 ร้านที่กำลังดู (ท่อ gucut-web 0932fac · 15 ก.ย. 2569) — ยิงจริง: z1 33 ใบ · z2 64 ใบ = ZORT ทั้งคู่ */
@@ -152,7 +155,7 @@ export default function CorePurchasesPage() {
     setLoading(true)
     setError('')
     try {
-      const qs = new URLSearchParams({ list: 'purchases', limit: String(size), offset: String(off) })
+      const qs = new URLSearchParams({ list: 'purchases', limit: String(Math.max(size, ดึงอย่างน้อย)), offset: String(off) })
       /* 🔴 **เลิกส่ง `status` ไปท่อ — ท่อเมินพารามิเตอร์นี้** (ยิงพิสูจน์ 16 ก.ย. 2569)
          ยิง `status=Voided` · `Success` · `Pending` ⇒ ได้ **33 แถวเท่ากันทุกครั้ง** และแถวมีสถานะปนกัน
          (`applied` ของท่อไม่มีช่อง status ด้วย) ⇒ เดิมกดแท็บ "สำเร็จ" แล้วยังเห็นใบยกเลิกปนอยู่
@@ -205,7 +208,8 @@ export default function CorePurchasesPage() {
      ทั้งที่ในเครื่องมีแค่แถวของหน้านั้น (เจอ 15 ต.ค. 2569 · เทส client-filter-scope ปลูกเคสนี้ไว้) */
   const ขอบเขตกรอง = ขอบเขตกรองในเครื่อง({ โหลดมา: allRows.length, ทั้งหมด: data?.total, offset })
   const loadedAll = ขอบเขตกรอง.ขอบเขต === 'ครบ'
-  const shown = offset + rows.length
+  const แสดง = rows.slice(0, perPage)  // แถวที่อยู่บนจอหน้านี้ (ดึงมามากกว่าได้ ดูหมายเหตุ PAGE)
+  const shown = offset + แสดง.length
   const byStatus = Array.isArray(data?.byStatus) ? data!.byStatus! : []
   /** ท่อรุ่นนี้เรียงได้ไหม — ดูจาก "มีคีย์ sortDefaulted ในคำตอบ" ไม่ใช่ค่า (ไม่ส่ง sort ⇒ ท่อรุ่นใหม่ตอบ true แต่ยังรองรับ) */
   const รองรับเรียง = !!data?.applied && 'sortDefaulted' in data.applied
@@ -426,7 +430,7 @@ export default function CorePurchasesPage() {
               ⚠️ ท่อรุ่นก่อนไม่ส่ง `applied` ⇒ ข้ามการตรวจ ไม่ใช่ฟ้องว่าไม่ตรง */}
           {data?.applied && (
             (q.trim() ? (data.applied.q ?? '') !== q.trim() : !!(data.applied.q ?? '')) ||
-            (typeof data.applied.limit === 'number' && data.applied.limit !== perPage) ||
+            (typeof data.applied.limit === 'number' && data.applied.limit !== Math.max(perPage, ดึงอย่างน้อย)) ||
             (typeof data.applied.offset === 'number' && data.applied.offset !== offset)
           ) && (
             <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-2 mb-2">
@@ -493,27 +497,30 @@ export default function CorePurchasesPage() {
               {/* 🔃 หัวคอลัมน์ที่ **จอ ZORT กดเรียงได้** มี tooltip บอกว่าของเรายังเรียงไม่ได้
                   (ยิงทดสอบ 16 ก.ย. 2569: ท่อเส้นนี้เมิน `sort=` ทุกค่า รวมค่ามั่ว ⇒ ทำปุ่มไว้ = ปุ่มหลอก)
                   ⚠️ ลอกไปใช้จออื่นได้เฉพาะคอลัมน์ที่ **ไปวัดจอ ZORT มาแล้วจริง ๆ** ห้ามเดา */}
-              <thead className="bg-white border-b border-gray-200">
+              <thead className={เหมือนZORT ? 'bg-white' : 'bg-white border-b border-gray-200'}>
                 <tr>
                   {/* 📐 `#` ก่อนช่องติ๊ก — ตาม ZORT /Buy/list (หัวตาราง `#`,`` วัด 15 ต.ค. 2569) */}
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Buy/list ที่ 1280 (21 ต.ค. 2569) # 31 · ติ๊ก 22 · วันที่ 124 · รายการ 142 · ผู้ติดต่อ 342 · มูลค่า 91 · สถานะ 95 · ชำระ 113 */}
-                  <th className={TH_NO} style={{ width: เหมือนZORT ? 31 : 44 }}>#</th>
+                  {/* 📏 30 พ.ย. 2569: th ZORT /Buy/list วัดตรงที่ 1440 — # 36 · ติ๊ก 22 · 144 · 164 · 396 · 105 · 110 · 131 · ท้าย 57 */}
+                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 36 : 44 }}>#</th>
                   <th className={TH_CHECK} style={{ width: เหมือนZORT ? 22 : 34 }}>
                     <RowCheck label="เลือกทั้งหน้า"
-                      checked={rows.length > 0 && picked.length === rows.length}
-                      indeterminate={picked.length > 0 && picked.length < rows.length}
-                      onChange={(v) => setPicked(v ? rows.map((r) => String(r.number)) : [])} />
+                      checked={แสดง.length > 0 && picked.length === แสดง.length}
+                      indeterminate={picked.length > 0 && picked.length < แสดง.length}
+                      onChange={(v) => setPicked(v ? แสดง.map((r) => String(r.number)) : [])} />
                   </th>
-                  <th className={TH} style={กว้างZ(124)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={กว้างZ(142)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={กว้างZ(342)}><SortHead label="ผู้ติดต่อ" field="vendor" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={THR} style={กว้างZ(91)}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={THC} style={กว้างZ(95)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={THC} style={กว้างZ(113)}><SortHead label="ชำระเงิน" field="payment" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={{ width: 40 }}></th>
+                  <th className={TH} style={zw(144)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={zw(164)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={zw(396)}><SortHead label="ผู้ติดต่อ" field="vendor" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={THR} style={zw(105)}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={THC} style={zw(110)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={THC} style={zw(131)}><SortHead label="ชำระเงิน" field="payment" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={{ width: เหมือนZORT ? 57 : 40 }}></th>
                 </tr>
               </thead>
               <tbody>
+                {/* ZORT มีแถวซ่อนแถวแรกในตาราง ⇒ แถวที่เห็นแถวแรกได้สีเทา (วัด /Buy/list 30 พ.ย.) — ทำโครงเดียวกันให้สีสลับตรง */}
+                {เหมือนZORT && <tr hidden aria-hidden />}
                 {rows.length === 0 && (
                   /* 🔴 กรองแล้วไม่เจอ ≠ ไม่มีใบ — ข้อความ "ยังไม่มีใบสั่งซื้อ" ทำให้คนเชื่อว่าร้านไม่มีใบเลย (เจอตอนพิมพ์ทดสอบ 15 ต.ค. 2569) */
                   กรองอยู่
@@ -524,7 +531,7 @@ export default function CorePurchasesPage() {
                     : <EmptyState cols={9} icon="🧾" title="ยังไม่มีใบสั่งซื้อในแท็บนี้"
                         detail="ใบสั่งซื้อดึงมาจาก ZORT — เปิดใบใหม่ที่ ZORT แล้วรอบซิงก์ถัดไปจะเข้ามาเอง" />
                 )}
-                {rows.map((r, i) => (
+                {แสดง.map((r, i) => (
                   <tr key={r.number} className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${picked.includes(String(r.number)) ? 'bg-[#eef1fa]' : ''}`}>
                     <td className={TD_NO}>{offset + i + 1}</td>
                     <td className={TD_CHECK}>
@@ -590,7 +597,7 @@ export default function CorePurchasesPage() {
               </tbody>
             </table>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white">
+            {!เหมือนZORT && <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white">
               <span className="text-[12.5px] text-gray-500">
                 {/* 🔴 **อยู่แท็บ/กรองอยู่ ⇒ "จาก Y" ต้องเป็นจำนวนของสิ่งที่กรอง ไม่ใช่ทั้งชุด** (กดทดลอง 16 ต.ค. 2569:
                     แท็บ ยกเลิก (1) ขึ้น "แสดง 1–1 จาก 33 รายการ" ⇒ อ่านเหมือนมี 33 ใบให้เลื่อนดู) — กฎแท็บข้อ 4
@@ -601,15 +608,25 @@ export default function CorePurchasesPage() {
                       ? <>จากทั้งหมด {fmtNum(data.total)} รายการ</>
                       : <>กรองเฉพาะ {fmtNum(allRows.length)} รายการที่โหลดมา (ทั้งหมด {fmtNum(data.total)})</>}</>}
               </span>
-              <PageNav offset={offset} perPage={perPage} rowsOnPage={rows.length}
+              <PageNav offset={offset} perPage={perPage} rowsOnPage={แสดง.length}
                 total={typeof data.total === 'number' ? data.total : null}
                 disabled={loading} onGo={(off) => load(off)}
                   onPerPage={(n) => { setPerPage(n); load(0, undefined, undefined, n) }} />
-            </div>
+            </div>}
           </TableWrap>
+          {/* 📐 โหมด ZORT: แถบเลขหน้าอยู่นอกตาราง ห่าง 20 · เลขหน้าซ้าย · 'จำนวน N รายการ | จำนวนต่อหน้า' ขวา (วัด /Buy/list 30 พ.ย.)
+                อยู่แท็บ/กรองอยู่ ⇒ จำนวนคือของที่กรองแล้ว (ไม่ใช่ทั้งร้าน) */}
+          {เหมือนZORT && (
+            <div className="mt-[20px]">
+              <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={แสดง.length}
+                total={tab === 'all' && !กรองอยู่ ? (typeof data.total === 'number' ? data.total : null) : (loadedAll ? rows.length : null)}
+                disabled={loading} onGo={(off) => load(off)}
+                onPerPage={(n) => { setPerPage(n); load(0, undefined, undefined, n) }} />
+            </div>
+          )}
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (พิกัดจอ /Buy/list 16 ต.ค. 2569 — หลังแถวสุดท้าย) */}
-          <div className="mt-3 flex items-center gap-2">
+          <div className={`${เหมือนZORT ? 'mt-[20px]' : 'mt-3'} flex items-center gap-2`}>
             {/* 📤 ZORT มีปุ่มนี้ทุกหน้ารายการ — ส่งออก **ตามตัวกรองที่เลือกอยู่ ครบทุกหน้า** */}
             <ExportButton
               disabled={loading}
@@ -675,12 +692,13 @@ export default function CorePurchasesPage() {
 
           {/* ขอบเขตช่วงวัน — อ่านจากท่อ ห้ามจอเขียนเอง (ท่อเปลี่ยนกติกาเมื่อไหร่ จอจะโกหกทันที) */}
           {data.dateScope && (
-            <p className="text-[12.5px] text-gray-600 bg-gray-50 border border-gray-200 rounded px-3 py-2 mt-2">
+            <p className={`text-[12.5px] text-gray-600 bg-gray-50 border border-gray-200 rounded px-3 py-2 mt-2 ${เหมือนZORT ? 'zort-note' : ''}`}>
               🗓 ขอบเขตของชุดนี้: <b>{data.dateScope}</b>
             </p>
           )}
 
-          <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
+          {/* โหมด ZORT: คำอธิบาย/การเทียบยอดย้อนหลังไปหลัง ⓘ (ไม่ใช่คำเตือนว่าตัวเลขผิด — CEO 12:03: ซ่อนได้ถ้าไม่ทำให้ตัวเลขดูสด/ครบกว่าจริง) */}
+          <p className={`text-[12.5px] text-gray-500 mt-2 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
             {/* 🔴 **คำอ้างนี้ไม่มีวันที่กำกับมาก่อน — เติมแล้ว 18 ก.ย. 2569 (งาน S5)**
                 "ตรงกับ ZORT ทุกบาท" เน่าเร็วกว่าคำอ้างว่าทำไม่ได้ เพราะข้อมูลสองฝั่งขยับทุกวัน
                 และอันตรายกว่าในทางปฏิบัติ: คนอ่านแล้ว **เลิกตรวจ** เพราะจอบอกว่าตรงแล้ว
