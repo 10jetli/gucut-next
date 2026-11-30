@@ -977,7 +977,7 @@ export default function SalesReportPage() {
                         เดิมจอเขียน "0 ใบ · เฉลี่ยใบละ 0 บาท" เมื่อ `totals` ขาดช่อง
                         ⇒ ยืนยันเลข 0 เป็นข้อเท็จจริงทั้งที่แค่ยังไม่รู้ · เลข 0 บนจอเงินคือเลขที่แพงที่สุด
                         ⇒ ไม่มีตัวเลขจริง ⇒ เขียน "ยังไม่รู้" ตรง ๆ (กฎสามสถานะของโปรเจกต์) */}
-                    <p className="font-['Lato','Boon',sans-serif] text-[36px] font-semibold text-[#337ab7] leading-none">
+                    <p data-zone-ink="1" data-zone="ตัวเลขยอดขายรวม (ข้อมูลสด · CEO 02:52 · ตรวจสไตล์แทน)" className="font-['Lato','Boon',sans-serif] text-[36px] font-semibold text-[#337ab7] leading-none">
                       {typeof report.totals?.sales === 'number'
                         ? fmtMoney(report.totals.sales)
                         : <span className="text-[20px] text-amber-700">ยังไม่รู้ยอดขาย</span>}
