@@ -215,6 +215,41 @@ export async function รหัสชนคนอื่น(password: string, exc
   return ชน
 }
 
+/* ── 🔐 แก้บันทึกผู้ใช้แบบอะตอมมิก (CEO 02:03) ─────────────────────────────────────
+   อ่านพร้อม etag → แก้ → เขียน onlyIfMatch (pg-blobs บนโปรดักชันทำใน UPDATE ... WHERE etag=… เดียว · @netlify/blobs API เดียวกัน)
+   ได้ modified:false = มีคนแก้แทรก ⇒ อ่านใหม่ ตรวจเงื่อนไขใหม่ ลองซ้ำ ≤3 ครั้ง แล้วค่อยตอบ error
+   ที่เก็บไฟล์ (dev เท่านั้น) ไม่มี etag ⇒ เขียนธรรมดา + log เตือน */
+type ที่เก็บอะตอมมิก = {
+  getWithMetadata(key: string, opts: { type: 'json' }): Promise<{ data: any; etag?: string } | null>
+  setJSON(key: string, value: unknown, opts?: { onlyIfMatch?: string }): Promise<{ modified: boolean; etag?: string } | void>
+}
+let ที่เก็บทดสอบ: ที่เก็บอะตอมมิก | null = null
+/** สำหรับเทสเท่านั้น: ใส่ที่เก็บปลอม (เช่นคืน modified:false รอบแรก) */
+export function _ตั้งที่เก็บทดสอบ(s: ที่เก็บอะตอมมิก | null) { ที่เก็บทดสอบ = s }
+
+export async function แก้ผู้ใช้อะตอมมิก<R>(id: string, แก้: (u: StaffUser) => { ok: true; u: StaffUser; ผล: R } | { ok: false; error: string; status?: number }): Promise<{ ok: true; ผล: R } | { ok: false; error: string; status?: number }> {
+  const dir = ที่เก็บทดสอบ ? null : localDir()
+  if (dir) {
+    console.warn('[staff-users] ที่เก็บไฟล์ (dev) ไม่มี etag — เขียนแบบไม่มีเงื่อนไข')
+    const u = (await readAll()).find((x) => x.id === id)
+    if (!u) return { ok: false, error: 'ไม่พบผู้ใช้นี้', status: 404 }
+    const r = แก้(u)
+    if (!r.ok) return r
+    await writeOne(r.u)
+    return { ok: true, ผล: r.ผล }
+  }
+  const store: ที่เก็บอะตอมมิก = ที่เก็บทดสอบ ?? (getStore({ name: STORE, consistency: 'strong' }) as unknown as ที่เก็บอะตอมมิก)
+  for (let รอบ = 0; รอบ < 3; รอบ++) {
+    const got = await store.getWithMetadata(KEY(id), { type: 'json' })
+    if (!got?.data?.id) return { ok: false, error: 'ไม่พบผู้ใช้นี้', status: 404 }
+    const r = แก้(got.data as StaffUser)
+    if (!r.ok) return r
+    const w = await store.setJSON(KEY(id), r.u, got.etag ? { onlyIfMatch: got.etag } : undefined)
+    if (!w || w.modified !== false) return { ok: true, ผล: r.ผล }
+  }
+  return { ok: false, error: 'มีการแก้บัญชีนี้พร้อมกัน — ลองใหม่อีกครั้ง', status: 409 }
+}
+
 /* ── 🔐 รีเซ็ตรหัสผ่าน (CEO อนุมัติแบบ 30 พ.ย. 00:35) ───────────────────────────
    รหัสชั่วคราวสุ่มด้วย crypto · เก็บแค่ hash · คืนรหัสเปล่าให้คนเรียกครั้งเดียว (ห้าม log/เก็บ) */
 export const TEMP_PASS_TTL_MS = 24 * 60 * 60 * 1000
@@ -232,17 +267,15 @@ export function สุ่มรหัสชั่วคราว(ยาว = 16)
 }
 
 export async function resetStaffUserPassword(id: string, now = new Date()): Promise<{ ok: true; temp: string; user: StaffUserPublic } | { ok: false; error: string; status: number }> {
-  const all = await readAll()
-  const u = all.find((x) => x.id === id)
-  if (!u) return { ok: false, error: 'ไม่พบผู้ใช้นี้', status: 404 }
   const temp = สุ่มรหัสชั่วคราว()
   const salt = crypto.getRandomValues(new Uint8Array(16))
-  u.salt = b64(salt); u.hash = await derive(temp, salt, ITER); u.iter = ITER
-  u.tokenVersion = (Number(u.tokenVersion) || 0) + 1
-  u.mustChange = true
-  u.tempExpires = new Date(now.getTime() + TEMP_PASS_TTL_MS).toISOString()
-  await writeOne(u)
-  return { ok: true, temp, user: publicView(u) }
+  const hash = await derive(temp, salt, ITER)   // แฮชก่อน แล้วค่อยแก้แบบอะตอมมิก
+  const r = await แก้ผู้ใช้อะตอมมิก(id, (u) => {
+    const v = { ...u, salt: b64(salt), hash, iter: ITER, tokenVersion: (Number(u.tokenVersion) || 0) + 1, mustChange: true, tempExpires: new Date(now.getTime() + TEMP_PASS_TTL_MS).toISOString() }
+    return { ok: true, u: v, ผล: publicView(v) }
+  })
+  if (!r.ok) return { ok: false, error: r.error, status: r.status ?? 500 }
+  return { ok: true, temp, user: r.ผล }
 }
 
 /** เปลี่ยนรหัสของตัวเอง (หลังล็อกอินด้วยรหัสชั่วคราว) — ล้าง mustChange · รุ่นโทเคน +1 (โทเคนชั่วคราวใช้ต่อไม่ได้) */
@@ -258,19 +291,18 @@ export async function changeOwnStaffPassword(id: string, newPassword: string, op
   try { if (sameHash(await derive(p, unb64(u.salt), Number(u.iter) || ITER), u.hash)) return { ok: false, error: 'ห้ามใช้รหัสเดิม/รหัสชั่วคราว — ตั้งรหัสใหม่' } } catch { /* ข้าม */ }
   /* ห้ามซ้ำกับคนอื่น — ข้อความกลาง ไม่บอกว่าซ้ำกับใคร */
   if (await รหัสชนคนอื่น(p, u.id, opts.envPasswords ?? [])) return { ok: false, error: 'รหัสนี้ใช้ไม่ได้ — เลือกรหัสอื่น', ชน: true }
-  /* แฮชรหัสใหม่ให้เสร็จก่อน แล้วค่อยอ่านใหม่ เช็ครุ่น แก้บนบันทึก 'ชุดใหม่' แล้วเขียนทันที
-     — ไม่แก้บนสำเนาเก่าที่อ่านไว้ก่อนแฮช (หลายวินาที) ห้ามย้อนการรีเซ็ต/ปิดใช้ที่แทรกเข้ามา (ผู้ตรวจ 01:35 P2 · 02:01 P1)
-     ⚠️ ที่เก็บไม่มีล็อก/เขียนแบบมีเงื่อนไข ⇒ ช่องแทรกเหลือแค่ช่วงอ่าน→เขียนบันทึกเดียว (มิลลิวินาที) */
+  /* แฮชรหัสใหม่ให้เสร็จก่อน แล้วเขียนแบบอะตอมมิก (etag) — เงื่อนไขรุ่น/active ตรวจซ้ำบนบันทึกล่าสุดทุกรอบ
+     มีคนแก้แทรก (รีเซ็ต/ปิดใช้) ⇒ รอบถัดไปเห็นรุ่นใหม่แล้วปฏิเสธเอง ไม่มีทางเขียนทับ (ผู้ตรวจ 02:01 P1 · CEO 02:03) */
   const salt = crypto.getRandomValues(new Uint8Array(16))
   const hashใหม่ = await derive(p, salt, ITER)
-  const สด = (await readAll()).find((x) => x.id === id)
-  if (!สด || !สด.active || (Number(สด.tokenVersion) || 0) !== opts.expectVersion) return { ok: false, error: 'เซสชันนี้ถูกยกเลิกแล้ว — ล็อกอินใหม่', status: 401 }
-  สด.salt = b64(salt); สด.hash = hashใหม่; สด.iter = ITER
-  สด.tokenVersion = (Number(สด.tokenVersion) || 0) + 1
-  สด.mustChange = false
-  delete สด.tempExpires
-  await writeOne(สด)
-  return { ok: true, version: สด.tokenVersion, user: publicView(สด) }
+  const r = await แก้ผู้ใช้อะตอมมิก(id, (สด) => {
+    if (!สด.active || (Number(สด.tokenVersion) || 0) !== opts.expectVersion) return { ok: false, error: 'เซสชันนี้ถูกยกเลิกแล้ว — ล็อกอินใหม่', status: 401 }
+    const v: StaffUser = { ...สด, salt: b64(salt), hash: hashใหม่, iter: ITER, tokenVersion: (Number(สด.tokenVersion) || 0) + 1, mustChange: false }
+    delete v.tempExpires
+    return { ok: true, u: v, ผล: { version: v.tokenVersion as number, user: publicView(v) } }
+  })
+  if (!r.ok) return { ok: false, error: r.error, status: r.status }
+  return { ok: true, version: r.ผล.version, user: r.ผล.user }
 }
 
 /** 📝 บันทึกการรีเซ็ตรหัส (ใคร รีเซ็ตใคร เมื่อไร) — **ไม่มีรหัส** · แยกที่เก็บจากผู้ใช้ */

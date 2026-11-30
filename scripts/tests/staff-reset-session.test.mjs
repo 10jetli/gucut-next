@@ -213,3 +213,40 @@ test('ผู้ตรวจ 02:01: บัญชีที่ปิดใช้ถ
   const ผล = await sm.ตัดสินพร้อมแคช({ u: 'ใหม่', exp: Math.floor((t + 700) / 1000) + TTL }, () => { ถาม++; return Promise.resolve({ 'ใหม่': { v: 0, a: true, m: false } }) }, TTL, t + 800)
   assert.equal(ผล, 'ok'); assert.equal(ถาม, 1)
 })
+
+test('CEO 02:03: เขียนแบบอะตอมมิก — มีคนรีเซ็ตแทรกระหว่างเปลี่ยนรหัส ⇒ ปฏิเสธ (ไม่ย้อนการรีเซ็ต) · แทรกแต่ไม่เปลี่ยนรุ่น ⇒ ลองซ้ำแล้วสำเร็จ · แทรกตลอด ⇒ 409', async () => {
+  const ทำที่เก็บ = (บันทึก, เมื่อเขียนครั้งแรก) => {
+    let etag = 'e1', เขียน = 0
+    return {
+      async getWithMetadata() { return { data: structuredClone(บันทึก.u), etag } },
+      async setJSON(_k, v, o) {
+        เขียน++
+        if (เขียน === 1 && เมื่อเขียนครั้งแรก) { เมื่อเขียนครั้งแรก(บันทึก); etag = 'e2'; return { modified: false } }
+        if (o?.onlyIfMatch && o.onlyIfMatch !== etag) return { modified: false }
+        บันทึก.u = v; etag = 'e' + (เขียน + 2); return { modified: true, etag }
+      },
+      get ครั้ง() { return เขียน },
+    }
+  }
+  const ฐาน = { id: 'z1', name: 'ซ', active: true, createdAt: 'x', salt: 'AAAAAAAAAAAAAAAAAAAAAA', hash: 'h', iter: 1000, tokenVersion: 3, mustChange: true, tempExpires: new Date(Date.now() + 1e6).toISOString() }
+  // ตรวจล่วงหน้าของฟังก์ชันอ่านจากที่เก็บปกติ (ไฟล์ทดสอบ) ⇒ วางบันทึก z1 ไว้ที่นั่นด้วย · ขั้นเขียนจริงใช้ที่เก็บปลอม
+  const { writeFileSync } = await import('node:fs')
+  writeFileSync(join(process.env.STAFF_USERS_LOCAL_DIR, 'z1.json'), JSON.stringify(ฐาน))
+  // 1) รีเซ็ตแทรก (รุ่น 3 → 4) ⇒ เปลี่ยนรหัสด้วยรุ่น 3 ต้องถูกปฏิเสธ และบันทึกคงเป็นของการรีเซ็ต
+  const b1 = { u: structuredClone(ฐาน) }
+  users._ตั้งที่เก็บทดสอบ(ทำที่เก็บ(b1, (b) => { b.u = { ...b.u, tokenVersion: 4, hash: 'ของการรีเซ็ต' } }))
+  const r1 = await users.changeOwnStaffPassword('z1', 'ใหม่-ยาวพอ-11', { expectVersion: 3 })
+  assert.equal(r1.ok, false); assert.equal(r1.status, 401)
+  assert.equal(b1.u.hash, 'ของการรีเซ็ต'); assert.equal(b1.u.tokenVersion, 4)
+  // 2) แทรกแต่รุ่นเท่าเดิม (เช่นแก้ชื่อ) ⇒ ลองซ้ำแล้วสำเร็จ รุ่น +1
+  const b2 = { u: structuredClone(ฐาน) }
+  users._ตั้งที่เก็บทดสอบ(ทำที่เก็บ(b2, (b) => { b.u = { ...b.u, name: 'ซ2' } }))
+  const r2 = await users.changeOwnStaffPassword('z1', 'ใหม่-ยาวพอ-22', { expectVersion: 3 })
+  assert.equal(r2.ok, true); assert.equal(b2.u.tokenVersion, 4); assert.equal(b2.u.mustChange, false)
+  // 3) แทรกตลอด ⇒ 409 หลังลอง 3 ครั้ง
+  const ตลอด = { async getWithMetadata() { return { data: structuredClone(ฐาน), etag: 'x' } }, async setJSON() { return { modified: false } } }
+  users._ตั้งที่เก็บทดสอบ(ตลอด)
+  const r3 = await users.changeOwnStaffPassword('z1', 'ใหม่-ยาวพอ-33', { expectVersion: 3 })
+  assert.equal(r3.ok, false); assert.equal(r3.status, 409)
+  users._ตั้งที่เก็บทดสอบ(null)
+})
