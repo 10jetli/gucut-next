@@ -118,7 +118,7 @@ export function RowCheck({ checked, onChange, label, disabled, title, indetermin
          32×32 เป็นขั้นต่ำที่พอสำหรับนิ้ว (ยังไม่ถึง 44 ของ Apple แต่ไม่ดันคอลัมน์อื่นจนเบียด) */
       /* ⚠️ ไม่ใช้ระยะขอบติดลบดึงเป้ากดออกนอกช่อง — เคยลองแล้วเป้าไปทับแถว/หัวตารางข้าง ๆ
          แล้วกดมุมล่างซ้ายไม่ติ๊ก (วัดจริง 16 ก.ย. 2569) ⇒ ให้เป้าอยู่ในช่องของตัวเอง */
-      className={`flex ${เหมือนZORT ? 'min-w-[22px]' : 'min-w-[32px]'} min-h-[32px] items-center justify-center ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+      className={`flex ${เหมือนZORT ? 'min-w-[22px] min-h-[22px]' : 'min-w-[32px] min-h-[32px]'} items-center justify-center ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
       title={title}
       onClick={(e) => e.stopPropagation()}
     >
@@ -421,8 +421,9 @@ export const TD = เหมือนZORT
   : 'px-2 py-2 text-[14px] text-[#3e3e3e] align-top'
 /* ช่องติ๊กของแถว — คู่กับ TH_CHECK · โหมดเหมือน ZORT ไม่มีช่องในข้าง (คอลัมน์เหลือ 32 = เป้ากด · เดิม 48 จาก px-2 สองข้าง ⇒ ทุกคอลัมน์เลื่อนขวา ~16 จาก ZORT)
    · pt-0.5 ให้กึ่งกลางกล่องตรงบรรทัดแรกของแถว (ZORT กล่องอยู่แนวเดียวกับตัวหนังสือ · วิจารณ์ impeccable 21 ต.ค. 2569) */
+/* 📏 โหมด ZORT: ช่องติ๊กของ ZORT สูง 21 + ช่องใน 8/8 ⇒ แถวบรรทัดเดียวสูง 38 (วัด /Contact/list 30 พ.ย. — เดิมกล่องกด 32 ดันแถวเป็น 42) */
 export const TD_CHECK = เหมือนZORT
-  ? "px-0 pt-0.5 pb-2 align-top"
+  ? "px-0 py-2 align-top"
   : TD
 export const TDR = เหมือนZORT
   ? 'px-2 py-2 text-[14px] leading-5 text-[#3e3e3e] align-top text-right whitespace-nowrap'

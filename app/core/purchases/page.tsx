@@ -176,6 +176,13 @@ export default function CorePurchasesPage() {
       const res = await fetch(`/api/web/core?${qs}`)
       const d = await res.json()
       if (!res.ok || d?.error) throw new Error(d?.error ?? `HTTP ${res.status}`)
+      /* ครั้งแรกยังไม่รู้จำนวนทั้งชุด ⇒ ถ้าดึงมาน้อยกว่าทั้งชุด (และไม่เกิน 500) ดึงใหม่ครั้งเดียวให้ครบ — กรองในเครื่องจะได้ไม่ขาด (ผู้ตรวจ GPT ชี้ 16:47)
+         ไม่วนซ้ำ: รอบสองขอ limit = total แล้ว เงื่อนไข limit < total จะเป็นเท็จ */
+      const ขอไป = Number(qs.get('limit'))
+      if (off === 0 && typeof d.total === 'number' && ขอไป < d.total && d.total <= 500 && (ทั้งชุดRef.current ?? 0) < d.total) {
+        ทั้งชุดRef.current = d.total
+        return load(off, tabId, storeId, size, f, t)
+      }
       setData(d)
       if (typeof d.total === 'number') ทั้งชุดRef.current = d.total
       setOffset(off)

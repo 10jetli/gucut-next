@@ -49,7 +49,7 @@ import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
 import ExportButton from '@/components/zort/ExportButton'
 import AdvancedSearch, { AdvancedSearchLink } from '@/components/zort/AdvancedSearch'
 import DataFreshness, { parseUtc, thaiDayTime } from '@/components/zort/DataFreshness'
-import { เหมือนZORT, กว้างZ } from '@/lib/โหมดเหมือนzort'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 interface Contact {
   id: string; type?: string; name?: string; code?: string
@@ -85,7 +85,7 @@ interface Resp {
   rows: Contact[]
 }
 
-const PAGE = 50
+const PAGE = เหมือนZORT ? 20 : 50  // โหมด ZORT: หน้าละ 20 แบบ ZORT (วัด /Contact/list 30 พ.ย.) · แบ่งหน้าที่ท่อ
 const DASH = <span className="text-gray-300">-</span>
 
 /** เหตุที่ช่องในแผงค้นหาขั้นสูงของจอผู้ติดต่อปิดไว้ — ที่เดียว ใช้ทั้งช่องที่ปิดและรายการ ไม่มีให้กรอง */
@@ -97,6 +97,7 @@ const เหตุผู้ติดต่อ = {
     + '(จอเขา 28,344 ไม่รวมที่ลบ · 31,514 เมื่อรวม) — กระจกเราเก็บเฉพาะที่ยังไม่ถูกลบ ตรงกับ 28,344',
 }
 
+const zw = (n: number) => (เหมือนZORT ? { width: n } : undefined)
 export default function CoreContactsPage() {
   const router = useRouter()
   const [data, setData] = useState<Resp | null>(null)
@@ -513,26 +514,27 @@ export default function CoreContactsPage() {
           )}
 
           <SortNotApplied show={เรียงไม่ติด} />
-          {!data.needQuery && (
+          {!data.needQuery && (<>
             <TableWrap>
               <table className="w-full min-w-[860px]">
                 {/* 🔃 คอลัมน์ที่ **จอ ZORT กดเรียงได้** มี tooltip บอกว่าของเรายังเรียงไม่ได้ (ท่อเมิน sort ทุกค่า)
                     วัดจอ ZORT จริง 16 ก.ย. 2569 — ติดเฉพาะช่องที่วัดมาแล้ว ห้ามเดา */}
-                <thead className="bg-white border-b border-gray-200">
+                <thead className={เหมือนZORT ? 'bg-white' : 'bg-white border-b border-gray-200'}>
                   <tr>
                     {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Contact/list ที่ 1280 (21 ต.ค. 2569) · # 24 แล้วช่องติ๊ก (ZORT 22 · ของเราเป้ากด 34 ⇒ ชื่อหัก 12)
                         📐 ลำดับ # ก่อนช่องติ๊ก ตาม ZORT (เหมือนจอสินค้า) */}
-                    <th className={TH_NO} style={{ width: เหมือนZORT ? 24 : 44 }}>#</th>
-                    <th className={TH_CHECK} style={{ width: 34 }}>
+                    {/* 📏 th ZORT /Contact/list วัดตรงที่ 1440 (30 พ.ย.): # 26 · ติ๊ก 22 · 140 · 350 · 198 · 175 · 208 · ท้าย 47 */}
+                    <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 26 : 44 }}>#</th>
+                    <th className={TH_CHECK} style={{ width: เหมือนZORT ? 22 : 34 }}>
                       <RowCheck label="เลือกทั้งหน้า"
                         checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} />
                     </th>
-                    <th className={TH} style={กว้างZ(121)}><SortHead label="รหัส" field="code" current={เรียง} supported={รองรับเรียง && รับรหัส} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ท่อรุ่นที่ขึ้นอยู่ยังไม่รับการเรียงด้วยรหัส (ตอบกลับว่าไม่รู้จักช่องเรียง code) · ขอฝั่งท่อแล้ว (ef3165f4 รอขึ้นเว็บ)" /></th>
-                    <th className={TH} style={กว้างZ(290)}><SortHead label="ชื่อ" field="name" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569: ส่งค่าอะไรไปก็ได้ลำดับเดิมทุกครั้ง) · ขอฝั่งท่อไว้แล้ว · ระหว่างนี้ใช้ตัวกรอง/ช่องค้นหาแทน" /></th>
-                    <th className={TH} style={กว้างZ(171)}>เลขประจำตัวผู้เสียภาษี</th>
-                    <th className={TH} style={กว้างZ(151)}>เบอร์โทรศัพท์</th>
-                    <th className={TH} style={กว้างZ(176)}>อีเมล</th>
-                    <th className={TH} style={{ width: 56 }}>
+                    <th className={TH} style={zw(140)}><SortHead label="รหัส" field="code" current={เรียง} supported={รองรับเรียง && รับรหัส} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ท่อรุ่นที่ขึ้นอยู่ยังไม่รับการเรียงด้วยรหัส (ตอบกลับว่าไม่รู้จักช่องเรียง code) · ขอฝั่งท่อแล้ว (ef3165f4 รอขึ้นเว็บ)" /></th>
+                    <th className={TH} style={zw(350)}><SortHead label="ชื่อ" field="name" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569: ส่งค่าอะไรไปก็ได้ลำดับเดิมทุกครั้ง) · ขอฝั่งท่อไว้แล้ว · ระหว่างนี้ใช้ตัวกรอง/ช่องค้นหาแทน" /></th>
+                    <th className={TH} style={zw(198)}>เลขประจำตัวผู้เสียภาษี</th>
+                    <th className={TH} style={zw(175)}>เบอร์โทรศัพท์</th>
+                    <th className={TH} style={zw(208)}>อีเมล</th>
+                    <th className={TH} style={{ width: เหมือนZORT ? 47 : 56 }}>
                       {/* ZORT: ปุ่ม "รีเซ็ตการเรียงลำดับข้อมูล" มุมขวาหัวตาราง (อ่าน DOM /Contact/list 30 พ.ย. 2569) — กลับไปเรียงแบบตั้งต้น */}
                       {เหมือนZORT && ตั้งต้นZ && (
                         <button type="button" title="รีเซ็ตการเรียงลำดับข้อมูล" aria-label="รีเซ็ตการเรียงลำดับข้อมูล"
@@ -616,7 +618,7 @@ export default function CoreContactsPage() {
                 </tbody>
               </table>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white text-[12.5px] text-gray-600">
+              {!เหมือนZORT && <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white text-[12.5px] text-gray-600">
                 <span>
                   แสดงแถวที่ {fmtNum(offset + 1)}–{fmtNum(offset + rows.length)}
                   {typeof data.total === 'number' && <> จาก {fmtNum(data.total)}</>}
@@ -627,9 +629,17 @@ export default function CoreContactsPage() {
                     disabled={loading} onGo={(off) => load(off)}
                     onPerPage={(n) => { setPerPage(n); load(0, undefined, { size: n }) }} />
                 </span>
-              </div>
+              </div>}
             </TableWrap>
-          )}
+            {เหมือนZORT && (
+              <div className="mt-[20px]">
+                <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={rows.length}
+                  total={typeof data.total === 'number' ? data.total : null}
+                  disabled={loading} onGo={(off) => load(off)}
+                  onPerPage={(n) => { setPerPage(n); load(0, undefined, { size: n }) }} />
+              </div>
+            )}
+          </>)}
 
           {ที่เลือก.length > 0 && (() => {
             const เบอร์ = ที่เลือก.map((r) => r.phone).filter((x): x is string => !!x)
