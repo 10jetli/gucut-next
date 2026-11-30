@@ -14,7 +14,7 @@ export default function ZortPopupLink({ คีย์, href, children, หน้�
   return (
     <>
       <button type="button" onClick={() => setเปิด(true)} className={HEAD_BTN} style={{ background: '#4165ed' }}>{children}</button>
-      {เปิด && <ZortPreviewModal title={ป.title} fields={ป.fields} onClose={() => setเปิด(false)} หน้าเต็ม={หน้าเต็ม ? href : undefined} />}
+      {เปิด && <ZortPreviewModal title={ป.title} fields={ป.fields} onClose={() => setเปิด(false)} หน้าเต็ม={หน้าเต็ม ? href : undefined} เสริม={ป.เสริม} />}
     </>
   )
 }
