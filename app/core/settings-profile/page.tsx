@@ -74,7 +74,7 @@ export default function SettingsProfilePage() {
         <div className={`${การ์ด} !mt-0 font-['Kanit','Boon',sans-serif]`}>
           <div className="relative pl-[266px] pr-6 pt-[34px] pb-[12px] text-[#3e3e3e]">
             <div className="w-[615px] text-center">
-              <div className="flex justify-center h-[60px] items-center"><StMark size={90} /></div>
+              <div className="flex justify-center h-[60px] items-center"><span data-zone="รูปโปรไฟล์บัญชี (ของเราไม่มีรูปบัญชี ไม่ก๊อปโลโก้ ZORT — CEO อนุมัติ 19:42)" className="inline-flex w-[100px] h-[60px] items-center justify-center"><StMark size={90} /></span></div>
               <span className="inline-flex items-center gap-1 mt-[26px] text-[14px] text-[#337ab7] cursor-not-allowed" title="ระบบเรายังไม่เก็บรูปบัญชี">🗑 ลบรูปภาพ</span>
             </div>
             <หัวZ>ข้อมูลส่วนตัว</หัวZ>
@@ -85,7 +85,7 @@ export default function SettingsProfilePage() {
             <หัวZ ห่างบน>ตั้งค่าอื่นๆ</หัวZ>
             <แถวZORT ป้าย="ลายเซ็นอิเล็กทรอนิกส์"><span className="text-[15px] font-light text-[#337ab7] cursor-not-allowed" title="ไม่มีในระบบเรา">เพิ่มรูปภาพ</span></แถวZORT>
             <แถวZORT ป้าย="ภาษา" สูง={70}><select disabled className="w-[200px] h-[40px] border border-[#ced4da] rounded px-3 text-[14px] bg-white"><option>ภาษาไทย</option></select></แถวZORT>
-            <div className="w-[629px] text-center">
+            <div className="w-[601px] text-center">
               <button type="button" disabled title="จอนี้อ่านอย่างเดียว — บัญชีหลังร้านเรา ไม่ใช่บัญชี ZORT" className="rounded-full w-[101px] h-[42px] text-[16px] text-white bg-[#4165ed] cursor-not-allowed">บันทึก</button>
             </div>
           </div>
