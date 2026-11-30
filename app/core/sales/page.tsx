@@ -921,6 +921,10 @@ export default function CoreSalesPage() {
                 (คลาสเดียวกับ "จำนวน 0 รายการ" ที่เจอในจอใบคืนของเมื่อเช้า) */}
             {error ? 'ดึงข้อมูลไม่สำเร็จ — ดูรายละเอียดข้างล่าง'
               : !data ? 'กำลังโหลด…'
+              /* 📐 โหมดเหมือน ZORT: หัวจอ ZORT = 'มูลค่าทั้งหมด' (ยอดทุกใบในชุด) · ท่อส่ง totalAmount มา ⇒ ใช้ตรง ๆ · ยอดจ่ายแล้วอยู่ใน title */
+              : เหมือนZORT && typeof (data as { totalAmount?: number }).totalAmount === 'number'
+                ? <span title={typeof เงิน.จ่ายแล้ว === 'number' ? `จ่ายแล้ว ${เงิน.จ่ายแล้ว.toLocaleString('th-TH', { maximumFractionDigits: 2 })} บาท` : undefined}>
+                    {summaryLine(data.total, (data as { totalAmount: number }).totalAmount)}</span>
               : typeof เงิน.จ่ายแล้ว === 'number'
                 ? (
                   <>
@@ -1265,7 +1269,12 @@ export default function CoreSalesPage() {
           {/* 📐 โหมดเหมือน ZORT (ภาพ /Quotation/list · /Sell/list 19 ต.ค. 2569): แถบแท็บอยู่บนการ์ดขาวเดียวกับตาราง ไม่มีช่องซ้าย (วัด DOM: ระยะเยื้องมาจากช่องในของปุ่มแท็บเอง) (ใบเสนอราคา 29.0 → 15.2) */}
           <div className={เหมือนZORT ? 'flex items-center justify-between gap-3 bg-white pr-4' : 'flex items-end justify-between gap-3'}>
             <Tabs
-              tabs={tabs}
+              /* 📐 โหมดเหมือน ZORT: ZORT ไม่มีแท็บ Returned/ยกเลิก (ใบเหล่านั้นอยู่ใน ทั้งหมด) แต่มี 'จัดส่งด่วน' ⓘ
+                 ⇒ ซ่อนสองแท็บของเรา (ยกเว้นกำลังเลือกอยู่) · จัดส่งด่วน วาดไว้แต่กดไม่ได้ เพราะ API ไม่มีข้อมูลจัดส่งด่วน */
+              tabs={เหมือนZORT
+                ? [...tabs.filter((t) => !['Returned', 'Voided'].includes(t.id) || t.id === แท็บที่เลือก),
+                   { id: '__urgent', label: 'จัดส่งด่วน', ปิดไว้: 'API ของ ZORT ไม่ส่งข้อมูลจัดส่งด่วน — ดูที่ ZORT' }]
+                : tabs}
               active={แท็บที่เลือก}
               /* 🔑 เลือกได้ทีละมิติ — กดแท็บไหนก็ล้างอีกมิติทิ้ง (ผังเดียวกับ ZORT)
                  ⚠️ ส่งค่าแทนที่ไปกับ `load` ทั้งสองช่อง ไม่พึ่ง state ที่เพิ่ง set
@@ -1452,7 +1461,7 @@ export default function CoreSalesPage() {
                   <th className={TH} style={กว้างZ(162)}><SortHead label="ลูกค้า" field="customer" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={TH} style={กว้างZ(149)}><SortHead label="ช่องทาง" field="channel" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   {/* ZORT หัวนี้ตัดสองบรรทัด บริการ/ขนส่ง ในคอลัมน์ 68 ⇒ หัวตารางสูง ~63 (ของเราบรรทัดเดียว ดันคอลัมน์กว้าง 71) */}
-                  <th className={เหมือนZORT ? `${TH} !whitespace-normal` : TH} style={กว้างZ(68)}>บริการขนส่ง</th>
+                  <th className={เหมือนZORT ? `${TH} !whitespace-nowrap` : TH} style={กว้างZ(68)}>บริการขนส่ง</th>
                   <th className={TH} style={กว้างZ(83)}><SortHead label="วันส่งสินค้า" field="shipDate" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={THR} style={กว้างZ(50)}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={THC} style={กว้างZ(67)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
@@ -1508,11 +1517,18 @@ export default function CoreSalesPage() {
                       <Link href={detailHref(r.id, i)} onClick={(e) => e.stopPropagation()}
                         className={`${เหมือนZORT ? '' : "font-['Kanit','Boon',sans-serif] "}text-[#337ab7] font-normal hover:underline break-all`}>{r.number}</Link>
                       {/* ป้ายเอกสารใต้เลขรายการแบบ ZORT — วาดเฉพาะเมื่อท่อส่ง docKinds มา (API ของ ZORT ให้แค่ใบเก่า · null = ไม่รู้ ไม่ใช่ "ไม่มีเอกสาร") */}
-                      {เหมือนZORT && r.docKinds && (
+                      {/* 📐 ZORT วางป้าย RC · TIV · D/O · Label ใต้เลขรายการทุกแถว (สีจาง = ยังไม่ออก) — ภาพ /Sell/list 30 พ.ย. 2569
+                          ⚠️ ของเรารู้แค่ใบเก่าที่ท่อส่ง docKinds · ไม่รู้ = จางทั้งหมด และ title บอกว่าไม่รู้ (ไม่ใช่ยังไม่ออก) */}
+                      {เหมือนZORT && (
                         <span className="flex gap-1 mt-1">
-                          {r.docKinds.split(',').map((k) => (
-                            <span key={k} className="text-[10px] leading-4 px-1.5 rounded-full border border-gray-300 text-gray-600">{k === 'DO' ? 'D/O' : k}</span>
-                          ))}
+                          {(['RC', 'TIV', 'DO', 'Label'] as const).map((k) => {
+                            const มี = !!r.docKinds && r.docKinds.split(',').includes(k)
+                            return (
+                              <span key={k} title={k === 'Label' ? 'สถานะพิมพ์ Label — API ของ ZORT ไม่ส่งมา'
+                                : r.docKinds ? (มี ? `ออก ${k} แล้ว` : `ยังไม่ออก ${k}`) : 'ไม่รู้สถานะเอกสารของใบนี้ — API ของ ZORT ส่งเฉพาะใบเก่า'}
+                                className={`text-[9px] leading-[14px] px-1 rounded-sm border ${มี ? 'border-gray-400 text-gray-700' : 'border-gray-200 text-gray-300'}`}>{k === 'DO' ? 'D/O' : k}</span>
+                            )
+                          })}
                         </span>
                       )}
                       {/* 🔴 **เลขที่ใบซ้ำกันข้ามร้านจริง** (ฝั่งท่อจับได้ 15 ก.ย. 2569)
@@ -1537,7 +1553,12 @@ export default function CoreSalesPage() {
                     {/* ⚠️ ไม่มีข้อมูลให้ขีด ห้ามเว้นว่าง — ช่องว่างอ่านได้ว่า "ไม่มีขนส่ง" */}
                     <td className={`${TD} break-words`} title={r.tracking_no || ''}>
                       {/* 🔴 ไม่ fallback ไป ship_name (ชื่อผู้รับ) — ดูเหตุผลในไฟล์ส่งออกข้างบน */}
-                      {r.ship_channel || <span className="text-gray-300">—</span>}
+                      {r.ship_channel
+                        ? (เหมือนZORT
+                          /* 📐 ZORT วางไอคอนขนส่งดวงเดียว ชื่อเต็มอยู่ใน title (ภาพ /Sell/list 30 พ.ย. 2569) */
+                          ? <span title={r.ship_channel} className="inline-grid place-items-center w-[18px] h-[18px] rounded-full bg-[#ffd200] text-[9px] font-bold text-[#333]">{r.ship_channel.replace(/^(Drop-off:\s*)/i, '').trim().charAt(0).toUpperCase()}</span>
+                          : r.ship_channel)
+                        : <span className="text-gray-300">—</span>}
                     </td>
                     {/* 📐 โหมดเหมือน ZORT (ภาพ /Sell/list 20 ต.ค. 2569): วันส่งสินค้าเขียน วันนี้ / พรุ่งนี้ / เมื่อวานนี้ · วันที่เต็มอยู่ใน title
                         🎨 สีอ่านจาก DOM ZORT 20 ต.ค. 2569 (60 แถว): วันนี้ขึ้นไป = แดง #d33535 · ก่อนวันนี้ = เขียว #1f9070
@@ -1547,7 +1568,7 @@ export default function CoreSalesPage() {
                         ? <span className={สีวันส่งZORT(String(r.ship_date).slice(0, 10))}>{วันส่งแบบZORT(String(r.ship_date).slice(0, 10))}</span>
                         : thaiDate(r.ship_date)) : <span className="text-gray-300">—</span>}
                       {(r.is_cod === 1 || r.is_cod === true) && (
-                        <span className={`block w-fit mt-0.5 ${COD_BADGE}`}>COD</span>
+                        <div className="mt-0.5"><span className={COD_BADGE}>COD</span></div>
                       )}
                     </td>
                     <td className={TDR}>{fmtMoney(r.amount)}</td>
