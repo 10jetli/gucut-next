@@ -250,3 +250,15 @@ test('CEO 02:03: เขียนแบบอะตอมมิก — มีค�
   assert.equal(r3.ok, false); assert.equal(r3.status, 409)
   users._ตั้งที่เก็บทดสอบ(null)
 })
+
+test('ผู้ตรวจ 02:25: แคชจำว่าปิดใช้ แต่ถูกรีเซ็ต+เปิดใช้แล้ว (โทเคนรุ่นใหม่) ⇒ ถามใหม่ก่อน ไม่เตะทันที · ที่เก็บไม่คืน etag ⇒ ปฏิเสธ ไม่สำเร็จเงียบ', async () => {
+  sm._resetSessionMapCache()
+  const t = 6_000_000
+  await sm.getSessionMap(() => Promise.resolve({ d: { v: 1, a: false, m: false } }), t)
+  assert.equal(await sm.ตัดสินพร้อมแคช({ u: 'd', v: 2, exp: ออกตอน(t + 100) }, () => Promise.resolve({ d: { v: 2, a: true, m: false } }), TTL, t + 200), 'ok')
+  const ไม่มีetag = { async getWithMetadata() { return { data: { id: 'z1', name: 'ซ', active: true, createdAt: 'x', salt: 'AAAAAAAAAAAAAAAAAAAAAA', hash: 'h', iter: 1000, tokenVersion: 3 } } }, async setJSON() { return { modified: true } } }
+  users._ตั้งที่เก็บทดสอบ(ไม่มีetag)
+  const r = await users.changeOwnStaffPassword('z1', 'ใหม่-ยาวพอ-44', { expectVersion: 3 })
+  assert.equal(r.ok, false); assert.equal(r.status, 500)
+  users._ตั้งที่เก็บทดสอบ(null)
+})

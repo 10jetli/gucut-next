@@ -244,8 +244,11 @@ export async function แก้ผู้ใช้อะตอมมิก<R>(id:
     if (!got?.data?.id) return { ok: false, error: 'ไม่พบผู้ใช้นี้', status: 404 }
     const r = แก้(got.data as StaffUser)
     if (!r.ok) return r
-    const w = await store.setJSON(KEY(id), r.u, got.etag ? { onlyIfMatch: got.etag } : undefined)
-    if (!w || w.modified !== false) return { ok: true, ผล: r.ผล }
+    /* ไม่มี etag หรือที่เก็บไม่ตอบผลการเขียน = เขียนแบบมีเงื่อนไขไม่ได้จริง ⇒ ปฏิเสธ ไม่สำเร็จเงียบ ๆ (ผู้ตรวจ 02:25 P3) */
+    if (!got.etag) { console.error('[staff-users] ที่เก็บไม่คืน etag — ปฏิเสธการเขียน'); return { ok: false, error: 'ที่เก็บไม่รองรับการเขียนแบบปลอดภัย — แจ้งผู้ดูแลระบบ', status: 500 } }
+    const w = await store.setJSON(KEY(id), r.u, { onlyIfMatch: got.etag })
+    if (!w || typeof w.modified !== 'boolean') { console.error('[staff-users] ที่เก็บไม่ตอบผลการเขียนแบบมีเงื่อนไข — ปฏิเสธ'); return { ok: false, error: 'ที่เก็บไม่รองรับการเขียนแบบปลอดภัย — แจ้งผู้ดูแลระบบ', status: 500 } }
+    if (w.modified) return { ok: true, ผล: r.ผล }
   }
   return { ok: false, error: 'มีการแก้บัญชีนี้พร้อมกัน — ลองใหม่อีกครั้ง', status: 409 }
 }

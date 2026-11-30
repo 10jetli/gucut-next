@@ -105,11 +105,11 @@ export async function ตัดสินพร้อมแคช(claims: { u: st
   let e: SessionEntry | undefined = map[claims.u]
   if (!e && ออกเมื่อ < (แคชเมื่อ() ?? 0)) return 'revoked'
   if (!e || v > e.v) {
-    if (e && !e.a) return 'revoked'  // ปิดใช้แล้ว = เพิกถอน แม้โทเคนใหม่กว่าแคช (ผู้ตรวจ 02:01 P3)
     map = await getSessionMap(fetcher, now + (Date.now() - เริ่ม), true, claims.u)  // เวลาปัจจุบันจริง ไม่ใช่ now ก่อน await (P3)
     e = map ? map[claims.u] : undefined
     if (!e) return ถามล่าสุดล้ม() || !map ? ตัดสินโทเคน(null, claims) : 'revoked'
-    if (v > e.v) return ตัดสินโทเคน(null, claims)
+    /* ถามใหม่แล้วยังเก่ากว่าโทเคน (ล้ม/ถูกจำกัด) — แคชบอกว่าปิดใช้ ⇒ เพิกถอน · ไม่งั้นยอมรับโทเคนรุ่นใหม่ (ผู้ตรวจ 02:01 P3 · 02:25 P2: ถามใหม่ก่อน ไม่ตัดสินด้วยแคชเก่าทันที) */
+    if (v > e.v) return e.a ? ตัดสินโทเคน(null, claims) : 'revoked'
   }
   return ตัดสินโทเคน(map, claims)
 }
