@@ -65,6 +65,35 @@ export default function Sidebar({
   /* 📍 เครดิต Netlify ย้ายไปเป็นชิ้นเดียวที่ components/ui/CreditBadge.tsx (18 ก.ย. 2569)
      เดิมโค้ดชุดนี้ถูกคัดลอกไว้ทั้งที่นี่และใน MobileNav.tsx **พร้อมเกณฑ์เตือนที่คัดลอกไปด้วย** */
 
+  const กล่องท้ายเมนู = (
+          <Link
+            href="/web/status"
+            className={เหมือนZORT ? 'block rounded-[10px] bg-[#eff2fa] p-[10px] h-[160px] hover:bg-[#e6eaf6]' : 'block rounded-lg bg-white px-3 py-2.5 hover:bg-gray-50 transition-colors shadow-sm'}
+          >
+            {/* 📐 ผังกล่องท้ายเมนูแบบ ZORT (ปุ่ม แจ้งเตือน | อัพเดต) — หุ่นนิ่ง · เนื้อหาเป็นสถานะระบบของเรา ไม่เขียนว่า 'ทุกระบบปกติ' เพราะไม่ได้ตรวจ */}
+            {เหมือนZORT && (
+              <span className="flex gap-1 mb-2" title="เครื่องมือของ ZORT — ไม่ได้ใช้ในระบบนี้">
+                <span className="flex-1 h-[29px] grid place-items-center text-[13px] font-light rounded-full bg-[#1f2a5c] text-white">แจ้งเตือน</span>
+                <span className="flex-1 h-[29px] grid place-items-center text-[13px] font-light rounded-full bg-[#d9dde8] text-[#666]">อัพเดต</span>
+              </span>
+            )}
+            {/* data-zone: ข้อความสถานะต่างจาก ZORT โดยตั้งใจ (CEO 30 พ.ย. 11:32) — ห้ามเขียน "ทุกระบบปกติ" เพราะไม่ได้ตรวจ */}
+            <span data-zone="ข้อความสถานะ (ต่างโดยตั้งใจ — ไม่เขียนว่าปกติโดยไม่ได้ตรวจ)" className="block">
+            <p className="text-[12.5px] font-semibold text-gray-700">สถานะระบบ</p>
+            {/* 🔴 **ห้ามเขียนจำนวนเรื่องที่ตรวจตายตัวตรงนี้** (แก้ 6 ก.ย. 2569)
+                เดิมเขียน "24 เรื่อง" · ของจริงตอนนี้ 33 (นับ `check(` ใน status.mjs ฝั่งท่อ)
+                เลขนี้เพิ่มทุกครั้งที่ฝั่งท่อเพิ่มตัวตรวจ **โดยไม่มีใครมาแก้ตรงนี้**
+                ⇒ ตัวเลขที่คนอ่านเห็นจะต่ำกว่าความจริงลงเรื่อย ๆ และไม่มีอะไรฟ้อง
+                ⚠️ CLAUDE.md เตือนเรื่องนี้ไว้ตรง ๆ แล้วว่าเคยค้างที่ 24 ทั้งที่ของจริง 30
+                   ⇒ ตัดตัวเลขทิ้ง ดีกว่าใส่เลขที่ต้องมีคนคอยตามแก้
+                   (จอสถานะระบบนับเองจากผลจริงอยู่แล้วตอนกดเข้าไป) */}
+            <p className="text-[11.5px] text-gray-400 leading-snug mt-0.5">
+              กดเพื่อตรวจของจริง
+            </p>
+            </span>
+          </Link>
+  )
+
   return (
     <aside
       className={`hidden md:flex fixed inset-y-0 left-0 ${sidebarW} flex-col z-30 ${anim}`}
@@ -107,7 +136,12 @@ export default function Sidebar({
       )}
 
       <nav className={`flex-1 overflow-y-auto ${เหมือนZORT ? 'pt-[10px] pb-2' : 'py-2'}`}>
-        {navItems.filter((i) => !hiddenGroups[i.label]).map((item) =>
+        {(() => {
+          /* 📐 โหมด ZORT: กล่องท้ายเมนูอยู่ "ต่อจากเมนูสุดท้ายของ ZORT (แพ็คเกจ)" ไม่ได้ติดก้นจอ — วัดหน้า 14/19 30 พ.ย.:
+             เมนูสั้นกล่องก็ขึ้นสูง · เมนูเสริมของเราอยู่ใต้กล่อง (โซนยกเว้น) */
+          const vis = navItems.filter((i) => !hiddenGroups[i.label])
+          const cut = เหมือนZORT && !collapsed ? vis.findIndex((i) => i.label === 'แพ็คเกจ') + 1 : 0
+          const R = (item: NavItem) =>
           item.children ? (
             (() => {
               const open = !!openGroups[item.label] && !collapsed
@@ -205,8 +239,11 @@ export default function Sidebar({
                 <Link key={item.href} href={item.href!} title={item.label} className={cls} style={style}>{inner}</Link>
               )
             })()
-          ),
-        )}
+          )
+          return cut > 0
+            ? <>{vis.slice(0, cut).map(R)}<div className="px-[10px] pt-[13px] pb-2">{กล่องท้ายเมนู}</div>{vis.slice(cut).map(R)}</>
+            : vis.map(R)
+        })()}
       </nav>
 
       {/* 🙈 ป้ายของกลุ่มที่ถูกซ่อน — **ห้ามเอาออก** ไม่งั้นซ่อนแล้วหาคืนไม่เจอ
@@ -228,7 +265,8 @@ export default function Sidebar({
 
       {/* คำอธิบายจุดท้ายชื่อเมนู — เดิมอยู่แค่ใน title ซึ่งมือถือ/จอสัมผัสไม่มี hover
           (คลาสเดียวกับจุดเขียวบนจอทะเบียนที่ท่านถาม 22 ต.ค. 2569) · โชว์เฉพาะสัญลักษณ์ที่โผล่จริงในโหมดนั้น */}
-      {!collapsed && (
+      {/* โหมด ZORT: เมนูยังไม่ทำไม่จาง ⇒ คำอธิบายจุดไม่มีความหมาย และ ZORT ไม่มีบรรทัดนี้ */}
+      {!collapsed && !เหมือนZORT && (
         <p className="px-4 pb-1 text-[10px] leading-snug text-white/35 shrink-0">
           {!เหมือนZORT && <>🟢 ใช้แทน ZORT ได้ · 🟡 ดูได้ งานเขียนยังทำที่ ZORT · </>}◦ ยังไม่ได้ทำ
         </p>
@@ -242,35 +280,9 @@ export default function Sidebar({
                 เพราะมันโตเองโดยไม่มีใครแตะจอ ⇒ **เลขที่โตเองห้ามเขียนเป็นตัวเลข**
              การ์ดนี้จึงเป็นทางเข้าเฉย ๆ ไม่ยิงอะไรตอนโหลดหน้า และ **ห้ามเขียนว่า "ทุกระบบปกติ"**
              เพราะเราไม่ได้ตรวจ — เขียนแบบนั้นคือจอที่โกหก */}
-      {!collapsed && (
-        /* 📐 โหมด ZORT (วัด DOM 30 พ.ย.): กล่องเริ่ม y813 x10 กว้าง 180 สูง 160 ล้นขอบจอล่าง ⇒ ช่องสูง 87 ตัดส่วนเกิน */
-        <div className={เหมือนZORT ? 'h-[87px] overflow-hidden px-[10px] shrink-0' : 'p-2 shrink-0'}>
-          <Link
-            href="/web/status"
-            className={เหมือนZORT ? 'block rounded-[10px] bg-[#eff2fa] p-[10px] min-h-[160px] hover:bg-[#e6eaf6]' : 'block rounded-lg bg-white px-3 py-2.5 hover:bg-gray-50 transition-colors shadow-sm'}
-          >
-            {/* 📐 ผังกล่องท้ายเมนูแบบ ZORT (ปุ่ม แจ้งเตือน | อัพเดต) — หุ่นนิ่ง · เนื้อหาเป็นสถานะระบบของเรา ไม่เขียนว่า 'ทุกระบบปกติ' เพราะไม่ได้ตรวจ */}
-            {เหมือนZORT && (
-              <span className="flex gap-1 mb-2" title="เครื่องมือของ ZORT — ไม่ได้ใช้ในระบบนี้">
-                <span className="flex-1 h-[29px] grid place-items-center text-[13px] font-light rounded-full bg-[#1f2a5c] text-white">แจ้งเตือน</span>
-                <span className="flex-1 h-[29px] grid place-items-center text-[13px] font-light rounded-full bg-gray-100 text-gray-500">อัพเดต</span>
-              </span>
-            )}
-            {/* data-zone: ข้อความสถานะต่างจาก ZORT โดยตั้งใจ (CEO 30 พ.ย. 11:32) — ห้ามเขียน "ทุกระบบปกติ" เพราะไม่ได้ตรวจ */}
-            <span data-zone="ข้อความสถานะ (ต่างโดยตั้งใจ — ไม่เขียนว่าปกติโดยไม่ได้ตรวจ)" className="block">
-            <p className="text-[12.5px] font-semibold text-gray-700">สถานะระบบ</p>
-            {/* 🔴 **ห้ามเขียนจำนวนเรื่องที่ตรวจตายตัวตรงนี้** (แก้ 6 ก.ย. 2569)
-                เดิมเขียน "24 เรื่อง" · ของจริงตอนนี้ 33 (นับ `check(` ใน status.mjs ฝั่งท่อ)
-                เลขนี้เพิ่มทุกครั้งที่ฝั่งท่อเพิ่มตัวตรวจ **โดยไม่มีใครมาแก้ตรงนี้**
-                ⇒ ตัวเลขที่คนอ่านเห็นจะต่ำกว่าความจริงลงเรื่อย ๆ และไม่มีอะไรฟ้อง
-                ⚠️ CLAUDE.md เตือนเรื่องนี้ไว้ตรง ๆ แล้วว่าเคยค้างที่ 24 ทั้งที่ของจริง 30
-                   ⇒ ตัดตัวเลขทิ้ง ดีกว่าใส่เลขที่ต้องมีคนคอยตามแก้
-                   (จอสถานะระบบนับเองจากผลจริงอยู่แล้วตอนกดเข้าไป) */}
-            <p className="text-[11.5px] text-gray-400 leading-snug mt-0.5">
-              กดเพื่อตรวจของจริง
-            </p>
-            </span>
-          </Link>
+      {!collapsed && !เหมือนZORT && (
+        <div className="p-2 shrink-0">
+          {กล่องท้ายเมนู}
         </div>
       )}
     </aside>
