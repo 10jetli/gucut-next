@@ -1,3 +1,4 @@
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 /* ชิ้นส่วนฟอร์มสร้างเอกสารแบบ ZORT (การ์ดขาว · ป้ายซ้าย ช่องขวา) — อ่านผังจาก /Sell/Add และ /Product/CreateMainProduct 29 พ.ย. 2569
  * ใช้ร่วม: สร้างรายการขาย · เพิ่มสินค้า · ประกาศระดับโมดูลเสมอ (ประกาศในคอมโพเนนต์จะทำให้ช่องพิมพ์หลุดโฟกัส) */
 import type { ReactNode } from 'react'
@@ -17,6 +18,10 @@ export function แถวZ({ label, required, hint, children }: { label: string;
 }
 
 export function ยังส่งไม่ได้({ label }: { label: string }) {
+  /* 📐 โหมดเหมือน ZORT (คำสั่งท่านประธาน 30 พ.ย. 2569 'หน้าตาเหมือนก่อน'): ช่องหน้าตาเหมือนช่องกรอกของ ZORT (พื้นขาว ไม่มีคำในช่อง)
+     แต่ยังกรอกไม่ได้ — ท่อยังไม่รับช่องนี้ เหตุอยู่ใน title (ชี้ค้าง) · ห้ามเปิดให้กรอกแล้วทิ้งค่าเงียบ ๆ */
+  if (เหมือนZORT) return <แถวZ label={label}><input disabled title={`${label}: ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ — กรอกที่ ZORT`} aria-label={`${label} (ยังส่งไม่ได้)`}
+    className="w-full h-[40px] border border-[#ced4da] rounded-[4px] px-3 text-[14px] bg-white cursor-not-allowed" /></แถวZ>
   return <แถวZ label={label}><input className={ปิด} disabled placeholder="ยังส่งไม่ได้" aria-label={`${label} (ยังส่งไม่ได้)`} /></แถวZ>
 }
 
