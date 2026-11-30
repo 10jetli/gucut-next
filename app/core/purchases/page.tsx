@@ -146,6 +146,7 @@ export default function CorePurchasesPage() {
   const [ร่าง, setร่าง] = useState(ว่างเปล่า)
   const [กรอง, setกรอง] = useState(ว่างเปล่า)
   const [data, setData] = useState<Resp | null>(null)
+  const ทั้งชุดRef = useRef<number | null>(null)  // จำนวนทั้งชุดล่าสุดที่ท่อบอก — ใช้ขอให้พอทั้งชุดตอนกรองในเครื่อง
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -156,7 +157,8 @@ export default function CorePurchasesPage() {
     setLoading(true)
     setError('')
     try {
-      const qs = new URLSearchParams({ list: 'purchases', limit: String(Math.max(size, ดึงอย่างน้อย)), offset: String(off) })
+      /* กรองในเครื่องต้องมีข้อมูลครบชุด ⇒ ดึงให้พอทั้งชุดที่รู้ (สูงสุด 500) · ผู้ตรวจ GPT ชี้ 16:16 */
+      const qs = new URLSearchParams({ list: 'purchases', limit: String(Math.min(500, Math.max(size, ดึงอย่างน้อย, typeof ทั้งชุดRef.current === 'number' ? ทั้งชุดRef.current : 0))), offset: String(off) })
       /* 🔴 **เลิกส่ง `status` ไปท่อ — ท่อเมินพารามิเตอร์นี้** (ยิงพิสูจน์ 16 ก.ย. 2569)
          ยิง `status=Voided` · `Success` · `Pending` ⇒ ได้ **33 แถวเท่ากันทุกครั้ง** และแถวมีสถานะปนกัน
          (`applied` ของท่อไม่มีช่อง status ด้วย) ⇒ เดิมกดแท็บ "สำเร็จ" แล้วยังเห็นใบยกเลิกปนอยู่
@@ -175,6 +177,7 @@ export default function CorePurchasesPage() {
       const d = await res.json()
       if (!res.ok || d?.error) throw new Error(d?.error ?? `HTTP ${res.status}`)
       setData(d)
+      if (typeof d.total === 'number') ทั้งชุดRef.current = d.total
       setOffset(off)
       setPicked([])
     } catch (e) {
@@ -434,7 +437,7 @@ export default function CorePurchasesPage() {
               ⚠️ ท่อรุ่นก่อนไม่ส่ง `applied` ⇒ ข้ามการตรวจ ไม่ใช่ฟ้องว่าไม่ตรง */}
           {data?.applied && (
             (q.trim() ? (data.applied.q ?? '') !== q.trim() : !!(data.applied.q ?? '')) ||
-            (typeof data.applied.limit === 'number' && data.applied.limit !== Math.max(perPage, ดึงอย่างน้อย)) ||
+            (typeof data.applied.limit === 'number' && data.applied.limit < Math.max(perPage, ดึงอย่างน้อย)) ||
             (typeof data.applied.offset === 'number' && data.applied.offset !== offset)
           ) && (
             <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-2 mb-2">
@@ -623,10 +626,14 @@ export default function CorePurchasesPage() {
           {เหมือนZORT && (
             <div className="mt-[20px]">
               {กรองในเครื่อง
-                ? <PageNav ผังZORT offset={หน้ากรอง * perPage} perPage={perPage} rowsOnPage={แสดง.length}
-                    total={loadedAll ? rows.length : null}
+                ? <>
+                  {/* นับตามแถวที่กรองแล้วจากชุดที่โหลดมา (รู้จำนวนแน่นอน ⇒ ไม่มีหน้าว่าง) · โหลดไม่ครบชุด ⇒ บอกบนจอ ไม่ซ่อน */}
+                  <PageNav ผังZORT offset={หน้ากรอง * perPage} perPage={perPage} rowsOnPage={แสดง.length}
+                    total={rows.length}
                     disabled={loading} onGo={(off) => setหน้ากรอง(Math.floor(off / perPage))}
-                    onPerPage={(n) => { setPerPage(n); setหน้ากรอง(0) }} />
+                    onPerPage={(n) => { setPerPage(n); setหน้ากรอง(0); load(0, undefined, undefined, n) }} />
+                  {!loadedAll && <p className="mt-2 text-[12px] text-amber-800">⚠️ กรองเฉพาะ {fmtNum(allRows.length)} รายการที่โหลดมา (ทั้งหมด {fmtNum(data.total)}) — อาจมีรายการที่ตรงเงื่อนไขแต่ยังไม่ได้โหลด</p>}
+                </>
                 : <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={แสดง.length}
                     total={typeof data.total === 'number' ? data.total : null}
                     disabled={loading} onGo={(off) => load(off)}
