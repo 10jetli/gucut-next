@@ -1550,7 +1550,9 @@ export default function CoreSalesPage() {
                     {/* 📐 **ตัดบรรทัด ไม่ตัดตัวอักษร** — วัด ZORT แล้ว: เซลล์เขา `white-space: normal`
                            `overflow: visible` **ไม่มีจุดไข่ปลา** ⇒ ชื่อยาวเขาขึ้นบรรทัดใหม่ ไม่ได้ถูกตัดทิ้ง
                            ของเดิมเราใช้ `truncate` ⇒ ชื่อลูกค้าที่ยาวกว่าช่อง **หายไปจากสายตาโดยไม่มีอะไรบอก** */}
-                    <td className={`${TD} break-words`}>{r.customer || '—'}</td>
+                    <td className={`${TD} break-words`}>{r.customer
+                      ? (เหมือนZORT ? <Link href={`/core/customers/detail?name=${encodeURIComponent(r.customer)}`} onClick={(e) => e.stopPropagation()} className="text-[#337ab7] hover:underline">{r.customer}</Link> : r.customer)
+                      : '—'}</td>{/* ZORT: ชื่อลูกค้าเป็นลิงก์สีน้ำเงิน (computed style /Sell/list 1 ธ.ค.) */}
                     <td className={`${TD} max-w-[120px]`}><ChannelTag name={r.channel} /></td>
                     {/* ⚠️ ไม่มีข้อมูลให้ขีด ห้ามเว้นว่าง — ช่องว่างอ่านได้ว่า "ไม่มีขนส่ง" */}
                     <td className={`${TD} break-words`} title={r.tracking_no || ''}>
@@ -1573,7 +1575,7 @@ export default function CoreSalesPage() {
                         <div className="mt-0.5"><span className={COD_BADGE}>COD</span></div>
                       )}
                     </td>
-                    <td className={TDR}>{fmtMoney(r.amount)}</td>
+                    <td className={`${TDR} ${เหมือนZORT ? "font-['Lato','Boon',sans-serif]" : ''}`}>{fmtMoney(r.amount)}</td>
                     <td className={TDC}>
                       <Pill tone={toneOfStatus(r.status)}>{statusTh(r.status)}</Pill>
                       {/* โหมดเหมือน ZORT: คลังกับไอคอน 🚚 อยู่บรรทัดเดียวกันใต้ป้าย ⇒ ขึ้นบรรทัดใหม่ตรงนี้ครั้งเดียว */}
@@ -1637,7 +1639,7 @@ export default function CoreSalesPage() {
                     </td>
                     {/* ไอคอนสองตัวท้ายแถวแบบ ZORT — ท่อส่ง payCount/hasLink (29 พ.ย. 2569) · ไม่ส่ง = ไม่วาด */}
                     {เหมือนZORT && (
-                      <td className={`${TD} whitespace-nowrap`}>
+                      <td className={`${TD} whitespace-nowrap text-right`}>
                         <span className="inline-flex items-center gap-1.5 text-[#495057]">
                           {typeof r.payCount === 'number' && (
                             <span title={`การชำระเงิน ${r.payCount.toLocaleString('th-TH')} รายการ`} className={r.payCount > 0 ? '' : 'opacity-30'}>

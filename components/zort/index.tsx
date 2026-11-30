@@ -535,7 +535,7 @@ export function ChannelTag({ name }: { name: string }) {
           <img src={logo} alt="" className="w-[18px] h-[18px] rounded-[3px] object-contain shrink-0" />
         )
         : <span className={`w-2 h-2 rounded-full shrink-0 ${dot}`} />}
-      <span className="truncate" title={name}>{name}</span>
+      <span className={`truncate ${เหมือนZORT ? 'text-[12px]' : ''}`} title={name}>{name}</span>{/* ZORT: ชื่อช่องทาง 12px (computed style /Sell/list 1 ธ.ค.) */}
     </span>
   )
 }
