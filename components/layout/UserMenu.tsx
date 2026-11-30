@@ -76,7 +76,7 @@ export default function UserMenu() {
       >
         <StMark size={เหมือนZORT ? 19 : 15} />
         {/* 📐 โหมด ZORT: ชื่อบัญชีตัว 18 บาง สีเทาอ่อน ไม่มีลูกศร (ภาพ ZORT 30 พ.ย.) · ชื่อยังเป็นคนที่ล็อกอินจริง (ต่างโดยตั้งใจ) */}
-        <span className={`${เหมือนZORT ? 'text-[18px] font-light ml-1' : 'text-[12.5px] font-medium'} ${อ่านไม่ได้ ? 'text-amber-600' : เหมือนZORT ? 'text-[#adb5bd]' : 'text-gray-400'}`}>{label}</span>
+        <span data-zone={เหมือนZORT ? 'ชื่อผู้ใช้มุมบนขวา (ของเราโชว์คนที่ล็อกอิน ไม่ลอกชื่อบัญชี ZORT — CEO อนุมัติ 19:02)' : undefined} className={`${เหมือนZORT ? 'text-[18px] font-light ml-1' : 'text-[12.5px] font-medium'} ${อ่านไม่ได้ ? 'text-amber-600' : เหมือนZORT ? 'text-[#adb5bd]' : 'text-gray-400'}`}>{label}</span>
         {!เหมือนZORT && <span className={`text-[10px] text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>}
       </button>
 

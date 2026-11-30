@@ -64,7 +64,7 @@ export default function TopBar({ mainMl, anim }: TopBarProps) {
               <span className="relative w-[76px] h-[14px] rounded-[3px] bg-[#e9ecef] text-[10px] leading-[14px] text-[#666] text-center">— / —</span>
             </span>
             <span className="w-px h-6 bg-gray-200 mr-2" />
-            <Link href="/core/logistics" className="flex items-center gap-1.5 h-[30px] px-3 mr-[18px] rounded-full border border-[#029cf2] font-['Kanit',sans-serif] text-[14px] font-normal text-[#029cf2] hover:bg-[#eaf6fe]">
+            <Link href="/core/logistics" className="flex items-center gap-1.5 h-[30px] px-3 mr-[6px] rounded-full border border-[#029cf2] font-['Kanit',sans-serif] text-[14px] font-normal text-[#029cf2] hover:bg-[#eaf6fe]">
               <span className="inline-grid place-items-center w-[18px] h-[18px] rounded-full bg-[#029cf2] text-white text-[10px]">L</span>
               Shipping Point
             </Link>

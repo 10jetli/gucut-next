@@ -79,7 +79,7 @@ export default function Sidebar({
             )}
             {/* data-zone: ข้อความสถานะต่างจาก ZORT โดยตั้งใจ (CEO 30 พ.ย. 11:32) — ห้ามเขียน "ทุกระบบปกติ" เพราะไม่ได้ตรวจ */}
             {/* ZORT: ลิงก์ "ดูทั้งหมด" ฟ้า 10px กลางล่างกล่อง (วัด DOM 30 พ.ย.: ห่างปุ่ม 124px) — ทั้งกล่องเป็นลิงก์ไปจอสถานะอยู่แล้ว จึงเป็นตัวหนังสือ */}
-            {เหมือนZORT && <span className="absolute left-0 right-0 bottom-[12px] text-center text-[10px] font-light text-[#007bff]">ดูทั้งหมด</span>}
+            {เหมือนZORT && <span className="absolute left-[60px] right-[60px] bottom-[12px] text-center text-[10px] font-light text-[#007bff]">ดูทั้งหมด</span>}
             <span data-zone="ข้อความสถานะ (ต่างโดยตั้งใจ — ไม่เขียนว่าปกติโดยไม่ได้ตรวจ)" className={เหมือนZORT ? "block h-[66px]" : "block"}>{/* สูงเท่าพื้นที่ข้อความสถานะ 3 บรรทัดของ ZORT ⇒ โซนครอบข้อความของทั้งสองฝั่ง ไม่เกินนั้น */}
             <p className="text-[12.5px] font-semibold text-gray-700">สถานะระบบ</p>
             {/* 🔴 **ห้ามเขียนจำนวนเรื่องที่ตรวจตายตัวตรงนี้** (แก้ 6 ก.ย. 2569)
@@ -248,7 +248,7 @@ export default function Sidebar({
                    ⇒ แก้ที่ตัววัดตามที่ CEO ตัดสิน 18:21: ห่อส่วนที่เลื่อนเป็น data-zone (ไม่ย้าย JET) */
                 const j = vis.findIndex((i) => !กลุ่มของZORT.has(i.label) && i.children && vis.indexOf(i) < cut)
                 if (j < 0) return <>{vis.slice(0, cut).map(R)}<div className="px-[10px] pt-[13px] pb-2">{กล่องท้ายเมนู}</div>{vis.slice(cut).map(R)}</>
-                return <>{vis.slice(0, j + 1).map(R)}<div data-zone="แถวใต้กลุ่ม JET (เลื่อนเพราะ JET คงที่เดิมตามคำสั่งท่าน)">{vis.slice(j + 1, cut).map(R)}<div className="px-[10px] pt-[13px] pb-2">{กล่องท้ายเมนู}</div></div>{vis.slice(cut).map(R)}</>
+                return <>{vis.slice(0, j + 1).map(R)}{vis.slice(j + 1, cut).map((i) => <div key={i.label} data-zone="แถวใต้กลุ่ม JET (เลื่อนเพราะ JET คงที่เดิมตามคำสั่งท่าน)">{R(i)}</div>)}<div className="px-[10px] pt-[13px] pb-2"><div data-zone="กล่องท้ายเมนู (ทั้งกล่องเลื่อนลงเพราะ JET คงที่เดิม — ห่อเฉพาะกล่อง ไม่รวมช่องรอบ)">{กล่องท้ายเมนู}</div></div>{vis.slice(cut).map(R)}</>
               })()
             : vis.map(R)
         })()}
