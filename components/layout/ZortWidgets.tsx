@@ -15,12 +15,12 @@ export default function ZortWidgets() {
         </div>
       )}
       <button type="button" onClick={() => setบอก((v) => !v)} aria-label="Task Manager (เครื่องมือของ ZORT)"
-        className="fixed bottom-0 right-[90px] z-20 w-[250px] h-[34px] flex items-center justify-between px-[15px] bg-[#4165ed] text-white text-[16px] font-light rounded-t">
+        className="fixed bottom-0 right-[90px] z-20 w-[250px] h-[34px] flex items-center justify-between px-[15px] bg-[#4165ed] text-white text-[16px] font-light">
         Task Manager <span aria-hidden>–</span>
       </button>
       <button type="button" onClick={() => setบอก((v) => !v)} aria-label="แชท (เครื่องมือของ ZORT)"
-        className="fixed right-4 bottom-4 z-30 w-[64px] h-[64px] rounded-full bg-[#003e9a] grid place-items-center shadow-lg">
-        <svg aria-hidden width="30" height="26" viewBox="0 0 30 26"><rect x="1" y="1" width="28" height="19" rx="7" fill="#fff" /><path d="M8 20l-3 5 7-5z" fill="#fff" /></svg>
+        className="fixed right-4 bottom-4 z-30 w-[64px] h-[64px] rounded-[22px] bg-[#003e9a] grid place-items-center shadow-lg">
+        <svg aria-hidden width="30" height="26" viewBox="0 0 30 26"><rect x="1" y="1" width="28" height="19" rx="7" fill="#fff" /><path d="M18 20l7 5-2-5z" fill="#fff" /></svg>
       </button>
     </div>
   )
