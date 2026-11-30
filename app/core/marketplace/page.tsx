@@ -63,6 +63,8 @@ interface Data {
   marketplacesNotConnected?: Record<string, string> | null
   marketplacesUnreliable?: Record<string, string> | null
   marketplacesAt?: string | null
+  /** เจ้าที่ล้มรอบนี้ ท่อยกข้อมูลรอบก่อนมาใช้ (≤6 ชม.) — at = เวลาของข้อมูลที่ยกมา (CEO 03:46) */
+  marketplacesCarried?: Record<string, { at?: string | null; reason?: string | null }> | null
   marketplaceCounts?: Record<string, Counts> | null
 }
 
@@ -121,6 +123,24 @@ export default function MarketplaceDashboardPage() {
 
   const checked = Array.isArray(data?.checkedMarketplaces) ? data!.checkedMarketplaces! : []
   const isChecked = (id: string) => checked.some((c) => String(c).toLowerCase() === id)
+  /* 🔴 เลขที่ยกมาจากรอบก่อน ต้องบอกบนการ์ดโดยไม่ต้องกด (กติกา ⓘ: คำเตือนห้ามซ่อน)
+     เวลาใช้ at ของ marketplacesCarried ไม่ใช่ marketplacesAt (นั่นคือเวลาถามรอบนี้ ซึ่งล้ม) */
+  const carried = (id: string) => {
+    const m = data?.marketplacesCarried
+    if (!m || typeof m !== 'object') return null
+    const k = Object.keys(m).find((t) => t.toLowerCase() === id)
+    return k ? m[k] : null
+  }
+  const ป้ายยก = (id: string) => {
+    const y = carried(id)
+    if (!y) return null
+    const hm = thaiHm(y.at ?? undefined)
+    return (
+      <p className="text-[11.5px] mt-2 text-amber-700" title={y.reason || undefined}>
+        ⚠️ ใช้ค่าเมื่อ {hm ? `${hm} น.` : '(ไม่ทราบเวลา)'}{y.reason ? ` (${/E0901|limit/i.test(y.reason) ? 'แพลตฟอร์มจำกัดความเร็ว' : 'รอบนี้ถามไม่สำเร็จ'})` : ''}
+      </p>
+    )
+  }
   const whyRaw = (id: string) =>
     (data?.marketplacesFailed?.[id] ?? data?.marketplacesNotConnected?.[id] ?? '').trim()
   /* 🔴 ข้อความที่ออกจอต้องเป็นภาษาไทย — 18 ต.ค. 2569 ท่อตอบ error ดิบของ Node
@@ -221,6 +241,7 @@ export default function MarketplaceDashboardPage() {
                     </span>
                     <span data-zone-ink="1" data-zone="ตัวเลขจำนวนสินค้า (ข้อมูลสด นับคนละอย่างโดยตั้งใจ — CEO 01:31 ข · ตรวจสไตล์แทน)" className="text-[18px] leading-[18px] font-semibold text-[#3e3e3e] shrink-0 min-w-[70px] text-right font-['Lato','Kanit',sans-serif]">{hasNumber ? fmtNum(listed) : '—'}</span>
                   </div>
+                  {ป้ายยก(p.id)}
                   {!hasNumber && <p className="text-[11.5px] mt-2 text-amber-700">{ok ? 'เชื่อมแล้ว แต่ท่อยังไม่ส่งตัวเลขรวมของเจ้านี้มา' : `ยังเช็คเจ้านี้ไม่ได้${why(p.id) ? ` — ${why(p.id)}` : ''}`}</p>}
                 </div>
               )
@@ -261,6 +282,7 @@ export default function MarketplaceDashboardPage() {
                       {hasNumber ? fmtNum(listed) : '—'}
                     </span>
                   </div>
+                  {ป้ายยก(p.id)}
                   </>}
 
                   {typeof c?.variants === 'number' && (
