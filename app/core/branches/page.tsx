@@ -308,14 +308,15 @@ export default function CoreBranchesPage() {
             </p>
           )}
           <TableWrap>
-            <table className="w-full min-w-[820px]">
-              <thead className="bg-white border-b border-gray-200">
+            {/* 📏 โหมด ZORT: th วัดจาก /Warehouse/list ที่ 1440 (30 พ.ย.) · แถวสูง 38 · หัวไม่มีเส้นใต้ */}
+            <table className={`w-full min-w-[820px] ${เหมือนZORT ? '[&_tbody_tr]:h-[38px]' : ''}`}>
+              <thead className={เหมือนZORT ? 'bg-white' : 'bg-white border-b border-gray-200'}>
                 <tr>
-                  <th className={TH_NO} style={{ width: 44 }}>#</th>
-                  <th className={TH}><SortHead label="รหัส" field="code" firstDir="asc" current={เรียง} supported={rows.length > 0} onSort={setเรียง} fallbackTitle="กำลังโหลดรายชื่อคลัง" /></th>
-                  <th className={TH}><SortHead label="ชื่อคลัง/สาขา" field="name" firstDir="asc" current={เรียง} supported={rows.length > 0} onSort={setเรียง} fallbackTitle="กำลังโหลดรายชื่อคลัง" /></th>
-                  <th className={TH}>ประเภท</th>
-                  <th className={THR}>มูลค่าสินค้าคงเหลือ</th>
+                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 32 : 44 }}>#</th>
+                  <th className={TH} style={เหมือนZORT ? { width: 118 } : undefined}><SortHead label="รหัส" field="code" firstDir="asc" current={เรียง} supported={rows.length > 0} onSort={setเรียง} fallbackTitle="กำลังโหลดรายชื่อคลัง" /></th>
+                  <th className={TH} style={เหมือนZORT ? { width: 378 } : undefined}><SortHead label="ชื่อคลัง/สาขา" field="name" firstDir="asc" current={เรียง} supported={rows.length > 0} onSort={setเรียง} fallbackTitle="กำลังโหลดรายชื่อคลัง" /></th>
+                  <th className={TH} style={เหมือนZORT ? { width: 118 } : undefined}>ประเภท</th>
+                  <th className={THR} style={เหมือนZORT ? { width: 236 } : undefined}>มูลค่าสินค้าคงเหลือ</th>
                   {/* ✅ ท่อส่งข้อมูลช่องนี้แล้ว 15 ก.ย. 2569 (`movedAt`)
                       🔴 **คำเดิมตรงนี้เดาสาเหตุของสี — แก้แล้ว**
                          เคยเขียนว่า "ZORT ขึ้นแดงเมื่อคลังนั้นไม่ขยับนาน"
@@ -325,22 +326,22 @@ export default function CoreBranchesPage() {
                          ⇒ เกณฑ์อาจเป็น "เก่าเกิน N วัน" หรือ "คลังไม่มีของ" ก็ได้
                       ⇒ **ยังไม่ทำสีคอลัมน์นี้** · ตั้งเกณฑ์วันเองแล้วจะเป็นการเดาที่ดูเหมือนลอกมา
                          ต้องรอเจอคลังที่สี่ (เก่านาน แต่มีของ) หรือถามฝั่ง ZORT ก่อน */}
-                  <th className={TH}>เคลื่อนไหวล่าสุด</th>
-                  <th className={TH} style={{ width: 40 }}></th>
+                  <th className={`${TH} ${เหมือนZORT ? '!text-center' : ''}`} style={เหมือนZORT ? { width: 251 } : undefined}>เคลื่อนไหวล่าสุด</th>
+                  <th className={TH} style={{ width: เหมือนZORT ? 47 : 40 }}></th>
                   {/* 🔵 **สองคอลัมน์นี้ ZORT ไม่มี — เราเพิ่มเอง** (ตกลงกับฝั่งท่อ 4 ก.ย. 2569)
                       เหตุผลที่เก็บไว้: กฎ "เหมือน ZORT 100%" มีไว้กันคนใช้ต้องเรียนใหม่
                       ⇒ อันตรายคือ**ย้ายของเดิม** ไม่ใช่**เพิ่มของใหม่ต่อท้ายแถว**
                       ⚠️ แต่ต้องติดป้ายว่าเป็นของที่เราเพิ่ม ไม่งั้นรอบหน้าคนไล่เทียบกับภาพ ZORT
                          จะนึกว่าตัวเองอ่านภาพผิด แล้วเสียเวลาไล่หาสิ่งที่ไม่มีอยู่ */}
                   {/* สองคอลัมน์นี้มาจากคลังที่ผูกกับใบจริงแล้ว (เดิมเดาจากชื่อช่องทาง ติดป้าย ≈ ไว้ — ถอดป้ายแล้ว) */}
-                  <th className={THR}>
+                  {!เหมือนZORT && <th className={THR}>
                     บิล 30 วัน
                     <span className="ml-1 text-[10px] font-normal text-blue-500" title="คอลัมน์นี้ ZORT ไม่มี — เราเพิ่มเอง">+เรา</span>
-                  </th>
-                  <th className={THR}>
+                  </th>}
+                  {!เหมือนZORT && <th className={THR}>
                     ยอดขาย 30 วัน
                     <span className="ml-1 text-[10px] font-normal text-blue-500" title="คอลัมน์นี้ ZORT ไม่มี — เราเพิ่มเอง">+เรา</span>
-                  </th>
+                  </th>}
                 </tr>
               </thead>
               <tbody>
@@ -352,7 +353,7 @@ export default function CoreBranchesPage() {
                   const s = statOf(w.code)
                   return (
                     <tr key={w.code} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
-                      <td className={TD_NO}>{หน้าปัจจุบัน * หน้าละ + i + 1}</td>
+                      <td className={`${TD_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`}>{หน้าปัจจุบัน * หน้าละ + i + 1}</td>
                       <td className={`${TD} font-medium whitespace-nowrap ${ปิดใช้(w) ? '' : 'text-gray-700'}`} style={ปิดใช้(w) ? { color: '#f25757' } : undefined} title={ปิดใช้(w) ? 'คลังนี้ปิดใช้งานใน ZORT' : undefined}>{w.code}</td>
                       {/* 🔗 ทางเข้าจอรายละเอียด — ZORT มี `/Warehouse/Details?wid=` ของเราเพิ่งทำ 5 ต.ค. 2569
                              ก่อนหน้านี้แถวนี้เป็น **ทางตัน** กดแล้วไม่ไปไหน (ใบเทียบ ZORT ข้อ 13)
@@ -389,17 +390,17 @@ export default function CoreBranchesPage() {
                           /* 🔄 วัดซ้ำ 19 ต.ค. 2569: ZORT **เปลี่ยนแล้ว** — มูลค่า 0 ของ ANJ เป็น green-500 rgb(19,175,130) (เดิม 15 ก.ย. เป็นแดง)
                              ตอนนี้ ZORT ระบายแดง red-400 ที่ **รหัส/ชื่อ/วันเคลื่อนไหว** ของแถว ANJ แทน (ยังไม่รู้เกณฑ์ ⇒ ไม่เดา)
                              ⇒ โหมดเหมือน ZORT ใช้สีปัจจุบันของเขา · นอกโหมดคงแดงไว้ (บอกว่าคลังไม่มีของ) */
-                          ? <span className={เหมือนZORT ? 'font-bold' : undefined} style={{ color: w.stockValue === 0 && !เหมือนZORT ? '#f25757' : '#13af82' }}>{fmtMoney(w.stockValue)}</span>
+                          ? <span data-zone="ค่าข้อมูลสด" className={เหมือนZORT ? 'font-bold' : undefined} style={{ color: w.stockValue === 0 && !เหมือนZORT ? '#f25757' : '#13af82' }}>{fmtMoney(w.stockValue)}</span>
                           : <span className="text-gray-300" title="ท่อยังไม่เคยคัดมูลค่าของคลังนี้ — ไม่ใช่ว่าคลังไม่มีของ (คลังที่ไม่มีของจะขึ้นเลข 0 สีแดง)">—</span>}
                       </td>
-                      <td className={TD} style={ปิดใช้(w) ? { color: '#f25757' } : undefined}>
+                      <td className={`${TD} ${เหมือนZORT ? '!text-center' : ''}`} style={ปิดใช้(w) ? { color: '#f25757' } : undefined}>
                         {w.movedAt
                           /* ⚠️ **ห้ามตัด 10 ตัวแรกก่อนส่งเข้า thaiDate** — ค่านี้มีโซน `+07:00` ติดมา
                              thaiDate อ่านโซนเองได้ถูกอยู่แล้ว · การตัดทิ้งไปก่อนแปลว่าถ้าท่อเปลี่ยนไปส่งแบบ UTC
                              วันบนจอจะเพี้ยนหนึ่งวันโดยไม่มีอะไรฟ้อง (18 ก.ย. 2569 — เจอท่านี้พังจริงแล้ว 3 จอ) */
                           /* 🕐 ZORT เขียนวันพร้อมเวลา `15 ต.ค. 2569 22:48` (อ่าน /Warehouse/list 16 ต.ค. 2569) ⇒ ใส่เวลาให้ตรง
                              ใช้ตัวแปลงกลาง (อ่านโซน +07:00 / UTC ได้ถูก) — ไม่ตัดสตริงเอง */
-                          ? thaiDateTime(String(w.movedAt))
+                          ? <span data-zone="ค่าข้อมูลสด">{thaiDateTime(String(w.movedAt))}</span>
                           : <span className="text-gray-300" title="ท่อยังไม่ได้ส่งวันเคลื่อนไหวของคลังนี้มา">—</span>}
                       </td>
                       {/* ⚠️ ระหว่างรอ ห้ามโชว์ 0 — 0 แปลว่า "ขายไม่ได้เลย" ซึ่งคนละเรื่องกับ "ยังไม่รู้" */}
@@ -411,12 +412,12 @@ export default function CoreBranchesPage() {
                           ]}
                         />
                       </td>
-                      <td className={TDR}>{salesLoading ? <span className="text-gray-300" title="กำลังโหลดยอดขาย 30 วัน">…</span>
+                      {!เหมือนZORT && <td className={TDR}>{salesLoading ? <span className="text-gray-300" title="กำลังโหลดยอดขาย 30 วัน">…</span>
                         : salesFailed ? <span className="text-red-500" title="ดึงยอดขาย 30 วันไม่สำเร็จ — ไม่ใช่ว่าไม่มียอด">?</span>
-                        : fmtNum(s.orders)}</td>
-                      <td className={TDR}>{salesLoading ? <span className="text-gray-300" title="กำลังโหลดยอดขาย 30 วัน">…</span>
+                        : fmtNum(s.orders)}</td>}
+                      {!เหมือนZORT && <td className={TDR}>{salesLoading ? <span className="text-gray-300" title="กำลังโหลดยอดขาย 30 วัน">…</span>
                         : salesFailed ? <span className="text-red-500" title="ดึงยอดขาย 30 วันไม่สำเร็จ — ไม่ใช่ว่าไม่มียอด">?</span>
-                        : fmtMoney(s.amount)}</td>
+                        : fmtMoney(s.amount)}</td>}
                     </tr>
                   )
                 })}
@@ -466,6 +467,26 @@ export default function CoreBranchesPage() {
               }}
             />
           </div>
+
+          {/* ➕ เสริมของ GUCUT (CEO ตัดสิน 30 พ.ย. 12:27 ข้อ ค): ยอด 30 วันรายคลังย้ายออกจากตาราง ⇒ ตารางเหมือน ZORT เป๊ะ
+                แต่ตัวเลขยังเห็นทันทีโดยไม่ต้องกด · วางในช่องว่างระหว่าง Export กับท้ายหน้า (ZORT ว่าง 64px) ⇒ margin ลบเท่าความสูง ท้ายหน้าไม่เลื่อน
+                data-zone = ต่างโดยตั้งใจ (ลงรายการแล้ว) */}
+          {เหมือนZORT && (
+            <div data-zone="เสริมของ GUCUT: ยอด 30 วันรายคลัง" className="mt-[8px] -mb-[52px] h-[44px] text-[11.5px] text-gray-600">
+              <table className="border-collapse">
+                <thead><tr className="text-gray-500">
+                  <th className="font-normal text-left pr-3">เสริมของ GUCUT: ยอด 30 วันรายคลัง <span className="text-[10px] text-blue-500" title="ZORT ไม่มี — เราเพิ่มเอง">+เรา</span></th>
+                  {list.map((w) => <th key={w.code} className="font-normal text-right px-3">{w.code}</th>)}
+                </tr></thead>
+                <tbody><tr>
+                  <td className="pr-3 text-gray-500">บิล · ยอดขาย</td>
+                  {list.map((w) => { const st = statOf(w.code); return (
+                    <td key={w.code} className="text-right px-3 whitespace-nowrap">{salesLoading ? '…' : salesFailed ? <span className="text-red-500" title="ดึงยอดขาย 30 วันไม่สำเร็จ — ไม่ใช่ว่าไม่มียอด">?</span> : <>{fmtNum(st.orders)} · {fmtMoney(st.amount)}</>}</td>
+                  ) })}
+                </tr></tbody>
+              </table>
+            </div>
+          )}
 
           {/* 📐 โหมดเหมือน ZORT: หมายเหตุใต้ตารางพับไว้ · ถ้ามีใบที่ยังไม่รู้คลัง บรรทัดสรุปบอกเลย (คำเตือนจริงห้ามซ่อน) */}
           <ZortFoldIf tone="gray" ซ่อนได้={!unknownWh} พับ={เหมือนZORT} สรุป={<>หมายเหตุคลัง · บิล/ยอดขาย 30 วันนับอย่างไร{unknownWh ? <> · <b className="text-amber-800">⚠️ มีใบที่ยังไม่รู้คลัง {fmtNum(unknownWh.orders)} ใบ</b></> : null}</>}>
