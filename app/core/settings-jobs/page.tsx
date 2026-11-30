@@ -20,7 +20,7 @@
 //
 // ⚠️ **เวลาที่เขียนเป็นเวลาไทย** — ตารางเวลาเก็บเป็น UTC ต้องบวก 7 เสมอ
 //    เขียน UTC ดิบบนจอ = คนอ่านคิดว่างานวิ่งตอนบ่าย ทั้งที่วิ่งตอนตีสาม
-import { TableWrap, TH } from '@/components/zort'
+import { TableWrap } from '@/components/zort'
 import { รูปโฟลเดอร์ว่าง } from '@/components/zort/LedgerScreen'
 import Link from 'next/link'
 import CronFromPipe from '@/components/zort/CronFromPipe'
@@ -324,6 +324,10 @@ const JOBS: Job[] = [
   },
 ]
 
+/* ⚠️ จอนี้เป็น server component — ค่าคลาสที่ import จาก @/components/zort ('use client') ไม่ใช่สตริงฝั่ง server
+   ⇒ ใช้คลาสหัวตารางแบบ ZORT เป็นสตริงในไฟล์นี้เอง (ค่าเดียวกับ TH โหมด ZORT · ผู้ตรวจไขว้ชี้ 30 พ.ย. 12:34) */
+const TH_ZORT = "text-left font-normal font-['Kanit','Boon',sans-serif] text-[14px] text-[#3e3e3e] px-2 py-3 leading-5 align-bottom whitespace-nowrap"
+
 export default function SettingsJobsPage() {
   const สรุปงานของเรา = (
     <>
@@ -379,9 +383,9 @@ export default function SettingsJobsPage() {
             <table className="w-full min-w-[720px]">
               {/* 📏 th ของ ZORT วัดที่ 1440 (30 พ.ย. 2569): # 37 กลาง · 7 คอลัมน์ · ท้ายว่าง 30+30 */}
               <thead><tr>
-                <th className={`${TH} !text-center !pl-[5px] !text-[12px] font-['Lato',sans-serif] !text-[#868e96]`} style={{ width: 37 }}>#</th>
-                {([['ประเภทรายงาน', 223], ['ข้อมูลรายงาน', 203], ['ช่วงข้อมูล', 157], ['ครั้งล่าสุด', 156], ['รอบส่ง', 122], ['รอบถัดไป', 153], ['สถานะ', 70]] as const).map(([h, w]) => <th key={h} className={TH} style={{ width: w }}>{h}</th>)}
-                <th className={TH} style={{ width: 30 }} /><th className={TH} style={{ width: 30 }} />
+                <th className={`${TH_ZORT} !text-center !pl-[5px] !text-[12px] font-['Lato',sans-serif] !text-[#868e96]`} style={{ width: 37 }}>#</th>
+                {([['ประเภทรายงาน', 223], ['ข้อมูลรายงาน', 203], ['ช่วงข้อมูล', 157], ['ครั้งล่าสุด', 156], ['รอบส่ง', 122], ['รอบถัดไป', 153], ['สถานะ', 70]] as const).map(([h, w]) => <th key={h} className={TH_ZORT} style={{ width: w }}>{h}</th>)}
+                <th className={TH_ZORT} style={{ width: 30 }} /><th className={TH_ZORT} style={{ width: 30 }} />
               </tr></thead>
               <tbody>
                 <tr><td colSpan={10} className="pt-[38px] pb-[25px] text-center !bg-white" title="ZORT ของร้านตั้งรายงานไว้ไม่มีรายการ (ตรวจจากจอจริง 7 ก.ย. และ 29 พ.ย. 2569)">
