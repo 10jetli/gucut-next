@@ -374,20 +374,28 @@ export default function SettingsJobsPage() {
       {เหมือนZORT ? (
         /* ผังตาม /Setting/SchedulerExportReport (อ่านจอ 29 พ.ย. 2569): ตารางว่างรูปโฟลเดอร์ · ร้านยังไม่ได้ตั้งรายงานไว้เลย */
         <>
+          <div className="pt-[4px]">
           <TableWrap>
             <table className="w-full min-w-[720px]">
-              <thead><tr>{['#', 'ประเภทรายงาน', 'ข้อมูลรายงาน', 'ช่วงข้อมูล', 'ครั้งล่าสุด', 'รอบส่ง', 'รอบถัดไป', 'สถานะ'].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
+              {/* 📏 th ของ ZORT วัดที่ 1440 (30 พ.ย. 2569): # 37 กลาง · 7 คอลัมน์ · ท้ายว่าง 30+30 */}
+              <thead><tr>
+                <th className={`${TH} !text-center !pl-[5px] !text-[12px] font-['Lato',sans-serif] !text-[#868e96]`} style={{ width: 37 }}>#</th>
+                {([['ประเภทรายงาน', 223], ['ข้อมูลรายงาน', 203], ['ช่วงข้อมูล', 157], ['ครั้งล่าสุด', 156], ['รอบส่ง', 122], ['รอบถัดไป', 153], ['สถานะ', 70]] as const).map(([h, w]) => <th key={h} className={TH} style={{ width: w }}>{h}</th>)}
+                <th className={TH} style={{ width: 30 }} /><th className={TH} style={{ width: 30 }} />
+              </tr></thead>
               <tbody>
-                <tr><td colSpan={8} className="pt-[38px] pb-[30px] text-center !bg-white" title="ZORT ของร้านตั้งรายงานไว้ไม่มีรายการ (ตรวจจากจอจริง 7 ก.ย. และ 29 พ.ย. 2569)">
+                <tr><td colSpan={10} className="pt-[38px] pb-[25px] text-center !bg-white" title="ZORT ของร้านตั้งรายงานไว้ไม่มีรายการ (ตรวจจากจอจริง 7 ก.ย. และ 29 พ.ย. 2569)">
                   <รูปโฟลเดอร์ว่าง />
                   <p className="text-[14px] text-[#868e96] mt-[25px]">ไม่มีข้อมูล</p>
                 </td></tr>
               </tbody>
             </table>
           </TableWrap>
-          <div className="flex justify-end items-center gap-2 mt-5 mb-3 text-[14px] text-gray-500">
+          </div>
+          {/* 📏 แถบเลขหน้าแบบ ZORT: ห่างตาราง 20 · ตัว 14 บาง #868e96 · ท้ายหน้าห่าง 80 (จอไม่มี Export) */}
+          <div className="flex justify-end items-center gap-2 mt-[20px] mb-[21px] text-[14px] font-light text-[#868e96]">
             <span>จำนวน 0 รายการ | จำนวนต่อหน้า</span>
-            <select disabled className="border border-gray-300 rounded px-2 py-1 bg-white"><option>20</option></select>
+            <select disabled className="font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 bg-white"><option>20</option></select>
           </div>
         </>
       ) : (
