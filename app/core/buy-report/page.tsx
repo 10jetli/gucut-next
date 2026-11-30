@@ -337,11 +337,13 @@ export default function BuyReportPage() {
   })
 
   const [ดูรายใบ, setดูรายใบ] = useState(false)
+  /** กันสูตรใน Excel (CSV formula injection) — ค่าขึ้นต้น = + - @ แท็บ ⇒ เติม ' นำหน้า (ผู้ตรวจ 03:01 P3) */
+  const ช่องCSV = (v: unknown) => { const t = String(v ?? ''); const ปลอดภัย = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t; return `"${ปลอดภัย.replace(/"/g, '""')}"` }
   function downloadExcel() {
     const head = ['เลขที่ใบซื้อ', 'วันที่', 'ผู้ขาย', 'ยอดซื้อ (บาท)']
     const body = listed.map((r) => [r.number, r.po_date ?? '', r.vendor ?? '', String(r.amount ?? 0)])
     const csv = [head, ...body, ['รวม', '', '', String(sum)]]
-      .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')
+      .map((r) => r.map(ช่องCSV).join(',')).join('\n')
     const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' }))
     const a = document.createElement('a')
     a.href = url
@@ -354,11 +356,14 @@ export default function BuyReportPage() {
   function downloadItemsExcel() {
     const head = [by === 'sku' ? 'รหัสสินค้า' : 'กลุ่ม', by === 'sku' ? 'สินค้า' : 'จำนวนรหัสในกลุ่ม', 'จำนวน', 'ยอดซื้อ (บาท)']
     const body = itemRows.map((r) => [by === 'sku' ? (r.sku ?? '') : (r.groupKey ?? ''), by === 'sku' ? (r.name ?? '') : String(r.skus ?? ''), String(r.qty ?? ''), String(r.amount ?? '')])
-    const csv = [head, ...body].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')
+    /* ไฟล์ไม่ครบ (ตัดแถว/กรองคำค้น) ⇒ บอกในบรรทัดแรก + ชื่อไฟล์ ไม่ให้ยอดใน Excel อ่านเหมือนครบ (ผู้ตรวจ 03:01 P2) */
+    const ไม่ครบ = [itemsCut > 0 ? `ขาดอีก ${itemsCut} รหัสที่ระบบตัดไว้` : '', itemQ.trim() ? `กรองด้วยคำค้น "${itemQ.trim()}"` : ''].filter(Boolean)
+    const หมายเหตุ = ไม่ครบ.length ? [[`⚠️ ไฟล์นี้ไม่ครบ: ${ไม่ครบ.join(' · ')} — มีเฉพาะ ${body.length} แถวที่จอแสดง`]] : []
+    const csv = [...หมายเหตุ, head, ...body].map((r) => r.map(ช่องCSV).join(',')).join('\n')
     const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }))
     const a = document.createElement('a')
     a.href = url
-    a.download = `ยอดซื้อรายสินค้า-${from}-ถึง-${to}.csv`
+    a.download = `ยอดซื้อรายสินค้า-${from}-ถึง-${to}${ไม่ครบ.length ? '-ไม่ครบ' : ''}.csv`
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -714,7 +719,7 @@ export default function BuyReportPage() {
             </TableWrap>
             {เหมือนZORT && (
               <div className="flex justify-end px-5 pb-[18px] -mt-[16px] relative">{/* ZORT: Download Excel ขวาล่างในการ์ดรายสินค้า (ภาพ /Dashboard/BuyReport 29 พ.ย.) */}
-                <button onClick={downloadItemsExcel} className={ZORT_EXPORT_BTN} title={itemRows.length === 0 ? 'ยังไม่มีแถว — ไฟล์จะมีแค่หัวคอลัมน์' : undefined}><ไอคอนไฟล์ />Download Excel</button>
+                <button onClick={downloadItemsExcel} disabled={loading || !!itemsErr} className={`${ZORT_EXPORT_BTN} disabled:cursor-not-allowed`} title={itemsErr ? 'ดึงรายการสินค้าไม่สำเร็จ — ส่งออกไม่ได้ (ไฟล์จะอ่านเหมือนไม่มีการซื้อ)' : loading ? 'กำลังโหลด…' : itemRows.length === 0 ? 'ยังไม่มีแถว — ไฟล์จะมีแค่หัวคอลัมน์' : undefined}><ไอคอนไฟล์ />Download Excel</button>
               </div>
             )}
 
@@ -802,7 +807,7 @@ export default function BuyReportPage() {
 
           <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
             ZORT มีเฉพาะตาราง<b>รายสินค้า</b> · ตาราง<b>รายใบ</b> เป็นของเพิ่มของเราเอง
-            เพราะช่วงเวลาที่เลือกด้านบนมีผลกับตารางนั้นจริง (ตารางรายสินค้ายังไม่ขยับตามช่วงเวลา)
+            ตารางรายสินค้าข้างบนก็ใช้ช่วงเวลาเดียวกัน (ส่ง from/to ไปที่ท่อ) — ตารางนี้แยกให้ดูรายใบ
           </p>
           </ZortLookFold>
           </div>}
