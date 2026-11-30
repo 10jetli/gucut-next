@@ -96,14 +96,20 @@ function วันอ้างอิงจากลิงก์(): { iso: string
  *  🔴 เดิมวนดึงทีละ 200 ใบ สูงสุด 12 หน้า = 2,400 ใบ มาบวกเป็นกราฟรายวันเองในเบราว์เซอร์
  *     ⇒ ช้าโดยไม่จำเป็น และ **ถ้าช่วงไหนเกิน 2,400 ใบ กราฟจะขาดหายเงียบ ๆ**
  *     (โรคเดียวกับจอการเงินที่เพิ่งแก้ — ค่าที่ต้องเห็นข้อมูลทั้งชุด ต้องให้ฐานคิดให้) */
+/** ร้านของจอรายงานในโหมด ZORT — z1 (ZORT SalesReport เป็นของบัญชีเดียว) */
+const ร้านรายงาน = 'z1'
+
 async function fetchRange(from: string, to: string, ยอดแบบZORT = false) {
   /* `zortstyle=1` ขอ salesZortStyle/returnedAmount ต่อช่องทาง — ท่อให้ต่อเมื่อขอ เพราะต้องกวาดใบคืนอีกรอบ
      ⇒ ขอเฉพาะช่วงปัจจุบัน (ช่วงก่อนใช้แค่ยอดเทียบ) · สามสถานะ: ไม่มีคีย์ = ไม่ได้ขอ · null = ท่ออ่านใบคืนไม่ได้ · ตัวเลข */
-  const qs = new URLSearchParams({ list: 'orders', from, to, limit: '1', ...(ยอดแบบZORT ? { zortstyle: '1' } : {}) })
+  /* 🏬 โหมด ZORT ส่ง store=z1 (ร้านตั้งต้นที่ท่านเลือก · เดิมรวมสองร้าน = ไม่ตรงจอ ZORT — CEO 03:00 ยิงแยกร้านยืนยัน) */
+  const qs = new URLSearchParams({ list: 'orders', from, to, limit: '1', ...(เหมือนZORT ? { store: ร้านรายงาน } : {}), ...(ยอดแบบZORT ? { zortstyle: '1' } : {}) })
   const res = await fetch(`/api/web/core?${qs}`)
   const d = await res.json()
   if (!res.ok || d?.error) throw new Error(d?.error ?? `HTTP ${res.status}`)
   if (d?.skip) throw new Error(SKIP + d.skip)
+  /* ขอ store=z1 แล้วท่อต้องสะท้อนกลับ — ไม่สะท้อน = ท่อรุ่นที่เมิน store (จะได้ยอดรวมสองร้านแบบเงียบ ๆ) ⇒ error ไม่เชื่อ */
+  if (เหมือนZORT && d?.applied && 'store' in d.applied && d.applied.store !== ร้านรายงาน) throw new Error(`ท่อไม่ได้ใช้ร้าน ${ร้านรายงาน} ที่ขอ (ได้ ${String(d.applied.store)})`)
   /* 🔴 ช่องใบคืนเป็น null ได้ = **อ่านตารางใบคืนไม่ได้** ⇒ ส่ง null ต่อไปให้จอเขียนว่า "ยังไม่รู้"
      ห้ามแปลงเป็น 0 ตรงนี้ — 0 แปลว่าไม่มีใครคืนของ ซึ่งคนละเรื่องกัน */
   const num = (v: unknown) => (typeof v === 'number' ? v : null)
@@ -150,7 +156,8 @@ async function fetchRange(from: string, to: string, ยอดแบบZORT = fal
  *     ฝั่งกราฟต้องเติมวันว่างเป็น 0 เสมอ ไม่งั้นเส้นลากข้ามวันที่ขายไม่ได้
  *     แล้วกราฟจะดูเหมือนร้านขายได้ทุกวัน */
 async function fetchDaily(days: number, ช่วง?: { from: string; to: string }) {
-  const res = await fetch(ช่วง ? `/api/web/core?daily=1&from=${ช่วง.from}&to=${ช่วง.to}` : `/api/web/core?daily=1&days=${days}`)
+  const ร้าน = เหมือนZORT ? `&store=${ร้านรายงาน}` : ''
+  const res = await fetch(ช่วง ? `/api/web/core?daily=1&from=${ช่วง.from}&to=${ช่วง.to}${ร้าน}` : `/api/web/core?daily=1&days=${days}${ร้าน}`)
   const d = await res.json()
   if (!res.ok || d?.error) throw new Error(d?.error ?? `HTTP ${res.status}`)
   /* ขอช่วงวันเอง ⇒ ต้องเห็น from/to สะท้อนกลับก่อนเชื่อ (ท่อรุ่นเก่าเมิน from/to แล้วตอบช่วงนับจากวันนี้ · CEO 02:57) */
@@ -618,7 +625,7 @@ export default function SalesReportPage() {
     if (off === 0) { setสินค้าหน้า({ offset: 0, rows: null, err: '' }); return }
     setสินค้าหน้า({ offset: off, rows: null, err: '' })
     try {
-      const d = await fetch(`/api/web/core?list=topproducts&from=${report.range.from}&to=${report.range.to}&limit=10&offset=${off}&sort=amount`).then((r) => r.json())
+      const d = await fetch(`/api/web/core?list=topproducts&from=${report.range.from}&to=${report.range.to}&limit=10&offset=${off}&sort=amount${เหมือนZORT ? `&store=${ร้านรายงาน}` : ''}`).then((r) => r.json())
       if (!d || !Array.isArray(d.items)) throw new Error(String(d?.error ?? 'ท่อตอบผิดรูป'))
       setสินค้าหน้า({ offset: off, err: '', rows: (d.items as { sku: string; name?: string; qty: number; amount?: number; category?: string }[])
         .map((r) => ({ name: r.name || r.sku, sku: r.sku, qty: r.qty, amount: r.amount, category: r.category })) })
@@ -661,7 +668,7 @@ export default function SalesReportPage() {
         fetchRange(from, to, true),
         fetchRange(prevFrom, prevTo),
         // ยอดขายรายสินค้าพร้อม "ยอดเงินจริง" จาก order_items (ไม่ใช่ qty คูณราคาขาย ซึ่งเป็นการเดา)
-        fetch(`/api/web/core?list=topproducts&from=${from}&to=${to}&limit=10${เหมือนZORT ? '&sort=amount' : ''}`)
+        fetch(`/api/web/core?list=topproducts&from=${from}&to=${to}&limit=10${เหมือนZORT ? `&sort=amount&store=${ร้านรายงาน}` : ''}`)
           .then((r) => r.json())
           .catch(() => null),
         fetchDaily(d, อ้างอิง ? { from, to } : undefined),
