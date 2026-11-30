@@ -190,8 +190,8 @@ export default function FilesPage() {
           <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded px-3 py-2 mt-2">
             ⚠️ หน้านี้มี {fmtNum(ไม่รู้ประเภท)} ไฟล์ที่ท่อไม่ได้ส่งประเภทมา ⇒ <b>ยังยืนยันไม่ได้ว่าเป็น Slip</b> · แท็บนี้ใช้คำขอเดียวกับ ทั้งหมด
           </p>
-        ) : (
-          <p className="zort-note text-[11.5px] text-gray-400 mt-1">คลังมีแต่ Slip — แท็บนี้ใช้คำขอเดียวกับ ทั้งหมด (ท่อยังไม่มีตัวกรองประเภท)</p>
+        ) : rows.length === 0 ? null : (
+          <p className="zort-note text-[11.5px] text-gray-400 mt-1">หน้านี้พบแต่ Slip (ยังยืนยันทั้งคลังไม่ได้ — ตรวจได้เฉพาะหน้าที่โหลด) · แท็บนี้ใช้คำขอเดียวกับ ทั้งหมด เพราะท่อยังไม่มีตัวกรองประเภท</p>
         )
       )}
       <TableWrap>
