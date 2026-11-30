@@ -8,7 +8,7 @@ export default function ZortFooter() {
   if (!เหมือนZORT) return null
   const L = 'text-[#337ab7] hover:underline'
   return (
-    <footer className="text-center font-['Boon',sans-serif] text-[14px] font-light text-[#3e3e3e] pt-[35px] pb-8 leading-[20px]">
+    <footer className="text-center font-['Boon',sans-serif] text-[14px] font-light text-[#3e3e3e] pt-[35px] pb-[47px] leading-[20px]">
       {/* data-zone: ตัวถ่ายภาพเทียบอ่านกรอบบรรทัดนี้ไปเป็นโซนยกเว้นรายหน้า (ชื่อบริษัท = ต่างโดยตั้งใจที่ท่านอนุมัติ · บรรทัดจัดกลางจึงเลื่อนทั้งบรรทัด) */}
       <p data-zone="ชื่อบริษัทท้ายหน้า">
         Copyright © 2026 บริษัท ศีตกาล เทรดดิ้ง จำกัด All rights reserved.{' '}

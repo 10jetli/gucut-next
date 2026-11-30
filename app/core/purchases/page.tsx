@@ -107,6 +107,7 @@ export default function CorePurchasesPage() {
   /* 🏬 ร้านที่กำลังดู (ท่อ gucut-web 0932fac · 15 ก.ย. 2569) — ยิงจริง: z1 33 ใบ · z2 64 ใบ = ZORT ทั้งคู่ */
   const [store, setStore] = useState<StoreId>('')
   const [tab, setTab] = useState('all')
+  const [หน้ากรอง, setหน้ากรอง] = useState(0)  // หน้าที่เปิดอยู่ ตอนกรองในเครื่อง (แท็บ/ค้นหาขั้นสูง)
   const [offset, setOffset] = useState(0)
   /* ☑️ เลือกหลายใบ — ZORT `/Buy/list` ติ๊กแล้วมีเมนู "คำสั่ง" 7 อย่าง (วัดจอจริง 16 ก.ย. 2569):
        ปักหมุดบนสุด · ถอนหมุด · เพิ่ม Tag · โอนสินค้าทั้งหมด · ชำระเต็มจำนวน · ซ่อน · ลบรายการ · ยกเลิกรายการ
@@ -208,7 +209,10 @@ export default function CorePurchasesPage() {
      ทั้งที่ในเครื่องมีแค่แถวของหน้านั้น (เจอ 15 ต.ค. 2569 · เทส client-filter-scope ปลูกเคสนี้ไว้) */
   const ขอบเขตกรอง = ขอบเขตกรองในเครื่อง({ โหลดมา: allRows.length, ทั้งหมด: data?.total, offset })
   const loadedAll = ขอบเขตกรอง.ขอบเขต === 'ครบ'
-  const แสดง = rows.slice(0, perPage)  // แถวที่อยู่บนจอหน้านี้ (ดึงมามากกว่าได้ ดูหมายเหตุ PAGE)
+  /* 🔴 ผู้ตรวจ GPT ชี้ 15:51: อยู่แท็บ/กรอง ⇒ กรองในเครื่อง แล้วแบ่งหน้าด้วย offset ของข้อมูลดิบ = แถวซ้ำ/ข้ามได้
+     ⇒ กรองอยู่: ดึงจาก offset 0 ครั้งเดียว แล้วแบ่งหน้าในเครื่องบนชุดที่กรองแล้ว (หน้ากรอง) · ไม่กรอง: แบ่งหน้าที่ท่อเหมือนเดิม */
+  const กรองในเครื่อง = tab !== 'all' || กรองอยู่
+  const แสดง = กรองในเครื่อง ? rows.slice(หน้ากรอง * perPage, (หน้ากรอง + 1) * perPage) : rows.slice(0, perPage)  // แถวที่อยู่บนจอหน้านี้
   const shown = offset + แสดง.length
   const byStatus = Array.isArray(data?.byStatus) ? data!.byStatus! : []
   /** ท่อรุ่นนี้เรียงได้ไหม — ดูจาก "มีคีย์ sortDefaulted ในคำตอบ" ไม่ใช่ค่า (ไม่ส่ง sort ⇒ ท่อรุ่นใหม่ตอบ true แต่ยังรองรับ) */
@@ -361,8 +365,8 @@ export default function CorePurchasesPage() {
           { label: 'วันที่ชำระเงิน', kind: 'date', value: '', onChange: () => {}, ปิดไว้: เหตุปิดใบซื้อ.ไม่มีช่อง },
           { label: 'วันที่โอนสินค้า', kind: 'date', value: '', onChange: () => {}, ปิดไว้: เหตุปิดใบซื้อ.ไม่มีช่อง },
         ] as AdvField[]}
-        onApply={() => { setกรอง(ร่าง); load(0, tab, store, perPage, from, to) }}
-        onClear={() => { setร่าง(ว่างเปล่า); setกรอง(ว่างเปล่า); setFrom(''); setTo(''); load(0, tab, store, perPage, '', '') }}
+        onApply={() => { setกรอง(ร่าง); setหน้ากรอง(0); load(0, tab, store, perPage, from, to) }}
+        onClear={() => { setร่าง(ว่างเปล่า); setกรอง(ว่างเปล่า); setหน้ากรอง(0); setFrom(''); setTo(''); load(0, tab, store, perPage, '', '') }}
         canClear={!!(from || to) || กรองอยู่ || Object.values(ร่าง).some((v) => v.trim() !== '')}
         serverFiltered="ช่วงวันที่ใบซื้อ · ร้าน · คำค้น"
         clientFiltered={`หมายเลข · มูลค่า · ผู้ติดต่อ · คลัง · สถานะการชำระเงิน: ${ขอบเขตกรอง.บรรทัด}`}
@@ -406,7 +410,7 @@ export default function CorePurchasesPage() {
             <Tabs
               tabs={tabs}
               active={tab}
-              onChange={(id) => { setTab(id); load(0, id) }}
+              onChange={(id) => { setTab(id); setหน้ากรอง(0); load(0, id) }}
             />
             </div>
             {เหมือนZORT && store === 'z2' && (
@@ -533,7 +537,7 @@ export default function CorePurchasesPage() {
                 )}
                 {แสดง.map((r, i) => (
                   <tr key={r.number} className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${picked.includes(String(r.number)) ? 'bg-[#eef1fa]' : ''}`}>
-                    <td className={TD_NO}>{offset + i + 1}</td>
+                    <td className={TD_NO}>{(กรองในเครื่อง ? หน้ากรอง * perPage : offset) + i + 1}</td>
                     <td className={TD_CHECK}>
                       <RowCheck label={`เลือก ${r.number}`}
                         checked={picked.includes(String(r.number))}
@@ -618,17 +622,23 @@ export default function CorePurchasesPage() {
                 อยู่แท็บ/กรองอยู่ ⇒ จำนวนคือของที่กรองแล้ว (ไม่ใช่ทั้งร้าน) */}
           {เหมือนZORT && (
             <div className="mt-[20px]">
-              <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={แสดง.length}
-                total={tab === 'all' && !กรองอยู่ ? (typeof data.total === 'number' ? data.total : null) : (loadedAll ? rows.length : null)}
-                disabled={loading} onGo={(off) => load(off)}
-                onPerPage={(n) => { setPerPage(n); load(0, undefined, undefined, n) }} />
+              {กรองในเครื่อง
+                ? <PageNav ผังZORT offset={หน้ากรอง * perPage} perPage={perPage} rowsOnPage={แสดง.length}
+                    total={loadedAll ? rows.length : null}
+                    disabled={loading} onGo={(off) => setหน้ากรอง(Math.floor(off / perPage))}
+                    onPerPage={(n) => { setPerPage(n); setหน้ากรอง(0) }} />
+                : <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={แสดง.length}
+                    total={typeof data.total === 'number' ? data.total : null}
+                    disabled={loading} onGo={(off) => load(off)}
+                    onPerPage={(n) => { setPerPage(n); load(0, undefined, undefined, n) }} />}
             </div>
           )}
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (พิกัดจอ /Buy/list 16 ต.ค. 2569 — หลังแถวสุดท้าย) */}
+          {/* ⚠️ ZORT สด 30 พ.ย. ท้ายหน้าชิดกว่าภาพอ้างอิง 29 พ.ย. ~28px — ยึดภาพอ้างอิง (CEO 14:45) จึงไม่ทำให้กล่อง Export สูง 0 */}
           <div className={`${เหมือนZORT ? 'mt-[20px]' : 'mt-3'} flex items-center gap-2`}>
             {/* 📤 ZORT มีปุ่มนี้ทุกหน้ารายการ — ส่งออก **ตามตัวกรองที่เลือกอยู่ ครบทุกหน้า** */}
-            <ExportButton
+            <ExportButton เมนูZORT={เหมือนZORT}
               disabled={loading}
               label="📗 Export to Excel"
               spec={{
@@ -724,7 +734,7 @@ export default function CorePurchasesPage() {
 
       {/* โหมดเหมือน ZORT: ZORT บัญชีเดียว ไม่มีตัวเลือกร้าน ⇒ พับไว้ท้ายจอ · เลือกหน้าร้าน (z2) อยู่จะกลับไปแสดงข้างบนด้วย */}
       {เหมือนZORT && store !== 'z2' && (
-        <ZortLookFold tone="gray" สรุป="ⓘ เลือกดูร้านอื่น (หน้าร้าน z2) และหมายเหตุตัวเลข">
+        <ZortLookFold tone="gray" ซ่อนได้ สรุป="ⓘ เลือกดูร้านอื่น (หน้าร้าน z2) และหมายเหตุตัวเลข">
           <div className="ml-auto min-w-0">
           {/* ขอบเขตร้านเข้า ⓘ เพื่อให้พอดีแถว · หมายเหตุใบยกเลิกยังขึ้นบนจอ (กฎแท็บ: ยอดทั้งหมดรวมใบยกเลิกต้องบอก) */}
           <StorePicker value={store} disabled={loading}

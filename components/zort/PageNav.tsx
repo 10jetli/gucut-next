@@ -45,7 +45,7 @@ export const PAGE_CHOICES = [10, 20, 50, 100]
    ⚠️ ความสูงยังคง ~35 (ZORT 28) ตามเหตุผลข้างบน — ให้ท่านประธานตัดสินว่าจะลดเป็น 28 ไหม */
 const BTN = "px-3 py-2.5 rounded border font-['Lato','Boon',sans-serif] text-[12px] leading-none disabled:opacity-40 disabled:cursor-not-allowed"
 const PLAIN = `${BTN} bg-white border-[#adb5bd] text-[#3e3e3e] hover:bg-gray-50`
-const HERE = `${BTN} bg-[#dee2e6] border-[#adb5bd] text-[#3e3e3e]`
+const HERE = `${BTN} bg-[#dee2e6] border-[#adb5bd] text-[#3e3e3e] disabled:opacity-100` // หน้าปัจจุบันกดไม่ได้แต่ต้องไม่จาง (ZORT ไม่จาง · วัดภาพ /Buy/list 30 พ.ย.)
 
 /** หน้าที่จะโชว์: หน้าแรก · รอบตัวเอง ±2 · หน้าสุดท้าย (ที่เหลือเป็น …) */
 function pagesToShow(cur: number, last: number): (number | '…')[] {
@@ -76,7 +76,12 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
             : <button key={p} type="button" className={p === cur ? HERE : PLAIN} aria-current={p === cur ? 'page' : undefined}
                 disabled={disabled || p === cur} onClick={() => onGo((p - 1) * perPage)}>{p.toLocaleString('th-TH')}</button>
         ))}
-        {last === null && <button type="button" className={PLAIN} disabled={disabled || !มีหน้าถัดไป} onClick={() => onGo(offset + perPage)} aria-label="หน้าถัดไป">›</button>}
+        {/* ไม่รู้จำนวนทั้งชุด ⇒ ทำปุ่มเลขทุกหน้าไม่ได้ แต่ต้องย้อนกลับได้ (ผู้ตรวจ GPT ชี้ 15:51) ⇒ ‹ หน้าปัจจุบัน › */}
+        {last === null && <>
+          <button type="button" className={PLAIN} disabled={disabled || cur === 1} onClick={() => onGo(Math.max(0, offset - perPage))} aria-label="หน้าก่อนหน้า">‹</button>
+          <button type="button" className={HERE} disabled aria-current="page">{cur.toLocaleString('th-TH')}</button>
+          <button type="button" className={PLAIN} disabled={disabled || !มีหน้าถัดไป} onClick={() => onGo(offset + perPage)} aria-label="หน้าถัดไป">›</button>
+        </>}
       </div>
       <span className="flex items-center gap-2 text-[14px] font-light text-[#868e96]">
         จำนวน {รู้จำนวนทั้งชุด ? (total as number).toLocaleString('th-TH') : '—'} รายการ | จำนวนต่อหน้า
