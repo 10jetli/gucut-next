@@ -1,4 +1,6 @@
 'use client'
+import Link from 'next/link'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 // แถบบนเดสก์ท็อป — **ลอกผังจาก ZORT ของจริง** (~/claude-shared/zort-ui/01-รายการขาย.jpg)
 //
 // ผังของ ZORT: ซ้าย = โลโก้ ST + ชื่อบริษัท · ขวา = กระดิ่ง · เครื่องหมายคำถาม ·
@@ -52,6 +54,22 @@ export default function TopBar({ mainMl, anim }: TopBarProps) {
       </div>
 
       <div className="flex items-center gap-1.5">
+        {/* 📐 แถบบนขวาแบบ ZORT (ภาพ 30 พ.ย. 2569): ตัวนับรายการเดือนนี้ + ปุ่ม Shipping Point
+            · ตัวนับเป็นโควตาแพ็กเกจของบัญชี ZORT (API ไม่ส่ง) ⇒ วาดแถบเปล่า + ขีด ไม่แต่งเลข
+            · Shipping Point ของเราพาไปจอบริการขนส่ง */}
+        {เหมือนZORT && (
+          <>
+            <span className="flex flex-col items-start mr-2" title="จำนวนรายการเดือนนี้ตามแพ็กเกจ ZORT — API ของ ZORT ไม่ส่งมา จึงยังไม่รู้">
+              <span className="text-[9px] text-gray-400 leading-none mb-0.5">จำนวนรายการเดือนนี้</span>
+              <span className="relative w-[76px] h-[12px] rounded-sm bg-gray-100 border border-gray-200 text-[8px] leading-[11px] text-gray-400 text-center">— / —</span>
+            </span>
+            <span className="w-px h-6 bg-gray-200 mr-2" />
+            <Link href="/core/logistics" className="flex items-center gap-1.5 h-[30px] px-3 mr-2 rounded-full border border-[#4165ed] text-[13px] text-[#4165ed] hover:bg-[#eef1fa]">
+              <span className="inline-grid place-items-center w-[18px] h-[18px] rounded-full bg-[#4165ed] text-white text-[10px] font-bold">L</span>
+              Shipping Point
+            </Link>
+          </>
+        )}
         <TopBarActions />
         <div className="w-px h-5 bg-gray-200 mx-1.5" />
         <UserMenu />

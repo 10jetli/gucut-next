@@ -65,6 +65,12 @@ export interface SoonPage {
 }
 
 export const SOON: Record<string, SoonPage> = {
+  /* ── ลิงก์ท้ายหน้าแบบ ZORT (Log · SMS Log · VerifySlip Log · Accounting Log · ไฟล์ส่งออก) — ท่านประธานสั่ง 30 พ.ย. 2569 ผ่าน CEO
+        เป็นประวัติในบัญชี ZORT เอง ไม่มี API ⇒ หน้าว่างพร้อมเหตุ (ไม่ต่อของจริง) */
+  'zort-log': { title: 'Log', what: 'ประวัติการใช้งานในบัญชี ZORT', meanwhile: 'ดูที่ ZORT — API ของ ZORT ไม่เปิดประวัติการใช้งาน' },
+  'zort-sms-log': { title: 'SMS Log', what: 'ประวัติการส่ง SMS จากบัญชี ZORT', meanwhile: 'ดูที่ ZORT — API ของ ZORT ไม่เปิดประวัติ SMS' },
+  'zort-verifyslip-log': { title: 'VerifySlip Log', what: 'ประวัติการตรวจสลิปอัตโนมัติของ ZORT', meanwhile: 'ดูที่ ZORT — API ของ ZORT ไม่เปิดประวัติตรวจสลิป' },
+  'zort-accounting-log': { title: 'Accounting Log', what: 'ประวัติการส่งข้อมูลเข้าโปรแกรมบัญชีจาก ZORT', meanwhile: 'ดูที่ ZORT — API ของ ZORT ไม่เปิดประวัตินี้' },
   /* ── สามคีย์นี้ถูกลิงก์จากจอรายละเอียดสินค้ามานาน แต่ไม่เคยมีทะเบียน (เจอ 14 ก.ย. 2569)
         ⇒ กดปุ่ม แก้ไข / ลบ / พิมพ์เอกสาร แล้วเจอหน้าที่เขียนแค่ "หน้านี้ยังไม่มีเนื้อหา"
            ไม่บอกว่าคืออะไร ไม่บอกว่าระหว่างนี้ไปทำที่ไหน — ขัดกับเหตุผลที่ทะเบียนนี้เกิดมา
