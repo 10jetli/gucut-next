@@ -16,7 +16,7 @@ import { เหมือนZORT } from '@/lib/โหมดเหมือนzort
 export default function PurchaseReturnsPage() {
   return (
     <LedgerScreen
-      title="คืนสินค้า (ให้ผู้ขาย)"
+      title={เหมือนZORT ? 'รายการคืนสินค้า' : 'คืนสินค้า (ให้ผู้ขาย)'}
       cols={เหมือนZORT ? [
         /* 📐 โหมดเหมือน ZORT — ชื่อ/ลำดับตามหัวตาราง ZORT (REA 20 ต.ค. 2569) · ⚠️ ต้องตรงกับ ROW_MAPS.returnpurchaseorders
            📏 ความกว้างตาม DOM /Sell/list?&sttype=1 ที่ 1280 (21 ต.ค. 2569) · ZORT มีช่องติ๊กกว้าง 22 ที่เราไม่มี (ไม่มีคำสั่งหลายแถว) */
