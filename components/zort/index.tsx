@@ -718,7 +718,8 @@ export function EmptyState({
         <span className="block text-[40px] leading-none mb-2 opacity-70">{icon}</span>
         {href
           ? <Link href={href} className="block text-[12.5px] text-[#337ab7] hover:underline">{title}</Link>
-          : <span className="block text-[12.5px] text-blue-600">{title}</span>}
+          /* 📐 ZORT: ตารางว่างธรรมดาเขียน 'ไม่มีข้อมูล' สีเทา Boon 14 (สีฟ้าใช้กับข้อความชวนสร้าง) */
+          : <span className={เหมือนZORT && title === 'ไม่มีข้อมูล' ? "block font-['Boon',sans-serif] text-[14px] text-[#868e96]" : 'block text-[12.5px] text-blue-600'}>{title}</span>}
         {detail && <span className="block text-[12.5px] text-gray-500 mt-1 max-w-[520px] mx-auto leading-relaxed">{detail}</span>}
         {action && <span className="block mt-2.5">{action}</span>}
       </td>

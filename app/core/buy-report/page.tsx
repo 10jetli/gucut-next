@@ -17,6 +17,7 @@ import StoreScopeLine from '@/components/zort/StoreScopeLine'
 import StorePicker, { type StoreId } from '@/components/zort/StorePicker'
 import ZortCardTitle from '@/components/zort/ZortCardTitle'
 import ZortLookFold from '@/components/zort/ZortLookFold'
+import { ZORT_EXPORT_BTN, ไอคอนไฟล์ } from '@/components/zort/ExportButton'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortLineChart from '@/components/zort/ZortLineChart'
 import StoreEcho from '@/components/zort/StoreEcho'
@@ -461,8 +462,8 @@ export default function BuyReportPage() {
                   {cutRows && <span className="block text-amber-800">⚠️ กราฟและตารางข้างล่างคิดจาก {fmtNum(inRange.length)} ใบที่โหลดมาเท่านั้น</span>}
                 </p>
                 <button onClick={downloadExcel}
-                  className="mt-5 text-[12.5px] font-medium text-gray-600 bg-white border border-gray-300 rounded px-3.5 py-1.5 hover:bg-gray-50">
-                  Download Excel
+                  className={เหมือนZORT ? `mt-3 ${ZORT_EXPORT_BTN}` : 'mt-5 text-[12.5px] font-medium text-gray-600 bg-white border border-gray-300 rounded px-3.5 py-1.5 hover:bg-gray-50'}>
+                  {เหมือนZORT && <ไอคอนไฟล์ />}Download Excel
                 </button>
               </div>
             </Card>
@@ -506,7 +507,15 @@ export default function BuyReportPage() {
                 </p>
               )}
               {/* มุมรายหมวดยังมีแค่รายเดือน ⇒ ซ่อนปุ่มช่วงเวลา (กดแล้วไม่เกิดอะไร = ปุ่มหลอก) */}
-              {chartView === 'total' && <div className={`flex items-center justify-end mt-2 ${เหมือนZORT ? '' : 'gap-1'}`}>
+              {chartView === 'total' && <div className={`flex items-center mt-2 ${เหมือนZORT ? 'justify-between' : 'justify-end gap-1'}`}>
+                {/* 📐 ZORT มีไอคอนสลับกราฟเส้น/แท่งมุมซ้ายล่าง — ของเรามีกราฟเส้นแบบเดียว ⇒ ไอคอนแท่งจาง กดไม่ได้ */}
+                {เหมือนZORT && (
+                  <span className="flex items-center gap-2 text-[#4165ed]">
+                    <svg aria-label="กราฟเส้น (กำลังแสดง)" role="img" width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M1 1v12h14" /><path d="M3 10l3-4 3 2 5-6" /></svg>
+                    <span title="กราฟแท่ง — จอนี้ยังมีแต่กราฟเส้น" className="opacity-30 cursor-not-allowed"><svg aria-hidden width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M1 1v12h14" /><path d="M4 12V8M7 12V5M10 12V7M13 12V3" /></svg></span>
+                  </span>
+                )}
+                <span className={เหมือนZORT ? 'flex items-center' : 'contents'}>
                 {GRAINS.map((g) => (
                   <button key={g.id} onClick={() => setGrain(g.id)}
                     className={เหมือนZORT
@@ -516,6 +525,7 @@ export default function BuyReportPage() {
                     {g.label}
                   </button>
                 ))}
+                </span>
               </div>}
             </Card>
           </div>
