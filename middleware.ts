@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { ค่าหัวที่ปลอดภัย } from '@/lib/หัวยุค'
 import { authToken, sameToken } from '@/lib/auth-token'
-import { isStaffToken, roleOf, verifyStaffToken } from '@/lib/staff-token'
-import { getSessionMap, sessionMapKey, ตัดสินโทเคน, ต้องถามใหม่, ถามล่าสุดล้ม } from '@/lib/session-map'
+import { isStaffToken, roleOf, verifyStaffToken, STAFF_TOKEN_TTL_SEC } from '@/lib/staff-token'
+import { sessionMapKey, ตัดสินพร้อมแคช } from '@/lib/session-map'
 import { allowedBy } from '@/lib/route-allow'
 import { ต้องปฏิเสธเพราะข้ามเว็บ } from '@/lib/origin-allow'
 import { ที่อยู่จริง } from '@/lib/ที่อยู่จริงของคำขอ'
@@ -206,10 +206,8 @@ async function ตัดสินคำขอ(req: NextRequest): Promise<NextRes
           if (!r.ok || !j?.ok || typeof j.map !== 'object') throw new Error(`session-map ${r.status}`)
           return j.map
         }
-        let แผนที่ = await getSessionMap(ถาม)
-        if (ต้องถามใหม่(แผนที่, claims)) แผนที่ = await getSessionMap(ถาม, Date.now(), true)
-        /* โทเคนใหม่กว่าแคช แต่ถามใหม่ไม่ได้ ⇒ พังทางเปิด (ไม่เตะคนที่เพิ่งเปลี่ยนรหัส/ผู้ใช้ใหม่) · ยังเคารพธงต้องเปลี่ยนรหัส (ผู้ตรวจ 01:09 P2) */
-        const ผล = ต้องถามใหม่(แผนที่, claims) && ถามล่าสุดล้ม() ? ตัดสินโทเคน(null, claims) : ตัดสินโทเคน(แผนที่, claims)
+        /* ตัดสินทั้งกระบวนในตัวเดียว (มีเทส) — แคช 30 วิ · โทเคนใหม่กว่าแคชไม่โดนเตะ · คนที่ถูกลบไม่กลับเข้าได้ตอนเส้นล่ม (ผู้ตรวจ 01:35) */
+        const ผล = await ตัดสินพร้อมแคช(claims, ถาม, STAFF_TOKEN_TTL_SEC)
         if (ผล === 'must-change') {
           /* ต้องเปลี่ยนรหัสก่อน — กันทั้งหน้าและ API ยกเว้นเส้นเปลี่ยนรหัส + ล็อกอิน/ออกจากระบบ */
           const ผ่านได้ = pathname === '/change-password' || pathname === '/api/auth/change-password' || pathname === '/api/auth/login' || pathname === '/login'

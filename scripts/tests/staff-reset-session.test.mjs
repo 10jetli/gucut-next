@@ -152,3 +152,51 @@ test('โทเคนใหม่กว่าแคชแต่ถามให�
   assert.equal(sm.ตัดสินโทเคน(null, { u: 'a', v: 2 }), 'ok')
   assert.equal(sm.ตัดสินโทเคน(null, { u: 'a', v: 2, m: 1 }), 'must-change')
 })
+
+const TTL = 8 * 60 * 60
+const ออกตอน = (ms) => Math.floor(ms / 1000) + TTL  // exp ของโทเคนที่ออกเวลา ms
+
+test('ผู้ตรวจ 01:35 P1: โทเคนรุ่นใหม่กว่าแคชไม่โดนเตะ — ถามใหม่ล้ม/ถูกจำกัดก็ตาม · คำขอพร้อมกันหลายตัวผ่านหมด', async () => {
+  sm._resetSessionMapCache()
+  const t = 2_000_000
+  const เก่า = { a: { v: 1, a: true, m: false } }
+  await sm.getSessionMap(() => Promise.resolve(เก่า), t)
+  const ช้าแล้วล้ม = () => new Promise((_, rej) => setTimeout(() => rej(new Error('ล่ม')), 20))
+  const claims = { u: 'a', v: 2, exp: ออกตอน(t + 100) }
+  const ผล = await Promise.all([1, 2, 3, 4].map(() => sm.ตัดสินพร้อมแคช(claims, ช้าแล้วล้ม, TTL, t + 200)))
+  assert.deepEqual(ผล, ['ok', 'ok', 'ok', 'ok'])
+  // ถามใหม่ได้และรุ่นยังเก่ากว่า (ฐานอ่านช้ากว่า) ก็ไม่เตะ — โทเคนเซ็นโดยเซิร์ฟเวอร์รุ่นใหม่กว่า
+  sm._resetSessionMapCache()
+  await sm.getSessionMap(() => Promise.resolve(เก่า), t)
+  assert.equal(await sm.ตัดสินพร้อมแคช(claims, () => Promise.resolve(เก่า), TTL, t + 300), 'ok')
+  // รุ่นเก่ากว่า = เพิกถอน
+  assert.equal(await sm.ตัดสินพร้อมแคช({ u: 'a', v: 0, exp: ออกตอน(t) }, () => Promise.resolve(เก่า), TTL, t + 400), 'revoked')
+})
+
+test('ผู้ตรวจ 01:35 P2: คนที่ถูกลบไม่กลับเข้าได้ตอนเส้นล่ม · ผู้ใช้ใหม่ (โทเคนออกหลังแคช) พังทางเปิด', async () => {
+  sm._resetSessionMapCache()
+  const t = 3_000_000
+  await sm.getSessionMap(() => Promise.resolve({ b: { v: 0, a: true, m: false } }), t)
+  const ล่ม = () => Promise.reject(new Error('ล่ม'))
+  // โทเคนของ 'x' ออกก่อนแคช แต่ไม่มีชื่อ = ถูกลบ ⇒ เพิกถอน แม้ถามใหม่ไม่ได้
+  assert.equal(await sm.ตัดสินพร้อมแคช({ u: 'x', exp: ออกตอน(t - 60_000) }, ล่ม, TTL, t + 1000), 'revoked')
+  // โทเคนของ 'ใหม่' ออกหลังแคช ⇒ ถามใหม่ · ล่ม = พังทางเปิด
+  assert.equal(await sm.ตัดสินพร้อมแคช({ u: 'ใหม่', exp: ออกตอน(t + 5000) }, ล่ม, TTL, t + 6000), 'ok')
+  // ถามได้แล้วยังไม่มีชื่อ ⇒ เพิกถอน
+  sm._resetSessionMapCache()
+  await sm.getSessionMap(() => Promise.resolve({ b: { v: 0, a: true, m: false } }), t)
+  assert.equal(await sm.ตัดสินพร้อมแคช({ u: 'ใหม่2', exp: ออกตอน(t + 5000) }, () => Promise.resolve({ b: { v: 0, a: true, m: false } }), TTL, t + 6000), 'revoked')
+})
+
+test('ผู้ตรวจ 01:35: จำกัดการบังคับถามใหม่รายคน — คนหนึ่งไม่แย่งสิทธิ์คนอื่น · โดนจำกัดแล้วรอคำถามที่ค้าง', async () => {
+  sm._resetSessionMapCache()
+  const t = 4_000_000
+  let ครั้ง = 0
+  const นับ = () => { ครั้ง++; return Promise.resolve({ p: { v: ครั้ง, a: true, m: false } }) }
+  await sm.getSessionMap(นับ, t)
+  await sm.getSessionMap(นับ, t + 10, true, 'คนหนึ่ง')
+  await sm.getSessionMap(นับ, t + 20, true, 'คนสอง')
+  assert.equal(ครั้ง, 3, 'คนละคนต้องถามใหม่ได้ทั้งคู่')
+  await sm.getSessionMap(นับ, t + 30, true, 'คนหนึ่ง')
+  assert.equal(ครั้ง, 3, 'คนเดิมภายใน 5 วิถูกจำกัด')
+})

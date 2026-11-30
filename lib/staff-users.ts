@@ -246,7 +246,7 @@ export async function resetStaffUserPassword(id: string, now = new Date()): Prom
 }
 
 /** เปลี่ยนรหัสของตัวเอง (หลังล็อกอินด้วยรหัสชั่วคราว) — ล้าง mustChange · รุ่นโทเคน +1 (โทเคนชั่วคราวใช้ต่อไม่ได้) */
-export async function changeOwnStaffPassword(id: string, newPassword: string, opts: { expectVersion: number; envPasswords?: string[] }): Promise<{ ok: true; version: number; user: StaffUserPublic } | { ok: false; error: string; status?: number }> {
+export async function changeOwnStaffPassword(id: string, newPassword: string, opts: { expectVersion: number; envPasswords?: string[] }): Promise<{ ok: true; version: number; user: StaffUserPublic } | { ok: false; error: string; status?: number; ชน?: boolean }> {
   const p = String(newPassword ?? '')
   if (p.length < 8) return { ok: false, error: 'รหัสใหม่ต้องยาวอย่างน้อย 8 ตัวอักษร' }
   const all = await readAll()
@@ -257,7 +257,10 @@ export async function changeOwnStaffPassword(id: string, newPassword: string, op
   /* ห้ามใช้รหัสเดิม (รวมรหัสชั่วคราวที่เจ้าของร้านเห็น) เป็นรหัสถาวร */
   try { if (sameHash(await derive(p, unb64(u.salt), Number(u.iter) || ITER), u.hash)) return { ok: false, error: 'ห้ามใช้รหัสเดิม/รหัสชั่วคราว — ตั้งรหัสใหม่' } } catch { /* ข้าม */ }
   /* ห้ามซ้ำกับคนอื่น — ข้อความกลาง ไม่บอกว่าซ้ำกับใคร */
-  if (await รหัสชนคนอื่น(p, u.id, opts.envPasswords ?? [])) return { ok: false, error: 'รหัสนี้ใช้ไม่ได้ — เลือกรหัสอื่น' }
+  if (await รหัสชนคนอื่น(p, u.id, opts.envPasswords ?? [])) return { ok: false, error: 'รหัสนี้ใช้ไม่ได้ — เลือกรหัสอื่น', ชน: true }
+  /* อ่านใหม่และเช็ครุ่นอีกครั้งก่อนเขียน — ระหว่างแฮชเทียบ (เป็นวินาที) เจ้าของร้านอาจรีเซ็ตแทรก ห้ามเขียนทับการรีเซ็ต (ผู้ตรวจ 01:35 P2) */
+  const สด = (await readAll()).find((x) => x.id === id)
+  if (!สด || !สด.active || (Number(สด.tokenVersion) || 0) !== opts.expectVersion) return { ok: false, error: 'เซสชันนี้ถูกยกเลิกแล้ว — ล็อกอินใหม่', status: 401 }
   const salt = crypto.getRandomValues(new Uint8Array(16))
   u.salt = b64(salt); u.hash = await derive(p, salt, ITER); u.iter = ITER
   u.tokenVersion = (Number(u.tokenVersion) || 0) + 1

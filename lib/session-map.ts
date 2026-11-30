@@ -20,7 +20,7 @@ type Fetcher = () => Promise<SessionMap>
 let แคช: { map: SessionMap; at: number } | null = null
 let กำลังถาม: { p: Promise<void>; เริ่ม: number } | null = null
 let ล้มล่าสุด: number | null = null
-let บังคับล่าสุด = -Infinity
+const บังคับล่าสุดรายคน = new Map<string, number>()
 /** อ่านไม่ได้แล้วพัก 5 วิก่อนลองใหม่ — ไม่ให้ทุกคำขอรอเส้นที่ล่มซ้ำ ๆ (ผู้ตรวจ 01:09 P2) */
 export const SESSION_MAP_BACKOFF_MS = 5_000
 /** ถามใหม่แบบบังคับได้ไม่เกินครั้งละ 5 วิ — กันโทเคนของคนที่ถูกลบบังคับอ่านทุกคำขอ (ผู้ตรวจ P3) */
@@ -29,11 +29,14 @@ export const SESSION_MAP_FORCE_GAP_MS = 5_000
 /** คืนแผนที่ (หรือ null = ไม่เคยมี) — ถามใหม่เมื่อเก่าเกิน 30 วิ · คำขอพร้อมกันใช้คำถามเดียว
  *  บังคับถามใหม่ = เริ่มคำถามใหม่เสมอ (ไม่เกาะคำถามเก่าที่เริ่มก่อน) · ผลที่เริ่มก่อนห้ามทับผลที่ใหม่กว่า
  *  ⚠️ ฝั่งเรียกต้องใส่ timeout ใน fetcher (middleware ใช้ AbortSignal.timeout) */
-export async function getSessionMap(fetcher: Fetcher, now = Date.now(), บังคับถามใหม่ = false): Promise<SessionMap | null> {
+export async function getSessionMap(fetcher: Fetcher, now = Date.now(), บังคับถามใหม่ = false, ของใคร = ''): Promise<SessionMap | null> {
   let บังคับ = บังคับถามใหม่
-  if (บังคับ) { if (now - บังคับล่าสุด < SESSION_MAP_FORCE_GAP_MS) บังคับ = false; else บังคับล่าสุด = now }
+  /* จำกัดการบังคับถามใหม่ 'รายคน' (คนหนึ่งยิงถี่ไม่แย่งสิทธิ์คนอื่น · ผู้ตรวจ 01:35 P1) */
+  if (บังคับ) { const ล่าสุด = บังคับล่าสุดรายคน.get(ของใคร) ?? -Infinity; if (now - ล่าสุด < SESSION_MAP_FORCE_GAP_MS) บังคับ = false; else บังคับล่าสุดรายคน.set(ของใคร, now) }
   const หมดอายุ = !แคช || now - แคช.at >= SESSION_MAP_TTL_MS
   const พักอยู่ = !บังคับ && ล้มล่าสุด !== null && now - ล้มล่าสุด < SESSION_MAP_BACKOFF_MS
+  /* โดนจำกัดแต่มีคำถามค้างอยู่ ⇒ รอคำถามนั้น (ไม่คืนแคชเก่าทันที · ผู้ตรวจ 01:35 P1) */
+  if (บังคับถามใหม่ && !บังคับ && กำลังถาม) await กำลังถาม.p
   if ((บังคับ || หมดอายุ) && !พักอยู่) {
     if (!กำลังถาม || บังคับ) {
       /* นับอายุแคชจาก 'ตอนเริ่มถาม' ไม่ใช่ตอนได้คำตอบ ⇒ เพิกถอนมีผล ≤30 วิ จริง */
@@ -81,4 +84,29 @@ export function ต้องถามใหม่(map: SessionMap | null, claims
 }
 
 /** สำหรับเทส: ล้างแคช */
-export function _resetSessionMapCache() { แคช = null; กำลังถาม = null; ล้มล่าสุด = null; บังคับล่าสุด = -Infinity }
+export function _resetSessionMapCache() { แคช = null; กำลังถาม = null; ล้มล่าสุด = null; บังคับล่าสุดรายคน.clear() }
+
+/** อายุแคชปัจจุบัน (ms epoch ของตอนเริ่มถาม) — null = ไม่เคยมี */
+export const แคชเมื่อ = (): number | null => (แคช ? แคช.at : null)
+
+/** 🔐 ตัดสินโทเคนพนักงานทั้งกระบวน (middleware เรียกตัวเดียว · ทดสอบได้ · ผู้ตรวจ 01:35)
+ *  • มีชื่อในแผนที่: v < รุ่นในแผนที่ = เพิกถอน · v = รุ่น = ตามสถานะ · v > รุ่น = แคชเก่า ⇒ ถามใหม่ ถ้ายังเก่า/ถามไม่ได้ ⇒ ยอมรับ
+ *    (โทเคนรุ่นใหม่กว่ามีลายเซ็นเซิร์ฟเวอร์ = ออกหลังเปลี่ยน/รีเซ็ตรหัสจริง ไม่ใช่ของที่ถูกเพิกถอน)
+ *  • ไม่มีชื่อในแผนที่: โทเคนออก 'ก่อน' แคชนี้ = ถูกลบไปแล้ว ⇒ เพิกถอน (แม้ถามใหม่ไม่ได้ — ไม่ให้คนที่ถูกลบกลับเข้าได้ตอนเส้นล่ม)
+ *    ออก 'หลัง' แคช = อาจเป็นผู้ใช้ใหม่ ⇒ ถามใหม่ · ถามได้แล้วยังไม่มี = เพิกถอน · ถามไม่ได้ = พังทางเปิด
+ *  • ไม่เคยมีแผนที่เลย = พังทางเปิด (ตามที่ตกลง) */
+export async function ตัดสินพร้อมแคช(claims: { u: string; v?: number; m?: 1; exp: number }, fetcher: Fetcher, ttlSec: number, now = Date.now()): Promise<'ok' | 'revoked' | 'must-change'> {
+  const v = typeof claims.v === 'number' && Number.isFinite(claims.v) ? claims.v : 0
+  const ออกเมื่อ = (claims.exp - ttlSec) * 1000
+  let map = await getSessionMap(fetcher, now)
+  if (!map) return ตัดสินโทเคน(null, claims)
+  let e: SessionEntry | undefined = map[claims.u]
+  if (!e && ออกเมื่อ < (แคชเมื่อ() ?? 0)) return 'revoked'
+  if (!e || v > e.v) {
+    map = await getSessionMap(fetcher, now, true, claims.u)
+    e = map ? map[claims.u] : undefined
+    if (!e) return ถามล่าสุดล้ม() || !map ? ตัดสินโทเคน(null, claims) : 'revoked'
+    if (v > e.v) return ตัดสินโทเคน(null, claims)
+  }
+  return ตัดสินโทเคน(map, claims)
+}

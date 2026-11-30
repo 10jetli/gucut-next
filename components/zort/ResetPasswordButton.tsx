@@ -12,6 +12,7 @@ export default function ResetPasswordButton({ id, name }: { id?: string; name: s
   const [รหัส, setรหัส] = useState('')
   const [ผิด, setผิด] = useState('')
   const [คัดลอกแล้ว, setคัดลอกแล้ว] = useState(false)
+  const [เตือนบันทึก, setเตือนบันทึก] = useState('')
 
   if (!id) return <button type="button" disabled className={BTN} title="ผู้ใช้นี้ตั้งรหัสใน env — รีเซ็ตจากจอนี้ไม่ได้ (แก้ที่ env แล้ว deploy ใหม่)">รีเซ็ตรหัสผ่าน</button>
 
@@ -21,7 +22,7 @@ export default function ResetPasswordButton({ id, name }: { id?: string; name: s
       const r = await fetch('/api/staff-users', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, confirm: true }) })
       const j = await r.json().catch(() => null)
       if (!r.ok || !j?.ok || !j.temp) throw new Error(j?.error || `รีเซ็ตไม่สำเร็จ (${r.status})`)
-      setรหัส(j.temp); setขั้น('ได้รหัส')
+      setรหัส(j.temp); setเตือนบันทึก(j.auditWarn ? String(j.auditWarn) : ''); setขั้น('ได้รหัส')
     } catch (e) {
       setผิด(e instanceof Error ? e.message : String(e)); setขั้น('ยืนยัน')
     }
@@ -47,6 +48,7 @@ export default function ResetPasswordButton({ id, name }: { id?: string; name: s
             ) : (
               <>
                 <h2 className="text-[18px] font-medium mb-2">รหัสชั่วคราวของ “{name}”</h2>
+                {เตือนบันทึก && <p className="text-[13px] text-red-700 mb-2">⚠️ {เตือนบันทึก}</p>}
                 <p className="text-[13px] text-amber-800 mb-2">⚠️ โชว์ครั้งเดียว — ปิดกล่องนี้แล้วดูอีกไม่ได้ · ส่งให้เจ้าตัวทางที่ปลอดภัย</p>
                 <div className="flex items-center gap-2">
                   <code className="flex-1 select-all rounded border border-[#adb5bd] bg-gray-50 px-3 py-2 text-[16px] tracking-wider">{รหัส}</code>
