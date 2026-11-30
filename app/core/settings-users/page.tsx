@@ -142,7 +142,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
             ? <span className="text-red-700">⚠️ <b>ยังไม่ครบ</b> — อ่านผู้ใช้ที่เพิ่มจากหน้าเว็บไม่ได้รอบนี้</span>
             /* 📐 โหมดเหมือน ZORT: หัวจอ ZORT มีแค่ "จำนวน N รายการ" ⇒ ที่มาย้ายเข้า ⓘ (อ่านไม่ครบยังขึ้นแดงเสมอ) */
             : เหมือนZORT
-              ? <><span className="text-gray-500">บัญชีหลังร้านของเรา (ไม่ใช่รายชื่อผู้ใช้ใน ZORT)</span>{' '}<span className="zort-note-inline text-gray-400 cursor-help" title="รวมทั้งผู้ใช้จาก Netlify env และผู้ใช้ที่เพิ่มจากหน้าเว็บ">ⓘ</span></>
+              ? <span data-zone="ส่วนเสริมหัวจอ: บัญชีหลังร้านของเรา (ยังโชว์ — CEO อนุมัติโซน 00:33)" data-zone-ink="1"><span className="text-gray-500">บัญชีหลังร้านของเรา (ไม่ใช่รายชื่อผู้ใช้ใน ZORT)</span>{' '}<span className="zort-note-inline text-gray-400 cursor-help" title="รวมทั้งผู้ใช้จาก Netlify env และผู้ใช้ที่เพิ่มจากหน้าเว็บ">ⓘ</span></span>
               : <span className="text-gray-400">รวมทั้งผู้ใช้จาก Netlify env และผู้ใช้ที่เพิ่มจากหน้าเว็บ</span>}</>}
         actions={
           /* ผัง ZORT: ปุ่มน้ำเงิน "เพิ่มผู้ใช้งาน" — ของเราพาไปหน้าที่บอกวิธีเพิ่มจริง (Netlify env)
