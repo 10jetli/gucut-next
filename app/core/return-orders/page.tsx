@@ -37,6 +37,7 @@ import Link from 'next/link'
 import { ลิงก์ใบขาย } from '@/lib/sale-link'
 import NoImportButton from '@/components/zort/NoImportButton'
 import { HEAD_BTN } from '@/components/zort/headBtn'
+import SortHead, { SortNotApplied, type สถานะเรียง } from '@/components/zort/SortHead'
 import { fmtMoney, fmtNum } from '@/lib/format'
 import { RETURN_ORDER_STATUS, zortWord } from '@/lib/zort-words'
 import { toThai, thaiMoment } from '@/lib/recipe-fresh'
@@ -80,7 +81,9 @@ interface Resp {
   mirrorTotalsError?: string | null
   error?: string
   /** ค่าที่ท่อใช้จริง — ใช้เป็นด่านเทียบกับคำค้นที่จอส่ง (ท่อส่งมาให้เพื่อการนี้) */
-  applied?: { q?: string | null; source?: 'mirror' | 'zort'; from?: string | null; to?: string | null; days?: number | null; status?: string | null }
+  applied?: { q?: string | null; source?: 'mirror' | 'zort'; from?: string | null; to?: string | null; days?: number | null; status?: string | null; sort?: string | null; dir?: 'asc' | 'desc' | null }
+  /** ท่อรุ่นที่เรียงได้ (CEO 9f5f57fa 30 พ.ย.): ช่องที่เรียงได้ */
+  sortsSupported?: string[]
   /** เลขหน้าที่ท่อใช้จริง + จำนวนหน้าทั้งหมด (ท่อส่งมาตลอด แต่จอไม่เคยใช้จนถึง 18 ก.ย. 2569) */
   page?: number; pages?: number
   /** มี q ⇒ อ่านจากกระจก ⇒ ต้องบอกว่าซิงก์เมื่อไหร่ · null = ไม่รู้ **ห้ามแปลว่าสด** */
@@ -172,6 +175,10 @@ export default function ReturnOrdersPage() {
      ทั้งที่ร้านมี 689 ใบ · และไฟล์ส่งออกก็กรองไม่ได้ตามไปด้วย
      ⚠️ มี q ⇒ ท่ออ่านจาก **กระจก** (source: mirror · live:false) ไม่ใช่ ZORT สด
         ⇒ ต้องเขียนบนจอว่าผลมาจากกระจกและซิงก์เมื่อไหร่ ไม่ใช่ปล่อยให้เข้าใจว่าสดเสมอ */
+  /* ↕️ เรียงตามหัวคอลัมน์แบบ ZORT — ท่อรับ sort/dir แล้ว (CEO 9f5f57fa 30 พ.ย.: date number customer amount status paid) · ส่ง sort ⇒ ท่ออ่านกระจก
+     🔴 ทาสีหัวว่า "เรียงอยู่" เฉพาะเมื่อ applied.sort/dir สะท้อนตรงกับที่ขอ (CEO สั่ง) · ไม่ตรง = SortNotApplied */
+  const [เรียง, setเรียง] = useState<สถานะเรียง>(null)
+  const เรียงRef = useRef<สถานะเรียง>(null)
   const load = useCallback(async (term = q, storeId = store, f = from, t = to, pg = 1) => {
     setLoading(true); setError(''); setNotDeployed(false)
     setPage(pg)
@@ -184,6 +191,7 @@ export default function ReturnOrdersPage() {
       if (t) qs.set('to', t)
       if (สถานะRef.current) qs.set('status', สถานะRef.current)
       if (pg > 1) qs.set('page', String(pg))
+      if (เรียงRef.current) { qs.set('sort', เรียงRef.current.sort); qs.set('dir', เรียงRef.current.dir) }
       const got = await coreJson<Resp>(`/api/web/core?${qs}`, ['rows', 'live'])
       setKnown(got.known)
       /* 🔴 อ่าน error จาก **คำตอบดิบ** ไม่ใช่จากตัวที่กรองรูปแล้ว
@@ -329,6 +337,12 @@ export default function ReturnOrdersPage() {
     </ZortLookFold>
   ) : null
 
+  /** ท่อสะท้อนการเรียงตรงกับที่ขอ ⇒ ทาสีหัวว่าเรียงอยู่ได้ · ไม่ตรง ⇒ ประกาศว่าไม่ได้เรียง (ห้ามขึ้นเหมือนเรียงแล้ว) */
+  const เรียงติด = !!เรียง && d?.applied?.sort === เรียง.sort && d?.applied?.dir === เรียง.dir
+  const เรียงไม่ติด = !!เรียง && !!d && !loading && !เรียงติด
+  const เปลี่ยนเรียง = (n: { sort: string; dir: 'asc' | 'desc' }) => { เรียงRef.current = n; setเรียง(n); load(q, store, from, to, 1) }
+  const หัวเรียง = (label: string, field: string, firstDir: 'asc' | 'desc' = 'asc') =>
+    <SortHead label={label} field={field} firstDir={firstDir} current={เรียงติด ? เรียง : null} supported onSort={เปลี่ยนเรียง} fallbackTitle="เรียงตามหัวคอลัมน์นี้ได้" />
   return (
     <div className="p-4 md:p-6">
       <PageHead
@@ -528,7 +542,8 @@ export default function ReturnOrdersPage() {
           {/* 🔴 ตรวจว่าท่อใช้ร้านเดียวกับที่จอขอจริง — เดิมส่ง store= ไปแล้วไม่เคยอ่านคำตอบ */}
           <StoreEcho ขอ={store} ได้={d?.store} ท่อเลือกให้={d?.storeDefaulted} />
 
-          <TableWrap>
+          <SortNotApplied show={เรียงไม่ติด} />
+            <TableWrap>
             <table className="w-full min-w-[860px]">
               <thead className="bg-white border-b border-gray-200">
                 <tr>
@@ -539,17 +554,17 @@ export default function ReturnOrdersPage() {
                       indeterminate={picked.length > 0 && picked.length < rows.length}
                       onChange={(v) => setPicked(v ? rows.map((r) => String(r.number)) : [])} />
                   </th>}
-                  <th className={TH} style={zw(127)}>วันที่</th>
-                  <th className={TH} style={zw(243)}>รายการ</th>
+                  <th className={TH} style={zw(127)}>{หัวเรียง('วันที่', 'date', 'desc')}</th>
+                  <th className={TH} style={zw(243)}>{หัวเรียง('รายการ', 'number')}</th>
                   <th className={TH} style={zw(209)}>อ้างอิง</th>
-                  <th className={TH} style={zw(177)}>ลูกค้า</th>
-                  <th className={THR} style={zw(84)}>มูลค่า</th>
-                  <th className={THC} style={zw(95)}>สถานะ</th>
-                  <th className={THC} style={zw(118)}>ชำระเงิน</th>
+                  <th className={TH} style={zw(177)}>{หัวเรียง('ลูกค้า', 'customer')}</th>
+                  <th className={THR} style={zw(84)}>{หัวเรียง('มูลค่า', 'amount', 'desc')}</th>
+                  <th className={THC} style={zw(95)}>{หัวเรียง('สถานะ', 'status')}</th>
+                  <th className={THC} style={zw(118)}>{หัวเรียง('ชำระเงิน', 'paid')}</th>
                   <th className={TH} style={{ width: เหมือนZORT ? 51 : 40 }}></th>{/* ความกว้างคอลัมน์ตาม DOM ZORT /Buy/list?sttype=1 (30 พ.ย. 23:10) */}
                 </tr>
               </thead>
-              <tbody>{เหมือนZORT && <tr hidden aria-hidden />}{/* แถวซ่อน: ให้แถวแรกเป็นแถวสีเทาเหมือน ZORT */}
+              <tbody>{เหมือนZORT && shown.length > 0 && <tr hidden aria-hidden />}{/* แถวซ่อน: ให้แถวแรกเป็นแถวสีเทาเหมือน ZORT */}
                 {shown.length === 0 && (
                   <EmptyState cols={เหมือนZORT ? 10 : 9} icon="↩️"
                     title={rows.length === 0 ? 'ยังไม่มีใบคืนของ' : 'ไม่พบใบในคำค้นนี้'}
