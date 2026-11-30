@@ -48,9 +48,6 @@ export default function ZortLineChart({ points, legend, xTitle = 'ช่วง�
           transform={n <= 6 ? undefined : `rotate(-30 ${x(i)} ${B + 14})`}>{p.label}</text>
       ))}
       <text x={(L + R) / 2} y={H - 4} fontSize={11} fill="#222" textAnchor="middle" fontStyle="italic">{xTitle}</text>
-      {/* 📏 กรอบวัด 'พื้นที่ลากเส้น' (เส้น จุด เลขแกนตั้ง = ข้อมูลสด) — ตัวเทียบภาพไม่นับเฉพาะกรอบนี้ (CEO 02:52 กติกาจอรายงาน)
-          กรอบ svg คำอธิบายเส้น ป้ายแกนนอน ชื่อแกน ยังนับ · โปร่งใส ไม่มีผลบนจอ */}
-      <rect data-zone-ink="1" data-zone="พื้นที่ลากเส้นกราฟ (ข้อมูลสด · CEO 02:52 · ตรวจสไตล์แทน)" x={0} y={T - 8} width={R + 4} height={B - T + 12} fill="none" pointerEvents="none" />
     </svg>
   )
 }
