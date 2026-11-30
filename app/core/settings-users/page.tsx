@@ -239,17 +239,18 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
             <thead className="bg-white border-b border-gray-200">
               <tr>
                 {/* 📏 ความกว้างตาม DOM ZORT /User/list ที่ 1280 (21 ต.ค. 2569): 271 · 217 · 217 · 108 · 108 (+ ปุ่มรีเซ็ตรหัสผ่าน 100 — ของเราไม่มีคำสั่งนี้ ไม่วาดช่องว่าง) */}
-                <th className={TH} style={กว้างZ(271)}>ชื่อผู้ใช้งาน</th>
+                <th className={TH} style={กว้างZ(318)}>ชื่อผู้ใช้งาน</th>{/* 📏 วัดซ้ำ DOM ZORT /User/list ที่ 1440 (30 พ.ย. 23:55): 318 · 254 · 254 · 127 · 127 · 100 */}
                 {/* 🔴 คอลัมน์แหล่งที่มา — ไม่ใช่ของประดับ: แก้/ปิดผู้ใช้สองแหล่งทำคนละวิธี */}
                 {/* 📐 โหมดเหมือน ZORT: ZORT ไม่มีคอลัมน์นี้ ⇒ ซ่อน · แหล่งที่มาย้ายไปอยู่ใน title ของชื่อ (ยังอ่านได้ ไม่ลบ) */}
                 {!เหมือนZORT && <th className={TH}>เพิ่มจากไหน</th>}
                 {/* ⚠️ สองคอลัมน์นี้ ZORT มีข้อมูล เราไม่มี — ระบบเก็บผู้ใช้ใน env ไม่มีใครบันทึกเวลา */}
-                <th className={TH} style={กว้างZ(217)} title="ผู้ใช้ที่ตั้งใน env ไม่มีการบันทึกวันสมัคร (ผู้ใช้ที่เพิ่มจากหน้าเว็บมี createdAt แต่ตารางนี้ยังไม่ได้อ่านมาแสดง)">วันที่สมัคร</th>
-                <th className={TH} style={กว้างZ(217)} title="ระบบเรายังไม่บันทึกเวลาล็อกอิน">เข้าใช้งานล่าสุด</th>
+                <th className={TH} style={กว้างZ(254)} title="ผู้ใช้ที่ตั้งใน env ไม่มีการบันทึกวันสมัคร (ผู้ใช้ที่เพิ่มจากหน้าเว็บมี createdAt แต่ตารางนี้ยังไม่ได้อ่านมาแสดง)">วันที่สมัคร</th>
+                <th className={TH} style={กว้างZ(254)} title="ระบบเรายังไม่บันทึกเวลาล็อกอิน">เข้าใช้งานล่าสุด</th>
                 {/* ⚠️ ไม่ล็อก 108 ตาม ZORT — ค่าของเรายาวกว่า (พนักงาน — เฉพาะโอนสินค้า) ล็อกแล้วตัดสองบรรทัด แถวสูงขึ้นทุกแถว
                     (preview 3b1ba7a2 วัดพิกเซล 25.8 → 31.0) ⇒ ปล่อยให้ช่องนี้กินที่เหลือ ข้อความเต็มยังอยู่บนจอ */}
-                <th className={TH}>สิทธิ์การใช้งาน</th>
-                <th className={TH}>สถานะ</th>
+                <th className={TH} style={กว้างZ(127)}>สิทธิ์การใช้งาน</th>
+                <th className={TH} style={กว้างZ(127)}>สถานะ</th>
+                {เหมือนZORT && <th className={TH} style={กว้างZ(100)} aria-hidden />}{/* ZORT: คอลัมน์ปุ่มรีเซ็ตรหัสผ่าน — ของเราไม่มีปุ่มนี้ เว้นคอลัมน์ให้ผังตรง */}
               </tr>
             </thead>
             <tbody>
@@ -258,7 +259,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
                   <td className={TD} title={เหมือนZORT
                     ? (r.source === 'web' ? 'เพิ่มจากหน้าเว็บ — ปิด/ลบได้จากหน้าเพิ่มผู้ใช้งาน' : 'ตั้งที่ Netlify env — แก้แล้วต้อง deploy ใหม่')
                     : undefined}>
-                    {r.name}
+                    {เหมือนZORT ? <Link href="/core/settings-users/add" className="text-[#337ab7] hover:underline">{r.name}</Link> : r.name}{/* ZORT: ชื่อเป็นลิงก์ไปจัดการผู้ใช้ · ของเราไปหน้าเพิ่ม/ปิดผู้ใช้ (ผู้ใช้จาก env แก้ที่นั่นไม่ได้ — หน้านั้นบอกเหตุเอง) */}
                     {dupNames.includes(r.name) && (
                       <span className="ml-1.5 text-[11.5px] text-amber-700" title="ชื่อนี้มีมากกว่าหนึ่งบัญชี — คนละบัญชีจริง ๆ">⚠️ ชื่อซ้ำ</span>
                     )}
@@ -273,10 +274,10 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
                   {/* ⚠️ จอนี้เป็น server component — ค่าคลาสที่ import จาก @/components/zort (ไฟล์ 'use client') ห้ามต่อสตริง ⇒ ได้ [object Object] (เจอ 20 ต.ค. 2569) · สีใส่ที่ span ข้างใน */}
                   <td className={TD}
                     title={r.createdAt ? '' : 'ผู้ใช้แถวนี้ตั้งใน env จึงไม่มีวันสมัครบันทึกไว้'}>
-                    <span className={r.createdAt ? 'text-gray-700' : 'text-gray-300'}>{r.createdAt ? thaiDay(r.createdAt) : '—'}</span>
+                    <span className={เหมือนZORT ? 'text-[#3e3e3e]' : r.createdAt ? 'text-gray-700' : 'text-gray-300'}>{r.createdAt ? thaiDay(r.createdAt) : '—'}</span>
                   </td>
-                  <td className={TD} title="ระบบเรายังไม่บันทึกเวลาล็อกอิน — ทั้งสองแหล่ง"><span className="text-gray-300">—</span></td>
-                  <td className={TD}><span className="text-gray-700">{r.role}</span></td>
+                  <td className={TD} title="ระบบเรายังไม่บันทึกเวลาล็อกอิน — ทั้งสองแหล่ง"><span className={เหมือนZORT ? 'text-[#3e3e3e]' : 'text-gray-300'}>—</span></td>
+                  <td className={TD}><span className={เหมือนZORT ? 'text-[#3e3e3e]' : 'text-gray-700'}>{r.role}</span></td>
                   <td className={TD}>
                     {/* ป้ายสถานะแบบ ZORT — ของเรา "ใช้งานได้" = ตั้งรหัสครบ · ไม่ครบ = เข้าไม่ได้จริง */}
                     {r.ok
@@ -285,10 +286,11 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
                         : <span className="inline-block text-[11.5px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-2 py-0.5">ใช้งานได้</span>)
                       : <span className="inline-block text-[11.5px] text-red-700 bg-red-50 border border-red-200 rounded px-2 py-0.5" title={r.passNote}>เข้าไม่ได้ — {r.passNote}</span>}
                   </td>
+                  {เหมือนZORT && <td className="px-2 py-2 text-[14px] leading-5 text-right align-top" />}
                 </tr>
               ))}
               {rows.length === 0 && (
-                <tr><td colSpan={เหมือนZORT ? 5 : 6} className="px-3 py-6 text-center text-[12.5px] text-gray-400">
+                <tr><td colSpan={เหมือนZORT ? 6 : 6} className="px-3 py-6 text-center text-[12.5px] text-gray-400">
                   {q ? `ไม่พบผู้ใช้ที่ชื่อตรงกับ "${q}"` : 'ยังไม่ได้ตั้งผู้ใช้'}
                 </td></tr>
               )}
