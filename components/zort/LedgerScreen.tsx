@@ -678,7 +678,7 @@ export default function LedgerScreen({
               title={i === 0
                 ? 'แท็บนี้คือชุดที่กำลังแสดงอยู่'
                 : 'ลอกผังจาก ZORT มาแสดง แต่ยังเลือกไม่ได้ — ท่อยังไม่ส่งแถวของชุดนี้มา'}
-              className={`${เหมือนZORT ? "font-['Kanit','Boon',sans-serif] text-[16px] px-4 py-[11px]" : 'text-[12.5px] pb-2'} ${i === 0 ? 'text-blue-600 border-b-2 border-blue-600 font-medium' : 'text-gray-400 cursor-not-allowed'}`}>
+              className={`${เหมือนZORT ? "font-['Kanit','Boon',sans-serif] text-[16px] px-[17px] py-[10px]" : 'text-[12.5px] pb-2'} ${i === 0 ? 'text-blue-600 border-b-2 border-blue-600 font-medium' : 'text-gray-400 cursor-not-allowed'}`}>
               {t}
             </span>
           ))}
@@ -772,7 +772,7 @@ export default function LedgerScreen({
                 {เหมือนZORT && ว่างZORT && !zLoading && ((!zUnknown && !zErr) || (sumสั้นZORT && sumSeenAt)) ? (
                   /* 📏 วัด DOM ZORT /Fin/Transferlist 30 พ.ย.: ลิงก์ y410 สูง 23 · คำอธิบาย 14px y438 */
                   <div className="mt-[18px] font-['Boon',sans-serif]">
-                    <p className="text-[16px] leading-[23px] text-[#337ab7]">{ว่างZORT[0]}</p>
+                    <p className="font-['Kanit',sans-serif] text-[16px] leading-[23px] text-[#337ab7]">{ว่างZORT[0]}</p>
                     <p className="text-[14px] leading-[20px] text-[#868e96] mt-[5px]">{ว่างZORT[1]}</p>
                     <p className="zort-note text-[11px] text-gray-300 mt-2">{zortAnswered ? 'ZORT ตอบแล้วว่าไม่มีรายการ' : 'อ่านจาก ZORT ตรง ๆ ไม่ได้ — ดูหลักฐานข้างล่าง'}</p>
                   </div>
@@ -1020,7 +1020,7 @@ export default function LedgerScreen({
 export function รูปโฟลเดอร์ว่าง() {
   return (
     <svg aria-hidden width="98" height="85" viewBox="0 0 98 85" className="block mx-auto">
-      <ellipse cx="49" cy="80" rx="42" ry="4" fill="#e9ecef" />
+      <ellipse cx="49" cy="80" rx="42" ry="4" fill="#d0daff" />{/* เงาสีตามพิกเซลภาพ ZORT 30 พ.ย. */}
       <rect x="18" y="6" width="30" height="38" rx="2" fill="#f1f3f5" stroke="#ced4da" />
       <rect x="40" y="2" width="30" height="40" rx="2" fill="#f8f9fa" stroke="#ced4da" />
       <path d="M45 12h20M45 18h20M45 24h14M23 16h18M23 22h18" stroke="#8ea8f8" strokeWidth="2" strokeLinecap="round" />
