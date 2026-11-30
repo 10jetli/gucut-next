@@ -104,7 +104,7 @@ export default function Sidebar({
         <div className="px-3 pt-2 pb-1"><CreditBadge dark /></div>
       )}
 
-      <nav className="flex-1 overflow-y-auto py-2">
+      <nav className={`flex-1 overflow-y-auto ${เหมือนZORT ? 'pt-[10px] pb-2' : 'py-2'}`}>
         {navItems.filter((i) => !hiddenGroups[i.label]).map((item) =>
           item.children ? (
             (() => {
@@ -114,10 +114,10 @@ export default function Sidebar({
                   <button
                     onClick={() => toggleGroup(item.label)}
                     title={item.label}
-                    className={`w-full flex items-center gap-2.5 py-[8.5px] text-[16px] leading-6 transition-colors ${
+                    className={`w-full flex items-center ${เหมือนZORT ? 'gap-[13px] py-[9px]' : 'gap-2.5 py-[8.5px]'} text-[16px] leading-6 transition-colors ${
                       collapsed ? 'justify-center px-0' : 'px-3'
                     } ${open ? 'text-white font-normal' : 'text-[#ced4da] font-extralight hover:bg-white/10'}`}
-                    style={open ? { borderBottom: `2px solid ${GROUP_LINE}`, paddingBottom: '6.5px' } /* เส้น 2px กินความสูง ⇒ ลด padding ล่างให้รวม 41 เท่า ZORT */ : undefined} aria-expanded={open}
+                    style={open ? { borderBottom: `2px solid ${GROUP_LINE}`, paddingBottom: เหมือนZORT ? '7px' : '6.5px' } /* เส้น 2px กินความสูง ⇒ ลด padding ล่างให้รวม 41 เท่า ZORT */ : undefined} aria-expanded={open}
                   >
                     {/* 📐 โหมดเหมือน ZORT: ไอคอนเส้น 20 สีตามตัวหนังสือ (วาดเอง · NavIcon) · โหมดปกติคงอีโมจิ */}
                     <span className={เหมือนZORT ? 'w-5 h-5 grid place-items-center shrink-0 mr-1' : 'text-[16px] w-5 text-center shrink-0'}>{เหมือนZORT ? <NavIcon k={item.icon} /> : item.icon}</span>
