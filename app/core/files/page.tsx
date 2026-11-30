@@ -162,7 +162,7 @@ export default function FilesPage() {
               )}
             </span>
           : undefined}
-        actions={เหมือนZORT ? <button type="button" onClick={() => setดูวันเก็บ((v) => !v)} aria-expanded={ดูวันเก็บ} className="text-[12.5px] text-gray-500 hover:underline">ⓘ วันที่เก็บเข้าคลัง</button> : undefined}
+        actions={เหมือนZORT ? <button type="button" onClick={() => setดูวันเก็บ((v) => !v)} aria-expanded={ดูวันเก็บ} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37" className="text-[12.5px] text-gray-500 hover:underline">ⓘ วันที่เก็บเข้าคลัง</button> : undefined}
       />
 
       {/* ② ท่อค้นได้แค่เลขที่ใบ — คนพิมพ์ชื่อไฟล์แล้วได้ 0 จะได้ไม่สรุปว่าไม่มีไฟล์ (โหมดเหมือน ZORT บอกในช่องค้นเอง) */}

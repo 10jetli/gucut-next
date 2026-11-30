@@ -189,7 +189,7 @@ export default function MarketplaceDashboardPage() {
             {/* 🧺 ของค้างคลัง Shopee — ปุ่ม 'ⓘ N' บนแถวหัวจอ (เลขเห็นเสมอ · CEO 01:31 ค) · วางแถวปุ่ม ไม่ใช่บรรทัดใต้หัว (ไม่ดันการ์ดลง) */}
             {/* เลข 0/ยังไม่รู้ ก็ยังกดเปิดดูกอง 'ยังไม่รู้' และอายุข้อมูลได้ (ผู้ตรวจ 02:01 P2) */}
             {เหมือนZORT && d_unlisted && (
-              <button type="button" onClick={() => setดูของค้าง((v) => !v)} aria-expanded={ดูของค้าง}
+              <button type="button" onClick={() => setดูของค้าง((v) => !v)} aria-expanded={ดูของค้าง} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37"
                 title="Shopee ถอดจากหน้าร้านแล้ว แต่คลังเรายังมีของ — กดดูรายละเอียด"
                 className={`mr-3 text-[12.5px] font-semibold hover:underline ${typeof d_unlisted.itemsWithStock === 'number' && d_unlisted.itemsWithStock > 0 ? 'text-amber-700' : 'text-gray-500'}`}>ⓘ {typeof d_unlisted.itemsWithStock === 'number' ? fmtNum(d_unlisted.itemsWithStock) : '?'} ของค้างคลัง</button>
             )}

@@ -377,7 +377,7 @@ export default function BuyReportPage() {
         title="ยอดซื้อ"
         /* 🔁 ปุ่ม "รีเฟรช" เอาออก 16 ต.ค. 2569 — จอ ZORT /Dashboard/BuyReport ไม่มี (ภาพที่เก็บไว้) */
         /* 🧩 ฟีเจอร์เสริมของเรา (ZORT ไม่มี) ⇒ ย่อเป็น ⓘ บนแถวหัวจอ (CEO 02:37 — กติกาทุกหน้า) · กดแล้วตารางเปิดเต็มที่ตำแหน่งเดิม */
-        actions={เหมือนZORT ? <button type="button" onClick={() => setดูรายใบ((v) => !v)} aria-expanded={ดูรายใบ} className="text-[12.5px] text-gray-500 hover:underline">ⓘ ตารางรายใบ</button> : undefined}
+        actions={เหมือนZORT ? <button type="button" onClick={() => setดูรายใบ((v) => !v)} aria-expanded={ดูรายใบ} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37" className="text-[12.5px] text-gray-500 hover:underline">ⓘ ตารางรายใบ</button> : undefined}
       />
 
       {/* 🏬 เลือกร้าน — ส่งให้ทั้งตารางรายใบและตารางรายสินค้า (ยิงทั้งสองเส้นด้วย store เดียวกัน) */}
