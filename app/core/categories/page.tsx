@@ -255,7 +255,7 @@ export default function CoreCategoriesPage() {
           {/* 📐 โหมดเหมือน ZORT — วัด DOM /Product/Categorylist 18 ต.ค. 2569: กล่องขาว p-3 ขอบมน 6 มีเงา · ตัวหนังสือ Boon 16 #3e3e3e
               (เนื้อความ + ปุ่มสลับของเราคงเดิม ตามที่เจ้าของร้านเลือก) */}
           <div className={เหมือนZORT
-            ? 'bg-white shadow rounded-[6px] p-3 mb-4 flex flex-wrap items-center gap-3'
+            ? 'bg-white shadow rounded-[6px] p-3 mb-5 min-h-[56px] flex flex-wrap items-center gap-3'
             : 'bg-gray-50 border border-gray-200 rounded-md px-3.5 py-2.5 mb-3 flex flex-wrap items-center gap-3'}>
             <p className={`${เหมือนZORT ? 'text-[16px] text-[#3e3e3e]' : 'text-[12.5px] text-gray-700'} min-w-0 flex-1`}>
               มูลค่าสินค้าคงเหลือ, มูลค่าสินค้าพร้อมขาย
@@ -273,9 +273,14 @@ export default function CoreCategoriesPage() {
                      แปลงมั่วจะเลื่อนไป 7 ชั่วโมง ⇒ โชว์แค่วันที่ (ปลอดภัยกับทุกโซน)
                      และเก็บค่าดิบไว้ใน tooltip ให้ตรวจย้อนได้ · ขอฝั่งท่อเปลี่ยนชื่อเป็น `…AtUtc` แล้ว */}
               {basis === 'zort' && d.zortCollectedAt && (
-                <span className="text-gray-500" title={`ค่าที่ท่อส่งมา: ${d.zortCollectedAt} (ยังไม่ระบุโซนเวลา)`}>
-                  {' '}· คัดมาเมื่อ {thaiDate(d.zortCollectedAt)}
-                </span>
+                เหมือนZORT
+                  /* 📐 ZORT: "วันที่อัพเดทล่าสุด: <วัน>" (CEO 06:37 ส่วนอื่นของกล่องทำตาม ZORT) — วันของเรา = วันที่คัดค่ามาจาก ZORT (บอกใน title) */
+                  ? <span title={`วันที่คัดค่าชุดนี้มาจาก ZORT · ค่าที่ท่อส่งมา: ${d.zortCollectedAt} (ยังไม่ระบุโซนเวลา)`}>
+                      {' '}วันที่อัพเดทล่าสุด: <span data-zone-ink="1" data-zone="วันที่คัดค่ามา (คนละวันกับภาพ ZORT)">{thaiDate(d.zortCollectedAt)}</span>
+                    </span>
+                  : <span className="text-gray-500" title={`ค่าที่ท่อส่งมา: ${d.zortCollectedAt} (ยังไม่ระบุโซนเวลา)`}>
+                      {' '}· คัดมาเมื่อ {thaiDate(d.zortCollectedAt)}
+                    </span>
               )}
               {/* ⚠️ ZORT เขียน "วันที่อัพเดทล่าสุด: 2 ก.ย. 2026 08:33" ตรงนี้ + ปุ่มอัพเดท
                   ของเราไม่มีเวลานั้นให้แสดง เพราะเลขคิดสดจากทะเบียนสินค้าในคลังเงาทุกครั้งที่เปิดจอ
@@ -293,7 +298,8 @@ export default function CoreCategoriesPage() {
               </span>}
             </p>
             {/* 📱 ปุ่มสลับวิธีคิดมูลค่าสามปุ่มกว้างเกินจอ 375 (หน้ากว้าง 391 · 21 ต.ค. 2569) ⇒ ตัดบรรทัดได้ ไม่ล้นจอ */}
-            <div className="flex flex-wrap items-center gap-1.5 max-w-full">
+            {/* CEO 06:37: คำสั่งเจ้าของร้าน 3 ก.ย. ชนะกติกา ⓘ — คงปุ่มไว้ตามเดิม โซนเฉพาะกลุ่มปุ่ม */}
+            <div data-zone="ปุ่มฐานมูลค่า 3 แบบ — เจ้าของร้านสั่งเก็บ 3 ก.ย. 2569" className="flex flex-wrap items-center gap-1.5 max-w-full">
               <button
                 onClick={() => setBasis('zort')}
                 className={`text-[12.5px] rounded-full px-3 py-1 border ${
@@ -425,7 +431,7 @@ export default function CoreCategoriesPage() {
                         ? <span className="text-gray-300">—</span>
                         : val(availOf(r), onhandOf(r) === availOf(r))}
                     </td>
-                    <td className={`${TD} text-right`}>
+                    <td className={`${TD} ${เหมือนZORT ? 'text-left' : 'text-right'}`}>
                       <RowMenu
                         items={[
                           // ลำดับตาม ZORT (⋮ หมวดหมู่: ปักหมุด · ดูภาพรวม · แก้ไข · ลบ) — เรามีเฉพาะที่ทำได้จริง
@@ -520,8 +526,8 @@ export default function CoreCategoriesPage() {
             </BulkBar>
           )}
 
-          {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) */}
-          <div className="mt-3 flex items-center gap-2">
+          {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) · โหมด ZORT ห่างตัวแบ่งหน้า 24 + ท้าย 5 (ภาพ 29 พ.ย.) */}
+          <div className={`${เหมือนZORT ? 'mt-[24px] mb-[5px]' : 'mt-3'} flex items-center gap-2`}>
             {/* 📤 ZORT มี "Export to Excel" ที่จอนี้ (อ่านจากจอจริง 15 ก.ย. 2569: `exportfile()`)
                 ⇒ ใช้ปุ่มกลางตัวเดิม ไม่เขียนตัวส่งออกใหม่
                 🔴 **ไฟล์ต้องบอกว่าคิดมูลค่าจากฐานไหน และคัดมาเมื่อไหร่**
