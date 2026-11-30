@@ -72,21 +72,22 @@ export default function SettingsProfilePage() {
         /* 📐 ผังตาม DOM ZORT /User/Profile (วัด 30 พ.ย. 2569 ที่ 1440): ป้าย x498 กว้าง 158 · ช่อง x670 กว้าง 443 ·
            แถว y301/361/408/455 · หัวตอน y253/537 · ปุ่มบันทึกกลาง y702 · ค่าในช่องเป็นบัญชีหลังร้านเรา (data-zone — ต่างโดยตั้งใจ) */
         <div className={`${การ์ด} !mt-0 font-['Kanit','Boon',sans-serif]`}>
-          <div className="relative pl-[266px] pr-6 pt-[34px] pb-[12px] text-[#3e3e3e]">
-            <div className="w-[615px] text-center">
+          {/* 📐 พิกัดของ ZORT ใช้เฉพาะจอกว้าง (xl) — จอแคบหดตามจอ ไม่ล้นการ์ด (ผู้ตรวจ 20:07 ข้อ 2) */}
+          <div className="relative pl-4 xl:pl-[266px] pr-4 xl:pr-6 pt-[34px] pb-[15px] text-[#3e3e3e]">
+            <div className="w-full xl:w-[615px] text-center">
               <div className="flex justify-center h-[60px] items-center"><span data-zone="รูปโปรไฟล์บัญชี (ของเราไม่มีรูปบัญชี ไม่ก๊อปโลโก้ ZORT — CEO อนุมัติ 19:42)" className="inline-flex w-[100px] h-[60px] items-center justify-center"><StMark size={90} /></span></div>
-              <span className="inline-flex items-center gap-1 mt-[26px] text-[14px] text-[#337ab7] cursor-not-allowed" title="ระบบเรายังไม่เก็บรูปบัญชี">🗑 ลบรูปภาพ</span>
+              <span className="inline-flex items-center gap-1 mt-[26px] text-[14px] text-[#337ab7] cursor-not-allowed" aria-disabled="true" title="ระบบเรายังไม่เก็บรูปบัญชี">🗑 ลบรูปภาพ</span>
             </div>
             <หัวZ>ข้อมูลส่วนตัว</หัวZ>
-            <แถวZORT ป้าย="ชื่อผู้ใช้งาน" สูง={60}><input data-zone="ค่าบัญชี (บัญชีหลังร้านเรา — ต่างโดยตั้งใจ)" className="w-[443px] h-[40px] border border-[#ced4da] rounded px-3 text-[14px] bg-white" readOnly value={role === 'admin' ? 'แอดมิน (เจ้าของร้าน)' : w?.name || (role === 'staff' ? 'พนักงาน' : '-')} /></แถวZORT>
-            <แถวZORT ป้าย="อีเมล"><span className="flex w-[443px] justify-between pt-[2px] text-[14px]"><span data-zone="ค่าบัญชี (บัญชีหลังร้านเรา — ต่างโดยตั้งใจ)" className="text-gray-400">ไม่มีในระบบเรา</span><span className="text-[#337ab7] cursor-not-allowed" title="บัญชีระบบเราผูกกับรหัสผ่าน ไม่ใช่อีเมล">ยืนยันอีเมล</span></span></แถวZORT>
-            <แถวZORT ป้าย="รหัสผ่าน"><span className="flex w-[443px] justify-between pt-[2px] text-[14px]"><span>******</span><span className="text-[#337ab7] cursor-not-allowed" title="เปลี่ยนรหัสที่หน้าผู้ใช้งาน (เจ้าของร้าน)">✎ เปลี่ยนรหัสผ่าน</span></span></แถวZORT>
-            <แถวZORT ป้าย="รหัสยืนยันสองขั้นตอน"><span className="inline-block w-[60px] h-[34px] rounded-full bg-[#ccc] relative cursor-not-allowed" title="ไม่มีในระบบเรา"><span className="absolute left-[4px] top-[4px] w-[26px] h-[26px] rounded-full bg-white" /></span></แถวZORT>
+            <แถวZORT ป้าย="ชื่อผู้ใช้งาน" สูง={60}><input data-zone="ค่าบัญชี (บัญชีหลังร้านเรา — ต่างโดยตั้งใจ)" className="w-full max-w-[443px] xl:w-[443px] h-[40px] border border-[#ced4da] rounded px-3 text-[14px] bg-white" readOnly value={role === 'admin' ? 'แอดมิน (เจ้าของร้าน)' : w?.name || (role === 'staff' ? 'พนักงาน' : role === 'account' ? 'ฝ่ายบัญชี' : '-')} /></แถวZORT>
+            <แถวZORT ป้าย="อีเมล"><span className="flex w-full max-w-[443px] xl:w-[443px] justify-between pt-[2px] text-[14px]"><span data-zone="ค่าบัญชี (บัญชีหลังร้านเรา — ต่างโดยตั้งใจ)" className="text-gray-400">ไม่มีในระบบเรา</span><span className="text-[#337ab7] opacity-50 cursor-not-allowed" aria-disabled="true" title="ยังไม่มีอีเมลให้ยืนยัน — บัญชีระบบเราผูกกับรหัสผ่าน ไม่ใช่อีเมล">ยืนยันอีเมล</span></span></แถวZORT>
+            <แถวZORT ป้าย="รหัสผ่าน"><span className="flex w-full max-w-[443px] xl:w-[443px] justify-between pt-[2px] text-[14px]"><span>******</span><Link href="/core/settings-users" className="text-[#337ab7] hover:underline" title="เปลี่ยนรหัสที่หน้าผู้ใช้งาน (เจ้าของร้าน)">✎ เปลี่ยนรหัสผ่าน</Link></span></แถวZORT>
+            <แถวZORT ป้าย="รหัสยืนยันสองขั้นตอน"><span role="switch" aria-checked="false" aria-disabled="true" aria-label="รหัสยืนยันสองขั้นตอน (ไม่มีในระบบเรา)" className="inline-block w-[60px] h-[34px] rounded-full bg-[#ccc] relative cursor-not-allowed" title="ไม่มีในระบบเรา"><span className="absolute left-[4px] top-[4px] w-[26px] h-[26px] rounded-full bg-white" /></span></แถวZORT>
             <หัวZ ห่างบน>ตั้งค่าอื่นๆ</หัวZ>
-            <แถวZORT ป้าย="ลายเซ็นอิเล็กทรอนิกส์"><span className="text-[15px] font-light text-[#337ab7] cursor-not-allowed" title="ไม่มีในระบบเรา">เพิ่มรูปภาพ</span></แถวZORT>
+            <แถวZORT ป้าย="ลายเซ็นอิเล็กทรอนิกส์"><span className="text-[15px] font-light text-[#337ab7] cursor-not-allowed" aria-disabled="true" title="ไม่มีในระบบเรา">เพิ่มรูปภาพ</span></แถวZORT>
             <แถวZORT ป้าย="ภาษา" สูง={70}><select disabled className="w-[200px] h-[40px] border border-[#ced4da] rounded px-3 text-[14px] bg-white"><option>ภาษาไทย</option></select></แถวZORT>
-            <div className="w-[601px] text-center">
-              <button type="button" disabled title="จอนี้อ่านอย่างเดียว — บัญชีหลังร้านเรา ไม่ใช่บัญชี ZORT" className="rounded-full w-[101px] h-[42px] text-[16px] text-white bg-[#4165ed] cursor-not-allowed">บันทึก</button>
+            <div className="w-full xl:w-[601px] text-center">
+              <button type="button" disabled title="จอนี้อ่านอย่างเดียว — บัญชีหลังร้านเรา ไม่ใช่บัญชี ZORT" className="rounded-full w-[101px] h-[42px] text-[16px] text-white bg-[#4165ed] cursor-not-allowed" aria-disabled="true">บันทึก</button>
             </div>
           </div>
         </div>
