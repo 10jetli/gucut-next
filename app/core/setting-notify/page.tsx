@@ -251,7 +251,7 @@ export default function SettingNotifyPage() {
           ))}
           <div className="flex items-center gap-3 mt-[33px]">
             <button type="button" disabled title="ZORT ไม่มี API ตั้งค่าการแจ้งเตือน — ยังไม่บันทึกเข้า ZORT" className="rounded-full w-[101px] h-[42px] text-[16px] text-white bg-[#4165ed] cursor-not-allowed">บันทึก</button>
-            <span className="text-[12px] text-amber-800">โหมดดูตัวอย่าง ยังไม่บันทึกเข้า ZORT (ZORT ไม่มี API ตั้งค่านี้)</span>
+            <span data-zone="ป้ายโหมดดูตัวอย่าง (CEO สั่งให้บอกว่ายังไม่บันทึกเข้า ZORT — อนุมัติโซน 20:26)" className="text-[12px] text-amber-800">โหมดดูตัวอย่าง ยังไม่บันทึกเข้า ZORT (ZORT ไม่มี API ตั้งค่านี้)</span>
           </div>
           </div>
         </div>
