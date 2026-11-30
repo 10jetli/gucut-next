@@ -68,7 +68,7 @@ export default function Sidebar({
   const กล่องท้ายเมนู = (
           <Link
             href="/web/status"
-            className={เหมือนZORT ? 'block rounded-[10px] bg-[#eff2fa] p-[10px] h-[160px] hover:bg-[#e6eaf6]' : 'block rounded-lg bg-white px-3 py-2.5 hover:bg-gray-50 transition-colors shadow-sm'}
+            className={เหมือนZORT ? 'relative block rounded-[10px] bg-[#eff2fa] p-[10px] h-[160px] hover:bg-[#e6eaf6]' : 'block rounded-lg bg-white px-3 py-2.5 hover:bg-gray-50 transition-colors shadow-sm'}
           >
             {/* 📐 ผังกล่องท้ายเมนูแบบ ZORT (ปุ่ม แจ้งเตือน | อัพเดต) — หุ่นนิ่ง · เนื้อหาเป็นสถานะระบบของเรา ไม่เขียนว่า 'ทุกระบบปกติ' เพราะไม่ได้ตรวจ */}
             {เหมือนZORT && (
@@ -78,7 +78,9 @@ export default function Sidebar({
               </span>
             )}
             {/* data-zone: ข้อความสถานะต่างจาก ZORT โดยตั้งใจ (CEO 30 พ.ย. 11:32) — ห้ามเขียน "ทุกระบบปกติ" เพราะไม่ได้ตรวจ */}
-            <span data-zone="ข้อความสถานะ (ต่างโดยตั้งใจ — ไม่เขียนว่าปกติโดยไม่ได้ตรวจ)" className="block">
+            {/* ZORT: ลิงก์ "ดูทั้งหมด" ฟ้า 10px กลางล่างกล่อง (วัด DOM 30 พ.ย.: ห่างปุ่ม 124px) — ทั้งกล่องเป็นลิงก์ไปจอสถานะอยู่แล้ว จึงเป็นตัวหนังสือ */}
+            {เหมือนZORT && <span className="absolute left-0 right-0 bottom-[12px] text-center text-[10px] font-light text-[#007bff]">ดูทั้งหมด</span>}
+            <span data-zone="ข้อความสถานะ (ต่างโดยตั้งใจ — ไม่เขียนว่าปกติโดยไม่ได้ตรวจ)" className={เหมือนZORT ? "block h-[66px]" : "block"}>{/* สูงเท่าพื้นที่ข้อความสถานะ 3 บรรทัดของ ZORT ⇒ โซนครอบข้อความของทั้งสองฝั่ง ไม่เกินนั้น */}
             <p className="text-[12.5px] font-semibold text-gray-700">สถานะระบบ</p>
             {/* 🔴 **ห้ามเขียนจำนวนเรื่องที่ตรวจตายตัวตรงนี้** (แก้ 6 ก.ย. 2569)
                 เดิมเขียน "24 เรื่อง" · ของจริงตอนนี้ 33 (นับ `check(` ใน status.mjs ฝั่งท่อ)
