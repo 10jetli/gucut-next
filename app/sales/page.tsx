@@ -387,8 +387,8 @@ function TrendChart({ daily, kind }: { daily: Report['daily']; kind: 'line' | 'b
   /* 📐 โหมดเหมือน ZORT: เส้นล้วนวาดแบบ ZORT (แกนตั้ง · เส้นตาราง · คำอธิบายเส้น · ป้ายวันเอียง) — เลขชุดเดียวกัน · ชนิดแท่งยังเป็นของเดิม */
   if (เหมือนZORT && kind === 'line') {
     /* 📐 ภาพ ZORT 29 พ.ย. 2569 (02-รายงาน-ยอดขาย): กราฟยอดขายมีจุดกลมทุกค่า + จุดบนคำอธิบายเส้น ⇒ เปิด จุด (แกนเริ่ม 0 · ป้ายแนวนอนเมื่อ ≤6 จุด มาจากตัวร่วม) */
-    return <ZortLineChart จุด legend="ยอดขายรวม" ป้ายกำกับ="กราฟเส้นยอดขายรายวัน"
-      points={daily.map((d) => ({ label: ป้ายช่วงZORT(String(d.date ?? '')), value: d.sales }))} />
+    return <div className="w-[528px] max-w-full"><ZortLineChart จุด กว้างวิว={528} legend="ยอดขายรวม" ป้ายกำกับ="กราฟเส้นยอดขายรายวัน"
+      points={daily.map((d) => ({ label: ป้ายช่วงZORT(String(d.date ?? '')), value: d.sales }))} /></div>  /* ZORT /Dashboard/SalesReport ที่ 1440: svg 528×300 (DOM 1 ธ.ค.) */
   }
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img"
@@ -903,7 +903,7 @@ export default function SalesReportPage() {
           type="button"
           onClick={() => setAdvOpen((v) => !v)}
           /* โหมดเหมือน ZORT: ลิงก์สีเทาแบบ ZORT (เหมือนจอยอดซื้อ) */
-          className={`text-[12.5px] hover:underline ${เหมือนZORT ? 'text-gray-400' : 'text-blue-600'}`}
+          className={`hover:underline ${เหมือนZORT ? 'text-[14px] text-[#868e96]' : 'text-[12.5px] text-blue-600'}`}
         >
           ค้นหาขั้นสูง
         </button>
