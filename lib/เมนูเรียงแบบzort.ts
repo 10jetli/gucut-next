@@ -26,6 +26,11 @@ const แพ็คเกจ: NavItem = { icon: '🎁', label: 'แพ็คเ�
   { href: '/core/soon/zort-package-history', label: 'ประวัติการสั่งซื้อ' },
 ] }
 export const ชื่อกลุ่มเสริม = 'เมนูเสริม GUCUT'
+/** ลูกเมนูที่ ZORT มีแต่เมนูปกติของเราใช้ชื่ออื่น ⇒ เติมเฉพาะโหมด ZORT (ลิงก์ไปจอที่มีอยู่แล้ว ไม่ลบ/เปลี่ยนชื่อเมนูเดิม)
+ *  'สร้างรายการขาย' → /core/sales/new — CEO ตัดสิน 30 พ.ย. 22:56 ข้อ 1 (POS คงอยู่เมนูเสริมตามเดิม) */
+const เติมโหมดZORT: Record<string, NavChild[]> = {
+  'รายการขาย': [{ href: '/core/sales/new', label: 'สร้างรายการขาย' }],
+}
 
 export function เรียงแบบZORT(items: NavItem[]): NavItem[] {
   /* 🚫 กลุ่มที่ ZORT ไม่มี (เช่น 🚀 JET) **คงตำแหน่งเดิมในรายการ** — ท่านประธานสั่ง 30 พ.ย. 18:12 'ห้ามยุ่งกับเมนูนี้'
@@ -37,7 +42,11 @@ export function เรียงแบบZORT(items: NavItem[]): NavItem[] {
   for (const i of items) {
     const ลูก = ลูกZORT.get(i.label)
     if (ลูก && i.children) {
-      ออก.push({ ...i, children: i.children.filter((c) => ลูก.includes(c.label)) })
+      const มี = i.children.filter((c) => ลูก.includes(c.label))
+      const เติม = (เติมโหมดZORT[i.label] ?? []).filter((c) => !มี.some((m) => m.label === c.label))
+      /* เรียงตามลำดับเมนูของ ZORT */
+      const เรียง = [...เติม, ...มี].sort((a, b) => ลูก.indexOf(a.label) - ลูก.indexOf(b.label))
+      ออก.push({ ...i, children: เรียง })
       เสริม.push(...i.children.filter((c) => !ลูก.includes(c.label)))
     } else if (ลูก || i.children) {
       ออก.push(i)  // กลุ่ม ZORT ที่ไม่มีลูก · หรือกลุ่มที่ ZORT ไม่มี (JET) — คงไว้ที่เดิม ไม่แตะ
