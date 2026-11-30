@@ -70,7 +70,7 @@ interface Resp {
   /** เงื่อนไขที่ท่อ **ใช้จริง** — มีไว้ให้จอตรวจว่าที่ขอไปกับที่ได้มาตรงกันไหม
    *  🔴 กฎประจำโปรเจกต์: **ตอบ 200 ไม่ได้แปลว่าทำให้** ⇒ ถ้าท่อบอกมาแล้ว จอต้องเอามาเทียบ
    *  ⚠️ ท่อรุ่นก่อนไม่มีช่องนี้ (undefined) ⇒ ห้ามถือว่า "ไม่ตรง" ต้องข้ามการตรวจไปเฉย ๆ */
-  applied?: { q?: string | null; limit?: number | null; offset?: number | null; from?: string | null; to?: string | null
+  applied?: { status?: string | null; q?: string | null; limit?: number | null; offset?: number | null; from?: string | null; to?: string | null
     /** ท่อรุ่นที่เรียงได้ (CTO 20 ต.ค. 2569 · 7 ช่อง date number vendor status amount payment warehouse) สะท้อนสามคีย์นี้
      *  🔑 มีคีย์ sortDefaulted = ท่อรองรับ · เชื่อว่าเรียงจริงเฉพาะ sortDefaulted === false */
     sort?: string | null; dir?: string | null; sortDefaulted?: boolean }
@@ -171,6 +171,9 @@ export default function CorePurchasesPage() {
       if (f) qs.set('from', f)
       if (t) qs.set('to', t)
       if (storeId) qs.set('store', storeId)
+      /* 🔀 ท่อรับ status แล้ว (CEO 30 พ.ย. 18:00 · caca241f) ⇒ ส่งไปให้กรอง+นับ+แบ่งหน้าที่เซิร์ฟเวอร์
+         ⚠️ เชื่อผลก็ต่อเมื่อ applied.status สะท้อนค่าที่ขอกลับมา — ท่อรุ่นเก่าเมิน (คืน undefined) ⇒ ถอยไปกรองในเครื่อง */
+      if (tabId !== 'all') qs.set('status', tabId)
       if (q.trim()) qs.set('q', q.trim())
       if (เรียงRef.current) { qs.set('sort', เรียงRef.current.sort); qs.set('dir', เรียงRef.current.dir) }
       const res = await fetch(`/api/web/core?${qs}`)
@@ -210,7 +213,9 @@ export default function CorePurchasesPage() {
     if (กรอง.ถึง.trim() && !(Number.isFinite(ม) && ม <= Number(กรอง.ถึง))) return false
     return true
   }
-  const rows = (tab === 'all' ? allRows : allRows.filter((r) => (r.status ?? '') === tab)).filter(ผ่านตัวกรอง)
+  /** ท่อกรองสถานะให้จริงไหม — ตรวจจาก applied.status ที่ท่อสะท้อนกลับ (ห้ามเดาจากว่าส่งไปแล้ว) */
+  const ท่อกรองสถานะ = tab === 'all' || data?.applied?.status === tab
+  const rows = (ท่อกรองสถานะ ? allRows : allRows.filter((r) => (r.status ?? '') === tab)).filter(ผ่านตัวกรอง)
   const คลังที่มี = Array.from(new Set(allRows.map((r) => r.warehouse).filter((w): w is string => !!w))).sort()
   /** ค่าสถานะชำระเงินที่มีจริงในแถวที่โหลดมา (แถวมี payment_status · วัด 15 ต.ค. 2569) — ป้ายจากทะเบียนคำ ZORT ไม่พิมพ์ค่าดิบ */
   const ชำระที่มี = Array.from(new Set(allRows.map((r) => r.payment_status).filter((w): w is string => !!w))).sort()
@@ -221,7 +226,7 @@ export default function CorePurchasesPage() {
   const loadedAll = ขอบเขตกรอง.ขอบเขต === 'ครบ'
   /* 🔴 ผู้ตรวจ GPT ชี้ 15:51: อยู่แท็บ/กรอง ⇒ กรองในเครื่อง แล้วแบ่งหน้าด้วย offset ของข้อมูลดิบ = แถวซ้ำ/ข้ามได้
      ⇒ กรองอยู่: ดึงจาก offset 0 ครั้งเดียว แล้วแบ่งหน้าในเครื่องบนชุดที่กรองแล้ว (หน้ากรอง) · ไม่กรอง: แบ่งหน้าที่ท่อเหมือนเดิม */
-  const กรองในเครื่อง = tab !== 'all' || กรองอยู่
+  const กรองในเครื่อง = !ท่อกรองสถานะ || กรองอยู่  // ท่อกรองสถานะแล้ว + ไม่มีตัวกรองขั้นสูง ⇒ แบ่งหน้าที่เซิร์ฟเวอร์
   /* แบ่งหน้าตอนกรองในเครื่องใช้ฟังก์ชันกลางที่มีเทส (lib/client-filter-scope.ts · CEO 17:57: แก้ที่ราก ไม่แก้ทีละจุด) */
   const ผลหน้ากรอง = หน้าในเครื่อง({ แถวที่กรอง: rows, หน้า: หน้ากรอง, ต่อหน้า: perPage, โหลดมา: allRows.length, ทั้งหมด: data?.total })
   const แสดง = กรองในเครื่อง ? ผลหน้ากรอง.แถว : rows.slice(0, perPage)  // แถวที่อยู่บนจอหน้านี้
