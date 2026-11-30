@@ -165,6 +165,8 @@ const วันครบ = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && Numbe
 /* ZORT: หัวคอลัมน์ที่เรียงได้เป็นสีลิงก์ (ภาพ /Dashboard/BuyReport) */
 const หัวฟ้า = เหมือนZORT ? '!text-[#337ab7]' : ''
 
+const zw3 = (n: number) => (เหมือนZORT ? { width: n } : undefined)  // ความกว้างคอลัมน์ตามภาพ ZORT /Dashboard/BuyReport
+
 export default function BuyReportPage() {
   const [rows, setRows] = useState<Po[] | null>(null)
   const [all, setAll] = useState<Resp | null>(null)
@@ -347,6 +349,19 @@ export default function BuyReportPage() {
     URL.revokeObjectURL(url)
   }
 
+  /** Download Excel ของการ์ดยอดซื้อรายสินค้า (ปุ่มขวาล่างแบบ ZORT) — ส่งออกแถวที่จอแสดงอยู่ตรง ๆ ไม่คิดเลขใหม่ */
+  function downloadItemsExcel() {
+    const head = [by === 'sku' ? 'รหัสสินค้า' : 'กลุ่ม', by === 'sku' ? 'สินค้า' : 'จำนวนรหัสในกลุ่ม', 'จำนวน', 'ยอดซื้อ (บาท)']
+    const body = itemRows.map((r) => [by === 'sku' ? (r.sku ?? '') : (r.groupKey ?? ''), by === 'sku' ? (r.name ?? '') : String(r.skus ?? ''), String(r.qty ?? ''), String(r.amount ?? '')])
+    const csv = [head, ...body].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')
+    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `ยอดซื้อรายสินค้า-${from}-ถึง-${to}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   const newest = (rows ?? []).reduce((a: string, r) => (r.po_date && r.po_date > a ? r.po_date : a), '')
 
   return (
@@ -366,11 +381,11 @@ export default function BuyReportPage() {
       <StoreEcho ขอ={store} ได้={all?.store} ท่อเลือกให้={all?.storeDefaulted} />
 
       {/* 📐 โหมดเหมือน ZORT (ภาพ /Dashboard/BuyReport 19 ต.ค. 2569): บรรทัดช่วงวัน Kanit 24 ห่างหัวจอ ~24 */}
-      <div className={เหมือนZORT ? 'flex flex-wrap items-center gap-x-6 gap-y-2 mt-[28px] mb-6' : 'flex flex-wrap items-center gap-3 -mt-1 mb-4'}>
+      <div className={เหมือนZORT ? 'flex flex-wrap items-center gap-x-[17px] gap-y-2 mt-[32px] mb-[29px]' : 'flex flex-wrap items-center gap-3 -mt-1 mb-4'}>
         <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[20px] leading-[30px] font-normal text-[#3e3e3e]" : 'text-[17px] font-semibold text-gray-800'}>
           {เหมือนZORT && from === ต้นเดือนแบบZORT(3) ? <>ย้อนหลัง 3 เดือน ({thaiShort(from)} - {thaiShort(to)})</> : <>{thaiShort(from)} – {thaiShort(to)}</>}
         </p>
-        <button onClick={() => setAdv((v) => !v)} className={`text-[12.5px] hover:underline ${เหมือนZORT ? 'text-gray-400' : 'text-blue-600'}`}>
+        <button onClick={() => setAdv((v) => !v)} className={`hover:underline ${เหมือนZORT ? 'text-[14px] text-[#868e96]' : 'text-[12.5px] text-blue-600'}`}>{/* ZORT: 14px #868e96 (DOM 1 ธ.ค.) */}
           ค้นหาขั้นสูง
         </button>
         {เหมือนZORT && store === 'z2' && <div className="ml-auto min-w-0"><StorePicker value={store} disabled={loading}
@@ -439,7 +454,7 @@ export default function BuyReportPage() {
         <>
           {/* 📐 โหมดเหมือน ZORT: การ์ดคู่สูงอย่างน้อย 426 ตามภาพ ZORT (การ์ดกราฟของ ZORT สูงคงที่ แม้ข้อมูลน้อย) */}
           <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] [&>*]:min-h-[426px]' : 'grid grid-cols-1 lg:grid-cols-2 gap-4'}>
-            <Card>
+            <Card padded={!เหมือนZORT} className={เหมือนZORT ? 'px-5 py-[14px]' : ''}>
               {เหมือนZORT ? <div className="mb-1"><ZortCardTitle รูป="฿">สรุปยอดซื้อ</ZortCardTitle></div> : <div className="flex items-center gap-2 mb-1">
                 <span className="w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center text-[15px]">🛒</span>
                 <p className="text-[15px] font-semibold text-gray-900">สรุปยอดซื้อ</p>
@@ -452,7 +467,7 @@ export default function BuyReportPage() {
                       {fmtMoney(หัวยอด)}<span className="text-[15px] text-gray-500 font-normal"> บาท</span>
                     </p>
                   )
-                  : <p className={`${เหมือนZORT ? "text-[40px]" : "text-[30px]"} font-bold text-blue-600 leading-none`}>ไม่มียอดซื้อ</p>}
+                  : <p className={`${เหมือนZORT ? "font-['Kanit',sans-serif] text-[36px] font-semibold text-[#337ab7] leading-[44px]" : "text-[30px] font-bold text-blue-600 leading-none"}`}>ไม่มียอดซื้อ</p>}
                 {/* โหมดเหมือน ZORT: การ์ดมีแค่ยอด — บรรทัดนับใบอยู่หลังปุ่ม ⓘ · มีคำเตือนเมื่อไหร่โชว์เสมอ */}
                 <p className={`text-[12.5px] text-gray-500 mt-2 ${เหมือนZORT && !cutRows && !(voided.length > 0 && !หักยกเลิกได้) ? 'zort-note' : ''}`}>
                   {fmtNum(จำนวนใบหัว)} ใบ ในช่วงที่เลือก
@@ -468,8 +483,8 @@ export default function BuyReportPage() {
               </div>
             </Card>
 
-            <Card>
-              <div className="flex items-center justify-between gap-2 mb-2">
+            <Card padded={!เหมือนZORT} className={เหมือนZORT ? 'px-[13px] py-[11px]' : ''}>{/* ZORT: การ์ดรายงานช่องในข้าง 13 (DOM 1 ธ.ค.: การ์ด x835 กราฟ x848) */}
+              <div className={`flex items-center justify-between gap-2 ${เหมือนZORT ? 'mb-[25px]' : 'mb-2'}`}>
                 {เหมือนZORT ? <ZortCardTitle รูป="↗">รายงาน</ZortCardTitle> : <div className="flex items-center gap-2">
                   <span className="w-7 h-7 rounded-lg bg-sky-50 flex items-center justify-center text-[15px]">📈</span>
                   <p className="text-[15px] font-semibold text-gray-900">รายงาน</p>
@@ -499,7 +514,7 @@ export default function BuyReportPage() {
               {chartView === 'cat'
                 ? <CategorySeriesChart data={catSeries.data} err={catSeries.err} />
                 /* 📐 โหมดเหมือน ZORT: กราฟเส้นแบบ ZORT มีจุด (DOM /Dashboard/BuyReport 21 ต.ค. 2569: svg 449×300 · คำอธิบาย ยอดซื้อรวม · ป้ายเดือนเอียง) — ตัวร่วมกับจอยอดขาย */
-                : เหมือนZORT ? <ZortLineChart จุด legend="ยอดซื้อรวม" ป้ายกำกับ="กราฟยอดซื้อ" points={points} /> : <BuyChart points={points} />}
+                : เหมือนZORT ? <div className="w-[528px] max-w-full"><ZortLineChart จุด กว้างวิว={528} legend="ยอดซื้อรวม" ป้ายกำกับ="กราฟยอดซื้อ" points={points} /></div> : <BuyChart points={points} />}
               {chartView === 'total' && กราฟ.โครงขาด && (
                 <p className="text-[12.5px] text-amber-800 mt-1">
                   ⚠️ <b>ช่วงวันที่เลือกยาวเกินที่กราฟไล่ได้</b> — โครงเวลาถูกตัดที่ 400 ช่อง
@@ -548,8 +563,8 @@ export default function BuyReportPage() {
           )}
 
           {/* ── ตารางยอดซื้อรายสินค้าแบบ ZORT ── */}
-          <Card padded={false} className={เหมือนZORT ? 'mt-[30px]' : 'mt-4'}>
-            <div className="flex flex-wrap items-center gap-3 px-4 md:px-5 pt-4 pb-2">
+          <Card padded={false} className={เหมือนZORT ? 'mt-[42px]' : 'mt-4'}>
+            <div className={`flex flex-wrap items-center gap-3 px-4 md:px-5 ${เหมือนZORT ? 'pt-[20px] pb-[20px]' : 'pt-4 pb-2'}`}>
               {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="▥">ยอดซื้อ</ZortCardTitle></div> : <div className="flex items-center gap-2 mr-auto">
                 <span className="w-7 h-7 rounded-lg bg-violet-50 flex items-center justify-center text-[15px]">📊</span>
                 <p className="text-[15px] font-semibold text-gray-900">ยอดซื้อ</p>
@@ -631,26 +646,27 @@ export default function BuyReportPage() {
                 <thead className="bg-white border-b border-gray-200">
                   <tr>
                     {/* หัวคอลัมน์เปลี่ยนตามการจัดกลุ่ม — ไม่งั้นคนอ่านว่า "รหัสสินค้า" แต่เห็นชื่อหมวด */}
-                    <th className={`${TH_KANIT} ${หัวฟ้า}`}>{
+                    <th className={`${TH_KANIT} ${หัวฟ้า}`} style={zw3(264)}>{
                       by === 'sku' ? 'รหัสสินค้า'
                         : by === 'category' ? 'หมวดหมู่'
                           : by === 'vendor' ? 'ผู้ติดต่อ (ผู้ขาย)' : 'คลัง / สาขา'
                     }</th>
-                    <th className={`${TH_KANIT} ${หัวฟ้า}`}>{by === 'sku' ? 'สินค้า' : 'จำนวนรหัสในกลุ่ม'}</th>
-                    <th className={`${THR_KANIT} ${หัวฟ้า}`}>จำนวน</th>
-                    <th className={`${THR_KANIT} ${หัวฟ้า}`}>ยอดซื้อ (บาท)</th>
-                    <th className={THR_KANIT}>ยอดซื้อ (%)</th>
+                    <th className={`${TH_KANIT} ${หัวฟ้า}`} style={zw3(200)}>{by === 'sku' ? 'สินค้า' : 'จำนวนรหัสในกลุ่ม'}</th>
+                    <th className={`${THR_KANIT} ${หัวฟ้า}`} style={zw3(172)}>จำนวน</th>
+                    <th className={`${THR_KANIT} ${หัวฟ้า}`} style={zw3(342)}>ยอดซื้อ (บาท)</th>
+                    <th className={THR_KANIT} style={zw3(81)}>ยอดซื้อ (%)</th>
+                    {เหมือนZORT && <th className={THR_KANIT} aria-hidden />}{/* ZORT: คอลัมน์ว่างท้าย (ภาพ /Dashboard/BuyReport 29 พ.ย.: หัวคอลัมน์จบที่ x1289) */}
                   </tr>
                 </thead>
                 <tbody>
                   {itemRows.length === 0 && (
                     <EmptyState
-                      cols={5}
+                      cols={เหมือนZORT ? 6 : 5}
                       icon={itemsErr ? '⚠️' : เหมือนZORT ? '' : '📦'}
                       title={itemsErr ? 'ดึงรายการสินค้าในใบซื้อไม่ได้' : 'ไม่มีข้อมูล'}
                       detail={itemsErr
                         ? `ตารางนี้ว่างเพราะระบบถามข้อมูลไม่สำเร็จ ไม่ใช่เพราะไม่เคยซื้อสินค้า — ${itemsErr}`
-                        : (itemQ ? 'ไม่พบสินค้าที่ค้นหา' : 'ยังไม่มีรายการสินค้าในใบซื้อ')} />
+                        : เหมือนZORT ? undefined : (itemQ ? 'ไม่พบสินค้าที่ค้นหา' : 'ยังไม่มีรายการสินค้าในใบซื้อ')} />
                   )}
                   {itemRows.map((r) => (
                     /* 🔴 โหมดจัดกลุ่ม (by≠sku) ท่อส่ง `groupKey` มาแทนรหัส/ชื่อ
@@ -687,11 +703,17 @@ export default function BuyReportPage() {
                           ? `${((r.amount / itemsTotal) * 100).toFixed(1)}%`
                           : <span className="text-gray-300">—</span>}
                       </td>
+                      {เหมือนZORT && <td aria-hidden />}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </TableWrap>
+            {เหมือนZORT && (
+              <div className="flex justify-end px-5 pb-[18px] -mt-[16px] relative">{/* ZORT: Download Excel ขวาล่างในการ์ดรายสินค้า (ภาพ /Dashboard/BuyReport 29 พ.ย.) */}
+                <button onClick={downloadItemsExcel} disabled={itemRows.length === 0} className={`${ZORT_EXPORT_BTN} disabled:cursor-not-allowed`} title={itemRows.length === 0 ? 'ยังไม่มีแถวให้ส่งออก' : undefined}><ไอคอนไฟล์ />Download Excel</button>
+              </div>
+            )}
 
             {/* 🔴 **ห้ามตัดแถวเงียบ** — บรรทัดสรุปข้างบนบอก 217 รหัส แต่ตารางมี 200 แถว
                 บรรทัดสรุปที่ถูก + ตารางที่ไม่ครบ = อ่านแล้วเข้าใจผิดว่าเห็นครบทุกรหัสแล้ว

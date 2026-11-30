@@ -6,7 +6,7 @@ import { ขั้นแกน, ย่อเลข } from './ZortBarChart'
 
 export interface LinePoint { label: string; value: number }
 
-export default function ZortLineChart({ points, legend, xTitle = 'ช่วงเวลา', ป้ายกำกับ, จุด = false }: {
+export default function ZortLineChart({ points, legend, xTitle = 'ช่วงเวลา', ป้ายกำกับ, จุด = false, กว้างวิว = 449 }: {
   points: LinePoint[]
   /** ชื่อเส้นเหนือกราฟ เช่น "ยอดขายรวม" */
   legend: string
@@ -15,8 +15,10 @@ export default function ZortLineChart({ points, legend, xTitle = 'ช่วง�
   ป้ายกำกับ: string
   /** จุดกลมทุกค่า + จุดบนคำอธิบายเส้น — แบบกราฟของ ZORT (ภาพ /Dashboard/BuyReport และ /Dashboard/SalesReport 29 พ.ย. 2569 มีจุดทั้งคู่) */
   จุด?: boolean
+  /** ความกว้าง viewBox — ZORT /Dashboard/BuyReport svg 528×300 (วัด 1 ธ.ค.) · ค่าตั้งต้น 449 = SalesReport · สูงคงที่ 300 */
+  กว้างวิว?: number
 }) {
-  const W = 449, H = 300, L = 72, R = 443, T = 59, B = 243
+  const W = กว้างวิว, H = 300, L = 72, R = กว้างวิว - 6, T = 59, B = 243
   /* ZORT วาดแกน 0–40 ตอนทุกค่าเป็นศูนย์ (ภาพ /Dashboard/BuyReport 29 พ.ย. 2569) */
   const max = points.every((p) => !p.value) ? 40 : Math.max(1, ...points.map((p) => p.value))
   const ขั้น = ขั้นแกน(max, 4)
