@@ -711,7 +711,7 @@ export default function LedgerScreen({
 
       <TableWrap>
         <table className="w-full min-w-[720px]">
-          <thead className={`bg-white border-b border-gray-200 ${กรอบแคบ ? '[&_th]:!font-bold [&_th]:!text-[#222] [&_th]:!py-[11px] [&_th]:!text-[14px]' : ''}`}>
+          <thead className={`bg-white ${เหมือนZORT && !กรอบแคบ ? '' : 'border-b border-gray-200'} ${กรอบแคบ ? '[&_th]:!font-bold [&_th]:!text-[#222] [&_th]:!py-[11px] [&_th]:!text-[14px]' : ''}`}>
             <tr>
               {/* เซลเพจของ ZORT ขึ้นต้นด้วยช่องติ๊ก ไม่มีเลขลำดับ (ภาพ /SalePage/List) */}
               {กรอบแคบ && เหมือนZORT
@@ -767,7 +767,7 @@ export default function LedgerScreen({
               {/* 📐 โหมดเหมือน ZORT (ภาพ /Product/Variantlist 19 ต.ค. 2569): กล่องว่างพื้นขาว (ไม่ใช่สีแถวสลับ) · ความสูงคง py-14 — ZORT สูงไม่เท่ากันทุกจอ (ลอง py-10: หลากคุณสมบัติดีขึ้น แต่คืนสินค้าให้ผู้ขาย/โอนเงินแย่ลง ⇒ ถอย) */}
               {/* 📏 โหมดเหมือน ZORT (DOM /Product/Variantlist 20 ต.ค. 2569): กล่องว่างช่องใน 30 บนล่าง · รูปโฟลเดอร์ ~98×85 ห่างหัวตาราง 38
                    · ข้อความ Boon 14 #868e96 ใต้รูป ~25 — รูปวาดเองเป็น SVG (ไม่ใช้ภาพของ ZORT) · ข้อความสถานะของเราคงเดิมทุกคำ */}
-              <td colSpan={cols.length + 1 + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0)} className={แถวเตี้ย ? 'py-4 text-center' : เหมือนZORT ? 'pt-[38px] pb-[30px] text-center !bg-white' : 'py-14 text-center'}>
+              <td colSpan={cols.length + 1 + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0)} className={แถวเตี้ย ? 'py-4 text-center' : เหมือนZORT ? `pt-[38px] ${ว่างZORT ? 'pb-[28px]' : 'pb-[25px]'} text-center !bg-white` : 'py-14 text-center'}>
                 {!แถวเตี้ย && (เหมือนZORT ? <รูปโฟลเดอร์ว่าง /> : <span className="text-[34px] block opacity-60">🗂️</span>)}
                 {เหมือนZORT && ว่างZORT && !zLoading && ((!zUnknown && !zErr) || (sumสั้นZORT && sumSeenAt)) ? (
                   /* 📏 วัด DOM ZORT /Fin/Transferlist 30 พ.ย.: ลิงก์ y410 สูง 23 · คำอธิบาย 14px y438 */
@@ -878,7 +878,8 @@ export default function LedgerScreen({
           ⚠️ ล็อกไว้ทั้งคู่ เพราะยังไม่มีข้อมูลให้แบ่งหน้า · โชว์ตามผังแต่ไม่แกล้งใช้ได้
              และ **ห้ามเขียนจำนวนเป็นเลข** เพราะเรายังไม่ได้นับอะไรเลย ศูนย์ของเรา = "ยังไม่รู้" */}
       {/* กรอบแคบ (เซลเพจ): ZORT ไม่มีแถบนี้ — ข้อความ ไม่เปิดเส้น อยู่ในแถวตารางว่างครบแล้ว ⇒ ไม่วาดซ้ำ */}
-      {!กรอบแคบ && <div className={`flex flex-wrap items-center justify-end gap-3 mt-3 ${เหมือนZORT ? 'order-first' : ''}`}>
+      {/* 📏 ZORT: แถบเลขหน้าห่างตาราง 20 (วัด DOM /Fin/Transferlist · /Product/Variantlist 30 พ.ย.) */}
+      {!กรอบแคบ && <div className={`flex flex-wrap items-center justify-end gap-3 ${เหมือนZORT ? 'order-first mt-[20px]' : 'mt-3'}`}>
         <span className={เหมือนZORT ? 'text-[14.5px] text-[#6c757d] mt-1' : 'text-[12.5px] text-gray-400'}>
                   {/* หลักฐาน+วันที่ยิงตรวจของคีย์นี้อยู่ในกล่อง "หลักฐาน:" ข้างบน (ทะเบียน 14 ก.ย. 2569) */}
           {/* 🔴 ต่อท่อแล้วต้องบอกจำนวนจริง — ปล่อยเป็น "ยังไม่ได้ดึงข้อมูล" ทั้งที่ดึงมาแล้ว

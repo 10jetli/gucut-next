@@ -12,6 +12,8 @@
 // ⚠️ **รอบแรกผมสรุปผิดว่าเมนูย่อยเป็นพื้นขาว** เพราะอ่านจากภาพเต็มความละเอียดต่ำ
 //    เจ้าของร้านส่งภาพครอปมาให้ถึงเห็นว่าเป็นบล็อกน้ำเงินเข้ม
 //    ⇒ บทเรียน: สีกับพื้นหลังต้องดูจากภาพครอปที่ชัดพอ อย่าสรุปจากภาพย่อทั้งหน้า
+import { เมนูZORT } from '@/lib/เมนูเรียงแบบzort'
+const กลุ่มของZORT = new Set([...เมนูZORT.map(([g]) => g), 'แพ็คเกจ'])
 import Link from 'next/link'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import NavIcon from './NavIcon'
@@ -110,7 +112,8 @@ export default function Sidebar({
             (() => {
               const open = !!openGroups[item.label] && !collapsed
               return (
-                <div key={item.label}>
+                /* data-zone: กลุ่มที่ ZORT ไม่มี (เมนูเสริม GUCUT · JET) = โซนยกเว้นที่ CEO อนุมัติ 30 พ.ย. 10:54 */
+                <div key={item.label} data-zone={เหมือนZORT && !กลุ่มของZORT.has(item.label) ? `เมนูที่ท่านสั่งเพิ่ม: ${item.label}` : undefined}>
                   <button
                     onClick={() => toggleGroup(item.label)}
                     title={item.label}
@@ -156,7 +159,7 @@ export default function Sidebar({
                         const cls = `flex items-center gap-1.5 ${เหมือนZORT ? 'py-[7px] pl-[50px]' : 'py-[7px] pl-10'} pr-3 text-[14px] leading-6 font-light transition-colors ${
                           active
                             ? 'text-white'
-                            : c.soon
+                            : c.soon && !เหมือนZORT /* โหมด ZORT: ZORT ไม่มีเมนูจาง ⇒ สีเดียวกัน · หน้าปลายทางยังบอกเองว่ายังไม่ได้ทำ */
                               ? 'text-white/40 hover:bg-white/5'
                               : 'text-white hover:bg-white/10'
                         }`
@@ -169,7 +172,7 @@ export default function Sidebar({
                             {(() => { const r = เหมือนZORT ? null : ป้ายของเส้นทาง(c.href); return r
                               ? <span className="text-[10px] shrink-0" title={r.หัว}>{r.dot}</span>
                               : null })()}
-                            {c.soon && !active && <span className="text-[10px] shrink-0">◦</span>}
+                            {c.soon && !active && !เหมือนZORT && <span className="text-[10px] shrink-0">◦</span>}
                           </>
                         )
                         return isStaticLink(c.href) ? (
