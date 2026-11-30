@@ -494,7 +494,7 @@ export default function CoreBundlesPage() {
                   <tr key={r.sku} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
                     <td className={TD_NO}>{offset + i + 1}</td>
                     {เหมือนZORT && <td className={TD_CHECK}><RowCheck label={`เลือก ${r.sku}`} checked={เลือก.เลือกอยู่(r)} onChange={(v) => เลือก.สลับ(r, v)} /></td>}
-                    <td className={`${TD} whitespace-nowrap text-gray-700 font-medium`}>{r.sku}</td>
+                    <td className={`${TD} whitespace-nowrap ${เหมือนZORT ? '' : 'text-gray-700 font-medium'}`}>{r.sku}</td>{/* ZORT: รหัส 400 #3e3e3e (DOM 1 ธ.ค.) */}
                     {/* รูปอยู่ในคอลัมน์ชื่อ แบบเดียวกับจอสินค้าของ ZORT */}
                     <td className={TD}>
                       <span className="flex items-start gap-2.5">
@@ -510,7 +510,7 @@ export default function CoreBundlesPage() {
                           onMouseEnter={() => showItems(r.sku)}
                           onMouseLeave={() => setHoverSku(null)}
                         >
-                          <Link href={`/core/bundles/${encodeURIComponent(r.sku)}`} className={ROW_LINK}>
+                          <Link href={`/core/bundles/${encodeURIComponent(r.sku)}`} className={`${ROW_LINK} ${เหมือนZORT ? 'break-all' : ''}`}>{/* ZORT ตัดชื่อกลางคำ (ภาพ 29 พ.ย. 'NEWWAV E 7800 SU…') */}
                             {r.name || '—'}
                           </Link>
                           {hoverSku === r.sku && (
@@ -537,12 +537,12 @@ export default function CoreBundlesPage() {
                     {/* ผลรวมราคาขายของส่วนประกอบ — ตรวจกับ ZORT แล้วตรงเป๊ะ (00073-30-KK = 7,632)
                         ⚠️ null = มีชิ้นส่วนที่ยังไม่มีราคา ⇒ แสดงขีด **ห้ามคิดเป็น 0**
                            เพราะจะได้ราคารวมต่ำกว่าจริงแบบดูสมเหตุสมผล ไม่มีใครจับได้ */}
-                    <td className={TDR}>
+                    <td className={`${TDR} ${เหมือนZORT ? "font-['Lato','Boon',sans-serif]" : ''}`}>
                       {typeof r.itemsValue === 'number'
                         ? fmtMoney(r.itemsValue)
                         : <span className="text-gray-300" title="มีชิ้นส่วนที่ยังไม่ได้ตั้งราคา จึงรวมไม่ได้">—</span>}
                     </td>
-                    <td className={TDR}>{typeof r.sellprice === 'number' ? fmtMoney(r.sellprice) : <span className="text-gray-300">—</span>}</td>
+                    <td className={`${TDR} ${เหมือนZORT ? "font-['Lato','Boon',sans-serif]" : ''}`}>{typeof r.sellprice === 'number' ? fmtMoney(r.sellprice) : <span className="text-gray-300">—</span>}</td>
                     {/* 📐 โหมดเหมือน ZORT: คงเหลือ/พร้อมขายเป็นลิงก์ขีดเส้นใต้ (ZORT เปิดป็อปอัปสต็อกรายส่วนประกอบ · DOM 21 ต.ค. 2569)
                         ของเราพาไปจอรายละเอียดชุด ซึ่งมีตารางส่วนประกอบพร้อมสต็อกแบบเดียวกัน — ปลายทางมีจริง ไม่ใช่ลิงก์หลอก */}
                     {(['onhand', 'available'] as const).map((k) => (
@@ -553,7 +553,7 @@ export default function CoreBundlesPage() {
                           : <Qty n={r[k]} unit={r.unit} maybeNegative={k === 'available'} />}
                       </td>
                     ))}
-                    <td className={`${TD} text-gray-400 ${เหมือนZORT ? 'text-center' : ''}`}>-</td>
+                    <td className={`${TD} ${เหมือนZORT ? 'text-center' : 'text-gray-400'}`}>-</td>
                     <td className={`${TD} ${เหมือนZORT ? 'text-center' : ''}`}>
                       {/* ⚠️ คอมเมนต์เดิมเขียนว่า "ZORT เป็นตัวหนังสือเขียว ไม่ใช่ป้ายกลม" — ผิด
                           วัด DOM 18 ต.ค. 2569: span.z-badge--success ขอบมน 24px พื้น rgb(206,255,241) ⇒ ในโหมดเหมือน ZORT ทำเป็นป้าย
@@ -574,8 +574,8 @@ export default function CoreBundlesPage() {
                     {/* ⚠️ ZORT โชว์ไอคอนร้านมาร์เก็ตเพลสตรงนี้ แต่ **API ไม่ส่งข้อมูลนี้มาเลย**
                         (Bundle/GetBundles ไม่มีช่อง marketplace) ⇒ มีหัวคอลัมน์ให้ผังตรง
                         แต่ใส่ขีด และเขียนเหตุผลไว้ใต้ตาราง — เหมือนที่ทำกับมูลค่ารายคลัง */}
-                    <td className={TD}><MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} /></td>
-                    <td className={`${TD} text-right`}>
+                    <td className={`${TD} ${เหมือนZORT ? 'text-center' : ''}`}><MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} /></td>
+                    <td className={`${TD} ${เหมือนZORT ? 'text-center' : 'text-right'}`}>
                       <RowMenu
                         items={[
                           /* ⋮ ลำดับและคำตาม ZORT (อ่าน `<ul>` แถวจริงบน /Bundle/list 15 ต.ค. 2569 23:3x · อ่านอย่างเดียว) 5 รายการ
