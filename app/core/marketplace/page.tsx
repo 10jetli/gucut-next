@@ -142,16 +142,19 @@ export default function MarketplaceDashboardPage() {
     return v && typeof v === 'object' ? v : null
   }
 
+  /* 🧺 โหมด ZORT: กล่องของค้างคลังย้ายเป็นปุ่ม 'ⓘ N' บนบรรทัดหัวจอ — เลขเห็นเสมอโดยไม่ต้องกด (CEO 01:31 ค) · กดแล้วเปิดกล่องเต็มเหมือนเดิม */
+  const [ดูของค้าง, setดูของค้าง] = useState(false)
   return (
     <div className="p-4 md:p-6 space-y-4 md:space-y-5">
       <PageHead
         title="Marketplace Dashboard"
         summary={เหมือนZORT ? (
           /* 📐 โหมดเหมือน ZORT: จอเขามีแต่หัวข้อ ไม่มีบรรทัดอธิบาย ⇒ เหลือเวลาที่ถามแพลตฟอร์ม + ⓘ */
-          thaiHm(data?.marketplacesAt)
+          <>{thaiHm(data?.marketplacesAt)
             ? <span className="zort-note-inline text-[12.5px] text-gray-500" title="ร้านที่ผูกไว้กับแต่ละแพลตฟอร์ม และจำนวนสินค้าที่เรามองเห็นบนเจ้านั้น">
                 ถามแพลตฟอร์มล่าสุด {thaiHm(data?.marketplacesAt)} น. (เวลาไทย) ⓘ</span>
-            : undefined
+            : null}
+</>
         ) : (
           <>
             ร้านที่ผูกไว้กับแต่ละแพลตฟอร์ม และจำนวนสินค้าที่เรามองเห็นบนเจ้านั้น
@@ -163,11 +166,17 @@ export default function MarketplaceDashboardPage() {
         )}
         actions={
           <>
+            {/* 🧺 ของค้างคลัง Shopee — ปุ่ม 'ⓘ N' บนแถวหัวจอ (เลขเห็นเสมอ · CEO 01:31 ค) · วางแถวปุ่ม ไม่ใช่บรรทัดใต้หัว (ไม่ดันการ์ดลง) */}
+            {เหมือนZORT && d_unlisted && typeof d_unlisted.itemsWithStock === 'number' && d_unlisted.itemsWithStock > 0 && (
+              <button type="button" onClick={() => setดูของค้าง((v) => !v)} aria-expanded={ดูของค้าง}
+                title="Shopee ถอดจากหน้าร้านแล้ว แต่คลังเรายังมีของ — กดดูรายละเอียด"
+                className="mr-3 text-[12.5px] font-semibold text-amber-700 hover:underline">ⓘ {fmtNum(d_unlisted.itemsWithStock)} ของค้างคลัง</button>
+            )}
             {/* โหมดเหมือน ZORT ซ่อนปุ่มรีเฟรช (ZORT ไม่มี · รีโหลดหน้าได้ผลเดียวกัน) — แบบเดียวกับจอสินค้าเป็นชุด */}
             {!เหมือนZORT && <BtnGhost onClick={load} disabled={loading}>{loading ? 'กำลังโหลด…' : 'รีเฟรช'}</BtnGhost>}
             {/* ผัง ZORT มีปุ่มน้ำเงิน "จัดการการเชื่อมต่อ" มุมขวาบน — ของเราชี้ไปจอช่องทางขาย */}
             <Link href="/core/channels"
-              className={เหมือนZORT ? 'text-[16px] leading-6 font-normal text-white rounded-full px-4 py-[9px] bg-[#4165ed]'
+              className={เหมือนZORT ? 'text-[16px] leading-6 font-normal text-white rounded-full px-4 py-[9px] bg-[#4165ed] min-w-[184px] inline-flex justify-center'
                 : 'text-[12.5px] font-semibold text-white bg-blue-600 rounded-md px-3.5 py-1.5 hover:bg-blue-700'}>
               จัดการการเชื่อมต่อ
             </Link>
@@ -188,12 +197,32 @@ export default function MarketplaceDashboardPage() {
             </div>
           ))}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${เหมือนZORT ? "gap-[29px] pt-[4px] pb-[13px] font-['Kanit','Boon',sans-serif]" : 'gap-4'}`}>
             {PLATFORMS.map((p) => {
               const ok = isChecked(p.id)
               const c = countOf(p.id)
               const listed = c?.listed
               const hasNumber = typeof listed === 'number'
+              /* 📐 โหมด ZORT: การ์ดตาม DOM ZORT /Marketplace/Dashboard (1 ธ.ค. 01:35) — กว้าง 374 สูง ~150 ช่องใน 20 · โลโก้ 100×31
+                 ปุ่มจัดการร้านขอบมน 70×28 ตัว 12 · ชื่อร้าน 18/500 · ป้าย 14 #868e96 · เลข 18/600 ชิดขวา
+                 ⚠️ ป้ายของเรา 'จำนวนสินค้าที่ลงขาย' ไม่ใช่ 'ที่เชื่อมต่อ' โดยตั้งใจ (นับคนละอย่าง — ห้ามเปลี่ยนให้ตรงคำ ZORT) */
+              if (เหมือนZORT) return (
+                <div key={p.id} className="bg-white rounded-[4px] p-5 min-h-[150px] flex flex-col">
+                  <div className="flex items-start justify-between gap-2">
+                    <span data-zone="กรอบโลโก้แพลตฟอร์ม (ZORT ใช้รูปโลโก้ · เราไม่ดึงรูป/เครื่องหมายการค้า — CEO 01:31 ก)" className={`inline-flex items-center w-[100px] h-[31px] text-[16px] font-bold whitespace-nowrap ${p.tone}`}>{p.emoji} {p.name}</span>
+                    <span title="ZORT มีจอจัดการรายร้าน — ของเรายังไม่มี (ยังไม่ได้ทำ ไม่ใช่ทำไม่ได้)" aria-disabled="true"
+                      className="inline-flex items-center justify-center w-[70px] h-[28px] rounded-full border border-[#adb5bd] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed shrink-0">จัดการร้าน</span>
+                  </div>
+                  <div className="flex items-end justify-between gap-2 mt-[20px]" title={typeof c?.variants === 'number' ? `คิดเป็น ${fmtNum(c.variants)} ตัวเลือก (แพลตฟอร์มขายที่ระดับตัวเลือก)` : undefined}>
+                    <span className="min-w-0">
+                      <h2 className="block text-[18px] leading-[20px] font-medium text-[#3e3e3e] truncate"><span className="block w-[260px]" data-zone-ink="1" data-zone="ชื่อร้านในการ์ด (ข้อมูลบัญชี — CEO 01:31 ข · ตรวจสไตล์แทน)">{c?.store || p.name}</span></h2>
+                      <span className="block mt-[4px] text-[14px] leading-[20px] text-[#868e96]" title="จำนวนลิสติ้งที่ลงขายจริง — ZORT นับสินค้าที่เชื่อมต่อไว้ (รวมที่ปิดขาย) จึงมากกว่า">จำนวนสินค้าที่ลงขาย</span>
+                    </span>
+                    <span data-zone-ink="1" data-zone="ตัวเลขจำนวนสินค้า (ข้อมูลสด นับคนละอย่างโดยตั้งใจ — CEO 01:31 ข · ตรวจสไตล์แทน)" className="text-[18px] leading-[18px] font-semibold text-[#3e3e3e] shrink-0 min-w-[70px] text-right font-['Lato','Kanit',sans-serif]">{hasNumber ? fmtNum(listed) : '—'}</span>
+                  </div>
+                  {!hasNumber && <p className="text-[11.5px] mt-2 text-amber-700">{ok ? 'เชื่อมแล้ว แต่ท่อยังไม่ส่งตัวเลขรวมของเจ้านี้มา' : `ยังเช็คเจ้านี้ไม่ได้${why(p.id) ? ` — ${why(p.id)}` : ''}`}</p>}
+                </div>
+              )
               return (
                 <Card key={p.id} className="flex flex-col">
                   <div className="flex items-start justify-between gap-2 mb-3">
@@ -269,9 +298,9 @@ export default function MarketplaceDashboardPage() {
               ⇒ จอนี้จึงบอก **ที่มาของเลขตัวเอง** แทนการเทียบ · ถ้าวันหนึ่งวัดเลข "ที่เชื่อมต่อ" ของ ZORT ได้จริง ค่อยเอากลับมาเทียบ */}
           {/* 🧺 **ของที่ถูกถอดจากหน้าร้าน Shopee แต่คลังยังมีของ** — เงินจมที่มองไม่เห็นจากจอไหนเลย
               เขียนตามกติกาสามข้อของฝั่งท่อ: หน่วยกำกับทุกเลข · "ยังไม่รู้" แยกกอง · โชว์อายุข้อมูล */}
-          {d_unlisted && (
+          {d_unlisted && (!เหมือนZORT || ดูของค้าง) && (
             /* 📐 โหมดเหมือน ZORT: จอเขาไม่มีกล่องนี้ ⇒ พับไว้ แต่ **เลขหลักยังอยู่บนบรรทัดสรุป** (เงินจมที่ต้องเห็น) */
-            <ZortLookFold สรุป={<>Shopee · ถอดจากหน้าร้านแล้วแต่คลังยังมีของ{typeof d_unlisted.itemsWithStock === 'number' ? <> <b>{fmtNum(d_unlisted.itemsWithStock)}</b> สินค้า</> : null}</>}>
+            <ZortLookFold เปิดไว้={เหมือนZORT && ดูของค้าง} สรุป={<>Shopee · ถอดจากหน้าร้านแล้วแต่คลังยังมีของ{typeof d_unlisted.itemsWithStock === 'number' ? <> <b>{fmtNum(d_unlisted.itemsWithStock)}</b> สินค้า</> : null}</>}>
             <Card>
               <p className="text-[12.5px] font-semibold text-gray-700 mb-1">
                 Shopee · ถอดจากหน้าร้านแล้ว แต่คลังเรายังมีของ
