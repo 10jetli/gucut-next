@@ -97,13 +97,16 @@ export const แคชเมื่อ = (): number | null => (แคช ? แค
  *  • ไม่เคยมีแผนที่เลย = พังทางเปิด (ตามที่ตกลง) */
 export async function ตัดสินพร้อมแคช(claims: { u: string; v?: number; m?: 1; exp: number }, fetcher: Fetcher, ttlSec: number, now = Date.now()): Promise<'ok' | 'revoked' | 'must-change'> {
   const v = typeof claims.v === 'number' && Number.isFinite(claims.v) ? claims.v : 0
-  const ออกเมื่อ = (claims.exp - ttlSec) * 1000
+  /* exp เป็นวินาที (ปัดลง ≤1 วิ) + นาฬิกาคนละเครื่อง ⇒ เผื่อ 2 วิ ไม่ให้ผู้ใช้ใหม่ถูกมองเป็นคนที่ถูกลบ (ผู้ตรวจ 02:01 P3) */
+  const ออกเมื่อ = (claims.exp - ttlSec) * 1000 + 2000
+  const เริ่ม = Date.now()
   let map = await getSessionMap(fetcher, now)
   if (!map) return ตัดสินโทเคน(null, claims)
   let e: SessionEntry | undefined = map[claims.u]
   if (!e && ออกเมื่อ < (แคชเมื่อ() ?? 0)) return 'revoked'
   if (!e || v > e.v) {
-    map = await getSessionMap(fetcher, now, true, claims.u)
+    if (e && !e.a) return 'revoked'  // ปิดใช้แล้ว = เพิกถอน แม้โทเคนใหม่กว่าแคช (ผู้ตรวจ 02:01 P3)
+    map = await getSessionMap(fetcher, now + (Date.now() - เริ่ม), true, claims.u)  // เวลาปัจจุบันจริง ไม่ใช่ now ก่อน await (P3)
     e = map ? map[claims.u] : undefined
     if (!e) return ถามล่าสุดล้ม() || !map ? ตัดสินโทเคน(null, claims) : 'revoked'
     if (v > e.v) return ตัดสินโทเคน(null, claims)

@@ -167,10 +167,11 @@ export default function MarketplaceDashboardPage() {
         actions={
           <>
             {/* 🧺 ของค้างคลัง Shopee — ปุ่ม 'ⓘ N' บนแถวหัวจอ (เลขเห็นเสมอ · CEO 01:31 ค) · วางแถวปุ่ม ไม่ใช่บรรทัดใต้หัว (ไม่ดันการ์ดลง) */}
-            {เหมือนZORT && d_unlisted && typeof d_unlisted.itemsWithStock === 'number' && d_unlisted.itemsWithStock > 0 && (
+            {/* เลข 0/ยังไม่รู้ ก็ยังกดเปิดดูกอง 'ยังไม่รู้' และอายุข้อมูลได้ (ผู้ตรวจ 02:01 P2) */}
+            {เหมือนZORT && d_unlisted && (
               <button type="button" onClick={() => setดูของค้าง((v) => !v)} aria-expanded={ดูของค้าง}
                 title="Shopee ถอดจากหน้าร้านแล้ว แต่คลังเรายังมีของ — กดดูรายละเอียด"
-                className="mr-3 text-[12.5px] font-semibold text-amber-700 hover:underline">ⓘ {fmtNum(d_unlisted.itemsWithStock)} ของค้างคลัง</button>
+                className={`mr-3 text-[12.5px] font-semibold hover:underline ${typeof d_unlisted.itemsWithStock === 'number' && d_unlisted.itemsWithStock > 0 ? 'text-amber-700' : 'text-gray-500'}`}>ⓘ {typeof d_unlisted.itemsWithStock === 'number' ? fmtNum(d_unlisted.itemsWithStock) : '?'} ของค้างคลัง</button>
             )}
             {/* โหมดเหมือน ZORT ซ่อนปุ่มรีเฟรช (ZORT ไม่มี · รีโหลดหน้าได้ผลเดียวกัน) — แบบเดียวกับจอสินค้าเป็นชุด */}
             {!เหมือนZORT && <BtnGhost onClick={load} disabled={loading}>{loading ? 'กำลังโหลด…' : 'รีเฟรช'}</BtnGhost>}
@@ -215,7 +216,7 @@ export default function MarketplaceDashboardPage() {
                   </div>
                   <div className="flex items-end justify-between gap-2 mt-[20px]" title={typeof c?.variants === 'number' ? `คิดเป็น ${fmtNum(c.variants)} ตัวเลือก (แพลตฟอร์มขายที่ระดับตัวเลือก)` : undefined}>
                     <span className="min-w-0">
-                      <h2 className="block text-[18px] leading-[20px] font-medium text-[#3e3e3e] truncate"><span className="block w-[260px]" data-zone-ink="1" data-zone="ชื่อร้านในการ์ด (ข้อมูลบัญชี — CEO 01:31 ข · ตรวจสไตล์แทน)">{c?.store || p.name}</span></h2>
+                      <h2 className="block text-[18px] leading-[20px] font-medium text-[#3e3e3e] truncate"><span className="block w-[260px] truncate" data-zone-ink="1" data-zone="ชื่อร้านในการ์ด (ข้อมูลบัญชี — CEO 01:31 ข · ตรวจสไตล์แทน)">{c?.store || p.name}</span></h2>
                       <span className="block mt-[4px] text-[14px] leading-[20px] text-[#868e96]" title="จำนวนลิสติ้งที่ลงขายจริง — ZORT นับสินค้าที่เชื่อมต่อไว้ (รวมที่ปิดขาย) จึงมากกว่า">จำนวนสินค้าที่ลงขาย</span>
                     </span>
                     <span data-zone-ink="1" data-zone="ตัวเลขจำนวนสินค้า (ข้อมูลสด นับคนละอย่างโดยตั้งใจ — CEO 01:31 ข · ตรวจสไตล์แทน)" className="text-[18px] leading-[18px] font-semibold text-[#3e3e3e] shrink-0 min-w-[70px] text-right font-['Lato','Kanit',sans-serif]">{hasNumber ? fmtNum(listed) : '—'}</span>

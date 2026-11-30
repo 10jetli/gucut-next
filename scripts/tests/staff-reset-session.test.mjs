@@ -200,3 +200,16 @@ test('ผู้ตรวจ 01:35: จำกัดการบังคับถ
   await sm.getSessionMap(นับ, t + 30, true, 'คนหนึ่ง')
   assert.equal(ครั้ง, 3, 'คนเดิมภายใน 5 วิถูกจำกัด')
 })
+
+test('ผู้ตรวจ 02:01: บัญชีที่ปิดใช้ถูกเพิกถอนแม้โทเคนรุ่นใหม่กว่าแคช · ผู้ใช้ใหม่ที่ล็อกอินหลังแคชไม่ถึงวินาทีไม่ถูกเพิกถอนทันที', async () => {
+  sm._resetSessionMapCache()
+  const t = 5_000_000
+  await sm.getSessionMap(() => Promise.resolve({ c: { v: 1, a: false, m: false } }), t)
+  assert.equal(await sm.ตัดสินพร้อมแคช({ u: 'c', v: 2, exp: ออกตอน(t + 100) }, () => Promise.reject(new Error('ล่ม')), TTL, t + 200), 'revoked')
+  // ผู้ใช้ใหม่: แคชเริ่ม t+200 (ms) · โทเคนออก t+700 แต่ exp ปัดเป็นวินาที ⇒ ต้องถามใหม่ ไม่ใช่เพิกถอนทันที
+  sm._resetSessionMapCache()
+  await sm.getSessionMap(() => Promise.resolve({}), t + 200)
+  let ถาม = 0
+  const ผล = await sm.ตัดสินพร้อมแคช({ u: 'ใหม่', exp: Math.floor((t + 700) / 1000) + TTL }, () => { ถาม++; return Promise.resolve({ 'ใหม่': { v: 0, a: true, m: false } }) }, TTL, t + 800)
+  assert.equal(ผล, 'ok'); assert.equal(ถาม, 1)
+})

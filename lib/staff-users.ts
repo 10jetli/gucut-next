@@ -258,16 +258,19 @@ export async function changeOwnStaffPassword(id: string, newPassword: string, op
   try { if (sameHash(await derive(p, unb64(u.salt), Number(u.iter) || ITER), u.hash)) return { ok: false, error: 'ห้ามใช้รหัสเดิม/รหัสชั่วคราว — ตั้งรหัสใหม่' } } catch { /* ข้าม */ }
   /* ห้ามซ้ำกับคนอื่น — ข้อความกลาง ไม่บอกว่าซ้ำกับใคร */
   if (await รหัสชนคนอื่น(p, u.id, opts.envPasswords ?? [])) return { ok: false, error: 'รหัสนี้ใช้ไม่ได้ — เลือกรหัสอื่น', ชน: true }
-  /* อ่านใหม่และเช็ครุ่นอีกครั้งก่อนเขียน — ระหว่างแฮชเทียบ (เป็นวินาที) เจ้าของร้านอาจรีเซ็ตแทรก ห้ามเขียนทับการรีเซ็ต (ผู้ตรวจ 01:35 P2) */
+  /* แฮชรหัสใหม่ให้เสร็จก่อน แล้วค่อยอ่านใหม่ เช็ครุ่น แก้บนบันทึก 'ชุดใหม่' แล้วเขียนทันที
+     — ไม่แก้บนสำเนาเก่าที่อ่านไว้ก่อนแฮช (หลายวินาที) ห้ามย้อนการรีเซ็ต/ปิดใช้ที่แทรกเข้ามา (ผู้ตรวจ 01:35 P2 · 02:01 P1)
+     ⚠️ ที่เก็บไม่มีล็อก/เขียนแบบมีเงื่อนไข ⇒ ช่องแทรกเหลือแค่ช่วงอ่าน→เขียนบันทึกเดียว (มิลลิวินาที) */
+  const salt = crypto.getRandomValues(new Uint8Array(16))
+  const hashใหม่ = await derive(p, salt, ITER)
   const สด = (await readAll()).find((x) => x.id === id)
   if (!สด || !สด.active || (Number(สด.tokenVersion) || 0) !== opts.expectVersion) return { ok: false, error: 'เซสชันนี้ถูกยกเลิกแล้ว — ล็อกอินใหม่', status: 401 }
-  const salt = crypto.getRandomValues(new Uint8Array(16))
-  u.salt = b64(salt); u.hash = await derive(p, salt, ITER); u.iter = ITER
-  u.tokenVersion = (Number(u.tokenVersion) || 0) + 1
-  u.mustChange = false
-  delete u.tempExpires
-  await writeOne(u)
-  return { ok: true, version: u.tokenVersion, user: publicView(u) }
+  สด.salt = b64(salt); สด.hash = hashใหม่; สด.iter = ITER
+  สด.tokenVersion = (Number(สด.tokenVersion) || 0) + 1
+  สด.mustChange = false
+  delete สด.tempExpires
+  await writeOne(สด)
+  return { ok: true, version: สด.tokenVersion, user: publicView(สด) }
 }
 
 /** 📝 บันทึกการรีเซ็ตรหัส (ใคร รีเซ็ตใคร เมื่อไร) — **ไม่มีรหัส** · แยกที่เก็บจากผู้ใช้ */
