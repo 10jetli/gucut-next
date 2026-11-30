@@ -21,6 +21,8 @@ import Card from '@/components/ui/Card'
 import StatCard from '@/components/ui/StatCard'
 import { PageHead, BtnGhost, thaiDate } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
+import ZortCardTitle from '@/components/zort/ZortCardTitle'
+import ZortPie from '@/components/zort/ZortPie'
 import { ขั้นแกน, ย่อเลข } from '@/components/zort/ZortBarChart'
 import CostStateNote, { useประตูกำไร, เปิดยอดรวมได้, ป้ายสั้น, เหตุเต็ม } from '@/components/zort/CostGate'
 
@@ -338,6 +340,26 @@ function WarehousePie({ rows }: { rows: { code: string; name: string; stockValue
   const total = known.reduce((a, r) => a + (r.stockValue as number), 0)
   const R = 54, C = 70
   let acc = 0
+  /* 📐 โหมดเหมือน ZORT: วงกลมใหญ่ สีฟ้า/ส้มแบบ ZORT มี % ในชิ้น · คำอธิบายสีเป็นจุดกลม (ภาพ /Dashboard/Main 30 พ.ย. 2569) */
+  if (เหมือนZORT && total > 0) {
+    const สีZ = ['#97adfd', '#f2938c', '#13af82', '#efb15d', '#d1d5db']
+    return (
+      <div className="flex items-center justify-center gap-6 py-6">
+        <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายคลัง" ขนาด={190} ชิ้น={known.map((r, i) => ({ ค่า: r.stockValue as number, สี: สีZ[i % สีZ.length] }))} />
+        <div className="text-[12.5px] space-y-1 self-start mt-2">
+          {known.map((r, i) => (
+            <p key={r.code} className="flex items-center gap-2" title={`${fmtMoney(r.stockValue as number)} บาท · ${((r.stockValue as number) / total * 100).toFixed(1)}%`}>
+              <span className="w-2.5 h-2.5 rounded-full" style={{ background: สีZ[i % สีZ.length] }} />
+              <span className="text-gray-700">{r.name}</span>
+            </p>
+          ))}
+          {unknown.map((r) => (
+            <p key={r.code} className="text-amber-800">⚠️ {r.name} — <b>ยังไม่รู้มูลค่า</b></p>
+          ))}
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="flex flex-wrap items-center gap-5">
       <svg viewBox="0 0 140 140" className="w-[140px] h-[140px]" role="img" aria-label="สัดส่วนมูลค่าคงเหลือรายคลัง">
@@ -358,13 +380,14 @@ function WarehousePie({ rows }: { rows: { code: string; name: string; stockValue
         {known.map((r, i) => (
           <p key={r.code} className="flex items-center gap-2">
             <span className="w-3 h-3 rounded-sm" style={{ background: COLORS[i % COLORS.length] }} />
-            <span className="text-gray-700">{r.name} ({r.code})</span>
-            <span className="text-gray-500">{fmtMoney(r.stockValue as number)}</span>
-            <span className="text-gray-400">{total ? `${(((r.stockValue as number) / total) * 100).toFixed(1)}%` : ''}</span>
+            {/* 📐 ZORT: คำอธิบายสีมีแต่ชื่อคลัง (ภาพ /Dashboard/Main 30 พ.ย. 2569) · มูลค่า/สัดส่วนไปหลัง ⓘ */}
+            <span className="text-gray-700">{เหมือนZORT ? r.name : `${r.name} (${r.code})`}</span>
+            <span className={`text-gray-500 ${เหมือนZORT ? 'zort-note-inline' : ''}`}>{fmtMoney(r.stockValue as number)}</span>
+            <span className={`text-gray-400 ${เหมือนZORT ? 'zort-note-inline' : ''}`}>{total ? `${(((r.stockValue as number) / total) * 100).toFixed(1)}%` : ''}</span>
           </p>
         ))}
         {zero.map((r) => (
-          <p key={r.code} className="text-gray-400">▫️ {r.name} ({r.code}) — 0 บาท (ท่อส่งเลขมาจริงว่าเป็นศูนย์)</p>
+          <p key={r.code} className={`text-gray-400 ${เหมือนZORT ? 'zort-note' : ''}`}>▫️ {r.name} ({r.code}) — 0 บาท (ท่อส่งเลขมาจริงว่าเป็นศูนย์)</p>
         ))}
         {unknown.map((r) => (
           <p key={r.code} className="text-amber-800">⚠️ {r.name} ({r.code}) — <b>ยังไม่รู้มูลค่า</b> (ท่อไม่ส่งตัวเลขของคลังนี้มา) </p>
@@ -709,17 +732,18 @@ export default function DashboardPage() {
         <Card>
           <div className="flex items-center justify-between gap-2 mb-1">
             {/* โหมดเหมือน ZORT: หัวการ์ดบรรทัดเดียว (เดิมสอง dropdown บีบจน "ยอด / ขายรวม" ตกสองบรรทัด — เห็นในภาพ 19 ต.ค. 2569) */}
-            <p className={`text-[15px] font-semibold text-gray-900 flex items-center gap-2 ${เหมือนZORT ? 'whitespace-nowrap shrink-0' : ''}`}>
+            {เหมือนZORT ? <div className="shrink-0"><ZortCardTitle รูป="฿">ยอดขายรวม</ZortCardTitle></div> : (
+            <p className="text-[15px] font-semibold text-gray-900 flex items-center gap-2">
               <span className="w-7 h-7 rounded-full bg-violet-50 flex items-center justify-center text-[14px]">📈</span>
               ยอดขายรวม
-            </p>
+            </p>)}
             {/* 🔴 **ZORT มีสอง dropdown ตรงนี้ ไม่ใช่หนึ่ง** — อ่าน DOM สด `/Dashboard/Main` 4 ต.ค. 2569
                 ① ชุดตัวเลข: **ยอดขายรวม · กำไรจากการขาย · กำไรรวม**
                 ② การแบ่ง:   **ยอดขายรวม · ยอดขายตามหมวดหมู่**
                 เดิมจอนี้มีแต่ ② ⇒ คนเทียบสองจอแล้วไม่เห็นเลยว่า ZORT ดู "กำไร" ได้
                 ⚠️ จอยอดขาย `/sales` ของเรามีครบสองอันอยู่แล้ว ⇒ จอภาพรวมต้องใช้ถ้อยคำเดียวกัน
                    ไม่งั้นสองจอของเราเองเรียกของเดียวกันคนละชื่อ */}
-            <select className="text-[12.5px] border border-gray-300 rounded px-2 py-1 bg-white text-gray-700 max-w-full min-w-0"
+            <select className={เหมือนZORT ? 'text-[12px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[155px]' : 'text-[12.5px] border border-gray-300 rounded px-2 py-1 bg-white text-gray-700 max-w-full min-w-0'}
               value="sales" onChange={() => { /* มีชุดเดียวที่ทำได้จริง */ }}
               /* 🔴 **เหตุผลต้องเจาะจงว่าขาดอะไร ไม่ใช่ "ยังไม่มีต้นทุน" เฉย ๆ**
                  ยิงท่อตรวจเอง 4 ต.ค. 2569: `list=stock` ส่งช่อง `buy` (ราคาซื้อ) มา**รายสินค้าจริง**
@@ -743,7 +767,8 @@ export default function DashboardPage() {
                 กำไรรวม{เปิดยอดรวมได้(ประตูกำไร) ? '' : ` (${ป้ายสั้น(ประตูกำไร)})`}
               </option>
             </select>
-            <select className="text-[12.5px] border border-gray-300 rounded px-2 py-1 bg-white text-gray-700 max-w-full min-w-0"
+            {/* 📐 ภาพ ZORT 30 พ.ย. 2569 เหลือกล่องเดียว ⇒ โหมดเหมือน ZORT ซ่อนกล่องที่สอง (ยังกดดูหลัง ⓘ ได้) */}
+            <select className={`text-[12.5px] border border-gray-300 rounded px-2 py-1 bg-white text-gray-700 max-w-full min-w-0 ${เหมือนZORT ? 'zort-note-inline' : ''}`}
               value="total" onChange={() => { /* มีชนิดเดียวที่ทำได้จริง */ }}
               title="ท่อรวมยอดตามหมวดให้ได้แล้ว แต่จอนี้ยังไม่ได้ทำมุมมองรายหมวด">
               <option value="total">ยอดขายรวม</option>
@@ -753,8 +778,8 @@ export default function DashboardPage() {
           </div>
           {/* บรรทัดเหตุที่ **มองเห็น** — ตัวเลือกที่ปิดไว้ hover ยาก และบนมือถือ hover ไม่ได้เลย
               ⇒ ถ้าเหตุอยู่แต่ใน title คนจะอ่านว่า "ระบบเราทำกำไรไม่ได้" ซึ่งไม่จริง */}
-          <CostStateNote ประตู={ประตูกำไร}
-            ช่วง={ช่วงกราฟ.from ? `${thaiDate(ช่วงกราฟ.from)} – ${thaiDate(ช่วงกราฟ.to!)}` : undefined} />
+          <div className={เหมือนZORT ? 'zort-note' : undefined}><CostStateNote ประตู={ประตูกำไร}
+            ช่วง={ช่วงกราฟ.from ? `${thaiDate(ช่วงกราฟ.from)} – ${thaiDate(ช่วงกราฟ.to!)}` : undefined} /></div>
           {/* 🔴 ไม่มีข้อมูล ⇒ **วาดกรอบไว้** พร้อมข้อความ ห้ามซ่อนกราฟ (กติกาในใบ) */}
           {trendWindow.length > 0
             ? <MonthTrend data={trendWindow} kind={trendKind} />
@@ -770,7 +795,7 @@ export default function DashboardPage() {
             <div className="flex items-center gap-1">
               {([['line', '📈'], ['bar', '📊']] as const).map(([k, icon]) => (
                 <button key={k} type="button" onClick={() => setTrendKind(k)} aria-pressed={trendKind === k}
-                  className={`text-[12.5px] w-7 h-7 rounded border ${
+                  className={เหมือนZORT ? `w-7 h-7 ${trendKind === k ? '' : 'opacity-40 hover:opacity-70'}` : `text-[12.5px] w-7 h-7 rounded border ${
                     trendKind === k ? 'bg-violet-50 border-violet-400' : 'bg-white border-gray-300 hover:bg-gray-50'}`}>
                   {icon}
                 </button>
@@ -780,21 +805,22 @@ export default function DashboardPage() {
             <div className="flex items-center gap-1 text-[12.5px] text-gray-600">
               <button type="button" onClick={() => setTrendBack((v) => v + 1)}
                 disabled={!months || (trendBack + 1) * 4 >= months.length}
-                className="w-7 h-7 rounded border border-gray-300 bg-white disabled:opacity-40">‹</button>
-              <span>{trendWindow.length ? `${trendWindow[0].ym} – ${trendWindow[trendWindow.length - 1].ym}` : '—'}</span>
+                className={เหมือนZORT ? 'w-7 h-7 text-gray-500 disabled:opacity-40' : 'w-7 h-7 rounded border border-gray-300 bg-white disabled:opacity-40'}>‹</button>
+              <span className={เหมือนZORT ? 'zort-note-inline' : undefined}>{trendWindow.length ? `${trendWindow[0].ym} – ${trendWindow[trendWindow.length - 1].ym}` : '—'}</span>
               <button type="button" onClick={() => setTrendBack((v) => Math.max(0, v - 1))}
                 disabled={trendBack === 0}
-                className="w-7 h-7 rounded border border-gray-300 bg-white disabled:opacity-40">›</button>
+                className={เหมือนZORT ? 'w-7 h-7 text-gray-500 disabled:opacity-40' : 'w-7 h-7 rounded border border-gray-300 bg-white disabled:opacity-40'}>›</button>
             </div>
           </div>
         </Card>
 
         <Card>
           <div className="flex items-center justify-between gap-2 mb-2">
+            {เหมือนZORT ? <ZortCardTitle รูป="▦">มูลค่าสินค้าคงเหลือรายคลัง</ZortCardTitle> : (
             <p className="text-[15px] font-semibold text-gray-900 flex items-center gap-2">
               <span className="w-7 h-7 rounded-full bg-violet-50 flex items-center justify-center text-[14px]">📦</span>
               มูลค่าสินค้าคงเหลือรายคลัง
-            </p>
+            </p>)}
             <select className="text-[12.5px] border border-gray-300 rounded px-2 py-1 bg-white text-gray-700 max-w-full min-w-0"
               value="wh" onChange={() => { /* มีแบบเดียวที่ทำได้จริง */ }}
               title="ZORT เลือกได้หลายแบบ ของเรามีรายคลังแบบเดียว">
