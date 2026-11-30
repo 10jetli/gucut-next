@@ -515,7 +515,7 @@ export default function CoreContactsPage() {
 
           <SortNotApplied show={เรียงไม่ติด} />
           {!data.needQuery && (<>
-            <TableWrap>
+            <TableWrap แถว38>
               <table className="w-full min-w-[860px]">
                 {/* 🔃 คอลัมน์ที่ **จอ ZORT กดเรียงได้** มี tooltip บอกว่าของเรายังเรียงไม่ได้ (ท่อเมิน sort ทุกค่า)
                     วัดจอ ZORT จริง 16 ก.ย. 2569 — ติดเฉพาะช่องที่วัดมาแล้ว ห้ามเดา */}

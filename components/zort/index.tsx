@@ -276,7 +276,7 @@ export function Tabs({
           role="tab"
           aria-selected={active === t.id}
           /* 📐 แท็บตาม ZORT: Kanit 16px น้ำหนัก 400 · แท็บที่เลือกสีน้ำเงิน rgb(65,101,237) (วัด 17 ต.ค. 2569) */
-          className={`text-[16px] px-3.5 py-[11px] -mb-px border-b-2 transition-colors whitespace-nowrap flex-none ${
+          className={`text-[16px] ${แถบขาว && เหมือนZORT ? 'px-4' : 'px-3.5'} py-[11px] -mb-px border-b-2 transition-colors whitespace-nowrap flex-none ${
             t.ปิดไว้
               ? 'border-transparent text-gray-300 cursor-not-allowed'
               : active === t.id
@@ -366,7 +366,7 @@ export function toneOfStatus(s: string): PillTone {
 export const ZORT_TABLE_SHADOW = '0 3px 6px #4165ed1a'
 export const ZORT_TABLE_BOX = 'zort-table bg-white overflow-hidden [&_tbody_tr]:h-[41.3px]'
 
-export function TableWrap({ children }: { children: ReactNode }) {
+export function TableWrap({ children, แถว38 }: { children: ReactNode; แถว38?: boolean }) {
   /* ⚠️ พื้นตารางของ ZORT ไม่ใช่ขาวสนิท — วัดได้ #f8f9fa (พบ 85% ในบริเวณแถว)
      ขาวสนิทบนพื้นหน้า #f0f2f9 จะดูตัดกันแรงกว่าของจริง */
   /* 📏 **วัด DOM ZORT 5 จอ 17 ต.ค. 2569** (แทนค่าที่เคยวัดจากพิกเซลภาพข้างบน):
@@ -376,7 +376,7 @@ export function TableWrap({ children }: { children: ReactNode }) {
     /* 📐 โหมดเหมือน ZORT — วัด 19 ต.ค. 2569 (/Warehouse/Transferlist): แถว ZORT สูงต่ำสุด 41.3px
        เพราะช่องติ๊กทุกแถว (กล่อง 25px + ช่องใน 16) · ของเรา 40px ในจอที่ไม่มีช่องติ๊ก ⇒ แถวเหลื่อมสะสม 1.3px ต่อแถว
        ⇒ ความสูงแถวขั้นต่ำ 41px (เป็นขั้นต่ำ แถวที่สูงกว่าไม่กระทบ) · นอกโหมดเหมือนเดิม */
-    <div className={`zort-table bg-white overflow-hidden ${เหมือนZORT ? '[&_tbody_tr]:h-[41.3px]' : ''}`} style={{ boxShadow: ZORT_TABLE_SHADOW }}>
+    <div className={`zort-table bg-white overflow-hidden ${เหมือนZORT ? (แถว38 ? '[&_tbody_tr]:h-[38px]' : '[&_tbody_tr]:h-[41.3px]') : ''}`} style={{ boxShadow: ZORT_TABLE_SHADOW }}>{/* แถว38: จอที่ ZORT แถวสูง 38 (/Contact/list วัด 30 พ.ย.) — ค่าตั้งต้น 41.3 มาจาก /Warehouse/Transferlist */}
       <div className="overflow-x-auto">{children}</div>
     </div>
   )
