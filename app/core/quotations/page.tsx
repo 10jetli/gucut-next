@@ -376,7 +376,7 @@ export default function QuotationsPage() {
                    ไม่งั้นคนอ่าน 6 ใบแล้วไม่รู้ว่าครึ่งหนึ่งถูกยกเลิกไปแล้ว (ของจริง 18 ก.ย. 2569: ยกเลิก 3 จาก 6) */}
             {/* 🔴 แท็บห้ามถูกบีบจนตกขอบ ⇒ shrink-0 (บทเรียนจอใบซื้อ 19 ต.ค. 2569) */}
             <div className={เหมือนZORT ? 'min-w-0 max-w-full overflow-x-auto lg:shrink-0 lg:max-w-none lg:overflow-visible' : 'contents'}>
-            <Tabs
+            <Tabs แถบขาว
               tabs={[
                 { id: '', label: 'ทั้งหมด', count: all.length },
                 { id: 'approved', label: 'อนุมัติแล้ว', count: all.filter((r) => r.status === 'Success').length },
@@ -435,18 +435,18 @@ export default function QuotationsPage() {
               <thead className="bg-white border-b border-gray-200">
                 <tr>
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Quotation/list ที่ 1280 (21 ต.ค. 2569) · # 23 แล้วช่องติ๊ก (ZORT 22 · ของเราเป้ากด 34 ⇒ ลูกค้าหัก 11) */}
-                  <th className={TH_NO} style={{ width: เหมือนZORT ? 23 : 44 }}>#</th>
-                  <th className={TH_CHECK} style={{ width: 34 }}>
+                  <th className={TH_NO} style={{ width: เหมือนZORT ? 27 : 44 }}>#</th>{/* 📏 DOM ZORT /Quotation/list ที่ 1440 (1 ธ.ค.): 27 · 22 · 153 · 171 · 407 · 99 · 95 · 145 · 60 */}
+                  <th className={TH_CHECK} style={{ width: เหมือนZORT ? 22 : 34 }}>
                     <RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} />
                   </th>
-                  <th className={TH} style={กว้างZ(130)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={กว้างZ(146)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={กว้างZ(336)}><SortHead label="ลูกค้า" field="customer" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={กว้างZ(85)}><SortHead label="ช่องทาง" field="channel" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={THR} style={กว้างZ(80)}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={เหมือนZORT ? TH.replace('text-left', 'text-center') : TH} style={กว้างZ(123)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={กว้างZ(153)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={กว้างZ(171)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={กว้างZ(407)}><SortHead label="ลูกค้า" field="customer" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={กว้างZ(99)}><SortHead label="ช่องทาง" field="channel" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={THR} style={กว้างZ(95)}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={เหมือนZORT ? TH.replace('text-left', 'text-center') : TH} style={กว้างZ(145)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   {/* ช่องว่างสำหรับเมนู ⋮ — ต้องมีหัวคอลัมน์ด้วย ไม่งั้นตารางเหลื่อมหนึ่งช่อง */}
-                  <th className={TH} style={{ width: 36 }} aria-label="คำสั่ง" />
+                  <th className={TH} style={{ width: เหมือนZORT ? 60 : 36 }} aria-label="คำสั่ง" />
                 </tr>
               </thead>
               <tbody>
@@ -484,10 +484,10 @@ export default function QuotationsPage() {
                             ทั้งที่ท่อส่งข้อมูลมาแล้ว และไม่มีใครเห็นเพราะขีดหน้าตาเหมือนกันหมด) */}
                     <td className={TD}>
                       {r.channel || (
-                        <span className="text-gray-300" title="ท่อยังไม่ส่งช่องทางของใบเสนอราคามา — ที่ ZORT เองก็เป็นขีดทุกใบ">-</span>
+                        <span className={เหมือนZORT ? 'text-[#3e3e3e]' : 'text-gray-300'} title="ท่อยังไม่ส่งช่องทางของใบเสนอราคามา — ที่ ZORT เองก็เป็นขีดทุกใบ">-</span>
                       )}
                     </td>
-                    <td className={TDR}>{fmtMoney(Number(r.amount) || 0)}</td>
+                    <td className={`${TDR} ${เหมือนZORT ? "font-['Lato','Boon',sans-serif]" : ''}`}>{fmtMoney(Number(r.amount) || 0)}</td>{/* ZORT: มูลค่า Lato (computed style 1 ธ.ค.) */}
                     {/* ZORT จัดสถานะกลางช่อง (ภาพ /Quotation/list 18 ต.ค. 2569) */}
                     <td className={`${TD} ${เหมือนZORT ? 'text-center' : ''}`}><Pill tone={toneOfStatus(r.status ?? '')}>{statusTh(r.status)}</Pill></td>
                     {/* ⋮ เมนูท้ายแถว — ลำดับและคำตาม ZORT (อ่าน `<ul>` แถวจริงบน /Quotation/list 15 ต.ค. 2569 23:1x · อ่านอย่างเดียว) 8 รายการ
