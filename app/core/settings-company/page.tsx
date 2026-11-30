@@ -21,6 +21,7 @@
 //
 // ⚠️ **ไม่มีที่อยู่ทั้งสองนิติบุคคลโดยตั้งใจ** — เจ้าของร้านสั่งไม่ให้ที่อยู่เป็นสาธารณะ
 //    ฝั่งท่อไม่ส่งมาให้เลย (ตกลงกัน 6 ก.ย.) ⇒ ส่งมาก็จะไปโผล่ในไฟล์ฝั่งนี้แทน = ย้ายปัญหา
+import { StMark } from '@/components/layout/TopBarActions'
 import { useCallback, useEffect, useState } from 'react'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox from '@/components/ui/ErrorBox'
@@ -195,6 +196,69 @@ function DocTable({ title, rows, empty }: { title: string; rows?: Doc[]; empty: 
   )
 }
 
+/* 📐 โหมด ZORT: การ์ดฟอร์มตามผัง DOM ZORT /Setting/Detail (วัด 30 พ.ย. 23:15 — เก็บเฉพาะพิกัด/สไตล์ ไม่เก็บค่าในช่อง)
+   การ์ด x430 · หัวแถบ 14px · ป้าย Boon 16 กว้าง 182 · ช่อง 334×40 (ที่อยู่ 58) · ระยะแถว 60 (ที่อยู่ 78)
+   🔒 ที่อยู่ไม่แสดงเด็ดขาด (เจ้าของร้านสั่ง) · ทุกช่องอ่านอย่างเดียว · ปุ่มบันทึกกดไม่ได้ (แก้ข้อมูลที่ไฟล์ต้นทาง) */
+const ช่องZ = "w-full max-w-[334px] xl:w-[334px] border border-[#ced4da] rounded-[4px] px-3 text-[14px] font-['Boon',sans-serif] text-[#3e3e3e] bg-white placeholder:text-[#adb5bd]"
+function แถวZ({ ป้าย, ค่า, ว่าง, สูง = 40 }: { ป้าย: string; ค่า?: string; ว่าง?: string; สูง?: number }) {
+  return (
+    <div className="flex items-start gap-[15px]" style={{ height: สูง + 20 }}>
+      <label className="w-[182px] shrink-0 pt-[9px] pl-[14px] font-['Boon',sans-serif] text-[16px] font-medium text-[#3e3e3e] leading-[23px]">{ป้าย.endsWith(' (English)') ? <>{ป้าย.slice(0, -10)} <span className="text-[12px] font-normal">(English)</span></> : ป้าย}</label>
+      {สูง > 40
+        ? <textarea readOnly rows={2} className={`${ช่องZ} py-2 resize-none`} style={{ height: สูง }} value={ค่า ?? ''} placeholder={ว่าง} />
+        : <input readOnly className={ช่องZ} style={{ height: สูง }} value={ค่า ?? ''} placeholder={ว่าง} />}
+    </div>
+  )
+}
+function การ์ดบริษัทZORT({ d }: { d: Resp | null }) {
+  const s = d?.seller
+  const ไม่แสดงที่อยู่ = 'ไม่แสดง — ร้านสั่งไม่ลงที่อยู่บนระบบ'
+  return (
+    <div className="flex-1 min-w-0 bg-white">
+      <h2 className="px-[30px] py-[12px] text-[14px] leading-[15px] font-normal font-['Kanit',sans-serif] text-[#3e3e3e] border-b border-[#e8ecf8]">บริษัท / ร้านค้า</h2>
+      <div className="relative pl-[15px] pr-[30px] pb-[30px]">
+        <div className="flex items-center gap-[10px] pt-[21px] pb-[20px] pl-[15px]">
+          <span className="w-[30px] h-[30px] rounded-full bg-[#d0daff] grid place-items-center text-[#4165ed] text-[13px]">🏢</span>
+          <span className="text-[20px] font-medium font-['Kanit',sans-serif] text-[#3e3e3e]">ข้อมูลบริษัท/ร้านค้า</span>
+        </div>
+        <แถวZ ป้าย="บริษัท/ร้านค้า" ค่า={s?.name} />
+        <แถวZ ป้าย="เลขผู้เสียภาษี" ค่า={s?.taxId} />
+        <แถวZ ป้าย="ชื่อสาขาหลัก" ว่าง="ระบบเรายังไม่เก็บช่องนี้" />
+        <แถวZ ป้าย="เลขที่สาขาหลัก" ว่าง="ระบบเรายังไม่เก็บช่องนี้" />
+        <แถวZ ป้าย="ที่อยู่" ว่าง={ไม่แสดงที่อยู่} สูง={58} />
+        <แถวZ ป้าย="ที่อยู่เข้ารับสินค้า" ว่าง={ไม่แสดงที่อยู่} สูง={58} />
+        <hr className="border-[#e8ecf8] mt-0 mb-[19px]" />
+        <แถวZ ป้าย="บริษัท/ร้านค้า (English)" ค่า={s?.nameEn} />
+        <แถวZ ป้าย="ชื่อสาขาหลัก (English)" ว่าง="ระบบเรายังไม่เก็บช่องนี้" />
+        <แถวZ ป้าย="ที่อยู่ (English)" ว่าง={ไม่แสดงที่อยู่} สูง={58} />
+        <แถวZ ป้าย="ที่อยู่เข้ารับสินค้า (English)" ว่าง={ไม่แสดงที่อยู่} สูง={58} />
+        <div className="flex items-center gap-[10px] pt-[8px] pb-[20px] pl-[15px]">
+          <span className="w-[30px] h-[30px] rounded-full bg-[#d0daff] grid place-items-center text-[#4165ed] text-[13px]">📞</span>
+          <span className="text-[20px] font-medium font-['Kanit',sans-serif] text-[#3e3e3e]">ข้อมูลติดต่อ</span>
+        </div>
+        <แถวZ ป้าย="เบอร์โทรศัพท์" ค่า={s?.phone} />
+        <แถวZ ป้าย="อีเมล" ค่า={s?.email} />
+        <แถวZ ป้าย="โทรสาร (Fax)" ว่าง="ระบบเรายังไม่เก็บช่องนี้" />
+        <แถวZ ป้าย="Website" ว่าง="ระบบเรายังไม่เก็บช่องนี้" />
+        <div className="pl-[15px] pt-[10px]">
+          <button type="button" disabled aria-disabled="true" title="จอนี้อ่านอย่างเดียว — ข้อมูลนิติบุคคลแก้ที่ไฟล์ต้นทาง ไม่ใช่ที่นี่"
+            className="rounded-full w-[101px] h-[42px] text-[16px] text-white bg-[#4165ed] cursor-not-allowed font-['Kanit',sans-serif]">บันทึก</button>
+        </div>
+        {/* โลโก้ขวาบน — ZORT ป้ายที่ x1124 y251 · กรอบรูปใต้ป้าย */}
+        <div className="hidden xl:block absolute left-[666px] top-[71px] w-[200px] text-center">
+          <p className="font-['Boon',sans-serif] text-[16px] font-medium text-[#3e3e3e] leading-[23px] px-[38px]">รูปโลโก้บริษัท/ร้านค้า</p>
+          <div className="mt-[4px] border border-dashed border-[#ced4da] h-[186px] grid place-items-center">
+            <div>
+              <div data-zone="รูปโลโก้บริษัท (ของเราไม่มีรูปบัญชี — แบบเดียวกับรูปโปรไฟล์หน้า 41)" className="inline-flex"><StMark size={60} /></div>
+              <div><span aria-disabled="true" title="ระบบเรายังไม่เก็บรูปโลโก้" className="inline-block mt-3 px-3 py-1 border border-[#adb5bd] rounded text-[12px] text-[#3e3e3e] cursor-not-allowed">ลบรูปภาพ</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function SettingsCompanyPage() {
   const [d, setD] = useState<Resp | null>(null)
   const [loading, setLoading] = useState(true)
@@ -235,13 +299,14 @@ export default function SettingsCompanyPage() {
             <span className="text-gray-400">อ่านจากแหล่งเดียวกับหน้าร้าน ไม่ได้พิมพ์ซ้ำ</span>
           </>
         }
-        actions={<BtnGhost onClick={load} disabled={loading}>{loading ? 'กำลังโหลด…' : 'รีเฟรช'}</BtnGhost>}
+        actions={เหมือนZORT ? undefined : <BtnGhost onClick={load} disabled={loading}>{loading ? 'กำลังโหลด…' : 'รีเฟรช'}</BtnGhost>}  /* ZORT ไม่มีปุ่มรีเฟรชจอนี้ (โหลดหน้าใหม่ได้เหมือนกัน) */
       />
 
-      <div className="flex gap-5 items-start">
+      <div className={เหมือนZORT ? 'flex flex-wrap items-stretch mt-[28px]' : 'flex gap-5 items-start'}>
         <SettingsNav active="company" />
+        {เหมือนZORT && ready && <การ์ดบริษัทZORT d={d} />}
 
-        <div className="flex-1 min-w-0">
+        <div className={เหมือนZORT && ready ? 'basis-full min-w-0 mt-6' : 'flex-1 min-w-0'}>{/* โหมด ZORT: เนื้อเดิม (เอกสารตามกฎหมาย ฯลฯ) อยู่ใต้การ์ด ไม่ลบ */}
           {error && <ErrorBox title="ดึงข้อมูลบริษัทไม่ได้">{error}</ErrorBox>}
           {loading && !d && <LoadingState />}
           {!loading && !error && !ready && (
@@ -287,6 +352,7 @@ export default function SettingsCompanyPage() {
               ⚠️ ช่องที่ท่อไม่ส่ง = กล่องเส้นประพร้อมเหตุผล **ห้ามพิมพ์ค่าจาก ZORT ใส่เอง**
                  (สาขา/เบอร์/อีเมล เห็นในภาพ 84 แต่แหล่งความจริงคือไฟล์ต้นทางฝั่งหน้าร้าน)
               ⚠️ ไม่มีปุ่ม "บันทึก" ของ ZORT โดยตั้งใจ — จอนี้อ่านอย่างเดียว (ดูท้ายหน้า) */}
+          {!เหมือนZORT && (
           <div className="bg-white border border-gray-200 rounded-md p-4 md:p-5 mb-4">
             <p className="text-[12.5px] font-semibold text-gray-800 mb-3">🏢 ข้อมูลบริษัท/ร้านค้า</p>
             <FormRow label="บริษัท/ร้านค้า" value={d?.seller?.name} />
@@ -310,7 +376,7 @@ export default function SettingsCompanyPage() {
             <FormRow label="Website" muted="ท่อยังไม่ส่งช่องนี้มา"
               mutedWhy="ที่อยู่เว็บอ่านจาก env ฝั่งหน้าร้าน — ห้ามพิมพ์ตายตัว (กติการ้านต้นแบบ)" />
           </div>
-
+          )}
           {/* 🔴 สองนิติบุคคล — ห้ามยุบรวม · ฟอร์มข้างบนคือ "ผู้ขาย" เท่านั้น */}
           <ZortLookFold
             เปิดไว้={มีใบใกล้หมด}

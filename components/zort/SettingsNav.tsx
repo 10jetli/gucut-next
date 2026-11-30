@@ -2,6 +2,7 @@
 // ใช้ร่วมกันทุกจอย่อยในกลุ่มนี้ — เพิ่ม/แก้รายการที่นี่ที่เดียว ห้ามคัดลอกไปวางในจอ
 // จอที่ยังไม่มีพาไปหน้า soon ที่บอกตรง ๆ (ห้ามลิงก์หลอก) · ภาพจอจริง 87-102 มีครบแล้ว
 import Link from 'next/link'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 const ITEMS: Array<[key: string, label: string, href: string]> = [
   ['company', 'บริษัท / ร้านค้า', '/core/settings-company'],
@@ -17,6 +18,20 @@ const ITEMS: Array<[key: string, label: string, href: string]> = [
 ]
 
 export function SettingsNav({ active }: { active: string }) {
+  /* 📐 โหมด ZORT (วัด DOM /Setting/Detail 30 พ.ย. 23:15): คอลัมน์ขาวกว้าง 200 · รายการ Kanit 16 บาง #868e96 สูง ~44
+     ที่เลือก #4165ed น้ำหนัก 400 + แถบซ้ายน้ำเงิน · ชื่อยาวตัดบรรทัด (ZORT สูง 70) */
+  if (เหมือนZORT) return (
+    <nav className="hidden md:block w-[200px] shrink-0 self-stretch bg-white pt-[2px] font-['Kanit',sans-serif]">
+      {ITEMS.map(([key, label, href]) => (
+        <Link key={key} href={href}
+          className={`block py-[11px] leading-[22px] text-[16px] ${key === active
+            ? 'pl-[17px] pr-5 text-[#4165ed] font-normal border-l-[3px] border-[#4165ed] bg-[#f4f6fe]'
+            : 'px-5 text-[#868e96] font-light hover:text-[#3e3e3e]'}`}>
+          {label}
+        </Link>
+      ))}
+    </nav>
+  )
   return (
     <nav className="hidden md:block w-[190px] shrink-0 bg-white border border-gray-200 rounded-md py-1.5 text-[12.5px]">
       {ITEMS.map(([key, label, href]) => (
