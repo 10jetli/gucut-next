@@ -28,26 +28,24 @@ const แพ็คเกจ: NavItem = { icon: '🎁', label: 'แพ็คเ�
 export const ชื่อกลุ่มเสริม = 'เมนูเสริม GUCUT'
 
 export function เรียงแบบZORT(items: NavItem[]): NavItem[] {
-  const ตามชื่อ = new Map(items.map((i) => [i.label, i]))
+  /* 🚫 กลุ่มที่ ZORT ไม่มี (เช่น 🚀 JET) **คงตำแหน่งเดิมในรายการ** — ท่านประธานสั่ง 30 พ.ย. 18:12 'ห้ามยุ่งกับเมนูนี้'
+     (CEO ตัดสิน 18:21: กลับไปต่อจาก 'ตั้งค่า' เหมือนก่อน 5d3166d3 · ห้ามแตะเนื้อหา) ⇒ ฟังก์ชันนี้ไม่ย้ายกลุ่มเหล่านั้นอีก
+     เปลี่ยนเฉพาะ: ลูกเมนูที่ ZORT ไม่มีในกลุ่ม ZORT ⇒ กลุ่ม 'เมนูเสริม GUCUT' ท้ายสุด · เพิ่ม 'แพ็คเกจ' */
+  const ลูกZORT = new Map(เมนูZORT)
   const เสริม: NavChild[] = []
   const ออก: NavItem[] = []
-  for (const [กลุ่ม, ลูก] of เมนูZORT) {
-    const ของเรา = ตามชื่อ.get(กลุ่ม)
-    if (!ของเรา) continue
-    if (!ของเรา.children) { ออก.push(ของเรา); continue }
-    const ตรง = ของเรา.children.filter((c) => ลูก.includes(c.label))
-    เสริม.push(...ของเรา.children.filter((c) => !ลูก.includes(c.label)))
-    ออก.push({ ...ของเรา, children: ตรง })
-  }
-  if (!ตามชื่อ.has('แพ็คเกจ')) ออก.push(แพ็คเกจ)
-  const กลุ่มZORT = new Set(เมนูZORT.map(([g]) => g))
-  // กลุ่ม/ลิงก์บนสุดที่ ZORT ไม่มี (เช่น JET) ⇒ ต่อท้าย โดยลิงก์เดี่ยวรวมเข้ากลุ่มเสริม
-  const กลุ่มอื่น: NavItem[] = []
   for (const i of items) {
-    if (กลุ่มZORT.has(i.label) || i.label === 'แพ็คเกจ') continue
-    if (i.children) กลุ่มอื่น.push(i)
-    else if (i.href) เสริม.push({ href: i.href, label: i.label })
+    const ลูก = ลูกZORT.get(i.label)
+    if (ลูก && i.children) {
+      ออก.push({ ...i, children: i.children.filter((c) => ลูก.includes(c.label)) })
+      เสริม.push(...i.children.filter((c) => !ลูก.includes(c.label)))
+    } else if (ลูก || i.children) {
+      ออก.push(i)  // กลุ่ม ZORT ที่ไม่มีลูก · หรือกลุ่มที่ ZORT ไม่มี (JET) — คงไว้ที่เดิม ไม่แตะ
+    } else if (i.href) {
+      เสริม.push({ href: i.href, label: i.label })
+    }
   }
+  if (!items.some((i) => i.label === 'แพ็คเกจ')) ออก.push(แพ็คเกจ)
   if (เสริม.length) ออก.push({ icon: '⭐', label: ชื่อกลุ่มเสริม, children: เสริม })
-  return [...ออก, ...กลุ่มอื่น]
+  return ออก
 }

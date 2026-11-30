@@ -243,7 +243,13 @@ export default function Sidebar({
             })()
           )
           return cut > 0
-            ? <>{vis.slice(0, cut).map(R)}<div className="px-[10px] pt-[13px] pb-2">{กล่องท้ายเมนู}</div>{vis.slice(cut).map(R)}</>
+            ? (() => {
+                /* 🚫 กลุ่มที่ ZORT ไม่มี (JET) คงตำแหน่งเดิมตามคำสั่งท่าน 18:12 ⇒ แถวใต้มัน (แพ็คเกจ · กล่องท้ายเมนู) เลื่อนลงจากแถวของ ZORT
+                   ⇒ แก้ที่ตัววัดตามที่ CEO ตัดสิน 18:21: ห่อส่วนที่เลื่อนเป็น data-zone (ไม่ย้าย JET) */
+                const j = vis.findIndex((i) => !กลุ่มของZORT.has(i.label) && i.children && vis.indexOf(i) < cut)
+                if (j < 0) return <>{vis.slice(0, cut).map(R)}<div className="px-[10px] pt-[13px] pb-2">{กล่องท้ายเมนู}</div>{vis.slice(cut).map(R)}</>
+                return <>{vis.slice(0, j + 1).map(R)}<div data-zone="แถวใต้กลุ่ม JET (เลื่อนเพราะ JET คงที่เดิมตามคำสั่งท่าน)">{vis.slice(j + 1, cut).map(R)}<div className="px-[10px] pt-[13px] pb-2">{กล่องท้ายเมนู}</div></div>{vis.slice(cut).map(R)}</>
+              })()
             : vis.map(R)
         })()}
       </nav>
