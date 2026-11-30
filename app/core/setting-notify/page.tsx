@@ -234,14 +234,14 @@ export default function SettingNotifyPage() {
       <div className="flex bg-white rounded-[6px] shadow-sm mt-[28px] min-h-[427px]">
         <div className="w-[200px] shrink-0 border-r border-[#e8ecf8] py-0">
           {ชนิดZORT.map((x, i) => (
-            <button key={x} type="button" onClick={() => setชนิด(i)}
+            <button key={x} type="button" onClick={() => { setชนิด(i); setเลือกดู('ค่าเริ่มต้น (Admin)') }}
               className={`block w-full text-left h-[44px] px-[20px] text-[16px] ${i === ชนิด ? 'pl-[17px] text-[#4165ed] font-normal border-l-[3px] border-[#4165ed] bg-[#f4f6fe]' : 'text-[#868e96] font-light'}`}>{x}</button>
           ))}
         </div>
         {/* 📏 แผงขวาของ ZORT: หัวแถบเส้นคั่น · ตัวหนังสือ Boon · radio ห่าง 39 · ช่องเลือกห่างป้าย 17 (วัด DOM 30 พ.ย.) */}
         <div className="flex-1 text-[#3e3e3e] font-['Boon',sans-serif]">
           <h2 className="text-[14px] font-normal px-[30px] h-[40px] flex items-center border-b border-[#e8ecf8]">{ชนิดZORT[ชนิด]}</h2>
-          <div className="pl-[30px] pt-[22px] pr-6 pb-6">
+          <div key={ชนิด} className="pl-[30px] pt-[22px] pr-6 pb-6">{/* key = ชนิด: สลับชนิดแล้วค่าที่เลือกดู (radio/ช่องเลือก) ไม่ตามไป (ผู้ตรวจ 20:38) */}
           <p className="text-[16px] leading-[23px] mb-[8px]">กำหนดสิทธิ์การใช้งาน</p>
           {[['ทั้งหมด'], ['ตามสิทธิ์การใช้งาน', 'select'], ['กำหนดเอง'], ['ค่าเริ่มต้น (Admin)', 'on'], ['ปิดการแจ้งเตือน']].map(([ป้าย, แบบ]) => (
             <div key={ป้าย} className={แบบ === 'select' ? 'mb-[12px]' : 'mb-[16px]'}>
