@@ -244,7 +244,7 @@ export default function Sidebar({
         <div className={เหมือนZORT ? 'h-[87px] overflow-hidden px-[10px] shrink-0' : 'p-2 shrink-0'}>
           <Link
             href="/web/status"
-            className={เหมือนZORT ? 'block rounded-[10px] bg-white p-[10px] min-h-[160px] hover:bg-gray-50' : 'block rounded-lg bg-white px-3 py-2.5 hover:bg-gray-50 transition-colors shadow-sm'}
+            className={เหมือนZORT ? 'block rounded-[10px] bg-[#eff2fa] p-[10px] min-h-[160px] hover:bg-[#e6eaf6]' : 'block rounded-lg bg-white px-3 py-2.5 hover:bg-gray-50 transition-colors shadow-sm'}
           >
             {/* 📐 ผังกล่องท้ายเมนูแบบ ZORT (ปุ่ม แจ้งเตือน | อัพเดต) — หุ่นนิ่ง · เนื้อหาเป็นสถานะระบบของเรา ไม่เขียนว่า 'ทุกระบบปกติ' เพราะไม่ได้ตรวจ */}
             {เหมือนZORT && (
