@@ -87,7 +87,8 @@ export default function Lz2BackPrint() {
   const [ที่อยู่ผู้ผลิต, setที่อยู่ผู้ผลิต] = useState<Partial<Record<keyof typeof ร้าน, string>>>({})
   const [ที่อยู่โหลด, setที่อยู่โหลด] = useState<'รอ' | 'ได้' | 'ไม่มีค่า' | 'พัง'>('รอ')
   useEffect(() => {
-    fetch('/api/lz2-maker', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
+    /* timeout 10 วิ + เช็ค r.ok — ค้าง/401/500 = 'ดึงไม่ได้' ไม่ใช่ 'ตั้งไม่ครบ' (ผู้ตรวจ 00:43) */
+    fetch('/api/lz2-maker', { cache: 'no-store', signal: AbortSignal.timeout(10_000) }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() }).then((j) => {
       const { ok: _ok, มีค่า, ...rest } = j ?? {}
       setที่อยู่ผู้ผลิต(rest); setที่อยู่โหลด(มีค่า === 'ครบ' ? 'ได้' : 'ไม่มีค่า')
     }).catch(() => setที่อยู่โหลด('พัง'))

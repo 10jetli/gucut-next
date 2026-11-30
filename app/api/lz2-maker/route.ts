@@ -11,9 +11,9 @@ const ช่อง = ['บ้านเลขที่', 'หมู่ที่',
 
 export async function GET() {
   let src: Record<string, unknown> = {}
-  try { src = JSON.parse(process.env.LZ2_MAKER_ADDRESS_JSON || '{}') } catch { src = {} }
+  try { const v = JSON.parse(process.env.LZ2_MAKER_ADDRESS_JSON || '{}'); src = v && typeof v === 'object' ? v : {} } catch { src = {} }
   const out: Record<string, string> = {}
-  for (const k of ช่อง) { const v = src[k]; out[k] = typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '' }
+  for (const k of ช่อง) { const v = src[k]; out[k] = typeof v === 'string' || (typeof v === 'number' && k !== 'โทรศัพท์') ? String(v).trim() : '' }  // เบอร์ต้องเป็นข้อความ (ตัวเลขจะทิ้ง 0 นำหน้า)
   /* 'ครบ' เฉพาะเมื่อทุกช่องมีค่า — ขาดช่องเดียวก็ต้องเตือน (เอกสารราชการพิมพ์ขาดช่องไม่ได้ · ผู้ตรวจ 00:02) */
   const นับ = ช่อง.filter((k) => out[k]).length
   return NextResponse.json({ ok: true, มีค่า: นับ === ช่อง.length ? 'ครบ' : นับ ? 'ไม่ครบ' : 'ไม่มี', ...out }, { headers: { 'cache-control': 'no-store' } })
