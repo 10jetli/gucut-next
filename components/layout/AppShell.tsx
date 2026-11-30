@@ -24,6 +24,8 @@ const HIDDEN_KEY = 'gucut-sidebar-hidden'
 
 interface AppShellProps { children: React.ReactNode; role: 'admin' | 'staff' | null }
 
+/** 📐 จอที่ ZORT วางท้ายหน้ากลางจอทั้งจอ (ไม่ใช่กลางพื้นที่เนื้อหา) — วัดภาพ ZORT 29 พ.ย.: กลุ่มลูกค้า ท้ายหน้ากึ่งกลาง x 720 (จอทั่วไป 820) */
+const ท้ายหน้ากลางจอเต็ม = new Set(['/core/soon/customer-group'])
 export default function AppShell({ children, role }: AppShellProps) {
   const pathname = usePathname()
   /* 🔴 ยังไม่ล็อกอิน = ไม่วาดเปลือกเลย (เจ้าของร้านจับได้ 8 ก.ย. 2569: หน้า /login
@@ -185,7 +187,7 @@ export default function AppShell({ children, role }: AppShellProps) {
           แล้วช่องว่างบน 30 ⇒ หัวจอ y=82 · ของเรา = แถบบน 52 + 6 ตรงนี้ + padding ของเพจ 24 = 82
           (ท่าเดียวกับ margin ซ้าย 206 ข้างบน) ⚠️ แถบป้ายใช้แทน ZORT ดันลงอีกเท่าความสูงของมัน — ZORT ไม่มีแถบนี้
           ⇒ โหมดเหมือน ZORT: ย้ายแถบป้ายไปติดขอบล่าง (CEO ตัดสิน 19 ต.ค. 2569) ⇒ หัวจอ y=82 */}
-      <main className={`${mainMl} md:pt-[58px] ${เหมือนZORT && !collapsed ? 'md:pr-[6px]' : ''} ${anim}`}>{/* pr 6: ขวาก็ต้อง 30 เท่า ZORT (24+6) — วัด DOM 30 พ.ย. ปุ่มหัวจอเดิมเกินขวา 6px */}<ZortReadyBar />{children}<ZortReadyBar ตำแหน่ง="ท้าย" /><ZortFooter /><ZortNotesToggle /><ZortWidgets /></main>
+      <main className={`${mainMl} md:pt-[58px] ${เหมือนZORT && !collapsed ? 'md:pr-[6px]' : ''} ${anim}`}>{/* pr 6: ขวาก็ต้อง 30 เท่า ZORT (24+6) — วัด DOM 30 พ.ย. ปุ่มหัวจอเดิมเกินขวา 6px */}<ZortReadyBar />{children}<ZortReadyBar ตำแหน่ง="ท้าย" /><ZortFooter กลางจอเต็ม={ท้ายหน้ากลางจอเต็ม.has(pathname)} /><ZortNotesToggle /><ZortWidgets /></main>
 
       <MobileBottomNav navItems={navItems} onMenu={() => setDrawerOpen(true)} />
       <MobileDrawer navItems={navItems} open={drawerOpen} onClose={() => setDrawerOpen(false)} />
