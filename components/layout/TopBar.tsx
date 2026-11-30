@@ -48,7 +48,7 @@ export default function TopBar({ mainMl, anim }: TopBarProps) {
          ของเรา: margin 206 + pl 27 + โลโก้ 17 + ช่อง 8 = 258 */
       className={`hidden md:flex fixed top-0 left-0 ${mainMl} right-0 h-[52px] bg-white border-b border-gray-200 items-center justify-between pl-[27px] pr-5 z-20 ${anim}`}
     >
-      <div className="flex items-center gap-2 min-w-0">
+      <div data-zone-ink="1" data-zone="ชื่อบริษัท+โลโก้แถบบน (ท่านอนุมัติ: ของเรา · ย่อเหลือหมึก แทนกรอบกว้าง 520 เดิม)" className="flex items-center gap-2 min-w-0">
         <StMark size={17} />
         <p className="font-['Kanit','Boon',sans-serif] text-[16px] font-normal text-[#3e3e3e] truncate">{company}</p>
       </div>
