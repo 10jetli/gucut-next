@@ -33,9 +33,10 @@ import ErrorBox, { isSkip } from '@/components/ui/ErrorBox'
 import {
   TH_KANIT, THR_KANIT, ROW_LINK, PageHead, TableWrap, TD, TDR, EmptyState, RowMenu,
   RowCheck, BulkBar, TH_CHECK, TD_CHECK,
+  PageNav,
 } from '@/components/zort'
 import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
-import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
+import { เหมือนZORT, กว้างZ } from '@/lib/โหมดเหมือนzort'
 
 interface Row {
   name: string
@@ -161,7 +162,7 @@ export default function CoreCategoriesPage() {
    *  ⚠️ สีจึงมีความหมาย ไม่ใช่ของตกแต่ง — ทำแดงหมดคือทิ้งข้อมูลไปหนึ่งชั้น */
   const val = (n?: number, same?: boolean) => {
     if (typeof n !== 'number') return <span className="text-gray-300">—</span>
-    return <span className={เหมือนZORT ? 'font-bold' : undefined} style={{ color: same ? ZORT_GREEN : ZORT_RED }}>{fmtMoney(n)}</span>
+    return <span className={เหมือนZORT ? "font-semibold font-['Lato','Boon',sans-serif]" : undefined} style={{ color: same ? ZORT_GREEN : ZORT_RED }}>{fmtMoney(n)}</span>  // ZORT: Lato 600 (computed style 1 ธ.ค.)
   }
 
   // แถวพิเศษที่ ZORT ไม่มี — สินค้าที่ยังไม่ได้จัดหมวดในระบบเขา
@@ -176,6 +177,16 @@ export default function CoreCategoriesPage() {
         ย้ายไปติดจุดไว้ที่นั่นแล้ว
      ⇒ ที่นี่แสดง `zortNote` จากท่อแทน ซึ่งอธิบายที่มาของทั้งจอในประโยคเดียว */
   const notFromZort = rows.filter((r) => r.zort === false).length
+  /* 📐 โหมด ZORT: ZORT แบ่งหน้า 20 แถว + ปุ่มเลขหน้า (DOM /Product/Categorylist 1 ธ.ค.: 42 รายการ · หน้า 1 2 3)
+     ข้อมูลทั้งชุดอยู่ในมือแล้ว ⇒ แบ่งหน้าในจอ · การเรียง/ค้นยังคิดบนทั้งชุดเหมือนเดิม */
+  const [หน้าZ, setหน้าZ] = useState(0)
+  const [ต่อหน้าZ, setต่อหน้าZ] = useState(20)
+  useEffect(() => { setหน้าZ(0) }, [q, basis, เรียง, rows.length])
+  const แถวบนจอ = เหมือนZORT ? rows.slice(หน้าZ, หน้าZ + ต่อหน้าZ) : rows
+  /** ⓘ บนแถวหัวจอ (CEO 02:37): สรุปรวม + หมายเหตุของเรา — กดแล้วกางที่เดิม · ⚠️ คำเตือนไม่ครบยังโชว์เองเสมอ */
+  const [ดูสรุป, setดูสรุป] = useState(false)
+  const ครอบไม่ครบ = categoryCoverage({ sumSkus: totalSkus, zortTotal: zort?.zortTotal, noSkuInZort: zort?.noSkuInZort }).state === 'gap'
+  const โชว์สรุป = !เหมือนZORT || ดูสรุป || ครอบไม่ครบ
 
   return (
     <div className="p-4 md:p-6">
@@ -205,6 +216,7 @@ export default function CoreCategoriesPage() {
         }
         actions={
           <>
+            {เหมือนZORT && d && <button type="button" onClick={() => setดูสรุป((v) => !v)} aria-expanded={ดูสรุป} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37" className="mr-2 text-[12.5px] text-gray-500 hover:underline">ⓘ สรุปรวมและหมายเหตุ</button>}
             {/* 🔁 ปุ่ม "รีเฟรช" บนหัวจอเอาออก 16 ต.ค. 2569 — ZORT ไม่มี (อ่านจอ ZORT รายการนี้) */}
             {/* ZORT มีสองปุ่มนี้ — พาไปหน้าที่บอกว่ายังไม่ได้ทำ ไม่ทำปุ่มหลอก */}
             {/* 🔴 **ถอดปุ่ม "นำเข้าไฟล์ (Excel)" ออก** (15 ก.ย. 2569)
@@ -351,12 +363,13 @@ export default function CoreCategoriesPage() {
               <thead className="bg-white border-b border-gray-200">
                 <tr>
                   {/* ☑️ ZORT ขึ้นต้นตารางด้วยช่องติ๊ก (ภาพ /Product/Categorylist) — คำสั่งชุดของ ZORT เขียนกลับ ⇒ เราคัดลอกชื่อหมวดได้อย่างเดียว */}
-                  {เหมือนZORT && <th className={TH_CHECK} style={{ width: 22 }}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
-                  <th className={TH_KANIT}><SortHead label="ชื่อหมวดหมู่" field="name" firstDir="asc" current={เรียง} supported={Array.isArray(d?.rows)} onSort={setเรียง} fallbackTitle="กำลังโหลดรายชื่อหมวด — เรียงได้เมื่อโหลดครบ" /></th>
-                  <th className={THR_KANIT}>จำนวน SKU</th>
-                  <th className={THR_KANIT}>มูลค่าสินค้าคงเหลือ</th>
-                  <th className={THR_KANIT}>มูลค่าสินค้าพร้อมขาย</th>
-                  <th className={TH_KANIT} style={{ width: 90 }}></th>
+                  {เหมือนZORT && <th className={TH_CHECK} style={{ width: 29 }}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
+                  {/* 📏 DOM ZORT /Product/Categorylist ที่ 1440 (1 ธ.ค.): ☐29 · ชื่อ 448 · SKU 175 · มูลค่า 233 · 233 · ⋮ 47 */}
+                  <th className={TH_KANIT} style={กว้างZ(448)}><SortHead label="ชื่อหมวดหมู่" field="name" firstDir="asc" current={เรียง} supported={Array.isArray(d?.rows)} onSort={setเรียง} fallbackTitle="กำลังโหลดรายชื่อหมวด — เรียงได้เมื่อโหลดครบ" /></th>
+                  <th className={THR_KANIT} style={กว้างZ(175)}>จำนวน SKU</th>
+                  <th className={THR_KANIT} style={กว้างZ(233)}>มูลค่าสินค้าคงเหลือ</th>
+                  <th className={THR_KANIT} style={กว้างZ(233)}>มูลค่าสินค้าพร้อมขาย</th>
+                  <th className={TH_KANIT} style={{ width: เหมือนZORT ? 47 : 90 }}></th>
                 </tr>
               </thead>
               <tbody>
@@ -366,7 +379,7 @@ export default function CoreCategoriesPage() {
                     : <EmptyState cols={เหมือนZORT ? 6 : 5} icon="🗂️" title="ยังไม่มีหมวดหมู่"
                         detail="หมวดหมู่ดึงมาจาก ZORT — เพิ่มหมวดที่ ZORT แล้วรอบซิงก์ถัดไปจะเข้ามาเอง" />
                 )}
-                {rows.map((r) => (
+                {แถวบนจอ.map((r) => (
                   <tr key={r.name} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
                     {เหมือนZORT && <td className={TD_CHECK}><RowCheck label={`เลือก ${r.name ?? ''}`} checked={เลือก.เลือกอยู่(r)} onChange={(v) => เลือก.สลับ(r, v)} /></td>}
                     <td className={TD}>
@@ -393,7 +406,7 @@ export default function CoreCategoriesPage() {
                     {/* 📏 ZORT ช่องจำนวน SKU = Lato สีเขียว rgb(19,175,130) (ดูภาพจอคู่กัน 18 ต.ค. 2569)
                         🔴 17 ต.ค. เราถอดสีเขียวออกเพราะวัด getComputedStyle ได้ #3e3e3e — แต่นั่นคือสีของ <td>
                            ZORT ทาสีที่ตัวลูกข้างใน ⇒ วัดผิดชั้น ⇒ คืนสีเขียว */}
-                    <td className={`${TDR} font-['Lato','Boon',sans-serif] ${เหมือนZORT ? 'font-bold' : ''}`} style={{ color: ZORT_GREEN }}>
+                    <td className={`${TDR} font-['Lato','Boon',sans-serif] ${เหมือนZORT ? 'font-semibold' : ''}`} style={{ color: ZORT_GREEN }}>
                       {fmtNum(r.skus)}
                       {typeof r.zortSkus === 'number' && r.zortSkus !== r.skus && (
                         <span className="block text-[10px] text-amber-700" title="จำนวนใน ZORT ไม่ตรงกับคลังเงา">
@@ -430,7 +443,7 @@ export default function CoreCategoriesPage() {
               </tbody>
             </table>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white text-[12.5px] text-gray-600">
+            {โชว์สรุป && <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white text-[12.5px] text-gray-600">
               <span>
                 {/* 🔴 **หัวจอกับท้ายจอต้องไม่พูดเรื่องเดียวกันคนละอย่าง** (เจอตอนกวาดจริง 14 ก.ย. 2569)
                     หัวจอขึ้นว่า "จำนวน ไม่รู้ (ท่อไม่ได้ส่งมา) หมวด" แต่ท้ายจอขึ้น "รวม 1 หมวด"
@@ -489,8 +502,14 @@ export default function CoreCategoriesPage() {
                     มี {fmtNum(notFromZort)} แถวที่ไม่ได้มาจากทะเบียนหมวดของ ZORT
                   </span>
                 )}
-            </div>
+            </div>}
           </TableWrap>
+          {เหมือนZORT && (
+            <div className="mt-4">
+              <PageNav ผังZORT offset={หน้าZ} perPage={ต่อหน้าZ} total={rows.length} rowsOnPage={แถวบนจอ.length}
+                onGo={(off) => setหน้าZ(Math.max(0, off))} onPerPage={(n) => { setต่อหน้าZ(n); setหน้าZ(0) }} />
+            </div>
+          )}
           {เลือก.ที่เลือก.length > 0 && (
             <BulkBar>
               <b>เลือก {เลือก.ที่เลือก.length.toLocaleString('th-TH')} หมวด</b>
@@ -561,6 +580,7 @@ export default function CoreCategoriesPage() {
               ⇒ ดาว = หมวดที่ปักหมุด และนั่นคือเหตุผลที่ ZORT เรียง โซ่ → บาร์ → เลื่อยยนต์ → อะไหล่
                  ไม่ใช่ลำดับที่ตั้งเอง · ข้อมูลนี้ไม่มีใน API (ไม่มี Category endpoint เลยสักตัว)
               ⇒ **ห้ามใส่ดาวมั่ว และห้ามเดาลำดับให้เหมือน** */}
+          {(!เหมือนZORT || ดูสรุป) && <>
           <div className="text-[12.5px] text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-3.5 py-2.5 mt-2 leading-relaxed">
             <b>ทำไมลำดับไม่ตรงกับ ZORT</b> — ที่ ZORT เรียง โซ่ → บาร์ → เลื่อยยนต์ แล้วค่อยอะไหล่
             เพราะ 12 หมวดแรกถูก <b>ปักหมุดไว้บนสุด</b> (ดาวเหลืองหน้าชื่อ) ไม่ใช่ลำดับที่ตั้งค่าไว้ ·
@@ -578,6 +598,7 @@ export default function CoreCategoriesPage() {
             <br />
             แก้หมวดที่นี่ไม่มีผลกับ ZORT และแก้ที่ ZORT จะเข้ามาที่นี่ในรอบซิงก์ถัดไป
           </p>
+          </>}
         </>
       )}
     </div>
