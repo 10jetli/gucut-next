@@ -528,7 +528,8 @@ export default function LedgerScreen({
           /* ไม่มี sumLabel = ไม่มีเลขที่คัดมาด้วยมือให้อ้าง ⇒ พูดแค่สถานะ ห้ามเดาจำนวน */
           ? (เหมือนZORT && sumสั้นZORT
             /* 📐 โหมดเหมือน ZORT (เซลเพจ · DOM 21 ต.ค. 2569 "0 items" บรรทัดเดียว Boon 16): คำสั้นของ ZORT + วันที่ที่เห็น · เหตุผลเต็มอยู่ใน ⓘ */
-            ? <span>ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)}: {sumสั้นZORT}{ลิงก์หัวจอ && <>{' | '}<Link href={ลิงก์หัวจอ.href} className="text-[#337ab7] hover:underline">{ลิงก์หัวจอ.label}</Link></>}{' '}
+            /* data-zone: บรรทัดวันที่ = ต่างโดยตั้งใจ (CEO 12:03) — วันที่ต้องเห็นบนจอเสมอ ห้ามซ่อน เพราะเลขนี้ไม่ใช่ของสด */
+            ? <span data-zone="บรรทัดวันที่ของตัวเลขจากภาพ ZORT (ต่างโดยตั้งใจ — ห้ามซ่อนวันที่)">ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)}: {sumสั้นZORT}{ลิงก์หัวจอ && <>{' | '}<Link href={ลิงก์หัวจอ.href} className="text-[#337ab7] hover:underline">{ลิงก์หัวจอ.label}</Link></>}{' '}
                 <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title={`ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้${sumLabel ? ` — ${sumLabel}` : ''} · เลขนี้คือภาพจอ ณ วันนั้น ไม่ใช่ค่าสด`}>ⓘ</span></span>
             : <span>ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้{sumLabel ? <> — ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)} {sumLabel}</> : null}</span>)
           : !zortList
@@ -544,7 +545,7 @@ export default function LedgerScreen({
                 ? (เหมือนZORT && sumสั้นZORT && sumSeenAt
                   /* CEO ตัดสิน 30 พ.ย. 2569 01:43: เลขที่ **อ่านจากจอ ZORT จริงในวันที่กำกับ** (มีภาพจอเป็นหลักฐาน)
                      ขึ้นหัวจอพร้อมวันที่ได้ · "ถามสดไม่สำเร็จ" ย้ายไปหลัง ⓘ · ⚠️ sumSeenAt ห้ามเลื่อนตามวันปัจจุบัน */
-                  ? <span>ที่ ZORT เมื่อ {thaiDate(sumSeenAt)}: {sumสั้นZORT}{' '}
+                  ? <span data-zone="บรรทัดวันที่ของตัวเลขจากภาพ ZORT (ต่างโดยตั้งใจ — ห้ามซ่อนวันที่)">ที่ ZORT เมื่อ {thaiDate(sumSeenAt)}: {sumสั้นZORT}{' '}
                       <span className="zort-note-inline text-amber-800 text-[13px]">(ถาม ZORT สดรอบนี้ไม่สำเร็จ — ยังไม่รู้ค่าปัจจุบัน)</span></span>
                   : <span className="text-amber-800">
                     ถาม ZORT ไม่สำเร็จรอบนี้ — <b>ยังไม่รู้ว่ามีกี่รายการ</b> (ไม่ใช่ 0)
@@ -716,7 +717,7 @@ export default function LedgerScreen({
               {/* เซลเพจของ ZORT ขึ้นต้นด้วยช่องติ๊ก ไม่มีเลขลำดับ (ภาพ /SalePage/List) */}
               {กรอบแคบ && เหมือนZORT
                 ? <th className={TH_NO} style={{ width: 44 }}><input type="checkbox" readOnly checked={false} className="w-4 h-4 align-middle" aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>
-                : <th className={`${TH_NO} ${กว้างเลขลำดับ ? '!text-center' : ''}`} style={{ width: กว้างเลขลำดับ ?? 44 }}>#</th>}
+                : <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : กว้างเลขลำดับ ? '!text-center' : ''}`} style={{ width: กว้างเลขลำดับ ?? 44 }}>#</th>}
               {cols.map((c) => <th key={c.label} className={`${c.right ? THR : TH} ${เหมือนZORT && c.เรียงได้ ? '!text-[#337ab7]' : ''} ${เหมือนZORT && c.กลาง ? '!text-center' : ''}`} style={c.กว้าง ? { width: c.กว้าง } : undefined}>{c.label}</th>)}
               {เหมือนZORT && !!คอลัมน์ท้ายว่าง && <th aria-hidden style={{ width: คอลัมน์ท้ายว่าง }} />}
             </tr>
@@ -1019,7 +1020,7 @@ export default function LedgerScreen({
 /** โฟลเดอร์เปิดมีกระดาษ + วงกลมบวก — วาดเองตามขนาดรูปตารางว่างของ ZORT (98×85) · ไม่ใช้ไฟล์ภาพของเขา */
 export function รูปโฟลเดอร์ว่าง() {
   return (
-    <svg aria-hidden width="98" height="85" viewBox="0 0 98 85" className="block mx-auto">
+    <svg aria-hidden data-zone="ภาพประกอบจอว่าง (เป็นรูปวาดของ ZORT — ตกลงไม่ลอก)" width="98" height="85" viewBox="0 0 98 85" className="block mx-auto">
       <ellipse cx="49" cy="80" rx="42" ry="4" fill="#d0daff" />{/* เงาสีตามพิกเซลภาพ ZORT 30 พ.ย. */}
       <rect x="18" y="6" width="30" height="38" rx="2" fill="#f1f3f5" stroke="#ced4da" />
       <rect x="40" y="2" width="30" height="40" rx="2" fill="#f8f9fa" stroke="#ced4da" />

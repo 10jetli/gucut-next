@@ -2,21 +2,21 @@
 // ZORT มี 0 รายการ (ร้านไม่ได้ใช้สินค้าแบบมีตัวเลือก — แต่ละรุ่น/ขนาดเป็นคนละรหัสไปเลย)
 import { ป๊อปอัปZORT } from '@/lib/zort-popups'
 import LedgerScreen from '@/components/zort/LedgerScreen'
-import { กว้างZ, เหมือนZORT } from '@/lib/โหมดเหมือนzort'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 export default function VariantsPage() {
   return (
     <LedgerScreen
       title="สินค้าหลากคุณสมบัติ"
       cols={[
-        /* 📏 กว้าง = DOM /Product/Variantlist ที่ 1280 (21 ต.ค. 2569) · ส่งเฉพาะโหมดเหมือน ZORT (โหมดปกติ undefined = ตารางจัดเอง) */
-        { label: 'รหัส', กว้าง: กว้างZ(87)?.width },
-        { label: 'ชื่อ', กว้าง: กว้างZ(70)?.width },
-        { label: 'คุณสมบัติ', กว้าง: กว้างZ(159)?.width },
+        /* 📏 กว้าง = th ของ ZORT /Product/Variantlist วัดตรงที่ 1440 (30 พ.ย. 2569 · เดิมคูณจาก 1280 คลาด 2-5px) · ส่งเฉพาะโหมดเหมือน ZORT (โหมดปกติ undefined = ตารางจัดเอง) */
+        { label: 'รหัส', กว้าง: เหมือนZORT ? 102 : undefined },
+        { label: 'ชื่อ', กว้าง: เหมือนZORT ? 82 : undefined },
+        { label: 'คุณสมบัติ', กว้าง: เหมือนZORT ? 186 : undefined },
         /* DOM ZORT 21 ต.ค. 2569: หัว ชนิดสินค้า ชิดขวา (text-align right) */
-        { label: 'ชนิดสินค้า', right: เหมือนZORT, กว้าง: กว้างZ(160)?.width },
-        { label: 'จำนวนคงเหลือ', right: true, กว้าง: กว้างZ(218)?.width },
-        { label: 'จำนวนพร้อมขาย', right: true, กว้าง: กว้างZ(241)?.width },
+        { label: 'ชนิดสินค้า', right: เหมือนZORT, กว้าง: เหมือนZORT ? 188 : undefined },
+        { label: 'จำนวนคงเหลือ', right: true, กว้าง: เหมือนZORT ? 255 : undefined },
+        { label: 'จำนวนพร้อมขาย', right: true, กว้าง: เหมือนZORT ? 282 : undefined },
       ]}
       /* ชื่อคอลัมน์ของจอ ZORT คู่นี้ — อ่าน DOM สด 4 ต.ค. 2569 · จอคำนวณความต่างเอง
          (ไม่ส่ง = ยังไม่ได้ไปวัด ไม่ใช่ตรงกันแล้ว) */
@@ -24,7 +24,8 @@ export default function VariantsPage() {
       createLabel="เพิ่มสินค้าหลากคุณสมบัติ"
       ป๊อปอัปสร้าง={ป๊อปอัปZORT['product-variant']}
       zortList="variations"
-      คอลัมน์ท้ายว่าง={48}
+      คอลัมน์ท้ายว่าง={41} /* th ZORT วัดที่ 1440 · 30 พ.ย. 2569 */
+      กว้างเลขลำดับ={43}
       /* จอนี้เคยโชว์เลขที่คัดมาด้วยมือเมื่อ 3 ก.ย. ⇒ บอกได้ว่าตอนนี้เลิกใช้แล้ว */
       hadHandCheck
       soonKey="product-variant"
