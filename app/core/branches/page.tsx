@@ -447,7 +447,7 @@ export default function CoreBranchesPage() {
               </label>
             </div>
           )}
-          <div className="mt-3 flex items-center gap-2">
+          <div className={`${เหมือนZORT ? 'mt-[17px]' : 'mt-3'} flex items-center gap-2`}>{/* ZORT: Export ห่างแถบเลขหน้า (วัดภาพ 30 พ.ย.) */}
             <ExportButton
               disabled={loading || rows.length === 0}
               label="📗 Export to Excel"
@@ -472,7 +472,7 @@ export default function CoreBranchesPage() {
                 แต่ตัวเลขยังเห็นทันทีโดยไม่ต้องกด · วางในช่องว่างระหว่าง Export กับท้ายหน้า (ZORT ว่าง 64px) ⇒ margin ลบเท่าความสูง ท้ายหน้าไม่เลื่อน
                 data-zone = ต่างโดยตั้งใจ (ลงรายการแล้ว) */}
           {เหมือนZORT && (
-            <div data-zone="เสริมของ GUCUT: ยอด 30 วันรายคลัง" className={`mt-[8px] ${unknownWh ? "mb-2" : "-mb-[52px]"} h-[44px] text-[11.5px] text-gray-600`}>{/* margin ลบเฉพาะตอนไม่มีคำเตือนคลังที่ไม่รู้จัก — มีคำเตือนต้องเห็นครบ ไม่ทับ (ผู้ตรวจ GPT ชี้ 13:09) */}
+            <div data-zone="เสริมของ GUCUT: ยอด 30 วันรายคลัง" className={`mt-[8px] ${unknownWh ? "mb-2" : "-mb-[30px]"} h-[44px] text-[11.5px] text-gray-600`}>{/* margin ลบเฉพาะตอนไม่มีคำเตือนคลังที่ไม่รู้จัก — มีคำเตือนต้องเห็นครบ ไม่ทับ (ผู้ตรวจ GPT ชี้ 13:09) */}
               <table className="border-collapse">
                 <thead><tr className="text-gray-500">
                   <th className="font-normal text-left pr-3">เสริมของ GUCUT: ยอด 30 วันรายคลัง <span className="text-[10px] text-blue-500" title="ZORT ไม่มี — เราเพิ่มเอง">+เรา</span></th>
