@@ -86,7 +86,7 @@ interface Resp {
 }
 
 const PAGE = เหมือนZORT ? 20 : 50  // โหมด ZORT: หน้าละ 20 แบบ ZORT (วัด /Contact/list 30 พ.ย.) · แบ่งหน้าที่ท่อ
-const DASH = <span className="text-gray-300">-</span>
+const DASH = <span className={เหมือนZORT ? 'text-[#3e3e3e]' : 'text-gray-300'}>-</span>  /* ZORT: ขีดว่างสีเดียวกับเซลล์ (วัด 30 พ.ย.) */
 
 /** เหตุที่ช่องในแผงค้นหาขั้นสูงของจอผู้ติดต่อปิดไว้ — ที่เดียว ใช้ทั้งช่องที่ปิดและรายการ ไม่มีให้กรอง */
 const เหตุผู้ติดต่อ = {
@@ -337,7 +337,7 @@ export default function CoreContactsPage() {
         advanced={<AdvancedSearchLink open={advOpen} onToggle={() => setAdvOpen((v) => !v)} />}
         /* 📐 21 ต.ค. 2569: หลัง 8ac263b0 บรรทัดนี้ตกลงไปขึ้นแถวใหม่ใต้ช่องค้นหา (สองบรรทัด) ⇒ แท็บลง 58 จาก ZORT · วัดพิกเซล 21.8 → 27.0
            ⇒ rightShrink ให้หดอยู่แถวเดียวกับช่องค้นหา (สองบรรทัดเล็กสูงไม่เกินช่องค้นหา 40) */
-        right={เหมือนZORT ? <div className="max-w-[560px] min-w-0 leading-[17px]">{แถวข้อมูลส่วนบุคคล}</div> : undefined}
+        right={เหมือนZORT ? <div data-zone-ink="1" data-zone="บรรทัดข้อมูลส่วนบุคคล + เวลาข้อมูล (ของเรามี ZORT ไม่มี · ห้ามซ่อน — CEO อนุมัติโซน 21:47)" className="max-w-[560px] min-w-0 leading-[17px]">{แถวข้อมูลส่วนบุคคล}</div> : undefined}
         rightShrink={เหมือนZORT}
       />
 
@@ -570,10 +570,10 @@ export default function CoreContactsPage() {
                             แสดงตามที่ต้นทางให้มา ไม่แต่งเอง แล้วอธิบายไว้ท้ายตาราง */}
                         {r.branchName && <span className="text-gray-400"> ({r.branchName})</span>}
                       </td>
-                      <td className={`${TD} whitespace-nowrap font-mono text-[12.5px]`}>{r.taxId || DASH}</td>
-                      <td className={`${TD} whitespace-nowrap`}>{r.phone || DASH}</td>
+                      <td className={เหมือนZORT ? `${TD} whitespace-nowrap font-['Lato','Boon',sans-serif]` : `${TD} whitespace-nowrap font-mono text-[12.5px]`}>{r.taxId || DASH}</td>
+                      <td className={`${TD} whitespace-nowrap ${เหมือนZORT ? "font-['Lato','Boon',sans-serif]" : ''}`}>{r.phone || DASH}</td>
                       <td className={เหมือนZORT ? `${TD} break-all` : `${TD} max-w-[220px] truncate`}>{r.email || DASH}</td>
-                      <td className={`${TD} text-right`}>
+                      <td className={`${TD} text-right`}>{/* ZORT /Contact/list: ⋮ ชิดขวา (จอซื้อ/โอนชิดซ้าย) */}
                         <RowMenu
                           items={[
                             /* ลำดับตาม ZORT (⋮ ผู้ติดต่อ: ปักหมุด · ดูภาพรวม · ซื้อเข้า · ขายออก ·

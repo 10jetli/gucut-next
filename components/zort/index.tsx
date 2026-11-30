@@ -276,7 +276,7 @@ export function Tabs({
           role="tab"
           aria-selected={active === t.id}
           /* 📐 แท็บตาม ZORT: Kanit 16px น้ำหนัก 400 · แท็บที่เลือกสีน้ำเงิน rgb(65,101,237) (วัด 17 ต.ค. 2569) */
-          className={`text-[16px] ${แถบขาว && เหมือนZORT ? 'px-4' : 'px-3.5'} py-[11px] -mb-px border-b-2 transition-colors whitespace-nowrap flex-none ${
+          className={`text-[16px] ${แถบขาว && เหมือนZORT ? 'px-4 border-b-[3px]' : 'px-3.5 border-b-2'} py-[11px] -mb-px transition-colors whitespace-nowrap flex-none ${
             t.ปิดไว้
               ? 'border-transparent text-gray-300 cursor-not-allowed'
               : active === t.id
@@ -410,7 +410,7 @@ export const THR = เหมือนZORT
 /* หัวช่องติ๊กเลือกทั้งหน้า — ป้ายเป้ากด 32 (RowCheck · กันนิ้วพลาดบนแท็บเล็ต) ทำให้หัวแถวสูง 57 ทั้งแถว ขณะที่ ZORT สูง 45 (DOM /Buy/List 21 ต.ค. 2569)
    ⇒ โหมดเหมือน ZORT ลดช่องในบนล่างเฉพาะช่องนี้เป็น 6 ⇒ 6+32+6+1 = 45 · เป้ากดเท่าเดิม · เขียนเป็นสตริงเต็มตามเหตุผลของ TH ข้างบน */
 export const TH_CHECK = เหมือนZORT
-  ? "text-left font-normal font-['Kanit','Boon',sans-serif] text-[14px] text-[#3e3e3e] px-0 py-1.5 leading-5 align-bottom whitespace-nowrap"
+  ? "text-left font-normal font-['Kanit','Boon',sans-serif] text-[14px] text-[#3e3e3e] px-0 py-1.5 leading-5 align-middle whitespace-nowrap" /* ZORT: ช่องติ๊กหัวตารางอยู่กลางแถวหัว (ภาพ /Contact/list 30 พ.ย.) */
   : TH
 export const TH_KANIT = `text-left font-normal font-['Kanit','Boon',sans-serif] text-[14px] text-[#3e3e3e] px-2 ${เหมือนZORT ? หัวZ : 'py-2.5'} whitespace-nowrap`
 export const THR_KANIT = `text-right font-normal font-['Kanit','Boon',sans-serif] text-[14px] text-[#3e3e3e] px-2 ${เหมือนZORT ? หัวZ : 'py-2.5'} whitespace-nowrap`
@@ -423,7 +423,7 @@ export const TD = เหมือนZORT
    · pt-0.5 ให้กึ่งกลางกล่องตรงบรรทัดแรกของแถว (ZORT กล่องอยู่แนวเดียวกับตัวหนังสือ · วิจารณ์ impeccable 21 ต.ค. 2569) */
 /* 📏 โหมด ZORT: ช่องติ๊กของ ZORT สูง 21 + ช่องใน 8/8 ⇒ แถวบรรทัดเดียวสูง 38 (วัด /Contact/list 30 พ.ย. — เดิมกล่องกด 32 ดันแถวเป็น 42) */
 export const TD_CHECK = เหมือนZORT
-  ? "px-0 py-2 align-top"
+  ? "px-0 py-2 align-top text-center font-['Lato','Boon',sans-serif] text-[12px]" /* ZORT: ช่องติ๊ก Lato 12 จัดกลาง (วัด 30 พ.ย. 21:55) */
   : TD
 export const TDR = เหมือนZORT
   ? 'px-2 py-2 text-[14px] leading-5 text-[#3e3e3e] align-top text-right whitespace-nowrap'
@@ -442,7 +442,8 @@ export const คลังใต้ป้าย = เหมือนZORT
 /** ช่องลำดับแถว (#) — ZORT ใช้ Lato 12 สีเทา #868e96 (วัด DOM 8 จอรายการ 17 ต.ค. 2569) */
 /*  ⚠️ เขียนเต็ม ห้ามต่อจาก TD — TD มี text-[14px] อยู่แล้ว สองคลาสขนาดชนกัน
        Tailwind ตัดสินด้วยลำดับใน CSS ไม่ใช่ลำดับในสตริง ⇒ 14 ชนะ (วัดเว็บจริงได้ 14 ทั้ง 6 จอ) */
-export const TD_NO = "px-2 py-2 align-top font-['Lato','Boon',sans-serif] text-[12px] text-[#868e96]"
+/* 📏 ZORT computed style (/Contact/list · /Buy/list · /Warehouse/Transferlist 30 พ.ย. 21:55): ช่อง # จัดกลาง ช่องใน 8/5 */
+export const TD_NO = เหมือนZORT ? "px-[5px] py-2 align-top text-center font-['Lato','Boon',sans-serif] text-[12px] text-[#868e96]" : "px-2 py-2 align-top font-['Lato','Boon',sans-serif] text-[12px] text-[#868e96]"
 /** ลิงก์ในแถวตาราง — ZORT ใช้ Boon 14 น้ำหนัก 400 สี #337ab7 (วัด 8 จอรายการ 17 ต.ค. 2569)
  *  ⚠️ ยกเว้น /Sell/list ที่ ZORT ใช้ Kanit — จอขายใส่ฟอนต์เพิ่มเอง */
 export const ROW_LINK = 'text-[#337ab7] font-normal hover:underline'
@@ -632,7 +633,7 @@ export function RowMenu({ items, label }: {
           <button
             onClick={(e) => { e.stopPropagation(); setOpen((v) => !v) }}
             /* โหมดเหมือน ZORT: ⋮ เข้มหนาแบบ ZORT · สูง 20 (เดิม 24 ทำแถวบรรทัดเดียวสูง 41 vs ZORT 38) */
-            className={เหมือนZORT ? 'w-6 h-5 rounded text-[#3e3e3e] font-bold text-[16px] hover:bg-gray-100 leading-none' : 'w-6 h-6 rounded text-gray-400 hover:bg-gray-100 hover:text-gray-600 leading-none'}
+            className={เหมือนZORT ? "w-6 h-5 rounded text-[#333] font-normal font-['Boon',sans-serif] text-[14px] hover:bg-gray-100 leading-none" : 'w-6 h-6 rounded text-gray-400 hover:bg-gray-100 hover:text-gray-600 leading-none'}
             title="เมนูลัด"
           >
             ⋮

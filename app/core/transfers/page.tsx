@@ -208,8 +208,8 @@ export default function CoreTransfersPage() {
   /** รหัสคลัง → ชื่อคลัง · ไม่มีค่า = "-" (ปกติของประเภท "ปรับ") · แปลงไม่ได้ = โชว์รหัสเดิม */
   const wh = (code?: string) => {
     const c = String(code ?? '').trim()
-    if (!c) return <span className="text-gray-400">-</span>
-    return <span className="text-gray-700">{names[c] ?? c}</span>
+    if (!c) return <span className={เหมือนZORT ? 'text-[#3e3e3e]' : 'text-gray-400'}>-</span>
+    return <span className={เหมือนZORT ? 'text-[#3e3e3e]' : 'text-gray-700'}>{names[c] ?? c}</span>
   }
 
   const allRows = data?.rows ?? []
@@ -567,11 +567,11 @@ export default function CoreTransfersPage() {
                             className={ROW_LINK}>{r.number}</Link>
                         : <span className="text-gray-900 font-medium" title="แถวนี้ไม่มี id — เปิดรายละเอียดไม่ได้">{r.number}</span>}
                     </td>
-                    <td className={`${TD} text-gray-700`}>{typeTh(r.kind)}</td>
+                    <td className={`${TD} ${เหมือนZORT ? '' : 'text-gray-700'}`}>{typeTh(r.kind)}</td>
                     <td className={TD}>{wh(r.from_wh)}</td>
                     <td className={TD}>{wh(r.to_wh)}</td>
-                    <td className={TDC}><Pill tone={statusTone(r.status)}>{statusTh(r.status)}</Pill></td>
-                    <td className={`${TD} text-right`}>
+                    <td className={เหมือนZORT ? TD : TDC}><Pill tone={statusTone(r.status)}>{statusTh(r.status)}</Pill></td>{/* ZORT: สถานะชิดซ้าย (วัด 30 พ.ย.) */}
+                    <td className={`${TD} ${เหมือนZORT ? 'text-left' : 'text-right'}`}>
                       <RowMenu
                         items={[
                           { label: 'คัดลอกเลขที่ใบ', onClick: () => { navigator.clipboard?.writeText(r.number).catch(() => {}) } },

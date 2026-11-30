@@ -574,7 +574,7 @@ export default function CorePurchasesPage() {
                       /* ZORT: ชื่อผู้ติดต่อเป็นลิงก์ไปหน้าผู้ติดต่อ · หน้าเรารับชื่อเต็ม (?name=) และหาเจอทั้งผู้ขาย (ยิงตรวจ 30 พ.ย. 2569) */
                       ? <Link href={`/core/customers/detail?name=${encodeURIComponent(r.vendor)}`} onClick={(e) => e.stopPropagation()}
                           className={`text-[#337ab7] hover:underline ${เหมือนZORT ? 'inline-block max-w-[240px] whitespace-normal' : ''}`}>{r.vendor}</Link>
-                      : <span className="text-gray-800">{เหมือนZORT ? '-' : '—'}</span>}</td>
+                      : <span className={เหมือนZORT ? 'text-[#3e3e3e]' : 'text-gray-800'}>{เหมือนZORT ? '-' : '—'}</span>}</td>
                     <td className={`${TDR} ${เหมือนZORT ? "font-['Lato','Boon',sans-serif]" : ''}`}>{fmtMoney(r.amount)}</td>
                     <td className={TDC}>
                       <Pill tone={statusTone(r.status)}>{statusTh(r.status)}</Pill>
@@ -596,7 +596,7 @@ export default function CorePurchasesPage() {
                     <td className={TDC}>
                       <PaymentPill value={r.payment_status} />
                     </td>
-                    <td className={`${TD} text-right`}>
+                    <td className={`${TD} ${เหมือนZORT ? 'text-left' : 'text-right'}`}>
                       <RowMenu
                         items={[
                           { label: 'คัดลอกเลขที่ใบ', onClick: () => { navigator.clipboard?.writeText(r.number).catch(() => {}) } },
