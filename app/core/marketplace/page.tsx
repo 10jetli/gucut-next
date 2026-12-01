@@ -106,9 +106,9 @@ export default function MarketplaceDashboardPage() {
       /* ชื่อร้านกับจำนวนลิสติ้งอยู่ในเส้น connections (ฝั่งท่อเพิ่ม 29 พ.ย. 2569) · null = ไม่รู้ ห้ามโชว์ 0 */
       const c = await fetch('/api/web/core?connections=1').then((x) => x.json()).catch(() => null)
       const counts: Record<string, Counts> = { ...(r.marketplaceCounts ?? {}) }
-      for (const m of (c?.groups?.marketplace ?? []) as { name?: string; shopName?: string | null; listedCount?: number | null }[]) {
+      for (const m of (c?.groups?.marketplace ?? []) as { name?: string; shopName?: string | null; zortName?: string | null; listedCount?: number | null }[]) {
         const id = String(m.name ?? '').toLowerCase().split(' ')[0]
-        counts[id] = { ...counts[id], store: m.shopName ?? counts[id]?.store ?? null, listed: typeof m.listedCount === 'number' ? m.listedCount : counts[id]?.listed ?? null }
+        counts[id] = { ...counts[id], store: (เหมือนZORT && typeof m.zortName === 'string' && m.zortName.trim() ? m.zortName : null) ?? m.shopName ?? counts[id]?.store ?? null, /* โหมด ZORT: ชื่อการเชื่อมต่อตามที่ตั้งใน ZORT (ท่อ zortName) */ listed: typeof m.listedCount === 'number' ? m.listedCount : counts[id]?.listed ?? null }
       }
       setData({ ...r, marketplaceCounts: counts, unlisted: (u && !u.error && u.unlisted) ? u.unlisted : null })
     } catch (e) {
