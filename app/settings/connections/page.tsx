@@ -271,7 +271,7 @@ export default function ConnectionsRegistryPage() {
                 {จำนวนเตือน > 0 ? `⚠️ ⓘ ต้องดู ${จำนวนเตือน} รายการ` : 'ⓘ สถานะการเชื่อมต่อ'}
               </button>
             )}
-            {แสดงเต็ม && <BtnGhost onClick={load} disabled={loading}>{loading ? 'กำลังตรวจ…' : 'ตรวจอีกครั้ง'}</BtnGhost>}
+            {(แสดงเต็ม || !data) && <BtnGhost onClick={load} disabled={loading}>{loading ? 'กำลังตรวจ…' : 'ตรวจอีกครั้ง'}</BtnGhost>}
             <ZortPopupLink คีย์="connection" href="/core/soon/connection-add">เพิ่มการเชื่อมต่อ</ZortPopupLink>
           </>
         }

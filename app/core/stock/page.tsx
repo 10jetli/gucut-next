@@ -9,7 +9,7 @@
 // ⚠️ ตัวเลขที่นี่คือ "ภาพถ่ายสต็อกตอนตี 1" ไม่ใช่ยอดสด — ต้องเขียนบอกบนจอเสมอ
 //    ปล่อยให้เข้าใจว่าสดจะกลายเป็นจอที่โกหกเงียบ ๆ ตอนของขยับระหว่างวัน
 import { HEAD_BTN } from '@/components/zort/headBtn'
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import NegVsPush from '@/components/zort/NegVsPush'
 import DupSkuNote from '@/components/zort/DupSkuNote'
 import { useSearchParams } from 'next/navigation'
@@ -227,8 +227,15 @@ function CoreStockInner() {
   /** ⓘ บนแถวหัวจอ (CEO 02:37 · 07:27): ส่วน 'ข้อมูลเพิ่มเติม (ZORT ไม่มี)' ใต้ตาราง — นับคำเตือนบนปุ่ม (เห็นโดยไม่กด สีเตือน) */
   const [ดูเพิ่ม, setดูเพิ่ม] = useState(false)
   const [เตือน, setเตือน] = useState<Record<string, boolean>>({})
-  const รายงานเตือน = useCallback((ชื่อ: string) => (มี: boolean) => setเตือน((o) => (o[ชื่อ] === มี ? o : { ...o, [ชื่อ]: มี })), [])
+  /* callback คงที่ต่อชื่อ (ตรวจ 10:39 P3): ของเดิม useCallback ชั้นนอก ⇒ รายงานเตือน('x') ได้ฟังก์ชันใหม่ทุก render ⇒ effect ลูกยิงซ้ำทุกรอบ */
+  const รายงานเตือน = useMemo(() => {
+    const ทำ = (ชื่อ: string) => (มี: boolean) => setเตือน((o) => (o[ชื่อ] === มี ? o : { ...o, [ชื่อ]: มี }))
+    const คลัง: Record<string, (มี: boolean) => void> = { blocked: ทำ('blocked'), negpush: ทำ('negpush'), dup: ทำ('dup') }
+    return (ชื่อ: 'blocked' | 'negpush' | 'dup') => คลัง[ชื่อ]
+  }, [])
   const จำนวนเตือน = Object.values(เตือน).filter(Boolean).length
+  /** ตรวจ 10:39: แถบท้ายตาราง (ซ่อนในโหมด ZORT) มีสถานะดึงมาร์เก็ตเพลส — ดึงไม่สำเร็จ/ไม่ได้เชื่อม ต้องนับบนปุ่ม ⓘ ด้วย (นับหลังโหลด ดูด้านล่าง) */
+  const เลื่อนไปส่วนเพิ่ม = useRef<HTMLDivElement>(null)
   /* 🔍 ค้นหาขั้นสูงแบบ ZORT (`#searchAdvance` ของ /Product/list อ่าน DOM 15 ต.ค. 2569: ช่วงราคาขาย · ช่วงราคาซื้อ …)
      ⚠️ ส่งเฉพาะช่องที่กรอก และเฉพาะที่ท่อประกาศว่ารับ — ดู `advancedFiltersSupported` */
   const [advOpen, setAdvOpen] = useState(false)
@@ -265,6 +272,8 @@ function CoreStockInner() {
     setTimeout(() => setCopyMsg(''), 6000)
   }
   const [data, setData] = useState<Resp | null>(null)
+  /** แถบท้ายตาราง (ซ่อนในโหมด ZORT) บอกมาร์เก็ตเพลสที่ดึงไม่สำเร็จ/ไม่ได้เชื่อม ⇒ นับเป็นคำเตือนบนปุ่ม ⓘ (ตรวจ 10:39) */
+  const ตลาดเตือน = Object.keys(data?.marketplacesFailed ?? {}).length + Object.keys(data?.marketplacesNotConnected ?? {}).length > 0
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   // ⚠️ ค่าเริ่มต้นคือซ่อน — แต่ต้องกดดูได้เสมอ ของที่ซ่อนแล้วเปิดดูไม่ได้คือของที่หายไป
@@ -646,9 +655,9 @@ function CoreStockInner() {
                 ✅ แก้ 14 ก.ย. 2569 (t_mu0tx2wj): "เพิ่มสินค้าใหม่" เดิมพาไปหน้า "ยังไม่ได้ทำ" ทั้งที่จอจริง /core/stock/new มีแล้ว
                    (บั๊กคลาสเดียวกับปุ่มสร้างรายการซื้อที่ลิงก์ผิดมา 8 วัน) · นำเข้า Excel ยังพาไปหน้า soon เพราะจอยังไม่มี */}
             {เหมือนZORT && (
-              <button type="button" onClick={() => setดูเพิ่ม((v) => !v)} aria-expanded={ดูเพิ่ม} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37"
-                className={`mr-2 text-[12.5px] hover:underline ${จำนวนเตือน > 0 ? 'text-amber-800 font-semibold' : 'text-gray-500'}`}>
-                {จำนวนเตือน > 0 ? `⚠️ ⓘ คำเตือน ${จำนวนเตือน} ข้อ` : 'ⓘ ข้อมูลเพิ่มเติม'}
+              <button type="button" onClick={() => { const เปิด = !ดูเพิ่ม; setดูเพิ่ม(เปิด); if (เปิด) requestAnimationFrame(() => เลื่อนไปส่วนเพิ่ม.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }} aria-expanded={ดูเพิ่ม} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37"
+                className={`mr-2 text-[12.5px] hover:underline ${จำนวนเตือน + (ตลาดเตือน ? 1 : 0) > 0 ? 'text-amber-800 font-semibold' : 'text-gray-500'}`}>
+                {จำนวนเตือน + (ตลาดเตือน ? 1 : 0) > 0 ? `⚠️ ⓘ คำเตือน ${จำนวนเตือน + (ตลาดเตือน ? 1 : 0)} ข้อ` : 'ⓘ ข้อมูลเพิ่มเติม'}
               </button>
             )}
             <ImportButton kind="product" />
@@ -1125,7 +1134,7 @@ function CoreStockInner() {
             </table>
 
             {/* โหมด ZORT: แถบสรุปท้ายตาราง (คำอธิบายของเรา) อยู่หลังปุ่ม ⓘ เดียวกับส่วนข้อมูลเพิ่มเติม · ตัวแบ่งหน้าใช้ผัง ZORT ใต้ตารางแทน */}
-            <div className={`flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white ${เหมือนZORT && !ดูเพิ่ม ? 'hidden' : ''}`}>
+            <div ref={เลื่อนไปส่วนเพิ่ม} className={`flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white ${เหมือนZORT && !ดูเพิ่ม ? 'hidden' : ''}`}>
               <span className="text-[12.5px] text-gray-500">
                 {/* 🔴 แท็บว่าง ⇒ เดิมขึ้น "แสดง 1–0 จาก 0 รายการ" (กดทดลองแท็บ ปิดใช้งาน 16 ต.ค. 2569) — เลขถูกแต่ประโยคพัง
                     คลาสเดียวกับที่จอชุดสินค้าแก้ไปแล้ว */}
