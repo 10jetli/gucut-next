@@ -352,7 +352,8 @@ export default function MarketplaceProductsPage() {
         <>
           <MarketUnreliableBanner unreliable={meta?.marketplacesUnreliable} />
           {/* คำอธิบายจุดส้มมุมโลโก้ — เดิมอยู่แค่ใน title ซึ่งมือถือไม่มี hover · โชว์เฉพาะตอนมีแถวที่เดาจริง */}
-          <MarketGuessNote rows={shown} />
+          {/* โหมด ZORT: ZORT ไม่มีบรรทัดนี้ใต้ช่องค้น ⇒ ย้ายเข้ากล่อง ⓘ ท้ายจอ (กติกาฟีเจอร์เสริม) */}
+          {!เหมือนZORT && <MarketGuessNote rows={shown} />}
 
           {/* 🔴 **แท็บ "ยังไม่ได้ลงที่ไหนเลย" เป็นคำกล่าวอ้างเรื่องสินค้า ไม่ใช่เรื่องการโหลด**
               (ใบ t_mu7sk8r9 · 19 ก.ย. 2569 — กวาดคลาส `?? []` บนข้อมูลนอกบ้าน)
@@ -575,6 +576,7 @@ export default function MarketplaceProductsPage() {
               <ZortLookFold ซ่อนได้ tone="gray" เปิดไว้={!แท็บZORT.includes(tab)}
                 สรุป="ⓘ มุมมองเพิ่มของเรา: ทั้งหมด · เว็บร้าน · ยังไม่ได้ลงที่ไหนเลย · จำนวนรหัสในคลัง · ช่องทางที่เช็ค · ช่องทางที่เงียบ">
                 <div className="text-[12.5px] text-gray-600 space-y-2">
+                  {เหมือนZORT && <MarketGuessNote rows={shown} />}
                   <p>
                     {typeof meta?.total === 'number'
                       ? <>จำนวน {fmtNum(meta.total)} รหัสในคลัง</>
