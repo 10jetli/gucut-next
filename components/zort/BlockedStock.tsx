@@ -40,7 +40,7 @@ interface Resp {
   rows?: BlockedRow[]
 }
 
-export default function BlockedStock() {
+export default function BlockedStock({ รายงาน }: { รายงาน?: (มี: boolean) => void } = {}) {
   const [d, setD] = useState<Resp | null>(null)
   const [err, setErr] = useState('')
   const [open, setOpen] = useState(false)
@@ -58,6 +58,9 @@ export default function BlockedStock() {
   }, [])
   useEffect(() => { load() }, [load])
 
+  /* โหมด ZORT: แจ้งจอแม่ว่ามีคำเตือนไหม (ปุ่ม ⓘ หัวจอนับจำนวน · CEO 07:27) */
+  const มีเตือน = !!err || (!!d && !d.skip && (d.addsUp === false || Number(d.roots ?? 0) > 0))
+  useEffect(() => { รายงาน?.(มีเตือน) }, [มีเตือน, รายงาน])
   if (err) {
     return (
       <p className="text-[12.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3.5 py-2 mb-3">

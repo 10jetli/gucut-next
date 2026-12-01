@@ -224,6 +224,11 @@ function CoreStockInner() {
   /* 🔄 1 ธ.ค. 2569: ZORT /Product/list ตอนนี้เรียงใหม่สุดก่อน (อ่านสด: TEST-20260918 · 00657-11.8-NW · 00657-11.5-KK) — ไม่ใช่พร้อมขายน้อยก่อนแล้ว
      ⇒ โหมด ZORT ตั้งต้น 'created' (ท่อเพิ่ม 2165e67a · CEO ยิงยืนยันตรง ZORT) · ไม่ใช่คำสั่งท่านประธาน · ปุ่ม 'พร้อมขายน้อยก่อน' คงอยู่ในตัวเลือก */
   const [sort, setSort] = useState(เหมือนZORT ? 'created' : 'availablelow')
+  /** ⓘ บนแถวหัวจอ (CEO 02:37 · 07:27): ส่วน 'ข้อมูลเพิ่มเติม (ZORT ไม่มี)' ใต้ตาราง — นับคำเตือนบนปุ่ม (เห็นโดยไม่กด สีเตือน) */
+  const [ดูเพิ่ม, setดูเพิ่ม] = useState(false)
+  const [เตือน, setเตือน] = useState<Record<string, boolean>>({})
+  const รายงานเตือน = useCallback((ชื่อ: string) => (มี: boolean) => setเตือน((o) => (o[ชื่อ] === มี ? o : { ...o, [ชื่อ]: มี })), [])
+  const จำนวนเตือน = Object.values(เตือน).filter(Boolean).length
   /* 🔍 ค้นหาขั้นสูงแบบ ZORT (`#searchAdvance` ของ /Product/list อ่าน DOM 15 ต.ค. 2569: ช่วงราคาขาย · ช่วงราคาซื้อ …)
      ⚠️ ส่งเฉพาะช่องที่กรอก และเฉพาะที่ท่อประกาศว่ารับ — ดู `advancedFiltersSupported` */
   const [advOpen, setAdvOpen] = useState(false)
@@ -238,7 +243,7 @@ function CoreStockInner() {
   /* 📐 โหมดเหมือน ZORT (ภาพ /Product/list 20 ต.ค. 2569): ZORT แสดงบริการด้วย (00747 · 04414 อยู่บนสุด สต็อก N/A) ⇒ ตั้งต้นแสดงทั้งหมด · ปุ่มซ่อนบริการยังกดได้ */
   const [kind, setKind] = useState<'goods' | 'all'>(เหมือนZORT ? 'all' : 'goods')
   const [offset, setOffset] = useState(0)
-  const [perPage, setPerPage] = useState(PAGE)
+  const [perPage, setPerPage] = useState(เหมือนZORT ? 20 : PAGE)  // ZORT /Product/list ตั้งต้น 20 ต่อหน้า (ภาพ REA 1 ธ.ค.: 145 หน้า)
   /* ☑️ **เลือกหลายแถวแล้วสั่งงานเป็นชุด** — ZORT ทำแบบนี้ (ติ๊กแล้วมีปุ่ม "คำสั่ง" กับ "พิมพ์เอกสาร" โผล่)
      วัดจอจริง 16 ก.ย. 2569: เมนู "คำสั่ง" ของ ZORT มี 7 อย่าง —
      ซื้อสินค้า · ขายสินค้า · โอนสินค้า · ปักหมุดไว้บนสุด · ถอนหมุดจากบนสุด · จัดหมวดหมู่ · เพิ่ม Tag
@@ -639,6 +644,12 @@ function CoreStockInner() {
                 จึงพาไปหน้าที่บอกตรง ๆ ว่ายังไม่ได้ทำ และตอนนี้ให้ไปทำที่ไหน
                 ✅ แก้ 14 ก.ย. 2569 (t_mu0tx2wj): "เพิ่มสินค้าใหม่" เดิมพาไปหน้า "ยังไม่ได้ทำ" ทั้งที่จอจริง /core/stock/new มีแล้ว
                    (บั๊กคลาสเดียวกับปุ่มสร้างรายการซื้อที่ลิงก์ผิดมา 8 วัน) · นำเข้า Excel ยังพาไปหน้า soon เพราะจอยังไม่มี */}
+            {เหมือนZORT && (
+              <button type="button" onClick={() => setดูเพิ่ม((v) => !v)} aria-expanded={ดูเพิ่ม} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37"
+                className={`mr-2 text-[12.5px] hover:underline ${จำนวนเตือน > 0 ? 'text-amber-800 font-semibold' : 'text-gray-500'}`}>
+                {จำนวนเตือน > 0 ? `⚠️ ⓘ คำเตือน ${จำนวนเตือน} ข้อ` : 'ⓘ ข้อมูลเพิ่มเติม'}
+              </button>
+            )}
             <ImportButton kind="product" />
             <Link href="/core/stock/new"
               className={HEAD_BTN}
@@ -1112,7 +1123,8 @@ function CoreStockInner() {
               </tbody>
             </table>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white">
+            {/* โหมด ZORT: แถบสรุปท้ายตาราง (คำอธิบายของเรา) อยู่หลังปุ่ม ⓘ เดียวกับส่วนข้อมูลเพิ่มเติม · ตัวแบ่งหน้าใช้ผัง ZORT ใต้ตารางแทน */}
+            <div className={`flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white ${เหมือนZORT && !ดูเพิ่ม ? 'hidden' : ''}`}>
               <span className="text-[12.5px] text-gray-500">
                 {/* 🔴 แท็บว่าง ⇒ เดิมขึ้น "แสดง 1–0 จาก 0 รายการ" (กดทดลองแท็บ ปิดใช้งาน 16 ต.ค. 2569) — เลขถูกแต่ประโยคพัง
                     คลาสเดียวกับที่จอชุดสินค้าแก้ไปแล้ว */}
@@ -1151,12 +1163,19 @@ function CoreStockInner() {
               </span>
               <div className="flex gap-2">
                 {/* เลขหน้า + จำนวนต่อหน้า แบบ ZORT — คุมจากชิ้นเดียว (components/zort/PageNav.tsx) */}
-                <PageNav offset={offset} perPage={perPage} total={inTab} rowsOnPage={rows.length}
+                {!เหมือนZORT && <PageNav offset={offset} perPage={perPage} total={inTab} rowsOnPage={rows.length}
                   disabled={loading} onGo={(off) => load(off)}
-                  onPerPage={(n) => { setPerPage(n); load(0, sort, tab, kind, q, n) }} />
+                  onPerPage={(n) => { setPerPage(n); load(0, sort, tab, kind, q, n) }} />}
               </div>
             </div>
           </TableWrap>
+          {เหมือนZORT && (
+            <div className="mt-4">
+              <PageNav ผังZORT offset={offset} perPage={perPage} total={inTab} rowsOnPage={rows.length}
+                disabled={loading} onGo={(off) => load(off)}
+                onPerPage={(n) => { setPerPage(n); load(0, sort, tab, kind, q, n) }} />
+            </div>
+          )}
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (พิกัด y≈1,888 หลังแถวที่ 20 · อ่าน 16 ต.ค. 2569)
               ปุ่มพิมพ์ฉลาก/รหัสที่ยังไม่มีรูป ZORT ไม่มี ⇒ วางต่อท้ายแถวเดียวกัน ไม่ขึ้นไปแย่งที่หัวจอ */}
@@ -1228,7 +1247,8 @@ function CoreStockInner() {
           </div>
 
           {/* 📎 ของที่ ZORT ไม่มี — รวมไว้ใต้ตารางพร้อมหัวบอกว่าเป็นของเพิ่ม */}
-          <div className="mt-6">
+          {/* โหมด ZORT: ยังวาดอยู่ (ตัวตรวจทำงาน นับคำเตือนให้ปุ่ม ⓘ) แต่ซ่อนจนกดปุ่ม — ไม่ลบเนื้อหา */}
+          <div className={`mt-6 ${เหมือนZORT && !ดูเพิ่ม ? 'hidden' : ''}`}>
             <p className="text-[12.5px] font-semibold text-gray-500 mb-2">ข้อมูลเพิ่มเติม (ZORT ไม่มีส่วนนี้)</p>
             {/* 📐 16 ต.ค. 2569 ย้ายลิงก์สองตัวลงมาที่นี่ เพราะอ่านแค่ #tabledesc ⇒ **ผิด** · 17 ต.ค. อ่านหัวจอทั้งแถวแล้ว ZORT มีสองลิงก์บนบรรทัดสรุป
                 ⇒ ลิงก์ย้ายกลับขึ้นบรรทัดสรุปแล้ว · เหลือไว้ที่นี่เฉพาะคำอธิบายเรื่องรูป (ปลายทางของลิงก์ จัดการรูปภาพสินค้า) */}
@@ -1250,14 +1270,14 @@ function CoreStockInner() {
             </p>
           {/* 🔴 ของที่ลูกค้าซื้อไม่ได้ — เดิมวางเหนือแท็บ · ย้ายลงใต้ตาราง 16 ต.ค. 2569 ตามผัง ZORT (Marketplace Dashboard → แท็บทันที)
               ⚠️ ยังอยู่ในหน้าเดียวกัน ไม่ได้ซ่อน · ถ้าต้องการให้เห็นก่อน ให้ย้ายกลับพร้อมเหตุ */}
-          <BlockedStock />
+          <BlockedStock รายงาน={รายงานเตือน('blocked')} />
 
           {/* 🔗 จอนี้กับจอดันสต็อกนับคนละอย่าง — ขึ้นเฉพาะตอนที่มีตัวขวางที่จอนี้ไม่มีวันแสดง
               (เลขสองแหล่งวางคู่กันเฉย ๆ = กฎข้อ 4 ของ CLAUDE.md · ที่นี่เป็นข้ามจอ) */}
-          <NegVsPush />
+          <NegVsPush รายงาน={รายงานเตือน('negpush')} />
 
           {/* ⚠️ ข้อความชั่วคราวเรื่องแถวซ้ำจากรอบซิงก์ — ผูกกับเงื่อนไขของท่อ ⇒ หายเองเมื่อฝั่งท่อลบแถวเก่า */}
-          <DupSkuNote />
+          <DupSkuNote รายงาน={รายงานเตือน('dup')} />
 
           </div>
 

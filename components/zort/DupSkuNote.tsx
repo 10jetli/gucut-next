@@ -23,7 +23,7 @@ import { fmtNum } from '@/lib/format'
 /** ช่องที่ฝั่งท่อบอกว่าจะส่งมา — เก็บชื่อไว้ที่เดียว จะได้แก้จุดเดียวถ้าชื่อไม่ตรงตอนยิงจริง */
 const ช่องจำนวนคู่ = 'ที่มีคู่ยาวกว่าขึ้นต้นเหมือนกัน'
 
-export default function DupSkuNote() {
+export default function DupSkuNote({ รายงาน }: { รายงาน?: (มี: boolean) => void } = {}) {
   const [จำนวนคู่, setจำนวนคู่] = useState<number | null>(null)
 
   useEffect(() => {
@@ -52,6 +52,9 @@ export default function DupSkuNote() {
     return () => { ทิ้งแล้ว = true }
   }, [])
 
+  /* โหมด ZORT: แจ้งจอแม่ว่ามีคำเตือนไหม (ปุ่ม ⓘ หัวจอนับจำนวน · CEO 07:27) */
+  const มีเตือน = จำนวนคู่ !== null && จำนวนคู่ > 0
+  useEffect(() => { รายงาน?.(มีเตือน) }, [มีเตือน, รายงาน])
   if (จำนวนคู่ === null || จำนวนคู่ <= 0) return null
 
   return (

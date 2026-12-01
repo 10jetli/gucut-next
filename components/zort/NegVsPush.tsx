@@ -20,7 +20,7 @@ import { จับคู่ต้นเหตุ, type NegMap } from '@/lib/neg-
 
 interface StuckRow { sku?: string; channel?: string }
 
-export default function NegVsPush() {
+export default function NegVsPush({ รายงาน }: { รายงาน?: (มี: boolean) => void } = {}) {
   const [ผล, setผล] = useState<{ ขวาง: number; ไม่โผล่: number; ต้นเหตุ: number; หาไม่เจอ: number; ครบไหม: boolean | null; รวมขวาง: number | null } | null>(null)
 
   useEffect(() => {
@@ -58,6 +58,9 @@ export default function NegVsPush() {
     return () => { ทิ้งแล้ว = true }
   }, [])
 
+  /* โหมด ZORT: แจ้งจอแม่ว่ามีคำเตือนไหม (ปุ่ม ⓘ หัวจอนับจำนวน · CEO 07:27) */
+  const มีเตือน = !!ผล && ผล.ไม่โผล่ > 0
+  useEffect(() => { รายงาน?.(มีเตือน) }, [มีเตือน, รายงาน])
   if (!ผล || ผล.ไม่โผล่ === 0) return null
 
   return (
