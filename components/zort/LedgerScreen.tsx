@@ -36,7 +36,7 @@ import { fmtMoney } from '@/lib/format'
 /* 🔑 ตัวตัดสิน "ติดฝั่งไหน" อยู่ที่ `lib/upstream-state.ts` ที่เดียว — มีเทสของตัวเอง
    (เขียนซ้ำในจอ = ตรรกะสองชุดที่จะเพี้ยนกัน และชุดในจอจะไม่มีใครเทส) */
 import { ควรลองใหม่, ฝั่งที่ติดจาก } from '@/lib/upstream-state'
-import { TH_NO, PageHead, TableWrap, TH, THR, TD, TDR, TD_NO, thaiDate } from './index'
+import { TH_NO, PageHead, TableWrap, TH, THR, TD, TDR, TD_NO, thaiDate, ZORT_BACK_LINK } from './index'
 import ZortLookFold from './ZortLookFold'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { แว่นช่องค้น } from '@/components/zort/formCtl'
@@ -149,7 +149,14 @@ const ROW_MAPS: Record<string, (r: Record<string, unknown>) => ช่อง[]> =
 export default function LedgerScreen({
   title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, ช่องติ๊กหลังเลข, ช่องว่างหลังเลข, ท้ายหน้าเว้นเพิ่ม, ป๊อปอัปสร้าง, ป๊อปอัปนำเข้า, purpose, meanwhile,
   emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT, ปุ่มคอลัมน์,
+  ลิงก์กลับZORT, ไม่มีเลขลำดับZORT, ไม่มีแถบเลขหน้าZORT,
 }: {
+  /** ลิงก์ '‹ หน้าก่อน' เหนือหัวจอ (ZORT_BACK_LINK) — อยู่ในกรอบเดียวกับหัวจอ */
+  ลิงก์กลับZORT?: { label: string; href: string }
+  /** โหมด ZORT: จอนี้ไม่มีคอลัมน์ # (เช่น /Dropship/CommissionTemplatelist) */
+  ไม่มีเลขลำดับZORT?: boolean
+  /** โหมด ZORT: จอนี้ไม่มีแถบ จำนวน N รายการ | จำนวนต่อหน้า */
+  ไม่มีแถบเลขหน้าZORT?: boolean
   /** ข้อความตารางว่างของ ZORT จอนั้น [หัว, คำอธิบาย] — อ่านจาก DOM จริงเท่านั้น ห้ามแต่ง */
   ว่างZORT?: [string, string]
   title: string
@@ -520,6 +527,7 @@ export default function LedgerScreen({
     <div className={กรอบแคบ
       /* 📏 กรอบแคบ: ZORT กว้างเนื้อหา 906 ไม่รวมช่องใน (ภาพ 1600: 359→1491 = 1132 = 906×1.25) · ของเรามี p-6 ข้างละ 24 ⇒ กรอบ 954 ให้เนื้อหาได้ 906 */
       ? 'px-4 md:px-6 pt-2 pb-6 max-w-[954px] mx-auto' : 'p-4 md:p-6'}>
+      {ลิงก์กลับZORT && <Link href={ลิงก์กลับZORT.href} className={ZORT_BACK_LINK}>‹ {ลิงก์กลับZORT.label}</Link>}
       <PageHead
         /* กรอบแคบ (แอป Chakra ของ ZORT): หัวจอตัวเล็กกว่าจออื่น ไม่หนามาก (ภาพ /SalePage/List) */
         /* 📏 กรอบแคบ (DOM /SalePage/List 1 ธ.ค.): หัว Boon 30/500 #161616 lh45 · บรรทัดจำนวน Boon 16 #161616 · ปุ่ม Boon 16/600 98×40 px16 มุม 28 y75 (ของเรา y66) */
@@ -733,7 +741,7 @@ export default function LedgerScreen({
           <thead className={`bg-white ${เหมือนZORT && !กรอบแคบ ? '' : 'border-b border-gray-200'} ${กรอบแคบ ? '[&_th]:!font-bold [&_th]:!text-[#222] [&_th]:!py-[14px] [&_th]:!text-[14px]' : ''}`}>
             <tr>
               {/* เซลเพจของ ZORT ขึ้นต้นด้วยช่องติ๊ก ไม่มีเลขลำดับ (ภาพ /SalePage/List) */}
-              {กรอบแคบ && เหมือนZORT
+              {เหมือนZORT && ไม่มีเลขลำดับZORT ? null : กรอบแคบ && เหมือนZORT
                 ? <th className={TH_NO} style={{ width: 46 }}><input type="checkbox" readOnly checked={false} className="w-5 h-5 align-middle" aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>
                 : <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : กว้างเลขลำดับ ? '!text-center' : ''}`} style={{ width: กว้างเลขลำดับ ?? 44 }}>#</th>}
               {/* 📐 ZORT บางจอมีช่องติ๊กต่อจาก # (/Sell/list?&sttype=1 วัด th 30 พ.ย.: # 33 + ช่องติ๊ก 22) — กดเลือกทั้งหมดไม่ได้ (ไม่มีงานกลุ่ม) */}
@@ -756,7 +764,7 @@ export default function LedgerScreen({
               const cells = (zortList && ROW_MAPS[zortList]) ? ROW_MAPS[zortList](r) : []
               return (
                 <tr key={i} className="border-b border-[#e8ecf8] last:border-0 bg-white">
-                  <td className={TD_NO}>{i + 1}</td>
+                  {!(เหมือนZORT && ไม่มีเลขลำดับZORT) && <td className={TD_NO}>{i + 1}</td>}
                   {เหมือนZORT && !!ช่องว่างหลังเลข && <td aria-hidden />}
                   {เหมือนZORT && !!ช่องติ๊กหลังเลข && <td className="!p-0 text-center"><input type="checkbox" disabled readOnly checked={false} className="w-[13px] h-[13px] align-middle" aria-label="เลือกแถว (ยังไม่มีงานกลุ่ม)" /></td>}
                   {cols.map((c, j) => (
@@ -802,8 +810,9 @@ export default function LedgerScreen({
                 {!แถวเตี้ย && (เหมือนZORT ? <รูปโฟลเดอร์ว่าง /> : <span className="text-[34px] block opacity-60">🗂️</span>)}
                 {เหมือนZORT && ว่างZORT && !zLoading && ((!zUnknown && !zErr) || (sumสั้นZORT && sumSeenAt)) ? (
                   /* 📏 วัด DOM ZORT /Fin/Transferlist 30 พ.ย.: ลิงก์ y410 สูง 23 · คำอธิบาย 14px y438 */
-                  <div className="mt-[18px] font-['Boon',sans-serif]">
-                    <p className="font-['Kanit',sans-serif] text-[16px] leading-[23px] text-[#337ab7]">{ว่างZORT[0]}</p>
+                  <div className={`${แถวเตี้ย ? (ว่างZORT[0] === 'ไม่มีข้อมูล' ? 'pt-[4px] pb-[19px]' : '') : 'mt-[18px]'} font-['Boon',sans-serif]`}>{/* 📏 แถวเตี้ย 'ไม่มีข้อมูล': ZORT ข้อความ y325 · แถบเลขหน้า y404 (ของเรา 321/381) */}
+                    {/* 'ไม่มีข้อมูล' เฉย ๆ ของ ZORT = ตัวเทา Boon 14 (/Contact/CommissionList 1 ธ.ค.) · ลิงก์ชวนสร้างคงฟ้า Kanit 16 */}
+                    <p className={ว่างZORT[0] === 'ไม่มีข้อมูล' ? 'text-[14px] leading-[20px] text-[#868e96]' : "font-['Kanit',sans-serif] text-[16px] leading-[23px] text-[#337ab7]"}>{ว่างZORT[0]}</p>
                     <p className="text-[14px] leading-[20px] text-[#868e96] mt-[5px]">{ว่างZORT[1]}</p>
                     <p className="zort-note text-[11px] text-gray-300 mt-2">{zortAnswered ? 'ZORT ตอบแล้วว่าไม่มีรายการ' : 'อ่านจาก ZORT ตรง ๆ ไม่ได้ — ดูหลักฐานข้างล่าง'}</p>
                   </div>
@@ -910,7 +919,7 @@ export default function LedgerScreen({
              และ **ห้ามเขียนจำนวนเป็นเลข** เพราะเรายังไม่ได้นับอะไรเลย ศูนย์ของเรา = "ยังไม่รู้" */}
       {/* กรอบแคบ (เซลเพจ): ZORT ไม่มีแถบนี้ — ข้อความ ไม่เปิดเส้น อยู่ในแถวตารางว่างครบแล้ว ⇒ ไม่วาดซ้ำ */}
       {/* 📏 ZORT: แถบเลขหน้าห่างตาราง 20 (วัด DOM /Fin/Transferlist · /Product/Variantlist 30 พ.ย.) */}
-      {!กรอบแคบ && <div className={`flex flex-wrap items-center justify-end gap-3 ${เหมือนZORT ? 'order-first mt-[20px]' : 'mt-3'}`}>
+      {!กรอบแคบ && !(เหมือนZORT && ไม่มีแถบเลขหน้าZORT) && <div className={`flex flex-wrap items-center justify-end gap-3 ${เหมือนZORT ? 'order-first mt-[20px]' : 'mt-3'}`}>
         <span className={เหมือนZORT ? 'text-[14.5px] text-[#6c757d] mt-1' : 'text-[12.5px] text-gray-400'}>
                   {/* หลักฐาน+วันที่ยิงตรวจของคีย์นี้อยู่ในกล่อง "หลักฐาน:" ข้างบน (ทะเบียน 14 ก.ย. 2569) */}
           {/* 🔴 ต่อท่อแล้วต้องบอกจำนวนจริง — ปล่อยเป็น "ยังไม่ได้ดึงข้อมูล" ทั้งที่ดึงมาแล้ว

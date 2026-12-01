@@ -130,8 +130,12 @@ export default function AppShell({ children, role }: AppShellProps) {
   const allHrefs = navItems.flatMap((i) => [i.href, ...(i.children ?? []).map((c) => c.href)]).filter((h): h is string => !!h)
   // '/core' คือหน้า โครงการแก่น หน้าเดียว — ถ้าจับด้วยคำนำหน้า ทุกจอใต้ /core ที่ไม่อยู่ในเมนูจะกาง JET และไฮไลต์ผิด
   const ตรง = (href: string) => (href === '/' || href === '/core' ? pathname === href : pathname === href || pathname.startsWith(href + '/'))
+  /** หน้าย่อยที่ไม่มีในเมนู แต่ ZORT นับเป็นของเมนูนั้น (เปิดกลุ่ม + แถบน้ำเงิน) — REA 1 ธ.ค.:
+   *  /Contact/CommissionList · /Dropship/CommissionTemplatelist ⇒ 'ตัวแทนจำหน่าย' */
+  const หน้าย่อยของ: Record<string, string[]> = { '/core/soon/dealer': ['/core/commissions'] }
   const isActive = (href: string) =>
-    ตรง(href) && (pathname === href || !allHrefs.some((h) => h.length > href.length && ตรง(h)))
+    (ตรง(href) && (pathname === href || !allHrefs.some((h) => h.length > href.length && ตรง(h))))
+    || ((หน้าย่อยของ[href] ?? []).some((p) => pathname === p || pathname.startsWith(p + '/')) && !allHrefs.some((h) => h !== href && ตรง(h) && h !== '/core'))
 
   /* 📏 **แถบเมนู 200px — วัดจาก DOM ของ ZORT ตรง ๆ ไม่ใช่จากภาพ** (15 ต.ค. 2569)
      ของจริงที่วัดได้: รายการในเมนูของ ZORT `x=0 กว้าง=200` (ยืนยัน 2 จอ)

@@ -6,6 +6,7 @@
 // 🔴 ZORT ไม่เปิด API เรื่องนี้ ⇒ เลข 0 คือ **ภาพจอ ZORT วันที่ 29 พ.ย. 2569** ไม่ใช่การนับสด (LedgerScreen เขียนวันที่กำกับ)
 // ⚠️ อ่านอย่างเดียว — ปุ่มเพิ่มวาดตามผัง ZORT แต่ **กดไม่ได้** พร้อม title บอกเหตุ
 //    (LedgerScreen วาดปุ่มสร้างเป็นลิงก์เสมอ ⇒ ปิดของมัน (noCreate) แล้ววางปุ่ม disabled ของเราตรงมุมขวาบนแทน)
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import LedgerScreen from '@/components/zort/LedgerScreen'
 import { HEAD_BTN } from '@/components/zort/headBtn'
 
@@ -16,6 +17,13 @@ export default function CommissionTemplatesPage() {
     <div className="relative">
       <LedgerScreen
         title="รูปแบบคอมมิชชั่น"
+        /* 📏 REA ev_7e48317d (/Dropship/CommissionTemplatelist 1 ธ.ค.): ไม่มีช่องค้น · ไม่มีคอลัมน์ # · ไม่มีแถบเลขหน้า · ลิงก์กลับ ‹ ตัวแทนจำหน่าย */
+        ลิงก์กลับZORT={{ label: 'ตัวแทนจำหน่าย', href: '/core/soon/dealer' }}
+        zortไม่มีช่องค้นหา
+        ไม่มีเลขลำดับZORT
+        ไม่มีแถบเลขหน้าZORT
+        คอลัมน์ท้ายว่าง={53}
+        ท้ายหน้าเว้นเพิ่ม={16} /* ZORT ท้ายหน้า y533 (ของเรา 514 · ไม่มีแถบเลขหน้าแล้ว) */
         cols={คอลัมน์ZORT.map((label) => ({ label }))}
         zortCols={{ วัดเมื่อ: '29 พ.ย. 2569', ชื่อ: คอลัมน์ZORT }}
         ว่างZORT={['เพิ่มรูปแบบคอมมิชชั่น', 'ตั้งค่ารูปแบบคอมมิชชั่นในการคำนวณต่างๆ']}
@@ -29,7 +37,7 @@ export default function CommissionTemplatesPage() {
         meanwhile="ตั้งที่ ZORT — ระบบเราเขียนรูปแบบคอมมิชชั่นไปที่ ZORT ไม่ได้ และอ่านกลับมาก็ไม่ได้ (ZORT ไม่เปิด API เรื่องนี้)"
       />
       <button type="button" disabled
-        className={`${HEAD_BTN} absolute right-4 md:right-6 top-4 md:top-6 opacity-60 cursor-not-allowed`}
+        className={`${HEAD_BTN} absolute right-4 md:right-6 top-4 md:top-6 ${เหมือนZORT ? '' : 'opacity-60'} cursor-not-allowed`}
         style={{ background: '#4165ed' }}
         title="เพิ่มไม่ได้จากที่นี่ — ระบบเราเขียนข้อมูลกลับไปที่ ZORT ไม่ได้ (ZORT ไม่เปิด API รูปแบบคอมมิชชั่น) · ต้องเพิ่มที่ ZORT">
         เพิ่มรูปแบบคอมมิชชั่น

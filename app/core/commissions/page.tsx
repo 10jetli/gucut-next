@@ -7,7 +7,6 @@
 // 🔴 ZORT ไม่เปิด API เรื่องคอมมิชชั่น ⇒ เลข 0 คือ **ภาพจอ ZORT วันที่ 29 พ.ย. 2569** ไม่ใช่การนับสด
 //    ⇒ ส่ง sumLabel + sumSeenAt ให้ LedgerScreen เขียนวันที่กำกับเสมอ (แบบเดียวกับจอเซลเพจ)
 // ⚠️ อ่านอย่างเดียว — ไม่มีปุ่มที่เขียนข้อมูล
-import Link from 'next/link'
 import LedgerScreen from '@/components/zort/LedgerScreen'
 
 const คอลัมน์ZORT = ['รายการ', 'ตัวแทนจำหน่าย', 'วันที่เริ่มต้น', 'วันที่สิ้นสุด', 'ยอดขาย', 'คอมมิชชั่น', 'สถานะ']
@@ -16,11 +15,13 @@ export default function AgentsCommissionPage() {
   return (
     <>
       {/* ทางย้อนเหนือหัวจอแบบ ZORT — จอตัวแทนจำหน่ายของเราอยู่ที่ /core/soon/dealer */}
-      <p className="px-4 md:px-6 pt-4 -mb-3 text-[12.5px]">
-        <Link href="/core/soon/dealer" className="text-[#337ab7] hover:underline">ตัวแทนจำหน่าย</Link>
-      </p>
       <LedgerScreen
         title="คอมมิชชั่น"
+        /* 📏 REA ev_1556369b (/Contact/CommissionList 1 ธ.ค.): ลิงก์กลับ ‹ ตัวแทนจำหน่าย แบบ ZORT · ตารางว่างเป็นแถวเตี้ย 'ไม่มีข้อมูล' */
+        ลิงก์กลับZORT={{ label: 'ตัวแทนจำหน่าย', href: '/core/soon/dealer' }}
+        ว่างแถวเตี้ย
+        กว้างเลขลำดับ={36}
+        คอลัมน์ท้ายว่าง={68} /* ZORT มีช่องว่างท้าย 2 ช่อง 34+34 */
         cols={คอลัมน์ZORT.map((label) => ({ label, right: label === 'ยอดขาย' || label === 'คอมมิชชั่น' }))}
         zortCols={{ วัดเมื่อ: '29 พ.ย. 2569', ชื่อ: คอลัมน์ZORT }}
         ว่างZORT={['ไม่มีข้อมูล', '']}
