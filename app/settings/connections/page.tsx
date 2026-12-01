@@ -52,6 +52,8 @@ interface Conn {
         แกะตัวเลขจากประโยค = พังเงียบทันทีที่ฝั่งท่อแก้คำ ⇒ รอฟิลด์จริงดีกว่า
      จอเตรียมช่องไว้แล้ว พอท่อส่งมาก็ขึ้นเอง ไม่ต้องแก้จอ */
   tokenExpiresAtUtc?: string | null
+  /** ชื่อการเชื่อมต่อตามที่ตั้งใน ZORT (ท่อคัดจากจอ ZORT · CEO 10:28) — โหมด ZORT ใช้ชื่อนี้ ไม่มีคีย์ใช้ name */
+  zortName?: string | null
   /** คำตอบตรง ๆ จากท่อว่าหมดอายุหรือยัง — **null = ไม่รู้ ไม่ใช่ยังไม่หมด**
    *  ⚠️ ห้ามคำนวณจากชั่วโมงที่ปัดแล้ว (tokenHoursLeft) เด็ดขาด */
   tokenExpired?: boolean | null
@@ -447,7 +449,7 @@ export default function ConnectionsRegistryPage() {
                         <tr key={`${g.key}-${c.name}`} className={`border-b border-gray-100 last:border-0 hover:bg-gray-50 ${แสดงเต็ม ? '' : '[&>td]:!py-[9px]'}`}>{/* ZORT แถวสูง 38 */}
                           <td className={TD}>
                             {เหมือนZORT && !ดู && <span data-zone="กรอบโลโก้แพลตฟอร์ม (ZORT ใช้รูปโลโก้ · เราไม่ดึงรูป — CEO 10:25)" className="inline-block w-[16px] h-[16px] mr-[6px] align-[-3px]" />}
-                            <span className={c.retired ? 'text-gray-500 line-through' : 'text-blue-600'}>{c.name}</span>
+                            <span className={c.retired ? 'text-gray-500 line-through' : 'text-blue-600'} title={เหมือนZORT && c.zortName ? c.name : undefined}>{เหมือนZORT && typeof c.zortName === 'string' && c.zortName.trim() ? c.zortName : c.name}</span>
                             {แสดงเต็ม && c.detail && <span className="block text-[11.5px] text-gray-400">{c.detail}</span>}
                             {แสดงเต็ม && <TokenExpiry at={c.tokenExpiresAtUtc} expired={c.tokenExpired} />}
                             {แสดงเต็ม && (() => {
