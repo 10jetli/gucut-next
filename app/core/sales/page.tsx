@@ -1070,11 +1070,11 @@ export default function CoreSalesPage() {
               <span className="inline-flex items-center ml-[33px]">
                 <span className="font-['Kanit',sans-serif] text-[12px] text-[#495057] mr-2">โหมด</span>
                 <button type="button" onClick={() => เปิดแผง('กรอง')} aria-label="โหมดตัวกรอง" aria-pressed={advOpen && โหมดแผง === 'กรอง'}
-                  className="w-[30px] h-[27px] inline-flex items-center justify-center bg-[#f1f3f5] border border-[#adb5bd] rounded-l-[4px] text-[#868e96]">
+                  className={`w-[30px] h-[27px] inline-flex items-center justify-center border rounded-l-[4px] ${โหมดแผง === 'กรอง' ? 'bg-[#f1f3f5] border-[#adb5bd] text-[#868e96]' : 'bg-white border-[#ccc] text-[#333]'}`} /* ZORT: ปุ่มโหมดที่เลือกอยู่ = พื้นเทา (ตรวจ 11:04) */>
                   <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8z" /></svg>
                 </button>
                 <button type="button" onClick={() => เปิดแผง('ขั้นสูง')} aria-label="โหมดค้นหาขั้นสูง" aria-pressed={advOpen && โหมดแผง === 'ขั้นสูง'}
-                  className="w-[30px] h-[27px] -ml-px inline-flex items-center justify-center bg-white border border-[#ccc] rounded-r-[4px] text-[#333]">
+                  className={`w-[30px] h-[27px] -ml-px inline-flex items-center justify-center border rounded-r-[4px] ${โหมดแผง === 'ขั้นสูง' ? 'bg-[#f1f3f5] border-[#adb5bd] text-[#868e96]' : 'bg-white border-[#ccc] text-[#333]'}`}>
                   <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
                 </button>
               </span>

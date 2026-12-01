@@ -298,7 +298,7 @@ export default function ReceivePage() {
         <div className={`bg-white text-center ${เหมือนZORT ? 'rounded-[6px] px-8 pt-[39px] pb-6' : 'rounded-md p-8'}`}>
           <p className={`font-['Kanit','Boon',sans-serif] text-[30px] leading-[30px] font-medium text-[#3e3e3e] ${เหมือนZORT ? 'mb-[30px]' : 'mb-6'}`}>เริ่มต้นการรับสินค้าเข้า</p>
           {/* CEO 10:37: จอนี้ค้นผ่าน list=transfers (ใบโอนไม่มีเลขพัสดุ) ⇒ คงคำเรา · ZORT เขียน 'กรอกหมายเลขรายการ หรือ Tracking No.' ⇒ โซนย่อหมึก ต่างโดยตั้งใจ */}
-          <p className="text-[16px] text-[#3e3e3e]" data-zone-ink="1" data-zone="คำป้ายช่องค้น: ค้นด้วยเลขใบโอน ไม่ใช่เลขพัสดุ — CEO 10:37">กรอกหมายเลขใบโอน หรือเลขอ้างอิง</p>
+          <p className="text-[16px] text-[#3e3e3e]"><span className="inline-block" data-zone-ink="1" data-zone="คำป้ายช่องค้น: ค้นด้วยเลขใบโอน ไม่ใช่เลขพัสดุ — CEO 10:37">กรอกหมายเลขใบโอน หรือเลขอ้างอิง</span></p>
           {/* 🔴 ต้องบอกตั้งแต่ก่อนกรอก ว่าเลขพัสดุใช้ไม่ได้ — ไม่ใช่ปล่อยให้ค้นแล้วขึ้น "ไม่พบ"
               ซึ่งจะทำให้คนสรุปผิดว่า "ไม่มีใบนี้ในระบบ" ทั้งที่ระบบแค่ค้นด้วยเลขนั้นไม่เป็น */}
           <ZortLookFold tone="gray" สรุป={<>ⓘ ค้นจากไหน (ZORT สดก่อน · คลังเงา) และเลขพัสดุยังไม่ยืนยัน</>}>

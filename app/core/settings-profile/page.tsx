@@ -59,7 +59,7 @@ export default function SettingsProfilePage() {
         actions={เหมือนZORT ? (
           <span className="relative">
             <button type="button" onClick={() => setดูบัญชี((v) => !v)} aria-expanded={ดูบัญชี} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37" className="text-[12.5px] text-gray-500 hover:underline">ⓘ บัญชีนี้คือบัญชีอะไร</button>
-            {ดูบัญชี && <span className="absolute right-0 top-full mt-1 z-10 w-[300px] text-[12.5px] text-gray-600 bg-white border border-gray-200 rounded shadow px-3 py-2">บัญชีหลังร้าน admin.gucut.com (ไม่ใช่บัญชีผู้ใช้ใน ZORT)</span>}
+            {ดูบัญชี && <span className="absolute right-0 top-full mt-1 z-10 w-[300px] max-w-[80vw] text-[12.5px] text-gray-600 bg-white border border-gray-200 rounded shadow px-3 py-2">บัญชีหลังร้าน admin.gucut.com (ไม่ใช่บัญชีผู้ใช้ใน ZORT)</span>}
           </span>
         ) : undefined}
         summary={เหมือนZORT ? undefined :
