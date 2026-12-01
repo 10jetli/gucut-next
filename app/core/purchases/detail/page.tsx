@@ -540,7 +540,7 @@ function Inner() {
           )}
           {!เหมือนZORT && พับข้อมูลเพิ่ม(d)}
 
-          <section className={DL_CARD}>
+          <section className={`${DL_CARD} ${เหมือนZORT ? 'pb-[32px]' : ''}`}>{/* ZORT: การ์ดสินค้าเว้นท้ายมากกว่า */}
             {/* 📐 โหมดเหมือน ZORT: หัว "สินค้า" Kanit 20 มีวงไอคอน (ภาพ /Buy/Details 20 ต.ค. 2569) · จำนวนบรรทัดอยู่ใน title */}
             {เหมือนZORT ? (
               <div className="flex items-center gap-3 mb-3" title={d.lines?.length ? `${d.lines.length} บรรทัด` : undefined}>
@@ -589,7 +589,7 @@ function Inner() {
                   </thead>
                   <tbody>
                     {d.lines.map((l, i) => (
-                      <tr key={`${l.sku ?? i}-${l.line ?? i}`} className="border-b border-gray-100 last:border-0">
+                      <tr key={`${l.sku ?? i}-${l.line ?? i}`} className={`border-b border-gray-100 last:border-0 ${เหมือนZORT ? '[&>td]:py-[10px]' : ''}`}>
                         <td className={TD_NO}>{l.line ?? i + 1}</td>
                         <td className="py-1 pr-2 font-mono text-[12.5px]">
                           {/* เลขรหัสสินค้าเข้าจอสินค้าได้ — แบบแผน "ทุกตัวระบุตัวตนต้องกดได้" */}
@@ -633,7 +633,7 @@ function Inner() {
           {/* 📐 โหมด ZORT: การ์ด การชำระเงิน | ค่าใช้จ่ายอื่น · การโอนสินค้า (ผัง /Buy/Details) — ค่าใช้จ่ายอื่นท่อยังไม่ส่ง ⇒ ขีด+เหตุ */}
           {เหมือนZORT && (
             <>
-              <section className={`${DL_CARD} mt-[30px] md:grid md:grid-cols-2 gap-6`}>{/* ZORT เว้นระหว่างการ์ด 30 */}
+              <section className={`${DL_CARD} mt-[30px] pb-[36px] md:grid md:grid-cols-2 gap-6`}>{/* ZORT เว้นระหว่างการ์ด 30 */}
                 {[['การชำระเงิน', '฿'], ['ค่าใช้จ่ายอื่น', '🧾']].map(([หัว, รูป]) => (
                   <div key={หัว}>
                     <div className="flex items-center gap-3 mb-3">
@@ -642,11 +642,14 @@ function Inner() {
                     </div>
                     {หัว === 'การชำระเงิน'
                       ? (d.paymentStatus ? <span className={`inline-block rounded-[24px] px-3 py-1 text-[14px] ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text))}`}>{zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text}</span> : <span className="text-gray-300">—</span>)
-                      : <p className="font-['Boon',sans-serif] text-[14px] text-gray-300 cursor-help" title="ท่อเส้น ?purchase= ยังไม่ส่งค่าใช้จ่ายอื่นของใบ — ไม่ใช่ว่าไม่มี">ค่าใช้จ่ายอื่น —</p>}
+                      : <div className="font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]">{/* ผัง ZORT: ป้าย + กล่องรายการ (ZORT ว่าง = 'ไม่มี') · ของเรา: ท่อไม่ส่ง = '—' ไม่ใช่ 'ไม่มี' */}
+                          <p className="mb-[22px]">ค่าใช้จ่ายอื่น</p>
+                          <div className="h-[38px] border border-[#dee2e6] rounded-[6px] grid place-items-center text-gray-300 cursor-help" title="ท่อเส้น ?purchase= ยังไม่ส่งค่าใช้จ่ายอื่นของใบ — ไม่ใช่ว่าไม่มี">—</div>
+                        </div>}
                   </div>
                 ))}
               </section>
-              <section className={`${DL_CARD} mt-[30px]`}>
+              <section className={`${DL_CARD} mt-[30px] pb-[44px]`}>
                 <div className="flex items-center gap-3 mb-3">
                   <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="⇄" size={17} color="#4165ed" /></span>
                   <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">การโอนสินค้า</h2>
@@ -674,7 +677,7 @@ function Inner() {
               </div>
             </div>
           )}
-          <ZortChatCard />
+          <ZortChatCard ห่างบน={เหมือนZORT ? 78 : 45} />{/* ZORT /Buy/Details: การ์ดโอน→พูดคุย ห่าง 90 (มีบรรทัด mt-3 คั่น) */}
           {เหมือนZORT && <div className="mt-4">{พับข้อมูลเพิ่ม(d)}</div>}
         </>
       )}
@@ -696,16 +699,16 @@ function Field({ k, v }: { k: string; v?: string | null }) {
 
 /** ที่จอ ZORT /Buy/Details มีแต่จอนี้ยังไม่มี — ใช้สองที่ (เหนือตารางโหมดปกติ · ท้ายการ์ดโหมดเหมือน ZORT) */
 const ยังขาดจากZORT = (
-  <ZortLookFold สรุป={<>⚠️ ที่จอ ZORT มีแต่จอนี้ยังไม่มี: ส่วนลดต่อหน่วย · ค่าใช้จ่ายอื่น · ประวัติการโอนสินค้า · พูดคุย</>}>
+  <ZortLookFold ซ่อนได้ สรุป={<>⚠️ ที่จอ ZORT มีแต่จอนี้ยังไม่มี: ส่วนลดต่อหน่วย · ค่าใช้จ่ายอื่น · ประวัติการโอนสินค้า · คอมเมนต์ในใบ (API ไม่ส่ง)</>}>
   <p className="mb-2 text-[12.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-2.5 py-1.5">
     ⚠️ <b>ที่จอ ZORT มีแต่จอนี้ยังไม่มี</b> — <b>ค่า</b>ในคอลัมน์ส่วนลดต่อหน่วย (คอลัมน์มีแล้ว ขึ้น — = ยังไม่รู้) ·
-    กล่อง <b>ค่าใช้จ่ายอื่น</b> · กล่องประวัติ<b>การโอนสินค้า</b> · ช่อง <b>พูดคุย</b>
+    <b>ค่า</b>ในกล่องค่าใช้จ่ายอื่น (กล่องมีแล้ว ขึ้น —) · ประวัติ<b>การโอนสินค้า</b> · <b>คอมเมนต์ในใบ</b> (การ์ดพูดคุยมีแล้ว ปิดพร้อมเหตุ)
     {' '}· ปุ่ม Accounting มีแล้วในแถบบนแต่เป็นสีเทา (ส่งใบนี้เข้า PEAK รายใบ — วัดจอเขา 4 ต.ค. 2569)
     <span className="block mt-0.5 text-gray-600">
       เหตุ: เส้น <code>?purchase=</code> ของท่อส่งมาแค่ เลขที่ใบ · ผู้ขาย · วันที่ · สถานะ ·
       สถานะชำระเงิน · คลัง · หมายเหตุ · และบรรทัด (รหัส · ชื่อ · จำนวน · ราคา/หน่วย)
       — <b>ยังไม่มีช่องส่วนลดรายบรรทัดและค่าใช้จ่ายอื่น</b> · ขอฝั่งท่อไว้แล้ว ·
-      ส่วน “พูดคุย” เป็นการ<b>เขียนกลับ</b>ที่ ZORT ซึ่งเรายังทำไม่ได้
+      ส่วนคอมเมนต์ ZORT API ไม่ส่งมา และการพิมพ์เป็นการ<b>เขียนกลับ</b>ที่ ZORT ซึ่งเรายังทำไม่ได้
     </span>
   </p>
   </ZortLookFold>

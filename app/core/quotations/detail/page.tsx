@@ -262,7 +262,7 @@ function Inner() {
               ของเขามีกล่อง/ปุ่มที่จอเราไม่มี — เขียนไว้บนจอ ดีกว่าให้คนเปิดหาแล้วไม่เจอ
               ⚠️ ทุกอย่างในรายการนี้เป็น **การเขียนข้อมูล** (แนบไฟล์ · Tag · โอนสินค้า · ส่ง SMS)
                  ⇒ ทำไม่ได้จนท่านประธานอนุมัติจอเขียน — ห้ามทำเงียบ ๆ */}
-          <ZortLookFold tone="gray" สรุป={<>ที่จอ ZORT มีแต่จอนี้ยังไม่มี: พูดคุย · Tag ผู้ใช้งาน · โอนสินค้าบางส่วน · ส่ง SMS · วันที่อนุมัติ</>}>
+          <ZortLookFold tone="gray" ซ่อนได้ สรุป={<>ที่จอ ZORT มีแต่จอนี้ยังทำไม่ได้: คอมเมนต์/Tag ผู้ใช้งาน (ปิดพร้อมเหตุ) · โอนสินค้าบางส่วน · ส่ง SMS · วันที่อนุมัติ</>}>
           <div className="text-[12.5px] text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-3.5 py-2.5 mb-3 leading-relaxed">
             <b>ที่จอ ZORT มีแต่จอนี้ยังไม่มี</b> (เทียบของจริง 16 ก.ย. 2569) —
             {' '}พูดคุย (คอมเมนต์ในใบ) · <b>Tag ผู้ใช้งาน</b> ·
@@ -415,10 +415,9 @@ function Inner() {
             </div>
           )}
 
-          <ZortChatCard />
           {/* ตรวจ 13:32 P3: โหมด ZORT พับรายชื่อช่องหัวใบไว้ (ยังเปิดดูได้ทุกใบ รวมใบไม่มีบรรทัด) · โหมดปกติโชว์ตรง ๆ */}
           {เหมือนZORT ? (
-            <details className="mt-3" data-zone-ink="ส่วนพับไล่ปัญหาของเรา">
+            <details className="mt-1" data-zone-ink="ส่วนพับไล่ปัญหาของเรา">
               <summary className="text-[11.5px] text-gray-400 cursor-pointer">ช่องหัวใบที่ ZORT ส่งมา</summary>
               <p className="text-[11.5px] text-gray-400 mt-1 font-mono">{(d.fields ?? []).join(', ') || 'ไม่ทราบ'}</p>
             </details>
@@ -427,6 +426,7 @@ function Inner() {
               ช่องทั้งหมดที่ ZORT ส่งมากับหัวใบ: <span className="font-mono">{(d.fields ?? []).join(', ') || 'ไม่ทราบ'}</span>
             </p>
           )}
+          <ZortChatCard />
         </>
       )}
     </div>

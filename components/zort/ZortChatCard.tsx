@@ -5,20 +5,29 @@
 import { ZORT_ICON_BG } from '@/components/zort'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
+import { StMark } from '@/components/layout/TopBarActions'
 
-export default function ZortChatCard() {
+export default function ZortChatCard({ ห่างบน = 45 }: { ห่างบน?: number }) {
   if (!เหมือนZORT) return null
   return (
-    <section className="mt-[45px] mb-4 bg-white rounded-[6px] px-5 py-5">{/* ZORT: การ์ดพูดคุยห่างการ์ดก่อนหน้า ~90 (มีบรรทัดพับของเราคั่นอยู่แล้ว) */}
-      <div className="max-w-[700px] mx-auto">
+    <section style={{ marginTop: ห่างบน }} className="mb-4 bg-white rounded-[6px] px-5 py-5">{/* ZORT: การ์ดพูดคุยห่างการ์ดก่อนหน้า ~90 (มีบรรทัดพับของเราคั่นอยู่แล้ว) */}
+      <div className="max-w-[600px] mx-auto">
         <div className="flex items-center gap-3 mb-3">
           <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="💬" size={17} color="#4165ed" /></span>
           <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">พูดคุย</h2>
         </div>
-        <p className="font-['Boon',sans-serif] text-[14px] text-[#868e96] mb-3">คอมเมนต์ในใบอยู่ใน ZORT — ZORT API ไม่ส่งมา (ใบนี้อาจมีคอมเมนต์อยู่ที่ ZORT)</p>
-        <div className="border-t border-gray-200 pt-3 pb-[40px]">
+        {/* ผัง ZORT (REA ev_1ac55508): ปุ่มแท็กคน (เล็ก มีกรอบ) · เส้นคั่น · ST + ช่องพิมพ์ — ข้อความบอกเหตุของเราอยู่ข้างปุ่ม (โซนหมึก) */}
+        <div className="flex items-center gap-3 mb-[24px]">
+          <button type="button" disabled title="ปิดไว้ — แท็กคนในคอมเมนต์คือการเขียนเข้า ZORT · ทำได้ที่ ZORT"
+            className="inline-grid place-items-center w-[41px] h-[28px] border border-[#adb5bd] rounded-[4px] bg-white cursor-not-allowed">
+            <svg aria-hidden width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="#3e3e3e" strokeWidth="1.2"><circle cx="6" cy="4" r="2.6" /><path d="M1.5 13c0-2.8 2-4.4 4.5-4.4s4.5 1.6 4.5 4.4" /><path d="M11 9.5l1.4 1.4 2.6-2.6" /></svg>
+          </button>
+          <p data-zone-ink="บอกเหตุการ์ดพูดคุย (CEO 13:17)" className="font-['Boon',sans-serif] text-[13px] text-[#868e96] m-0">คอมเมนต์ในใบอยู่ใน ZORT — ZORT API ไม่ส่งมา (ใบนี้อาจมีคอมเมนต์อยู่ที่ ZORT)</p>
+        </div>
+        <div className="border-t border-[#e9ecef] pt-[20px] pb-[40px] flex items-start gap-3">
+          <span className="w-[50px] pt-[8px] grid place-items-center" aria-hidden><StMark size={38} /></span>
           <textarea disabled rows={2} aria-label="เขียนข้อความ (ปิดไว้)" title="ปิดไว้ — การพิมพ์คอมเมนต์คือการเขียนเข้า ZORT ซึ่ง ZORT API ไม่เปิดให้ · พิมพ์ได้ที่ ZORT"
-            placeholder="เขียนข้อความที่นี่..." className="w-full border border-[#ced4da] rounded px-3 py-2 text-[14px] bg-gray-50 cursor-not-allowed" />
+            placeholder="เขียนข้อความที่นี่...." className="flex-1 h-[52px] border border-[#767676] rounded-[2px] px-[2px] py-[2px] text-[14px] bg-white cursor-not-allowed" />
         </div>
       </div>
     </section>
