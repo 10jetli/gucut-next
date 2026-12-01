@@ -264,7 +264,7 @@ export default function CoreProductReportPage() {
                   </button>
                 </div>
               )}
-              <ZortFoldIf tone="amber" พับ={โหมดZ} สรุป={<>{catErr ? '⚠️ ดึงมูลค่าตามต้นทุนเฉลี่ยไม่ได้รอบนี้ · ' : ''}ที่มาของเลข + เลขวิธีคิดของเรา (ราคาขาย · ราคาทุน) — คนละวิธีกับ ZORT ห้ามเทียบทีละบาท</>}>
+              <ZortFoldIf tone="amber" ซ่อนได้ พับ={โหมดZ} สรุป={<>{catErr ? '⚠️ ดึงมูลค่าตามต้นทุนเฉลี่ยไม่ได้รอบนี้ · ' : ''}ที่มาของเลข + เลขวิธีคิดของเรา (ราคาขาย · ราคาทุน) — คนละวิธีกับ ZORT ห้ามเทียบทีละบาท</>}>
               <div className="flex flex-col items-center justify-center py-8">
                 {/* ⚠️ **ต้องโชว์ทั้งสองแบบพร้อมป้ายกำกับ ห้ามโชว์ตัวเดียวลอย ๆ**
                     เลขนี้ต่างจาก ZORT หลายล้าน คนเปิดสองจอเทียบกันแล้วไม่มีคำอธิบาย
@@ -377,8 +377,8 @@ export default function CoreProductReportPage() {
               {วาดวงคลัง && คลังในวง.length > 0 && (
                 /* 📏 ZORT วงกลมอยู่ต่ำกว่า (ภาพ 1600: จุดกลาง y≈458 · ของเราเดิม 385 ⇒ ต่ำลง ~58 px CSS) */
                 /* 📏 ป้ายสีของ ZORT (DOM 20 ต.ค. 2569): Arial 12px #3e3e3e · ชิดขอบบนของวงกลม (ไม่ใช่กึ่งกลาง) · บรรทัดห่าง ~23 */
-                <div className="flex items-start justify-center gap-8 flex-wrap pt-[82px] pb-6">
-                  <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายคลัง" ขนาด={175} ชิ้น={คลังในวง.map(({ w, สี }) => ({ ค่า: w.stockValue as number, สี }))} />
+                <div className="flex items-start justify-center gap-8 flex-wrap pt-[62px] pb-6 pr-[56px]">{/* ภาพ 29 พ.ย.: วงสูงขึ้น 20 · ซ้ายกว่าเดิม ~28 · ขนาด ~185 */}
+                  <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายคลัง" ขนาด={185} ชิ้น={คลังในวง.map(({ w, สี }) => ({ ค่า: w.stockValue as number, สี }))} />
                   <div className="font-['Arial',sans-serif] text-[12px] leading-[23px] text-[#3e3e3e]">
                     {คลังในวง.map(({ w, สี }) => (
                       <p key={w.code}><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สี }} />{w.name || w.code}</p>
