@@ -191,7 +191,7 @@ function NewPurchaseOrderInner() {
            ช่องที่ใช้ได้เป็น state ตัวเดิม (vendor · note) — body ที่ส่ง addpo ไม่เปลี่ยน · ช่องที่ยังส่งไม่ได้วาดไว้แต่ปิด */
         <div className="mb-[30px]">
           {/* 📐 ภาพ 29 พ.ย.: ZORT /Buy/Add วาง ข้อมูล | ผู้ติดต่อ ในการ์ดเดียวสองคอลัมน์ (ผังเดียวกับ /Sell/Add) · ป้ายเริ่ม 50 · ขวาเริ่ม ~634 */}
-          <section className="bg-white rounded-[6px] p-6 lg:!pl-[50px] lg:!pt-[19px] shadow-[0_3px_6px_#4165ed1a] grid lg:grid-cols-[560px_1fr] gap-x-6">
+          <section className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[19px] shadow-[0_3px_6px_#4165ed1a] grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6">
           <div>
             <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
             <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภท"><span className="block pt-2 text-[13px]">ซื้อสินค้าเข้า</span></แถวZ>

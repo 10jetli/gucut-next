@@ -707,14 +707,15 @@ export default function CoreCustomersPage() {
                               <span className="zort-note-inline"> <b>{nRep.toLocaleString('th-TH')}</b> ราย ({pctRep}%)</span></p>
                           </div>
                         </div>
-                        <div className="zort-note mt-4 text-[11.5px] text-gray-400 leading-relaxed">
-                          {(nUnk > 0 || gt) && <p>ไม่รู้วันซื้อครั้งแรก <b>{nUnk.toLocaleString('th-TH')}</b> ราย (หา firstDay ไม่ได้ — ไม่ได้อยู่ในวงกลม)</p>}
+                        {/* ตรวจ 20:01 P2: ข้อจำกัดที่ทำให้วงกลมไม่ใช่ทั้งช่วง (ถูกตัด · ประวัติย้อนได้ไม่ถึง) ต้องเห็นเสมอ · ที่เหลือหลัง ⓘ */}
+                        <div className="mt-4 text-[11.5px] text-gray-400 leading-relaxed">
+                          {(nUnk > 0 || gt) && <p className="zort-note">ไม่รู้วันซื้อครั้งแรก <b>{nUnk.toLocaleString('th-TH')}</b> ราย (หา firstDay ไม่ได้ — ไม่ได้อยู่ในวงกลม)</p>}
                           {truncated && !groupTotals && (
                             <p className="text-amber-700">นับจาก {named.length.toLocaleString('th-TH')} รายที่โหลดมาเท่านั้น
                               {distinctNames !== null && <> (ทั้งช่วงมี {distinctNames.toLocaleString('th-TH')} ราย)</>} — ZORT โชว์ตัวเลขของทั้งชุด เทียบกันตรง ๆ ไม่ได้</p>
                           )}
                           {hasZortDef
-                            ? <p>นิยามแบบ ZORT: &ldquo;ใหม่&rdquo; = ซื้อครั้งแรก(ทั้งประวัติ)อยู่ในช่วงที่เลือก{historyFrom && <> · <b className="text-amber-700">ข้อมูลย้อนได้ถึง {thaiDate(historyFrom)}</b> — คนที่เคยซื้อก่อนหน้านั้นจะถูกนับเป็น &ldquo;ใหม่&rdquo; เกินจริง</>}</p>
+                            ? <p className={historyFrom ? '' : 'zort-note'}>นิยามแบบ ZORT: &ldquo;ใหม่&rdquo; = ซื้อครั้งแรก(ทั้งประวัติ)อยู่ในช่วงที่เลือก{historyFrom && <> · <b className="text-amber-700">ข้อมูลย้อนได้ถึง {thaiDate(historyFrom)}</b> — คนที่เคยซื้อก่อนหน้านั้นจะถูกนับเป็น &ldquo;ใหม่&rdquo; เกินจริง</>}</p>
                             : <p>นับเฉพาะช่วงที่เลือก — ZORT นับ &ldquo;ใหม่/ซื้อซ้ำ&rdquo; จากประวัติทั้งหมด จึงเทียบตัวเลขกันตรง ๆ ไม่ได้ (นิยามคนละช่วงเวลา)</p>}
                         </div>
                       </div>

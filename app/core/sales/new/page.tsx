@@ -232,7 +232,7 @@ export default function NewSalePage() {
 
       {/* 🔴 บอกตั้งแต่บนสุดว่าคนละเส้นกับ POS — ไม่งั้นคนนึกว่าขายหน้าร้านก็เข้า ZORT อยู่แล้ว
           📐 โหมด ZORT (ภาพ 29 พ.ย.): หัวจอ ZORT ไม่มีกล่องใต้ชื่อ ⇒ ย่อเป็นบรรทัดเดียวชิดขวาใต้แถวหัวจอ ยังเห็นบนจอ (ไม่ซ่อน) */}
-      <div data-zone-ink={เหมือนZORT ? 'คำเตือนส่งจริงของเรา' : undefined} className={เหมือนZORT ? 'text-[12px] text-amber-800 text-right -mt-[42px] mb-[22px] ml-auto max-w-[760px] leading-snug' : 'text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-3.5 py-2.5 mt-3 leading-relaxed'}>
+      <div data-zone-ink={เหมือนZORT ? 'คำเตือนส่งจริงของเรา' : undefined} className={เหมือนZORT ? 'text-[12px] text-amber-800 xl:text-right mt-2 xl:-mt-[42px] mb-[22px] xl:ml-auto xl:max-w-[760px] leading-snug' : 'text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-3.5 py-2.5 mt-3 leading-relaxed'}>
         ⚠️ จอนี้เขียนเข้า <b>ZORT</b> โดยตรง — <b>คนละเส้นกับ POS</b>
         {' '}(<Link href="/core/pos" className="underline">จอ POS</Link> บันทึกลงคลังเงาของเราเอง ยังไม่ถึง ZORT)
         {' '}· ZORT <b>ลบใบผ่าน API ไม่ได้</b> ใบที่ส่งผิดจะค้างถาวร ⇒ ต้องทดลองส่งก่อนทุกครั้ง
@@ -240,7 +240,7 @@ export default function NewSalePage() {
 
       {เหมือนZORT ? (
       <>
-      <div className={`${การ์ด} grid lg:grid-cols-[560px_1fr] gap-x-6 lg:!pl-[50px] lg:!pt-[19px]`}>{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
+      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[19px]`}>{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
         <div>
           <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
           <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภท"><span className="block pt-2 text-[13px]">ขายสินค้าออก</span></แถวZ>
@@ -312,7 +312,7 @@ export default function NewSalePage() {
         </div>
       </div>
 
-      <div className={`${การ์ด} grid lg:grid-cols-[560px_1fr] gap-x-6 lg:!pl-[50px] lg:!pt-[19px]`}>{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
+      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[19px]`}>{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
         <div>
           <หัวมีไอคอน รูป="📍">ข้อมูลที่อยู่ผู้รับ</หัวมีไอคอน>
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ชื่อผู้รับ" />
@@ -327,7 +327,7 @@ export default function NewSalePage() {
         </div>
       </div>
 
-      <div className={`${การ์ด} grid lg:grid-cols-[560px_1fr] gap-x-6 lg:!pl-[50px] lg:!pt-[19px]`}>{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
+      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[19px]`}>{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
         <div>
           <หัวมีไอคอน รูป="฿">การชำระเงิน</หัวมีไอคอน>
           <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รับชำระแล้ว (บาท)"><input className={inp} value={paid} onChange={(e) => setPaid(e.target.value)} inputMode="decimal" /></แถวZ>

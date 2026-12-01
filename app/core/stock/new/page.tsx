@@ -246,7 +246,7 @@ export default function NewProductPage() {
       {เหมือนZORT ? (
       <>
       <div className={การ์ด}>
-        <div className="grid lg:grid-cols-[514px_1fr] gap-x-[30px] lg:pl-[62px]">
+        <div className="grid lg:grid-cols-2 xl:grid-cols-[514px_1fr] gap-x-[30px] xl:pl-[62px]">
           <div>
             <หัวมีไอคอน รูป="📄">รายละเอียดสินค้า</หัวมีไอคอน>
             <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="คุณสมบัติ" />
@@ -260,7 +260,7 @@ export default function NewProductPage() {
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ชื่อสินค้า" required><input className={FORM_INPUT} value={f.name} onChange={set('name')} placeholder="ชื่อที่จะโชว์" /></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="หมวดหมู่" hint="ต้องเป็นชื่อที่มีอยู่แล้วใน ZORT"><input className={FORM_INPUT} value={f.category} onChange={set('category')} placeholder="ไม่มีหมวดหมู่" /><button type="button" disabled title="สร้างหมวดหมู่ใหม่ = เขียนเข้า ZORT — จอนี้ยังทำไม่ได้ · สร้างที่ ZORT ก่อน แล้วพิมพ์ชื่อหมวดที่มีอยู่" className="block mt-1 text-[12px] text-[#337ab7] opacity-60 cursor-not-allowed">+เพิ่มหมวดหมู่</button></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={200} label="หน่วย"><input className={FORM_INPUT} value={f.unit} onChange={set('unit')} placeholder="ตัวอย่าง: ชิ้น, ตัว" /></แถวZ>
-            <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="รหัสคิวอาร์โค้ดและบาร์โค้ด"><input className={FORM_INPUT} value={f.barcode} onChange={set('barcode')} placeholder="" /><button type="button" onClick={(e) => { e.preventDefault(); setF((v) => ({ ...v, barcode: v.sku })) }} title="คัดลอกรหัสสินค้ามาใส่ช่องนี้ (ทำในจอเท่านั้น ยังไม่ส่งจนกดบันทึก)" className="block mt-1 text-[12px] text-[#337ab7] hover:underline">คัดลอกจากรหัสสินค้า</button></แถวZ>
+            <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="รหัสคิวอาร์โค้ดและบาร์โค้ด"><input className={FORM_INPUT} value={f.barcode} onChange={set('barcode')} placeholder="" /><button type="button" disabled={!f.sku.trim()} onClick={(e) => { e.preventDefault(); setF((v) => (v.sku.trim() ? { ...v, barcode: v.sku } : v)) }} title="คัดลอกรหัสสินค้ามาใส่ช่องนี้ (ทำในจอเท่านั้น ยังไม่ส่งจนกดบันทึก)" className="block mt-1 text-[12px] text-[#337ab7] hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed">คัดลอกจากรหัสสินค้า</button></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={314} label="Tag สินค้า" hint="ไม่เกิน 20 แท็ก"><input className={FORM_INPUT} value={f.tags} onChange={set('tags')} placeholder="คั่นด้วยจุลภาค เช่น โซ่, NEWWAVE" /></แถวZ>
           </div>
           <div>
@@ -278,7 +278,7 @@ export default function NewProductPage() {
             ))}
           </div>
         </div>
-        <div className="grid lg:grid-cols-[514px_1fr] gap-x-[30px] lg:pl-[62px] mt-4">
+        <div className="grid lg:grid-cols-2 xl:grid-cols-[514px_1fr] gap-x-[30px] xl:pl-[62px] mt-4">
           <div>
             <หัวมีไอคอน รูป="฿">ราคาสินค้า</หัวมีไอคอน>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={166} label="ราคาขาย"><input className={FORM_INPUT} value={f.price} onChange={set('price')} placeholder="0" inputMode="decimal" /></แถวZ>
@@ -313,7 +313,7 @@ export default function NewProductPage() {
         </div>
       </div>
       <div className={การ์ด}>
-        <div className="lg:pl-[62px]">{/* ภาพ 29 พ.ย.: เนื้อในเริ่ม 86 จากขอบการ์ด เหมือนการ์ดบน */}
+        <div className="xl:pl-[62px]">{/* ภาพ 29 พ.ย.: เนื้อในเริ่ม 86 จากขอบการ์ด เหมือนการ์ดบน */}
           <หัวมีไอคอน รูป="▦">คลังสินค้า</หัวมีไอคอน>
           <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ยอดยกมา" />
           <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="สินค้าเข้าที่" />
@@ -495,7 +495,7 @@ export default function NewProductPage() {
             : !dryOk && <span className="text-[12.5px] text-gray-500">{okDry === '' ? 'ต้องกดทดลองส่งให้ผ่านก่อน' : 'เนื้อหาเปลี่ยนหลังทดลองส่ง — ต้องทดลองใหม่'}</span>}
       </div>
 
-      <p className={`text-[11.5px] text-gray-400 mt-3 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
+      <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">{/* ตรวจ 20:01 P2: เห็นเสมอ — หมวดผิดได้สินค้าไม่มีหมวดแบบเงียบ */}
         ⚠️ <b>ZORT เมินช่องที่ไม่รู้จักแบบเงียบ ๆ</b> — ส่งชื่อหมวดที่ไม่มีอยู่จริง มันจะสร้างสินค้าให้
         โดยไม่ใส่หมวด และ<b>ไม่บอกว่าไม่ได้ใส่</b> ⇒ หลังส่งจริงต้องเปิดดูใน ZORT ว่าช่องที่ตั้งใจใส่เข้าครบไหม ·
         ระบบกันส่งซ้ำด้วยเลขอ้างอิง — กดสองครั้งจะไม่ได้สินค้าสองตัว
