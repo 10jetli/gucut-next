@@ -519,7 +519,7 @@ const CHANNEL_DOT: [RegExp, string][] = [
 /** จำนวน/เงินจากท่อ: number ตรง ๆ · สตริงไม่ว่าง (ตัดจุลภาค) · อื่น ๆ = NaN (ไม่รู้ ≠ 0) — ใช้ร่วมหน้ารายละเอียดใบ */
 export function แปลงเลข(v: unknown): number {
   if (typeof v === 'number') return v
-  if (typeof v === 'string' && v.trim() !== '') return Number(v.replace(/,/g, ''))
+  if (typeof v === 'string') { const t = v.replace(/,/g, '').trim(); return t === '' ? NaN : Number(t) }
   return NaN
 }
 export function ChannelTag({ name }: { name: string }) {
@@ -530,8 +530,8 @@ export function ChannelTag({ name }: { name: string }) {
      ขอบคำเฉพาะ 'line' ที่ชนคำอื่น (Online/Offline · ออนไลน์/ออฟไลน์) — แพลตฟอร์มอื่นจับแบบคำย่อยได้ (TikTokShop · Shopee2 · Shopee_GUCUT)
      ครอบทุกแพลตฟอร์มใน CHANNEL_LOGO (ยกเว้น gucut = ร้านเอง)
      ตรวจ 17:57: ไม่ใช้ lookbehind (Safari < 16.4 พังทั้ง bundle) — ตัดคำที่ชนออกก่อน (ออนไลน์/ออฟไลน์/เดดไลน์/เฟสติวัล) · LINE MAN/Linen ไม่ใช่ LINE */
-  const ชื่อตรวจ = name.replace(/ออนไลน์|ออฟไลน์|เดดไลน์|เฟสติวัล/g, ' ')
-  const เป็นแพลตฟอร์ม = /shopee|lazada|tiktok|facebook|(^|[^a-z])line(?!\s?man|n)|เฟ(ส|ซ)|ไลน์|ช[้็]?อปปี้|ลาซาด้า|ติ๊?ก\s?ต[็๊]?อก/i.test(ชื่อตรวจ)
+  const ชื่อตรวจ = name.replace(/ออนไลน์|ออฟไลน์|เดดไลน์|เฟสติวัล|ไลน์แมน/g, ' ')
+  const เป็นแพลตฟอร์ม = /shopee|lazada|tiktok|facebook|(^|[^a-z])line(?![\s_-]?man|n)|เฟ(ส|ซ)|ไลน์|ช[้็]?อปปี้|ลาซาด้า|ติ๊?ก\s?ต[็๊]?อก/i.test(ชื่อตรวจ)
   const logo = เหมือนZORT && !เป็นแพลตฟอร์ม ? undefined : logoหา
   const dot = CHANNEL_DOT.find(([re]) => re.test(name))?.[1] ?? 'bg-gray-400'
   /* 🔴 **ต้องมี `max-w-full`** (แก้ 2 ต.ค. 2569 23:xx — เห็นด้วยตาบนจอจริง)
