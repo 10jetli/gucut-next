@@ -518,7 +518,9 @@ const CHANNEL_DOT: [RegExp, string][] = [
 ]
 export function ChannelTag({ name }: { name: string }) {
   if (!name) return <span className="text-gray-400">—</span>
-  const logo = CHANNEL_LOGO.find(([re]) => re.test(name))?.[1]
+  /* โหมด ZORT (แถว GUCUT.COM 1 ธ.ค.): ช่องทางที่ร้านสร้างเองไม่มีโลโก้/จุด — มีแค่ชื่อ · โลโก้เฉพาะช่องทางที่ ZORT ต่อตรง */
+  const logoหา = CHANNEL_LOGO.find(([re]) => re.test(name))?.[1]
+  const logo = เหมือนZORT && logoหา && !/shopee|lazada|tiktok|facebook|เฟ(ส|ซ)|line|ไลน์/i.test(name) ? undefined : logoหา
   const dot = CHANNEL_DOT.find(([re]) => re.test(name))?.[1] ?? 'bg-gray-400'
   /* 🔴 **ต้องมี `max-w-full`** (แก้ 2 ต.ค. 2569 23:xx — เห็นด้วยตาบนจอจริง)
      ของเดิมมี `min-w-0` + `truncate` ข้างใน **แต่ไม่มีเพดานกว้าง** ⇒ ตัว `inline-flex` เอง
@@ -535,7 +537,7 @@ export function ChannelTag({ name }: { name: string }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={logo} alt="" className={`${เหมือนZORT ? 'w-[15px] h-[15px]' : 'w-[18px] h-[18px]'} rounded-[3px] object-contain shrink-0`} />
         )
-        : <span className={`w-2 h-2 rounded-full shrink-0 ${dot}`} />}
+        : เหมือนZORT ? null : <span className={`w-2 h-2 rounded-full shrink-0 ${dot}`} />}
       <span className={`truncate ${เหมือนZORT ? 'text-[12px]' : ''}`} title={name}>{name}</span>{/* ZORT: ชื่อช่องทาง 12px (computed style /Sell/list 1 ธ.ค.) */}
     </span>
   )

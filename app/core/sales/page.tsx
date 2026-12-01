@@ -1480,7 +1480,7 @@ export default function CoreSalesPage() {
                   <th className={TH} style={กว้างZ(66)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={TH} style={กว้างZ(164)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={TH} style={กว้างZ(152)}><SortHead label="ลูกค้า" field="customer" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} ><SortHead label="ช่องทาง" field="channel" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH}  style={กว้างZ(228)}><SortHead label="ช่องทาง" field="channel" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   {/* ZORT หัวนี้ตัดสองบรรทัด บริการ/ขนส่ง ในคอลัมน์ 68 ⇒ หัวตารางสูง ~63 (ของเราบรรทัดเดียว ดันคอลัมน์กว้าง 71) */}
                   <th className={เหมือนZORT ? `${TH} !whitespace-nowrap` : TH} style={กว้างZ(92)}>บริการขนส่ง</th>
                   <th className={TH} style={กว้างZ(84)}><SortHead label="วันส่งสินค้า" field="shipDate" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
@@ -1578,9 +1578,13 @@ export default function CoreSalesPage() {
                         ชื่อที่มาร์เก็ตเพลสปิดบางส่วน (มี *) ไม่ทำลิงก์ — จับคู่ไปผิดคนได้ (ผู้ตรวจ 03:57 P2) */}
                     <td className={`${TD} max-w-[120px]`}><ChannelTag name={r.channel} /></td>
                     {/* ⚠️ ไม่มีข้อมูลให้ขีด ห้ามเว้นว่าง — ช่องว่างอ่านได้ว่า "ไม่มีขนส่ง" */}
-                    <td className={`${TD} break-words`} title={r.tracking_no || ''}>
+                    <td className={`${TD} break-words`} title={เหมือนZORT ? [r.ship_channel, r.tracking_no].filter(Boolean).join(' · ') : (r.tracking_no || '')}>
                       {/* 🔴 ไม่ fallback ไป ship_name (ชื่อผู้รับ) — ดูเหตุผลในไฟล์ส่งออกข้างบน */}
-                      {r.ship_channel
+                      {/* 📐 โหมด ZORT (เทียบ 20 แถว /Sell/list 1 ธ.ค.): ZORT โชว์โลโก้ขนส่ง **เฉพาะใบที่ไม่ใช่มาร์เก็ตเพลส และมีเลขพัสดุแล้ว**
+                          (SO-202611043 มี · ใบ Shopee/Lazada/TikTok ที่มีเลขพัสดุ 13 ใบไม่มี · SO ที่ยังไม่มีเลขพัสดุไม่มี) อื่น ๆ เว้นว่างแบบ ZORT — ชื่อขนส่ง/เลขพัสดุยังอยู่ใน title */}
+                      {เหมือนZORT && !(r.ship_channel && r.tracking_no && !/shopee|lazada|tiktok/i.test(String(r.channel ?? '')))
+                        ? null
+                        : r.ship_channel
                         ? (เหมือนZORT
                           /* 📐 ZORT วางไอคอนขนส่งดวงเดียว ชื่อเต็มอยู่ใน title (ภาพ /Sell/list 30 พ.ย. 2569) */
                           ? <span title={r.ship_channel} className="inline-grid place-items-center w-[18px] h-[18px] rounded-full bg-[#ffd200] text-[9px] font-bold text-[#333]">{r.ship_channel.replace(/^(Drop-off:\s*)/i, '').trim().charAt(0).toUpperCase()}</span>
@@ -1634,7 +1638,7 @@ export default function CoreSalesPage() {
                           ].filter(Boolean).join('\n')}
                         >
                           {/* โหมดเหมือน ZORT: รถเส้นวาดเอง (ZortIcon) แทนอีโมจิ · โหมดปกติคงอีโมจิ + คำ */}
-                          {เหมือนZORT ? <span className="inline-block align-[-2px]"><ไอคอนZ k="🚚" size={15} color="#868e96" /></span> : <>🚚 {r.shipStatus}</>}
+                          {เหมือนZORT ? <span className="inline-block align-[-2px]" data-zone-ink="1" data-zone="ฟีเจอร์เสริมของเรา: สถานะขนส่งฝั่งแพลตฟอร์ม (กติกา CEO 02:37)"><ไอคอนZ k="🚚" size={15} color="#868e96" /></span> : <>🚚 {r.shipStatus}</>}
                           {/* จุดส้ม = คำแปลยังไม่ยืนยัน (รหัสตัวเลขของ TikTok)
                               ต้องมีอะไรบอกสายตา ไม่งั้นคนเชื่อคำแปล TikTok เท่ากับ Shopee */}
                           {r.shipStatusUnverified && <span className="text-amber-600"> •</span>}
@@ -1669,12 +1673,12 @@ export default function CoreSalesPage() {
                       <td className={`${TD} whitespace-nowrap text-right`}>
                         <span className="inline-flex items-center gap-1.5 text-[#495057]">
                           {typeof r.payCount === 'number' && (
-                            <span title={`การชำระเงิน ${r.payCount.toLocaleString('th-TH')} รายการ`} className={r.payCount > 0 ? '' : 'opacity-30'}>
+                            <span title={`การชำระเงิน ${r.payCount.toLocaleString('th-TH')} รายการ`} className={r.payCount > 0 || เหมือนZORT ? '' : 'opacity-30'}>{/* ZORT ไอคอนเข้มเสมอ (ภาพ 1 ธ.ค.) — จำนวนอยู่ใน title */}
                               <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10.5h18" /></svg>
                             </span>
                           )}
                           {typeof r.hasLink === 'number' && (
-                            <span title={r.hasLink ? 'มีลิงก์ของใบ (เปิดดูที่ ZORT)' : 'ใบนี้ไม่มีลิงก์'} className={r.hasLink ? '' : 'opacity-30'}>
+                            <span title={r.hasLink ? 'มีลิงก์ของใบ (เปิดดูที่ ZORT)' : 'ใบนี้ไม่มีลิงก์'} className={r.hasLink || เหมือนZORT ? '' : 'opacity-30'}>
                               <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" /></svg>
                             </span>
                           )}
