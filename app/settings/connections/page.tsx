@@ -415,7 +415,12 @@ export default function ConnectionsRegistryPage() {
           )}
 
           {shown.map((g) => {
-            const rows = groups[g.key] ?? []
+            /* โหมด ZORT (CEO 10:25): กลุ่ม Warehouse + แถว gucut.com = ฟีเจอร์เสริม ⇒ อยู่หลัง ⓘ · เรียงตาม ZORT (TikTok·Shopee·Lazada / Facebook·LINE) */
+            if (เหมือนZORT && !ดู && g.key === 'warehouse') return null
+            const ลำดับZ = (n: string) => { const k = n.toLowerCase(); return /tiktok/.test(k) ? 0 : /shopee/.test(k) ? 1 : /lazada/.test(k) ? 2 : /facebook/.test(k) ? 0 : /line/.test(k) ? 1 : 5 }
+            const rows = (groups[g.key] ?? [])
+              .filter((c) => !(เหมือนZORT && !ดู && /gucut\.com/i.test(c.name)))
+              .slice().sort((a, b) => (เหมือนZORT && !ดู ? ลำดับZ(a.name) - ลำดับZ(b.name) : 0))
             if (rows.length === 0) return null
             return (
               <div key={g.key} className="mb-4">
@@ -441,6 +446,7 @@ export default function ConnectionsRegistryPage() {
                       {rows.map((c) => (
                         <tr key={`${g.key}-${c.name}`} className={`border-b border-gray-100 last:border-0 hover:bg-gray-50 ${แสดงเต็ม ? '' : '[&>td]:!py-[9px]'}`}>{/* ZORT แถวสูง 38 */}
                           <td className={TD}>
+                            {เหมือนZORT && !ดู && <span data-zone="กรอบโลโก้แพลตฟอร์ม (ZORT ใช้รูปโลโก้ · เราไม่ดึงรูป — CEO 10:25)" className="inline-block w-[16px] h-[16px] mr-[6px] align-[-3px]" />}
                             <span className={c.retired ? 'text-gray-500 line-through' : 'text-blue-600'}>{c.name}</span>
                             {แสดงเต็ม && c.detail && <span className="block text-[11.5px] text-gray-400">{c.detail}</span>}
                             {แสดงเต็ม && <TokenExpiry at={c.tokenExpiresAtUtc} expired={c.tokenExpired} />}
