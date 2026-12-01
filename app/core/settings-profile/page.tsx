@@ -19,7 +19,6 @@
 // 🔴 **ห้ามแสดงค่าคุกกี้ `gucut_auth` ไม่ว่ากรณีใด**
 //    (แก้แล้ว 6 ก.ย. 2569: ตอนนี้เก็บ "ลายนิ้วมือของรหัส" ไม่ใช่ตัวรหัส — lib/auth-token.ts
 //     ก่อนหน้านั้นเก็บตัวรหัสเองจริง ๆ) จอนี้ถาม /api/auth/whoami ซึ่งคืนแค่ role กับชื่อ
-import { StMark } from '@/components/layout/TopBarActions'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import LoadingState from '@/components/ui/LoadingState'
@@ -50,7 +49,7 @@ export default function SettingsProfilePage() {
   const role = w?.role ?? null
 
   return (
-    <div className="p-4 md:p-6">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? "md:pb-[27px]" : ""}`}>
       <PageHead
         title="ข้อมูลส่วนตัว"
         /* มติ CEO 30 พ.ย. 2569: ต้องบอกบนจอว่าเป็นบัญชีหลังร้านของเรา ไม่ใช่บัญชี ZORT */
@@ -73,10 +72,10 @@ export default function SettingsProfilePage() {
            แถว y301/361/408/455 · หัวตอน y253/537 · ปุ่มบันทึกกลาง y702 · ค่าในช่องเป็นบัญชีหลังร้านเรา (data-zone — ต่างโดยตั้งใจ) */
         <div className={`${การ์ด} !mt-0 font-['Kanit','Boon',sans-serif]`}>
           {/* 📐 พิกัดของ ZORT ใช้เฉพาะจอกว้าง (xl) — จอแคบหดตามจอ ไม่ล้นการ์ด (ผู้ตรวจ 20:07 ข้อ 2) */}
-          <div className="relative pl-4 xl:pl-[266px] pr-4 xl:pr-6 pt-[34px] pb-[15px] text-[#3e3e3e]">
-            <div className="w-full xl:w-[615px] text-center">
-              <div className="flex justify-center h-[60px] items-center"><span data-zone="รูปโปรไฟล์บัญชี (ของเราไม่มีรูปบัญชี ไม่ก๊อปโลโก้ ZORT — CEO อนุมัติ 19:42)" className="inline-flex w-[100px] h-[60px] items-center justify-center"><StMark size={90} /></span></div>
-              <span className="inline-flex items-center gap-1 mt-[26px] text-[14px] text-[#337ab7] cursor-not-allowed" aria-disabled="true" title="ระบบเรายังไม่เก็บรูปบัญชี">🗑 ลบรูปภาพ</span>
+          <div className="relative pl-4 xl:pl-[244px] pr-4 xl:pr-6 pt-[34px] pb-[11px] text-[#3e3e3e]">{/* 📏 ZORT ปัจจุบัน (DOM 1 ธ.ค.): ป้าย x498 กว้าง 172 · ช่อง x670 · ลบรูป y201 · หัวตอน y251 */}
+            <div className="w-full xl:w-[615px] xl:ml-[8px] text-center">
+              {/* ZORT ปัจจุบัน (REA ev_7b7ec09e 1 ธ.ค.): ไม่มีรูปโปรไฟล์ ⇒ ไม่มีกล่องรูป เหลือลิงก์ 'ลบรูปภาพ' · โซนกรอบรูปเดิมถอดแล้ว (CEO 08:36) */}
+              <span className="inline-flex items-center gap-1 mt-[15px] text-[14px] text-[#337ab7] cursor-not-allowed" aria-disabled="true" title="ระบบเรายังไม่เก็บรูปบัญชี">🗑 ลบรูปภาพ</span>
             </div>
             <หัวZ>ข้อมูลส่วนตัว</หัวZ>
             <แถวZORT ป้าย="ชื่อผู้ใช้งาน" สูง={60}><input data-zone="ค่าบัญชี (บัญชีหลังร้านเรา — ต่างโดยตั้งใจ)" className="w-full max-w-[443px] xl:w-[443px] h-[40px] border border-[#ced4da] rounded px-3 text-[14px] bg-white" readOnly value={role === 'admin' ? 'แอดมิน (เจ้าของร้าน)' : w?.name || (role === 'staff' ? 'พนักงาน' : role === 'account' ? 'ฝ่ายบัญชี' : '-')} /></แถวZORT>
@@ -86,7 +85,7 @@ export default function SettingsProfilePage() {
             <หัวZ ห่างบน>ตั้งค่าอื่นๆ</หัวZ>
             <แถวZORT ป้าย="ลายเซ็นอิเล็กทรอนิกส์"><span className="text-[15px] font-light text-[#337ab7] cursor-not-allowed" aria-disabled="true" title="ไม่มีในระบบเรา">เพิ่มรูปภาพ</span></แถวZORT>
             <แถวZORT ป้าย="ภาษา" สูง={70}><select disabled className="w-[200px] h-[40px] border border-[#ced4da] rounded px-3 text-[14px] bg-white"><option>ภาษาไทย</option></select></แถวZORT>
-            <div className="w-full xl:w-[601px] text-center">
+            <div className="w-full xl:w-[601px] xl:ml-[14px] text-center">
               <button type="button" disabled title="จอนี้อ่านอย่างเดียว — บัญชีหลังร้านเรา ไม่ใช่บัญชี ZORT" className="rounded-full w-[101px] h-[42px] text-[16px] text-white bg-[#4165ed] cursor-not-allowed" aria-disabled="true">บันทึก</button>
             </div>
           </div>
@@ -249,7 +248,7 @@ export default function SettingsProfilePage() {
 /** หัวตอนแบบ ZORT: วงกลมไอคอนฟ้าอ่อน + ตัวหนา 16 (y253/537 · วัด DOM 30 พ.ย.) */
 function หัวZ({ children, ห่างบน }: { children: React.ReactNode; ห่างบน?: boolean }) {
   return (
-    <div className={`flex items-center gap-[8px] w-[615px] pl-[4px] ${ห่างบน ? 'mt-[36px]' : 'mt-[34px]'} mb-[19px]`}>
+    <div className={`flex items-center gap-[8px] w-[615px] pl-[4px] xl:ml-[21px] ${ห่างบน ? 'mt-[36px]' : 'mt-[29px]'} mb-[19px]`}>
       <span className="w-[30px] h-[30px] rounded-full bg-[#d0daff] grid place-items-center text-[#4165ed] text-[13px]">●</span>
       <span className="text-[20px] font-medium ml-[2px]">{children}</span>
     </div>
@@ -259,7 +258,7 @@ function หัวZ({ children, ห่างบน }: { children: React.ReactNod
 function แถวZORT({ ป้าย, children, สูง = 47 }: { ป้าย: string; children: React.ReactNode; สูง?: number }) {
   return (
     <div className="flex items-start gap-0" style={{ height: สูง }}>
-      <span className="w-[158px] shrink-0 font-['Boon',sans-serif] text-[16px] font-medium leading-[23px]">{ป้าย}</span>
+      <span className="w-[172px] pl-[20px] shrink-0 font-['Boon',sans-serif] text-[16px] font-medium leading-[23px]">{ป้าย}</span>
       <div>{children}</div>
     </div>
   )

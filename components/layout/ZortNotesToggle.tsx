@@ -24,7 +24,7 @@ export default function ZortNotesToggle() {
         <ThiMa onGo={() => setเปิด(false)} />
       </div>
     )}
-    <button type="button" onClick={() => setเปิด((v) => !v)} aria-pressed={เปิด}
+    <button type="button" onClick={() => setเปิด((v) => !v)} aria-pressed={เปิด} data-zone="ปุ่ม ⓘ ของเรามุมขวาล่าง (CEO อนุมัติ 30 พ.ย. 10:54) — โซนติดตัวปุ่ม ตามไปทุกตำแหน่ง"
       title={เปิด ? 'ซ่อนหมายเหตุของจอนี้' : 'ดูหมายเหตุของจอนี้'} aria-label="หมายเหตุของจอ"
       className="fixed right-5 bottom-[76px] md:bottom-[100px] z-30 w-11 h-11 rounded-full bg-[#0a3d91] text-white text-[18px] shadow-lg">
       ⓘ
