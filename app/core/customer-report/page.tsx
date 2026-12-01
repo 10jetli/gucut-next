@@ -709,7 +709,7 @@ export default function CoreCustomersPage() {
                         </div>
                         {/* ตรวจ 20:01 P2: ข้อจำกัดที่ทำให้วงกลมไม่ใช่ทั้งช่วง (ถูกตัด · ประวัติย้อนได้ไม่ถึง) ต้องเห็นเสมอ · ที่เหลือหลัง ⓘ */}
                         <div className="mt-4 text-[11.5px] text-gray-400 leading-relaxed">
-                          {(nUnk > 0 || gt) && <p className="zort-note">ไม่รู้วันซื้อครั้งแรก <b>{nUnk.toLocaleString('th-TH')}</b> ราย (หา firstDay ไม่ได้ — ไม่ได้อยู่ในวงกลม)</p>}
+                          {(nUnk > 0 || gt) && <p className={nUnk > 0 ? '' : 'zort-note'}>ไม่รู้วันซื้อครั้งแรก <b>{nUnk.toLocaleString('th-TH')}</b> ราย (หา firstDay ไม่ได้ — ไม่ได้อยู่ในวงกลม)</p>}
                           {truncated && !groupTotals && (
                             <p className="text-amber-700">นับจาก {named.length.toLocaleString('th-TH')} รายที่โหลดมาเท่านั้น
                               {distinctNames !== null && <> (ทั้งช่วงมี {distinctNames.toLocaleString('th-TH')} ราย)</>} — ZORT โชว์ตัวเลขของทั้งชุด เทียบกันตรง ๆ ไม่ได้</p>
