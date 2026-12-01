@@ -132,7 +132,7 @@ export default function ReceivePage() {
 
   const find = useCallback(async () => {
     const term = q.trim()
-    if (!term) return
+    if (!term) { if (เหมือนZORT) setErr('กรอกหมายเลขใบโอนหรือเลขอ้างอิงก่อน'); return }  // โหมด ZORT ปุ่มกดได้เสมอแบบ ZORT ⇒ กดตอนว่างต้องบอก ไม่เงียบ
     setBusy(true); setErr(''); setNotFound(false); setDetail(null); setSrc(null); setMirrorStore(null)
     try {
       /* ① ลองดึงสดจาก ZORT ก่อน — ได้บรรทัดสินค้ากับเลขพัสดุมาด้วย
@@ -261,7 +261,7 @@ export default function ReceivePage() {
   }, [doc, lines])
 
   return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? '' : 'max-w-[880px]'}`}>
+    <div className={เหมือนZORT ? 'pt-4 md:pt-6 pb-6' : 'p-4 md:p-6 max-w-[880px]'}>{/* โหมด ZORT: การ์ดกว้างเต็มกรอบ 1141 (ภาพ 29 พ.ย. 150→1290) — ไม่มีช่องในซ้ายขวา */}
       {/* โหมดเหมือน ZORT: ZORT ไม่มีหัวจอ (เปิดเป็นหน้าเต็มของตัวเอง) ⇒ ซ่อนหัวจอ · ปุ่มเริ่มใบใหม่ยังอยู่ (ย้ายมาเหนือแถบขั้น) */}
       {เหมือนZORT ? (step > 0 && (
         <div className="flex justify-end mb-3">
@@ -312,12 +312,13 @@ export default function ReceivePage() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') find() }}
-              placeholder="เช่น TF-2026xxxxxx"
+              autoFocus={เหมือนZORT}
+              placeholder={เหมือนZORT ? undefined : 'เช่น TF-2026xxxxxx'} /* ZORT ช่องนี้ไม่มีตัวอย่าง — ป้ายข้างบนบอกแล้ว */
               className={`${FORM_INPUT} ${เหมือนZORT ? 'max-w-[200px]' : 'max-w-[250px]'}`}
             />
             <button
               onClick={find}
-              disabled={busy || !q.trim()}
+              disabled={busy || (!เหมือนZORT && !q.trim())}
               className="text-[16px] leading-6 font-normal text-white rounded-full px-8 py-[9px] disabled:opacity-50"
               style={{ background: '#4165ed' }}
             >
