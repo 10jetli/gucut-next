@@ -230,8 +230,9 @@ export default function NewSalePage() {
         }
       />
 
-      {/* 🔴 บอกตั้งแต่บนสุดว่าคนละเส้นกับ POS — ไม่งั้นคนนึกว่าขายหน้าร้านก็เข้า ZORT อยู่แล้ว */}
-      <div className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-3.5 py-2.5 mt-3 leading-relaxed">
+      {/* 🔴 บอกตั้งแต่บนสุดว่าคนละเส้นกับ POS — ไม่งั้นคนนึกว่าขายหน้าร้านก็เข้า ZORT อยู่แล้ว
+          📐 โหมด ZORT (ภาพ 29 พ.ย.): หัวจอ ZORT ไม่มีกล่องใต้ชื่อ ⇒ ย่อเป็นบรรทัดเดียวชิดขวาใต้แถวหัวจอ ยังเห็นบนจอ (ไม่ซ่อน) */}
+      <div data-zone-ink={เหมือนZORT ? 'คำเตือนส่งจริงของเรา' : undefined} className={เหมือนZORT ? 'text-[12px] text-amber-800 text-right -mt-[42px] mb-[22px] ml-auto max-w-[760px] leading-snug' : 'text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-3.5 py-2.5 mt-3 leading-relaxed'}>
         ⚠️ จอนี้เขียนเข้า <b>ZORT</b> โดยตรง — <b>คนละเส้นกับ POS</b>
         {' '}(<Link href="/core/pos" className="underline">จอ POS</Link> บันทึกลงคลังเงาของเราเอง ยังไม่ถึง ZORT)
         {' '}· ZORT <b>ลบใบผ่าน API ไม่ได้</b> ใบที่ส่งผิดจะค้างถาวร ⇒ ต้องทดลองส่งก่อนทุกครั้ง
@@ -239,24 +240,24 @@ export default function NewSalePage() {
 
       {เหมือนZORT ? (
       <>
-      <div className={`${การ์ด} grid lg:grid-cols-2 gap-x-10`}>
+      <div className={`${การ์ด} grid lg:grid-cols-[560px_1fr] gap-x-6 lg:!pl-[50px] lg:!pt-[19px]`}>{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
         <div>
           <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
-          <แถวZ label="ประเภท"><span className="block pt-2 text-[13px]">ขายสินค้าออก</span></แถวZ>
-          <ยังส่งไม่ได้ label="รายการ" />
-          <ยังส่งไม่ได้ label="วันที่" />
-          <แถวZ label="อ้างอิง"><input className={ปิด} value={ref} readOnly title="ระบบออกให้ ใช้กันการส่งซ้ำ" /></แถวZ>
-          <แถวZ label="ช่องทางการขาย"><input className={inp} value={channel} onChange={(e) => setChannel(e.target.value)} placeholder="เช่น หน้าร้าน" /></แถวZ>
-          <ยังส่งไม่ได้ label="ประเภทภาษี" />
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภท"><span className="block pt-2 text-[13px]">ขายสินค้าออก</span></แถวZ>
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รายการ" />
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="วันที่" />
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="อ้างอิง"><input className={ปิด} value={ref} readOnly title="ระบบออกให้ ใช้กันการส่งซ้ำ" /></แถวZ>
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ช่องทางการขาย"><input className={inp} value={channel} onChange={(e) => setChannel(e.target.value)} placeholder="เช่น หน้าร้าน" /></แถวZ>
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภทภาษี" />
         </div>
         <div>
           <หัวมีไอคอน รูป="👤">ลูกค้า</หัวมีไอคอน>
-          <ยังส่งไม่ได้ label="ประเภทผู้เสียภาษี" />
-          <แถวZ label="ชื่อลูกค้า" required><input className={inp} value={customer} onChange={(e) => setCustomer(e.target.value)} /></แถวZ>
-          <ยังส่งไม่ได้ label="รหัสลูกค้า" />
-          <แถวZ label="เบอร์โทรศัพท์ลูกค้า"><input className={inp} value={phone} onChange={(e) => setPhone(e.target.value)} /></แถวZ>
-          <ยังส่งไม่ได้ label="อีเมลลูกค้า" />
-          <ยังส่งไม่ได้ label="ที่อยู่ลูกค้า" />
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภทผู้เสียภาษี" />
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ชื่อลูกค้า" required><input className={inp} value={customer} onChange={(e) => setCustomer(e.target.value)} /></แถวZ>
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รหัสลูกค้า" />
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="เบอร์โทรศัพท์ลูกค้า"><input className={inp} value={phone} onChange={(e) => setPhone(e.target.value)} /></แถวZ>
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="อีเมลลูกค้า" />
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ที่อยู่ลูกค้า" />
         </div>
       </div>
 
@@ -297,7 +298,7 @@ export default function NewSalePage() {
 
         <div className="grid lg:grid-cols-2 gap-x-10 border-t border-gray-200 mt-4 pt-4">
           <div>
-            <ยังส่งไม่ได้ label="ช่องทางจัดส่ง" />
+            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ช่องทางจัดส่ง" />
             <แถวZ label="หมายเหตุ"><textarea className={`${inp} min-h-[90px]`} value={note} onChange={(e) => setNote(e.target.value)} /></แถวZ>
           </div>
           <div>
@@ -311,36 +312,36 @@ export default function NewSalePage() {
         </div>
       </div>
 
-      <div className={`${การ์ด} grid lg:grid-cols-2 gap-x-10`}>
+      <div className={`${การ์ด} grid lg:grid-cols-[560px_1fr] gap-x-6 lg:!pl-[50px] lg:!pt-[19px]`}>{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
         <div>
           <หัวมีไอคอน รูป="📍">ข้อมูลที่อยู่ผู้รับ</หัวมีไอคอน>
-          <ยังส่งไม่ได้ label="ชื่อผู้รับ" />
-          <ยังส่งไม่ได้ label="เบอร์โทรศัพท์ผู้รับ" />
-          <ยังส่งไม่ได้ label="อีเมลผู้รับ" />
-          <แถวZ label="ที่อยู่/จัดส่ง"><textarea className={`${inp} min-h-[90px]`} value={address} onChange={(e) => setAddress(e.target.value)} /></แถวZ>
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ชื่อผู้รับ" />
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="เบอร์โทรศัพท์ผู้รับ" />
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="อีเมลผู้รับ" />
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ที่อยู่/จัดส่ง"><textarea className={`${inp} min-h-[90px]`} value={address} onChange={(e) => setAddress(e.target.value)} /></แถวZ>
         </div>
         <div>
           <หัวมีไอคอน รูป="🚚">ข้อมูลการจัดส่งสินค้า</หัวมีไอคอน>
-          <ยังส่งไม่ได้ label="วันส่งสินค้า" />
-          <ยังส่งไม่ได้ label="Tracking No." />
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="วันส่งสินค้า" />
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="Tracking No." />
         </div>
       </div>
 
-      <div className={`${การ์ด} grid lg:grid-cols-2 gap-x-10`}>
+      <div className={`${การ์ด} grid lg:grid-cols-[560px_1fr] gap-x-6 lg:!pl-[50px] lg:!pt-[19px]`}>{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
         <div>
           <หัวมีไอคอน รูป="฿">การชำระเงิน</หัวมีไอคอน>
-          <แถวZ label="รับชำระแล้ว (บาท)"><input className={inp} value={paid} onChange={(e) => setPaid(e.target.value)} inputMode="decimal" /></แถวZ>
-          <แถวZ label="วิธีชำระเงิน">
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รับชำระแล้ว (บาท)"><input className={inp} value={paid} onChange={(e) => setPaid(e.target.value)} inputMode="decimal" /></แถวZ>
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="วิธีชำระเงิน">
             <select className={inp} value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
               <option value="">— ยังไม่ระบุ —</option>
               {PAY.map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
           </แถวZ>
-          <แถวZ label="เก็บเงินปลายทาง"><input type="checkbox" checked={cod} onChange={(e) => setCod(e.target.checked)} className="w-4 h-4 mt-2.5" /></แถวZ>
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="เก็บเงินปลายทาง"><input type="checkbox" checked={cod} onChange={(e) => setCod(e.target.checked)} className="w-4 h-4 mt-2.5" /></แถวZ>
         </div>
         <div>
           <หัวมีไอคอน รูป="▦">คลังสินค้า/สาขา</หัวมีไอคอน>
-          <แถวZ label="การโอนสินค้า">
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="การโอนสินค้า">
             <select
               className={inp}
               value={status}
@@ -350,7 +351,7 @@ export default function NewSalePage() {
               <option value="Success">{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Success').text}</option>
             </select>
           </แถวZ>
-          <แถวZ label="คลัง"><input className={inp} value={warehouse} onChange={(e) => setWarehouse(e.target.value)} placeholder="เช่น KLD" /></แถวZ>
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="คลัง"><input className={inp} value={warehouse} onChange={(e) => setWarehouse(e.target.value)} placeholder="เช่น KLD" /></แถวZ>
         </div>
       </div>
       </>
