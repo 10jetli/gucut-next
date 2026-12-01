@@ -12,7 +12,8 @@ import { fmtMoney, fmtNum, มิลลิวินาทีจากท่อ, 
 import Card from '@/components/ui/Card'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import ZortCardTitle from '@/components/zort/ZortCardTitle'
-import { ZORT_EXPORT_BTN, ไอคอนไฟล์ } from '@/components/zort/ExportButton'
+import ExportButton, { ZORT_EXPORT_BTN, ไอคอนไฟล์ } from '@/components/zort/ExportButton'
+import ChannelSalesZ from '@/components/zort/ChannelSalesZ'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortLineChart from '@/components/zort/ZortLineChart'
 import ไอคอนZ from '@/components/zort/ZortIcon'
@@ -896,6 +897,47 @@ export default function SalesReportPage() {
     tab === 'mkt' ? chans.filter((c) => MKT.test(c.name)) : chans
   const maxShown = Math.max(...shown.map((c) => c.sales), 1)
 
+  /* ตารางช่องทาง — ใช้ทั้งโหมดปกติ (ในการ์ดเดิม) และโหมด ZORT (ในการ์ด 'รายงาน' · กรองด้วยคำค้น) */
+  const ตารางช่องทาง = (shown: typeof chans) => (
+            <>
+              <TableWrap>
+                <table className="w-full min-w-[620px]">
+                  <thead className="bg-white border-b border-gray-200">
+                    <tr>
+                      <th className={TH_KANIT}>ช่องทาง</th>
+                      <th className={THR_KANIT}>จำนวนใบ</th>
+                      <th className={THR_KANIT}>ยอดขาย(บาท)</th>
+                      <th className={THR_KANIT}>เทียบช่วงก่อน</th>
+                      <th className={TH_KANIT} style={{ width: 160 }}>สัดส่วน</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {shown.length === 0 && (
+                      <EmptyState cols={5} icon="🏪" title="ยังไม่มียอดขายในกลุ่มนี้"
+                        detail={tab === 'mkt'
+                          ? 'ออเดอร์จากมาร์เก็ตเพลสจะเข้ามาในรอบซิงก์ถัดไป'
+                          : 'ยังไม่มีใบขายของช่องทางไหนในช่วงนี้'} />
+                    )}
+                    {shown.map((c) => (
+                      <tr key={c.name} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
+                        <td className={TD}><ChannelTag name={c.name} /></td>
+                        <td className={TDR}>{fmtNum(c.orders)}</td>
+                        <td className={TDR}>{fmtMoney(c.sales)}</td>
+                        <td className={TDR}><PctBadge cur={c.sales} prev={c.prevSales} /></td>
+                        <td className={TD}>
+                          <span className="block h-2 rounded-full bg-gray-100 overflow-hidden">
+                            <span className={`block h-full rounded-full ${chanColor(c.name)}`}
+                              style={{ width: `${Math.max(2, (c.sales / maxShown) * 100)}%` }} />
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </TableWrap>
+            </>
+  )
+
   return (
     <div className="p-4 md:p-6">
       {/* หัวจอแบบ ZORT: ชื่อจอ → บรรทัดช่วงเวลา → แท็บ (ภาพ 03-รายงานยอดขาย.jpg) */}
@@ -1690,7 +1732,22 @@ export default function SalesReportPage() {
             </Card>
           )}
 
-          {tab !== 'all' && tab !== 'branch' && (
+          {/* 📐 โหมด ZORT: ผัง 3 การ์ด + กราฟเส้นรายเดือนแยกช่องทาง (ท่อ orderfacets&bymonth=1 · 01e94373) — ตารางเดิมย้ายเข้าการ์ด 'รายงาน' */}
+          {เหมือนZORT && tab !== 'all' && tab !== 'branch' && report && (
+            <ChannelSalesZ from={report.range.from} to={report.range.to} store={ร้านรายงาน}
+              chans={shown} กรอง={tab === 'mkt' ? (n: string) => MKT.test(n) : undefined}
+              หัว={tab === 'mkt' ? 'ยอดขายตาม Marketplace' : 'ยอดขายตามช่องทางการขาย'}
+              ตาราง={(คำค้น) => ตารางช่องทาง(คำค้น ? shown.filter((c) => c.name.toLowerCase().includes(คำค้น)) : shown)}
+              ส่งออก={<ExportButton เมนูZORT label={tab === 'mkt' ? 'Export สรุปยอดขายตาม Marketplace ไฟล์ Excel' : 'Export สรุปยอดขายตามช่องทางการขาย ไฟล์ Excel'} spec={{
+                filename: tab === 'mkt' ? 'ยอดขายตามMarketplace' : 'ยอดขายตามช่องทาง',
+                title: tab === 'mkt' ? 'ยอดขายตาม Marketplace' : 'ยอดขายตามช่องทางการขาย',
+                scope: `ช่วง ${report.range.from} – ${report.range.to} · ร้าน ${ร้านรายงาน}`,
+                fetchPage: async () => ({ rows: shown, total: shown.length, done: true }),
+                header: ['ช่องทาง', 'จำนวนใบ', 'ยอดขาย(บาท)', 'ยอดช่วงก่อน(บาท)'],
+                toRow: (c) => [c.name, c.orders, c.sales, c.prevSales],
+              }} />} />
+          )}
+          {!เหมือนZORT && tab !== 'all' && tab !== 'branch' && (
             <Card padded={false}>
               <p className="text-[15px] font-semibold text-gray-900 px-4 md:px-5 pt-4">
                 {tab === 'mkt' ? 'ยอดขายตาม Marketplace' : 'ยอดขายตามช่องทางการขาย'}
@@ -1708,41 +1765,7 @@ export default function SalesReportPage() {
                   {' '}เป็นรอบบัญชี ⇒ ข้อมูลนั้นอยู่ที่ฝั่ง Shopee/Lazada/TikTok <b>ไม่ใช่ใน ZORT</b> (กำลังไล่แหล่งข้อมูลอยู่)
                 </p>
               )}
-              <TableWrap>
-                <table className="w-full min-w-[620px]">
-                  <thead className="bg-white border-b border-gray-200">
-                    <tr>
-                      <th className={TH_KANIT}>ช่องทาง</th>
-                      <th className={THR_KANIT}>จำนวนใบ</th>
-                      <th className={THR_KANIT}>ยอดขาย(บาท)</th>
-                      <th className={THR_KANIT}>เทียบช่วงก่อน</th>
-                      <th className={TH_KANIT} style={{ width: 160 }}>สัดส่วน</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {shown.length === 0 && (
-                      <EmptyState cols={5} icon="🏪" title="ยังไม่มียอดขายในกลุ่มนี้"
-                        detail={tab === 'mkt'
-                          ? 'ออเดอร์จากมาร์เก็ตเพลสจะเข้ามาในรอบซิงก์ถัดไป'
-                          : 'ยังไม่มีใบขายของช่องทางไหนในช่วงนี้'} />
-                    )}
-                    {shown.map((c) => (
-                      <tr key={c.name} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
-                        <td className={TD}><ChannelTag name={c.name} /></td>
-                        <td className={TDR}>{fmtNum(c.orders)}</td>
-                        <td className={TDR}>{fmtMoney(c.sales)}</td>
-                        <td className={TDR}><PctBadge cur={c.sales} prev={c.prevSales} /></td>
-                        <td className={TD}>
-                          <span className="block h-2 rounded-full bg-gray-100 overflow-hidden">
-                            <span className={`block h-full rounded-full ${chanColor(c.name)}`}
-                              style={{ width: `${Math.max(2, (c.sales / maxShown) * 100)}%` }} />
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </TableWrap>
+              {ตารางช่องทาง(shown)}
             </Card>
           )}
         </div>

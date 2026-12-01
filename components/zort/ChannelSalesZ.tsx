@@ -1,0 +1,145 @@
+'use client'
+/* 📐 แท็บ "ตามช่องทางการขาย" / "ตาม Marketplace" แบบ ZORT (/Dashboard/SaleschannelReport · /Dashboard/MKPReport · ภาพ REA 1 ธ.ค. ev_89b7f166 / ev_d5f104bc)
+ *  ผัง ZORT: [การ์ดกราฟเส้นรายเดือน แยกเส้นต่อช่องทาง · ป้ายสีเลื่อนทีละ 4 (◀ 1/5 ▶)] [การ์ด "ยอดขาย"] → การ์ด "รายงาน" (ตัวเลือก + ช่องค้น) → ปุ่ม Export
+ *  ข้อมูลกราฟ: ท่อ `list=orderfacets&bymonth=1` (01e94373 · แถว {month, channel, orders, amount} · ผลรวมรายเดือนต่อช่อง = byChannel.amount ท่อยืนยันแล้ว)
+ *  🔴 ท่อไม่ส่ง / applied.bymonth ไม่ตรง ⇒ เขียนเหตุในการ์ด ห้ามวาดกราฟเปล่าที่ดูเหมือนยอดศูนย์
+ *  ⚠️ การ์ด "ยอดขาย" ของ ZORT ในภาพโหลดไม่ขึ้น (zguard กัน POST) ⇒ ไม่รู้ว่าข้างในเป็นอะไร ⇒ ของเราใส่ยอดรวมของช่องทางที่แสดง (ตัวเลขจริง) + บอกใน ⓘ */
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import ZortCardTitle from './ZortCardTitle'
+import { ขั้นแกน } from './ZortBarChart'
+import ไอคอนZ from './ZortIcon'
+
+export interface ChanRow { name: string; sales: number; orders: number }
+type เดือนแถว = { month: string; channel: string; orders: number; amount: number }
+
+const สี = ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa', '#ef7d32', '#6b7280']
+const เดือนไทย = (ym: string) => `${['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][Number(ym.slice(5, 7))] ?? ym}/${Number(ym.slice(0, 4)) + 543}`
+const ย่อ = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(0)}K` : String(v))
+
+export default function ChannelSalesZ({ from, to, store, chans, กรอง, หัว, ตาราง, ส่งออก }: {
+  from: string; to: string; store: string
+  /** แถวช่องทางที่จอแสดง (กรองแล้ว เช่นเฉพาะมาร์เก็ตเพลส) */
+  chans: ChanRow[]
+  /** ตัวกรองชื่อช่องทาง (แท็บ Marketplace) — ใช้กรองเส้นกราฟชุดเดียวกับตาราง */
+  กรอง?: (name: string) => boolean
+  หัว: string
+  /** ตารางเดิมของเรา (ย้ายเข้าการ์ด "รายงาน") · รับคำค้นไปกรองเอง */
+  ตาราง: (คำค้น: string) => ReactNode
+  ส่งออก?: ReactNode
+}) {
+  const [แถว, setแถว] = useState<เดือนแถว[] | null>(null)
+  const [เหตุ, setเหตุ] = useState('')
+  const [หน้า, setหน้า] = useState(0)
+  const [คำค้น, setคำค้น] = useState('')
+  useEffect(() => {
+    let dead = false
+    setแถว(null); setเหตุ('')
+    fetch(`/api/web/core?${new URLSearchParams({ list: 'orderfacets', from, to, bymonth: '1', store })}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (dead) return
+        if (d?.error) throw new Error(String(d.error))
+        if (!d?.applied?.bymonth || !Array.isArray(d?.byChannelMonthly)) throw new Error('ท่อยังไม่ส่งยอดรายเดือนแยกช่องทาง (byChannelMonthly)')
+        setแถว(d.byChannelMonthly as เดือนแถว[])
+      })
+      .catch((e) => { if (!dead) setเหตุ(String(e instanceof Error ? e.message : e)) })
+    return () => { dead = true }
+  }, [from, to, store])
+
+  const { เดือน, ชุด } = useMemo(() => {
+    const rows = (แถว ?? []).filter((r) => (กรอง ? กรอง(r.channel) : true))
+    const เดือน = Array.from(new Set(rows.map((r) => r.month))).sort()
+    const ยอดช่อง = new Map<string, number>()
+    rows.forEach((r) => ยอดช่อง.set(r.channel, (ยอดช่อง.get(r.channel) ?? 0) + (Number(r.amount) || 0)))
+    const ชื่อ = Array.from(ยอดช่อง.entries()).sort((a, b) => b[1] - a[1]).map(([n]) => n)
+    const ชุด = ชื่อ.map((n, i) => ({ n, สี: สี[i % สี.length], ค่า: เดือน.map((m) => rows.filter((r) => r.channel === n && r.month === m).reduce((a, r) => a + (Number(r.amount) || 0), 0)) }))
+    return { เดือน, ชุด }
+  }, [แถว, กรอง])
+
+  const ต่อหน้า = 4
+  const หน้าทั้งหมด = Math.max(1, Math.ceil(ชุด.length / ต่อหน้า))
+  const W = 560, H = 270, L = 50, R = 20, T = 40, B = 46
+  const max = Math.max(1, ...ชุด.flatMap((s) => s.ค่า))
+  const ขั้น = ขั้นแกน(max)
+  const ยอด = Math.ceil(max / ขั้น) * ขั้น
+  const x = (i: number) => L + ((W - L - R) * (i + 0.5)) / Math.max(เดือน.length, 1)
+  const y = (v: number) => T + (H - T - B) * (1 - v / ยอด)
+  const รวม = chans.reduce((a, c) => a + c.sales, 0)
+
+  return (
+    <div className="space-y-[30px]">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[30px]">
+        <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a]">
+          <ZortCardTitle รูป="฿">{หัว}</ZortCardTitle>
+          {เหตุ ? (
+            <p className="mt-6 text-[12.5px] text-amber-800">⚠️ <b>ยังวาดกราฟไม่ได้</b> — {เหตุ} · ไม่ใช่ว่ายอดเป็นศูนย์</p>
+          ) : !แถว ? (
+            <p className="mt-6 text-[12.5px] text-gray-400">กำลังโหลด…</p>
+          ) : ชุด.length === 0 ? (
+            <p className="mt-6 text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มียอดขายของช่องทางในกลุ่มนี้</p>
+          ) : (
+            <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-2 font-['Lato','Boon',sans-serif]" role="img" aria-label={`กราฟ${หัว}รายเดือน`}>
+              {ชุด.slice(หน้า * ต่อหน้า, หน้า * ต่อหน้า + ต่อหน้า).map((s, i) => (
+                <g key={s.n} transform={`translate(${L + 10 + i * 105},14)`}>
+                  <line x1={0} x2={22} y1={0} y2={0} stroke={s.สี} strokeWidth={2} /><circle cx={11} cy={0} r={3} fill={s.สี} />
+                  <text x={27} y={4} className="fill-[#3e3e3e] text-[11px]">{s.n.length > 12 ? `${s.n.slice(0, 12)}…` : s.n}<title>{s.n}</title></text>
+                </g>
+              ))}
+              {หน้าทั้งหมด > 1 && (
+                <g className="cursor-pointer select-none">
+                  <text x={W - 62} y={18} className={`text-[12px] ${หน้า > 0 ? 'fill-[#4165ed]' : 'fill-gray-300'}`} onClick={() => setหน้า((h) => Math.max(0, h - 1))}>◀</text>
+                  <text x={W - 46} y={18} className="fill-[#4165ed] text-[11px]">{หน้า + 1}/{หน้าทั้งหมด}</text>
+                  <text x={W - 24} y={18} className={`text-[12px] ${หน้า < หน้าทั้งหมด - 1 ? 'fill-[#4165ed]' : 'fill-gray-300'}`} onClick={() => setหน้า((h) => Math.min(หน้าทั้งหมด - 1, h + 1))}>▶</text>
+                </g>
+              )}
+              {[0, 1, 2, 3, 4].map((k) => ยอด * k / 4).map((v, i) => (
+                <g key={i}>
+                  <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={i === 0 ? '#666' : '#e5e5e5'} />
+                  <text x={L - 8} y={y(v) + 4} textAnchor="end" className="fill-[#3e3e3e] text-[11px]">{ย่อ(v)}</text>
+                </g>
+              ))}
+              {ชุด.map((s) => (
+                <g key={s.n}>
+                  <path d={s.ค่า.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')} fill="none" stroke={s.สี} strokeWidth={1.6} />
+                  {s.ค่า.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={3} fill={s.สี}><title>{`${s.n} ${เดือนไทย(เดือน[i])}: ${v.toLocaleString('th-TH')} บาท`}</title></circle>)}
+                </g>
+              ))}
+              {เดือน.map((m, i) => <text key={m} x={x(i)} y={H - B + 18} textAnchor="middle" className="fill-[#3e3e3e] text-[11.5px]">{เดือนไทย(m)}</text>)}
+              <text x={(L + W - R) / 2} y={H - 6} textAnchor="middle" className="fill-[#3e3e3e] text-[11.5px] italic">ช่วงเวลา</text>
+            </svg>
+          )}
+          {/* ภาพ REA 1 ธ.ค.: ใต้กราฟ ซ้าย = ไอคอนชนิดกราฟ · ขวา = กลุ่มปุ่มช่วงเวลา · ท่อส่งยอดเป็นรายเดือนเท่านั้น ⇒ เดือนใช้ได้ ที่เหลือปิดพร้อมเหตุ */}
+          <div className="flex items-center justify-between mt-2">
+            <div className="flex items-center gap-1">
+              <span className="w-7 h-7 grid place-items-center" title="กราฟเส้น"><ไอคอนZ k="↗" size={16} color="#4165ed" /></span>
+              <span className="w-7 h-7 grid place-items-center opacity-40 cursor-not-allowed" title="กราฟแท่ง — ยังไม่มีในแท็บนี้"><ไอคอนZ k="▥" size={16} color="#4165ed" /></span>
+            </div>
+            <div className="flex">
+              {['วัน', 'เดือน', 'ไตรมาส', 'ปี'].map((t) => (
+                <button key={t} type="button" disabled={t !== 'เดือน'} title={t === 'เดือน' ? undefined : 'ท่อส่งยอดแยกช่องทางเป็นรายเดือนเท่านั้น'}
+                  className={`text-[12px] px-2.5 h-[28px] bg-white border border-[#ced4da] -ml-px first:ml-0 first:rounded-l last:rounded-r text-[#3e3e3e] disabled:cursor-not-allowed ${t === 'เดือน' ? 'underline' : ''}`}>{t}</button>
+              ))}
+            </div>
+          </div>
+        </section>
+        <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a]">
+          <ZortCardTitle รูป="฿">ยอดขาย</ZortCardTitle>
+          <p className="mt-8 text-center font-['Lato','Boon',sans-serif] text-[40px] font-semibold text-[#337ab7]">{รวม.toLocaleString('th-TH', { maximumFractionDigits: 2 })}</p>
+          <p className="zort-note text-center text-[11.5px] text-gray-400 mt-2">ยอดรวมของช่องทางที่แสดงในแท็บนี้ · การ์ดนี้ในจอ ZORT โหลดด้วยคำขอ POST ที่ระบบเรากันไว้ จึงยังเทียบเนื้อในไม่ได้</p>
+        </section>
+      </div>
+      <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a]">
+        <div className="flex flex-wrap items-center gap-3 mb-3">
+          <div className="mr-auto"><ZortCardTitle รูป="▤">รายงาน</ZortCardTitle></div>
+          <select className="text-[12px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[230px]" defaultValue="all" aria-label="กลุ่มรายงาน">
+            <option value="all">ทั้งหมด</option>
+          </select>
+          <input value={คำค้น} onChange={(e) => setคำค้น(e.target.value)} placeholder="พิมพ์คำค้นหา" aria-label="ค้นช่องทาง"
+            className="h-10 w-[216px] rounded-full border border-[#ced4da] px-4 text-[13px]" />
+        </div>
+        {ตาราง(คำค้น.trim().toLowerCase())}
+      </section>
+      {ส่งออก}
+    </div>
+  )
+}
