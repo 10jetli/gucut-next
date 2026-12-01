@@ -377,7 +377,8 @@ function CoreStockInner() {
   const TEST_SKUS = ['ZZFAKE999']
   const allRows = data?.rows ?? []
   const hiddenRows = allRows.filter((r) => TEST_SKUS.includes(r.sku))
-  const rows = showTest ? allRows : allRows.filter((r) => !TEST_SKUS.includes(r.sku))
+  /* โหมด ZORT ไม่ซ่อนของทดสอบ — แสดงเหมือน ZORT (CEO 1 ธ.ค. 10:14) · โหมดปกติซ่อนตามคำสั่งเจ้าของร้าน 3 ก.ย. */
+  const rows = showTest || เหมือนZORT ? allRows : allRows.filter((r) => !TEST_SKUS.includes(r.sku))
   /* จำนวนของแท็บที่เลือก — อ่านคีย์ใหม่ก่อนเสมอ
      ท่อเพิ่ม rowsMatched (= แถวที่เข้าเงื่อนไขทั้งหมด) แทน shown ที่ความหมายกำกวม
      (shown ของ list=stock = แถวของแท็บ · ของ list=stockcard = แถวที่ส่งกลับ ⇒ ชื่อเดียวสองความหมาย)
@@ -568,13 +569,13 @@ function CoreStockInner() {
                     : <>จำนวน {data.total.toLocaleString('th-TH')} รายการ</>
                   : <>จำนวน {inTab.toLocaleString('th-TH')} รายการ{' '}
                       <span className="text-gray-400">(จากทั้งคลัง {data.total.toLocaleString('th-TH')})</span></>}
-              {hiddenRows.length > 0 && !showTest && (
+              {!เหมือนZORT && hiddenRows.length > 0 && !showTest && (
                 <span className="text-gray-400">
                   {' '}(ซ่อนของทดสอบ {hiddenRows.length} รายการ{' '}
                   <button onClick={() => setShowTest(true)} className="text-blue-600 hover:underline">กดดู</button>)
                 </span>
               )}
-              {showTest && hiddenRows.length > 0 && (
+              {!เหมือนZORT && showTest && hiddenRows.length > 0 && (
                 <span className="text-gray-400">
                   {' '}(กำลังแสดงของทดสอบด้วย{' '}
                   <button onClick={() => setShowTest(false)} className="text-blue-600 hover:underline">ซ่อน</button>)
@@ -1233,17 +1234,18 @@ function CoreStockInner() {
                    = ปุ่มที่กดแล้วเหมือนไม่เกิดอะไร
                 ⚠️ ส่งเฉพาะ **หน้านี้** ไม่ใช่ทั้งคลัง — ป้ายบนปุ่มจึงบอกจำนวนตรง ๆ
                    ถ้าเขียนแค่ "พิมพ์ฉลาก" คนจะนึกว่าได้ทั้งคลัง 2,672 รหัส */}
-            {rows.length > 0 && (
+            {/* ปุ่มเสริมสองปุ่มนี้ ZORT ไม่มี ⇒ โหมด ZORT อยู่หลังปุ่ม ⓘ (CEO 10:14 · ใช้งานได้เหมือนเดิมเมื่อกาง) */}
+            {rows.length > 0 && (!เหมือนZORT || ดูเพิ่ม) && (
               <Link href={`/core/stock/print?sku=${encodeURIComponent(rows.map((r) => r.sku).join(','))}`}
                 className="text-[12.5px] font-medium text-gray-600 bg-white border border-gray-300 rounded-full px-4 py-1.5 hover:bg-gray-50">
                 {เหมือนZORT ? <span className="inline-block align-[-3px] mr-1"><ไอคอนZ k="🖨" size={15} /></span> : '🖨 '}พิมพ์ฉลาก {rows.length} รหัสในหน้านี้
               </Link>
             )}
             {/* 🖼️ ทางเข้าจอ "รหัสที่ยังไม่มีรูป" (ใบ t_mu2u6eg6) — ทำจอไว้แล้วไม่มีทางเข้า = ไม่มีใครใช้ */}
-            <Link href="/core/stock/no-image"
+            {(!เหมือนZORT || ดูเพิ่ม) && <Link href="/core/stock/no-image"
               className="text-[12.5px] font-medium text-gray-600 bg-white border border-gray-300 rounded-full px-4 py-1.5 hover:bg-gray-50">
               {เหมือนZORT ? <span className="inline-block align-[-3px] mr-1"><ไอคอนZ k="🖼️" size={15} /></span> : '🖼️ '}รหัสที่ยังไม่มีรูป
-            </Link>
+            </Link>}
           </div>
 
           {/* 📎 ของที่ ZORT ไม่มี — รวมไว้ใต้ตารางพร้อมหัวบอกว่าเป็นของเพิ่ม */}
