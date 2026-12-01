@@ -704,9 +704,11 @@ export function summaryLine(count?: number, amount?: number) {
    ตารางเปล่าอ่านได้สองแบบ — "ไม่มีข้อมูล" กับ "โหลดไม่สำเร็จ" — และคนใช้แยกไม่ออก
    ⇒ ต้องบอกให้ชัดว่าไม่มีข้อมูลจริง ๆ และทำอะไรต่อได้ */
 export function EmptyState({
-  icon = '📄', title, detail, action, href, cols,
+  icon = '📄', title, detail, action, href, cols, รูปZORT,
 }: {
   icon?: string
+  /** โหมด ZORT: กรอบรูปแฟ้มว่างขนาดเดียวกับ ZORT (icon-folder.svg 99×85 · DOM /Marketplace/List 1 ธ.ค.) — ไม่ลอกรูป ZORT ⇒ เป็นโซน */
+  รูปZORT?: boolean
   /** บรรทัดสีน้ำเงิน — ชวนให้ทำอะไรต่อ ไม่ใช่แค่บอกว่าว่าง */
   title: string
   detail?: string
@@ -715,6 +717,14 @@ export function EmptyState({
   /** จำนวนคอลัมน์ของตาราง — ต้องใส่ให้ตรง ไม่งั้นแถวจะกินไม่เต็มความกว้าง */
   cols: number
 }) {
+  if (เหมือนZORT && รูปZORT) return (
+    <tr>
+      <td colSpan={cols} className="px-3 pt-[34px] pb-[34px] text-center">
+        <span aria-hidden data-zone="รูปแฟ้มว่างของ ZORT (ไม่ลอกรูป — กรอบขนาดเดียวกัน)" className="mx-auto block w-[99px] h-[85px] text-[56px] leading-[85px] opacity-70">{icon}</span>
+        <span className="block mt-[24px] font-['Boon',sans-serif] text-[14px] leading-[18px] text-[#868e96]">{title}</span>
+      </td>
+    </tr>
+  )
   return (
     <tr>
       <td colSpan={cols} className="px-3 py-12 text-center">
