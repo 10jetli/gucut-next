@@ -270,6 +270,8 @@ function Inner() {
   const sp = useSearchParams()
   /** โหมด ZORT (CEO 13:17): เครื่องมือรับของ/ตรวจนับ = ปุ่ม 'รับสินค้า' ในแถวปุ่มหัวใบ เปิดแผ่นลอยเต็ม ๆ (ไม่ใช่กล่องกลางจอ · ไม่ซ่อนใน ⓘ) */
   const [เปิดรับ, setเปิดรับ] = useState(false)
+  /* ตรวจ 13:32 P2: เปิดครั้งแรกแล้วคงเครื่องมือไว้ (ปิด = ซ่อน ไม่ถอด) — จำนวนที่นับค้าง/ผลการส่งไม่หาย ไม่ชวนส่งซ้ำ */
+  const [เคยเปิดรับ, setเคยเปิดรับ] = useState(false)
   const no = sp.get('no') ?? ''
   /* 🏬 **ร้านต้องพกมากับลิงก์** (ท่อ gucut-web 0932fac · 15 ก.ย. 2569)
      🔴 พิสูจน์ของจริงแล้วว่าจำเป็น: ยิง `?purchase=<เลขที่ใบของ z2>` **โดยไม่ส่ง store**
@@ -447,7 +449,7 @@ function Inner() {
             ['พิมพ์เอกสาร + จัดเก็บ', 'ยังทำไม่ได้ — จัดเก็บไฟล์ไว้ในระบบไฟล์ของ ZORT = เขียนกลับ'],
           ] as const).map(([label, disabled]) => ({ label, disabled }))} />
           {เหมือนZORT && (d.number || no) && (
-            <button type="button" onClick={() => setเปิดรับ(true)}
+            <button type="button" onClick={() => { setเปิดรับ(true); setเคยเปิดรับ(true) }}
               className="font-['Kanit',sans-serif] text-[14px] h-[34px] px-3 rounded-[4px] border border-[#4165ed] text-[#4165ed] bg-white hover:bg-[#f0f4ff]">
               📦 รับสินค้า
             </button>
@@ -612,10 +614,14 @@ function Inner() {
               <div className="mt-5 grid md:grid-cols-2 gap-4 font-['Boon',sans-serif]">
                 <div>
                   <p className="text-[14px] text-[#868e96]">หมายเหตุ</p>
-                  <p className="text-[14px] text-[#3e3e3e] whitespace-pre-wrap break-words">{d.note || '-'}</p>
+                  {d.note === undefined
+                    ? <p className="text-[14px] text-gray-300 cursor-help" title="ท่อไม่ส่งหมายเหตุของใบมา — ไม่ใช่ว่าไม่มี">—</p>
+                    : <p className="text-[14px] text-[#3e3e3e] whitespace-pre-wrap break-words">{d.note || '-'}</p>}
                 </div>
                 <div className="text-[16px] text-[#3e3e3e]">
-                  <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[120px] text-right">{d.lines.reduce((a, l) => a + (Number(l.qty) || 0), 0).toLocaleString('th-TH')}</span></div>
+                  <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[120px] text-right">{d.lines.some((l) => l.qty === undefined || l.qty === null || !Number.isFinite(Number(l.qty)))
+                    ? <span className="text-gray-300 cursor-help" title="มีบรรทัดที่ท่อไม่ส่งจำนวนมา — รวมไม่ได้">—</span>
+                    : d.lines.reduce((a, l) => a + Number(l.qty), 0).toLocaleString('th-TH')}</span></div>
                   <div className="flex justify-end gap-10 py-3 px-4 mt-1 bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[120px] text-right">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
                 </div>
               </div>
@@ -655,8 +661,8 @@ function Inner() {
           {/* รับของ/ตรวจนับ — เปิดได้เฉพาะใบที่มีเลขที่ใบ (ท่อหา id ของ ZORT จากเลขนี้) */}
           {/* 🏬 ส่งร้านของใบ (ค่าที่ท่อตอบ) เข้าไปด้วย — ไม่ใช่ค่าที่อ่านจาก URL */}
           {!เหมือนZORT && (d.number || no) && <ReceiveBox number={d.number || no} store={d.store} lines={d.lines ?? []} />}
-          {เหมือนZORT && เปิดรับ && (d.number || no) && (
-            <div className="fixed inset-0 z-50 bg-black/30 flex justify-end" onClick={() => setเปิดรับ(false)} role="dialog" aria-modal="true" aria-label="รับสินค้า / ตรวจนับสินค้าเข้า">
+          {เหมือนZORT && เคยเปิดรับ && (d.number || no) && (
+            <div className={`fixed inset-0 z-50 bg-black/30 justify-end ${เปิดรับ ? 'flex' : 'hidden'}`} aria-hidden={!เปิดรับ} onClick={() => setเปิดรับ(false)} role="dialog" aria-modal="true" aria-label="รับสินค้า / ตรวจนับสินค้าเข้า">
               <div className="h-full w-full max-w-[760px] bg-[#eef1f8] overflow-y-auto p-4 md:p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-center justify-between mb-3">
                   <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">รับสินค้า · {d.number || no}</h2>

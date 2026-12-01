@@ -520,8 +520,10 @@ export function ChannelTag({ name }: { name: string }) {
   if (!name) return <span className="text-gray-400">—</span>
   /* โหมด ZORT (แถว GUCUT.COM 1 ธ.ค.): ช่องทางที่ร้านสร้างเองไม่มีโลโก้/จุด — มีแค่ชื่อ · โลโก้เฉพาะช่องทางที่ ZORT ต่อตรง */
   const logoหา = CHANNEL_LOGO.find(([re]) => re.test(name))?.[1]
-  /* ตรวจ 13:02 P2: โหมด ZORT ให้โลโก้เฉพาะชื่อที่เป็นแพลตฟอร์มที่ ZORT ต่อตรง (มีขอบคำ — 'Online' ไม่ใช่ LINE · 'Shopee GUCUT' ยังได้โลโก้ Shopee) · ช่องทางที่ร้านสร้างเองไม่มีโลโก้ */
-  const เป็นแพลตฟอร์ม = /\b(shopee|lazada|tiktok|facebook|line)\b|เฟ(ส|ซ)|ไลน์|ช[้็]?อปปี้|ลาซาด้า|ติ๊?ก\s?ต[็๊]?อก/i.test(name)
+  /* ตรวจ 13:02 P2 + 13:32 P2: โหมด ZORT ให้โลโก้เฉพาะชื่อที่เป็นแพลตฟอร์มที่ ZORT ต่อตรง · ช่องทางที่ร้านสร้างเองไม่มีโลโก้
+     ขอบคำเฉพาะ 'line' ที่ชนคำอื่น (Online/Offline · ออนไลน์/ออฟไลน์) — แพลตฟอร์มอื่นจับแบบคำย่อยได้ (TikTokShop · Shopee2 · Shopee_GUCUT)
+     ครอบทุกแพลตฟอร์มใน CHANNEL_LOGO (ยกเว้น gucut = ร้านเอง) */
+  const เป็นแพลตฟอร์ม = /shopee|lazada|tiktok|facebook|(?<![a-z])line|เฟ(ส|ซ)|(?<!ออน|ออฟ)ไลน์|ช[้็]?อปปี้|ลาซาด้า|ติ๊?ก\s?ต[็๊]?อก/i.test(name)
   const logo = เหมือนZORT && !เป็นแพลตฟอร์ม ? undefined : logoหา
   const dot = CHANNEL_DOT.find(([re]) => re.test(name))?.[1] ?? 'bg-gray-400'
   /* 🔴 **ต้องมี `max-w-full`** (แก้ 2 ต.ค. 2569 23:xx — เห็นด้วยตาบนจอจริง)

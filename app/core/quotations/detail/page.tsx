@@ -290,7 +290,8 @@ function Inner() {
                     <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="📦" size={17} color="#4165ed" /></span>
                     <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">สินค้า</h2>
                   </div>
-                  <table className="w-full">
+                  <div className="overflow-x-auto">{/* ตรวจ 13:32 P3: จอแคบเลื่อนในการ์ด ไม่ดันทั้งหน้า */}
+                  <table className="w-full min-w-[560px]">
                     <thead className="bg-[#e9ecef]">
                       <tr>
                         <th className={TH}>#</th><th className={TH}>รหัส</th><th className={TH}>ชื่อสินค้า</th>
@@ -300,7 +301,12 @@ function Inner() {
                     <tbody>
                       {d.lines.map((l, i) => {
                         const raw = l['ทุกช่องในบรรทัด']?.discount
-                        const ลด = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : NaN
+                        const ลด = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() !== '' ? Number(raw.replace(/,/g, '')) : NaN
+                        /* ตรวจ 13:32 P2: ไม่ส่งคีย์ = '—' ยังไม่รู้ · แปลงไม่ได้ (เช่น '10%') = โชว์ค่าดิบ · 0/ว่าง = '-' แบบ ZORT */
+                        const ช่องลด = raw === undefined || raw === null
+                          ? <span className="text-gray-300 cursor-help" title="ท่อยังไม่ส่งส่วนลดรายบรรทัดมา — ไม่ใช่ว่าไม่มี">—</span>
+                          : Number.isFinite(ลด) ? (ลด !== 0 ? ลด.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '-')
+                          : typeof raw === 'string' && raw.trim() !== '' ? raw : '-'
                         const เลข = (v?: number) => typeof v === 'number' ? v.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'
                         return (
                           <tr key={`${l.sku ?? ''}-${i}`}>
@@ -309,21 +315,25 @@ function Inner() {
                             <td className={TD}>{l.sku && l.name ? <Link href={`/core/stock/${encodeURIComponent(l.sku)}`} className="text-[#337ab7] hover:underline">{l.name}</Link> : (l.name || '—')}</td>
                             <td className={TDR}>{typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH') : '—'}{l.unit ? ` ${l.unit}` : ''}</td>
                             <td className={TDR}>{เลข(l.pricePerUnit)}</td>
-                            <td className={TDR}>{Number.isFinite(ลด) && ลด !== 0 ? เลข(ลด) : '-'}</td>
+                            <td className={TDR}>{ช่องลด}</td>
                             <td className={TDR}>{เลข(l.total)}</td>
                           </tr>
                         )
                       })}
                     </tbody>
                   </table>
+                  </div>
                   <div className="mt-5 grid md:grid-cols-2 gap-4 font-['Boon',sans-serif]">
                     <div>
                       <p className="text-[14px] text-[#868e96]">หมายเหตุ</p>
-                      <p className="text-[14px] text-gray-300 cursor-help" title="ท่อยังไม่ส่งหมายเหตุของใบมา — ไม่ใช่ว่าไม่มี">-</p>
+                      <p className="text-[14px] text-gray-300 cursor-help" title="ท่อยังไม่ส่งหมายเหตุของใบมา — ไม่ใช่ว่าไม่มี">—</p>
                     </div>
                     <div className="text-[16px] text-[#3e3e3e]">
-                      <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[120px] text-right">{d.lines.reduce((a, l) => a + (typeof l.qty === 'number' ? l.qty : 0), 0).toLocaleString('th-TH')}</span></div>
-                      <div className="flex justify-end gap-10 py-[15px]"><span>ส่วนลด</span><span className="w-[120px] text-right">{typeof d.discountAmount === 'number' && d.discountAmount !== 0 ? d.discountAmount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '-'}</span></div>
+                      <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[120px] text-right">{ยอดจำนวน(d.lines)}</span></div>
+                      <div className="flex justify-end gap-10 py-[15px]"><span>ส่วนลด</span><span className="w-[120px] text-right">{เงินหรือขีด(d.discountAmount)}</span></div>
+                      {/* ตรวจ 13:32 P2: ภาษี/ค่าส่ง — ZORT โชว์เมื่อมีค่า · 0 = ไม่โชว์แบบ ZORT · ท่อไม่ส่ง = ขีดพร้อมเหตุ (ไม่ทำให้หายเงียบ) */}
+                      {!(typeof d.vatAmount === 'number' && d.vatAmount === 0) && <div className="flex justify-end gap-10 py-[15px]"><span>ภาษีมูลค่าเพิ่ม</span><span className="w-[120px] text-right">{เงินหรือขีด(d.vatAmount)}</span></div>}
+                      {!(typeof d.shippingAmount === 'number' && d.shippingAmount === 0) && <div className="flex justify-end gap-10 py-[15px]"><span>ค่าขนส่ง</span><span className="w-[120px] text-right">{เงินหรือขีด(d.shippingAmount)}</span></div>}
                       <div className="flex justify-end gap-10 py-3 px-4 mt-1 bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[120px] text-right">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
                     </div>
                   </div>
@@ -403,13 +413,37 @@ function Inner() {
           )}
 
           <ZortChatCard />
-          <p className={`text-[11.5px] text-gray-400 mt-3 ${เหมือนZORT ? 'hidden' : ''}`}>{/* โหมด ZORT: รายชื่อช่องดิบอยู่ในส่วนพับ 'ดูทุกช่องดิบ' แล้ว */}
-            ช่องทั้งหมดที่ ZORT ส่งมากับหัวใบ: <span className="font-mono">{(d.fields ?? []).join(', ') || 'ไม่ทราบ'}</span>
-          </p>
+          {/* ตรวจ 13:32 P3: โหมด ZORT พับรายชื่อช่องหัวใบไว้ (ยังเปิดดูได้ทุกใบ รวมใบไม่มีบรรทัด) · โหมดปกติโชว์ตรง ๆ */}
+          {เหมือนZORT ? (
+            <details className="mt-3" data-zone-ink="ส่วนพับไล่ปัญหาของเรา">
+              <summary className="text-[11.5px] text-gray-400 cursor-pointer">ช่องหัวใบที่ ZORT ส่งมา</summary>
+              <p className="text-[11.5px] text-gray-400 mt-1 font-mono">{(d.fields ?? []).join(', ') || 'ไม่ทราบ'}</p>
+            </details>
+          ) : (
+            <p className="text-[11.5px] text-gray-400 mt-3">
+              ช่องทั้งหมดที่ ZORT ส่งมากับหัวใบ: <span className="font-mono">{(d.fields ?? []).join(', ') || 'ไม่ทราบ'}</span>
+            </p>
+          )}
         </>
       )}
     </div>
   )
+}
+
+/** ตรวจ 13:32 P3: ไม่รู้ ≠ 0 — บรรทัดไหนจำนวนไม่ใช่ตัวเลข ยอดรวมเป็น '—' พร้อมเหตุ */
+function ยอดจำนวน(lines: { qty?: unknown }[]) {
+  let รวม = 0
+  for (const l of lines) {
+    const n = typeof l.qty === 'number' ? l.qty : typeof l.qty === 'string' && l.qty.trim() !== '' ? Number(l.qty.replace(/,/g, '')) : NaN
+    if (!Number.isFinite(n)) return <span className="text-gray-300 cursor-help" title="มีบรรทัดที่ท่อไม่ส่งจำนวนมา — รวมไม่ได้">—</span>
+    รวม += n
+  }
+  return รวม.toLocaleString('th-TH')
+}
+/** เงินของหัวใบ: ตัวเลข 0 = '-' แบบ ZORT · ไม่ใช่ตัวเลข = '—' ยังไม่รู้ */
+function เงินหรือขีด(v: unknown) {
+  if (typeof v !== 'number') return <span className="text-gray-300 cursor-help" title="ท่อไม่ส่งค่านี้มา — ไม่ใช่ว่าเป็น 0">—</span>
+  return v !== 0 ? v.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '-'
 }
 
 export default function QuotationDetailPage() {
