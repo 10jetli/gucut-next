@@ -18,6 +18,7 @@ import ZortLookFold from '@/components/zort/ZortLookFold'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import NavPrevNext from '@/components/zort/NavPrevNext'
 import ไอคอนZ from '@/components/zort/ZortIcon'
+import ZortChatCard from '@/components/zort/ZortChatCard'
 import { QUOTATION_DETAIL_STATUS, zortWord } from '@/lib/zort-words'
 
 interface Line {
@@ -187,7 +188,7 @@ function Inner() {
               {/* 📐 ผังเดียวกับใบโอน/ใบซื้อ (ภาพ /Quotation/Details QT-202506001 20 ต.ค. 2569): กล่องช่องใน 20 · หัวเว้นซ้าย 30 · แถว 1/3|2/3 สูง 23 ห่าง 31
                   ลูกค้า ZORT มี 5 แถว — ท่อส่งแค่ชื่อ (ZORT ตอบ createusername/customerphone/customeremail/customeraddress มาในช่องดิบ แต่ท่อไม่ส่งต่อ · ขอ CTO แล้ว 20 ต.ค.)
                   ⇒ แถวที่ยังไม่มีขึ้นขีด + เหตุใน title ไม่เดาค่า */}
-              <div className="mb-4 bg-white rounded-[6px] p-5 md:grid md:grid-cols-2">
+              <div className={`mb-4 bg-white rounded-[6px] p-5 md:grid md:grid-cols-2 ${เหมือนZORT ? '!mb-[5px] pb-[32px]' : ''}`}>{/* ZORT การ์ดข้อมูลสูง 162 · ถัดไปมีบรรทัดพับ ~25 ⇒ รวมห่างการ์ดสินค้า 30 */}
                 {([
                   ['ข้อมูล', '📄', [['รายการ', d.number || null], ['วันที่', d.date ? thaiDate(d.date, 'เต็ม') : null]]],
                   /* ค่า: undefined = ท่อไม่ส่งคีย์ (ขีด + เหตุ) · '' = ZORT ไม่มีค่า (ขึ้น - แบบ ZORT) · สตริง = ค่าจริง */
@@ -284,7 +285,7 @@ function Inner() {
             <>
               {เหมือนZORT ? (
                 /* 📐 โหมด ZORT (REA ev_1ac55508 · /Quotation/Details 1 ธ.ค.): การ์ด 'สินค้า' หัวมีไอคอน · ตาราง · ใต้ตาราง หมายเหตุ (ซ้าย) + จำนวนทั้งหมด/ส่วนลด/มูลค่ารวมสุทธิ (ขวา) */
-                <div className="mb-4 bg-white rounded-[6px] p-5">
+                <div className="mb-[30px] bg-white rounded-[6px] p-5">
                   <div className="flex items-center gap-3 mb-4">
                     <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="📦" size={17} color="#4165ed" /></span>
                     <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">สินค้า</h2>
@@ -321,8 +322,8 @@ function Inner() {
                       <p className="text-[14px] text-gray-300 cursor-help" title="ท่อยังไม่ส่งหมายเหตุของใบมา — ไม่ใช่ว่าไม่มี">-</p>
                     </div>
                     <div className="text-[16px] text-[#3e3e3e]">
-                      <div className="flex justify-end gap-10 py-2"><span>จำนวนทั้งหมด</span><span className="w-[120px] text-right">{d.lines.reduce((a, l) => a + (typeof l.qty === 'number' ? l.qty : 0), 0).toLocaleString('th-TH')}</span></div>
-                      <div className="flex justify-end gap-10 py-2"><span>ส่วนลด</span><span className="w-[120px] text-right">{typeof d.discountAmount === 'number' && d.discountAmount !== 0 ? d.discountAmount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '-'}</span></div>
+                      <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[120px] text-right">{d.lines.reduce((a, l) => a + (typeof l.qty === 'number' ? l.qty : 0), 0).toLocaleString('th-TH')}</span></div>
+                      <div className="flex justify-end gap-10 py-[15px]"><span>ส่วนลด</span><span className="w-[120px] text-right">{typeof d.discountAmount === 'number' && d.discountAmount !== 0 ? d.discountAmount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '-'}</span></div>
                       <div className="flex justify-end gap-10 py-3 px-4 mt-1 bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[120px] text-right">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
                     </div>
                   </div>
@@ -401,6 +402,7 @@ function Inner() {
             </div>
           )}
 
+          <ZortChatCard />
           <p className={`text-[11.5px] text-gray-400 mt-3 ${เหมือนZORT ? 'hidden' : ''}`}>{/* โหมด ZORT: รายชื่อช่องดิบอยู่ในส่วนพับ 'ดูทุกช่องดิบ' แล้ว */}
             ช่องทั้งหมดที่ ZORT ส่งมากับหัวใบ: <span className="font-mono">{(d.fields ?? []).join(', ') || 'ไม่ทราบ'}</span>
           </p>

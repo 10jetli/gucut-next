@@ -32,6 +32,7 @@ import type { WriteResp } from '@/components/zort'
 import { ส่งจริงได้, เหตุที่ยังไม่เปิด } from '@/lib/real-send'
 import { เลขอ้างอิงเอกสาร } from '@/lib/format'
 import PillSend from '@/components/ui/PillSend'
+import ZortChatCard from '@/components/zort/ZortChatCard'
 import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
 
 /* ── รับของ / ตรวจนับสินค้าเข้า (soon: stock-count · งานกระดาน t_mu0tx40g · 14 ก.ย. 2569) ──
@@ -267,6 +268,8 @@ const baht = (n?: number) =>
 
 function Inner() {
   const sp = useSearchParams()
+  /** โหมด ZORT (CEO 13:17): เครื่องมือรับของ/ตรวจนับ = ปุ่ม 'รับสินค้า' ในแถวปุ่มหัวใบ เปิดแผ่นลอยเต็ม ๆ (ไม่ใช่กล่องกลางจอ · ไม่ซ่อนใน ⓘ) */
+  const [เปิดรับ, setเปิดรับ] = useState(false)
   const no = sp.get('no') ?? ''
   /* 🏬 **ร้านต้องพกมากับลิงก์** (ท่อ gucut-web 0932fac · 15 ก.ย. 2569)
      🔴 พิสูจน์ของจริงแล้วว่าจำเป็น: ยิง `?purchase=<เลขที่ใบของ z2>` **โดยไม่ส่ง store**
@@ -443,6 +446,12 @@ function Inner() {
             ['พิมพ์ใบแปะจดหมาย/กล่อง', 'ยังทำไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบสั่งซื้อ'],
             ['พิมพ์เอกสาร + จัดเก็บ', 'ยังทำไม่ได้ — จัดเก็บไฟล์ไว้ในระบบไฟล์ของ ZORT = เขียนกลับ'],
           ] as const).map(([label, disabled]) => ({ label, disabled }))} />
+          {เหมือนZORT && (d.number || no) && (
+            <button type="button" onClick={() => setเปิดรับ(true)}
+              className="font-['Kanit',sans-serif] text-[14px] h-[34px] px-3 rounded-[4px] border border-[#4165ed] text-[#4165ed] bg-white hover:bg-[#f0f4ff]">
+              📦 รับสินค้า
+            </button>
+          )}
           <span title="ยังทำไม่ได้ — ส่งเอกสารเข้า PEAK รายใบ ของเรายังไม่มีทาง (รอตัดสินคู่กับแผนเลิกใช้ ZORT)"
             className={DETAIL_BTN_OFF}>Accounting<ลูกศรลง /></span>
           {!เหมือนZORT && <span title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
@@ -598,12 +607,66 @@ function Inner() {
                 </table>
               </div>
             )}
-            {เหมือนZORT && <div className="mt-3">{ยังขาดจากZORT}</div>}
+            {/* 📐 โหมด ZORT (REA ev_b5fc89a6 · /Buy/Details 1 ธ.ค.): ใต้ตาราง หมายเหตุ (ซ้าย) + จำนวนทั้งหมด/มูลค่ารวมสุทธิ (ขวา แถบเทา) */}
+            {เหมือนZORT && !!d.lines?.length && (
+              <div className="mt-5 grid md:grid-cols-2 gap-4 font-['Boon',sans-serif]">
+                <div>
+                  <p className="text-[14px] text-[#868e96]">หมายเหตุ</p>
+                  <p className="text-[14px] text-[#3e3e3e] whitespace-pre-wrap break-words">{d.note || '-'}</p>
+                </div>
+                <div className="text-[16px] text-[#3e3e3e]">
+                  <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[120px] text-right">{d.lines.reduce((a, l) => a + (Number(l.qty) || 0), 0).toLocaleString('th-TH')}</span></div>
+                  <div className="flex justify-end gap-10 py-3 px-4 mt-1 bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[120px] text-right">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
+                </div>
+              </div>
+            )}
           </section>
+
+          {/* 📐 โหมด ZORT: การ์ด การชำระเงิน | ค่าใช้จ่ายอื่น · การโอนสินค้า (ผัง /Buy/Details) — ค่าใช้จ่ายอื่นท่อยังไม่ส่ง ⇒ ขีด+เหตุ */}
+          {เหมือนZORT && (
+            <>
+              <section className={`${DL_CARD} mt-[30px] md:grid md:grid-cols-2 gap-6`}>{/* ZORT เว้นระหว่างการ์ด 30 */}
+                {[['การชำระเงิน', '฿'], ['ค่าใช้จ่ายอื่น', '🧾']].map(([หัว, รูป]) => (
+                  <div key={หัว}>
+                    <div className="flex items-center gap-3 mb-3">
+                      <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
+                      <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{หัว}</h2>
+                    </div>
+                    {หัว === 'การชำระเงิน'
+                      ? (d.paymentStatus ? <span className={`inline-block rounded-[24px] px-3 py-1 text-[14px] ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text))}`}>{zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text}</span> : <span className="text-gray-300">—</span>)
+                      : <p className="font-['Boon',sans-serif] text-[14px] text-gray-300 cursor-help" title="ท่อเส้น ?purchase= ยังไม่ส่งค่าใช้จ่ายอื่นของใบ — ไม่ใช่ว่าไม่มี">ค่าใช้จ่ายอื่น —</p>}
+                  </div>
+                ))}
+              </section>
+              <section className={`${DL_CARD} mt-[30px]`}>
+                <div className="flex items-center gap-3 mb-3">
+                  <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="⇄" size={17} color="#4165ed" /></span>
+                  <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">การโอนสินค้า</h2>
+                </div>
+                <div className="flex items-center gap-3 font-['Boon',sans-serif] text-[14px]">
+                  {d.status ? <span className={`inline-block rounded-[24px] px-3 py-1 ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_TRANSFER_STATUS, d.status).text))}`}>{zortWord(PURCHASE_DETAIL_TRANSFER_STATUS, d.status).text}</span> : <span className="text-gray-300">—</span>}
+                  {d.warehouse && <span>คลัง/สาขา <span className="text-[#337ab7]">{ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[d.warehouse] ? ชื่อคลัง.names[d.warehouse] : d.warehouse}</span></span>}
+                </div>
+              </section>
+              <div className="mt-3">{ยังขาดจากZORT}</div>
+            </>
+          )}
 
           {/* รับของ/ตรวจนับ — เปิดได้เฉพาะใบที่มีเลขที่ใบ (ท่อหา id ของ ZORT จากเลขนี้) */}
           {/* 🏬 ส่งร้านของใบ (ค่าที่ท่อตอบ) เข้าไปด้วย — ไม่ใช่ค่าที่อ่านจาก URL */}
-          {(d.number || no) && <ReceiveBox number={d.number || no} store={d.store} lines={d.lines ?? []} />}
+          {!เหมือนZORT && (d.number || no) && <ReceiveBox number={d.number || no} store={d.store} lines={d.lines ?? []} />}
+          {เหมือนZORT && เปิดรับ && (d.number || no) && (
+            <div className="fixed inset-0 z-50 bg-black/30 flex justify-end" onClick={() => setเปิดรับ(false)} role="dialog" aria-modal="true" aria-label="รับสินค้า / ตรวจนับสินค้าเข้า">
+              <div className="h-full w-full max-w-[760px] bg-[#eef1f8] overflow-y-auto p-4 md:p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">รับสินค้า · {d.number || no}</h2>
+                  <button type="button" onClick={() => setเปิดรับ(false)} aria-label="ปิด" className="text-[22px] leading-none text-gray-500 hover:text-gray-800">×</button>
+                </div>
+                <ReceiveBox number={d.number || no} store={d.store} lines={d.lines ?? []} />
+              </div>
+            </div>
+          )}
+          <ZortChatCard />
           {เหมือนZORT && <div className="mt-4">{พับข้อมูลเพิ่ม(d)}</div>}
         </>
       )}
