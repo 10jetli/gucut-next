@@ -27,7 +27,7 @@ import { useSkuImages, pickImage, noImageReason } from '@/lib/sku-images'
 import { peekApiCache, putApiCache, ageText } from '@/lib/api-cache'
 import { productMenuItems } from '@/lib/product-menu'
 import { TH_NO, ROW_LINK, TD_NO,
-  PageHead, SearchRow, Tabs, TableWrap, TH, THR, TD, TDR, Num, LinkText, RowMenu, EmptyState, thaiDate, MarketLogos, MarketCoverage, MarketUnreliableBanner, MarketGuessNote, StaleBar, PageNav, RowCheck, BulkBar, TH_CHECK, TD_CHECK } from '@/components/zort'
+  PageHead, SearchRow, Tabs, TableWrap, TH, THR, TD, TDR, Num, LinkText, RowMenu, EmptyState, thaiDate, MarketLogos, MarketCoverage, MarketUnreliableBanner, MarketGuessNote, StaleBar, PageNav, RowCheck, BulkBar, TH_CHECK, TD_CHECK, กว้างช่องติ๊ก } from '@/components/zort'
 import ImportButton from '@/components/zort/ImportButton'
 import AdvancedSearch, { type AdvField } from '@/components/zort/AdvancedSearch'
 import BlockedStock from '@/components/zort/BlockedStock'
@@ -917,7 +917,7 @@ function CoreStockInner() {
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Product/list ที่ 1280 (21 ต.ค. 2569) # 27 · รหัส 100 · ชื่อ 353 · ซื้อ 67 · ขาย 74 · คงเหลือ 88 · พร้อมขาย 99 · Marketplace 131
                       ช่องติ๊กคงเป้ากด 32 (ZORT 22) — เป้านิ้วสำคัญกว่าพิกเซล */}
                   <th className={TH_NO} style={{ width: เหมือนZORT ? 27 : 44 }}>#</th>
-                  <th className={TH_CHECK} style={{ width: 34 }}>
+                  <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
                     {/* ติ๊กทั้งหน้า — **ทั้งหน้าเท่านั้น ไม่ใช่ทั้งคลัง** (ZORT ก็เลือกได้แค่หน้าที่เห็น) */}
                     <RowCheck label="เลือกทั้งหน้า"
                       checked={rows.length > 0 && picked.length === rows.length}

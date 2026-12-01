@@ -28,7 +28,7 @@ import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
 import { relDay, TD_DATE, TH_NO, TD_NO, ROW_LINK,
   PageHead, SearchRow, Tabs, Pill, TableWrap, TH, TD,
-  LinkText, RowMenu, EmptyState, thaiDate, PageNav, THC, TDC, TH_CHECK, TD_CHECK, RowCheck, BulkBar,} from '@/components/zort'
+  LinkText, RowMenu, EmptyState, thaiDate, PageNav, THC, TDC, TH_CHECK, TD_CHECK, RowCheck, BulkBar, กว้างช่องติ๊ก } from '@/components/zort'
 import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
 import ExportButton from '@/components/zort/ExportButton'
 import PipeNote from '@/components/ui/PipeNote'
@@ -537,7 +537,7 @@ export default function CoreTransfersPage() {
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Warehouse/Transferlist ที่ 1280 (21 ต.ค. 2569) · # 38 แล้วช่องติ๊ก (ZORT 22 · ของเราเป้ากด 34 ⇒ รายการหัก 12) */}
                   {/* 📏 30 พ.ย. 2569: วัด th ZORT ตรงที่ 1440 แทนค่าคูณจาก 1280 — # 48 · ช่องติ๊ก 22 · 175 · 233 · 175 · 175 · 175 · สถานะ 117 · ท้าย 47 */}
                   <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 48 : 44 }}>#</th>
-                  <th className={TH_CHECK} style={{ width: เหมือนZORT ? 22 : 34 }}>
+                  <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
                     <RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} />
                   </th>
                   <th className={TH} style={zw(175)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>

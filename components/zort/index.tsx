@@ -9,7 +9,7 @@
 //   ชื่อจอตัวใหญ่หนา → บรรทัดสรุป "จำนวน N รายการ, มูลค่าทั้งหมด X บาท" → ปุ่มขวาบน
 //   → แถวค้นหา (ช่องกลม + ลิงก์ค้นหาขั้นสูง · ขวาเป็นตัวกรอง) → แท็บสถานะมีจำนวนในวงเล็บ
 //   → ตารางหัวเทาตัวเล็ก คอลัมน์แรกเป็นเลขลำดับ ลิงก์สีน้ำเงิน สถานะเป็นป้ายกลม เลขลบสีแดง
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactNode, type CSSProperties } from 'react'
 import { PAY_STATUS, zortWord } from '@/lib/zort-words'
 import Link from 'next/link'
 import { thaiDate } from '@/lib/format'
@@ -118,7 +118,8 @@ export function RowCheck({ checked, onChange, label, disabled, title, indetermin
          32×32 เป็นขั้นต่ำที่พอสำหรับนิ้ว (ยังไม่ถึง 44 ของ Apple แต่ไม่ดันคอลัมน์อื่นจนเบียด) */
       /* ⚠️ ไม่ใช้ระยะขอบติดลบดึงเป้ากดออกนอกช่อง — เคยลองแล้วเป้าไปทับแถว/หัวตารางข้าง ๆ
          แล้วกดมุมล่างซ้ายไม่ติ๊ก (วัดจริง 16 ก.ย. 2569) ⇒ ให้เป้าอยู่ในช่องของตัวเอง */
-      className={`flex ${เหมือนZORT ? 'min-w-[22px] min-h-[22px]' : 'min-w-[32px] min-h-[32px]'} items-center justify-center ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+      /* ✅ CEO 1 ธ.ค. 20:00: จอกว้าง (≥1024 · lg) = เป้าตาม ZORT 22 (ใช้เมาส์) · จอแคบ/มือถือ = 32 เพื่อนิ้ว — media query เดียว ไม่ใช้ระยะติดลบ */
+      className={`flex ${เหมือนZORT ? 'min-w-[32px] min-h-[32px] lg:min-w-[22px] lg:min-h-[22px]' : 'min-w-[32px] min-h-[32px]'} items-center justify-center ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
       title={title}
       onClick={(e) => e.stopPropagation()}
     >
@@ -411,7 +412,7 @@ export const THR = เหมือนZORT
 /* หัวช่องติ๊กเลือกทั้งหน้า — ป้ายเป้ากด 32 (RowCheck · กันนิ้วพลาดบนแท็บเล็ต) ทำให้หัวแถวสูง 57 ทั้งแถว ขณะที่ ZORT สูง 45 (DOM /Buy/List 21 ต.ค. 2569)
    ⇒ โหมดเหมือน ZORT ลดช่องในบนล่างเฉพาะช่องนี้เป็น 6 ⇒ 6+32+6+1 = 45 · เป้ากดเท่าเดิม · เขียนเป็นสตริงเต็มตามเหตุผลของ TH ข้างบน */
 export const TH_CHECK = เหมือนZORT
-  ? "text-left font-normal font-['Kanit','Boon',sans-serif] text-[14px] text-[#3e3e3e] px-0 py-1.5 leading-5 align-middle whitespace-nowrap" /* ZORT: ช่องติ๊กหัวตารางอยู่กลางแถวหัว (ภาพ /Contact/list 30 พ.ย.) */
+  ? "text-left font-normal font-['Kanit','Boon',sans-serif] text-[14px] text-[#3e3e3e] px-0 py-1.5 leading-5 align-middle whitespace-nowrap w-[34px] lg:w-[var(--ติ๊กZ,34px)]" /* ZORT: ช่องติ๊กหัวตารางอยู่กลางแถวหัว (ภาพ /Contact/list 30 พ.ย.) · กว้างด้วย กว้างช่องติ๊ก() */
   : TH
 export const TH_KANIT = `text-left font-normal font-['Kanit','Boon',sans-serif] text-[14px] text-[#3e3e3e] px-2 ${เหมือนZORT ? หัวZ : 'py-2.5'} whitespace-nowrap`
 export const THR_KANIT = `text-right font-normal font-['Kanit','Boon',sans-serif] text-[14px] text-[#3e3e3e] px-2 ${เหมือนZORT ? หัวZ : 'py-2.5'} whitespace-nowrap`
@@ -423,6 +424,11 @@ export const TD = เหมือนZORT
 /* ช่องติ๊กของแถว — คู่กับ TH_CHECK · โหมดเหมือน ZORT ไม่มีช่องในข้าง (คอลัมน์เหลือ 32 = เป้ากด · เดิม 48 จาก px-2 สองข้าง ⇒ ทุกคอลัมน์เลื่อนขวา ~16 จาก ZORT)
    · pt-0.5 ให้กึ่งกลางกล่องตรงบรรทัดแรกของแถว (ZORT กล่องอยู่แนวเดียวกับตัวหนังสือ · วิจารณ์ impeccable 21 ต.ค. 2569) */
 /* 📏 โหมด ZORT: ช่องติ๊กของ ZORT สูง 21 + ช่องใน 8/8 ⇒ แถวบรรทัดเดียวสูง 38 (วัด /Contact/list 30 พ.ย. — เดิมกล่องกด 32 ดันแถวเป็น 42) */
+/** ความกว้างคอลัมน์ช่องติ๊ก — CEO 1 ธ.ค. 20:00: โหมด ZORT จอ ≥1024 (lg) = ค่าที่วัดจาก ZORT รายจอ · จอแคบ = 34 (เป้านิ้ว)
+ *  ใช้คู่กับ TH_CHECK (คลาส w-[34px] lg:w-[var(--ติ๊กZ)]) · โหมดปกติ = 34 ทุกจอ */
+export function กว้างช่องติ๊ก(zortPx: number): CSSProperties {
+  return เหมือนZORT ? ({ ['--ติ๊กZ' as string]: `${zortPx}px` } as CSSProperties) : { width: 34 }
+}
 export const TD_CHECK = เหมือนZORT
   ? "px-0 py-2 align-top text-center font-['Lato','Boon',sans-serif] text-[12px]" /* ZORT: ช่องติ๊ก Lato 12 จัดกลาง (วัด 30 พ.ย. 21:55) */
   : TD

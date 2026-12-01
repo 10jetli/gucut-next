@@ -45,7 +45,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { fmtNum, วันนี้วันไทย, วันตัวเลข } from '@/lib/format'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
-import { PageHead, TableWrap, TH, TD, EmptyState, RowMenu, PageNav, SearchRow, Tabs, RowCheck, BulkBar, TH_CHECK, TD_CHECK, TH_KANIT } from '@/components/zort'
+import { PageHead, TableWrap, TH, TD, EmptyState, RowMenu, PageNav, SearchRow, Tabs, RowCheck, BulkBar, TH_CHECK, TD_CHECK, TH_KANIT, กว้างช่องติ๊ก } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import ExportButton from '@/components/zort/ExportButton'
@@ -578,7 +578,7 @@ export default function AccountingDocsPage() {
               <thead className="bg-white border-b border-gray-200">
                 <tr>
                   <th className={`${TH} !text-center !font-['Lato','Boon',sans-serif] !text-[12px] !text-[#868e96]`} style={{ width: 70 }}>#</th>{/* ZORT: # กว้าง 70 · Lato 12 เทา (DOM /ZDocument/list 1 ธ.ค.) */}
-                  <th className={TH_CHECK} style={{ width: 22 }}>
+                  <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
                     <RowCheck label="เลือกทั้งหน้า" checked={แถวบนจอ.length > 0 && picked.length === แถวบนจอ.length}
                       indeterminate={picked.length > 0 && picked.length < แถวบนจอ.length}
                       onChange={(v) => setPicked(v ? แถวบนจอ.map((r) => String(r.documentnumber ?? '')).filter(Boolean) : [])} />

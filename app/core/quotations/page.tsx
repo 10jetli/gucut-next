@@ -20,8 +20,7 @@ import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip } from '@/components/ui/ErrorBox'
 import { TD_DATE, TH_NO, ROW_LINK, TD_NO,
   PageHead, SearchRow, LinkText, Tabs, TableWrap, TH, THR, TD, TDR,
-  Pill, toneOfStatus, EmptyState, thaiDate, RowMenu, TH_CHECK, TD_CHECK, RowCheck, BulkBar,
-} from '@/components/zort'
+  Pill, toneOfStatus, EmptyState, thaiDate, RowMenu, TH_CHECK, TD_CHECK, RowCheck, BulkBar, กว้างช่องติ๊ก } from '@/components/zort'
 import AdvancedSearch, { AdvancedSearchLink, type AdvField } from '@/components/zort/AdvancedSearch'
 import ImportButton from '@/components/zort/ImportButton'
 import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
@@ -436,7 +435,7 @@ export default function QuotationsPage() {
                 <tr>
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Quotation/list ที่ 1280 (21 ต.ค. 2569) · # 23 แล้วช่องติ๊ก (ZORT 22 · ของเราเป้ากด 34 ⇒ ลูกค้าหัก 11) */}
                   <th className={TH_NO} style={{ width: เหมือนZORT ? 27 : 44 }}>#</th>{/* 📏 DOM ZORT /Quotation/list ที่ 1440 (1 ธ.ค.): 27 · 22 · 153 · 171 · 407 · 99 · 95 · 145 · 60 */}
-                  <th className={TH_CHECK} style={{ width: เหมือนZORT ? 22 : 34 }}>
+                  <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
                     <RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} />
                   </th>
                   <th className={TH} style={กว้างZ(153)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>

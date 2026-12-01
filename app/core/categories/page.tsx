@@ -33,8 +33,7 @@ import ErrorBox, { isSkip } from '@/components/ui/ErrorBox'
 import {
   TH_KANIT, THR_KANIT, ROW_LINK, PageHead, TableWrap, TD, TDR, EmptyState, RowMenu,
   RowCheck, BulkBar, TH_CHECK, TD_CHECK,
-  PageNav,
-} from '@/components/zort'
+  PageNav, กว้างช่องติ๊ก } from '@/components/zort'
 import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
 import { เหมือนZORT, กว้างZ } from '@/lib/โหมดเหมือนzort'
 
@@ -378,7 +377,7 @@ export default function CoreCategoriesPage() {
               <thead className="bg-white border-b border-gray-200">
                 <tr>
                   {/* ☑️ ZORT ขึ้นต้นตารางด้วยช่องติ๊ก (ภาพ /Product/Categorylist) — คำสั่งชุดของ ZORT เขียนกลับ ⇒ เราคัดลอกชื่อหมวดได้อย่างเดียว */}
-                  {เหมือนZORT && <th className={TH_CHECK} style={{ width: 29 }}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
+                  {เหมือนZORT && <th className={TH_CHECK} style={กว้างช่องติ๊ก(29)}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
                   {/* 📏 DOM ZORT /Product/Categorylist ที่ 1440 (1 ธ.ค.): ☐29 · ชื่อ 448 · SKU 175 · มูลค่า 233 · 233 · ⋮ 47 */}
                   <th className={TH_KANIT} style={กว้างZ(448)}><SortHead label="ชื่อหมวดหมู่" field="name" firstDir="asc" current={เรียง} supported={Array.isArray(d?.rows)} onSort={setเรียง} fallbackTitle="กำลังโหลดรายชื่อหมวด — เรียงได้เมื่อโหลดครบ" /></th>
                   <th className={THR_KANIT} style={กว้างZ(175)}>จำนวน SKU</th>

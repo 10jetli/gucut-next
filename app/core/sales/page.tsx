@@ -20,7 +20,7 @@ import ErrorBox, { SKIP } from '@/components/ui/ErrorBox'
 import {TD_DATE, TH_NO, TD_NO, 
   PageHead, SearchRow, Tabs, Pill, toneOfStatus, TableWrap, TH, THR, TD, TDR,
   LinkText, summaryLine, ChannelTag, relDay, RowMenu, EmptyState, DataUnreliableBanner,
-  thaiDate, thaiShort, PaymentPill, StaleBar, PageNav, RowCheck, BulkBar, THC, TDC, คลังใต้ป้าย, COD_BADGE, TH_CHECK, TD_CHECK } from '@/components/zort'
+  thaiDate, thaiShort, PaymentPill, StaleBar, PageNav, RowCheck, BulkBar, THC, TDC, คลังใต้ป้าย, COD_BADGE, TH_CHECK, TD_CHECK, กว้างช่องติ๊ก } from '@/components/zort'
 import ImportButton from '@/components/zort/ImportButton'
 import AdvancedSearch, { AdvancedSearchLink, type AdvField } from '@/components/zort/AdvancedSearch'
 import { loadFilter, saveFilter, clearFilter, describeFilter } from '@/lib/remembered-filter'
@@ -1471,7 +1471,7 @@ export default function CoreSalesPage() {
                          · บริการขนส่ง 68 · วันส่ง 83 · มูลค่า 50 · สถานะ 67 · ชำระ 75) — ค่าแนะนำ เนื้อที่ยาวกว่ายังขยายได้ */}
                   {/* 📏 กว้างคอลัมน์ตาม DOM ZORT /Sell/list 1 ธ.ค. (REA ev_8c9d5ad5): 25·22·66·164·152·225·92·84·63·79·93·61·40 */}
                   <th className={TH_NO} style={{ width: เหมือนZORT ? 25 : 44 }}>#</th>
-                  <th className={TH_CHECK} style={{ width: เหมือนZORT ? 22 : 34 }}>
+                  <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
                     <RowCheck label="เลือกทั้งหน้า"
                       checked={rows.length > 0 && picked.length === rows.length}
                       indeterminate={picked.length > 0 && picked.length < rows.length}

@@ -46,8 +46,7 @@ import ErrorBox, { isSkip } from '@/components/ui/ErrorBox'
 import { TD_DATE, TH_NO, TD_NO, ROW_LINK,
   PageHead, SearchRow, LinkText, TableWrap, TH, THR, TD, TDR,
   EmptyState, Pill, relDay, thaiDate, EndpointMissing, RowMenu, THC, TDC, คลังใต้ป้าย, PaymentPill,
-  RowCheck, BulkBar, TH_CHECK, TD_CHECK,
-} from '@/components/zort'
+  RowCheck, BulkBar, TH_CHECK, TD_CHECK, กว้างช่องติ๊ก } from '@/components/zort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import ExportButton from '@/components/zort/ExportButton'
 import { coreJson } from '@/lib/api-shape'
@@ -549,7 +548,7 @@ export default function ReturnOrdersPage() {
                 <tr>
                   <th className={TH_NO} style={{ width: เหมือนZORT ? 32 : 44 }}>#</th>
                   {/* ☑️ ZORT มีช่องติ๊กหลังเลขลำดับ (คำสั่งชุดของ ZORT เขียนกลับ ⇒ ของเราคัดลอกเลขที่ใบได้อย่างเดียว) */}
-                  {เหมือนZORT && <th className={TH_CHECK} style={{ width: 29 }}>
+                  {เหมือนZORT && <th className={TH_CHECK} style={กว้างช่องติ๊ก(29)}>
                     <RowCheck label="เลือกทั้งหน้า" checked={rows.length > 0 && picked.length === rows.length}
                       indeterminate={picked.length > 0 && picked.length < rows.length}
                       onChange={(v) => setPicked(v ? rows.map((r) => String(r.number)) : [])} />

@@ -43,7 +43,7 @@ import { fmtNum } from '@/lib/format'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
 import { TH_NO, ROW_LINK, TD_NO, TH_CHECK, TD_CHECK, RowCheck, BulkBar,
-  PageHead, SearchRow, Tabs, TableWrap, TH, TD, LinkText, EmptyState, RowMenu, PageNav,} from '@/components/zort'
+  PageHead, SearchRow, Tabs, TableWrap, TH, TD, LinkText, EmptyState, RowMenu, PageNav, กว้างช่องติ๊ก } from '@/components/zort'
 import ImportButton from '@/components/zort/ImportButton'
 import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
 import ExportButton from '@/components/zort/ExportButton'
@@ -525,7 +525,7 @@ export default function CoreContactsPage() {
                         📐 ลำดับ # ก่อนช่องติ๊ก ตาม ZORT (เหมือนจอสินค้า) */}
                     {/* 📏 th ZORT /Contact/list วัดตรงที่ 1440 (30 พ.ย.): # 26 · ติ๊ก 22 · 140 · 350 · 198 · 175 · 208 · ท้าย 47 */}
                     <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 26 : 44 }}>#</th>
-                    <th className={TH_CHECK} style={{ width: เหมือนZORT ? 22 : 34 }}>
+                    <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
                       <RowCheck label="เลือกทั้งหน้า"
                         checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} />
                     </th>

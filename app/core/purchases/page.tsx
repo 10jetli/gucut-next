@@ -27,7 +27,7 @@ import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
 import { TH_NO, ROW_LINK, TD_NO,
   PageHead, SearchRow, Tabs, Pill, TableWrap, TH, THR, TD, TDR,
-  LinkText, RowMenu, EmptyState, thaiDate, PaymentPill, summaryLine, PageNav, RowCheck, BulkBar, THC, TDC, คลังใต้ป้าย, TH_CHECK, TD_CHECK } from '@/components/zort'
+  LinkText, RowMenu, EmptyState, thaiDate, PaymentPill, summaryLine, PageNav, RowCheck, BulkBar, THC, TDC, คลังใต้ป้าย, TH_CHECK, TD_CHECK, กว้างช่องติ๊ก } from '@/components/zort'
 import ImportButton from '@/components/zort/ImportButton'
 import ExportButton from '@/components/zort/ExportButton'
 import AdvancedSearch, { type AdvField } from '@/components/zort/AdvancedSearch'
@@ -524,7 +524,7 @@ export default function CorePurchasesPage() {
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Buy/list ที่ 1280 (21 ต.ค. 2569) # 31 · ติ๊ก 22 · วันที่ 124 · รายการ 142 · ผู้ติดต่อ 342 · มูลค่า 91 · สถานะ 95 · ชำระ 113 */}
                   {/* 📏 30 พ.ย. 2569: th ZORT /Buy/list วัดตรงที่ 1440 — # 36 · ติ๊ก 22 · 144 · 164 · 396 · 105 · 110 · 131 · ท้าย 57 */}
                   <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 36 : 44 }}>#</th>
-                  <th className={TH_CHECK} style={{ width: เหมือนZORT ? 22 : 34 }}>
+                  <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
                     <RowCheck label="เลือกทั้งหน้า"
                       checked={แสดง.length > 0 && picked.length === แสดง.length}
                       indeterminate={picked.length > 0 && picked.length < แสดง.length}

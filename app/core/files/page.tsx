@@ -16,7 +16,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { fmtNum } from '@/lib/format'
 import { ลิงก์ใบขาย } from '@/lib/sale-link'
-import { TH_NO, TD_NO, PageHead, SearchRow, TableWrap, TH, TD, EmptyState, thaiDate, Tabs, RowCheck, BulkBar, TH_CHECK, TD_CHECK, RowMenu } from '@/components/zort'
+import { TH_NO, TD_NO, PageHead, SearchRow, TableWrap, TH, TD, EmptyState, thaiDate, Tabs, RowCheck, BulkBar, TH_CHECK, TD_CHECK, RowMenu, กว้างช่องติ๊ก } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
 import { fetchAllPages, exportBlocked, downloadCsv, exportFilename, coverageText, thaiTimeCell } from '@/lib/csv-export'
@@ -204,7 +204,7 @@ export default function FilesPage() {
             <tr>
               {/* 📏 ความกว้างจากภาพ ZORT /FileUpload/list 29 พ.ย. (ตำแหน่งหัวคอลัมน์ · DOM อ่านไม่ได้ — zguard บล็อก URL ที่มีคำ upload โดยตั้งใจ) */}
               <th className={TH_NO} style={{ width: เหมือนZORT ? 20 : 44 }}>#</th>
-              {เหมือนZORT && <th className={`${TH_CHECK} !text-left`} style={{ width: 15 }}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
+              {เหมือนZORT && <th className={`${TH_CHECK} !text-left`} style={กว้างช่องติ๊ก(15)}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
               <th className={`${TH} ${เหมือนZORT ? '!pl-0' : ''}`} style={เหมือนZORT ? { width: 332 } : undefined}>ไฟล์</th>
               <th className={TH} style={เหมือนZORT ? { width: 221 } : undefined}>ประเภท</th>
               <th className={TH} style={เหมือนZORT ? { width: 220 } : undefined}>รายการ</th>
