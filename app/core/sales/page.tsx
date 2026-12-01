@@ -1458,7 +1458,7 @@ export default function CoreSalesPage() {
                       (`whitespace-nowrap` ที่หัวคอลัมน์ + ช่องว่าง `px-3` × 11 คอลัมน์ + เนื้อที่ไม่ตัดบรรทัด)
                    ⇒ ⇒ เก็บ 880 ไว้เพราะเป็นเพดานล่างที่ตรงกับต้นแบบ **แต่ห้ามอ่านว่าแก้ปัญหาแล้ว**
                    📌 งานต่อ: ทำให้เซลล์ตัดบรรทัดได้แบบ ZORT แล้ววัดซ้ำ — เป้าคือ `ชำระเงิน` ต้องอยู่ในจอ */}
-            <table className={`w-full min-w-[880px] ${เหมือนZORT ? 'xl:table-fixed' : ''}`}>{/* โหมด ZORT จอกว้าง: ตรึงกว้างตาม ZORT (ไม่งั้นคอลัมน์วันที่ขยายเอง 66→94) */}
+            <table className="w-full min-w-[880px]">{/* ตรวจ 12:01 P2: ไม่ตรึง table-fixed (ยอดยาว/จอ 1280 ล้น) — ให้ช่องทางไม่กำหนดกว้างเป็นตัวรับส่วนเกินแทน */}
               {/* 🔃 หัวคอลัมน์ที่ **จอ ZORT กดเรียงได้** มี tooltip บอกว่าของเรายังเรียงไม่ได้
                   (ยิงทดสอบ 16 ก.ย. 2569: ท่อเส้นนี้เมิน `sort=` ทุกค่า รวมค่ามั่ว ⇒ ทำปุ่มไว้ = ปุ่มหลอก)
                   ⚠️ ลอกไปใช้จออื่นได้เฉพาะคอลัมน์ที่ **ไปวัดจอ ZORT มาแล้วจริง ๆ** ห้ามเดา */}
@@ -1480,7 +1480,7 @@ export default function CoreSalesPage() {
                   <th className={TH} style={กว้างZ(66)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={TH} style={กว้างZ(164)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={TH} style={กว้างZ(152)}><SortHead label="ลูกค้า" field="customer" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={กว้างZ(225)}><SortHead label="ช่องทาง" field="channel" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} ><SortHead label="ช่องทาง" field="channel" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   {/* ZORT หัวนี้ตัดสองบรรทัด บริการ/ขนส่ง ในคอลัมน์ 68 ⇒ หัวตารางสูง ~63 (ของเราบรรทัดเดียว ดันคอลัมน์กว้าง 71) */}
                   <th className={เหมือนZORT ? `${TH} !whitespace-nowrap` : TH} style={กว้างZ(92)}>บริการขนส่ง</th>
                   <th className={TH} style={กว้างZ(84)}><SortHead label="วันส่งสินค้า" field="shipDate" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
@@ -1521,7 +1521,8 @@ export default function CoreSalesPage() {
                         onChange={(v) => setPicked((old) => (v ? [...old, r.id] : old.filter((x) => x !== r.id)))} />
                     </td>
                     {/* ZORT เขียน "วันนี้/เมื่อวานนี้" ไม่ใช่วันที่ดิบ — อ่านเร็วกว่าตอนกวาดตา */}
-                    <td className={`${TD} whitespace-nowrap`} title={r.order_date}>
+                    {/* ZORT เซลล์วันที่ white-space: normal (DOM 1 ธ.ค.) ⇒ วันที่ยาวตัดบรรทัด คอลัมน์คงกว้าง 66 */}
+                    <td className={`${TD} ${เหมือนZORT ? '' : 'whitespace-nowrap'}`} title={r.order_date}>
                       {relDay(r.order_date)}
                     </td>
                     <td className={TD}>
@@ -1589,10 +1590,10 @@ export default function CoreSalesPage() {
                     {/* 📐 โหมดเหมือน ZORT (ภาพ /Sell/list 20 ต.ค. 2569): วันส่งสินค้าเขียน วันนี้ / พรุ่งนี้ / เมื่อวานนี้ · วันที่เต็มอยู่ใน title
                         🎨 สีอ่านจาก DOM ZORT 20 ต.ค. 2569 (60 แถว): วันนี้ขึ้นไป = แดง #d33535 · ก่อนวันนี้ = เขียว #1f9070
                         ไม่ขึ้นกับสถานะใบ (ยกเลิกพรุ่งนี้ก็แดง · สำเร็จวันนี้ก็แดง) */}
-                    <td className={TD_DATE} title={เหมือนZORT && r.ship_date ? thaiDate(r.ship_date) : undefined}>
+                    <td className={`${TD_DATE} ${เหมือนZORT ? '!whitespace-normal' : ''}`} title={เหมือนZORT && r.ship_date ? thaiDate(r.ship_date) : undefined}>
                       {r.ship_date ? (เหมือนZORT
                         ? <span className={สีวันส่งZORT(String(r.ship_date).slice(0, 10))}>{วันส่งแบบZORT(String(r.ship_date).slice(0, 10))}</span>
-                        : thaiDate(r.ship_date)) : เหมือนZORT
+                        : thaiDate(r.ship_date)) : เหมือนZORT && 'ship_date' in r /* ตรวจ 12:01 P3: ท่อไม่ส่งฟิลด์ = ยังไม่รู้ ⇒ '—' ไม่ใช่ 'ไม่มีวันส่ง' */
                           /* ZORT (ภาพ 1 ธ.ค. REA ev_0e8b4856): ไม่มีวันส่ง = ลิงก์จาง '✎ แก้ไข' · ของเราอ่านอย่างเดียว ⇒ ปิดไว้พร้อมเหตุ */
                           ? <span aria-disabled="true" className="text-[11px] text-[#adb5bd] cursor-not-allowed" title="ยังไม่มีวันส่งสินค้า — แก้ได้ที่ ZORT (จอนี้อ่านอย่างเดียว)">✎ แก้ไข</span>
                           : <span className="text-gray-300">—</span>}

@@ -583,7 +583,7 @@ export default function LedgerScreen({
               /* ✅ มีจอจริงแล้วต้องพาไปของจริง — ปล่อยให้ชี้หน้า soon ทั้งที่ของเสร็จแล้ว
                  คือโรคที่เคยเจอกับ /core/purchases/new (คนอ่านว่า "ยังไม่ได้ทำ" ทั้งที่มีมา 8 วัน) */
               <Link href={createHref ?? `/core/soon/${soonKey}`}
-                className={กรอบแคบ ? `${HEAD_BTN} !font-['Boon',sans-serif] !text-[16px] !font-semibold !px-[16px] !h-[40px] !rounded-[28px] relative top-[9px]` : HEAD_BTN}
+                className={กรอบแคบ ? `${HEAD_BTN} !font-['Boon',sans-serif] !text-[16px] !font-semibold !px-[16px] !h-[40px] !rounded-[28px] xl:relative xl:top-[9px]` : HEAD_BTN}
                 style={{ background: '#4165ed' }}>
                 {createLabel}
               </Link>
