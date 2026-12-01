@@ -204,7 +204,7 @@ function Inner() {
                       <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
                       <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{หัว}</h2>
                     </div>
-                    {(แถว as ReadonlyArray<readonly [string, string | null | undefined]>).map(([k, v]) => (
+                    {(แถว as ReadonlyArray<readonly [string, string | null | undefined]>).filter(([k, v]) => !(เหมือนZORT && v === '' && k !== 'ผู้สร้างรายการ')).map(([k, v]) => (/* ZORT ซ่อนแถวลูกค้าที่ว่าง (REA ev_1ac55508) · ไม่รู้ (undefined) ยังขึ้นขีด+เหตุ */
                       <div key={k} className="grid grid-cols-[1fr_2fr] py-1 pl-[15px] md:pr-[45px]">
                         <span className="font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#868e96] px-[15px]">{k}</span>
                         <span className="font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#3e3e3e] px-[15px] break-words">
@@ -282,6 +282,52 @@ function Inner() {
             <p className="text-[12.5px] text-gray-400">ใบนี้ไม่มีบรรทัดสินค้า</p>
           ) : (
             <>
+              {เหมือนZORT ? (
+                /* 📐 โหมด ZORT (REA ev_1ac55508 · /Quotation/Details 1 ธ.ค.): การ์ด 'สินค้า' หัวมีไอคอน · ตาราง · ใต้ตาราง หมายเหตุ (ซ้าย) + จำนวนทั้งหมด/ส่วนลด/มูลค่ารวมสุทธิ (ขวา) */
+                <div className="mb-4 bg-white rounded-[6px] p-5">
+                  <div className="flex items-center gap-3 mb-4">
+                    <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="📦" size={17} color="#4165ed" /></span>
+                    <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">สินค้า</h2>
+                  </div>
+                  <table className="w-full">
+                    <thead className="bg-[#e9ecef]">
+                      <tr>
+                        <th className={TH}>#</th><th className={TH}>รหัส</th><th className={TH}>ชื่อสินค้า</th>
+                        <th className={THR}>จำนวน</th><th className={THR}>มูลค่าต่อหน่วย</th><th className={THR}>ส่วนลดต่อหน่วย</th><th className={THR}>รวม</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {d.lines.map((l, i) => {
+                        const raw = l['ทุกช่องในบรรทัด']?.discount
+                        const ลด = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : NaN
+                        const เลข = (v?: number) => typeof v === 'number' ? v.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'
+                        return (
+                          <tr key={`${l.sku ?? ''}-${i}`}>
+                            <td className={TD_NO}>{i + 1}</td>
+                            <td className={TD}>{l.sku ? <Link href={`/core/stock/${encodeURIComponent(l.sku)}`} className="text-[#337ab7] hover:underline">{l.sku}</Link> : '—'}</td>
+                            <td className={TD}>{l.sku && l.name ? <Link href={`/core/stock/${encodeURIComponent(l.sku)}`} className="text-[#337ab7] hover:underline">{l.name}</Link> : (l.name || '—')}</td>
+                            <td className={TDR}>{typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH') : '—'}{l.unit ? ` ${l.unit}` : ''}</td>
+                            <td className={TDR}>{เลข(l.pricePerUnit)}</td>
+                            <td className={TDR}>{Number.isFinite(ลด) && ลด !== 0 ? เลข(ลด) : '-'}</td>
+                            <td className={TDR}>{เลข(l.total)}</td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                  <div className="mt-5 grid md:grid-cols-2 gap-4 font-['Boon',sans-serif]">
+                    <div>
+                      <p className="text-[14px] text-[#868e96]">หมายเหตุ</p>
+                      <p className="text-[14px] text-gray-300 cursor-help" title="ท่อยังไม่ส่งหมายเหตุของใบมา — ไม่ใช่ว่าไม่มี">-</p>
+                    </div>
+                    <div className="text-[16px] text-[#3e3e3e]">
+                      <div className="flex justify-end gap-10 py-2"><span>จำนวนทั้งหมด</span><span className="w-[120px] text-right">{d.lines.reduce((a, l) => a + (typeof l.qty === 'number' ? l.qty : 0), 0).toLocaleString('th-TH')}</span></div>
+                      <div className="flex justify-end gap-10 py-2"><span>ส่วนลด</span><span className="w-[120px] text-right">{typeof d.discountAmount === 'number' && d.discountAmount !== 0 ? d.discountAmount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '-'}</span></div>
+                      <div className="flex justify-end gap-10 py-3 px-4 mt-1 bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[120px] text-right">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
+                    </div>
+                  </div>
+                </div>
+              ) : (<>
               <p className={`${DL_CARD_TITLE} mb-2`}>บรรทัดสินค้า ({d.lines.length})</p>
               <TableWrap>
                 <table className="w-full min-w-[560px]">
@@ -313,6 +359,7 @@ function Inner() {
                   </tbody>
                 </table>
               </TableWrap>
+              </>)}
 
               {/* ก้อนดิบเก็บไว้ในส่วนพับ — ฝั่งท่อสั่งห้ามลบ เพราะเป็นตัวจับวัน ZORT เปลี่ยนชื่อช่อง
                   (ถ้าเหลือแต่ช่องที่ตั้งชื่อแล้ว วันนั้นยอดจะกลายเป็น 0 เงียบ ๆ โดยไม่มีใครเห็นว่ามีช่องใหม่โผล่มา) */}
@@ -345,7 +392,7 @@ function Inner() {
             </>
           )}
           {/* 📐 โหมดเหมือน ZORT: ยอดเงินของใบอยู่ใต้ส่วนสินค้า แบบ ZORT — นอกเงื่อนไขบรรทัด (ใบที่ไม่มี/ไม่ส่งบรรทัด ยอดต้องยังขึ้น) */}
-          {named && เหมือนZORT && (
+          {named && เหมือนZORT && !(d.lines && d.lines.length > 0) && (
             <div className={`mt-3 grid grid-cols-2 md:grid-cols-4 gap-3 ${DL_VALUE}`}>
               <div><p className={DL_LABEL}>ยอดใบ</p><span className="tabular-nums font-medium">{baht(d.amount)}</span></div>
               <div><p className={DL_LABEL}>ภาษี</p><span className="tabular-nums">{baht(d.vatAmount)}</span></div>
@@ -354,7 +401,7 @@ function Inner() {
             </div>
           )}
 
-          <p className="text-[11.5px] text-gray-400 mt-3">
+          <p className={`text-[11.5px] text-gray-400 mt-3 ${เหมือนZORT ? 'hidden' : ''}`}>{/* โหมด ZORT: รายชื่อช่องดิบอยู่ในส่วนพับ 'ดูทุกช่องดิบ' แล้ว */}
             ช่องทั้งหมดที่ ZORT ส่งมากับหัวใบ: <span className="font-mono">{(d.fields ?? []).join(', ') || 'ไม่ทราบ'}</span>
           </p>
         </>
