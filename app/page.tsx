@@ -248,9 +248,10 @@ function ZortBigCard({ icon, label, value, unknown, tone }: {
           <p className="text-[14px] font-medium text-[#868e96]">{label}</p>
           {unknown
             ? <p className="text-[12.5px] text-amber-800 mt-1 leading-snug max-w-[260px]">⚠️ {unknown}</p>
-            /* 📏 ZORT ตัวเลขเด่น Lato 24 น้ำหนัก 600 สี #2f8dde (วัด /Dashboard 17 ต.ค. 2569) · แดง/เขียวมีความหมาย ⇒ คงไว้ */
+            /* 📏 ZORT ตัวเลขเด่น Lato 24 น้ำหนัก 600 · สี: วัด DOM 17 ต.ค. 2569 = #2f8dde แต่ภาพ /Dashboard/Main 29 พ.ย. 2569 พิกเซลหลัก = #337ab7 (51,122,183)
+               ⇒ ใช้ค่าใหม่กว่า #337ab7 (ภาพใหม่กว่า DOM เดิม) · แดง/เขียวมีความหมาย ⇒ คงไว้ */
             : <p className={`font-['Lato','Boon',sans-serif] text-[24px] font-semibold leading-tight ${
-              tone === 'red' ? 'text-red-500' : tone === 'green' ? 'text-emerald-600' : 'text-[#2f8dde]'}`}>{value}</p>}
+              tone === 'red' ? 'text-red-500' : tone === 'green' ? 'text-emerald-600' : 'text-[#337ab7]'}`}>{value}</p>}
         </div>
       </div>
     </Card>
@@ -297,7 +298,7 @@ function MonthTrend({ data, kind }: { data: { ym: string; sales: number }[]; kin
  *  ชื่อเดือนแบบ ก.ค./2569 · สีเส้น #97aefc · ไม่มีเลขบนจุด (ดูภาพ /Dashboard 19 ต.ค. 2569) — เลขยังอ่านได้จาก title ของจุด
  *  ขั้นแกนใช้ตัวเดียวกับ ZortBarChart (ไม่คัดลอก) */
 function MonthTrendZ({ data }: { data: { ym: string; sales: number }[] }) {
-  const W = 560, H = 260, L = 50, R = 20, T = 40, B = 34
+  const W = 560, H = 300, L = 50, R = 20, T = 40, B = 52 /* ZORT /Dashboard/Main (ภาพ 29 พ.ย.): พื้นที่กราฟสูงกว่า + ชื่อแกน 'เดือน' ใต้ป้ายเดือน */
   const max = Math.max(...data.map((d) => d.sales), 1)
   const ขั้น = ขั้นแกน(max)
   const ยอด = Math.ceil(max / ขั้น) * ขั้น
@@ -325,6 +326,7 @@ function MonthTrendZ({ data }: { data: { ym: string; sales: number }[] }) {
           <text x={x(i)} y={H - B + 18} textAnchor="middle" className="fill-[#3e3e3e] text-[11.5px]">{thai(d.ym)}</text>
         </g>
       ))}
+      <text x={(L + W - R) / 2} y={H - 8} textAnchor="middle" className="fill-[#3e3e3e] text-[11.5px] italic">เดือน</text>
     </svg>
   )
 }
@@ -344,7 +346,7 @@ function WarehousePie({ rows }: { rows: { code: string; name: string; stockValue
   if (เหมือนZORT && total > 0) {
     const สีZ = ['#97adfd', '#f2938c', '#13af82', '#efb15d', '#d1d5db']
     return (
-      <div className="flex items-center justify-center gap-6 py-6">
+      <div className="flex items-center justify-center gap-6 pt-[100px] pb-6 pr-[80px]">{/* ZORT (ภาพ 29 พ.ย.): ศูนย์กลางวงห่างหัวการ์ด ~248 · ซ้ายกว่ากึ่งกลาง ~40 */}
         <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายคลัง" ขนาด={190} ชิ้น={known.map((r, i) => ({ ค่า: r.stockValue as number, สี: สีZ[i % สีZ.length] }))} />
         <div className="text-[12.5px] space-y-1 self-start mt-2">
           {known.map((r, i) => (
@@ -634,12 +636,8 @@ export default function DashboardPage() {
       <PageHead
         /* 🎯 โหมดเหมือน ZORT: ชื่อหัวจอ "ภาพรวม" ตามเมนู ZORT · บรรทัดสรุปเหลือ "รวม N ร้าน" (บอกว่าทำไมเลขต่างจาก ZORT ที่ดูทีละร้าน — ไม่ซ่อน) + ⓘ */
         title={เหมือนZORT ? 'ภาพรวม' : 'ภาพรวมร้าน'}
-        summary={เหมือนZORT ? (
-          <span suppressHydrationWarning className="cursor-help"
-            title={`ตัวเลขจากคลังของเราเอง (ไม่ได้ยิง ZORT) · อัพเดต ${refreshed.toLocaleTimeString('th-TH')}`}>
-            {storeNames ? <>รวม {storeNames} </> : null}<span className="text-gray-400">ⓘ</span>
-          </span>
-        ) : (
+        /* 📐 1 ธ.ค. 19:xx: โหมด ZORT ย้าย 'รวม N ร้าน ⓘ' ขึ้นไปท้ายแถวหัวจอ (ช่อง actions — ZORT จอนี้ไม่มีปุ่ม) ⇒ การ์ดไม่ถูกดันลง · ยังเห็นบนจอ ไม่ซ่อน */
+        summary={เหมือนZORT ? undefined : (
           <span suppressHydrationWarning>
             {/* 🔴 **ห้ามเขียนจำนวนร้านตายตัว** — ท่อส่งรายชื่อร้านที่มีบิลจริงในช่วงนั้นมาให้
                 วันที่มีร้านที่สาม ป้ายนี้เปลี่ยนตามเอง · และช่วงที่ร้านไหนไม่มีบิล ก็จะไม่ถูกนับ
@@ -650,7 +648,12 @@ export default function DashboardPage() {
           </span>
         )}
         /* 📐 โหมดเหมือน ZORT: ZORT /Dashboard/Main ไม่มีปุ่มรีเฟรช (จอรายงานอื่นถอดไปตั้งแต่ 16 ต.ค. 2569) ⇒ ไม่วาด · โหลดใหม่ด้วยการเปิดหน้าใหม่ได้เหมือน ZORT */
-        actions={เหมือนZORT ? undefined :
+        actions={เหมือนZORT ? (
+          <span suppressHydrationWarning data-zone-ink="รวม N ร้าน ของเรา (บอกเหตุเลขต่างจาก ZORT ที่ดูทีละร้าน)" className="cursor-help font-['Kanit','Boon',sans-serif] text-[14px] text-[#868e96]"
+            title={`ตัวเลขจากคลังของเราเอง (ไม่ได้ยิง ZORT) · อัพเดต ${refreshed.toLocaleTimeString('th-TH')}`}>
+            {storeNames ? <>รวม {storeNames} </> : null}<span className="text-gray-400">ⓘ</span>
+          </span>
+        ) :
           <BtnGhost onClick={load} disabled={loading}>
             {loading ? 'กำลังโหลด…' : 'รีเฟรช'}
           </BtnGhost>
@@ -821,7 +824,7 @@ export default function DashboardPage() {
               <span className="w-7 h-7 rounded-full bg-violet-50 flex items-center justify-center text-[14px]">📦</span>
               มูลค่าสินค้าคงเหลือรายคลัง
             </p>)}
-            <select className="text-[12.5px] border border-gray-300 rounded px-2 py-1 bg-white text-gray-700 max-w-full min-w-0"
+            <select className={เหมือนZORT ? 'text-[12px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[108px]' : 'text-[12.5px] border border-gray-300 rounded px-2 py-1 bg-white text-gray-700 max-w-full min-w-0'}
               value="wh" onChange={() => { /* มีแบบเดียวที่ทำได้จริง */ }}
               title="ZORT เลือกได้หลายแบบ ของเรามีรายคลังแบบเดียว">
               <option value="wh">รายคลัง</option>
@@ -842,14 +845,15 @@ export default function DashboardPage() {
 
       <Card padded={false}>
         <div className="flex flex-wrap items-center gap-2 px-4 md:px-5 pt-4">
+          {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="📊">สินค้าเคลื่อนไหวย้อนหลัง {ป้ายช่วงเคลื่อนไหว(moverDays)}</ZortCardTitle></div> : (
           <p className="text-[15px] font-semibold text-gray-900 flex items-center gap-2 mr-auto">
             <span className="w-7 h-7 rounded-full bg-violet-50 flex items-center justify-center text-[14px]">📊</span>
             สินค้าเคลื่อนไหวย้อนหลัง {ป้ายช่วงเคลื่อนไหว(moverDays)}
-          </p>
+          </p>)}
           <select
             value={moverDays}
             onChange={(e) => setMoverDays(Number(e.target.value))}
-            className="text-[12.5px] border border-gray-300 rounded px-2 py-1.5 bg-white text-gray-700"
+            className={เหมือนZORT ? 'text-[12px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[155px]' : 'text-[12.5px] border border-gray-300 rounded px-2 py-1.5 bg-white text-gray-700'}
           >
             {/* 🔴 ตัวเลือกต้องตรง ZORT เป๊ะ — อ่าน DOM สด 4 ต.ค. 2569: select `movementtype`
                    ของ /Dashboard/Main มี **วันนี้ · 7 วัน · 1 เดือน · 3 เดือน** (เรียงนี้)
@@ -860,6 +864,8 @@ export default function DashboardPage() {
         </div>
         {/* ⚠️ "เคลื่อนไหว" ของจอนี้ = **ขายออก** เท่านั้น (มาจากยอดขายรายสินค้า)
                ยังไม่รวมรับเข้า/ปรับ ⇒ เขียนไว้ ไม่ให้คนอ่านเหมาว่าเป็นทุกความเคลื่อนไหว */}
+        {/* 📐 1 ธ.ค.: โหมด ZORT สองบรรทัดหมายเหตุนี้ (หมายเหตุล้วน) อยู่หลังปุ่ม ⓘ ลอย — ไม่ลบ · โหมดปกติเหมือนเดิม */}
+        <div className={เหมือนZORT ? 'zort-note' : ''}>
         <p className="text-[11.5px] text-gray-400 px-4 md:px-5 pt-1">
           นับจาก<b>ยอดขายรายสินค้า</b>ในช่วงที่เลือก — ยังไม่รวมรับเข้า/ปรับยอด
         </p>
@@ -880,6 +886,7 @@ export default function DashboardPage() {
             {' '}· ยังไม่เคยจดรายชื่อคอลัมน์ทั้งหมดของจอเขา ⇒ นอกรายการนี้ <b>ยังไม่รู้ว่าตรงกันไหม</b>
           </span>
         </p>
+        </div>
         <div className="px-4 md:px-5 pb-4 pt-2">
           {moversErr && !movers && (
             <p className="text-[12.5px] text-amber-800">⚠️ <b>ยังดึงข้อมูลไม่ได้</b> — {moversErr}</p>
