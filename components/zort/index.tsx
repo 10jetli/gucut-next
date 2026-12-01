@@ -520,7 +520,8 @@ export function ChannelTag({ name }: { name: string }) {
   if (!name) return <span className="text-gray-400">—</span>
   /* โหมด ZORT (แถว GUCUT.COM 1 ธ.ค.): ช่องทางที่ร้านสร้างเองไม่มีโลโก้/จุด — มีแค่ชื่อ · โลโก้เฉพาะช่องทางที่ ZORT ต่อตรง */
   const logoหา = CHANNEL_LOGO.find(([re]) => re.test(name))?.[1]
-  const logo = เหมือนZORT && logoหา && !/shopee|lazada|tiktok|facebook|เฟ(ส|ซ)|line|ไลน์/i.test(name) ? undefined : logoหา
+  /* ตรวจ 12:36 P3: กลับด้าน — ตัดโลโก้เฉพาะช่องทางของร้านเอง (เว็บ/หน้าร้าน) แทนรายชื่ออนุญาตตายตัว (เดิม 'line' ไปตรง Online/Offline) */
+  const logo = เหมือนZORT && logoหา && /gucut|เว็บ|web|pos|หน้าร้าน/i.test(name) ? undefined : logoหา
   const dot = CHANNEL_DOT.find(([re]) => re.test(name))?.[1] ?? 'bg-gray-400'
   /* 🔴 **ต้องมี `max-w-full`** (แก้ 2 ต.ค. 2569 23:xx — เห็นด้วยตาบนจอจริง)
      ของเดิมมี `min-w-0` + `truncate` ข้างใน **แต่ไม่มีเพดานกว้าง** ⇒ ตัว `inline-flex` เอง
