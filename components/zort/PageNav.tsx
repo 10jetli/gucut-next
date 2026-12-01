@@ -45,7 +45,7 @@ export const PAGE_CHOICES = [10, 20, 50, 100]
    ✅ ตัดสินแล้ว 30 พ.ย. 2569 (CEO แทนท่านประธาน · ข้อ 3): จอ ≥1280 (xl) สูง 26–28 เหมือน ZORT (วัดภาพ /Buy/list 26) · จอแคบกว่า (แท็บเล็ตเคาน์เตอร์) คง ~35 เพื่อเป้ากดนิ้ว */
 const BTN = "px-3 py-2.5 xl:px-2 xl:py-[7px] rounded border font-['Lato','Boon',sans-serif] text-[12px] leading-none disabled:opacity-40 disabled:cursor-not-allowed"
 const PLAIN = `${BTN} bg-white border-[#adb5bd] text-[#3e3e3e] hover:bg-gray-50`
-const HERE = `${BTN} bg-[#dee2e6] border-[#adb5bd] text-[#3e3e3e] disabled:opacity-100` // หน้าปัจจุบันกดไม่ได้แต่ต้องไม่จาง (ZORT ไม่จาง · วัดภาพ /Buy/list 30 พ.ย.)
+const HERE = `${BTN} xl:!px-[10px] bg-[#dee2e6] border-[#adb5bd] text-[#3e3e3e] disabled:!opacity-100` /* ZORT: ปุ่มหน้าปัจจุบันกว้างกว่าปุ่มอื่น 4px (DOM /Bundle/list 1 ธ.ค.: 1→230 · 2→263) */ // หน้าปัจจุบันกดไม่ได้แต่ต้องไม่จาง (ZORT ไม่จาง · วัดภาพ /Buy/list 30 พ.ย.)
 
 /** หน้าที่จะโชว์: หน้าแรก · รอบตัวเอง ±2 · หน้าสุดท้าย (ที่เหลือเป็น …) */
 function pagesToShow(cur: number, last: number): (number | '…')[] {

@@ -646,7 +646,7 @@ export default function CoreBundlesPage() {
           )}
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) */}
-          <div className="mt-3 flex items-center gap-2">
+          <div className={`${เหมือนZORT ? 'mt-[25px] mb-[9px]' : 'mt-3'} flex items-center gap-2`}>{/* ZORT: ตัวแบ่งหน้า→Export 25 · ใต้ Export +9 (ภาพ REA 1 ธ.ค.) */}
             {/* 📤 ส่งออกสินค้าเป็นชุด ครบทุกหน้า
                 ⚠️ **ไม่ส่ง marketplaces=1 ตอนส่งออก** — คอลัมน์ช่องทางต้องยิงถามรายตัวและช้ามาก
                    ⇒ ไฟล์ไม่มีคอลัมน์นั้น และ **เขียนบอกไว้ในหัวไฟล์** ไม่ใช่หายไปเงียบ ๆ
@@ -688,8 +688,9 @@ export default function CoreBundlesPage() {
 
           {fresh.state === 'ok' && (!เหมือนZORT || ดูหมายเหตุ) && <div className="mt-4">{กล่องสูตร}</div>}
 
-          {/* บรรทัด Marketplace: โหมด ZORT พับหลัง ⓘ ยกเว้นมีคำเตือน — เจ้าที่เช็คไม่ได้ · ยังไม่เชื่อม · ท่อมี note (ผู้ตรวจ 07:37 P2) */}
-          {(!เหมือนZORT || ดูหมายเหตุ || (data.marketplacesFailed && Object.keys(data.marketplacesFailed).length > 0) || (data.marketplacesNotConnected && Object.keys(data.marketplacesNotConnected).length > 0) || !!data.note) && <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
+          {/* บรรทัด Marketplace: โหมด ZORT พับหลัง ⓘ ยกเว้นมีคำเตือน — เจ้าที่เช็คไม่ได้ · ยังไม่เชื่อม (ผู้ตรวจ 07:37 P2)
+              data.note ของท่อเส้นนี้เป็นคำอธิบายสูตร/รอบซิงก์ ไม่ใช่คำเตือน (ยิงดู 1 ธ.ค.) ⇒ อยู่หลัง ⓘ */}
+          {(!เหมือนZORT || ดูหมายเหตุ || (data.marketplacesFailed && Object.keys(data.marketplacesFailed).length > 0) || (data.marketplacesNotConnected && Object.keys(data.marketplacesNotConnected).length > 0)) && <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
             <MarketCoverage checked={data.checkedMarketplaces}
               failed={data.marketplacesFailed} notConnected={data.marketplacesNotConnected}
               at={data.marketplacesAt} />
