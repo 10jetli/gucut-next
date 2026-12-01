@@ -850,16 +850,16 @@ function CoreStockInner() {
                 🔴 เดิมชี้ /core/channels (เขียนไว้ก่อนมีจอ /core/marketplace) ⇒ ชื่อเดียวกับเมนูซ้ายแต่พาไปคนละหน้า
                 ⇒ ปลายทางต้องตรงกับเมนูที่ใช้ชื่อเดียวกัน (lib/nav-config.ts) */}
             <Link href="/core/marketplace"
-              className="text-[12.5px] text-gray-700 bg-white border border-gray-300 rounded px-2.5 py-1 hover:bg-gray-50">
+              className={เหมือนZORT ? "inline-flex items-center h-[26px] px-[8px] font-['Kanit',sans-serif] text-[13px] font-normal text-[#3e3e3e] bg-white border border-[#ced4da] rounded-[4px] hover:bg-gray-50" : 'text-[12.5px] text-gray-700 bg-white border border-gray-300 rounded px-2.5 py-1 hover:bg-gray-50'}>
               Marketplace Dashboard
             </Link>
             {/* ⚠️ ZORT มีไอคอนสลับ "มุมมองรายการ / มุมมองตาราง" — เรามีแต่มุมมองรายการ
                 ⇒ โชว์ตามผังแต่ล็อกไว้พร้อมเหตุผล · ทำปุ่มที่กดแล้วไม่เปลี่ยนอะไรคือปุ่มหลอก
                    และซ่อนทิ้งก็ไม่ได้ เพราะคนที่ชิน ZORT จะหาแล้วไม่เจอ แล้วนึกว่าระบบเราทำไม่ได้ */}
             <span title="มุมมองรายการ — จอนี้มีมุมมองเดียว"
-              className={เหมือนZORT ? 'text-[12.5px] leading-none px-1 py-1 text-[#4165ed]' : 'text-[12.5px] leading-none px-2 py-1 rounded border border-gray-300 bg-gray-100 text-gray-600'}>{เหมือนZORT ? <span className="inline-block align-[-3px]"><ไอคอนZ k="☰" size={16} /></span> : '☰'}</span>
+              className={เหมือนZORT ? 'text-[12.5px] leading-none px-1 py-1 text-[#4165ed]' : 'text-[12.5px] leading-none px-2 py-1 rounded border border-gray-300 bg-gray-100 text-gray-600'}>{เหมือนZORT ? <svg aria-hidden width="18" height="16" viewBox="0 0 18 16" className="inline-block align-[-3px]" fill="currentColor">{/* ภาพ REA 1 ธ.ค.: ไอคอนรายการ = จุด+เส้น 3 แถว */}{[2, 8, 14].map((y) => <g key={y}><circle cx="2" cy={y} r="1.6" /><rect x="6" y={y - 1} width="12" height="2" rx="1" /></g>)}</svg> : '☰'}</span>
             <span title="มุมมองตารางรูป — ยังไม่ได้ทำ (ไม่ใช่ทำไม่ได้) · ตอนนี้ดูรูปได้ในหน้ารายละเอียดสินค้า"
-              className={เหมือนZORT ? 'text-[12.5px] leading-none px-1 py-1 text-gray-300 cursor-not-allowed' : 'text-[12.5px] leading-none px-2 py-1 rounded border border-gray-200 bg-gray-50 text-gray-300 cursor-not-allowed'}>{เหมือนZORT ? <span className="inline-block align-[-3px]"><ไอคอนZ k="⊞" size={16} /></span> : '▦'}</span>
+              className={เหมือนZORT ? 'text-[12.5px] leading-none px-1 py-1 text-[#9aa5b1] cursor-not-allowed' : 'text-[12.5px] leading-none px-2 py-1 rounded border border-gray-200 bg-gray-50 text-gray-300 cursor-not-allowed'}>{เหมือนZORT ? <svg aria-hidden width="17" height="16" viewBox="0 0 17 16" className="inline-block align-[-3px]" fill="currentColor">{/* ภาพ REA 1 ธ.ค.: ไอคอนตาราง = จุดสี่เหลี่ยม 3×3 */}{[0, 6, 12].flatMap((y) => [0, 6, 12].map((x) => <rect key={`${x}-${y}`} x={x} y={y} width="4.5" height="4" rx="0.8" />))}</svg> : '▦'}</span>
           </div>
 
           <Tabs
@@ -930,7 +930,7 @@ function CoreStockInner() {
                   {(['ราคาซื้อ', 'ราคาขาย', 'คงเหลือ', 'พร้อมขาย'] as const).map((ชื่อ) => (
                     <th key={ชื่อ} className={THR} style={กว้างZ(กว้างหัวZ[ชื่อ])}><หัวเรียง ชื่อ={ชื่อ} /></th>
                   ))}
-                  <th className={TH} style={กว้างZ(131)}>Marketplace</th>
+                  <th className={เหมือนZORT ? THR : TH} style={กว้างZ(131)}>Marketplace</th>{/* ภาพ REA 1 ธ.ค.: หัว Marketplace ชิดขวา */}
                   <th className={TH} style={{ width: 40 }}>
                     {/* ผัง ZORT: ปุ่ม "รีเซ็ตการเรียงลำดับข้อมูล" ที่หัวคอลัมน์สุดท้าย (อ่าน th.action 16 ต.ค. 2569)
                         กลับไปลำดับตั้งต้นของ ZORT = พร้อมขายน้อยก่อน · ช่อง "เรียง" ข้างช่องค้นยังเก็บไว้เพราะมี "ขายดีก่อน" ที่ร้านใช้ (ZORT ไม่มี) */}
@@ -938,8 +938,11 @@ function CoreStockInner() {
                       disabled={sort === (เหมือนZORT ? 'created' : 'availablelow')}
                       onClick={() => { const ต้น = เหมือนZORT ? 'created' : 'availablelow'; setSort(ต้น); load(0, ต้น) }}
                       /* 📏 โหมดเหมือน ZORT: ปุ่มสูง 21 (4+11+4+2) ดันหัวแถวเป็น 46 · ZORT 45 ⇒ ช่องในบนล่าง 3 ⇒ 19 (วัด DOM 21 ต.ค. 2569) */
-                      className={`text-[11px] leading-none px-1.5 ${เหมือนZORT ? 'py-[3px]' : 'py-1'} rounded border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40`}>
-                      ⇅✕
+                      className={เหมือนZORT
+                        /* ภาพ REA 1 ธ.ค.: ปุ่มขอบเข้ม ไอคอนเรียง+กากบาท ไม่จางแม้อยู่ลำดับตั้งต้น (กดแล้วไม่มีอะไรเปลี่ยน = ปิดไว้ แต่หน้าตาตาม ZORT) */
+                        ? 'inline-grid place-items-center w-[26px] h-[21px] rounded-[4px] border border-[#3e3e3e] bg-white text-[#3e3e3e] hover:bg-gray-50'
+                        : 'text-[11px] leading-none px-1.5 py-1 rounded border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40'}>
+                      {เหมือนZORT ? <svg aria-hidden width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M1 2h6M1 6h4M1 10h2" /><path d="M3 1v10" /><circle cx="10.5" cy="8" r="2.8" /><path d="M9.3 6.8l2.4 2.4M11.7 6.8l-2.4 2.4" /></svg> : '⇅✕'}
                     </button>
                   </th>
                 </tr>
