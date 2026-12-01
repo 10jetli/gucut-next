@@ -25,6 +25,7 @@ import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { SKIP } from '@/components/ui/ErrorBox'
 import { PageHead, BtnGhost, TableWrap, TH, TD, EmptyState } from '@/components/zort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { อ่านสถานะดันสต็อก, type ผลดันสต็อก } from '@/lib/stock-push-state'
 import { parseUtc, thaiDayTime } from '@/components/zort/DataFreshness'
 
@@ -92,6 +93,10 @@ const GROUPS: { key: string; label: string; spread?: boolean }[] = [
 ]
 /** ช้ากว่านี้ถือว่า "ช้า" — เกณฑ์เดียวกับหน้าสถานะระบบฝั่งหน้าร้าน */
 const SLOW_MS = 2500
+/** 📏 โหมด ZORT: ความกว้างคอลัมน์รายกลุ่ม [ชื่อ, การกระจาย, ⋮] ตาม DOM ZORT /Integration/Main 1 ธ.ค. (กลุ่มไม่มีการกระจาย = 0) */
+const กว้างกลุ่มZ: Record<string, [number, number, number]> = {
+  marketplace: [524, 479, 162], website: [411, 564, 191], social: [961, 0, 204], accounting: [813, 0, 352], warehouse: [813, 0, 352],
+}
 
 /** วันหมดอายุ token — เตือนแรงขึ้นเมื่อใกล้หมด
  *  ⚠️ **หมดอายุแล้ว ≠ พัง** — ตัวต่ออายุอัตโนมัติวิ่งตี 3 ครึ่งทุกวัน
@@ -196,6 +201,9 @@ export default function ConnectionsRegistryPage() {
      อ่าน `?pushstate=1` (อ่านอย่างเดียว · ไม่ยิงแพลตฟอร์ม) · เกณฑ์ "ค้างนาน" ใช้ `ค้างนานเกณฑ์ชั่วโมง` ของท่อ ไม่ตั้งเลขเอง */
   /* ใช้ตัวตัดสินเดียวกับแถบแดงหน้าแรก (lib/stock-push-state.ts) — สองจอจะไม่ตัดสินคนละแบบ */
   const [push, setPush] = useState<ผลดันสต็อก | null>(null)
+  /** ⓘ บนแถวหัวจอ (CEO 02:37 · 07:27): รายละเอียดของเรา (token · ดันสต็อก · สถานะ · ปุ่มตรวจ) — ปุ่มนับคำเตือนสด สีเตือน */
+  const [ดู, setดู] = useState(false)
+  const แสดงเต็ม = !เหมือนZORT || ดู
   useEffect(() => {
     let ยัง = true
     fetch('/api/web/core?pushstate=1').then((r) => r.json())
@@ -225,6 +233,17 @@ export default function ConnectionsRegistryPage() {
     ? data.unchecked
     : all.filter((c) => c.connected === null && !c.retired && !c.timedOut).length
 
+  /** แถวที่มีเรื่องต้องดู — นับบนปุ่ม ⓘ (ไม่เชื่อม/ไม่รู้/ตรวจไม่ทัน · token ≤48 ชม.หรือหมด · ดันสต็อกหยุด) */
+  const เตือนแถว = (c: Conn) => {
+    if (c.retired) return false
+    if (c.timedOut || c.connected !== true) return true
+    const d = parseUtc(c.tokenExpiresAtUtc)
+    if (c.tokenExpired === true || (d && d.getTime() - Date.now() <= 48 * 3600e3)) return true
+    const ch = คีย์ช่องทาง(c.name)
+    return !!(ch && push?.ราย.find((x) => x.ช่องทาง === ch)?.หยุด === true)
+  }
+  const จำนวนเตือน = all.filter(เตือนแถว).length
+
   return (
     <div className="p-4 md:p-6">
       <PageHead
@@ -244,7 +263,13 @@ export default function ConnectionsRegistryPage() {
         }
         actions={
           <>
-            <BtnGhost onClick={load} disabled={loading}>{loading ? 'กำลังตรวจ…' : 'ตรวจอีกครั้ง'}</BtnGhost>
+            {เหมือนZORT && data && (
+              <button type="button" onClick={() => setดู((v) => !v)} aria-expanded={ดู} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37"
+                className={`mr-2 text-[12.5px] hover:underline ${จำนวนเตือน > 0 ? 'text-amber-800 font-semibold' : 'text-gray-500'}`}>
+                {จำนวนเตือน > 0 ? `⚠️ ⓘ ต้องดู ${จำนวนเตือน} รายการ` : 'ⓘ สถานะการเชื่อมต่อ'}
+              </button>
+            )}
+            {แสดงเต็ม && <BtnGhost onClick={load} disabled={loading}>{loading ? 'กำลังตรวจ…' : 'ตรวจอีกครั้ง'}</BtnGhost>}
             <ZortPopupLink คีย์="connection" href="/core/soon/connection-add">เพิ่มการเชื่อมต่อ</ZortPopupLink>
           </>
         }
@@ -279,7 +304,7 @@ export default function ConnectionsRegistryPage() {
           ⚠️ วันที่เทียบ **เลขบนหัวจอสองฝั่งบังเอิญเท่ากันพอดี** ทั้งที่เป็นคนละชุด
              ⇒ ตรงกับกฎใน CLAUDE.md ข้อ 4: ตัวเลขสองแหล่งวางคู่กันโดยไม่บอกว่าต่างกันตรงไหน
                 คนอ่านจะเชื่อว่าเป็นชุดเดียวกันเสมอ — และที่นี่มันเท่ากันพอดีจนไม่มีอะไรสะดุดตาเลย */}
-      {data && !data.skip && (
+      {data && !data.skip && แสดงเต็ม && (
         <ZortLookFold tone="amber" สรุป="⚠️ จำนวนบนจอนี้นับคนละแบบกับจอการเชื่อมต่อของ ZORT">
         <p className="text-[12.5px] mb-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-3 py-2 leading-relaxed">
           ℹ️ <b>เลขบนหัวจอนี้ไม่ใช่เลขเดียวกับ “จำนวน N รายการ” ในจอการเชื่อมต่อของ ZORT</b> — คนละชุดกัน
@@ -299,7 +324,7 @@ export default function ConnectionsRegistryPage() {
       {data && !data.skip && (
         <>
           {/* 🔴 บรรทัดนี้คือสิ่งที่ทำให้จอนี้มีค่ากว่า "ยังไม่มีจอ" — มันคือรายการงานที่เหลือ */}
-          <ZortLookFold
+          {แสดงเต็ม && <ZortLookFold
             เปิดไว้={หลุด.length > 0 || (data.timedOut ?? 0) > 0}
             tone={หลุด.length > 0 ? 'amber' : 'gray'}
             สรุป={หลุด.length > 0 ? '⚠️ มีการเชื่อมต่อหลุดเพราะ token หมดอายุ' : 'ⓘ ผลการตรวจการเชื่อมต่อรอบล่าสุด'}>
@@ -376,7 +401,7 @@ export default function ConnectionsRegistryPage() {
               </>
             )}
           </div>
-          </ZortLookFold>
+          </ZortLookFold>}
 
           {all.length === 0 && (
             <TableWrap>
@@ -398,7 +423,7 @@ export default function ConnectionsRegistryPage() {
                   <table className="w-full min-w-[720px]">
                     <thead className="bg-gray-50 border-b border-gray-200">
                       <tr>
-                        <th className={TH}>
+                        <th className={TH} style={เหมือนZORT && !ดู && กว้างกลุ่มZ[g.key] ? { width: กว้างกลุ่มZ[g.key][0] } : undefined}>
                           {g.label}
                           {'ดิบ' in g && (
                             <span className="ml-2 font-normal text-[11.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5">
@@ -406,20 +431,20 @@ export default function ConnectionsRegistryPage() {
                             </span>
                           )}
                         </th>
-                        <th className={TH} style={{ width: 190 }}>
+                        <th className={TH} style={{ width: เหมือนZORT && !ดู && กว้างกลุ่มZ[g.key] ? กว้างกลุ่มZ[g.key][1] : 190 }}>
                           {g.spread ? 'การกระจายสินค้า' : ''}
                         </th>
-                        <th className={TH} style={{ width: 150 }}>สถานะ</th>
+                        {แสดงเต็ม ? <th className={TH} style={{ width: 150 }}>สถานะ</th> : <th className={TH} style={{ width: กว้างกลุ่มZ[g.key]?.[2] ?? 60 }} aria-label="คำสั่ง" />}
                       </tr>
                     </thead>
                     <tbody>
                       {rows.map((c) => (
-                        <tr key={`${g.key}-${c.name}`} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
+                        <tr key={`${g.key}-${c.name}`} className={`border-b border-gray-100 last:border-0 hover:bg-gray-50 ${แสดงเต็ม ? '' : '[&>td]:!py-[9px]'}`}>{/* ZORT แถวสูง 38 */}
                           <td className={TD}>
                             <span className={c.retired ? 'text-gray-500 line-through' : 'text-blue-600'}>{c.name}</span>
-                            {c.detail && <span className="block text-[11.5px] text-gray-400">{c.detail}</span>}
-                            <TokenExpiry at={c.tokenExpiresAtUtc} expired={c.tokenExpired} />
-                            {(() => {
+                            {แสดงเต็ม && c.detail && <span className="block text-[11.5px] text-gray-400">{c.detail}</span>}
+                            {แสดงเต็ม && <TokenExpiry at={c.tokenExpiresAtUtc} expired={c.tokenExpired} />}
+                            {แสดงเต็ม && (() => {
                               const ch = คีย์ช่องทาง(c.name)
                               if (!ch) return null
                               /* 🔴 เหตุจริงจากตัวต่ออายุ (ท่อเลิกกลืน error แล้ว) — แสดงตามตัวอักษร ไม่แปลเอง */
@@ -454,6 +479,12 @@ export default function ConnectionsRegistryPage() {
                                 : <span className="text-gray-300">—</span>)
                               : null}
                           </td>
+                          {!แสดงเต็ม ? (
+                            <td className={`${TD} text-right !pr-4`}>
+                              <button type="button" onClick={() => setดู(true)} title="ดูสถานะ/รายละเอียดของการเชื่อมต่อนี้" aria-label={`รายละเอียด ${c.name}`}
+                                className={`px-1 text-[16px] leading-none ${เตือนแถว(c) ? 'text-amber-700' : 'text-[#333]'}`}>⋮</button>
+                            </td>
+                          ) : (
                           <td className={TD}>
                             <StatusPill c={c} />
                             {/* ⚠️ ช้าไม่ใช่พัง — โชว์เวลาไว้ให้เห็น แต่ไม่เปลี่ยนสถานะเป็นแดง */}
@@ -463,6 +494,7 @@ export default function ConnectionsRegistryPage() {
                               </span>
                             )}
                           </td>
+                          )}
                         </tr>
                       ))}
                     </tbody>
@@ -472,7 +504,7 @@ export default function ConnectionsRegistryPage() {
             )
           })}
 
-          <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
+          <p className={`text-[12.5px] text-gray-500 mt-2 leading-relaxed ${แสดงเต็ม ? '' : 'hidden'}`}>
             ⚠️ คอลัมน์ <b>การกระจายสินค้า</b> ของ ZORT เขียน 100% ทุกแถว (เขามีระบบแบ่งสต็อกไปรายช่องทาง)
             — ของเรา<b>ยังไม่มีระบบนั้น</b> จึงเป็นขีด · ใส่ 100% ตามเขาก็ได้ แต่นั่นคือการบอกว่ามีระบบที่ไม่มีอยู่
             <br />
