@@ -314,7 +314,7 @@ export default function AccountingDocsPage() {
             {/* 🧩 คำเตือนขอบเขตตัวกรอง (ZORT ไม่มี) ⇒ ⓘ บนแถวหัวจอ ข้อความหลักโชว์โดยไม่ต้องกด (CEO 02:37) */}
             {เหมือนZORT && (
               <button type="button" onClick={() => setดูขอบเขต((v) => !v)} aria-expanded={ดูขอบเขต} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37"
-                className="text-[12.5px] text-amber-800 hover:underline">⚠️ ⓘ ตัวกรองชนิดครอบไม่ครบ</button>
+                className="text-[12.5px] text-amber-800 hover:underline">⚠️ ⓘ กรองไม่ครบ ไฟล์โหลดไม่ได้</button>
             )}
           </>
         }

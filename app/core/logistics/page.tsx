@@ -389,7 +389,7 @@ export default function LogisticsPage() {
             {/* 🧩 หมายเหตุของเรา (ZORT ไม่มี) ⇒ ⓘ บนแถวหัวจอ ข้อความหลักโชว์โดยไม่ต้องกด (CEO 02:37) */}
             {เหมือนZORT && data && (
               <button type="button" onClick={() => setดูหมายเหตุ((v) => !v)} aria-expanded={ดูหมายเหตุ} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37"
-                className="mr-2 text-[12.5px] text-amber-800 hover:underline">⚠️ ⓘ จองขนส่งที่ ZORT</button>
+                className="mr-2 text-[12.5px] text-amber-800 hover:underline">⚠️ ⓘ เลขเทียบ ZORT ตรงไม่ได้</button>
             )}
             <Link href="/core/soon/shipping"
               className={HEAD_BTN_GHOST}>

@@ -143,7 +143,14 @@ export default function CoreCategoriesPage() {
     const พิเศษ = (r: (typeof ลำดับ)[number]) => !!r.name?.includes('ยังไม่ได้จัดหมวด')
     return [...ลำดับ.filter((r) => !พิเศษ(r)), ...ลำดับ.filter(พิเศษ)]
   }, [d, q, เรียง])
-  const เลือก = useRowPick(rows, (r) => String(r.name ?? ''), d)
+  /* 📐 โหมด ZORT: ZORT แบ่งหน้า 20 แถว + ปุ่มเลขหน้า (DOM /Product/Categorylist 1 ธ.ค.: 42 รายการ · หน้า 1 2 3)
+     ข้อมูลทั้งชุดอยู่ในมือแล้ว ⇒ แบ่งหน้าในจอ · การเรียง/ค้นยังคิดบนทั้งชุดเหมือนเดิม */
+  const [หน้าZ, setหน้าZ] = useState(0)
+  const [ต่อหน้าZ, setต่อหน้าZ] = useState(20)
+  useEffect(() => { setหน้าZ(0) }, [q, basis, เรียง, rows.length])
+  const แถวบนจอ = เหมือนZORT ? rows.slice(หน้าZ, หน้าZ + ต่อหน้าZ) : rows
+  /* ติ๊กเลือกทั้งหน้า = เฉพาะแถวที่เห็นในหน้านี้ (ผู้ตรวจ 07:06 P2) */
+  const เลือก = useRowPick(แถวบนจอ, (r) => String(r.name ?? ''), d)
   const { msg: copyMsg, copy: คัดลอก } = useCopyList()
 
   const onhandOf = (r: Row) => (
@@ -177,16 +184,13 @@ export default function CoreCategoriesPage() {
         ย้ายไปติดจุดไว้ที่นั่นแล้ว
      ⇒ ที่นี่แสดง `zortNote` จากท่อแทน ซึ่งอธิบายที่มาของทั้งจอในประโยคเดียว */
   const notFromZort = rows.filter((r) => r.zort === false).length
-  /* 📐 โหมด ZORT: ZORT แบ่งหน้า 20 แถว + ปุ่มเลขหน้า (DOM /Product/Categorylist 1 ธ.ค.: 42 รายการ · หน้า 1 2 3)
-     ข้อมูลทั้งชุดอยู่ในมือแล้ว ⇒ แบ่งหน้าในจอ · การเรียง/ค้นยังคิดบนทั้งชุดเหมือนเดิม */
-  const [หน้าZ, setหน้าZ] = useState(0)
-  const [ต่อหน้าZ, setต่อหน้าZ] = useState(20)
-  useEffect(() => { setหน้าZ(0) }, [q, basis, เรียง, rows.length])
-  const แถวบนจอ = เหมือนZORT ? rows.slice(หน้าZ, หน้าZ + ต่อหน้าZ) : rows
   /** ⓘ บนแถวหัวจอ (CEO 02:37): สรุปรวม + หมายเหตุของเรา — กดแล้วกางที่เดิม · ⚠️ คำเตือนไม่ครบยังโชว์เองเสมอ */
   const [ดูสรุป, setดูสรุป] = useState(false)
   const ครอบไม่ครบ = categoryCoverage({ sumSkus: totalSkus, zortTotal: zort?.zortTotal, noSkuInZort: zort?.noSkuInZort }).state === 'gap'
-  const โชว์สรุป = !เหมือนZORT || ดูสรุป || ครอบไม่ครบ
+  /* คำเตือนในกล่องสรุปต้องโชว์เองทุกแบบ (ผู้ตรวจ 07:06 P2): ไม่ครบ · ตรวจไม่ได้ · มีแถวไม่ได้มาจาก ZORT · ท่อไม่บอกจำนวนหมวด */
+  const covState = categoryCoverage({ sumSkus: totalSkus, zortTotal: zort?.zortTotal, noSkuInZort: zort?.noSkuInZort }).state
+  const มีคำเตือนสรุป = ครอบไม่ครบ || covState === 'unknown' || notFromZort > 0 || (d != null && typeof d.categories !== 'number') || (d != null && typeof d.categories === 'number' && d.categories !== rows.length)
+  const โชว์สรุป = !เหมือนZORT || ดูสรุป || มีคำเตือนสรุป
 
   return (
     <div className="p-4 md:p-6">
