@@ -283,7 +283,8 @@ export default function CoreCustomersPage() {
   // ตั้งต้น = ยอดขาย ตามที่จอ ZORT ขึ้น (#typeoption selected = ยอดขาย · อ่านจอ 16 ต.ค. 2569)
   // ⚠️ ZORT จำตัวกรองที่ใช้ครั้งก่อนได้ (จอยอดขายของเขาค้างช่วง ส.ค. ที่มีคนตั้งไว้) ⇒ ค่านี้อาจเป็นค่าที่ ZORT จำไว้ ไม่ใช่ค่าตั้งต้นจริง
   //    ยืนยันได้ด้วยบัญชี ZORT ที่ไม่เคยเปิดจอนี้ — ยังไม่ได้ทำ
-  const [cardBy, setCardBy] = useState<'people' | 'sales'>('sales')
+  // ✅ CEO 1 ธ.ค. 19:22: โหมด ZORT ใช้ค่าตั้งต้นตามที่ภาพ ZORT เลือกไว้ (ภาพ 29 พ.ย. = จำนวนลูกค้า) · โหมดปกติคงยอดขาย
+  const [cardBy, setCardBy] = useState<'people' | 'sales'>(เหมือนZORT ? 'people' : 'sales')
   const หัววงกลม = cardBy === 'sales' ? 'ยอดขาย' : 'จำนวนลูกค้า'
   /** มุมมองกราฟแนวโน้ม — ZORT `salestypeoption` (จำนวนลูกค้า | ยอดขาย) · แยกจากการ์ดวงกลม เพราะ ZORT ก็แยกสองตัว */
   const [trendBy, setTrendBy] = useState<'people' | 'sales'>('people')
@@ -685,6 +686,37 @@ export default function CoreCustomersPage() {
                       </div>
                       </div>
                       {เหมือนZORT && บรรทัดท้าย}
+                      </div>
+                    )
+                  }
+
+                  /* 📐 โหมดเหมือน ZORT มุมมองจำนวนลูกค้า (ภาพ 29 พ.ย. · CEO 19:22 ค่าตั้งต้น): วงกลมเต็มมี % ในชิ้น · คำอธิบายสีมีแต่ชื่อกลุ่ม
+                     ตัวเลขราย/ไม่รู้วันซื้อครั้งแรก/ข้อจำกัด อยู่หลัง ⓘ (ไม่ลบ) — ผังเดียวกับมุมมองยอดขายข้างบน */
+                  if (เหมือนZORT) {
+                    return (
+                      <div>
+                        <div className="flex flex-wrap md:flex-nowrap items-start gap-6 md:gap-12 md:mt-[63px] md:ml-[26px]">
+                          <ZortPie ขนาด={219} ป้าย="สัดส่วนจำนวนลูกค้าใหม่/ซื้อซ้ำ" ชิ้น={[
+                            { ค่า: nNew, สี: '#8ea8f8' },
+                            { ค่า: nRep, สี: '#f2938c' },
+                          ]} />
+                          <div className="font-['Arial','Boon',sans-serif] text-[12px] leading-[16px] text-[#3e3e3e] space-y-[3px] min-w-0 -mt-px">
+                            <p><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: '#8ea8f8' }} />{LAB_A}
+                              <span className="zort-note-inline"> <b>{nNew.toLocaleString('th-TH')}</b> ราย ({pctNew}%)</span></p>
+                            <p><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: '#f2938c' }} />{LAB_B}
+                              <span className="zort-note-inline"> <b>{nRep.toLocaleString('th-TH')}</b> ราย ({pctRep}%)</span></p>
+                          </div>
+                        </div>
+                        <div className="zort-note mt-4 text-[11.5px] text-gray-400 leading-relaxed">
+                          {(nUnk > 0 || gt) && <p>ไม่รู้วันซื้อครั้งแรก <b>{nUnk.toLocaleString('th-TH')}</b> ราย (หา firstDay ไม่ได้ — ไม่ได้อยู่ในวงกลม)</p>}
+                          {truncated && !groupTotals && (
+                            <p className="text-amber-700">นับจาก {named.length.toLocaleString('th-TH')} รายที่โหลดมาเท่านั้น
+                              {distinctNames !== null && <> (ทั้งช่วงมี {distinctNames.toLocaleString('th-TH')} ราย)</>} — ZORT โชว์ตัวเลขของทั้งชุด เทียบกันตรง ๆ ไม่ได้</p>
+                          )}
+                          {hasZortDef
+                            ? <p>นิยามแบบ ZORT: &ldquo;ใหม่&rdquo; = ซื้อครั้งแรก(ทั้งประวัติ)อยู่ในช่วงที่เลือก{historyFrom && <> · <b className="text-amber-700">ข้อมูลย้อนได้ถึง {thaiDate(historyFrom)}</b> — คนที่เคยซื้อก่อนหน้านั้นจะถูกนับเป็น &ldquo;ใหม่&rdquo; เกินจริง</>}</p>
+                            : <p>นับเฉพาะช่วงที่เลือก — ZORT นับ &ldquo;ใหม่/ซื้อซ้ำ&rdquo; จากประวัติทั้งหมด จึงเทียบตัวเลขกันตรง ๆ ไม่ได้ (นิยามคนละช่วงเวลา)</p>}
+                        </div>
                       </div>
                     )
                   }

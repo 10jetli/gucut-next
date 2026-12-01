@@ -1020,7 +1020,7 @@ export default function SalesReportPage() {
                     {/* 📐 โหมดเหมือน ZORT (ภาพ /Dashboard/SalesReport 20 ต.ค. 2569): การ์ดมีแค่ยอดตัวใหญ่ + ปุ่ม Download
                         ⇒ บรรทัดจำนวนใบ · กล่องใบคืน · ความสดใบคืน · ยอดแบบ ZORT พับรวมไว้บรรทัดเดียว ไม่ลบ
                         🔴 บรรทัดสรุปต้องพูดเรื่องหลักเอง: ยอดนี้ยังไม่หักใบคืน (คนอ่านไม่กดก็ต้องรู้) */}
-                    <ZortLookFold ซ่อนได้ สรุป={<>⚠️ ยอดนี้ยังไม่หักของที่ลูกค้าคืน · จำนวนใบ · ยอดแบบ ZORT</>}>
+                    <ZortLookFold สรุป={<>⚠️ ยอดนี้ยังไม่หักของที่ลูกค้าคืน · จำนวนใบ · ยอดแบบ ZORT</>}>
                     <p className="text-[12.5px] text-gray-500 mt-2">
                       {typeof report.totals?.orders === 'number'
                         ? <>{fmtNum(report.totals.orders)} ใบ</>
