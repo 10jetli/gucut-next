@@ -968,7 +968,7 @@ export default function CoreSalesPage() {
             {/* 🎯 โหมดเหมือน ZORT: ZORT เขียนแค่ "จำนวน N รายการ, มูลค่า… | แพ็คสินค้า" ⇒ ของที่เราเติมยุบเป็น ⓘ
                 ซ่อน ไม่ใช่ลบ — ข้อความเต็มอยู่ใน title · ⚠️ "ยอดเป็นของทั้งช่วงวัน" ไม่ยุบ (เตือนตัวเลขคนละขอบเขต กฎข้อ 4) */}
             {เหมือนZORT && data && (
-              <span className="text-gray-400 cursor-help" title={[
+              <span className="text-gray-400 cursor-help" data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37" title={[
                 typeof เงิน.ยังไม่จ่าย === 'number' && เงิน.ยังไม่จ่าย > 0 ? `ยังไม่จ่ายอีก ${เงิน.ยังไม่จ่าย.toLocaleString('th-TH', { maximumFractionDigits: 2 })} บาท` : '',
                 เงิน.ที่มา === 'status' ? 'นับจากคอลัมน์สถานะใบ ไม่ใช่สถานะชำระเงิน — ท่อรุ่นนี้ยังไม่ส่งของที่ถูก' : '',
                 voided && toneOfStatus(status) !== 'red' ? `รวมใบยกเลิก ${voided.orders.toLocaleString('th-TH')} ใบ ${fmtMoney(voided.amount)}` : '',
@@ -1067,8 +1067,8 @@ export default function CoreSalesPage() {
             {!เหมือนZORT && ตัวเลือกร้านช่องทาง}
             {เหมือนZORT && (
               /* 📏 DOM ZORT 1 ธ.ค.: ป้าย 'โหมด' Kanit 12 #495057 · ปุ่ม 30×27 คู่ — กรวย พื้น #f1f3f5 ขอบ #adb5bd มุม 4 0 0 4 · แว่น พื้นขาว ขอบ #ccc มุม 0 4 4 0 */
-              <span className="inline-flex items-center ml-[33px]">
-                <span className="font-['Kanit',sans-serif] text-[12px] text-[#495057] mr-2">โหมด</span>
+              <span className="inline-flex items-center ml-[25px] mr-[12px]">
+                <span className="font-['Kanit',sans-serif] text-[12px] text-[#495057] mr-3">โหมด</span>
                 <button type="button" onClick={() => เปิดแผง('กรอง')} aria-label="โหมดตัวกรอง" aria-pressed={advOpen && โหมดแผง === 'กรอง'}
                   className={`w-[30px] h-[27px] inline-flex items-center justify-center border rounded-l-[4px] ${โหมดแผง === 'กรอง' ? 'bg-[#f1f3f5] border-[#adb5bd] text-[#868e96]' : 'bg-white border-[#ccc] text-[#333]'}`} /* ZORT: ปุ่มโหมดที่เลือกอยู่ = พื้นเทา (ตรวจ 11:04) */>
                   <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8z" /></svg>
@@ -1244,7 +1244,7 @@ export default function CoreSalesPage() {
           })()}
           {/* ⚠️ เลขทุกตัวบนจอนี้ต้องบอกว่ามาจากกี่ร้าน — ชื่อช่องทางซ้ำกันข้ามร้านได้ */}
           {/* โหมดเหมือน ZORT: บอกร้านบนจอเฉพาะเมื่อกรองร้านเดียว · รวมทุกร้านเป็นค่าตั้งต้น */}
-          {(!เหมือนZORT || store === 'z1' || store === 'z2') && <>{' '}· ร้าน {store === 'z1' ? 'ร้านออนไลน์ (z1)' : store === 'z2' ? 'หน้าร้าน (z2)' : <b>รวมทั้ง 2 ร้าน</b>}</>}
+          {(!เหมือนZORT || store === 'z1' || store === 'z2') && <span data-zone-ink="1" data-zone="ฟีเจอร์เสริมของเรา: ร้าน/เวลาข้อมูลท้ายบรรทัดค้นหา (กติกา CEO 02:37)">{' '}· ร้าน {store === 'z1' ? 'ร้านออนไลน์ (z1)' : store === 'z2' ? 'หน้าร้าน (z2)' : <b>รวมทั้ง 2 ร้าน</b>}</span>}
           {/* 🔴 ประโยคข้างบนพูดจาก **ตัวแปรของจอ** ไม่ใช่จากคำตอบของท่อ
               ⇒ วันที่ท่อเมิน `store` ประโยคนี้จะยังเขียนว่า "หน้าร้าน" อย่างมั่นใจ
               ยิงยืนยัน 17 ก.ย. 2569: เส้นนี้ echo `store` กลับมา และ **ไม่ส่ง/ส่ง all ⇒ `null` = ทุกร้าน**
@@ -1258,7 +1258,7 @@ export default function CoreSalesPage() {
               (กับดักเดียวกับ 1,926 vs 319 ของ Shopee เมื่อบ่าย — เลขคนละคำถามเอามาเทียบกัน) */}
           {!เหมือนZORT && <>{' '}· <b>เลขบนแท็บนับเฉพาะช่วงวันที่นี้</b> ไม่ใช่ทั้งคลัง</>}
           {/* 🎯 โหมดเหมือน ZORT: ZORT มีบรรทัด "ค้นหา:" บรรทัดเดียว ⇒ เวลาข้อมูลมาต่อท้ายบรรทัดนี้แทนกินอีกแถว (ตอนข้อมูลเก่าเกิน DataFreshness ยังโชว์เต็มเอง) */}
-          {เหมือนZORT && <>{' · '}<DataFreshness freshness={data?.freshness} everyMinutes={60} scheduleNote="นาทีที่ 13" /></>}
+          {เหมือนZORT && <span data-zone-ink="1" data-zone="ฟีเจอร์เสริมของเรา: ร้าน/เวลาข้อมูลท้ายบรรทัดค้นหา (กติกา CEO 02:37)">{' · '}<DataFreshness freshness={data?.freshness} everyMinutes={60} scheduleNote="นาทีที่ 13" /></span>}
         </div>
       )}
 
@@ -1308,7 +1308,7 @@ export default function CoreSalesPage() {
             {เหมือนZORT && หมายเหตุแท็บ.length > 0 && (
               /* 📱 กดเปิดอ่านได้ (เดิมอ่านได้แค่ hover — มือถือเปิดไม่ได้ · ผิดกฎคำเตือนห้ามซ่อนใน hover) */
               <details className="relative text-[11.5px] text-gray-400 shrink-0">
-                <summary className="cursor-pointer select-none list-none">ⓘ หมายเหตุ {หมายเหตุแท็บ.length} ข้อ</summary>
+                <summary className="cursor-pointer select-none list-none" data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37">ⓘ หมายเหตุ {หมายเหตุแท็บ.length} ข้อ</summary>
                 <div className="absolute right-0 z-20 mt-1 w-[320px] max-w-[80vw] bg-white border border-gray-200 rounded shadow p-2.5 text-[12px] text-gray-700 space-y-1.5">
                   {หมายเหตุแท็บ.map((t) => <p key={t}>{t}</p>)}
                 </div>
@@ -1455,7 +1455,7 @@ export default function CoreSalesPage() {
                       (`whitespace-nowrap` ที่หัวคอลัมน์ + ช่องว่าง `px-3` × 11 คอลัมน์ + เนื้อที่ไม่ตัดบรรทัด)
                    ⇒ ⇒ เก็บ 880 ไว้เพราะเป็นเพดานล่างที่ตรงกับต้นแบบ **แต่ห้ามอ่านว่าแก้ปัญหาแล้ว**
                    📌 งานต่อ: ทำให้เซลล์ตัดบรรทัดได้แบบ ZORT แล้ววัดซ้ำ — เป้าคือ `ชำระเงิน` ต้องอยู่ในจอ */}
-            <table className="w-full min-w-[880px]">
+            <table className={`w-full min-w-[880px] ${เหมือนZORT ? 'xl:table-fixed' : ''}`}>{/* โหมด ZORT จอกว้าง: ตรึงกว้างตาม ZORT (ไม่งั้นคอลัมน์วันที่ขยายเอง 66→94) */}
               {/* 🔃 หัวคอลัมน์ที่ **จอ ZORT กดเรียงได้** มี tooltip บอกว่าของเรายังเรียงไม่ได้
                   (ยิงทดสอบ 16 ก.ย. 2569: ท่อเส้นนี้เมิน `sort=` ทุกค่า รวมค่ามั่ว ⇒ ทำปุ่มไว้ = ปุ่มหลอก)
                   ⚠️ ลอกไปใช้จออื่นได้เฉพาะคอลัมน์ที่ **ไปวัดจอ ZORT มาแล้วจริง ๆ** ห้ามเดา */}
@@ -1466,24 +1466,25 @@ export default function CoreSalesPage() {
                       ✅ ยืนยันด้วย DOM /Sell/list 21 ต.ค. 2569: # ที่ x230 · ช่องติ๊ก x261
                       📏 โหมดเหมือน ZORT: ความกว้างคอลัมน์ตาม DOM ZORT ที่ 1280 (# 31 · ติ๊ก 22 · วันที่ 74 · รายการ 138 · ลูกค้า 162 · ช่องทาง 149
                          · บริการขนส่ง 68 · วันส่ง 83 · มูลค่า 50 · สถานะ 67 · ชำระ 75) — ค่าแนะนำ เนื้อที่ยาวกว่ายังขยายได้ */}
-                  <th className={TH_NO} style={{ width: เหมือนZORT ? 31 : 44 }}>#</th>
+                  {/* 📏 กว้างคอลัมน์ตาม DOM ZORT /Sell/list 1 ธ.ค. (REA ev_8c9d5ad5): 25·22·66·164·152·225·92·84·63·79·93·61·40 */}
+                  <th className={TH_NO} style={{ width: เหมือนZORT ? 25 : 44 }}>#</th>
                   <th className={TH_CHECK} style={{ width: เหมือนZORT ? 22 : 34 }}>
                     <RowCheck label="เลือกทั้งหน้า"
                       checked={rows.length > 0 && picked.length === rows.length}
                       indeterminate={picked.length > 0 && picked.length < rows.length}
                       onChange={(v) => setPicked(v ? rows.map((r) => r.id) : [])} />
                   </th>
-                  <th className={TH} style={กว้างZ(74)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={กว้างZ(138)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={กว้างZ(162)}><SortHead label="ลูกค้า" field="customer" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={กว้างZ(149)}><SortHead label="ช่องทาง" field="channel" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={กว้างZ(66)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={กว้างZ(164)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={กว้างZ(152)}><SortHead label="ลูกค้า" field="customer" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={กว้างZ(225)}><SortHead label="ช่องทาง" field="channel" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   {/* ZORT หัวนี้ตัดสองบรรทัด บริการ/ขนส่ง ในคอลัมน์ 68 ⇒ หัวตารางสูง ~63 (ของเราบรรทัดเดียว ดันคอลัมน์กว้าง 71) */}
-                  <th className={เหมือนZORT ? `${TH} !whitespace-nowrap` : TH} style={กว้างZ(68)}>บริการขนส่ง</th>
-                  <th className={TH} style={กว้างZ(83)}><SortHead label="วันส่งสินค้า" field="shipDate" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={THR} style={กว้างZ(50)}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={THC} style={กว้างZ(67)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={THC} style={กว้างZ(75)}><SortHead label="ชำระเงิน" field="payStatus" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  {เหมือนZORT && <th className={TH} style={{ width: 52 }} aria-label="การชำระเงินและลิงก์"></th>}
+                  <th className={เหมือนZORT ? `${TH} !whitespace-nowrap` : TH} style={กว้างZ(92)}>บริการขนส่ง</th>
+                  <th className={TH} style={กว้างZ(84)}><SortHead label="วันส่งสินค้า" field="shipDate" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={THR} style={กว้างZ(63)}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={THC} style={กว้างZ(79)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={THC} style={กว้างZ(93)}><SortHead label="ชำระเงิน" field="payStatus" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  {เหมือนZORT && <th className={TH} style={{ width: 61 }} aria-label="การชำระเงินและลิงก์"></th>}
                   <th className={TH} style={{ width: 40 }}></th>
                 </tr>
               </thead>
@@ -1587,7 +1588,10 @@ export default function CoreSalesPage() {
                     <td className={TD_DATE} title={เหมือนZORT && r.ship_date ? thaiDate(r.ship_date) : undefined}>
                       {r.ship_date ? (เหมือนZORT
                         ? <span className={สีวันส่งZORT(String(r.ship_date).slice(0, 10))}>{วันส่งแบบZORT(String(r.ship_date).slice(0, 10))}</span>
-                        : thaiDate(r.ship_date)) : <span className="text-gray-300">—</span>}
+                        : thaiDate(r.ship_date)) : เหมือนZORT
+                          /* ZORT (ภาพ 1 ธ.ค. REA ev_0e8b4856): ไม่มีวันส่ง = ลิงก์จาง '✎ แก้ไข' · ของเราอ่านอย่างเดียว ⇒ ปิดไว้พร้อมเหตุ */
+                          ? <span aria-disabled="true" className="text-[11px] text-[#adb5bd] cursor-not-allowed" title="ยังไม่มีวันส่งสินค้า — แก้ได้ที่ ZORT (จอนี้อ่านอย่างเดียว)">✎ แก้ไข</span>
+                          : <span className="text-gray-300">—</span>}
                       {(r.is_cod === 1 || r.is_cod === true) && (
                         <div className="mt-0.5"><span className={COD_BADGE}>COD</span></div>
                       )}
