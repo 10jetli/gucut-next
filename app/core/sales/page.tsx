@@ -926,7 +926,10 @@ export default function CoreSalesPage() {
               /* 📐 โหมดเหมือน ZORT: หัวจอ ZORT = 'มูลค่าทั้งหมด' (ยอดทุกใบในชุด) · ท่อส่ง totalAmount มา ⇒ ใช้ตรง ๆ · ยอดจ่ายแล้วอยู่ใน title */
               : เหมือนZORT && typeof (data as { totalAmount?: number }).totalAmount === 'number'
                 ? <span title={typeof เงิน.จ่ายแล้ว === 'number' ? `จ่ายแล้ว ${เงิน.จ่ายแล้ว.toLocaleString('th-TH', { maximumFractionDigits: 2 })} บาท` : undefined}>
-                    {summaryLine(data.total, (data as { totalAmount: number }).totalAmount)}</span>
+                    {/* 📏 DOM ZORT /Sell/list 1 ธ.ค.: ตัวเลขเป็น Lato 16 ในประโยค Kanit · ไม่รู้จำนวน = ใช้ summaryLine เดิม (บอกว่าเซิร์ฟเวอร์ไม่ส่ง) */}
+                    {typeof data.total === 'number'
+                      ? <>จำนวน <span className="font-['Lato','Boon',sans-serif]">{data.total.toLocaleString('th-TH')}</span> รายการ, มูลค่าทั้งหมด <span className="font-['Lato','Boon',sans-serif]">{(data as { totalAmount: number }).totalAmount.toLocaleString('th-TH', { maximumFractionDigits: 2 })}</span> บาท</>
+                      : summaryLine(data.total, (data as { totalAmount: number }).totalAmount)}</span>
               : typeof เงิน.จ่ายแล้ว === 'number'
                 ? (
                   <>
@@ -958,7 +961,7 @@ export default function CoreSalesPage() {
                 {' '}(รวมใบยกเลิก {voided.orders.toLocaleString('th-TH')} ใบ {fmtMoney(voided.amount)})
               </span>
             )}
-            {' | '}
+            {เหมือนZORT ? <span className="font-light">{' | '}</span> : ' | '}
             {/* ZORT มีลิงก์ "แพ็คสินค้า" ตรงนี้ (ภาพ 01-รายการขาย.jpg) */}
             {/* ✅ ชี้ไปจอจริงแล้ว 6 ก.ย. 2569 — เดิมชี้ไปหน้า "ยังไม่ได้ทำ" ทั้งที่จอมีแล้ว
                 ⚠️ เจอตอนเปิดจอด้วยเบราว์เซอร์ ไม่ใช่จากการอ่านโค้ด
@@ -1544,7 +1547,8 @@ export default function CoreSalesPage() {
                             return (
                               <span key={k} title={k === 'Label' ? 'สถานะพิมพ์ Label — API ของ ZORT ไม่ส่งมา'
                                 : r.docKinds ? (มี ? `ออก ${k} แล้ว` : `ยังไม่ออก ${k}`) : 'ไม่รู้สถานะเอกสารของใบนี้ — API ของ ZORT ส่งเฉพาะใบเก่า'}
-                                className={`text-[9px] leading-[14px] px-1 rounded-sm border ${มี ? 'border-gray-400 text-gray-700' : 'border-gray-200 text-gray-300'}`}>{k === 'DO' ? 'D/O' : k}</span>
+                                /* 📏 DOM ZORT /Sell/list 1 ธ.ค.: Boon 8 #ced4da พื้นขาว มุม 10 ช่องใน 3/7 ไม่มีขอบ (ยังไม่ออก) */
+                                className={`text-[8px] leading-[8px] px-[7px] py-[3px] rounded-[10px] bg-white ${มี ? 'text-[#868e96]' : 'text-[#ced4da]'}`}>{k === 'DO' ? 'D/O' : k}</span>
                             )
                           })}
                         </span>
@@ -1598,7 +1602,8 @@ export default function CoreSalesPage() {
                     </td>
                     <td className={`${TDR} ${เหมือนZORT ? "font-['Lato','Boon',sans-serif]" : ''}`}>{fmtMoney(r.amount)}</td>
                     <td className={TDC}>
-                      <Pill tone={toneOfStatus(r.status)}>{statusTh(r.status)}</Pill>
+                      {/* ZORT: ป้ายสถานะสีส้ม (รอโอน ฯลฯ) ตัวหนังสือขีดเส้นใต้ (DOM 1 ธ.ค. <u>) */}
+                      <Pill tone={toneOfStatus(r.status)}>{เหมือนZORT && toneOfStatus(r.status) === 'orange' ? <u>{statusTh(r.status)}</u> : statusTh(r.status)}</Pill>
                       {/* โหมดเหมือน ZORT: คลังกับไอคอน 🚚 อยู่บรรทัดเดียวกันใต้ป้าย ⇒ ขึ้นบรรทัดใหม่ตรงนี้ครั้งเดียว */}
                       {เหมือนZORT && <br />}
                       {r.warehouse_code && (
@@ -1653,7 +1658,7 @@ export default function CoreSalesPage() {
                         </span>
                       )}
                     </td>
-                    <td className={TDC}>
+                    <td className={`${TDC} ${เหมือนZORT && /pending|partial/i.test(String(r.pay_status ?? '')) ? '[&>span]:underline' : ''}`}>
                       {r.pay_status
                         ? <PaymentPill value={r.pay_status} />
                         : <span className="text-gray-300">—</span>}
