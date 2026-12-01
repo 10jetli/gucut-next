@@ -258,7 +258,7 @@ function หัวZ({ children, ห่างบน }: { children: React.ReactNod
 function แถวZORT({ ป้าย, children, สูง = 47 }: { ป้าย: string; children: React.ReactNode; สูง?: number }) {
   return (
     <div className="flex items-start gap-0" style={{ height: สูง }}>
-      <span className="w-[172px] pl-[20px] shrink-0 font-['Boon',sans-serif] text-[16px] font-medium leading-[23px]">{ป้าย}</span>
+      <span className="w-[158px] xl:w-[172px] xl:pl-[20px] shrink-0 font-['Boon',sans-serif] text-[16px] font-medium leading-[23px]">{ป้าย}</span>
       <div>{children}</div>
     </div>
   )

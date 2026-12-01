@@ -186,9 +186,11 @@ export default function CoreCategoriesPage() {
   const notFromZort = rows.filter((r) => r.zort === false).length
   /** ⓘ บนแถวหัวจอ (CEO 02:37): สรุปรวม + หมายเหตุของเรา — กดแล้วกางที่เดิม · ⚠️ คำเตือนไม่ครบยังโชว์เองเสมอ */
   const [ดูสรุป, setดูสรุป] = useState(false)
-  const ครอบไม่ครบ = categoryCoverage({ sumSkus: totalSkus, zortTotal: zort?.zortTotal, noSkuInZort: zort?.noSkuInZort }).state === 'gap'
+  /* คำเตือนนับจากทั้งชุดก่อนกรองคำค้น (ผู้ตรวจ 09:08 — totalSkus บวกจากแถวที่กรองแล้ว พิมพ์ค้นจะกลายเป็น 'ไม่ครบ' ปลอม) */
+  const skuทั้งชุด = (Array.isArray(d?.rows) ? d!.rows! : []).reduce((a, r) => a + (Number(r.skus) || 0), 0)
+  const ครอบไม่ครบ = categoryCoverage({ sumSkus: skuทั้งชุด, zortTotal: zort?.zortTotal, noSkuInZort: zort?.noSkuInZort }).state === 'gap'
   /* คำเตือนในกล่องสรุปต้องโชว์เองทุกแบบ (ผู้ตรวจ 07:06 P2): ไม่ครบ · ตรวจไม่ได้ · มีแถวไม่ได้มาจาก ZORT · ท่อไม่บอกจำนวนหมวด */
-  const covState = categoryCoverage({ sumSkus: totalSkus, zortTotal: zort?.zortTotal, noSkuInZort: zort?.noSkuInZort }).state
+  const covState = categoryCoverage({ sumSkus: skuทั้งชุด, zortTotal: zort?.zortTotal, noSkuInZort: zort?.noSkuInZort }).state
   /* นับจากแถวทั้งชุดก่อนกรองคำค้น (ผู้ตรวจ 07:37 P2) — พิมพ์ค้นแล้วกล่องต้องไม่กางเองเพราะแถวน้อยลง */
   const แถวทั้งชุด = Array.isArray(d?.rows) ? d!.rows! : []
   const ไม่ได้มาจากZORTทั้งชุด = แถวทั้งชุด.filter((r) => r.zort === false).length
@@ -491,7 +493,7 @@ export default function CoreCategoriesPage() {
                   /* 🔑 คิดที่ lib/category-net.ts ที่เดียว แล้วจอแค่เอามาแสดง
                      ⇒ ตัวทดสอบเรียก **ฟังก์ชันตัวเดียวกับที่จอใช้** ไม่ใช่เลียนแบบตรรกะ
                         (บทเรียนเช้าวันเดียวกัน: เทสที่เลียนแบบ เขียวทั้งที่ของพัง) */
-                  const cov = categoryCoverage({ sumSkus: totalSkus, zortTotal: zort?.zortTotal, noSkuInZort: zort?.noSkuInZort })
+                  const cov = categoryCoverage({ sumSkus: skuทั้งชุด, zortTotal: zort?.zortTotal, noSkuInZort: zort?.noSkuInZort })
                   if (cov.state === 'unknown') {
                     /* สามสถานะ: ตรวจได้ · ตรวจไม่ได้ · ไม่ตรง — ห้ามยุบ "ตรวจไม่ได้" เป็น "ผ่าน" */
                     return <span className="text-gray-500"> · ⏳ ยังเทียบกับจำนวนสินค้าใน ZORT ไม่ได้ (ไม่ได้ตัวเลขฝั่ง ZORT มา)</span>
