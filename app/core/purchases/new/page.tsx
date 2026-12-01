@@ -121,16 +121,8 @@ function NewPurchaseOrderInner() {
     } catch (e) { setErr(String(e instanceof Error ? e.message : e)) } finally { setBusy(false) }
   }, [vendor, note, clean, ref, sig, quick, priced, total, paid, paymentMethod])
 
-  return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px]' : 'max-w-[900px]'}`}>
-      {/* ZORT มีลิงก์ย้อนกลับเหนือหัวจอ (อ่านจอจริง 29 พ.ย. 2569) */}
-      {เหมือนZORT && <Link href="/core/purchases" className="text-[12.5px] text-[#337ab7] hover:underline">‹ รายการซื้อ</Link>}
-      <PageHead
-        title={quick ? (เหมือนZORT ? 'สร้างรายการซื้ออย่างง่าย' : 'สร้างใบสั่งซื้ออย่างง่าย') : (เหมือนZORT ? 'สร้างรายการซื้อ' : 'สร้างใบสั่งซื้อ')}
-        summary={<>สร้างใบใน ZORT โดยตรง{' | '}<span className="text-gray-400">เลขอ้างอิงใบนี้: <b>{ref}</b> (กันการส่งซ้ำ)</span></>}
-        actions={เหมือนZORT ? undefined : <Link href="/core/purchases" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับรายการซื้อ</Link>}
-      />
-
+  /* 🔴 คำเตือนส่งจริง (ห้ามซ่อน) — โหมด ZORT วางท้ายแถวหัวจอ (หัวจอ ZORT ไม่มีบรรทัดใต้ชื่อ) · โหมดปกติอยู่ใต้หัวจอเหมือนเดิม */
+  const คำเตือนใบซื้อ = (
       <ZortLookFold tone="amber" สรุป="🔴 ใบที่ส่งเข้า ZORT แล้วแก้ไม่ได้ ต้องกดทดลองส่งให้ผ่านก่อนทุกครั้ง">
       <div className="text-[12.5px] text-red-900 bg-red-50 border border-red-300 rounded-md px-3.5 py-2.5 mb-4 leading-relaxed">
         🔴 <b>ZORT ไม่มีเส้นแก้ใบสั่งซื้อที่ส่งแล้ว</b> — ส่งพลาดแก้ไม่ได้ ต้อง<b>ยกเลิกทั้งใบ</b>แล้วทำใหม่
@@ -145,6 +137,24 @@ function NewPurchaseOrderInner() {
         {' '}<b>โหมดอย่างง่ายยังปิด</b> (บันทึกเป็นสำเร็จ รับของเข้าคลังทันที)
       </div>
       </ZortLookFold>
+  )
+  return (
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px]' : 'max-w-[900px]'}`}>
+      {/* ZORT มีลิงก์ย้อนกลับเหนือหัวจอ (อ่านจอจริง 29 พ.ย. 2569) */}
+      {เหมือนZORT && <Link href="/core/purchases" className="text-[12.5px] text-[#337ab7] hover:underline">‹ รายการซื้อ</Link>}
+      <PageHead
+        title={quick ? (เหมือนZORT ? 'สร้างรายการซื้ออย่างง่าย' : 'สร้างใบสั่งซื้ออย่างง่าย') : (เหมือนZORT ? 'สร้างรายการซื้อ' : 'สร้างใบสั่งซื้อ')}
+        summary={เหมือนZORT ? undefined : <>สร้างใบใน ZORT โดยตรง{' | '}<span className="text-gray-400">เลขอ้างอิงใบนี้: <b>{ref}</b> (กันการส่งซ้ำ)</span></>}
+        actions={เหมือนZORT ? (
+          <span data-zone-ink="เลขอ้างอิงกันส่งซ้ำ + คำเตือนส่งจริง + ทางลัดแบบง่ายของเรา" className="block text-right text-[12.5px] text-gray-400 max-w-[620px]">
+            สร้างใบใน ZORT โดยตรง · เลขอ้างอิง <b>{ref}</b> (กันส่งซ้ำ)
+            {!quick && <> · <Link href="/core/purchases/new?quick=1" className="text-[#337ab7] hover:underline">สร้างอย่างง่าย</Link></>}
+            {คำเตือนใบซื้อ}
+          </span>
+        ) : <Link href="/core/purchases" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับรายการซื้อ</Link>}
+      />
+
+      {!เหมือนZORT && คำเตือนใบซื้อ}
 
       {quick ? (
         <div className="bg-amber-50 border border-amber-300 rounded-md p-4 mb-3">
@@ -169,7 +179,7 @@ function NewPurchaseOrderInner() {
           </div>
         </div>
       ) : (
-        <p className="text-[12.5px] text-gray-500 mb-3">
+        เหมือนZORT ? null : <p className="text-[12.5px] text-gray-500 mb-3">
           อยากบันทึกว่าได้ของและจ่ายเงินแล้วในใบเดียว ใช้{' '}
           <Link href="/core/purchases/new?quick=1" className="text-[#337ab7] hover:underline">สร้างอย่างง่าย</Link>
         </p>
@@ -179,26 +189,31 @@ function NewPurchaseOrderInner() {
         /* 📐 โหมดเหมือน ZORT: ผังฟอร์ม /Buy/Add (อ่านช่องจากจอจริง 20 ต.ค. 2569 · ไม่กรอก ไม่กดบันทึก)
              ซ้าย ข้อมูล: รายการ · วันที่ · อ้างอิง · ประเภทภาษี  ·  ขวา ผู้ติดต่อ: ชื่อ · รหัส · เบอร์ · อีเมล · ที่อยู่
            ช่องที่ใช้ได้เป็น state ตัวเดิม (vendor · note) — body ที่ส่ง addpo ไม่เปลี่ยน · ช่องที่ยังส่งไม่ได้วาดไว้แต่ปิด */
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[30px] mb-[30px]">
-          <section className="bg-white rounded-[6px] p-6 shadow-[0_3px_6px_#4165ed1a]">
+        <div className="mb-[30px]">
+          {/* 📐 ภาพ 29 พ.ย.: ZORT /Buy/Add วาง ข้อมูล | ผู้ติดต่อ ในการ์ดเดียวสองคอลัมน์ (ผังเดียวกับ /Sell/Add) · ป้ายเริ่ม 50 · ขวาเริ่ม ~634 */}
+          <section className="bg-white rounded-[6px] p-6 lg:!pl-[50px] lg:!pt-[19px] shadow-[0_3px_6px_#4165ed1a] grid lg:grid-cols-[560px_1fr] gap-x-6">
+          <div>
             <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
-            <ยังส่งไม่ได้ label="รายการ" />
-            <ยังส่งไม่ได้ label="วันที่" />
-            <ยังส่งไม่ได้ label="อ้างอิง" />
-            <ยังส่งไม่ได้ label="ประเภทภาษี" />
-            <แถวZ label="หมายเหตุ"><input value={note} onChange={(e) => setNote(e.target.value)}
+            <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภท"><span className="block pt-2 text-[13px]">ซื้อสินค้าเข้า</span></แถวZ>
+            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รายการ" />
+            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="วันที่" />
+            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="อ้างอิง" />
+            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภทภาษี" />
+            <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="หมายเหตุ"><input value={note} onChange={(e) => setNote(e.target.value)}
                 className={FORM_INPUT} placeholder="ไม่ใส่ก็ได้" /></แถวZ>
-          </section>
-          <section className="bg-white rounded-[6px] p-6 shadow-[0_3px_6px_#4165ed1a]">
+          </div>
+          <div>
             <หัวมีไอคอน รูป="👤">ผู้ติดต่อ</หัวมีไอคอน>
-            <แถวZ label="ชื่อผู้ติดต่อ"><input value={vendor} onChange={(e) => setVendor(e.target.value)}
+            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภทผู้เสียภาษี" />
+            <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ชื่อผู้ติดต่อ"><input value={vendor} onChange={(e) => setVendor(e.target.value)}
                 className={FORM_INPUT} placeholder="ไม่ใส่ก็ได้" /></แถวZ>
-            <ยังส่งไม่ได้ label="รหัสผู้ติดต่อ" />
-            <ยังส่งไม่ได้ label="เบอร์โทรศัพท์ผู้ติดต่อ" />
-            <ยังส่งไม่ได้ label="อีเมลผู้ติดต่อ" />
-            <ยังส่งไม่ได้ label="ที่อยู่ผู้ติดต่อ" />
+            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รหัสผู้ติดต่อ" />
+            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="เบอร์โทรศัพท์ผู้ติดต่อ" />
+            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="อีเมลผู้ติดต่อ" />
+            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ที่อยู่ผู้ติดต่อ" />
+          </div>
           </section>
-          <p className="lg:col-span-2 -mt-4 text-[11.5px] text-gray-500">ช่องสีเทา = ยังส่งไม่ได้ · {เหตุช่องใบซื้อ} · ช่องทางจัดส่ง/วันที่ส่งสินค้า/Tracking No./ส่วนลด/ภาษีมูลค่าเพิ่ม ของ ZORT ก็ยังส่งไม่ได้ด้วยเหตุเดียวกัน</p>
+          <p className="zort-note mt-2 text-[11.5px] text-gray-500">ช่องสีเทา = ยังส่งไม่ได้ · {เหตุช่องใบซื้อ} · ช่องทางจัดส่ง/วันที่ส่งสินค้า/Tracking No./ส่วนลด/ภาษีมูลค่าเพิ่ม ของ ZORT ก็ยังส่งไม่ได้ด้วยเหตุเดียวกัน</p>
         </div>
       ) : (
       <div className="bg-white border border-gray-200 rounded-md p-4 mb-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
