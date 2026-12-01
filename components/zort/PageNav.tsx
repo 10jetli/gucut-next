@@ -70,7 +70,8 @@ function pagesZORT(cur: number, last: number): (number | '…')[] {
   const first = Array.from({ length: Math.min(10, last) }, (_, i) => s0 + i)
   let m = Math.floor(last / 2) + 1
   if (m <= first[first.length - 1]) m = first[first.length - 1] + 1
-  const set = new Set<number>([...first, m, m + 1, last - 2, last - 1, last].filter((p) => p >= 1 && p <= last))
+  /* หน้า 1 อยู่ในชุดเสมอ (ผู้ตรวจ 08:07 P1 — อยู่หน้าลึก ๆ แล้วต้องกลับหน้าแรกได้ในคลิกเดียว) */
+  const set = new Set<number>([1, ...first, m, m + 1, last - 2, last - 1, last].filter((p) => p >= 1 && p <= last))
   const ps = Array.from(set).sort((a, b) => a - b)
   const out: (number | '…')[] = []
   ps.forEach((p, i) => { if (i > 0 && p - ps[i - 1] > 1) out.push('…'); out.push(p) })
@@ -87,7 +88,7 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
 
   if (เหมือนZORT && ผังZORT) return (
     <div className="flex w-full items-center justify-between gap-3">
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center gap-1">
         {/* ZORT: 0 รายการ = ไม่มีปุ่มเลขหน้าเลย (จอ /ZDocument/list · /MarketplaceProduct ว่าง 1 ธ.ค.) */}
         {last !== null && total !== 0 && pagesZORT(cur, last).map((p, i) => (
           p === '…'

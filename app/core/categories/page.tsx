@@ -189,7 +189,10 @@ export default function CoreCategoriesPage() {
   const ครอบไม่ครบ = categoryCoverage({ sumSkus: totalSkus, zortTotal: zort?.zortTotal, noSkuInZort: zort?.noSkuInZort }).state === 'gap'
   /* คำเตือนในกล่องสรุปต้องโชว์เองทุกแบบ (ผู้ตรวจ 07:06 P2): ไม่ครบ · ตรวจไม่ได้ · มีแถวไม่ได้มาจาก ZORT · ท่อไม่บอกจำนวนหมวด */
   const covState = categoryCoverage({ sumSkus: totalSkus, zortTotal: zort?.zortTotal, noSkuInZort: zort?.noSkuInZort }).state
-  const มีคำเตือนสรุป = ครอบไม่ครบ || covState === 'unknown' || notFromZort > 0 || (d != null && typeof d.categories !== 'number') || (d != null && typeof d.categories === 'number' && d.categories !== rows.length)
+  /* นับจากแถวทั้งชุดก่อนกรองคำค้น (ผู้ตรวจ 07:37 P2) — พิมพ์ค้นแล้วกล่องต้องไม่กางเองเพราะแถวน้อยลง */
+  const แถวทั้งชุด = Array.isArray(d?.rows) ? d!.rows! : []
+  const ไม่ได้มาจากZORTทั้งชุด = แถวทั้งชุด.filter((r) => r.zort === false).length
+  const มีคำเตือนสรุป = ครอบไม่ครบ || covState === 'unknown' || ไม่ได้มาจากZORTทั้งชุด > 0 || (d != null && typeof d.categories !== 'number') || (d != null && typeof d.categories === 'number' && d.categories !== แถวทั้งชุด.length)
   const โชว์สรุป = !เหมือนZORT || ดูสรุป || มีคำเตือนสรุป
 
   return (

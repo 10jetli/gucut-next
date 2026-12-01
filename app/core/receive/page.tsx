@@ -132,7 +132,7 @@ export default function ReceivePage() {
 
   const find = useCallback(async () => {
     const term = q.trim()
-    if (!term) { if (เหมือนZORT) setErr('กรอกหมายเลขใบโอนหรือเลขอ้างอิงก่อน'); return }  // โหมด ZORT ปุ่มกดได้เสมอแบบ ZORT ⇒ กดตอนว่างต้องบอก ไม่เงียบ
+    if (!term) { if (เหมือนZORT) { setErr('กรอกหมายเลขใบโอนหรือเลขอ้างอิงก่อน'); setNotFound(false); setDetail(null); setSrc(null); setMirrorStore(null) } return }  // ล้างผลใบเก่าด้วย (ผู้ตรวจ 07:37 P3)  // โหมด ZORT ปุ่มกดได้เสมอแบบ ZORT ⇒ กดตอนว่างต้องบอก ไม่เงียบ
     setBusy(true); setErr(''); setNotFound(false); setDetail(null); setSrc(null); setMirrorStore(null)
     try {
       /* ① ลองดึงสดจาก ZORT ก่อน — ได้บรรทัดสินค้ากับเลขพัสดุมาด้วย
@@ -261,7 +261,7 @@ export default function ReceivePage() {
   }, [doc, lines])
 
   return (
-    <div className={เหมือนZORT ? 'pt-4 md:pt-6 pb-6' : 'p-4 md:p-6 max-w-[880px]'}>{/* โหมด ZORT: การ์ดกว้างเต็มกรอบ 1141 (ภาพ 29 พ.ย. 150→1290) — ไม่มีช่องในซ้ายขวา */}
+    <div className={เหมือนZORT ? 'pt-4 md:pt-6 pb-6' : 'p-4 md:p-6 max-w-[880px]'}>{/* มือถือ: กรอบแม่ (AppShell จอเต็ม) มี px-4 อยู่แล้ว */}{/* โหมด ZORT: การ์ดกว้างเต็มกรอบ 1141 (ภาพ 29 พ.ย. 150→1290) — ไม่มีช่องในซ้ายขวา */}
       {/* โหมดเหมือน ZORT: ZORT ไม่มีหัวจอ (เปิดเป็นหน้าเต็มของตัวเอง) ⇒ ซ่อนหัวจอ · ปุ่มเริ่มใบใหม่ยังอยู่ (ย้ายมาเหนือแถบขั้น) */}
       {เหมือนZORT ? (step > 0 && (
         <div className="flex justify-end mb-3">

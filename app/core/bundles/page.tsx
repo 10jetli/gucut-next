@@ -688,8 +688,8 @@ export default function CoreBundlesPage() {
 
           {fresh.state === 'ok' && (!เหมือนZORT || ดูหมายเหตุ) && <div className="mt-4">{กล่องสูตร}</div>}
 
-          {/* บรรทัด Marketplace: โหมด ZORT พับหลัง ⓘ ยกเว้นมีเจ้าที่เช็คไม่ได้ (คำเตือนต้องเห็นเอง) */}
-          {(!เหมือนZORT || ดูหมายเหตุ || (data.marketplacesFailed && Object.keys(data.marketplacesFailed).length > 0)) && <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
+          {/* บรรทัด Marketplace: โหมด ZORT พับหลัง ⓘ ยกเว้นมีคำเตือน — เจ้าที่เช็คไม่ได้ · ยังไม่เชื่อม · ท่อมี note (ผู้ตรวจ 07:37 P2) */}
+          {(!เหมือนZORT || ดูหมายเหตุ || (data.marketplacesFailed && Object.keys(data.marketplacesFailed).length > 0) || (data.marketplacesNotConnected && Object.keys(data.marketplacesNotConnected).length > 0) || !!data.note) && <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
             <MarketCoverage checked={data.checkedMarketplaces}
               failed={data.marketplacesFailed} notConnected={data.marketplacesNotConnected}
               at={data.marketplacesAt} />
