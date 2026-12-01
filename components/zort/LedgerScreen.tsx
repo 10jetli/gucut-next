@@ -522,7 +522,8 @@ export default function LedgerScreen({
       ? 'px-4 md:px-6 pt-2 pb-6 max-w-[954px] mx-auto' : 'p-4 md:p-6'}>
       <PageHead
         /* กรอบแคบ (แอป Chakra ของ ZORT): หัวจอตัวเล็กกว่าจออื่น ไม่หนามาก (ภาพ /SalePage/List) */
-        title={กรอบแคบ ? <span className="text-[28px] font-normal">{title}</span> : title}
+        /* 📏 กรอบแคบ (DOM /SalePage/List 1 ธ.ค.): หัว Boon 30/500 #161616 lh45 · บรรทัดจำนวน Boon 16 #161616 · ปุ่ม Boon 16/600 98×40 px16 มุม 28 y75 (ของเรา y66) */
+        title={กรอบแคบ ? <span className="font-['Boon',sans-serif] text-[30px] font-medium text-[#161616]">{title}</span> : title}
         // ⚠️ ZORT เขียน "จำนวน 0 รายการ, …0 บาท" — ของเราเขียนแบบนั้นไม่ได้
         //    เพราะจอที่ **ไม่มี `zortList`** ไม่ได้นับอะไรเลย ⇒ ต้องบอกว่ายังไม่ได้ต่อ
         //    (⚠️ ประโยคนี้เดิมเขียนลอย ๆ ว่า "เราไม่ได้นับอะไรเลย" ซึ่งเป็นเท็จสำหรับ 5 จอที่ต่อแล้ว
@@ -538,7 +539,7 @@ export default function LedgerScreen({
           ? (เหมือนZORT && sumสั้นZORT
             /* 📐 โหมดเหมือน ZORT (เซลเพจ · DOM 21 ต.ค. 2569 "0 items" บรรทัดเดียว Boon 16): คำสั้นของ ZORT + วันที่ที่เห็น · เหตุผลเต็มอยู่ใน ⓘ */
             /* data-zone: บรรทัดวันที่ = ต่างโดยตั้งใจ (CEO 12:03) — วันที่ต้องเห็นบนจอเสมอ ห้ามซ่อน เพราะเลขนี้ไม่ใช่ของสด */
-            ? <span data-zone="บรรทัดวันที่ของตัวเลขจากภาพ ZORT (ต่างโดยตั้งใจ — ห้ามซ่อนวันที่)">ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)}: {sumสั้นZORT}{ลิงก์หัวจอ && (Array.isArray(ลิงก์หัวจอ) ? ลิงก์หัวจอ : [ลิงก์หัวจอ]).map((l) => <span key={l.href}>{' | '}<Link href={l.href} className="text-[#337ab7] hover:underline">{l.label}</Link></span>)}{' '}
+            ? <span data-zone="บรรทัดวันที่ของตัวเลขจากภาพ ZORT (ต่างโดยตั้งใจ — ห้ามซ่อนวันที่)" className={กรอบแคบ ? "font-['Boon',sans-serif] text-[16px] text-[#161616]" : undefined}>ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)}: {sumสั้นZORT}{ลิงก์หัวจอ && (Array.isArray(ลิงก์หัวจอ) ? ลิงก์หัวจอ : [ลิงก์หัวจอ]).map((l) => <span key={l.href}>{' | '}<Link href={l.href} className="text-[#337ab7] hover:underline">{l.label}</Link></span>)}{' '}
                 <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title={`ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้${sumLabel ? ` — ${sumLabel}` : ''} · เลขนี้คือภาพจอ ณ วันนั้น ไม่ใช่ค่าสด`}>ⓘ</span></span>
             : <span>ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้{sumLabel ? <> — ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)} {sumLabel}</> : null}</span>)
           : !zortList
@@ -554,7 +555,7 @@ export default function LedgerScreen({
                 ? (เหมือนZORT && sumสั้นZORT && sumSeenAt
                   /* CEO ตัดสิน 30 พ.ย. 2569 01:43: เลขที่ **อ่านจากจอ ZORT จริงในวันที่กำกับ** (มีภาพจอเป็นหลักฐาน)
                      ขึ้นหัวจอพร้อมวันที่ได้ · "ถามสดไม่สำเร็จ" ย้ายไปหลัง ⓘ · ⚠️ sumSeenAt ห้ามเลื่อนตามวันปัจจุบัน */
-                  ? <span data-zone="บรรทัดวันที่ของตัวเลขจากภาพ ZORT (ต่างโดยตั้งใจ — ห้ามซ่อนวันที่)">ที่ ZORT เมื่อ {thaiDate(sumSeenAt)}: {sumสั้นZORT}{' '}
+                  ? <span data-zone="บรรทัดวันที่ของตัวเลขจากภาพ ZORT (ต่างโดยตั้งใจ — ห้ามซ่อนวันที่)" className={กรอบแคบ ? "font-['Boon',sans-serif] text-[16px] text-[#161616]" : undefined}>ที่ ZORT เมื่อ {thaiDate(sumSeenAt)}: {sumสั้นZORT}{' '}
                       <span className="zort-note-inline text-amber-800 text-[13px]">(ถาม ZORT สดรอบนี้ไม่สำเร็จ — ยังไม่รู้ค่าปัจจุบัน)</span></span>
                   : <span className="text-amber-800">
                     ถาม ZORT ไม่สำเร็จรอบนี้ — <b>ยังไม่รู้ว่ามีกี่รายการ</b> (ไม่ใช่ 0)
@@ -582,7 +583,7 @@ export default function LedgerScreen({
               /* ✅ มีจอจริงแล้วต้องพาไปของจริง — ปล่อยให้ชี้หน้า soon ทั้งที่ของเสร็จแล้ว
                  คือโรคที่เคยเจอกับ /core/purchases/new (คนอ่านว่า "ยังไม่ได้ทำ" ทั้งที่มีมา 8 วัน) */
               <Link href={createHref ?? `/core/soon/${soonKey}`}
-                className={กรอบแคบ ? `${HEAD_BTN} !text-[14px] !px-[18px] !h-[40px]` : HEAD_BTN}
+                className={กรอบแคบ ? `${HEAD_BTN} !font-['Boon',sans-serif] !text-[16px] !font-semibold !px-[16px] !h-[40px] !rounded-[28px] relative top-[9px]` : HEAD_BTN}
                 style={{ background: '#4165ed' }}>
                 {createLabel}
               </Link>
