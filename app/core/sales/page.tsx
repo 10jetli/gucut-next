@@ -438,7 +438,7 @@ export default function CoreSalesPage() {
     }
     setTimeout(() => setCopyMsg(''), 6000)
   }
-  const [perPage, setPerPage] = useState(PAGE)
+  const [perPage, setPerPage] = useState(เหมือนZORT ? 20 : PAGE)  // ZORT /Sell/list PageSize ตั้งต้น 20 (อ่าน DOM 1 ธ.ค.)
 
   const [data, setData] = useState<ListResp | null>(null)
   /* ↕️ หัวคอลัมน์กดเรียงแบบ ZORT (8 หัว) — ref เพราะ load ถูกเรียกจากเลขหน้า/แท็บ/ตัวกรอง (setState ไม่ทันในรอบเดียว) */
@@ -1747,7 +1747,7 @@ export default function CoreSalesPage() {
               </tbody>
             </table>
 
-            {data.total > PAGE && (
+            {data.total > 0 && ( /* เดิมเทียบ PAGE 50 ⇒ ตั้งต้น 20 ต่อหน้า (โหมด ZORT) ใบ 21–50 จะไม่มีเลขหน้าให้ไปหน้าถัดไป */
               <div className="flex items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white">
                 <span className="text-[12.5px] text-gray-500">
                   แสดง {(offset + 1).toLocaleString('th-TH')}–{shown.toLocaleString('th-TH')} จาก {data.total.toLocaleString('th-TH')} รายการ
