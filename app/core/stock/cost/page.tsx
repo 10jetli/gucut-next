@@ -14,7 +14,8 @@
 // ⚠️ เส้นทาง /core/stock/cost ชนะ /core/stock/[sku] เสมอ (Next.js ให้เส้นคงที่มาก่อน) — สินค้ารหัส "cost" จะเปิดหน้าสินค้าตรง ๆ ไม่ได้ (เหมือน "new")
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { PageHead } from '@/components/zort'
+import { PageHead, SearchRow } from '@/components/zort'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { ส่งจริงได้, เหตุที่ยังไม่เปิด } from '@/lib/real-send'
 import { เลขอ้างอิงเอกสาร } from '@/lib/format'
 import PillSend from '@/components/ui/PillSend'
@@ -83,6 +84,7 @@ const STATE_TEXT: Record<State, [string, string]> = {
 
 export default function ProductCostPage() {
   const [text, setText] = useState('')
+  const [คำค้น, setคำค้น] = useState('')
   const [rows, setRows] = useState<Row[]>([])
   const [ranFor, setRanFor] = useState('')
   const [busy, setBusy] = useState(false)
@@ -153,10 +155,36 @@ export default function ProductCostPage() {
   const blocking = count('failed') + count('unknown') + count('not-found')
   const canSend = fresh && count('dry-ok') > 0 && blocking === 0 && parsed.problems.length === 0
 
+  /* 📐 โหมด ZORT (REA ev_07f42dc5 · /Product/GetEditCostProduct 1 ธ.ค. · CEO 12:51):
+     ZORT แก้ต้นทุน **รายบรรทัดใบรับ/โอน (TF-)** — ZORT Open API ไม่มีเส้นแก้ต้นทุนรายใบ ⇒ ปุ่มบันทึกปิดพร้อมเหตุ
+     CEO 12:52: **ติดข้อจำกัด API** — ต้นทุนรายใบ TF ไม่มีทั้งในกระจก (transfers เก็บแค่หัวใบ · stock_moves 0 แถว) และใน ZORT Open API
+     ⇒ มติ 5 ก.ย. เดียวกับกระเป๋าเงิน: **ไม่ทำตารางเปล่า** · ทำแค่หัว/ปุ่ม/ระยะให้ตรง ZORT
+     เครื่องมือวาง Excel → ราคาซื้อตั้งต้น (purchaseprice · API ทางการ · ของจริงที่ใช้ได้) คงไว้ใต้หัว — **ไม่ได้เปลี่ยนต้นทุนรายใบใน ZORT** */
+  const ปุ่มZ = "font-['Kanit',sans-serif] text-[12px] h-[28px] px-[10px] border border-[#adb5bd] rounded-[4px] bg-white text-[#868e96] cursor-not-allowed"
+  const เหตุบันทึก = 'ปิดไว้ — ต้นทุนรายใบรับ/โอนไม่มีใน ZORT Open API และในกระจกของเรา (ห้ามเขียนผ่านเส้นภายในของ ZORT) · แก้ราคาซื้อตั้งต้นได้ด้วยเครื่องมือวาง Excel ข้างล่าง'
+  const ผังZORT = เหมือนZORT ? (
+    <div className="p-4 md:p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="font-['Kanit',sans-serif] text-[28px] font-medium text-[#3e3e3e] leading-[42px]">ปรับต้นทุนสินค้า</h1>
+        </div>
+      </div>
+      <div className="mt-[10px] max-w-[400px]"><SearchRow value={คำค้น} onChange={setคำค้น} onSubmit={() => {}} zortPlaceholder="ค้นหา" placeholder="ค้นหา" /></div>
+      <div className="flex justify-end gap-2 mt-[14px] mb-[10px]">
+        <button type="button" disabled title={เหตุบันทึก} className={ปุ่มZ}>ใช้ราคาซื้อตั้งต้นทั้งหมด</button>
+        <button type="button" disabled title={เหตุบันทึก} className={ปุ่มZ}>ใช้ราคาทุนสินค้าเฉลี่ย</button>
+        <button type="button" disabled title={เหตุบันทึก} className={ปุ่มZ}>บันทึก</button>
+      </div>
+    </div>
+  ) : null
+
   return (
-    <div className="p-4 md:p-6 max-w-[1000px]">
+    <>
+    {ผังZORT}
+    {(
+    <div className={เหมือนZORT ? 'px-4 md:px-6 pb-6 max-w-[1000px]' : 'p-4 md:p-6 max-w-[1000px]'}>
       <PageHead
-        title="ปรับต้นทุนสินค้า"
+        title={เหมือนZORT ? <span className="text-[16px]">แก้ราคาซื้อตั้งต้นจาก Excel (เครื่องมือของเรา — ไม่ใช่ต้นทุนรายใบ)</span> : "ปรับต้นทุนสินค้า"}
         summary={<>แก้ราคาซื้อที่ตั้งไว้ใน ZORT หลายรายการพร้อมกัน{' | '}<span className="text-gray-400">ครั้งละไม่เกิน {MAX_ROWS} รายการ</span></>}
         actions={<Link href="/core/stock" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับหน้าคลังสินค้า</Link>}
       />
@@ -267,5 +295,7 @@ export default function ProductCostPage() {
         </>
       )}
     </div>
+    )}
+    </>
   )
 }
