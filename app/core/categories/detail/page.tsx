@@ -337,6 +337,8 @@ function Inner() {
             })()}
           </div>
 
+          {/* 📐 โหมด ZORT (REA ev_1d6f042b · /Product/CategoryDetail 1 ธ.ค.): การ์ดขายดี กับ มูลค่าคงเหลือรายคลัง วางคู่ครึ่งต่อครึ่ง */}
+          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start [&>*]:min-w-0' : ''}>
           {/* 🏆 สินค้าขายดีย้อนหลัง — ผังเดียวกับ ZORT (ชื่อสินค้า · จำนวนที่ขายได้ · ยอดขาย · เรียงจำนวนที่ขายได้) */}
           <div className="bg-white border border-gray-200 rounded-md mb-4">
             <div className="flex flex-wrap items-center gap-3 px-4 pt-3 pb-2">
@@ -412,6 +414,8 @@ function Inner() {
               รวมทุกคลัง <b>{NUM(cat?.zortValue) === null ? '—' : fmtMoney(cat!.zortValue as number)}</b> บาท (ค่าคัดจากจอ ZORT)
               {' '}· <span className="text-gray-500">ยังแยกรายคลังไม่ได้ — ระบบเราเก็บสต็อกเป็นยอดรวมทั้งร้าน</span>
             </p>
+          </div>
+
           </div>
 
           {mismatch && (
