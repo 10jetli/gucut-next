@@ -251,23 +251,7 @@ function HelpButton() {
 
       {open && (
         <div className="absolute right-0 top-full mt-2 w-[300px] bg-white border border-gray-200 rounded-lg shadow-[0_12px_32px_-12px_rgba(15,23,42,0.3)] z-30 p-3.5">
-          <p className="text-[12.5px] font-semibold text-gray-800 mb-2">ข้อมูลในหน้าจอมาจากไหน</p>
-          <p className="text-[12.5px] text-gray-600 leading-relaxed">
-            ตัวเลขทั้งหมดอ่านจาก <b>คลังของเราเอง</b> ไม่ได้ดึงสดจาก ZORT
-            — คลังเราเก็บออเดอร์และภาพถ่ายสต็อกไว้เอง แล้วเทียบกับ ZORT ทุกวันเพื่อพิสูจน์ว่าตรงกัน
-          </p>
-          <p className="text-[12.5px] text-gray-600 leading-relaxed mt-2">
-            เมนูที่แสดง<b>จางและมีจุดเล็ก</b>คือหน้าที่ยังไม่ได้ทำเนื้อหา กดเข้าไปจะบอกว่าจะทำอะไร
-            และตอนนี้ให้ไปทำที่ไหนก่อน
-          </p>
-          <div className="mt-3 pt-3 border-t border-gray-100 flex flex-col gap-1.5">
-            <Link href="/core" onClick={() => setOpen(false)} className="text-[12.5px] text-blue-600 hover:underline">
-              ดูความคืบหน้าโครงการแก่น →
-            </Link>
-            <Link href="/web/status" onClick={() => setOpen(false)} className="text-[12.5px] text-blue-600 hover:underline">
-              ตรวจสถานะระบบเว็บร้าน →
-            </Link>
-          </div>
+          <ที่มาข้อมูล onGo={() => setOpen(false)} />
         </div>
       )}
     </div>
@@ -402,11 +386,37 @@ export function StMark({ size = 15 }: { size?: number }) {
   )
 }
 
+/** เนื้อหา 'ข้อมูลในหน้าจอมาจากไหน' — ใช้ทั้งปุ่ม ? (โหมดปกติ) และปุ่ม ⓘ ลอย (โหมด ZORT · CEO 07:56 ก) */
+export function ที่มาข้อมูล({ onGo }: { onGo?: () => void }) {
+  return (
+    <>
+          <p className="text-[12.5px] font-semibold text-gray-800 mb-2">ข้อมูลในหน้าจอมาจากไหน</p>
+      <p className="text-[12.5px] text-gray-600 leading-relaxed">
+        ตัวเลขทั้งหมดอ่านจาก <b>คลังของเราเอง</b> ไม่ได้ดึงสดจาก ZORT
+        — คลังเราเก็บออเดอร์และภาพถ่ายสต็อกไว้เอง แล้วเทียบกับ ZORT ทุกวันเพื่อพิสูจน์ว่าตรงกัน
+      </p>
+      <p className="text-[12.5px] text-gray-600 leading-relaxed mt-2">
+        เมนูที่แสดง<b>จางและมีจุดเล็ก</b>คือหน้าที่ยังไม่ได้ทำเนื้อหา กดเข้าไปจะบอกว่าจะทำอะไร
+        และตอนนี้ให้ไปทำที่ไหนก่อน
+      </p>
+      <div className="mt-3 pt-3 border-t border-gray-100 flex flex-col gap-1.5">
+        <Link href="/core" onClick={onGo} className="text-[12.5px] text-blue-600 hover:underline">
+          ดูความคืบหน้าโครงการแก่น →
+        </Link>
+        <Link href="/web/status" onClick={onGo} className="text-[12.5px] text-blue-600 hover:underline">
+          ตรวจสถานะระบบเว็บร้าน →
+        </Link>
+      </div>
+    </>
+  )
+}
+
 export default function TopBarActions() {
   return (
     <div className={`flex items-center ${เหมือนZORT ? 'gap-2' : 'gap-0.5'}`}>
       <BellButton />
-      <HelpButton />
+      {/* แถบบน ZORT ปัจจุบันไม่มีปุ่ม ? (REA ev_df0834fd 1 ธ.ค.) ⇒ โหมด ZORT ซ่อน · เนื้อหาย้ายไปปุ่ม ⓘ ลอย (CEO 07:56 ก) */}
+      {!เหมือนZORT && <HelpButton />}
       <AppsButton />
     </div>
   )

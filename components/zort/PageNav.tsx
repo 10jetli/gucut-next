@@ -43,7 +43,7 @@ export const PAGE_CHOICES = [10, 20, 50, 100]
 /* 📏 สี/ฟอนต์ตาม ZORT (วัด /Sell/list 17 ต.ค. 2569): Lato 12 #3e3e3e พื้นขาว ขอบ #adb5bd มุม 4
       หน้าปัจจุบัน = **พื้นเทา #dee2e6 ตัวหนังสือสีเดิม** — ZORT ไม่ใช้พื้นน้ำเงิน
    ✅ ตัดสินแล้ว 30 พ.ย. 2569 (CEO แทนท่านประธาน · ข้อ 3): จอ ≥1280 (xl) สูง 26–28 เหมือน ZORT (วัดภาพ /Buy/list 26) · จอแคบกว่า (แท็บเล็ตเคาน์เตอร์) คง ~35 เพื่อเป้ากดนิ้ว */
-const BTN = "px-3 py-2.5 xl:px-2 xl:py-[6px] rounded border font-['Lato','Boon',sans-serif] text-[12px] leading-none disabled:opacity-40 disabled:cursor-not-allowed"
+const BTN = "px-3 py-2.5 xl:px-2 xl:py-[7px] rounded border font-['Lato','Boon',sans-serif] text-[12px] leading-none disabled:opacity-40 disabled:cursor-not-allowed"
 const PLAIN = `${BTN} bg-white border-[#adb5bd] text-[#3e3e3e] hover:bg-gray-50`
 const HERE = `${BTN} bg-[#dee2e6] border-[#adb5bd] text-[#3e3e3e] disabled:opacity-100` // หน้าปัจจุบันกดไม่ได้แต่ต้องไม่จาง (ZORT ไม่จาง · วัดภาพ /Buy/list 30 พ.ย.)
 
@@ -59,6 +59,24 @@ function pagesToShow(cur: number, last: number): (number | '…')[] {
   return out
 }
 
+/** 📏 ตัวแบ่งหน้าแบบ ZORT (อ่าน DOM 5 จอ 1 ธ.ค. 2569 ตอนอยู่หน้า 1):
+ *  18 หน้า → 1–10 11 12 … 16 17 18 · 95 → 1–10 … 48 49 … 93–95 · 145 → 1–10 … 73 74 … 143–145
+ *  614 → 1–10 … 308 309 … 612–614 · 1438 → 1–10 … 720 721 … 1436–1438 · 2–3 หน้า = ทุกหน้า
+ *  ⇒ บล็อกแรก 10 หน้า + กลาง 2 หน้า (floor(n/2)+1 · ชนบล็อกแรกเลื่อนไปต่อท้าย) + ท้าย 3 หน้า
+ *  ⚠️ ตอนอยู่หน้าอื่นยังไม่ได้วัด ZORT ⇒ บล็อก 10 หน้าเลื่อนตามหน้าปัจจุบัน (หน้าปัจจุบันต้องเห็นเสมอ) — วัดเมื่อมีโอกาส */
+function pagesZORT(cur: number, last: number): (number | '…')[] {
+  if (last <= 12) return Array.from({ length: last }, (_, i) => i + 1)
+  const s0 = cur <= 5 ? 1 : Math.min(cur - 4, Math.max(1, last - 9))
+  const first = Array.from({ length: Math.min(10, last) }, (_, i) => s0 + i)
+  let m = Math.floor(last / 2) + 1
+  if (m <= first[first.length - 1]) m = first[first.length - 1] + 1
+  const set = new Set<number>([...first, m, m + 1, last - 2, last - 1, last].filter((p) => p >= 1 && p <= last))
+  const ps = Array.from(set).sort((a, b) => a - b)
+  const out: (number | '…')[] = []
+  ps.forEach((p, i) => { if (i > 0 && p - ps[i - 1] > 1) out.push('…'); out.push(p) })
+  return out
+}
+
 export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPerPage, disabled, ผังZORT }: Props & { /** โหมด ZORT แบบเต็ม: เลขหน้าซ้าย (ไม่มีลูกศร) · ขวา 'จำนวน N รายการ | จำนวนต่อหน้า [ ]' (วัด /Buy/list 30 พ.ย.) — เลือกใช้ทีละจอ */ ผังZORT?: boolean }) {
   const cur = Math.floor(offset / perPage) + 1
   const รู้จำนวนทั้งชุด = typeof total === 'number'
@@ -69,11 +87,11 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
 
   if (เหมือนZORT && ผังZORT) return (
     <div className="flex w-full items-center justify-between gap-3">
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1">
         {/* ZORT: 0 รายการ = ไม่มีปุ่มเลขหน้าเลย (จอ /ZDocument/list · /MarketplaceProduct ว่าง 1 ธ.ค.) */}
-        {last !== null && total !== 0 && pagesToShow(cur, last).map((p, i) => (
+        {last !== null && total !== 0 && pagesZORT(cur, last).map((p, i) => (
           p === '…'
-            ? <span key={`gap${i}`} className="px-1 text-gray-400 select-none">…</span>
+            ? <span key={`gap${i}`} className="font-['Lato','Boon',sans-serif] text-[12px] text-[#3e3e3e] select-none">...</span>
             : <button key={p} type="button" className={p === cur ? HERE : PLAIN} aria-current={p === cur ? 'page' : undefined}
                 disabled={disabled || p === cur} onClick={() => onGo((p - 1) * perPage)}>{p.toLocaleString('th-TH')}</button>
         ))}

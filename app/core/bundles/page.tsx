@@ -503,7 +503,7 @@ export default function CoreBundlesPage() {
                     <td className={`${TD} whitespace-nowrap ${เหมือนZORT ? '' : 'text-gray-700 font-medium'}`}>{r.sku}</td>{/* ZORT: รหัส 400 #3e3e3e (DOM 1 ธ.ค.) */}
                     {/* รูปอยู่ในคอลัมน์ชื่อ แบบเดียวกับจอสินค้าของ ZORT */}
                     <td className={TD}>
-                      <span className="flex items-start gap-2.5">
+                      <span className={`flex items-start ${เหมือนZORT ? 'gap-2' : 'gap-2.5'}`}>
                         {imgOf(r.sku)
                           ? (
                             // eslint-disable-next-line @next/next/no-img-element
