@@ -34,6 +34,7 @@ export default function SettingsProfilePage() {
   const [w, setW] = useState<Who | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [ดูบัญชี, setดูบัญชี] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -54,7 +55,13 @@ export default function SettingsProfilePage() {
         title="ข้อมูลส่วนตัว"
         /* มติ CEO 30 พ.ย. 2569: ต้องบอกบนจอว่าเป็นบัญชีหลังร้านของเรา ไม่ใช่บัญชี ZORT */
         /* 📐 โหมด ZORT: ป้ายบัญชีย้ายไปมุมขวาบน (ที่เดียวกับลิงก์ "ชวนเพื่อนใช้งาน ZORT" ของ ZORT) — ยังเห็นบนจอเสมอตามมติ CEO แต่ไม่ดันการ์ดลง */
-        actions={เหมือนZORT ? <span data-zone="ป้ายบัญชีหลังร้านเรา (CEO สั่งให้เห็นบนจอ)" className="text-[13px] text-gray-500">บัญชีหลังร้าน admin.gucut.com (ไม่ใช่บัญชีผู้ใช้ใน ZORT)</span> : undefined}
+        /* CEO 1 ธ.ค. 10:45: ข้อความนี้ย้ายเข้า ⓘ ตามกติกาฟีเจอร์เสริม (เดิมค้างมุมขวาบนตรงลิงก์ 'ชวนเพื่อนใช้งาน ZORT') */
+        actions={เหมือนZORT ? (
+          <span className="relative">
+            <button type="button" onClick={() => setดูบัญชี((v) => !v)} aria-expanded={ดูบัญชี} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37" className="text-[12.5px] text-gray-500 hover:underline">ⓘ บัญชีนี้คือบัญชีอะไร</button>
+            {ดูบัญชี && <span className="absolute right-0 top-full mt-1 z-10 w-[300px] text-[12.5px] text-gray-600 bg-white border border-gray-200 rounded shadow px-3 py-2">บัญชีหลังร้าน admin.gucut.com (ไม่ใช่บัญชีผู้ใช้ใน ZORT)</span>}
+          </span>
+        ) : undefined}
         summary={เหมือนZORT ? undefined :
           <>
             ตอนนี้คุณล็อกอินเป็นใคร และเข้าได้ถึงไหน
@@ -78,13 +85,13 @@ export default function SettingsProfilePage() {
               <span className="inline-flex items-center gap-1 mt-[15px] text-[14px] text-[#337ab7] cursor-not-allowed" aria-disabled="true" title="ระบบเรายังไม่เก็บรูปบัญชี">🗑 ลบรูปภาพ</span>
             </div>
             <หัวZ>ข้อมูลส่วนตัว</หัวZ>
-            <แถวZORT ป้าย="ชื่อผู้ใช้งาน" สูง={60}><input data-zone="ค่าบัญชี (บัญชีหลังร้านเรา — ต่างโดยตั้งใจ)" className="w-full max-w-[443px] xl:w-[443px] h-[40px] border border-[#ced4da] rounded px-3 text-[14px] bg-white" readOnly value={role === 'admin' ? 'แอดมิน (เจ้าของร้าน)' : w?.name || (role === 'staff' ? 'พนักงาน' : role === 'account' ? 'ฝ่ายบัญชี' : '-')} /></แถวZORT>
-            <แถวZORT ป้าย="อีเมล"><span className="flex w-full max-w-[443px] xl:w-[443px] justify-between pt-[2px] text-[14px]"><span data-zone="ค่าบัญชี (บัญชีหลังร้านเรา — ต่างโดยตั้งใจ)" className="text-gray-400">ไม่มีในระบบเรา</span><span className="text-[#337ab7] opacity-50 cursor-not-allowed" aria-disabled="true" title="ยังไม่มีอีเมลให้ยืนยัน — บัญชีระบบเราผูกกับรหัสผ่าน ไม่ใช่อีเมล">ยืนยันอีเมล</span></span></แถวZORT>
+            <แถวZORT ป้าย="ชื่อผู้ใช้งาน" สูง={60}><input data-zone="ค่าในช่อง (บัญชีหลังร้านเรา — กติกาหน้า 42 · CEO 10:45 · ตรวจสไตล์ช่องแทน)" data-zone-content="1" data-zone-ink="1" className="w-full max-w-[443px] xl:w-[443px] h-[40px] border border-[#ced4da] rounded px-3 text-[14px] bg-white" readOnly value={role === 'admin' ? 'แอดมิน (เจ้าของร้าน)' : w?.name || (role === 'staff' ? 'พนักงาน' : role === 'account' ? 'ฝ่ายบัญชี' : '-')} /></แถวZORT>
+            <แถวZORT ป้าย="อีเมล"><span className="flex w-full max-w-[443px] xl:w-[443px] justify-between pt-[2px] text-[14px]"><span data-zone="ค่าอีเมล (บัญชีหลังร้านเรา — กติกาหน้า 42 · CEO 10:45)" data-zone-ink="1" className="text-gray-400">ไม่มีในระบบเรา</span><span className="text-[#337ab7] opacity-50 cursor-not-allowed" aria-disabled="true" title="ยังไม่มีอีเมลให้ยืนยัน — บัญชีระบบเราผูกกับรหัสผ่าน ไม่ใช่อีเมล">ยืนยันอีเมล</span></span></แถวZORT>
             <แถวZORT ป้าย="รหัสผ่าน"><span className="flex w-full max-w-[443px] xl:w-[443px] justify-between pt-[2px] text-[14px]"><span>******</span>{role === 'admin' ? <Link href="/core/settings-users" className="text-[#337ab7] hover:underline" title="เปลี่ยนรหัสที่หน้าผู้ใช้งาน (เจ้าของร้าน)">✎ เปลี่ยนรหัสผ่าน</Link> : <span className="text-[#337ab7] opacity-50 cursor-not-allowed" aria-disabled="true" title="เปลี่ยนรหัสได้เฉพาะเจ้าของร้าน (หน้าผู้ใช้งาน)">✎ เปลี่ยนรหัสผ่าน</span>}</span></แถวZORT>
             <แถวZORT ป้าย="รหัสยืนยันสองขั้นตอน"><span role="switch" aria-checked="false" aria-disabled="true" aria-label="รหัสยืนยันสองขั้นตอน (ไม่มีในระบบเรา)" className="inline-block w-[60px] h-[34px] rounded-full bg-[#ccc] relative cursor-not-allowed" title="ไม่มีในระบบเรา"><span className="absolute left-[4px] top-[4px] w-[26px] h-[26px] rounded-full bg-white" /></span></แถวZORT>
             <หัวZ ห่างบน>ตั้งค่าอื่นๆ</หัวZ>
             <แถวZORT ป้าย="ลายเซ็นอิเล็กทรอนิกส์"><span className="text-[15px] font-light text-[#337ab7] cursor-not-allowed" aria-disabled="true" title="ไม่มีในระบบเรา">เพิ่มรูปภาพ</span></แถวZORT>
-            <แถวZORT ป้าย="ภาษา" สูง={70}><select disabled className="w-[200px] h-[40px] border border-[#ced4da] rounded px-3 text-[14px] bg-white"><option>ภาษาไทย</option></select></แถวZORT>
+            <แถวZORT ป้าย="ภาษา" สูง={73}><select disabled className="w-[200px] h-[40px] border border-[#ced4da] rounded px-3 text-[14px] bg-white"><option>ภาษาไทย</option></select></แถวZORT>
             <div className="w-full xl:w-[601px] xl:ml-[14px] text-center">
               <button type="button" disabled title="จอนี้อ่านอย่างเดียว — บัญชีหลังร้านเรา ไม่ใช่บัญชี ZORT" className="rounded-full w-[101px] h-[42px] text-[16px] text-white bg-[#4165ed] cursor-not-allowed" aria-disabled="true">บันทึก</button>
             </div>
@@ -248,8 +255,8 @@ export default function SettingsProfilePage() {
 /** หัวตอนแบบ ZORT: วงกลมไอคอนฟ้าอ่อน + ตัวหนา 16 (y253/537 · วัด DOM 30 พ.ย.) */
 function หัวZ({ children, ห่างบน }: { children: React.ReactNode; ห่างบน?: boolean }) {
   return (
-    <div className={`flex items-center gap-[8px] w-[615px] pl-[4px] xl:ml-[21px] ${ห่างบน ? 'mt-[36px]' : 'mt-[29px]'} mb-[19px]`}>
-      <span className="w-[30px] h-[30px] rounded-full bg-[#d0daff] grid place-items-center text-[#4165ed] text-[13px]">●</span>
+    <div className={`flex items-center gap-[8px] w-[615px] pl-[4px] xl:ml-[21px] ${ห่างบน ? 'mt-[33px]' : 'mt-[29px]'} mb-[19px]`}>
+      <span data-zone="วงกลมไอคอนหัวตอน (ลายไอคอน ZORT ไม่ลอก · CEO 10:37)" className="w-[30px] h-[30px] rounded-full bg-[#d0daff] grid place-items-center text-[#4165ed] text-[13px]">●</span>
       <span className="text-[20px] font-medium ml-[2px]">{children}</span>
     </div>
   )

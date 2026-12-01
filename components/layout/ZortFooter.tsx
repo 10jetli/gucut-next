@@ -9,7 +9,7 @@ export default function ZortFooter({ กลางจอเต็ม = false, แ
   if (!เหมือนZORT) return null
   const L = แอปแยก ? 'hover:underline' : 'text-[#337ab7] hover:underline'
   return (
-    <footer className={`${กลางจอเต็ม ? 'xl:-ml-[200px]' : ''} text-center font-['Boon',sans-serif] text-[14px] leading-[20px] ${แอปแยก ? 'font-normal text-[#222] pt-0 pb-[47px]' : 'font-light text-[#3e3e3e] pt-[35px] pb-[47px]'}`}>
+    <footer className={`${กลางจอเต็ม ? 'xl:-ml-[200px]' : ''} text-center font-['Kanit','Boon',sans-serif] text-[14px] leading-[20px] ${แอปแยก ? 'font-normal text-[#222] pt-0 pb-[47px]' : 'font-light text-[#3e3e3e] pt-[35px] pb-[47px]'}`}>
       {/* data-zone: ตัวถ่ายภาพเทียบอ่านกรอบบรรทัดนี้ไปเป็นโซนยกเว้นรายหน้า (ชื่อบริษัท = ต่างโดยตั้งใจที่ท่านอนุมัติ · บรรทัดจัดกลางจึงเลื่อนทั้งบรรทัด) */}
       {/* 📏 โซนห่อเฉพาะตัวบรรทัด (ไม่ใช่กว้างเต็มแถว 1180) — แคบลงตามหลัก CEO 18:51 'ห่อเฉพาะที่ต่างจริง' · เผื่อ 4px ซ้ายขวาให้ครอบบรรทัดของ ZORT ที่สั้นกว่า */}
       <p><span data-zone="ชื่อบริษัทท้ายหน้า" className="inline-block px-1">
