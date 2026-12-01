@@ -782,7 +782,7 @@ export default function LedgerScreen({
               )
             })}
             {zortAnswered && rows!.length > 0 && !(zortList && ROW_MAPS[zortList]) && (
-              <tr><td colSpan={cols.length + 1 + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0) + (เหมือนZORT && ช่องติ๊กหลังเลข ? 1 : 0) + (เหมือนZORT && ช่องว่างหลังเลข ? 1 : 0)} className="px-3 py-2 text-[12.5px] text-amber-800 bg-amber-50">
+              <tr><td colSpan={cols.length + (เหมือนZORT && ไม่มีเลขลำดับZORT ? 0 : 1) + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0) + (เหมือนZORT && ช่องติ๊กหลังเลข ? 1 : 0) + (เหมือนZORT && ช่องว่างหลังเลข ? 1 : 0)} className="px-3 py-2 text-[12.5px] text-amber-800 bg-amber-50">
                 ⚠️ ได้ข้อมูลมาแล้วแต่จอยังไม่รู้ว่าช่องไหนคืออะไร — ช่องที่ท่อส่งมา: {rowKeys.join(' · ') || '(ไม่ได้บอก)'}
               </td></tr>
             )}
@@ -791,7 +791,7 @@ export default function LedgerScreen({
                    ⇒ ถ้าไม่เขียนกำกับ คนจะอ่านว่าแถวที่เห็น = ทั้งหมด แล้วสรุปยอดผิด
                    (เคยพลาดมาแล้วสามเคสในวันเดียว: แท็บยกเลิก 44 · หมวดโซ่ · แท็บของหมด) */}
             {zortAnswered && rows!.length > 0 && zCount !== null && zCount > rows!.length && (
-              <tr><td colSpan={cols.length + 1 + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0) + (เหมือนZORT && ช่องติ๊กหลังเลข ? 1 : 0) + (เหมือนZORT && ช่องว่างหลังเลข ? 1 : 0)} className="px-3 py-2 text-[12.5px] text-amber-800 bg-amber-50">
+              <tr><td colSpan={cols.length + (เหมือนZORT && ไม่มีเลขลำดับZORT ? 0 : 1) + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0) + (เหมือนZORT && ช่องติ๊กหลังเลข ? 1 : 0) + (เหมือนZORT && ช่องว่างหลังเลข ? 1 : 0)} className="px-3 py-2 text-[12.5px] text-amber-800 bg-amber-50">
                 ⚠️ ZORT บอกว่ามีทั้งหมด <b>{zCount} รายการ</b> แต่จอนี้ดึงมาได้ <b>{rows!.length} แถว</b> (ครั้งละ 200)
                 — แถวที่เห็นยังไม่ใช่ทั้งหมด
               </td></tr>
@@ -806,7 +806,7 @@ export default function LedgerScreen({
               {/* 📐 โหมดเหมือน ZORT (ภาพ /Product/Variantlist 19 ต.ค. 2569): กล่องว่างพื้นขาว (ไม่ใช่สีแถวสลับ) · ความสูงคง py-14 — ZORT สูงไม่เท่ากันทุกจอ (ลอง py-10: หลากคุณสมบัติดีขึ้น แต่คืนสินค้าให้ผู้ขาย/โอนเงินแย่ลง ⇒ ถอย) */}
               {/* 📏 โหมดเหมือน ZORT (DOM /Product/Variantlist 20 ต.ค. 2569): กล่องว่างช่องใน 30 บนล่าง · รูปโฟลเดอร์ ~98×85 ห่างหัวตาราง 38
                    · ข้อความ Boon 14 #868e96 ใต้รูป ~25 — รูปวาดเองเป็น SVG (ไม่ใช้ภาพของ ZORT) · ข้อความสถานะของเราคงเดิมทุกคำ */}
-              <td colSpan={cols.length + 1 + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0) + (เหมือนZORT && ช่องติ๊กหลังเลข ? 1 : 0) + (เหมือนZORT && ช่องว่างหลังเลข ? 1 : 0)} className={แถวเตี้ย ? (กรอบแคบ ? 'py-[4px] text-center' : 'py-4 text-center') : เหมือนZORT ? `pt-[38px] ${ว่างZORT ? 'pb-[28px]' : 'pb-[25px]'} text-center !bg-white` : 'py-14 text-center'}>
+              <td colSpan={cols.length + (เหมือนZORT && ไม่มีเลขลำดับZORT ? 0 : 1) + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0) + (เหมือนZORT && ช่องติ๊กหลังเลข ? 1 : 0) + (เหมือนZORT && ช่องว่างหลังเลข ? 1 : 0)} className={แถวเตี้ย ? (กรอบแคบ ? 'py-[4px] text-center' : 'py-4 text-center') : เหมือนZORT ? `pt-[38px] ${ว่างZORT ? 'pb-[28px]' : 'pb-[25px]'} text-center !bg-white` : 'py-14 text-center'}>
                 {!แถวเตี้ย && (เหมือนZORT ? <รูปโฟลเดอร์ว่าง /> : <span className="text-[34px] block opacity-60">🗂️</span>)}
                 {เหมือนZORT && ว่างZORT && !zLoading && ((!zUnknown && !zErr) || (sumสั้นZORT && sumSeenAt)) ? (
                   /* 📏 วัด DOM ZORT /Fin/Transferlist 30 พ.ย.: ลิงก์ y410 สูง 23 · คำอธิบาย 14px y438 */

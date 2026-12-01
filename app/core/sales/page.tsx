@@ -1582,9 +1582,9 @@ export default function CoreSalesPage() {
                       {/* 🔴 ไม่ fallback ไป ship_name (ชื่อผู้รับ) — ดูเหตุผลในไฟล์ส่งออกข้างบน */}
                       {/* 📐 โหมด ZORT (เทียบ 20 แถว /Sell/list 1 ธ.ค.): ZORT โชว์โลโก้ขนส่ง **เฉพาะใบที่ไม่ใช่มาร์เก็ตเพลส และมีเลขพัสดุแล้ว**
                           (SO-202611043 มี · ใบ Shopee/Lazada/TikTok ที่มีเลขพัสดุ 13 ใบไม่มี · SO ที่ยังไม่มีเลขพัสดุไม่มี) อื่น ๆ เว้นว่างแบบ ZORT — ชื่อขนส่ง/เลขพัสดุยังอยู่ใน title */}
-                      {เหมือนZORT && !('ship_channel' in r) && !('tracking_no' in r)
+                      {เหมือนZORT && (!('ship_channel' in r) || !('tracking_no' in r)) /* ตรวจ 13:02: ขาดคีย์ใดคีย์หนึ่ง = ตัดสินไม่ได้ ⇒ ยังไม่รู้ */
                         ? <span className="text-gray-300" title="ท่อไม่ได้ส่งข้อมูลขนส่งมา — ยังไม่รู้">—</span>
-                        : เหมือนZORT && !(r.ship_channel && r.tracking_no && !/shopee|lazada|tiktok|ช้อปปี้|ลาซาด้า|ติ๊?กต็?อก/i.test(String(r.channel ?? '')))
+                        : เหมือนZORT && !(r.ship_channel && r.tracking_no && !/shopee|lazada|tiktok|ช[้็]?อปปี้|ลาซาด้า|ติ๊?ก\s?ต[็๊]?อก/i.test(String(r.channel ?? '')))
                         ? null
                         : r.ship_channel
                         ? (เหมือนZORT

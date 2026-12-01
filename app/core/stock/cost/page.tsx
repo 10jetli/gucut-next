@@ -84,7 +84,6 @@ const STATE_TEXT: Record<State, [string, string]> = {
 
 export default function ProductCostPage() {
   const [text, setText] = useState('')
-  const [คำค้น, setคำค้น] = useState('')
   const [rows, setRows] = useState<Row[]>([])
   const [ranFor, setRanFor] = useState('')
   const [busy, setBusy] = useState(false)
@@ -169,7 +168,8 @@ export default function ProductCostPage() {
           <h1 className="font-['Kanit',sans-serif] text-[28px] font-medium text-[#3e3e3e] leading-[42px]">ปรับต้นทุนสินค้า</h1>
         </div>
       </div>
-      <div className="mt-[10px] max-w-[400px]"><SearchRow value={คำค้น} onChange={setคำค้น} onSubmit={() => {}} zortPlaceholder="ค้นหา" placeholder="ค้นหา" /></div>
+      {/* ตรวจ 13:02 P2: ช่องค้นต้องไม่หลอก — ไม่มีตารางให้กรอง ⇒ ปิดพร้อมเหตุ (ผังยังตรง ZORT) */}
+      <fieldset disabled title="ไม่มีตารางให้ค้น — ต้นทุนรายใบรับ/โอนไม่มีใน ZORT Open API และในกระจกของเรา" className="mt-[10px] max-w-[400px] opacity-70 cursor-not-allowed"><SearchRow value="" onChange={() => {}} onSubmit={() => {}} zortPlaceholder="ค้นหา" placeholder="ค้นหา" /></fieldset>
       <div className="flex justify-end gap-2 mt-[14px] mb-[10px]">
         <button type="button" disabled title={เหตุบันทึก} className={ปุ่มZ}>ใช้ราคาซื้อตั้งต้นทั้งหมด</button>
         <button type="button" disabled title={เหตุบันทึก} className={ปุ่มZ}>ใช้ราคาทุนสินค้าเฉลี่ย</button>
