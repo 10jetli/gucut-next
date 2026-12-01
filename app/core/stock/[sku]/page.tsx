@@ -670,6 +670,8 @@ export default function ProductDetailPage() {
             </div>
           </div>
 
+          {/* 📐 โหมด ZORT (REA ev_2487d011 · /Product/Details 1 ธ.ค.): การ์ด 'ยอดขาย' กับ 'จำนวนสินค้าคงเหลือ รายคลัง' วางคู่กันครึ่งต่อครึ่ง */}
+          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-4 lg:items-stretch [&>*]:min-w-0' : ''}>
           <Card className="mt-4">
             <div className="flex flex-wrap items-center gap-3 mb-2">
               <p className="text-[15px] font-semibold text-gray-900 mr-auto">ยอดขาย</p>
@@ -764,6 +766,8 @@ export default function ProductDetailPage() {
               </div>
             </div>
           </Card>
+
+          </div>
 
           {/* การ์ด "รายงาน" — สต็อกการ์ด ลอกผังจาก `zort-ui/21-รายละเอียดสินค้า.jpg`
               หัวการ์ด "รายงาน" ซ้าย · ขวามีสองตัวกรอง (การแสดงผล · คลังสินค้า/สาขา)
