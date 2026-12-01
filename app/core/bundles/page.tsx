@@ -195,8 +195,13 @@ export default function CoreBundlesPage() {
   }, [items])
 
   /* ↕️ หัวคอลัมน์กดเรียงแบบ ZORT (รหัส · สินค้าเป็นชุด) — ท่อรับ sort/dir ตั้งแต่ 20 ต.ค. 2569 (sku · name · …) · ref เพราะ load ถูกเรียกจากเลขหน้า/แท็บ */
-  const [เรียง, setเรียง] = useState<สถานะเรียง>(null)
-  const เรียงRef = useRef<สถานะเรียง>(null)
+  /* 🗂 โหมด ZORT: ลำดับตั้งต้น = ใหม่สุดก่อน (sort=created desc) เหมือน ZORT /Bundle/list
+     ท่อเพิ่มให้ 1 ธ.ค. (2165e67a · CEO ยิงยืนยันแถวแรก 00073-30-KK · 25 · 22 ตรง ZORT) */
+  const ตั้งต้นZ: สถานะเรียง = เหมือนZORT ? { sort: 'created', dir: 'desc' } : null
+  const [เรียง, setเรียง] = useState<สถานะเรียง>(ตั้งต้นZ)
+  const เรียงRef = useRef<สถานะเรียง>(ตั้งต้นZ)
+  /** ⓘ บนแถวหัวจอ (CEO 02:37): กล่องสูตรซิงก์ (ตอนปกติ) + บรรทัด Marketplace ของเรา — กดแล้วกางที่เดิม */
+  const [ดูหมายเหตุ, setดูหมายเหตุ] = useState(false)
   const load = useCallback(async (off = 0, size = perPage, tabId = tab) => {
     setLoading(true)
     setError('')
@@ -336,6 +341,7 @@ export default function CoreBundlesPage() {
                 ⇒ คนกดเพราะอยากนำเข้าสินค้าเป็นชุด แต่ไปโผล่หน้านำเข้า**สินค้า** ซึ่งคอลัมน์คนละชุด
                 ⇒ ปุ่มที่กดแล้วเกิดอะไรขึ้นจริงแต่ไม่ใช่สิ่งที่คนตั้งใจ **หลอกกว่าปุ่มที่กดแล้วเงียบ**
                 ⇒ หน้านำเข้ายังไม่รับชนิดนี้ ⇒ ไม่มีปุ่ม (ฝั่งท่อกำชับ: ชนิดที่ยังไม่รับ อย่าให้ปุ่มโผล่) */}
+            {เหมือนZORT && data && <button type="button" onClick={() => setดูหมายเหตุ((v) => !v)} aria-expanded={ดูหมายเหตุ} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37" className="mr-2 text-[12.5px] text-gray-500 hover:underline">ⓘ ที่มาของตัวเลข</button>}
             <NoImportButton ของ="สินค้าเป็นชุด" />
             <ZortPopupLink คีย์="bundle-add" href="/core/bundles/new" หน้าเต็ม>เพิ่มสินค้าเป็นชุดใหม่</ZortPopupLink>
           </>
@@ -680,14 +686,15 @@ export default function CoreBundlesPage() {
             />
           </div>
 
-          {fresh.state === 'ok' && <div className="mt-4">{กล่องสูตร}</div>}
+          {fresh.state === 'ok' && (!เหมือนZORT || ดูหมายเหตุ) && <div className="mt-4">{กล่องสูตร}</div>}
 
-          <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
+          {/* บรรทัด Marketplace: โหมด ZORT พับหลัง ⓘ ยกเว้นมีเจ้าที่เช็คไม่ได้ (คำเตือนต้องเห็นเอง) */}
+          {(!เหมือนZORT || ดูหมายเหตุ || (data.marketplacesFailed && Object.keys(data.marketplacesFailed).length > 0)) && <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
             <MarketCoverage checked={data.checkedMarketplaces}
               failed={data.marketplacesFailed} notConnected={data.marketplacesNotConnected}
               at={data.marketplacesAt} />
             {data.note ? ` · ${data.note}` : ''}
-          </p>
+          </p>}
         </>
       )}
     </div>

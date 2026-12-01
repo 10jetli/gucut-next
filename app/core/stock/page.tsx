@@ -165,6 +165,7 @@ const SORTS = [
   { id: 'pricelow', label: 'ราคาขายน้อยก่อน' },
   { id: 'buy', label: 'ราคาซื้อมากก่อน' },
   { id: 'available', label: 'พร้อมขายมากก่อน' },
+  { id: 'created', label: 'ใหม่สุดก่อน' },
 ]
 
 /** หัวคอลัมน์ที่กดเรียงได้ — คู่ (มากก่อน · น้อยก่อน) · `null` = ท่อมีทางเดียว
@@ -220,7 +221,9 @@ function CoreStockInner() {
   /* 🗂 **ลำดับตั้งต้นตาม ZORT = พร้อมขาย น้อยก่อน** (อ่าน 10 แถวแรกของ /Product/list 16 ต.ค. 2569:
      พร้อมขาย −468.5 · −249 · −176 · −75 · −20 · −8 · −4 เรียงขึ้น · แถว N/A คือสินค้าบริการ)
      เดิมเราใช้ `qty` (คงเหลือน้อยก่อน) ⇒ ลำดับไม่ตรง ZORT · คีย์ `availablelow` ท่อรองรับอยู่แล้ว (sortsSupported) */
-  const [sort, setSort] = useState('availablelow')
+  /* 🔄 1 ธ.ค. 2569: ZORT /Product/list ตอนนี้เรียงใหม่สุดก่อน (อ่านสด: TEST-20260918 · 00657-11.8-NW · 00657-11.5-KK) — ไม่ใช่พร้อมขายน้อยก่อนแล้ว
+     ⇒ โหมด ZORT ตั้งต้น 'created' (ท่อเพิ่ม 2165e67a · CEO ยิงยืนยันตรง ZORT) · ไม่ใช่คำสั่งท่านประธาน · ปุ่ม 'พร้อมขายน้อยก่อน' คงอยู่ในตัวเลือก */
+  const [sort, setSort] = useState(เหมือนZORT ? 'created' : 'availablelow')
   /* 🔍 ค้นหาขั้นสูงแบบ ZORT (`#searchAdvance` ของ /Product/list อ่าน DOM 15 ต.ค. 2569: ช่วงราคาขาย · ช่วงราคาซื้อ …)
      ⚠️ ส่งเฉพาะช่องที่กรอก และเฉพาะที่ท่อประกาศว่ารับ — ดู `advancedFiltersSupported` */
   const [advOpen, setAdvOpen] = useState(false)
@@ -911,8 +914,8 @@ function CoreStockInner() {
                     {/* ผัง ZORT: ปุ่ม "รีเซ็ตการเรียงลำดับข้อมูล" ที่หัวคอลัมน์สุดท้าย (อ่าน th.action 16 ต.ค. 2569)
                         กลับไปลำดับตั้งต้นของ ZORT = พร้อมขายน้อยก่อน · ช่อง "เรียง" ข้างช่องค้นยังเก็บไว้เพราะมี "ขายดีก่อน" ที่ร้านใช้ (ZORT ไม่มี) */}
                     <button type="button" title="รีเซ็ตการเรียงลำดับข้อมูล" aria-label="รีเซ็ตการเรียงลำดับข้อมูล"
-                      disabled={sort === 'availablelow'}
-                      onClick={() => { setSort('availablelow'); load(0, 'availablelow') }}
+                      disabled={sort === (เหมือนZORT ? 'created' : 'availablelow')}
+                      onClick={() => { const ต้น = เหมือนZORT ? 'created' : 'availablelow'; setSort(ต้น); load(0, ต้น) }}
                       /* 📏 โหมดเหมือน ZORT: ปุ่มสูง 21 (4+11+4+2) ดันหัวแถวเป็น 46 · ZORT 45 ⇒ ช่องในบนล่าง 3 ⇒ 19 (วัด DOM 21 ต.ค. 2569) */
                       className={`text-[11px] leading-none px-1.5 ${เหมือนZORT ? 'py-[3px]' : 'py-1'} rounded border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40`}>
                       ⇅✕
