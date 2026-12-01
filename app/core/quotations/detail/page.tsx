@@ -13,7 +13,7 @@ import Link from 'next/link'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
 import { docErrorView, isDocFail, type DocFail, type DocErrorView } from '@/lib/doc-error'
-import { PageHead, TableWrap, TH, THR, TD, TDR, TD_NO, DL_CARD, DL_CARD_TITLE, DL_LABEL, DL_VALUE, thaiDate, RowMenu, toneOfStatus, PILL_ZORT_CLASS , ZORT_ICON_BG, ZORT_BLUE } from '@/components/zort'
+import { PageHead, TableWrap, TH, THR, TD, TDR, TD_NO, DL_CARD, DL_CARD_TITLE, DL_LABEL, DL_VALUE, thaiDate, RowMenu, toneOfStatus, PILL_ZORT_CLASS , ZORT_ICON_BG, ZORT_BLUE, แปลงเลข } from '@/components/zort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import NavPrevNext from '@/components/zort/NavPrevNext'
@@ -301,19 +301,22 @@ function Inner() {
                     <tbody>
                       {d.lines.map((l, i) => {
                         const raw = l['ทุกช่องในบรรทัด']?.discount
-                        const ลด = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() !== '' ? Number(raw.replace(/,/g, '')) : NaN
+                        const ลด = แปลงเลข(raw)
+                        const จำนวน = แปลงเลข(l.qty)
                         /* ตรวจ 13:32 P2: ไม่ส่งคีย์ = '—' ยังไม่รู้ · แปลงไม่ได้ (เช่น '10%') = โชว์ค่าดิบ · 0/ว่าง = '-' แบบ ZORT */
                         const ช่องลด = raw === undefined || raw === null
                           ? <span className="text-gray-300 cursor-help" title="ท่อยังไม่ส่งส่วนลดรายบรรทัดมา — ไม่ใช่ว่าไม่มี">—</span>
                           : Number.isFinite(ลด) ? (ลด !== 0 ? ลด.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '-')
-                          : typeof raw === 'string' && raw.trim() !== '' ? raw : '-'
+                          : typeof raw === 'string' && raw.trim() === '' ? '-'
+                          : typeof raw === 'string' ? raw
+                          : <span className="text-gray-300 cursor-help" title="ส่วนลดจากท่อเป็นชนิดที่อ่านไม่ได้ — ไม่ใช่ว่าไม่มี">—</span>
                         const เลข = (v?: number) => typeof v === 'number' ? v.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'
                         return (
                           <tr key={`${l.sku ?? ''}-${i}`}>
                             <td className={TD_NO}>{i + 1}</td>
                             <td className={TD}>{l.sku ? <Link href={`/core/stock/${encodeURIComponent(l.sku)}`} className="text-[#337ab7] hover:underline">{l.sku}</Link> : '—'}</td>
                             <td className={TD}>{l.sku && l.name ? <Link href={`/core/stock/${encodeURIComponent(l.sku)}`} className="text-[#337ab7] hover:underline">{l.name}</Link> : (l.name || '—')}</td>
-                            <td className={TDR}>{typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH') : '—'}{l.unit ? ` ${l.unit}` : ''}</td>
+                            <td className={TDR}>{Number.isFinite(จำนวน) ? จำนวน.toLocaleString('th-TH') : '—'}{l.unit ? ` ${l.unit}` : ''}</td>
                             <td className={TDR}>{เลข(l.pricePerUnit)}</td>
                             <td className={TDR}>{ช่องลด}</td>
                             <td className={TDR}>{เลข(l.total)}</td>
@@ -434,7 +437,7 @@ function Inner() {
 function ยอดจำนวน(lines: { qty?: unknown }[]) {
   let รวม = 0
   for (const l of lines) {
-    const n = typeof l.qty === 'number' ? l.qty : typeof l.qty === 'string' && l.qty.trim() !== '' ? Number(l.qty.replace(/,/g, '')) : NaN
+    const n = แปลงเลข(l.qty)
     if (!Number.isFinite(n)) return <span className="text-gray-300 cursor-help" title="มีบรรทัดที่ท่อไม่ส่งจำนวนมา — รวมไม่ได้">—</span>
     รวม += n
   }

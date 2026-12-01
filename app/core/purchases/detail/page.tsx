@@ -24,7 +24,7 @@ import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
 import { storeLabel } from '@/components/zort/StorePicker'
 import StoreEcho from '@/components/zort/StoreEcho'
-import { PageHead, WriteResult, thaiDate, RowMenu, TH, THR, TD_NO, ROW_LINK, DL_CARD, DL_CARD_TITLE, DL_LABEL, DL_VALUE, toneOfStatus, PILL_ZORT_CLASS , ZORT_ICON_BG, ZORT_BLUE, ลูกศรลง } from '@/components/zort'
+import { PageHead, WriteResult, thaiDate, RowMenu, TH, THR, TD_NO, ROW_LINK, DL_CARD, DL_CARD_TITLE, DL_LABEL, DL_VALUE, toneOfStatus, PILL_ZORT_CLASS , ZORT_ICON_BG, ZORT_BLUE, ลูกศรลง, แปลงเลข } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 import ZortLookFold from '@/components/zort/ZortLookFold'
@@ -273,6 +273,8 @@ function Inner() {
   /* ตรวจ 13:32 P2: เปิดครั้งแรกแล้วคงเครื่องมือไว้ (ปิด = ซ่อน ไม่ถอด) — จำนวนที่นับค้าง/ผลการส่งไม่หาย ไม่ชวนส่งซ้ำ */
   const [เคยเปิดรับ, setเคยเปิดรับ] = useState(false)
   const no = sp.get('no') ?? ''
+  /* ตรวจ 17:57 P2: เปลี่ยนใบในหน้าเดิม = ปิด+ถอดแผ่นรับของ (คู่กับ key ที่แผ่น) — นับค้างของใบเก่าไม่ไหลไปใบใหม่ */
+  useEffect(() => { setเปิดรับ(false); setเคยเปิดรับ(false) }, [no])
   /* 🏬 **ร้านต้องพกมากับลิงก์** (ท่อ gucut-web 0932fac · 15 ก.ย. 2569)
      🔴 พิสูจน์ของจริงแล้วว่าจำเป็น: ยิง `?purchase=<เลขที่ใบของ z2>` **โดยไม่ส่ง store**
         ได้ใบของ **z1 คนละ id** กลับมา (id ต่างกันจริง) และคำตอบก็ดู "ปกติทุกประการ"
@@ -619,9 +621,9 @@ function Inner() {
                     : <p className="text-[14px] text-[#3e3e3e] whitespace-pre-wrap break-words">{d.note || '-'}</p>}
                 </div>
                 <div className="text-[16px] text-[#3e3e3e]">
-                  <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[120px] text-right">{d.lines.some((l) => l.qty === undefined || l.qty === null || !Number.isFinite(Number(l.qty)))
+                  <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[120px] text-right">{d.lines.some((l) => !Number.isFinite(แปลงเลข(l.qty)))
                     ? <span className="text-gray-300 cursor-help" title="มีบรรทัดที่ท่อไม่ส่งจำนวนมา — รวมไม่ได้">—</span>
-                    : d.lines.reduce((a, l) => a + Number(l.qty), 0).toLocaleString('th-TH')}</span></div>
+                    : d.lines.reduce((a, l) => a + แปลงเลข(l.qty), 0).toLocaleString('th-TH')}</span></div>
                   <div className="flex justify-end gap-10 py-3 px-4 mt-1 bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[120px] text-right">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
                 </div>
               </div>
@@ -662,7 +664,7 @@ function Inner() {
           {/* 🏬 ส่งร้านของใบ (ค่าที่ท่อตอบ) เข้าไปด้วย — ไม่ใช่ค่าที่อ่านจาก URL */}
           {!เหมือนZORT && (d.number || no) && <ReceiveBox number={d.number || no} store={d.store} lines={d.lines ?? []} />}
           {เหมือนZORT && เคยเปิดรับ && (d.number || no) && (
-            <div className={`fixed inset-0 z-50 bg-black/30 justify-end ${เปิดรับ ? 'flex' : 'hidden'}`} aria-hidden={!เปิดรับ} onClick={() => setเปิดรับ(false)} role="dialog" aria-modal="true" aria-label="รับสินค้า / ตรวจนับสินค้าเข้า">
+            <div key={`${d.store ?? ''}|${d.number || no}`} className={`fixed inset-0 z-50 bg-black/30 justify-end ${เปิดรับ ? 'flex' : 'hidden'}`} aria-hidden={!เปิดรับ} onClick={() => setเปิดรับ(false)} role="dialog" aria-modal="true" aria-label="รับสินค้า / ตรวจนับสินค้าเข้า">
               <div className="h-full w-full max-w-[760px] bg-[#eef1f8] overflow-y-auto p-4 md:p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-center justify-between mb-3">
                   <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">รับสินค้า · {d.number || no}</h2>

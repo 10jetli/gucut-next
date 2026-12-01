@@ -516,14 +516,22 @@ const CHANNEL_DOT: [RegExp, string][] = [
   [/gucut|เว็บ|web/i, 'bg-red-500'],
   [/pos|หน้าร้าน/i, 'bg-emerald-500'],
 ]
+/** จำนวน/เงินจากท่อ: number ตรง ๆ · สตริงไม่ว่าง (ตัดจุลภาค) · อื่น ๆ = NaN (ไม่รู้ ≠ 0) — ใช้ร่วมหน้ารายละเอียดใบ */
+export function แปลงเลข(v: unknown): number {
+  if (typeof v === 'number') return v
+  if (typeof v === 'string' && v.trim() !== '') return Number(v.replace(/,/g, ''))
+  return NaN
+}
 export function ChannelTag({ name }: { name: string }) {
   if (!name) return <span className="text-gray-400">—</span>
   /* โหมด ZORT (แถว GUCUT.COM 1 ธ.ค.): ช่องทางที่ร้านสร้างเองไม่มีโลโก้/จุด — มีแค่ชื่อ · โลโก้เฉพาะช่องทางที่ ZORT ต่อตรง */
   const logoหา = CHANNEL_LOGO.find(([re]) => re.test(name))?.[1]
   /* ตรวจ 13:02 P2 + 13:32 P2: โหมด ZORT ให้โลโก้เฉพาะชื่อที่เป็นแพลตฟอร์มที่ ZORT ต่อตรง · ช่องทางที่ร้านสร้างเองไม่มีโลโก้
      ขอบคำเฉพาะ 'line' ที่ชนคำอื่น (Online/Offline · ออนไลน์/ออฟไลน์) — แพลตฟอร์มอื่นจับแบบคำย่อยได้ (TikTokShop · Shopee2 · Shopee_GUCUT)
-     ครอบทุกแพลตฟอร์มใน CHANNEL_LOGO (ยกเว้น gucut = ร้านเอง) */
-  const เป็นแพลตฟอร์ม = /shopee|lazada|tiktok|facebook|(?<![a-z])line|เฟ(ส|ซ)|(?<!ออน|ออฟ)ไลน์|ช[้็]?อปปี้|ลาซาด้า|ติ๊?ก\s?ต[็๊]?อก/i.test(name)
+     ครอบทุกแพลตฟอร์มใน CHANNEL_LOGO (ยกเว้น gucut = ร้านเอง)
+     ตรวจ 17:57: ไม่ใช้ lookbehind (Safari < 16.4 พังทั้ง bundle) — ตัดคำที่ชนออกก่อน (ออนไลน์/ออฟไลน์/เดดไลน์/เฟสติวัล) · LINE MAN/Linen ไม่ใช่ LINE */
+  const ชื่อตรวจ = name.replace(/ออนไลน์|ออฟไลน์|เดดไลน์|เฟสติวัล/g, ' ')
+  const เป็นแพลตฟอร์ม = /shopee|lazada|tiktok|facebook|(^|[^a-z])line(?!\s?man|n)|เฟ(ส|ซ)|ไลน์|ช[้็]?อปปี้|ลาซาด้า|ติ๊?ก\s?ต[็๊]?อก/i.test(ชื่อตรวจ)
   const logo = เหมือนZORT && !เป็นแพลตฟอร์ม ? undefined : logoหา
   const dot = CHANNEL_DOT.find(([re]) => re.test(name))?.[1] ?? 'bg-gray-400'
   /* 🔴 **ต้องมี `max-w-full`** (แก้ 2 ต.ค. 2569 23:xx — เห็นด้วยตาบนจอจริง)
