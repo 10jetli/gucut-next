@@ -1006,7 +1006,8 @@ export default function CoreSalesPage() {
         onSubmit={() => load(0)}
         placeholder="เลขรายการขาย ชื่อลูกค้า ช่องทางการขาย และอื่นๆ"
         /* 🧭 โหมด ค้นหาขั้นสูง (แว่น) ของ ZORT: ลิงก์อยู่ข้างช่องค้น แทนปุ่มตัวกรองท้ายแถว */
-        advanced={เหมือนZORT ? <AdvancedSearchLink open={advOpen && โหมดแผง === 'ขั้นสูง'} onToggle={() => เปิดแผง('ขั้นสูง')} /> : undefined}
+        /* 🧭 อ่าน DOM /Sell/list 1 ธ.ค. 2569 (REA ev_8c9d5ad5): ZORT กลับมามีปุ่ม โหมด [กรวย][แว่น] ท้ายแถว — ไม่มีลิงก์ค้นหาขั้นสูงข้างช่องค้นแล้ว */
+        advanced={undefined}
         /* 🔴 เดิมลิงก์ตรงนี้เขียนว่า "ค้นหา" และกดแล้วแค่โหลดซ้ำ — ผัง ZORT ตรงนี้คือ "ค้นหาขั้นสูง"
            ⇒ ตอนนี้กดแล้วกางแผงช่วงวันที่จริง (ท่อรับ from/to) ไม่ใช่ลิงก์ประดับ */
         /* 🔴 ผัง ZORT จอนี้ไม่มีลิงก์ "ค้นหาขั้นสูง" ข้างช่องค้น — มีปุ่ม "ตัวกรอง" ต่อท้ายตัวเลือกช่วงวัน
@@ -1064,6 +1065,20 @@ export default function CoreSalesPage() {
                 z2 คือบัญชีที่สอง ซึ่งตอนนี้เป็นเครื่องคิดเงินหน้าร้านล้วน
                 (เลิกขายออนไลน์ 22 ก.พ. 2569 — ฝั่งท่อไล่วันจริงยืนยันแล้ว) */}
             {!เหมือนZORT && ตัวเลือกร้านช่องทาง}
+            {เหมือนZORT && (
+              /* 📏 DOM ZORT 1 ธ.ค.: ป้าย 'โหมด' Kanit 12 #495057 · ปุ่ม 30×27 คู่ — กรวย พื้น #f1f3f5 ขอบ #adb5bd มุม 4 0 0 4 · แว่น พื้นขาว ขอบ #ccc มุม 0 4 4 0 */
+              <span className="inline-flex items-center ml-[33px]">
+                <span className="font-['Kanit',sans-serif] text-[12px] text-[#495057] mr-2">โหมด</span>
+                <button type="button" onClick={() => เปิดแผง('กรอง')} aria-label="โหมดตัวกรอง" aria-pressed={advOpen && โหมดแผง === 'กรอง'}
+                  className="w-[30px] h-[27px] inline-flex items-center justify-center bg-[#f1f3f5] border border-[#adb5bd] rounded-l-[4px] text-[#868e96]">
+                  <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8z" /></svg>
+                </button>
+                <button type="button" onClick={() => เปิดแผง('ขั้นสูง')} aria-label="โหมดค้นหาขั้นสูง" aria-pressed={advOpen && โหมดแผง === 'ขั้นสูง'}
+                  className="w-[30px] h-[27px] -ml-px inline-flex items-center justify-center bg-white border border-[#ccc] rounded-r-[4px] text-[#333]">
+                  <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+                </button>
+              </span>
+            )}
           </>
         }
       />
