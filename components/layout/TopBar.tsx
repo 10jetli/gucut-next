@@ -37,6 +37,17 @@ function useCompanyName(): string {
   return name
 }
 
+/** โหมด ZORT (CEO 17:52 · ตามที่ ZORT แสดง): 'บริษัท X จำกัด' → 'บจก. X' · 'ห้างหุ้นส่วนจำกัด X' → 'หจก. X'
+ *  แปลงจากชื่อที่ดึงสด (ไม่ hardcode ชื่อ) · รูปแบบอื่นคงเดิม */
+function ย่อนิติบุคคล(n: string): string {
+  const t = n.trim()
+  const บริษัท = /^บริษัท\s+(.+?)\s+จำกัด(\s*\(มหาชน\))?$/.exec(t)
+  if (บริษัท) return `${บริษัท[2] ? 'บมจ.' : 'บจก.'} ${บริษัท[1]}`
+  const หจก = /^ห้างหุ้นส่วนจำกัด\s+(.+)$/.exec(t)
+  if (หจก) return `หจก. ${หจก[1]}`
+  return t
+}
+
 interface TopBarProps { mainMl: string; anim: string }
 
 export default function TopBar({ mainMl, anim }: TopBarProps) {
@@ -51,7 +62,7 @@ export default function TopBar({ mainMl, anim }: TopBarProps) {
       <div data-zone-ink="1" data-zone="ชื่อบริษัท+โลโก้แถบบน (ท่านอนุมัติ: ของเรา · ย่อเหลือหมึก แทนกรอบกว้าง 520 เดิม)" className="flex items-center gap-2 min-w-0">
         {/* แถบบน ZORT ปัจจุบัน (ภาพ REA ev_df0834fd 1 ธ.ค. 07:52): ไม่มีโลโก้หน้าชื่อบริษัทแล้ว ⇒ โหมด ZORT ไม่วาด */}
         {!เหมือนZORT && <StMark size={17} />}
-        <p className="font-['Kanit','Boon',sans-serif] text-[16px] font-normal text-[#3e3e3e] truncate">{company}</p>
+        <p className="font-['Kanit','Boon',sans-serif] text-[16px] font-normal text-[#3e3e3e] truncate">{เหมือนZORT ? ย่อนิติบุคคล(company) : company}</p>
       </div>
 
       <div className="flex items-center gap-1.5">
