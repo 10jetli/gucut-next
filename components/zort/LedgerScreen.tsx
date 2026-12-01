@@ -148,7 +148,7 @@ const ROW_MAPS: Record<string, (r: Record<string, unknown>) => ช่อง[]> =
 
 export default function LedgerScreen({
   title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, ช่องติ๊กหลังเลข, ช่องว่างหลังเลข, ท้ายหน้าเว้นเพิ่ม, ป๊อปอัปสร้าง, ป๊อปอัปนำเข้า, purpose, meanwhile,
-  emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT,
+  emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT, ปุ่มคอลัมน์,
 }: {
   /** ข้อความตารางว่างของ ZORT จอนั้น [หัว, คำอธิบาย] — อ่านจาก DOM จริงเท่านั้น ห้ามแต่ง */
   ว่างZORT?: [string, string]
@@ -222,6 +222,8 @@ export default function LedgerScreen({
   มีปุ่มส่งออกZORT?: boolean
   /** ตาราง ZORT เว้นคอลัมน์ท้าย (ที่วางเมนูแถว) กว้างเท่านี้ */
   คอลัมน์ท้ายว่าง?: number
+  /** โหมด ZORT: ปุ่มตั้งค่าคอลัมน์ในหัวคอลัมน์ท้าย (ZORT มี · ของเรายังเลือกคอลัมน์ไม่ได้ ⇒ ปุ่มล็อกบอกเหตุ ไม่ใช่ปุ่มหลอก) */
+  ปุ่มคอลัมน์?: boolean
   /** โหมด ZORT: ต่อท้ายหัวจอ ', มูลค่าทั้งหมด X บาท' จากยอดรวมของท่อช่องนี้ (ไม่ส่ง = ไม่เขียน) */
   มูลค่าหัวจอKey?: string
   /** โหมด ZORT: ลิงก์ต่อท้ายบรรทัดสรุปแบบ ZORT เช่น ' | แพ็คสินค้า' */
@@ -737,7 +739,13 @@ export default function LedgerScreen({
               {เหมือนZORT && !!ช่องว่างหลังเลข && <th aria-hidden style={{ width: ช่องว่างหลังเลข }} />}
               {เหมือนZORT && !!ช่องติ๊กหลังเลข && <th className="!p-0 text-center" style={{ width: ช่องติ๊กหลังเลข }}><input type="checkbox" disabled checked={false} readOnly className="w-[13px] h-[13px] align-middle" aria-label="เลือกทั้งหมด (ยังไม่มีงานกลุ่ม)" /></th>}
               {cols.map((c) => <th key={c.label} className={`${c.right ? THR : TH} ${เหมือนZORT && c.เรียงได้ ? '!text-[#337ab7]' : ''} ${เหมือนZORT && c.กลาง ? '!text-center' : ''}`} style={c.กว้าง ? { width: c.กว้าง } : undefined}>{c.label}</th>)}
-              {เหมือนZORT && !!คอลัมน์ท้ายว่าง && <th aria-hidden style={{ width: คอลัมน์ท้ายว่าง }} />}
+              {เหมือนZORT && !!คอลัมน์ท้ายว่าง && (ปุ่มคอลัมน์
+                ? <th style={{ width: คอลัมน์ท้ายว่าง }} className="text-left align-middle !py-3 !pl-2">{/* ZORT: ปุ่ม 28×25 ที่ x+8 · หัวตารางสูง 49 (DOM /Contact/Agentlist 1 ธ.ค.) */}
+                    <span role="button" aria-disabled="true" title="ตั้งค่าคอลัมน์ — ระบบเรายังเลือกคอลัมน์ไม่ได้" className="inline-grid place-items-center w-[28px] h-[25px] rounded-[3px] border border-[#adb5bd] bg-white cursor-not-allowed align-middle">
+                      <svg aria-hidden width="12" height="10" viewBox="0 0 12 10" fill="none" stroke="#3e3e3e" strokeWidth="1.4" strokeLinecap="round"><path d="M1 2h6M1 5h4M1 8h6" /><circle cx="9.5" cy="5" r="1.6" /></svg>
+                    </span>
+                  </th>
+                : <th aria-hidden style={{ width: คอลัมน์ท้ายว่าง }} />)}
             </tr>
           </thead>
           <tbody>
