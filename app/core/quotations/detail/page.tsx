@@ -188,7 +188,7 @@ function Inner() {
               {/* 📐 ผังเดียวกับใบโอน/ใบซื้อ (ภาพ /Quotation/Details QT-202506001 20 ต.ค. 2569): กล่องช่องใน 20 · หัวเว้นซ้าย 30 · แถว 1/3|2/3 สูง 23 ห่าง 31
                   ลูกค้า ZORT มี 5 แถว — ท่อส่งแค่ชื่อ (ZORT ตอบ createusername/customerphone/customeremail/customeraddress มาในช่องดิบ แต่ท่อไม่ส่งต่อ · ขอ CTO แล้ว 20 ต.ค.)
                   ⇒ แถวที่ยังไม่มีขึ้นขีด + เหตุใน title ไม่เดาค่า */}
-              <div className={`mb-4 bg-white rounded-[6px] p-5 md:grid md:grid-cols-2 ${เหมือนZORT ? '!mb-[5px] pb-[32px]' : ''}`}>{/* ZORT การ์ดข้อมูลสูง 162 · ถัดไปมีบรรทัดพับ ~25 ⇒ รวมห่างการ์ดสินค้า 30 */}
+              <div className={`mb-4 bg-white rounded-[6px] p-5 md:grid md:grid-cols-2 ${เหมือนZORT ? '!mb-[23px] pb-[32px]' : ''}`}>{/* ZORT การ์ดข้อมูลสูง 162 · ถัดไปมีบรรทัดพับ ~25 ⇒ รวมห่างการ์ดสินค้า 30 */}
                 {([
                   ['ข้อมูล', '📄', [['รายการ', d.number || null], ['วันที่', d.date ? thaiDate(d.date, 'เต็ม') : null]]],
                   /* ค่า: undefined = ท่อไม่ส่งคีย์ (ขีด + เหตุ) · '' = ZORT ไม่มีค่า (ขึ้น - แบบ ZORT) · สตริง = ค่าจริง */
@@ -426,7 +426,7 @@ function Inner() {
               ช่องทั้งหมดที่ ZORT ส่งมากับหัวใบ: <span className="font-mono">{(d.fields ?? []).join(', ') || 'ไม่ทราบ'}</span>
             </p>
           )}
-          <ZortChatCard />
+          <ZortChatCard ห่างบน={เหมือนZORT ? 21 : 45} />{/* ภาพ REA 1 ธ.ค.: การ์ดสินค้า→พูดคุย ห่าง ~110 รวมบรรทัดพับของเรา */}
         </>
       )}
     </div>

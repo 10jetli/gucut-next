@@ -24,7 +24,7 @@ export default function ZortChatCard({ ห่างบน = 45 }: { ห่าง
           </button>
           <p data-zone-ink="บอกเหตุการ์ดพูดคุย (CEO 13:17)" className="font-['Boon',sans-serif] text-[13px] text-[#868e96] m-0">คอมเมนต์ในใบอยู่ใน ZORT — ZORT API ไม่ส่งมา (ใบนี้อาจมีคอมเมนต์อยู่ที่ ZORT)</p>
         </div>
-        <div className="border-t border-[#e9ecef] pt-[20px] pb-[40px] flex items-start gap-3">
+        <div className="border-t border-[#e9ecef] pt-[28px] pb-[32px] flex items-start gap-3">
           <span className="w-[50px] pt-[8px] grid place-items-center" aria-hidden><StMark size={38} /></span>
           <textarea disabled rows={2} aria-label="เขียนข้อความ (ปิดไว้)" title="ปิดไว้ — การพิมพ์คอมเมนต์คือการเขียนเข้า ZORT ซึ่ง ZORT API ไม่เปิดให้ · พิมพ์ได้ที่ ZORT"
             placeholder="เขียนข้อความที่นี่...." className="flex-1 h-[52px] border border-[#767676] rounded-[2px] px-[2px] py-[2px] text-[14px] bg-white cursor-not-allowed" />
