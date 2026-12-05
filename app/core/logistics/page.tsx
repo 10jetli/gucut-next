@@ -103,6 +103,10 @@ export default function LogisticsPage() {
      ยังไม่มีเลข + ส่งแล้ว = ทั้งหมดพอดี · และมีด่าน mismatch ข้างล่างฟ้องถ้าแถวหลุดเงื่อนไข) · นอกโหมดตั้งต้นทั้งหมดเหมือนเดิม */
   const [only, setOnly] = useState(เหมือนZORT ? 'shipped' : '')
   const [q, setQ] = useState('')
+  /* 🔴 CEO ใบ 1206-063320 ข้อ 4: ZORT /Logistics/list = พัสดุบริการขนส่งของ ZORT · API ไม่มีเส้นอ่าน (กวาด 6 โมดูล 404 · Shipment/AddShipment เป็นเส้นเขียน)
+     ⇒ โหมด ZORT: ตาราง = "—" + บอกเหตุ · ห้ามเอาใบขายมีเลขพัสดุ (คนละชุด) มาใส่แทน · ชุดของเราเปิดดูเองเป็นมุมมองของเรา */
+  const [ดูชุดเรา, setดูชุดเรา] = useState(false)
+  const ซ่อนชุดเรา = เหมือนZORT && !ดูชุดเรา
   /** ⓘ บนแถวหัวจอ (CEO 02:37): หมายเหตุของเรา — กดแล้วกางที่ตำแหน่งเดิม ไม่ลบเนื้อ */
   const [ดูหมายเหตุ, setดูหมายเหตุ] = useState(false)
   const [offset, setOffset] = useState(0)
@@ -350,8 +354,15 @@ export default function LogisticsPage() {
                 {/* 📐 โหมดเหมือน ZORT: ใช้รูป "จำนวน N รายการ" แบบ ZORT แต่ **คงคำบอกหน่วยไว้บนบรรทัดเดียวกัน** (ตัวเทาเล็ก)
                     เพราะเลขนี้นับคนละประชากรกับจอ ZORT (มากกว่าหลายสิบเท่า) — ตัดคำบอกหน่วยทิ้ง = คนเทียบสองจอแล้วคิดว่าข้อมูลหาย
                     ส่วนเก็บเงินปลายทาง/ที่มาของข้อมูล ย้ายไปอยู่ใน title ของ ⓘ */}
-                {เหมือนZORT ? (
+                {ซ่อนชุดเรา ? (
                   <>
+                    จำนวน — รายการ
+                    <span className="ml-2 text-[12px] text-amber-800">⚠️ ZORT ไม่เปิดรายการพัสดุบริการขนส่งทาง API</span>
+                    <button type="button" onClick={() => setดูชุดเรา(true)} className="ml-2 text-[12px] text-[#337ab7] hover:underline">ⓘ ดูใบขายที่มีเลขพัสดุ (ข้อมูลของเรา)</button>
+                  </>
+                ) : เหมือนZORT ? (
+                  <>
+                    {ดูชุดเรา && <button type="button" onClick={() => setดูชุดเรา(false)} className="mr-2 text-[12px] text-[#337ab7] hover:underline">‹ กลับมุมมองแบบ ZORT</button>}
                     {/* 📐 30 พ.ย. 2569: เลขหัวจอ = จำนวนของชุดที่ตารางโชว์ (ตั้งต้น ส่งแล้ว) ถ้าท่อบอกจำนวนของชุดนั้น · ไม่บอก ⇒ ถอยไป total พร้อมคำเตือนเดิมข้างล่าง
                         คำบอกหน่วยในวงเล็บย้ายไปหลัง ⓘ (zort-note-inline) — ข้อความเต็มยังอยู่ใน title และในกล่อง ⚠️ หมายเหตุ ที่ขึ้นบนจอ */}
                     จำนวน {fmtNum(ชุดนี้รู้จำนวน ? tabTotal : data.total)} รายการ
@@ -572,6 +583,9 @@ export default function LogisticsPage() {
                 </tr>
               </thead>
               <tbody>
+                {ซ่อนชุดเรา ? (
+                  <tr><td colSpan={9} className="py-6 text-center text-[13px] text-[#868e96]">— (ZORT ไม่เปิดรายการพัสดุบริการขนส่งทาง API — ดูที่ ZORT)</td></tr>
+                ) : (<>
                 {rows.length === 0 && (
                   <EmptyState cols={เหมือนZORT ? 9 : 8} icon="🚚" title="ไม่พบรายการขนส่ง"
                     detail={q ? 'ลองพิมพ์คำสั้นลง หรือค้นด้วยเลขพัสดุเต็ม' : 'ยังไม่มีใบที่มีเลขพัสดุในเงื่อนไขนี้'} />
@@ -659,10 +673,11 @@ export default function LogisticsPage() {
                     </td>
                   </tr>
                 ))}
+                </>)}
               </tbody>
             </table>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white text-[12.5px] text-gray-600">
+            {!ซ่อนชุดเรา && <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white text-[12.5px] text-gray-600">
               <span>
                 แสดง {fmtNum(offset + rows.length)} จาก{' '}
                 {รู้จำนวน ? <>{fmtNum(tabTotal)} รายการ</> : <span className="text-amber-700">ยังไม่รู้ว่าทั้งชุดมีกี่รายการ (ท่อไม่ได้บอกจำนวนมา)</span>}
@@ -678,7 +693,7 @@ export default function LogisticsPage() {
                 onPerPage={(n) => { setPAGE(n); void load(0, only, undefined, n) }}
                 total={รู้จำนวน ? tabTotal : null}
                 disabled={loading} onGo={(off) => load(off)} />
-            </div>
+            </div>}
           </TableWrap>
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) */}
