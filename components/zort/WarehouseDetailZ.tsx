@@ -177,3 +177,53 @@ export function WarehouseMovesZ({ code }: { code: string }) {
     </div>
   )
 }
+
+/** 📐 การ์ด "มูลค่าสินค้าคงเหลือ รายคลัง" ของหน้ารายละเอียดหมวดหมู่แบบ ZORT (/Product/CategoryDetail · ภาพ 5 ธ.ค. 2569)
+ *  ท่อ: list=warehouses (รายชื่อคลัง) + list=warehousecatvalue&warehouse= ต่อคลัง → หาแถวของหมวดนี้
+ *  คลังที่ known:false / ไม่ยืนยันคลัง / ถามไม่ได้ = "ไม่รู้" (ไม่อยู่ในวง · ไม่ใช่ 0) · หมวดไม่อยู่ในคลังที่รู้ = 0 จริงของคลังนั้น */
+export function CategoryWarehousePieZ({ category }: { category: string }) {
+  const [ผล, setผล] = useState<{ code: string; name: string; value: number | null; เหตุ?: string }[] | null>(null)
+  const [เหตุ, setเหตุ] = useState('')
+  useEffect(() => {
+    let dead = false
+    setผล(null); setเหตุ('')
+    ;(async () => {
+      const w = await fetch('/api/web/core?list=warehouses').then((r) => r.json())
+      const คลัง: { code: string; name: string }[] = (Array.isArray(w?.warehouses) ? w.warehouses : [])
+        .map((x: { code?: string; name?: string }) => ({ code: String(x?.code ?? ''), name: String(x?.name || x?.code || '') })).filter((x: { code: string }) => x.code)
+      if (!คลัง.length) throw new Error('ท่อไม่ส่งรายชื่อคลัง')
+      const out = await Promise.all(คลัง.map(async (k) => {
+        try {
+          const j = await fetch(`/api/web/core?${new URLSearchParams({ list: 'warehousecatvalue', warehouse: k.code })}`).then((r) => r.json())
+          if (j?.error || typeof j?.known !== 'boolean') return { ...k, value: null, เหตุ: String(j?.error ?? 'ถามไม่ได้') }
+          if (String(j.applied?.warehouse ?? j.warehouse ?? '') !== k.code) return { ...k, value: null, เหตุ: 'ท่อไม่ยืนยันคลัง' }
+          if (!j.known) return { ...k, value: null, เหตุ: String(j.reason || 'ไม่รู้มูลค่ารายหมวดของคลังนี้') }
+          const row = (Array.isArray(j.rows) ? j.rows : []).find((r: { category?: string }) => r.category === category)
+          return { ...k, value: row ? (typeof row.value === 'number' ? row.value : null) : 0, เหตุ: row && typeof row.value !== 'number' ? 'ไม่รู้มูลค่า' : undefined }
+        } catch (e) { return { ...k, value: null, เหตุ: String(e instanceof Error ? e.message : e) } }
+      }))
+      if (!dead) setผล(out)
+    })().catch((e) => { if (!dead) setเหตุ(String(e instanceof Error ? e.message : e)) })
+    return () => { dead = true }
+  }, [category])
+  const รู้ = (ผล ?? []).filter((r) => typeof r.value === 'number' && r.value > 0)
+  const ไม่รู้ = (ผล ?? []).filter((r) => r.value === null)
+  const รวม = รู้.reduce((a, r) => a + (r.value as number), 0)
+  return (
+    <div className="bg-white rounded-[6px] px-5 pt-4 pb-5 h-full">
+      <ZortCardTitle รูป="▦">มูลค่าสินค้าคงเหลือ รายคลัง</ZortCardTitle>
+      {เหตุ ? <p className="mt-[100px] text-center text-[12.5px] text-amber-800">⚠️ ยังวาดวงกลมไม่ได้ — {เหตุ} · ไม่ใช่ว่ามูลค่าเป็นศูนย์</p>
+        : !ผล ? <p className="mt-6 text-[12.5px] text-gray-400">กำลังโหลด…</p>
+        : รู้.length === 0 ? <p className="mt-[100px] text-center text-[12.5px] text-amber-800">⚠️ ยังไม่รู้มูลค่าของหมวดนี้รายคลัง{ไม่รู้.length ? ` (${ไม่รู้.map((r) => r.name).join(' · ')})` : ''} — ไม่ใช่ว่ามูลค่าเป็นศูนย์</p>
+        : (
+          <div className="flex flex-wrap items-center gap-6 mt-[40px] ml-[60px]">
+            <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือของหมวดรายคลัง" ขนาด={185} ชิ้น={รู้.map((r, i) => ({ ค่า: r.value as number, สี: สีวงที่(i) }))} />
+            <div className="font-['Arial',sans-serif] text-[12px] leading-[20px] text-[#3e3e3e]">
+              {รู้.map((r, i) => <p key={r.code} title={`${r.name}: ${fmtMoney(r.value as number)} บาท (${((r.value as number) / รวม * 100).toFixed(1)}%)`}><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีวงที่(i) }} />{r.name}</p>)}
+            </div>
+            {ไม่รู้.length > 0 && <p className="basis-full text-[11.5px] text-amber-800">⚠️ ไม่รู้มูลค่าของคลัง {ไม่รู้.map((r) => r.name).join(' · ')} (ไม่อยู่ในวง · ไม่ใช่ 0)</p>}
+          </div>
+        )}
+    </div>
+  )
+}

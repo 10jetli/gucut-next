@@ -23,6 +23,7 @@ import ZortKpiCards from '@/components/zort/ZortKpiCards'
 import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
 import { คลาสตัวเลือก } from '@/components/zort/formCtl'
 import ZortCardTitle from '@/components/zort/ZortCardTitle'
+import { CategoryWarehousePieZ } from '@/components/zort/WarehouseDetailZ'
 import ZortBarChart from '@/components/zort/ZortBarChart'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
@@ -338,11 +339,12 @@ function Inner() {
           </div>
 
           {/* 📐 โหมด ZORT (REA ev_1d6f042b · /Product/CategoryDetail 1 ธ.ค.): การ์ดขายดี กับ มูลค่าคงเหลือรายคลัง วางคู่ครึ่งต่อครึ่ง */}
-          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start [&>*]:min-w-0' : ''}>
+          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-stretch [&>*]:min-w-0 lg:[&>*]:min-h-[546px] mb-[30px]' : ''}>{/* ภาพ ZORT /Product/CategoryDetail 5 ธ.ค.: การ์ดคู่สูง ~546 ห่าง 30 */}
           {/* 🏆 สินค้าขายดีย้อนหลัง — ผังเดียวกับ ZORT (ชื่อสินค้า · จำนวนที่ขายได้ · ยอดขาย · เรียงจำนวนที่ขายได้) */}
-          <div className="bg-white border border-gray-200 rounded-md mb-4">
+          <div className={เหมือนZORT ? 'bg-white rounded-[6px]' : 'bg-white border border-gray-200 rounded-md mb-4'}>
             <div className="flex flex-wrap items-center gap-3 px-4 pt-3 pb-2">
-              <p className="text-[14px] font-semibold text-gray-900 mr-auto">สินค้าขายดีย้อนหลัง {ขายดีวัน === 1 ? 'วันนี้' : ขายดีวัน === 7 ? '7 วัน' : ขายดีวัน === 30 ? '1 เดือน' : '3 เดือน'}</p>
+              {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="🛒">{`สินค้าขายดีย้อนหลัง ${ขายดีวัน === 1 ? 'วันนี้' : ขายดีวัน === 7 ? '7 วัน' : ขายดีวัน === 30 ? '1 เดือน' : '3 เดือน'}`}</ZortCardTitle></div> : (
+              <p className="mr-auto text-[14px] font-semibold text-gray-900">สินค้าขายดีย้อนหลัง {ขายดีวัน === 1 ? 'วันนี้' : ขายดีวัน === 7 ? '7 วัน' : ขายดีวัน === 30 ? '1 เดือน' : '3 เดือน'}</p>)}
               <select value={ขายดีวัน} onChange={(e) => setขายดีวัน(Number(e.target.value))}
                 className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white max-w-full min-w-0", 'max-w-full')}>
                 <option value={1}>วันนี้</option>
@@ -408,7 +410,9 @@ function Inner() {
 
           {/* 🏬 มูลค่าสินค้าคงเหลือ รายคลัง — ZORT แยก โกดัง/KLD/ANJ · กระจกเรามีแต่ยอดรวมทั้งร้าน
               ฝั่งท่อขอ (16 ต.ค. 2569): **ห้ามเอายอดรวมใส่ช่องโกดัง** — ตรงวันนี้เพราะของอยู่โกดังเกือบหมด แล้วจะผิดเงียบวันย้ายของ */}
-          <div className="bg-white border border-gray-200 rounded-md px-4 py-3 mb-4">
+          {/* 📐 โหมด ZORT: วงกลมมูลค่าของหมวดรายคลัง จากท่อ warehousecatvalue ต่อคลัง (CEO ใบ 1205-211736) · ยอดรวมทุกคลังของเราหลัง ⓘ */}
+          {เหมือนZORT && <CategoryWarehousePieZ category={catName} />}
+          <div className={`bg-white border border-gray-200 rounded-md px-4 py-3 mb-4 ${เหมือนZORT ? 'zort-note' : ''}`}>
             <p className="text-[14px] font-semibold text-gray-900">มูลค่าสินค้าคงเหลือ รายคลัง</p>
             <p className="text-[12.5px] text-gray-600 mt-1">
               รวมทุกคลัง <b>{NUM(cat?.zortValue) === null ? '—' : fmtMoney(cat!.zortValue as number)}</b> บาท (ค่าคัดจากจอ ZORT)
