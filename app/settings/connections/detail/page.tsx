@@ -40,8 +40,9 @@ function เนื้อ() {
       const ใน = (v: unknown) => (Array.isArray(v) ? v as Conn[] : [])
       const ตรงกลุ่ม = กลุ่ม ? ใน(gs[กลุ่ม]).filter((x) => x?.name === ชื่อ) : []
       const ทุกกลุ่ม = Object.values(gs).flatMap(ใน).filter((x) => x?.name === ชื่อ)
-      const พบ = ตรงกลุ่ม.length ? ตรงกลุ่ม : ทุกกลุ่ม
-      if (พบ.length > 1) setผิด(`ชื่อ “${ชื่อ}” ซ้ำกัน ${พบ.length} รายการ — ไม่เลือกให้ เปิดจากหน้ารายการแทน`)
+      /* ตรวจ 02:09 P3: มี group ใน URL = ค้นในกลุ่มนั้นอย่างเดียว (ไม่ถอยไปกลุ่มอื่นเงียบ ๆ) */
+      const พบ = กลุ่ม ? ตรงกลุ่ม : ทุกกลุ่ม
+      if (พบ.length > 1) setผิด(`ชื่อ “${ชื่อ}” ซ้ำกัน ${พบ.length} รายการ — ท่อไม่ส่งรหัสประจำแถว จึงแยกไม่ได้ว่าเป็นรายการไหน (ดูสถานะรวมที่หน้ารายการ)`)
       setC(พบ.length === 1 ? พบ[0] : null)
     }).catch((e) => { if (!dead) { setผิด(String(e instanceof Error ? e.message : e)); setC(null) } })
     return () => { dead = true }
