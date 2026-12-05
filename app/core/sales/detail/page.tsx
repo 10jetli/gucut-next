@@ -41,6 +41,9 @@ interface Order {
    *  🔴 `null` = แถวนั้นซิงก์ก่อนมีคอลัมน์ ⇒ "ไม่รู้" ห้ามตีเป็น 0 */
   bill_discount?: number | null
   ship_amount?: number | null
+  /** voucheramount ของ ZORT (ท่อเพิ่ม 6 ธ.ค. · CEO ใบ 1206-004714) = ช่อง "รายได้จาก Platform" · มีเครื่องหมาย · null = ไม่รู้
+   *  ⚠️ ไม่เข้าสูตรยอดหัวใบ (สุทธิ = บรรทัด − bill_discount + ship_amount) */
+  voucher_amount?: number | null
   /** สถานะการชำระเงิน · ขนส่งที่ใช้ · เก็บเงินปลายทางไหม — ท่อ list=orders ส่งมาอยู่แล้ว */
   pay_status?: string | null
   ship_channel?: string | null
@@ -617,9 +620,20 @@ function DetailInner() {
                       : <span className="text-gray-800">{fmtMoney(lineDiscount ?? 0)}</span>}
                   </div>
                 )}
+                {/* ── 📐 โหมด ZORT: "ส่วนลด" ตามจอ ZORT = bill_discount + voucher_amount (= platformdiscount ของ ZORT · CEO ยืนยัน ใบ 1206-005411
+                       เทียบจอจริง 3 ใบ 6 ธ.ค.) — ⚠️ แสดงอย่างเดียว **ห้ามเอาไปลบยอดสุทธิ** · ตัวใดตัวหนึ่ง null = "—"
+                       แถวส่วนลดท้ายบิล (ที่ใช้กระทบยอด) ย้ายไปหลัง ⓘ ในโหมดนี้ ── */}
+                {เหมือนZORT && (
+                  <div className="flex justify-between py-1.5 text-[12.5px]">
+                    <span className="text-gray-500">ส่วนลด</span>
+                    {typeof billDiscount === 'number' && typeof order?.voucher_amount === 'number'
+                      ? <span className="text-gray-800" title={`ส่วนลดท้ายบิล ${fmtMoney(billDiscount)} + รายได้จาก Platform ${fmtMoney(order.voucher_amount)} (ตามจอ ZORT · ไม่ใช้กระทบยอด)`}>{billDiscount + order.voucher_amount === 0 ? '' : fmtMoney(billDiscount + order.voucher_amount)}</span>
+                      : <span className="text-gray-400" title="ท่อยังไม่ส่งส่วนลดท้ายบิลหรือรายได้จาก Platform ของใบนี้ (ใบเก่ากว่า 60 วันยังไม่มี) — ไม่ใช่ 0">—</span>}
+                  </div>
+                )}
                 {/* ── ส่วนลดท้ายบิล ── */}
-                <div className="flex justify-between py-1.5 text-[12.5px]">
-                  <span className="text-gray-500">{เหมือนZORT ? 'ส่วนลด' : 'ส่วนลดท้ายบิล'}</span>
+                <div className={`flex justify-between py-1.5 text-[12.5px] ${เหมือนZORT ? 'zort-note' : ''}`}>
+                  <span className="text-gray-500">ส่วนลดท้ายบิล</span>
                   {billDiscount === undefined
                     ? <span className="text-gray-300">คลังเงายังไม่ส่งช่องนี้มา</span>
                     : billDiscount === null
@@ -635,6 +649,15 @@ function DetailInner() {
                       ? <span className="text-gray-400">ไม่รู้ (ใบนี้ซิงก์ก่อนมีช่องนี้)</span>
                       : <span className="text-gray-800">{shipAmount === 0 ? fmtMoney(0) : `+${fmtMoney(shipAmount)}`}</span>}
                 </div>
+                {/* 📐 โหมด ZORT: "รายได้จาก Platform" = voucher_amount ค่าดิบ (ไม่เข้าสูตรยอดสุทธิ) */}
+                {เหมือนZORT && (
+                  <div className="flex justify-between py-1.5 text-[12.5px]">
+                    <span className="text-gray-500">รายได้จาก Platform</span>
+                    {typeof order?.voucher_amount === 'number'
+                      ? <span className="text-gray-800" title="voucheramount ของ ZORT — ไม่เข้าสูตรยอดสุทธิ">{order.voucher_amount.toLocaleString('th-TH', { maximumFractionDigits: 2 })}</span>
+                      : <span className="text-gray-400" title="ไม่รู้ (ใบเก่ากว่า 60 วัน/ใบขอบช่วงยังไม่มีค่านี้) — ไม่ใช่ 0">—</span>}
+                  </div>
+                )}
                 {/* 🔴 ส่วนที่ยัง**อธิบายไม่ได้** — ขึ้นเฉพาะตอนที่รู้ครบแล้วยังไม่ลงตัว
                     หรือตอนที่ยังไม่มีช่องให้อธิบายเลย · **ลงตัวแล้วต้องเงียบ** ไม่งั้นกลายเป็นเสียงเตือนปลอม */}
                 {!canExplain && hasGap && (
