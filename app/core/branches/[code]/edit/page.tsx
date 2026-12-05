@@ -13,11 +13,11 @@ const เหตุ = 'คลัง/สาขาเป็นของ ZORT — �
 const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[14px] text-[#3e3e3e] cursor-not-allowed'
 type คลัง = { code: string; name: string; province?: string; isPos?: boolean }
 
-function แถว({ ป้าย, children }: { ป้าย: string; children: ReactNode }) {
+function แถว({ ป้าย, children, สูง = 60 }: { ป้าย: string; children: ReactNode; สูง?: number }) {
   return (
-    <div className="flex items-start min-h-[60px]">
-      <span className="w-[170px] shrink-0 pt-[8px] text-[14px] font-semibold text-[#3e3e3e]">{ป้าย}</span>
-      <div className="w-full max-w-[482px]">{children}</div>
+    <div className="flex items-start" style={{ minHeight: สูง }}>
+      <span className="w-[183px] shrink-0 text-[16px] leading-[23px] font-semibold text-[#3e3e3e]">{ป้าย}</span>
+      <div className="w-full max-w-[475px]">{children}</div>
     </div>
   )
 }
@@ -38,18 +38,17 @@ export default function EditWarehouse() {
   }, [code])
   const ประเภท = w?.isPos === false ? 'ทั่วไป' : '—'
   return (
-    <div className="pt-[22px] pl-[24px] pb-10" title={เหตุ}>
+    <div className="pt-[22px] pl-[24px] pb-[59px]" title={เหตุ}>
       <Link href={`/core/branches/${encodeURIComponent(code)}`} className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-semibold text-[#3e3e3e] mt-[1px]">แก้ไขคลังสินค้า/สาขา</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
-        <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
+        <p className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">“—”/ว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี)</span></p>
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านข้อมูลคลังไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
-      <p className="mt-2 text-[12.5px] text-gray-600">ช่องที่ขึ้น “—” หรือว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี/ไม่ระบุ)</p>
       {w === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบคลังรหัส “{code || '—'}” ในรายชื่อจากท่อ</p>}
-      <div className="mt-[14px] bg-white rounded-[6px] pl-[20px] pr-6 pt-[18px] pb-[24px] flex flex-wrap gap-x-[100px]">
-        <div className="flex-1 min-w-[560px] max-w-[652px]">
+      <div className="mt-[29px] bg-white rounded-[6px] pl-[5px] pr-6 pt-[35px] pb-[24px] flex flex-wrap gap-x-[167px]">{/* DOM ZORT 6 ธ.ค.: การ์ด y164 · ป้าย x235 16px · ช่อง x418 กว้าง 475 · แถวห่าง 60 · โลโก้ x1060 */}
+        <div className="w-[658px] max-w-full">
           <แถว ป้าย="ประเภท">
             <select disabled title={w?.isPos ? 'คลังนี้เป็นจุดขาย — ยังไม่ได้ดูว่า ZORT เรียกประเภทนี้ว่าอะไร จึงไม่เดา' : เหตุ} className={`${ช่อง} w-full appearance-auto`}><option>{w === undefined ? 'กำลังโหลด…' : ประเภท}</option></select>
           </แถว>
@@ -62,14 +61,14 @@ export default function EditWarehouse() {
           <แถว ป้าย="อำเภอ/เขต">
             <select disabled title="ท่อไม่ส่งอำเภอของคลัง" className={`${ช่อง} w-[200px] appearance-auto`}><option>—</option></select>
           </แถว>
-          <แถว ป้าย="ที่อยู่"><textarea disabled readOnly value="" title="ท่อไม่ส่งที่อยู่ของคลัง" className="w-full h-[88px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[14px] cursor-not-allowed" /></แถว>
-          <div className="pl-[170px] mt-[16px]">
+          <แถว ป้าย="ที่อยู่" สูง={110}><textarea disabled readOnly value="" title="ท่อไม่ส่งที่อยู่ของคลัง" className="w-full h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[14px] cursor-not-allowed" /></แถว>
+          <div className="pl-[183px]">
             <button type="button" disabled title={เหตุ} className="w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
           </div>
         </div>
         <div className="w-[200px] text-center">
-          <p className="text-[14px] font-semibold text-[#3e3e3e] mt-[2px]">รูปโลโก้คลังสินค้า/สาขา</p>
-          <div className="mt-[6px] w-[200px] h-[142px] border border-[#dee2e6] rounded-[4px] flex items-center justify-center text-[40px] text-[#adb5bd]" aria-label="ยังไม่มีรูปโลโก้" title="ท่อไม่ส่งรูปโลโก้ของคลัง">🏬</div>
+          <p className="text-[16px] font-semibold text-[#3e3e3e]">รูปโลโก้คลังสินค้า/สาขา</p>
+          <div className="mt-[6px] w-[200px] h-[142px] border border-[#dee2e6] rounded-[4px] flex items-center justify-center" aria-label="ยังไม่มีรูปโลโก้" title="ท่อไม่ส่งรูปโลโก้ของคลัง"><span aria-hidden className="w-[96px] h-[96px] rounded-full bg-[#ced4da] flex items-end justify-center overflow-hidden"><span className="w-[52px] h-[40px] mb-[18px] bg-white [clip-path:polygon(50%_0,100%_35%,100%_100%,0_100%,0_35%)]" /></span></div>
         </div>
       </div>
     </div>

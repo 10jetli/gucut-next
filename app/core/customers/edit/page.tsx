@@ -11,13 +11,13 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 
 const เหตุ = 'ผู้ติดต่อเป็นของ ZORT — แก้จากจอนี้ไม่ได้ (ต้องแก้ที่ ZORT) · จอนี้ไม่ส่งอะไรเข้า ZORT'
-const ช่อง = 'h-[36px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[13px] text-[#3e3e3e] placeholder:text-[#adb5bd] cursor-not-allowed'
+const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[13px] text-[#3e3e3e] placeholder:text-[#adb5bd] cursor-not-allowed'
 const แท็บ = ['ข้อมูล', 'การติดต่อ', 'ข้อมูลที่อยู่ผู้รับ', 'ธนาคาร', 'สื่อออนไลน์'] as const
 
 function แถว({ ป้าย, ต้องมี, children, สูง = 60 }: { ป้าย: string; ต้องมี?: boolean; children: ReactNode; สูง?: number }) {
   return (
     <div className="flex items-start" style={{ minHeight: สูง }}>
-      <span className="w-[140px] shrink-0 pt-[8px] pr-3 text-[14px] font-semibold text-[#3e3e3e] leading-[20px]">{ป้าย}{ต้องมี && <span className="text-red-500"> *</span>}</span>
+      <span className="w-[151px] shrink-0 pr-3 text-[16px] font-semibold text-[#3e3e3e] leading-[23px]">{ป้าย}{ต้องมี && <span className="text-red-500"> *</span>}</span>
       <div className="flex-1 min-w-0">{children}</div>
     </div>
   )
@@ -47,54 +47,53 @@ function เนื้อ() {
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-semibold text-[#3e3e3e] mt-[1px]">แก้ไขผู้ติดต่อ</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
-        <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
+        <p className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">“—”/ว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี)</span></p>
       </div>
-      <p className="mt-2 text-[12.5px] text-gray-600">ช่องที่ขึ้น “—” หรือว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี/ไม่ระบุ)</p>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านข้อมูลผู้ติดต่อไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
       {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบผู้ติดต่อ “{key || '—'}” — ช่องว่างทั้งหมดไม่ได้แปลว่าค่าว่าง</p>}
-      <div className="mt-[14px] flex flex-wrap lg:flex-nowrap items-start">
-        <nav className="w-full lg:w-[200px] shrink-0 bg-white lg:bg-transparent py-1">
+      <div className="mt-[24px] flex flex-wrap lg:flex-nowrap items-stretch bg-white rounded-[6px]">{/* DOM ZORT 6 ธ.ค.: แท็บ y163 · ป้าย x445 16px · ช่อง x596 (200/379 สูง 40) · แถวห่าง 60 */}
+        <nav className="w-full lg:w-[200px] shrink-0 bg-white rounded-l-[6px] pt-[4px] border-r border-[#e9ecef]">
           {แท็บ.map((t) => (
             <button key={t} type="button" onClick={() => setแท็บ(t)}
               className={`block w-full text-left h-[44px] pl-[20px] text-[14px] border-l-[4px] ${แท็บที่เปิด === t ? 'border-[#4165ed] text-[#4165ed] bg-white' : 'border-transparent text-[#868e96]'}`}>{t}</button>
           ))}
         </nav>
-        <div className="flex-1 min-w-0 bg-white rounded-[6px]">
+        <div className="flex-1 min-w-0 bg-white rounded-r-[6px]">
           <p className="h-[36px] px-[30px] flex items-center text-[14px] text-[#3e3e3e] border-b border-[#e9ecef]">{แท็บที่เปิด}</p>
           {แท็บที่เปิด !== 'ข้อมูล' ? (
             <p className="px-[30px] py-10 text-[13px] text-[#868e96]">แท็บ{แท็บที่เปิด}ของ ZORT — ท่อยังไม่ส่งข้อมูลส่วนนี้ · {เหตุ}</p>
           ) : (
-          <div className="px-[30px] pt-[18px] pb-[34px]">
+          <div className="pl-[15px] pr-[30px] pt-[18px] pb-[34px]">
             <p className="flex items-center gap-[10px] text-[20px] font-semibold text-[#3e3e3e] mb-[14px]">
               <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">▤</span>ข้อมูล
             </p>
-            <แถว ป้าย="รูปภาพ" สูง={126}><span aria-label="ไม่มีรูป" className="block w-[100px] h-[100px] rounded-full bg-[#dee2e6] text-[46px] text-white text-center leading-[100px]">👤</span></แถว>
-            <แถว ป้าย="กลุ่มลูกค้า"><select disabled title="ท่อไม่ส่งกลุ่มลูกค้า" className={`${ช่อง} w-[198px] appearance-auto`}><option>—</option></select></แถว>
-            <แถว ป้าย="ประเภท"><select disabled title={เหตุ} className={`${ช่อง} w-[198px] appearance-auto`}><option>{c === undefined ? 'กำลังโหลด…' : v('type') || '—'}</option></select></แถว>
-            <แถว ป้าย="รหัส" ต้องมี><input disabled readOnly value={v('code')} title={เหตุ} className={`${ช่อง} w-[198px]`} /></แถว>
-            <แถว ป้าย="ชื่อ" ต้องมี><input disabled readOnly value={v('name') || (c ? sp.get('name') ?? '' : '')} /* ตรวจ 00:43 P3: ไม่เอา id มาโชว์เป็นชื่อ */ title={เหตุ} className={`${ช่อง} w-[198px]`} /></แถว>
-            <แถว ป้าย="เลขประจำตัวผู้เสียภาษี" สูง={78}><input disabled readOnly value={v('tax_id')} title={เหตุ} className={`${ช่อง} w-full max-w-[382px]`} /></แถว>
-            <แถว ป้าย="ชื่อสาขา"><input disabled readOnly value={v('branch_name')} title={เหตุ} className={`${ช่อง} w-full max-w-[382px]`} /></แถว>
-            <แถว ป้าย="เลขที่สาขา"><input disabled readOnly value={v('branch_no')} title={เหตุ} className={`${ช่อง} w-full max-w-[382px]`} /></แถว>
-            <แถว ป้าย="คำอธิบาย" สูง={110}><textarea disabled readOnly value="" title="ท่อไม่ส่งคำอธิบาย" className="w-full max-w-[382px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
-            <แถว ป้าย="Tag ผู้ติดต่อ" สูง={94}>
+            <แถว ป้าย="รูปภาพ" สูง={137}><span aria-label="ไม่มีรูป" className="block w-[100px] h-[100px] rounded-full bg-[#dee2e6] overflow-hidden relative"><span aria-hidden className="absolute left-1/2 -translate-x-1/2 top-[18px] w-[36px] h-[36px] rounded-full bg-white" /><span aria-hidden className="absolute left-1/2 -translate-x-1/2 top-[60px] w-[66px] h-[60px] rounded-t-full bg-white" /></span></แถว>
+            <แถว ป้าย="กลุ่มลูกค้า"><select disabled title="ท่อไม่ส่งกลุ่มลูกค้า" className={`${ช่อง} w-[200px] appearance-auto`}><option>—</option></select></แถว>
+            <แถว ป้าย="ประเภท"><select disabled title={เหตุ} className={`${ช่อง} w-[200px] appearance-auto`}><option>{c === undefined ? 'กำลังโหลด…' : v('type') === 'Undefined' ? 'ไม่ระบุ' : v('type') || '—'}</option>{/* ZORT แสดงค่า Undefined เป็น ไม่ระบุ (ภาพ ced.png) — แปลงเฉพาะค่านี้ */}</select></แถว>
+            <แถว ป้าย="รหัส" ต้องมี><input disabled readOnly value={v('code')} title={เหตุ} className={`${ช่อง} w-[200px]`} /></แถว>
+            <แถว ป้าย="ชื่อ" ต้องมี><input disabled readOnly value={v('name') || (c ? sp.get('name') ?? '' : '')} /* ตรวจ 00:43 P3: ไม่เอา id มาโชว์เป็นชื่อ */ title={เหตุ} className={`${ช่อง} w-[200px]`} /></แถว>
+            <แถว ป้าย="เลขประจำตัวผู้เสียภาษี" สูง={77}><input disabled readOnly value={v('tax_id')} title={เหตุ} className={`${ช่อง} w-full max-w-[379px]`} /></แถว>
+            <แถว ป้าย="ชื่อสาขา"><input disabled readOnly value={v('branch_name')} title={เหตุ} className={`${ช่อง} w-full max-w-[379px]`} /></แถว>
+            <แถว ป้าย="เลขที่สาขา"><input disabled readOnly value={v('branch_no')} title={เหตุ} className={`${ช่อง} w-full max-w-[379px]`} /></แถว>
+            <แถว ป้าย="คำอธิบาย" สูง={110}><textarea disabled readOnly value="" title="ท่อไม่ส่งคำอธิบาย" className="w-full max-w-[379px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
+            <แถว ป้าย="Tag ผู้ติดต่อ" สูง={88}>
               <input disabled readOnly value="" title="ท่อไม่ส่ง Tag" className={`${ช่อง} w-full max-w-[312px]`} />
               <p className="mt-[6px] text-[12px] text-[#868e96]">ใช้แบ่งประเภทของผู้ติดต่อ เพื่อเพิ่มประสิทธิภาพในการค้นหาอย่างรวดเร็ว</p>
             </แถว>
-            <แถว ป้าย="เบอร์โทรศัพท์"><input disabled readOnly value={v('phone')} title={เหตุ} className={`${ช่อง} w-full max-w-[382px]`} /></แถว>
-            <แถว ป้าย="เบอร์โทรศัพท์มือถือ" สูง={72}><input disabled readOnly value="" placeholder="—" title="ท่อไม่ส่งเบอร์มือถือแยก" className={`${ช่อง} w-full max-w-[382px]`} /></แถว>
-            <แถว ป้าย="เบอร์โทรสาร"><input disabled readOnly value="" placeholder="—" title="ท่อไม่ส่งเบอร์โทรสาร" className={`${ช่อง} w-full max-w-[382px]`} /></แถว>
-            <แถว ป้าย="อีเมล"><input disabled readOnly value={v('email')} placeholder="you@email.com" title={เหตุ} className={`${ช่อง} w-full max-w-[382px]`} /></แถว>
-            <แถว ป้าย="ที่อยู่" สูง={118}><textarea disabled readOnly value={v('address')} title={เหตุ} className="w-full max-w-[382px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
-            <แถว ป้าย="เพศ"><select disabled title="ท่อไม่ส่งเพศ" className={`${ช่อง} w-[198px] appearance-auto`}><option>—</option></select></แถว>
+            <แถว ป้าย="เบอร์โทรศัพท์"><input disabled readOnly value={v('phone')} title={เหตุ} className={`${ช่อง} w-full max-w-[379px]`} /></แถว>
+            <แถว ป้าย="เบอร์โทรศัพท์มือถือ" สูง={70}><input disabled readOnly value="" placeholder="—" title="ท่อไม่ส่งเบอร์มือถือแยก" className={`${ช่อง} w-full max-w-[379px]`} /></แถว>
+            <แถว ป้าย="เบอร์โทรสาร"><input disabled readOnly value="" placeholder="—" title="ท่อไม่ส่งเบอร์โทรสาร" className={`${ช่อง} w-full max-w-[379px]`} /></แถว>
+            <แถว ป้าย="อีเมล"><input disabled readOnly value={v('email')} placeholder="you@email.com" title={เหตุ} className={`${ช่อง} w-full max-w-[379px]`} /></แถว>
+            <แถว ป้าย="ที่อยู่" สูง={110}><textarea disabled readOnly value={v('address')} title={เหตุ} className="w-full max-w-[379px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
+            <แถว ป้าย="เพศ"><select disabled title="ท่อไม่ส่งเพศ" className={`${ช่อง} w-[200px] appearance-auto`}><option>—</option></select></แถว>
             <แถว ป้าย="วันเกิด">
               <span className="inline-flex">
                 <input disabled readOnly value="" title="ท่อไม่ส่งวันเกิด" className={`${ช่อง} w-[120px] !rounded-r-none bg-[#e9ecef]`} />
-                <span className="w-[36px] h-[36px] border border-l-0 border-[#ced4da] flex items-center justify-center text-[#868e96]" aria-hidden>✖</span>
-                <span className="w-[36px] h-[36px] border border-l-0 border-[#ced4da] rounded-r-[4px] flex items-center justify-center text-[#868e96]" aria-hidden>▦</span>
+                <span className="w-[40px] h-[40px] border border-l-0 border-[#ced4da] flex items-center justify-center text-[#868e96]" aria-hidden>✖</span>
+                <span className="w-[40px] h-[40px] border border-l-0 border-[#ced4da] rounded-r-[4px] flex items-center justify-center text-[#868e96]" aria-hidden>▦</span>
               </span>
             </แถว>
-            <button type="button" disabled title={เหตุ} className="mt-[24px] w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
+            <button type="button" disabled title={เหตุ} className="mt-[25px] w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
           </div>
           )}
         </div>
