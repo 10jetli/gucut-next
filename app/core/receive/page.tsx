@@ -86,7 +86,16 @@ const STEPS = ['กรอกหมายเลขรายการ', 'จัด
 /* 🧭 แถบขั้นแบบ ZORT + ไอคอนขั้น ย้ายไปตัวร่วม components/zort/StepperZ.tsx (ใช้สองจอ: รับสินค้า · แพ็คสินค้า) */
 
 function Stepper({ at }: { at: number }) {
-  if (เหมือนZORT) return <StepperZ steps={STEPS} at={at} />
+  /* 6 ธ.ค. ภาพ ZORT /Pickandpack/Main: ธงเลือกภาษา (อังกฤษจาง · ไทยเต็ม) ขวาบนเหนือแถบขั้น — ของเราไม่มีเปลี่ยนภาษา ⇒ ธงเป็นภาพ ไม่ใช่ปุ่ม */
+  if (เหมือนZORT) return (
+    <>
+      <div className="relative h-0"><div className="absolute right-[18px] -top-[38px] flex gap-[3px]" title="ระบบเรามีภาษาไทยภาษาเดียว" aria-hidden>{/* ลอย ไม่กินพื้นที่ — ภาพ ZORT ธง y≈87 เหนือการ์ดขั้น 38px */}
+        <svg width="30" height="18" viewBox="0 0 30 18" className="opacity-30"><rect width="30" height="18" fill="#012169" /><path d="M0 0L30 18M30 0L0 18" stroke="#fff" strokeWidth="4" /><path d="M0 0L30 18M30 0L0 18" stroke="#C8102E" strokeWidth="1.5" /><path d="M15 0v18M0 9h30" stroke="#fff" strokeWidth="6" /><path d="M15 0v18M0 9h30" stroke="#C8102E" strokeWidth="3" /></svg>
+        <svg width="30" height="18" viewBox="0 0 30 18"><rect width="30" height="18" fill="#fff" /><rect width="30" height="3" fill="#A51931" /><rect y="15" width="30" height="3" fill="#A51931" /><rect y="6" width="30" height="6" fill="#2D2A4A" /></svg>
+      </div></div>
+      <StepperZ steps={STEPS} at={at} />
+    </>
+  )
   return (
     <div className="bg-white border border-gray-200 rounded-md px-4 py-3 mb-4">
       <div className="flex items-center">

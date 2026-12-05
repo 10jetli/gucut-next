@@ -8,8 +8,10 @@ export function ไอคอนขั้น({ i, สี, ขนาด = 22 }: { 
   return (
     <svg viewBox="0 0 24 24" width={ขนาด} height={ขนาด} fill="none" stroke={สี} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {i === 0 && <><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5" /></>}
-      {i >= 1 && <><path d="M4 8l8-4 8 4v9l-8 4-8-4z" /><path d="M4 8l8 4 8-4M12 12v9" /></>}
-      {i === 2 && <path d="M15 17.5l2 2 3.5-3.5" />}
+      {/* 6 ธ.ค. ภาพ ZORT /Pickandpack/Main: กล่องมองหน้าตรง (ฝา + เทปกลาง) · ขั้น 3 มีวงถูกมุมขวาล่าง */}
+      {i >= 1 && <><rect x="3" y="4" width="18" height="5" rx="1" /><path d={i === 2 ? 'M4.5 9v10a1 1 0 0 0 1 1h6' : 'M4.5 9v10a1 1 0 0 0 1 1h13'} /><path d="M12 4v5" /></>}
+      {i === 1 && <path d="M19.5 9v10a1 1 0 0 1-1 1" />}
+      {i === 2 && <><path d="M19.5 9v3" /><circle cx="17.5" cy="17.5" r="4" /><path d="M15.8 17.6l1.2 1.2 2.2-2.4" /></>}
     </svg>
   )
 }
@@ -22,7 +24,7 @@ export default function StepperZ({ steps, at }: { steps: readonly string[]; at: 
           <div key={s} className="flex items-start flex-1 last:flex-none">
             <div className="flex flex-col items-center w-[110px] shrink-0">
               <div className="w-9 h-9 rounded-full grid place-items-center" style={i === at ? { background: '#4165ed' } : undefined}>
-                <ไอคอนขั้น i={i} สี={i === at ? '#fff' : '#4165ed'} ขนาด={18} />
+                <ไอคอนขั้น i={i} สี={i === at ? '#fff' : '#4165ed'} ขนาด={i === 0 ? 18 : 22} />
               </div>
               <p className={`font-['Kanit',sans-serif] text-[14px] leading-[14px] mt-2 ${i <= at ? 'text-[#3e3e3e]' : 'text-[#ced4da]'}`}>ขั้นตอนที่ {i + 1}</p>
               <p className={`font-['Kanit',sans-serif] text-[12px] leading-[18px] ${i <= at ? 'text-[#868e96]' : 'text-[#ced4da]'}`}>{s}</p>
