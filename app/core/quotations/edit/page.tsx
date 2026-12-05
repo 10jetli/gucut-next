@@ -19,6 +19,8 @@ interface Resp {
   customerPhone?: string | null; customerEmail?: string | null; customerAddress?: string | null
   amount?: number; vatAmount?: number; discountAmount?: number; shippingAmount?: number
   lines?: Line[] | null; error?: string; skip?: string
+  /** บรรทัดแบบจอ ZORT (CEO ใบ 1206-022706) — สินค้าชุดเป็นแถวเดียว · มีก่อน lines */
+  displayLines?: { kind?: string; sku?: string; name?: string; qty?: number | null; pricePerUnit?: number | null; discountAmount?: number | null; total?: number | null; components?: Line[] | null }[] | null
 }
 const เงิน = (n?: number | null) => (typeof n === 'number' ? n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—')
 
@@ -33,7 +35,7 @@ function แถว({ ป้าย, ต้องมี, children, กว้าง
 }
 function หัว({ รูป, children, ขวา }: { รูป: string; children: string; ขวา?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between mb-[18px]">
+    <div className="flex items-center justify-between mb-[13px]">
       <p className="flex items-center gap-[10px] text-[20px] font-semibold text-[#3e3e3e]">
         <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">{รูป}</span>{children}
       </p>{ขวา}
@@ -55,7 +57,8 @@ function เนื้อ() {
     }).catch((e) => { if (!dead) { setผิด(String(e instanceof Error ? e.message : e)); setD(null) } })
     return () => { dead = true }
   }, [id])
-  const บรรทัด = Array.isArray(d?.lines) ? d!.lines! : []
+  const บรรทัด: { sku?: string; name?: string; qty?: number | null; pricePerUnit?: number | null; discountAmount?: number | null; total?: number | null; kind?: string }[] =
+    Array.isArray(d?.displayLines) ? d!.displayLines! : Array.isArray(d?.lines) ? d!.lines! : []
   const ก่อนภาษี = typeof d?.amount === 'number' && typeof d?.vatAmount === 'number' ? d.amount - d.vatAmount : null
   const s = (v?: string | null) => (v == null ? '' : String(v))
   const กลับ = id ? `/core/quotations/detail?id=${encodeURIComponent(id)}` : '/core/quotations'
@@ -100,47 +103,51 @@ function เนื้อ() {
           <แถว ป้าย="ที่อยู่ลูกค้า" สูง={100}><textarea disabled readOnly value={s(d?.customerAddress)} title={เหตุ} className="w-full max-w-[315px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
         </div>
       </div>
-      <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[18px] pb-[22px]">
+      <div className="mt-[20px] bg-white rounded-[6px] px-[20px] pt-[18px] pb-[22px]">
         <div className="pl-[16px]"><หัว รูป="▤" ขวา={<span title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] text-[13px] text-[#3e3e3e]">
-            <thead><tr className="bg-[#e9ecef] h-[34px] text-left font-semibold">
-              <th className="w-[100px] pl-[14px]">#</th><th className="w-[180px] px-1">รหัส</th><th className="px-1">ชื่อสินค้า <span className="text-red-500">*</span></th>
-              <th className="w-[115px] px-1 text-right">จำนวน <span className="text-red-500">*</span></th><th className="w-[130px] px-1 text-right">มูลค่าต่อหน่วย <span className="text-red-500">*</span></th>
-              <th className="w-[140px] px-1 text-right">ส่วนลดต่อหน่วย</th><th className="w-[150px] px-1 text-right pr-[40px]">รวม</th>
+          <table className="w-full min-w-[1124px] text-[13px] text-[#3e3e3e]">
+            <thead><tr className="bg-[#e9ecef] h-[36px] text-left font-semibold">{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 */}
+              <th className="w-[24px] text-center">#</th><th className="w-[78px]" aria-hidden /><th className="w-[177px] px-1">รหัส</th><th className="w-[253px] px-1">ชื่อสินค้า <span className="text-red-500">*</span></th>
+              <th className="w-[111px] px-1 text-right">จำนวน <span className="text-red-500">*</span></th><th className="w-[131px] px-1 text-right">มูลค่าต่อหน่วย <span className="text-red-500">*</span></th>
+              <th className="w-[142px] px-1 text-right">ส่วนลดต่อหน่วย</th><th className="w-[163px] px-1 text-right">รวม</th><th className="w-[45px]" aria-hidden />
             </tr></thead>
             <tbody>
               {บรรทัด.map((l, i) => (
                 <tr key={i} className="align-middle h-[50px]">
-                  <td className="pl-[14px]"><span className="flex items-center gap-[14px]"><span>{i + 1}</span><span className="h-[24px] px-2 inline-flex items-center border border-[#adb5bd] rounded-[3px] text-[12px] cursor-not-allowed" title={เหตุ}>เลือก</span></span></td>
+                  <td className="text-center">{i + 1}</td>
+                  <td className="pl-[17px]"><span className="h-[28px] px-2 inline-flex items-center border border-[#adb5bd] rounded-[3px] text-[12px] cursor-not-allowed" title={เหตุ}>เลือก</span></td>
                   <td className="px-1"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full bg-[#f8f9fa]`} /></td>
                   <td className="px-1"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full bg-[#f8f9fa]`} /></td>
                   <td className="px-1"><input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toFixed(2) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right`} /></td>
-                  <td className="px-1"><input disabled readOnly value={เงิน(l.pricePerUnit)} title={เหตุ} className={`${ช่อง} w-full text-right`} /></td>
-                  <td className="px-1"><input disabled readOnly value="" title="ท่อไม่ส่งส่วนลดต่อหน่วย" className={`${ช่อง} w-full text-right`} /></td>
-                  <td className="px-1 pr-[40px] text-right relative">{เงิน(l.total)}<span className="absolute right-[14px] text-[#4165ed]" aria-hidden>✕</span></td>
+                  <td className="px-1"><input disabled readOnly value={เงิน(l.pricePerUnit)} title={l.kind === 'bundle' ? 'ราคาต่อชุด = รวมชิ้นส่วน ÷ จำนวนชุด (ZORT ไม่ส่งราคาชุด · อาจต่าง 0.01)' : เหตุ} className={`${ช่อง} w-full text-right`} /></td>
+                  <td className="px-1"><input disabled readOnly value={l.discountAmount == null ? '' : l.discountAmount === 0 ? '' : เงิน(l.discountAmount)} title={l.discountAmount == null ? 'ท่อไม่ส่งส่วนลดต่อหน่วย' : เหตุ} className={`${ช่อง} w-full text-right`} /></td>
+                  <td className="px-1 text-right pr-[8px]">{เงิน(l.total)}</td>
+                  <td className="text-center text-[#4165ed]" aria-hidden>✕</td>
                 </tr>
               ))}
-              {d && บรรทัด.length === 0 && <tr><td colSpan={7} className="py-6 text-center text-[#868e96]">{Array.isArray(d.lines) ? 'ใบนี้ไม่มีรายการสินค้า' : 'ท่อไม่ส่งรายการสินค้าของใบนี้ — ไม่ใช่ว่าไม่มีสินค้า'}</td></tr>}
+              {d && บรรทัด.length === 0 && <tr><td colSpan={9} className="py-6 text-center text-[#868e96]">{Array.isArray(d.displayLines) || Array.isArray(d.lines) ? 'ใบนี้ไม่มีรายการสินค้า' : 'ท่อไม่ส่งรายการสินค้าของใบนี้ — ไม่ใช่ว่าไม่มีสินค้า'}</td></tr>}
             </tbody>
           </table>
         </div>
         <p className="mt-[14px] pl-[14px] text-[13px] text-[#868e96] cursor-not-allowed" title={เหตุ}>+ เพิ่มสินค้า</p>
-        <div className="mt-[18px] border-t border-[#e9ecef] pt-[20px] grid lg:grid-cols-2 gap-x-[56px] gap-y-4">
+        {/* DOM ZORT 6 ธ.ค. ส่วนล่าง: ช่องทางจัดส่ง x235 (select x394 กว้าง 403 สูง 34) · หมายเหตุ y+60 ·
+            ขวา: ส่วนลด/ค่าส่ง ห่าง 60 (ช่อง x1116 กว้าง 259 สูง 40) · ก่อนภาษี/ภาษี ห่าง 34 · แถบ มูลค่ารวมสุทธิ */}
+        <div className="mt-[40px] -ml-[15px] border-t border-[#e9ecef] pt-[20px] grid lg:grid-cols-[578px_1fr] gap-y-4 text-[16px] text-[#3e3e3e]">
           <div>
-            <แถว ป้าย="ช่องทางจัดส่ง" กว้างป้าย={146}><select disabled title="ท่อไม่ส่งช่องทางจัดส่งของใบ" className={`${ช่อง} w-full max-w-[409px] appearance-auto`}><option>—</option></select></แถว>
-            <แถว ป้าย="หมายเหตุ" กว้างป้าย={146} สูง={140}><textarea disabled readOnly value="" title="ท่อไม่ส่งหมายเหตุของใบ" className="w-full max-w-[409px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
+            <div className="flex items-start h-[60px]"><span className="w-[159px] shrink-0 font-semibold leading-[23px]">ช่องทางจัดส่ง</span><select disabled title="ท่อไม่ส่งช่องทางจัดส่งของใบ" className={`${ช่อง} !h-[34px] w-[403px] appearance-auto`}><option>—</option></select></div>
+            <div className="flex items-start"><span className="w-[159px] shrink-0 font-semibold leading-[23px]">หมายเหตุ</span><textarea disabled readOnly value="" title="ท่อไม่ส่งหมายเหตุของใบ" className="w-[403px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></div>
           </div>
-          <div className="text-[14px] text-[#3e3e3e]">
-            <div className="flex items-center justify-end gap-4 h-[46px]"><span className="font-semibold">ส่วนลด</span><input disabled readOnly value={เงิน(d?.discountAmount)} title={เหตุ} className={`${ช่อง} w-[251px] text-right`} /></div>
-            <div className="flex items-start justify-end gap-4 min-h-[56px]">
-              <span className="text-right"><b>ค่าส่ง</b> <span className="text-[12px] text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span><br /><label className="inline-flex items-center gap-1 text-[12px] cursor-not-allowed"><input type="checkbox" disabled className="w-[12px] h-[12px]" />ภาษีมูลค่าเพิ่ม</label></span>
-              <input disabled readOnly value={เงิน(d?.shippingAmount)} title={เหตุ} className={`${ช่อง} w-[251px] text-right`} />
+          <div>
+            <div className="flex items-start justify-end gap-[30px] h-[60px]"><span className="font-semibold leading-[23px]">ส่วนลด</span><input disabled readOnly value={เงิน(d?.discountAmount)} title={เหตุ} className={`${ช่อง} w-[259px] text-right`} /></div>
+            <div className="flex items-start justify-end gap-[30px] h-[54px]">
+              <span className="text-right leading-[23px]"><b>ค่าส่ง</b> <span className="text-[14px] text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span><br /><label className="inline-flex items-center gap-1 text-[14px] cursor-not-allowed"><input type="checkbox" disabled className="w-[12px] h-[12px]" />ภาษีมูลค่าเพิ่ม</label></span>
+              <input disabled readOnly value={เงิน(d?.shippingAmount)} title={เหตุ} className={`${ช่อง} w-[259px] text-right`} />
             </div>
-            <div className="flex justify-end gap-4 h-[30px] items-center"><span className="font-semibold">มูลค่ารวมก่อนภาษี</span><span className="w-[251px] text-right pr-3" title="คิดจาก มูลค่ารวมสุทธิ − ภาษี">{เงิน(ก่อนภาษี)}</span></div>
-            <div className="flex justify-end gap-4 h-[30px] items-center"><span className="font-semibold">ภาษีมูลค่าเพิ่ม (7%)</span><span className="w-[251px] text-right pr-3">{เงิน(d?.vatAmount)}</span></div>
-            <div className="mt-[12px] ml-auto max-w-[590px] h-[54px] bg-[#e9ecef] flex items-center justify-end gap-6 pr-3">
-              <span className="font-semibold">มูลค่ารวมสุทธิ</span><span className="w-[251px] text-right text-[22px] font-semibold">{เงิน(d?.amount)}</span>
+            <div className="flex justify-end gap-[30px] h-[34px] items-center"><span className="font-semibold">มูลค่ารวมก่อนภาษี</span><span className="w-[259px] text-right pr-3" title="คิดจาก มูลค่ารวมสุทธิ − ภาษี">{เงิน(ก่อนภาษี)}</span></div>
+            <div className="flex justify-end gap-[30px] h-[34px] items-center"><span className="font-semibold">ภาษีมูลค่าเพิ่ม (7%)</span><span className="w-[259px] text-right pr-3">{เงิน(d?.vatAmount)}</span></div>
+            <div className="mt-[10px] ml-auto max-w-[572px] h-[56px] bg-[#e9ecef] flex items-center justify-end gap-[30px] pr-3">
+              <span className="font-semibold">มูลค่ารวมสุทธิ</span><span className="w-[247px] text-right text-[24px] font-semibold">{เงิน(d?.amount)}</span>
             </div>
           </div>
         </div>

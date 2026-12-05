@@ -26,6 +26,7 @@ interface Line {
   pricePerUnit?: number; total?: number
   'ทุกช่องในบรรทัด'?: Record<string, unknown>
 }
+interface DisplayLine { kind?: 'bundle' | 'item'; sku?: string; name?: string; qty?: number | null; unit?: string; pricePerUnit?: number | null; discountAmount?: number | null; total?: number | null; components?: Line[] | null }
 interface Resp {
   live?: boolean; number?: string
   /* ── ช่องที่ท่อตั้งชื่อให้แล้ว (ท่อรุ่น 9 ก.ย. 2569 ขึ้นไป) ──
@@ -39,6 +40,8 @@ interface Resp {
   amount?: number; vatAmount?: number; discountAmount?: number; shippingAmount?: number
   'เงินที่ ZORT เก็บไว้'?: Record<string, unknown>
   lines?: Line[] | null
+  /** บรรทัดแบบจอ ZORT (CEO ใบ 1206-022706): สินค้าชุดรวมเป็นแถวเดียว · qty null = ไม่รู้ · pricePerUnit ชุด = รวม÷จำนวน (ปัด 2 ตำแหน่ง ไม่ใช่ค่าที่ ZORT เก็บ) · null/ไม่มีคีย์ = ใช้ lines */
+  displayLines?: DisplayLine[] | null
   fields?: string[]; error?: string; skip?: string
 }
 
@@ -299,7 +302,22 @@ function Inner() {
                       </tr>
                     </thead>
                     <tbody>
-                      {d.lines.map((l, i) => {
+                      {Array.isArray(d.displayLines) ? d.displayLines.map((l, i) => {
+                        /* 📐 บรรทัดแบบจอ ZORT — สินค้าชุดเป็นแถวเดียว (ชิ้นส่วนอยู่ใน title) */
+                        const เลข = (v?: number | null) => typeof v === 'number' ? v.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'
+                        const ชิ้น = Array.isArray(l.components) ? l.components.map((c) => `${c.sku ?? '—'} ${c.name ?? ''} ×${c.qty ?? '—'}`).join('\n') : ''
+                        return (
+                          <tr key={`${l.sku ?? ''}-${i}`}>
+                            <td className={TD_NO}>{i + 1}</td>
+                            <td className={TD}>{l.sku ? <Link href={`/core/stock/${encodeURIComponent(l.sku)}`} className="text-[#337ab7] hover:underline">{l.sku}</Link> : '—'}</td>
+                            <td className={TD} title={l.kind === 'bundle' ? `สินค้าชุด — ชิ้นส่วน:\n${ชิ้น}` : undefined}>{l.name || '—'}</td>
+                            <td className={TDR}>{เลข(l.qty)}{l.unit ? ` ${l.unit}` : ''}</td>
+                            <td className={TDR} title={l.kind === 'bundle' ? 'ราคาต่อชุด = รวมชิ้นส่วน ÷ จำนวนชุด (ZORT ไม่ส่งราคาชุด · อาจต่าง 0.01)' : undefined}>{เลข(l.pricePerUnit)}</td>
+                            <td className={TDR}>{l.discountAmount == null ? <span className="text-gray-300" title="ไม่รู้ส่วนลด — ไม่ใช่ 0">—</span> : l.discountAmount === 0 ? '-' : เลข(l.discountAmount)}</td>
+                            <td className={TDR}>{เลข(l.total)}</td>
+                          </tr>
+                        )
+                      }) : d.lines.map((l, i) => {
                         const raw = l['ทุกช่องในบรรทัด']?.discount
                         const ลด = แปลงเลข(raw)
                         const จำนวน = แปลงเลข(l.qty)
@@ -332,7 +350,7 @@ function Inner() {
                       <p className="text-[14px] text-gray-300 cursor-help" title="ท่อยังไม่ส่งหมายเหตุของใบมา — ไม่ใช่ว่าไม่มี">—</p>
                     </div>
                     <div className="text-[16px] text-[#3e3e3e]">{/* 5 ธ.ค. ภาพ ZORT: ป้ายชิดขวาที่ ~x1100 (ช่องค่ากว้าง 250) */}
-                      <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[250px] text-right">{ยอดจำนวน(d.lines)}</span></div>
+                      <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[250px] text-right">{ยอดจำนวน(Array.isArray(d.displayLines) ? d.displayLines : d.lines)}</span></div>
                       <div className="flex justify-end gap-10 py-[15px]"><span>ส่วนลด</span><span className="w-[250px] text-right">{เงินหรือขีด(d.discountAmount)}</span></div>
                       {/* ตรวจ 13:32 P2: ภาษี/ค่าส่ง — ZORT โชว์เมื่อมีค่า · 0 = ไม่โชว์แบบ ZORT · ท่อไม่ส่ง = ขีดพร้อมเหตุ (ไม่ทำให้หายเงียบ) */}
                       {!(typeof d.vatAmount === 'number' && d.vatAmount === 0) && <div className="flex justify-end gap-10 py-[15px]"><span>ภาษีมูลค่าเพิ่ม</span><span className="w-[250px] text-right">{เงินหรือขีด(d.vatAmount)}</span></div>}
