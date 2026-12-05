@@ -374,7 +374,7 @@ export default function QuotationsPage() {
                 ⇒ แต่ **ต้องเขียนกำกับว่า "ทั้งหมด" รวมใบยกเลิกไว้เท่าไหร่** ตามกติกาแท็บใน CLAUDE.md
                    ไม่งั้นคนอ่าน 6 ใบแล้วไม่รู้ว่าครึ่งหนึ่งถูกยกเลิกไปแล้ว (ของจริง 18 ก.ย. 2569: ยกเลิก 3 จาก 6) */}
             {/* 🔴 แท็บห้ามถูกบีบจนตกขอบ ⇒ shrink-0 (บทเรียนจอใบซื้อ 19 ต.ค. 2569) */}
-            <div className={เหมือนZORT ? 'min-w-0 max-w-full overflow-x-auto lg:shrink-0 lg:max-w-none lg:overflow-visible' : 'contents'}>
+            <div className={เหมือนZORT ? 'min-w-0 max-w-full overflow-x-auto lg:shrink-0 lg:max-w-none lg:overflow-visible [&_[role=tab]]:!py-[10px]' : 'contents'}>{/* DOM ZORT /Quotation/list 6 ธ.ค.: แท็บสูง 47 (ของกลาง 49) — ปรับเฉพาะจอนี้ ไม่แตะชิ้นกลาง */}
             <Tabs แถบขาว
               tabs={[
                 { id: '', label: 'ทั้งหมด', count: all.length },
@@ -579,7 +579,7 @@ export default function QuotationsPage() {
               ⚠️ **ปุ่มหน้ากับจำนวนต่อหน้าเป็นสีเทา** — จอนี้ดึงครั้งเดียวไม่มีการแบ่งหน้า
                  ทำให้กดได้ทั้งที่ไม่มีหน้าที่ 2 = ปุ่มหลอก · ซ่อนทิ้ง = ผังไม่ตรง
                  ⇒ โชว์ตามผังแต่ล็อกไว้ พร้อมเหตุผลตอนชี้ค้าง (ท่าเดียวกับ dropdown คลังสินค้า) */}
-          <div className="flex flex-wrap items-center gap-3 mt-3">
+          <div className={`flex flex-wrap items-center gap-3 ${เหมือนZORT ? 'mt-[16px]' : 'mt-3'}`}>{/* DOM ZORT /Quotation/list 6 ธ.ค.: เลขหน้า/จำนวนต่อหน้า y582 · Export y634 · ท้ายหน้า y725 */}
             <span
               title="จอนี้ดึงใบเสนอราคาครั้งเดียวทั้งหมด จึงมีหน้าเดียวเสมอ"
               className={เหมือนZORT ? 'text-[12.5px] text-[#3e3e3e] bg-[#e9ecef] border border-[#ccc] rounded px-2.5 py-1' : 'text-[12.5px] text-gray-400 bg-gray-50 border border-gray-200 rounded px-2.5 py-1 cursor-not-allowed'}
@@ -593,13 +593,13 @@ export default function QuotationsPage() {
             <select
               disabled
               title="จอนี้ดึงครั้งเดียวทั้งหมด ยังไม่มีการแบ่งหน้า — เลือกได้ก็ไม่มีอะไรเปลี่ยน"
-              className={`font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 ${เหมือนZORT ? 'bg-white' : 'bg-gray-50 text-gray-400 cursor-not-allowed'}`}
+              className={`font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 ${เหมือนZORT ? 'bg-white w-[60px]' : 'bg-gray-50 text-gray-400 cursor-not-allowed'}`}
             >
               {/* ใบไม่เกิน 20 ⇒ "20" เป็นความจริง (เห็นครบในหน้าเดียว) แบบที่ ZORT ขึ้น · เกินกว่านั้นยังไม่ได้แบ่งหน้า ⇒ ทั้งหมด */}
               <option>{เหมือนZORT && Number(data.total ?? all.length) <= 20 ? '20' : 'ทั้งหมด'}</option>
             </select>
           </div>
-          {เหมือนZORT && ปุ่มส่งออก}
+          {เหมือนZORT && <div className="pt-[12px] pb-[5px]">{ปุ่มส่งออก}</div>}
 
           {/* 📐 โหมดเหมือน ZORT: ZORT ไม่มีหมายเหตุใต้ตาราง ⇒ พับเป็นบรรทัดเดียว (ยังกดอ่านได้) */}
           <ZortLookFold tone="gray" ซ่อนได้ สรุป={<>ⓘ หมายเหตุจอ — ป้ายสถานะ และเบอร์ลูกค้า</>}>

@@ -657,7 +657,7 @@ export default function CorePurchasesPage() {
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (พิกัดจอ /Buy/list 16 ต.ค. 2569 — หลังแถวสุดท้าย) */}
           {/* ⚠️ ZORT สด 30 พ.ย. ท้ายหน้าชิดกว่าภาพอ้างอิง 29 พ.ย. ~28px — ยึดภาพอ้างอิง (CEO 14:45) จึงไม่ทำให้กล่อง Export สูง 0 */}
-          <div className={`${เหมือนZORT ? 'mt-[25px] mb-[5px]' : 'mt-3'} flex items-center gap-2`}>{/* ภาพ /Buy/list: เลขหน้า→Export 25 · Export→ท้ายหน้า 74 */}
+          <div className={`${เหมือนZORT ? 'mt-[25px] mb-[6px]' : 'mt-3'} flex items-center gap-2`}>{/* ภาพ /Buy/list: เลขหน้า→Export 25 · Export→ท้ายหน้า 74 */}
             {/* 📤 ZORT มีปุ่มนี้ทุกหน้ารายการ — ส่งออก **ตามตัวกรองที่เลือกอยู่ ครบทุกหน้า** */}
             <ExportButton เมนูZORT={เหมือนZORT}
               disabled={loading}
