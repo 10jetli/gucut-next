@@ -294,6 +294,8 @@ export default function CoreTransfersPage() {
               {/* ✅ แก้ 14 ก.ย. 2569 (t_mu10s2ns): เดิมชี้ /core/soon/stock-count — ตรวจนับ/รับของทำได้แล้วในหน้าใบสั่งซื้อ (t_mu0tx40g)
                   ต้องรู้ id ของใบใน ZORT ก่อน ⇒ ไม่มีหน้ารวม · ข้อความเดียวกับหน้ารายการซื้อ */}
               {เหมือนZORT && <Link href="/core/purchases" className="text-[#337ab7] hover:underline" title="ตรวจนับได้จากใบในรายการซื้อ: กดเลขที่ใบ">ตรวจสอบการนับสินค้าเข้า</Link>}
+              {/* 📐 โหมด ZORT: คำเตือนเรื่องใบที่ไม่อยู่ในรายการ ต่อท้ายบรรทัดหัวจอ (เห็นเสมอ · ไม่เพิ่มความสูงใต้ตาราง) · รายละเอียดเต็มหลัง ⓘ ใต้ตาราง */}
+              {เหมือนZORT && data && <span className="ml-2 text-[12px] text-amber-800">⚠️ เฉพาะใบโอนของคลังโกดัง — ใบที่แตะ KLD/ANJ ไม่อยู่ในรายการ</span>}
               {!เหมือนZORT && <span className="text-gray-600">ตรวจสอบการนับสินค้าเข้า: <Link href="/core/purchases" className="text-[#337ab7] hover:underline">รายการซื้อ</Link> → <b>กดเลขที่ใบ</b></span>}
             </>
             : 'กำลังโหลด…'
@@ -371,7 +373,7 @@ export default function CoreTransfersPage() {
           {/* 📐 โหมดเหมือน ZORT (ภาพ /Quotation/list · /Sell/list 19 ต.ค. 2569): แถบแท็บอยู่บนการ์ดขาวเดียวกับตาราง ไม่มีช่องซ้าย (วัด DOM: ระยะเยื้องมาจากช่องในของปุ่มแท็บเอง) (ใบเสนอราคา 29.0 → 15.2) */}
           <div className={เหมือนZORT ? 'flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 bg-white pr-4' : 'flex items-end justify-between gap-3'}>
             {/* 🔴 แท็บห้ามถูกบีบจนตกขอบ ⇒ shrink-0 (บทเรียนจอใบซื้อ 19 ต.ค. 2569) */}
-            <div className={เหมือนZORT ? 'min-w-0 max-w-full overflow-x-auto lg:shrink-0 lg:max-w-none lg:overflow-visible' : 'contents'}>
+            <div className={เหมือนZORT ? 'min-w-0 max-w-full overflow-x-auto lg:shrink-0 lg:max-w-none lg:overflow-visible [&_[role=tab]]:!py-[10px]' : 'contents'}>{/* DOM ZORT 6 ธ.ค.: แท็บสูง 47 */}
             <Tabs
               // ZORT โชว์ ทั้งหมด · รอโอน (2) · สำเร็จ — แท็บที่เป็น 0 ก็ต้องโชว์
               tabs={[
@@ -533,7 +535,7 @@ export default function CoreTransfersPage() {
               {/* 🔃 คอลัมน์ที่ **จอ ZORT กดเรียงได้** มี tooltip บอกว่าของเรายังเรียงไม่ได้ (ท่อเมิน sort ทุกค่า)
                     วัดจอ ZORT จริง 16 ก.ย. 2569 — ติดเฉพาะช่องที่วัดมาแล้ว ห้ามเดา */}
                 <thead className={เหมือนZORT ? 'bg-white' : 'bg-white border-b border-gray-200'}>
-                <tr>
+                <tr className={เหมือนZORT ? '[&>th]:h-[45px]' : ''}>{/* DOM ZORT 6 ธ.ค.: หัวสูง 45 */}
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Warehouse/Transferlist ที่ 1280 (21 ต.ค. 2569) · # 38 แล้วช่องติ๊ก (ZORT 22 · ของเราเป้ากด 34 ⇒ รายการหัก 12) */}
                   {/* 📏 30 พ.ย. 2569: วัด th ZORT ตรงที่ 1440 แทนค่าคูณจาก 1280 — # 48 · ช่องติ๊ก 22 · 175 · 233 · 175 · 175 · 175 · สถานะ 117 · ท้าย 47 */}
                   <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 48 : 44 }}>#</th>
@@ -624,8 +626,8 @@ export default function CoreTransfersPage() {
             </BulkBar>
           )}
 
-          {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) */}
-          <div className="mt-3 flex items-center gap-2">
+          {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) · DOM 6 ธ.ค.: เลขหน้า→Export 52 */}
+          <div className={`${เหมือนZORT ? 'mt-[24px] mb-[6px]' : 'mt-3'} flex items-center gap-2`}>
             {/* 📤 ส่งออกตามตัวกรองที่เลือกอยู่ ครบทุกหน้า
                 ⚠️ ไฟล์ใส่ **ทั้งรหัสคลังและชื่อคลัง** — ท่อส่งรหัส (NEW · KLD · ANJ)
                    ถ้าใส่แต่ชื่อ แล้ววันไหนดึงชื่อไม่ได้ ไฟล์จะมีแต่รหัสดิบโดยไม่มีใครรู้
@@ -697,6 +699,41 @@ export default function CoreTransfersPage() {
                  ⇒ สาเหตุ **ยังไม่ยืนยัน** · คำอธิบายย้ายไปอยู่ที่ `note` ของท่อ ซึ่งเป็นเจ้าของหลักฐาน
                  ⚠️ ห้ามเขียนสาเหตุฝังในจออีก — หลักฐานอยู่คนละที่กับข้อความ = วันหมดอายุมาถึงโดยไม่มีใครรู้
               ⚠️ ห้ามเขียนเลขของจอ ZORT (12,199) เป็นของเรา เพราะเรายังไม่มี 194 ใบนั้นจริง ๆ */}
+          {/* 📐 โหมด ZORT (CEO 06:25 ไล่ชุดโครง): กล่องอธิบายยาวใต้ตาราง ZORT ไม่มี ⇒ คำเตือนสั้นบรรทัดเดียวยังเห็นเสมอ · รายละเอียดเต็มหลัง ⓘ */}
+          {เหมือนZORT ? (
+            <div className="zort-note">{/* รายละเอียดเต็ม (คำเตือนสั้นอยู่บนหัวจอแล้ว) */}
+          <div className="text-[12.5px] text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-3.5 py-2.5 mt-2 leading-relaxed">
+              เก็บจาก API ของ ZORT ได้ <b>{fmtNum(data.total)}</b> ใบ
+              {data.oldest && <> ({thaiDate(data.oldest)} – ปัจจุบัน)</>} ·
+              จอ ZORT เองแสดงมากกว่านี้ <b>194 ใบ</b> (วัดซ้ำ 18 ก.ย. 2569 — ส่วนต่างเท่าเดิม ไม่ได้โตขึ้น)
+              {' '}— <b>สาเหตุรู้แล้ว</b>: กระจกนี้คือใบโอนของคลัง <b>โกดัง</b> เท่านั้น
+              {' '}(กรองคลังโกดังบนจอ ZORT ได้ <b>12,005</b> ตรงกับเลขข้างบนเป๊ะ)
+              {/* 🔴 **เดิมจอฝังคำอธิบายไว้เอง แล้วมันกลายเป็นเท็จ — แก้ 18 ก.ย. 2569 (งาน S3)**
+                  ของเดิมเขียนสองอย่างที่ตอนนี้พิสูจน์ไม่ได้แล้ว:
+                    ① "ผู้ใช้ API ถูกกั้นสิทธิ์ (Access Denied)" — ของจริงยิงใบ KLD ที่มีอยู่จริง
+                       ได้ข้อความ **Invalid ID.** และ id มั่วก็ได้ข้อความเดียวกันเป๊ะ ⇒ **แยกไม่ออก**
+                    ② "แก้ได้ด้วยการเปิดสิทธิ์คลัง" — ท่านประธาน**เปิดให้แล้ว และไม่มีผล**
+                  ⇒ ย้ายไปอ่าน `note` ของท่อ ซึ่งเป็นเจ้าของหลักฐานตัวจริงและแก้ที่เดียวจบ
+                     (ฝั่งท่อกำชับเอง: จอเอา note ไปแสดง แล้วข้อความจะถูกต้องเองหลัง deploy)
+                  ⚠️ ห้ามกลับไปเขียนสาเหตุฝังในจออีก — คนละที่กับหลักฐาน = หมดอายุแล้วไม่มีใครรู้ */}
+              {' '}ส่วน 194 ใบที่ขาดคือใบที่แตะคลัง <b>KLD / ANJ</b>
+              <br />
+              ช่อง <b>จาก</b> หรือ <b>ไป</b> ว่างเป็นเรื่องปกติของประเภท &quot;ปรับ&quot;
+              (ปรับสต็อกในคลังเดียว ไม่ได้โอนข้ามคลัง)
+              {/* ⚠️ ดึงชื่อคลังไม่ได้ = ช่อง จาก/ไป เป็น "รหัสดิบ" ที่หน้าตาเหมือนชื่อคลัง
+                  ไม่บอก = คนอ่านนึกว่าคลังชื่อนั้นจริง ๆ แล้วไปหาคลังที่ไม่มีอยู่ */}
+              {wErr && (
+                <>
+                  <br />
+                  <b className="text-amber-700">ดึงชื่อคลังไม่สำเร็จรอบนี้</b> — ช่อง จาก/ไป
+                  จึงแสดงเป็น <b>รหัสคลัง</b> ไม่ใช่ชื่อ (กดรีเฟรชอีกครั้งได้)
+                </>
+              )}
+              {/* หมายเหตุจากท่อ — **เจ้าของหลักฐานเรื่องสาเหตุ** · มีดาวคู่ติดมาด้วยจึงต้องผ่านตัวแปลง */}
+              {data.note && <span className="block mt-1">📖 <PipeNote>{data.note}</PipeNote></span>}
+            </div>
+            </div>
+          ) : (
           <div className="text-[12.5px] text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-3.5 py-2.5 mt-2 leading-relaxed">
             เก็บจาก API ของ ZORT ได้ <b>{fmtNum(data.total)}</b> ใบ
             {data.oldest && <> ({thaiDate(data.oldest)} – ปัจจุบัน)</>} ·
@@ -727,6 +764,7 @@ export default function CoreTransfersPage() {
             {/* หมายเหตุจากท่อ — **เจ้าของหลักฐานเรื่องสาเหตุ** · มีดาวคู่ติดมาด้วยจึงต้องผ่านตัวแปลง */}
             {data.note && <span className="block mt-1">📖 <PipeNote>{data.note}</PipeNote></span>}
           </div>
+          )}
         </>
       )}
 
