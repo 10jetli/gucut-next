@@ -152,6 +152,7 @@ export const NAV_ITEMS: NavItem[] = [
       // เพราะเมนูคือที่ที่คนมองหาของ — ของที่เปิดได้ทางเดียวคือของที่หาไม่เจอ
       { href: '/core/chat', label: 'แชทคอมเมิร์ซ' },
       { href: '/core/salepages', label: 'เซลเพจ' },
+      { href: '/core/salepages/new', label: 'เพิ่มเซลเพจ' },   // เมนู ZORT ร้านค้าออนไลน์ → เพิ่มเซลเพจ (ผังแบบ ZORT · ช่องปิด)
     ],
   },
   {

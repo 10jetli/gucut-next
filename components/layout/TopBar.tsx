@@ -23,7 +23,7 @@ import TopBarActions, { StMark } from './TopBarActions'
    ⇒ ดึงสดจาก ?shopinfo=1 ซึ่งอยู่หลังด่านล็อกอิน — คนนอกยิงได้แค่ 401
    (และตรงกฎ single-source: ข้อมูลนิติบุคคลมีแหล่งเดียวที่ shop.ts ฝั่งหน้าร้าน)
    ระหว่างโหลด/โหลดไม่ได้ = ว่าง — ช่องว่างชั่วครู่ดีกว่าชื่อผิดหรือชื่อหลุด */
-function useCompanyName(): string {
+export function useCompanyName(): string {
   const [name, setName] = useState('')
   useEffect(() => {
     let alive = true
@@ -39,7 +39,7 @@ function useCompanyName(): string {
 
 /** โหมด ZORT (CEO 17:52 · ตามที่ ZORT แสดง): 'บริษัท X จำกัด' → 'บจก. X' · 'ห้างหุ้นส่วนจำกัด X' → 'หจก. X'
  *  แปลงจากชื่อที่ดึงสด (ไม่ hardcode ชื่อ) · รูปแบบอื่นคงเดิม */
-function ย่อนิติบุคคล(n: string): string {
+export function ย่อนิติบุคคล(n: string): string {
   const t = n.trim()
   const บริษัท = /^บริษัท\s+(.+?)\s+จำกัด(\s*\(มหาชน\))?$/.exec(t)
   if (บริษัท) return `${บริษัท[2] ? 'บมจ.' : 'บจก.'} ${บริษัท[1]}`
