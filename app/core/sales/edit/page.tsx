@@ -67,9 +67,10 @@ function เนื้อ() {
   const [ctErr, setCtErr] = useState('')
   const [ผิด, setผิด] = useState('')
   useEffect(() => {
-    if (!id) { setO(null); return }
+    /* ตรวจ 03:15/03:40: เปลี่ยนใบ (รวมถึงไป URL ที่ไม่มี id) ล้างทุกอย่างของใบเก่าก่อน — ข้อมูลส่วนบุคคลไม่ค้างข้ามใบ */
+    setO(undefined); setItems(null); setผิด(''); setCt(undefined); setCtErr('')
+    if (!id) { setO(null); setCt(null); setCtErr('ไม่ได้ระบุใบ'); return }
     let dead = false
-    setCt(undefined); setCtErr('') /* ตรวจ 03:15 P2: เปลี่ยนใบแล้วล้างข้อมูลลูกค้า/ผู้รับของใบเก่าทันที (ข้อมูลส่วนบุคคล) */
     fetch(`/api/web/core?order=${encodeURIComponent(id)}`).then(async (r) => {
       const d = await r.json()
       if (dead) return
@@ -88,7 +89,10 @@ function เนื้อ() {
     return () => { dead = true }
   }, [id])
   /** ค่าจาก contact: ยังโหลด = '' · อ่านไม่ได้/null = '—' · "" = ว่างจริง */
-  const ค = (v?: string | null) => (ct === undefined ? 'กำลังโหลด…' : v == null ? '—' : String(v)) /* ตรวจ 03:15 P3: สามสถานะแยกกัน — โหลด · — ไม่รู้ · "" ว่างจริง */
+  /** ค่าจาก contact สี่สถานะ: กำลังโหลด… · — ไม่รู้/อ่านไม่ได้ · (ZORT ไม่มีค่า) = ZORT ส่ง "" · ค่า (ตรวจ 03:15/03:40) */
+  const ค = (v?: string | null) => (ct === undefined ? 'กำลังโหลด…' : v == null ? '—' : String(v) === '' ? '(ZORT ไม่มีค่า)' : String(v))
+  /** tooltip ตามสถานะจริง — ไม่บอกว่า ZORT ไม่ส่ง ระหว่างที่ยังโหลด/อ่านไม่ได้ */
+  const เหตุสถานะ = (ไม่ส่ง: string) => (ct === undefined ? 'กำลังโหลดข้อมูลจาก ZORT…' : ct === null ? `${ctErr} — ไม่ใช่ว่าว่าง` : ไม่ส่ง)
   const เหตุค = ctErr ? `${ctErr} — ไม่ใช่ว่าว่าง` : 'ข้อมูลจาก ZORT (อ่านสดรายใบ)'
   const กลับ = id ? `/core/sales/detail?id=${encodeURIComponent(id)}` : '/core/sales'
   const บรรทัด = items ?? []
@@ -104,7 +108,7 @@ function เนื้อ() {
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-semibold text-[#3e3e3e] mt-[1px]">แก้ไขรายการขาย</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
-        <p className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">“—” = ไม่รู้ (ท่อ/ZORT ไม่ส่ง) · ช่องว่าง = ZORT มีช่องแต่ไม่มีค่า</span></p>
+        <p className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">“—”/ว่าง = ไม่รู้ (ท่อยังไม่ส่ง · ไม่ใช่ว่าไม่มี) · ช่องที่ ZORT ว่างจริงเขียนว่า (ZORT ไม่มีค่า)</span></p>
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านรายการขายไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
       {o === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบรายการขาย “{id || '—'}”</p>}
@@ -116,8 +120,8 @@ function เนื้อ() {
           <แถว ป้าย="วันที่" ต้องมี สูง={54}>{ช่องวันที่(s(o?.order_date), เหตุ)}</แถว>
           <แถว ป้าย="อ้างอิง"><input disabled readOnly value={ค(ct?.reference)} title={เหตุค} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>{/* แก้ป้าย 6 ธ.ค.: ZORT ช่องนี้คือ อ้างอิง (เดิมอ่านภาพผิดเป็น ร้านค้า) */}
           <แถว ป้าย="ช่องทางการขาย"><select disabled title={เหตุ} className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>{s(o?.channel) || '—'}</option></select></แถว>
-          <แถว ป้าย="ประเภทภาษี"><select disabled title={ct?.vatType == null ? 'ZORT ไม่ส่งประเภทภาษีของใบนี้' : 'เลขประเภทภาษีดิบจาก ZORT — ยังไม่ได้เทียบจอว่าเลขไหน = รวม/แยก/ไม่มี'} className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>{ct?.vatType == null ? '—' : `ประเภท ${ct.vatType} (ยังไม่ยืนยันความหมายกับจอ ZORT)`}</option></select></แถว>
-          <แถว ป้าย="ตัวแทนจำหน่าย" สูง={40}><p className="text-[14px] leading-[23px] text-[#3e3e3e]" title={เหตุค}>{ct === undefined ? '' : ct?.agent == null ? '—' : ct.agent || 'ไม่มี'} <span className="text-[#4165ed] cursor-not-allowed" title={เหตุ}>เลือกตัวแทน</span></p></แถว>{/* แก้ป้าย 6 ธ.ค.: ZORT คือ ตัวแทนจำหน่าย (เดิมอ่านผิดเป็น ส่วนลดจ่าย) */}
+          <แถว ป้าย="ประเภทภาษี"><select disabled title={ct?.vatType == null ? เหตุสถานะ('ZORT ไม่ส่งประเภทภาษีของใบนี้') : 'เลขประเภทภาษีดิบจาก ZORT — ยังไม่ได้เทียบจอว่าเลขไหน = รวม/แยก/ไม่มี'} className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>{ct === undefined ? 'กำลังโหลด…' : ct?.vatType == null ? '—' : `ประเภท ${ct.vatType} (ยังไม่ยืนยันความหมายกับจอ ZORT)`}</option></select></แถว>
+          <แถว ป้าย="ตัวแทนจำหน่าย" สูง={40}><p className="text-[14px] leading-[23px] text-[#3e3e3e]" title={เหตุค}>{ct === undefined ? 'กำลังโหลด…' : ct?.agent == null ? '—' : ct.agent || 'ไม่มี'} <span className="text-[#4165ed] cursor-not-allowed" title={เหตุ}>เลือกตัวแทน</span></p></แถว>{/* แก้ป้าย 6 ธ.ค.: ZORT คือ ตัวแทนจำหน่าย (เดิมอ่านผิดเป็น ส่วนลดจ่าย) */}
         </div>
         <div>
           <หัว รูป="👤">ลูกค้า</หัว>
@@ -209,7 +213,7 @@ function เนื้อ() {
         </div>
         <div>
           <หัว รูป="🚚">ข้อมูลการจัดส่งสินค้า</หัว>
-          <แถว ป้าย="วันส่งสินค้า" สูง={54}>{ช่องวันที่(ct && typeof ct.shippingDate === 'string' ? ct.shippingDate.replace('T', ' ').slice(0, 16) : s(o?.ship_date), ct && typeof ct.shippingDate === 'string' ? 'วันส่งสินค้าจาก ZORT (อ่านสด · เวลาไทย)' : 'จากคลังเงา (ship_date) — ZORT ไม่ส่งวันส่งสินค้าของใบนี้')}</แถว>
+          <แถว ป้าย="วันส่งสินค้า" สูง={54}>{ช่องวันที่(ct && typeof ct.shippingDate === 'string' ? ct.shippingDate.replace('T', ' ').slice(0, 16) : s(o?.ship_date), ct && typeof ct.shippingDate === 'string' ? 'วันส่งสินค้าจาก ZORT (อ่านสด · เวลาไทย)' : `จากคลังเงา (ship_date) — ${เหตุสถานะ('ZORT ไม่ส่งวันส่งสินค้าของใบนี้')}`)}</แถว>
           <แถว ป้าย="Tracking No."><input disabled readOnly value={s(o?.tracking_no)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
         </div>
       </div>
