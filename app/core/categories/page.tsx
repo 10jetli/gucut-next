@@ -38,6 +38,11 @@ import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
 import { เหมือนZORT, กว้างZ } from '@/lib/โหมดเหมือนzort'
 
 interface Row {
+  /** categoryid ของ ZORT (ท่อ 6 ธ.ค. · CEO 1206-063221) · null = ถังรวม (ไม่ใช่หมวดจริง) */
+  zortId?: string | null
+  /** false = แถวที่ไม่อยู่บนจอ ZORT (ถังรวม) */
+  onZortScreen?: boolean
+
   name: string
   skus: number
   /** 🟢 ค่าที่ **คัดมาจากจอ ZORT ของจริง** (ต้นทุนเฉลี่ยถ่วงน้ำหนัก ซึ่ง API ไม่เปิดให้ดึง)
@@ -139,8 +144,16 @@ export default function CoreCategoriesPage() {
       : [...กรอง].sort((a, b) => ทิศ * String(a.name || '').localeCompare(String(b.name || ''), 'th'))
     // ถังรวมของที่ยังไม่ได้จัดหมวดเป็นแถวที่ ZORT ไม่มี — โหมดเหมือน ZORT ย้ายไปท้ายตาราง ไม่แทรกกลาง
     if (!เหมือนZORT) return ลำดับ
-    const พิเศษ = (r: (typeof ลำดับ)[number]) => !!r.name?.includes('ยังไม่ได้จัดหมวด')
-    return [...ลำดับ.filter((r) => !พิเศษ(r)), ...ลำดับ.filter(พิเศษ)]
+    /* 📐 โหมด ZORT (CEO 1206-063221): แถวที่ไม่อยู่บนจอ ZORT (ถังรวม · onZortScreen false) ไม่แสดง/ไม่นับ
+       · ยังไม่กดเรียง = zortId น้อย→มาก (วัดจากภาพ ZORT ว่าตรงลำดับจอสำหรับหมวดไม่ติดดาว — ไม่ใช่ค่าที่ ZORT ประกาศ)
+       · หมวดติดดาวที่ ZORT ยกขึ้นบนสุด: API ไม่มีข้อมูลดาว ⇒ ไม่ปักดาว/ไม่ยกกลุ่มเอง (บอกบนจอ) */
+    const บนจอ = ลำดับ.filter((r) => r.onZortScreen !== false && !(r.onZortScreen === undefined && r.name?.includes('ยังไม่ได้จัดหมวด')))
+    if (เรียง?.sort === 'name') return บนจอ
+    return [...บนจอ].sort((a, b) => {
+      const x = Number(a.zortId), y = Number(b.zortId)
+      if (Number.isFinite(x) && Number.isFinite(y)) return x - y
+      return Number.isFinite(x) ? -1 : Number.isFinite(y) ? 1 : 0
+    })
   }, [d, q, เรียง])
   /* 📐 โหมด ZORT: ZORT แบ่งหน้า 20 แถว + ปุ่มเลขหน้า (DOM /Product/Categorylist 1 ธ.ค.: 42 รายการ · หน้า 1 2 3)
      ข้อมูลทั้งชุดอยู่ในมือแล้ว ⇒ แบ่งหน้าในจอ · การเรียง/ค้นยังคิดบนทั้งชุดเหมือนเดิม */
