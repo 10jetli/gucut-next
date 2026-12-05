@@ -149,6 +149,8 @@ export default function FilesPage() {
           ? <span className="text-gray-500">ยังไม่ได้เก็บไฟล์ประเภท {แท็บ} จาก ZORT</span>
           : total !== null
           ? <span>จำนวน <b className={เหมือนZORT ? 'font-normal' : undefined}>{fmtNum(total)}</b> รายการ{คำค้น && typeof data?.totalAll === 'number' ? ` (จากทั้งหมด ${fmtNum(data.totalAll)})` : ''}
+              {/* ตรวจ 06:38 P3: บอกขอบเขตบนหัวจอ (คำอธิบายเต็มอยู่หลัง ⓘ) — ไม่ให้เข้าใจว่าเป็นไฟล์ทั้งหมดของ ZORT */}
+              {เหมือนZORT && <span className="ml-1 text-[12px] text-amber-800">(เฉพาะไฟล์แนบของรายการขาย)</span>}
               {/* 📐 โหมดเหมือน ZORT: "| Export Excel" เป็นลิงก์สีฟ้าต่อท้ายบรรทัดสรุป */}
               {เหมือนZORT && (
                 <>
@@ -237,7 +239,7 @@ export default function FilesPage() {
                 {เหมือนZORT && <td className={`${TD_CHECK} !text-left [&_*]:!min-w-0`}><RowCheck label={`เลือก ${f.filename || f.fileid}`} checked={เลือก.เลือกอยู่(f)} onChange={(v) => เลือก.สลับ(f, v)} /></td>}
                 <td className={`${TD} ${เหมือนZORT ? '!pl-[9px]' : ''}`}>{/* DOM ZORT 6 ธ.ค.: ชื่อไฟล์ห่างช่องติ๊ก ~9px สีลิงก์ฟ้า */}
                   {/* โหมด ZORT: ชื่อไฟล์สีฟ้าแบบ ZORT — แต่ไม่เป็นลิงก์ (เรามีแค่รายชื่อ ไม่มีตัวไฟล์) · title บอกว่าเปิดดูที่ ZORT */}
-                  <span className={`break-all ${เหมือนZORT ? 'text-[#337ab7] cursor-help' : ''}`} title={เหมือนZORT ? 'ระบบเรามีแค่รายชื่อไฟล์ — เปิดดูตัวไฟล์ได้ที่ ZORT' : undefined}>{f.filename || <span className="text-gray-400">(ไม่มีชื่อไฟล์)</span>}</span>
+                  <span className={`break-all ${เหมือนZORT ? 'text-[#337ab7] cursor-help' : ''}`} title={เหมือนZORT ? 'ระบบเรามีแค่รายชื่อไฟล์ — เปิดดูตัวไฟล์ได้ที่หน้ารายละเอียดใบขาย (กดเลขที่ใบ) หรือที่ ZORT' : undefined}>{f.filename || <span className="text-gray-400">(ไม่มีชื่อไฟล์)</span>}</span>
                   <span className={`block text-[11px] text-gray-400 ${เหมือนZORT ? 'zort-note' : ''}`}>{f.kind || '—'} · {ขนาด(f.bytes)}</span>
                 </td>
                 {/* 📐 โหมดเหมือน ZORT: ประเภท = ประเภทไฟล์ของ ZORT (zortUploadType) · ชนิดเอกสารที่ผูก (รายการขาย) + JPG/PNG อยู่ใน title */}
@@ -287,7 +289,7 @@ export default function FilesPage() {
       )}
 
       {/* 📐 โหมด ZORT: แถบเลขหน้าแบบ ZORT (เลขหน้าซ้าย · N รายการ | จำนวนต่อหน้า) ห่างตาราง 20 — ผังเดียวกับจอรายการอื่นที่ผ่านแล้ว */}
-      {เหมือนZORT && (
+      {เหมือนZORT && !แท็บยังไม่เก็บ && (
         <div className="mt-[17px] mb-[35px]">{/* DOM ZORT 6 ธ.ค.: เลขหน้า y1158 → ท้ายหน้า y1274 (ไม่มีปุ่ม Export ในจอนี้) */}
           <PageNav ผังZORT offset={data?.offset ?? offset} perPage={ต่อหน้า} rowsOnPage={rows.length}
             total={total} disabled={สถานะ === 'loading' || แท็บยังไม่เก็บ}
