@@ -462,7 +462,7 @@ export default function BuyReportPage() {
       {rows && (
         <>
           {/* 📐 โหมดเหมือน ZORT: การ์ดคู่สูงอย่างน้อย 426 ตามภาพ ZORT (การ์ดกราฟของ ZORT สูงคงที่ แม้ข้อมูลน้อย) */}
-          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] [&>*]:min-h-[426px]' : 'grid grid-cols-1 lg:grid-cols-2 gap-4'}>
+          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] items-start -mb-[12px] [&>*]:min-h-[426px] [&>*:last-child]:min-h-[438px]' : 'grid grid-cols-1 lg:grid-cols-2 gap-4'}>
             <Card padded={!เหมือนZORT} className={เหมือนZORT ? 'px-5 py-[14px]' : ''}>
               {เหมือนZORT ? <div className="mb-1"><ZortCardTitle รูป="฿">สรุปยอดซื้อ</ZortCardTitle></div> : <div className="flex items-center gap-2 mb-1">
                 <span className="w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center text-[15px]">🛒</span>
