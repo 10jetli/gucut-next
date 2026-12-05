@@ -11,6 +11,8 @@
 //    เจ้าของร้านกดจากมือถือ 5 จุดแล้วรายงานว่า "กดเข้าสินค้าไม่ได้เลย"
 //    **สีฟ้าในตาราง = สัญญาว่ากดได้** — จอกำลังบอกว่ามีทั้งที่ไม่มี
 //    ⇒ กลับด้านกับกรณี ZZFAKE999 ที่ซ่อนแล้วบอกว่าซ่อน · อันนี้โชว์ว่ากดได้ทั้งที่กดไม่ได้
+import ZortBarChart from '@/components/zort/ZortBarChart'
+import ZortCardTitle from '@/components/zort/ZortCardTitle'
 import { SHARE_LINK_Z, DETAIL_BTN_OFF } from '@/components/zort/headBtn'
 import { IconEdit, IconTrash, IconPrint, IconShare, IconPlusCircle } from '@/components/zort/ButtonIcons'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -672,10 +674,10 @@ export default function ProductDetailPage() {
           </div>
 
           {/* 📐 โหมด ZORT (REA ev_2487d011 · /Product/Details 1 ธ.ค.): การ์ด 'ยอดขาย' กับ 'จำนวนสินค้าคงเหลือ รายคลัง' วางคู่กันครึ่งต่อครึ่ง */}
-          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-4 lg:items-stretch [&>*]:min-w-0' : ''}>
+          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-stretch [&>*]:min-w-0 lg:[&>*]:min-h-[426px]' : ''}>
           <Card className="mt-4">
             <div className="flex flex-wrap items-center gap-3 mb-2">
-              <p className="text-[15px] font-semibold text-gray-900 mr-auto">ยอดขาย</p>
+              {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="↗">ยอดขาย</ZortCardTitle></div> : <p className="text-[15px] font-semibold text-gray-900 mr-auto">ยอดขาย</p>}
               {/* ZORT มี 3 แบบ: ยอดขาย · จำนวนที่ขายได้ · **กำไรจากการขาย**
                   ⇒ กำไรทำไม่ได้ เพราะต้องใช้ต้นทุนเฉลี่ย**รายตัว** ซึ่งเรามีแค่ระดับหมวด */}
               <select
@@ -687,15 +689,23 @@ export default function ProductDetailPage() {
                 <option value="qty">จำนวนที่ขายได้</option>
                 <option value="profit" disabled>กำไรจากการขาย — ยังทำไม่ได้</option>
               </select>
-              <BtnGhost onClick={loadChart} disabled={chartLoading}>
+              {/* โหมด ZORT โหลดกราฟเองตอนเปิดหน้า (ZORT ไม่มีปุ่มนี้) ⇒ ซ่อนปุ่ม */}
+              {!เหมือนZORT && <BtnGhost onClick={loadChart} disabled={chartLoading}>
                 {chartLoading ? 'กำลังคิด…' : chart ? 'คิดใหม่' : 'แสดงกราฟ'}
-              </BtnGhost>
+              </BtnGhost>}
             </div>
 
             {chart
               ? (
                 <>
-                  <SalesBars points={chart} mode={chartMode} />
+                  {/* 📐 โหมด ZORT (ภาพ /Product/Details 5 ธ.ค.): กราฟแท่ง 4 เดือนล่าสุดพร้อมแกนตั้ง + ป้ายชื่อสินค้า (ZortBarChart ตัวเดียวกับจอหมวดหมู่) · 12 เดือนเต็มอยู่หลัง ⓘ */}
+                  {เหมือนZORT && (
+                    <div className="md:px-[20px] pt-[10px]">
+                      <ZortBarChart legend={row?.name || sku} สูง={170}
+                        points={chart.slice(-4).map((p) => ({ label: p.label.replace(/\/(\d{2})$/, (_m, y) => `/25${y}`), value: chartMode === 'amount' ? p.amount : p.qty }))} />
+                    </div>
+                  )}
+                  <div className={เหมือนZORT ? 'zort-note' : undefined}><SalesBars points={chart} mode={chartMode} /></div>
                   {/* 🔴 มีคำอธิบายสีเฉพาะตอนมีของจริง — ไม่มีเงินค้างก็ไม่ต้องรกจอ */}
                   {chartMode === 'amount' && chart.some((p) => p.unpaid > 0) && (
                     <p className="text-[11.5px] text-gray-500 mt-1 flex items-center gap-3 flex-wrap">
@@ -724,7 +734,7 @@ export default function ProductDetailPage() {
                 </div>
               )}
 
-            <p className="text-[11.5px] text-gray-500 mt-2 leading-relaxed">
+            <p className={`text-[11.5px] text-gray-500 mt-2 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
               ⚠️ เดือนที่แท่งเป็นศูนย์คือ<b>ขายไม่ได้เลยเดือนนั้นจริง ๆ</b> — ท่อส่งมาเฉพาะเดือนที่มียอด
               จอจึงสร้างช่องเดือนให้ครบก่อนแล้วค่อยเติม <b>ไม่ใช่วาดจากที่ท่อส่งมาตรง ๆ</b>
               (ไม่งั้นแกนเวลาจะข้ามเดือนที่ขายไม่ได้ไปเงียบ ๆ) ·
@@ -740,8 +750,13 @@ export default function ProductDetailPage() {
               ⚠️ ต่างจาก "การ์ดเปล่า" ตรงที่ **มีเหตุผลกำกับ** — การ์ดเปล่าเฉย ๆ คือสัญญาของที่ไม่มี
                  แต่การ์ดที่บอกว่าทำไมว่าง คือการรายงานความจริง */}
           <Card className="mt-4">
-            <p className="text-[15px] font-semibold text-gray-900 mb-2">จำนวนสินค้าคงเหลือ รายคลัง</p>
-            <div className="flex flex-col items-center justify-center py-8 text-center">
+            {เหมือนZORT
+              ? <div className="flex items-center justify-between mb-2"><ZortCardTitle รูป="▦">จำนวนสินค้าคงเหลือ รายคลัง</ZortCardTitle>
+                  <button type="button" disabled title="ยังไม่มีข้อมูลแยกรายคลัง" className="h-[28px] px-2 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed">รายละเอียด</button></div>
+              : <p className="text-[15px] font-semibold text-gray-900 mb-2">จำนวนสินค้าคงเหลือ รายคลัง</p>}
+            {/* โหมด ZORT: บรรทัดเดียว 'ยังไม่มีข้อมูลแยกรายคลัง' (เห็นเสมอ) · เหตุยาว + ปุ่มตรวจซ้ำ หลัง ⓘ */}
+            {เหมือนZORT && <p className="text-center text-[14px] text-amber-800 mt-4">⚠️ ยังไม่มีข้อมูลแยกรายคลัง — ZORT เมินตัวกรองคลังของสินค้า (ไม่ใช่ว่าไม่มีของ)</p>}
+            <div className={`flex flex-col items-center justify-center py-8 text-center ${เหมือนZORT ? 'zort-note' : ''}`}>
               <span className="text-[30px] opacity-60">🏬</span>
               <p className="text-[12.5px] text-gray-700 mt-2">ยังไม่มีข้อมูลแยกรายคลัง</p>
               <p className="text-[12.5px] text-gray-500 mt-1 max-w-[440px] leading-relaxed">
