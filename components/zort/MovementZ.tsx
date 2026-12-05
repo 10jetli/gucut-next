@@ -24,20 +24,24 @@ export default function MovementZ({ days }: { days: number }) {
   const [หน้า, setหน้า] = useState(0)
   const [ข้อมูล, setข้อมูล] = useState<{ rows: แถว[]; total: number | null; มีต่อ: boolean; asOf: string; scope: Record<string, string>; skuMissing: number | null; days: number } | null>(null)
   const [เหตุ, setเหตุ] = useState('')
-  useEffect(() => { setหน้า(0) }, [days])
+  /** ตรวจ 19:37 P3: จำนวนหน้าของช่วง days เดียวกันเก็บแยก — ล้างแค่แถวตอนเปลี่ยนหน้า แถบเลขหน้าไม่หด/ไม่หายตอนโหลดหรือพลาด */
+  const [จำนวนเดิม, setจำนวนเดิม] = useState<{ days: number; total: number | null; มีต่อสูงสุด: number } | null>(null)
+  useEffect(() => { setหน้า(0); setจำนวนเดิม(null) }, [days])
   useEffect(() => {
     let dead = false
     setเหตุ(''); setข้อมูล(null) /* ตรวจ 19:13 P3: ล้างชุดเก่า ไม่ให้เห็นแถวช่วง/หน้าเก่าใต้ตัวเลือกใหม่ */
     fetch(url(days, ต่อหน้า, หน้า * ต่อหน้า)).then((r) => r.json()).then((d) => {
       if (dead) return
       if (d?.error || !Array.isArray(d?.rows)) throw new Error(String(d?.error ?? 'ท่อยังไม่ส่งตารางสินค้าเคลื่อนไหว (list=stockmovement)'))
+      setจำนวนเดิม((o) => ({ days, total: typeof d.total === 'number' ? d.total : (o?.days === days ? o.total : null), มีต่อสูงสุด: Math.max(o?.days === days ? o.มีต่อสูงสุด : 0, หน้า + (typeof d.nextOffset === 'number' ? 2 : 1)) }))
       setข้อมูล({ rows: d.rows, total: typeof d.total === 'number' ? d.total : null, มีต่อ: typeof d.nextOffset === 'number', days, asOf: typeof d.balanceAsOfUtc === 'string' ? d.balanceAsOfUtc : '', scope: d.scope && typeof d.scope === 'object' ? d.scope : {}, skuMissing: typeof d.skuMissing === 'number' ? d.skuMissing : null })
     }).catch((e) => { if (!dead) { setข้อมูล(null); setเหตุ(String(e instanceof Error ? e.message : e)) } })
     return () => { dead = true }
   }, [days, หน้า])
 
   /* ตรวจ 19:13 P3: ไม่มี total ⇒ ใช้ nextOffset บอกว่ามีหน้าถัดไป (ไม่ติดอยู่หน้าเดียว) */
-  const หน้าทั้งหมด = ข้อมูล?.total ? Math.ceil(ข้อมูล.total / ต่อหน้า) : หน้า + (ข้อมูล?.มีต่อ ? 2 : 1)
+  const รู้จำนวน = จำนวนเดิม?.days === days ? จำนวนเดิม : null
+  const หน้าทั้งหมด = รู้จำนวน?.total ? Math.ceil(รู้จำนวน.total / ต่อหน้า) : Math.max(รู้จำนวน?.มีต่อสูงสุด ?? 1, หน้า + 1)
   const ปุ่มหน้า = (() => {
     const n = หน้าทั้งหมด; if (n <= 9) return Array.from({ length: n }, (_, i) => i)
     const s = new Set([0, 1, 2, 3, 4, 5, 6, n - 2, n - 1, หน้า - 1, หน้า, หน้า + 1].filter((i) => i >= 0 && i < n))

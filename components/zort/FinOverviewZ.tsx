@@ -40,7 +40,7 @@ async function ถาม(ชุด: 'incomes' | 'expenses', from: string, to: st
     const ค่า: Record<string, number> = {}
     for (const row of rows) {
       /* ใบยกเลิกไม่นับ (ถ้าท่อส่งสถานะมา) · ตรวจ 19:13 P2: amount ต้องเป็นตัวเลขจริง — null/'' ห้ามกลายเป็น 0 */
-      if (/void|cancel|ยกเลิก/i.test(String(row.status ?? row.paymentstatus ?? ''))) continue
+      if ([row.status, row.paymentstatus].some((v) => /void|cancel|ยกเลิก/i.test(String(v ?? '')))) continue /* ตรวจ 19:37 P3: ดูสองช่องแยกกัน */
       const m = วันที่ของแถว(row); const raw = row.amount
       const a = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : NaN
       if (!m || !Number.isFinite(a)) return { เหตุ: 'อ่านวันที่/มูลค่าของรายการไม่ได้ — ยังรวมรายเดือนไม่ได้' }
