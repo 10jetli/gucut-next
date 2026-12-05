@@ -244,7 +244,7 @@ export default function CoreProductReportPage() {
         <>
           {/* 📐 โหมดเหมือน ZORT: ตำแหน่งการ์ดคู่ตามภาพ ZORT (เริ่มต่ำกว่าหัวจอ 12 · สูงอย่างน้อย 396 · ห่างการ์ดถัดไป 30) */}
           {/* 📏 วัดซ้ำ 20 ต.ค. 2569 (ภาพ 1600): การ์ด ZORT เริ่ม y=175 ของเรา 160 — mt-3 ยุบรวมกับ mb-4 ของหัวจอ (margin collapse) ⇒ ใส่ 28 เต็ม */}
-          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] mt-[28px] [&>*]:min-h-[396px]' : 'grid grid-cols-1 lg:grid-cols-2 gap-4'}>
+          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] mt-[28px] [&>*]:min-h-[396px] [&>*]:!pt-[15px]' : 'grid grid-cols-1 lg:grid-cols-2 gap-4'}>
             <Card>
               {/* 📐 โหมดเหมือน ZORT (ภาพ /Dashboard/ProductReport 19 ต.ค. 2569): การ์ดมีแค่ยอดรวมตัวใหญ่ + ปุ่ม Download Excel
                    ⇒ ใช้เฉพาะตอนมียอดสดจาก ZORT (เลขที่ตรงกับ ZORT) · เนื้อหาเดิมทั้งก้อน (เลขวิธีคิดของเรา + กล่องเตือน) พับไว้ใต้บรรทัดสรุป ไม่ถอด */}
@@ -252,14 +252,14 @@ export default function CoreProductReportPage() {
                 : <p className="text-[15px] font-semibold text-gray-900 mb-2">สรุปมูลค่าสินค้าทั้งหมด</p>}
               {โหมดZ && (
                 /* 📏 ZORT ยอดรวมอยู่กลางการ์ดแนวตั้ง (ภาพ 1600: ตัวเลข y≈420 · ของเราเดิม 330 ⇒ ต่ำลง ~72 px CSS) */
-                <div className="flex flex-col items-center justify-center pt-[128px] pb-14">
+                <div className="flex flex-col items-center justify-center pt-[118px] pb-14">{/* 5 ธ.ค. ภาพ ZORT ใหม่: หัวการ์ด −5 · ตัวเลข −15 · ปุ่ม −9 */}
                   <p className="font-['Lato','Boon',sans-serif] text-[36px] font-semibold leading-none" style={{ color: '#337ab7' }} title={`มูลค่าสินค้าทั้งหมด · ${ยอดZORTเมื่อ}`}>
                     {/* 📏 ZORT ไม่เติมศูนย์ท้าย (16,140,723.7 · ภาพ 20 ต.ค. 2569) ⇒ ทศนิยมสูงสุด 2 ไม่บังคับ */}
                     {ยอดZORTสด!.toLocaleString('th-TH', { maximumFractionDigits: 2 })}
                     <span className="text-[15px] text-[#3e3e3e] font-normal"> บาท</span>
                   </p>
                   {/* ปุ่มส่งออกค่ากลางแบบ ZORT (เดิมเดาจากภาพ Lato 13 หนา — ค่า DOM จริงคือ Kanit 12/400 · ExportButton แก้ไปแล้ว จอนี้ตกค้าง) */}
-                  <button onClick={downloadStockValue} className={`mt-8 ${ZORT_EXPORT_BTN}`}>
+                  <button onClick={downloadStockValue} className={`mt-[38px] ${ZORT_EXPORT_BTN}`}>
                     <ไอคอนไฟล์ />Download Excel
                   </button>
                 </div>
