@@ -35,10 +35,8 @@ import ResetPasswordButton from '@/components/zort/ResetPasswordButton'
    ⇒ ใช้ชิ้นกลาง ไม่ประกาศสำเนาในไฟล์ */
 import { PageHead, TH_KANIT as TH, TD, FORM_INPUT, Pill, ZORT_TABLE_BOX, ZORT_TABLE_SHADOW } from '@/components/zort'
 import { เหมือนZORT, กว้างZ, แถบเลขหน้านิ่ง, ปุ่มเลขหน้านิ่ง } from '@/lib/โหมดเหมือนzort'
-import { listStaffUsers } from '@/lib/staff-users'
+import { buildUserRows } from '@/lib/user-rows'
 import { thaiDate } from '@/lib/format'
-
-const env = (k: string) => (process.env[k] ?? '').trim()
 
 /** วันที่สมัครแบบ ZORT `30 มิ.ย. 2565 09:36` (อ่าน /User/list 16 ต.ค. 2569) — เดิมเราเขียน `14/09/2569`
  *  ส่วนวันใช้ตัวแปลงกลาง (thaiDate · อ่านโซนเวลาถูก) · เวลาบวก 7 ชม. จาก UTC */
@@ -50,80 +48,13 @@ function thaiDay(iso: string) {
   return `${thaiDate(iso)} ${p(th.getUTCHours())}:${p(th.getUTCMinutes())}`
 }
 
-/** ⚠️ คืนแค่ "ตั้งไว้ไหม" กับ "ยาวกี่ตัว" — **ห้ามคืนค่าจริง** */
-function passInfo(k: string) {
-  const v = env(k)
-  return { set: v.length > 0, len: v.length }
-}
 
-
-/** แถวในตาราง — มาจากสองแหล่ง และ **ต้องรู้ว่าแถวไหนมาจากไหน** */
-interface UserRow {
-  name: string
-  role: string
-  ok: boolean
-  passNote: string
-  /** 🔴 ป้ายแหล่งที่มา — ห้ามตัดทิ้ง ผู้ใช้สองแหล่งแก้คนละที่คนละวิธี
-   *  env = ต้องแก้ที่ Netlify แล้ว deploy ใหม่ · เว็บ = แก้ได้จากจอนี้ทันที */
-  source: 'env' | 'web'
-  createdAt?: string
-  active?: boolean
-  /** รหัสผู้ใช้จากหน้าเว็บ (ใช้รีเซ็ตรหัส) — ผู้ใช้ env ไม่มี */
-  id?: string
-}
 
 export default async function SettingsUsersPage({ searchParams }: { searchParams?: { q?: string | string[]; qname?: string | string[] } }) {
   /* ช่องค้นหลัก (q) กับช่อง "ชื่อ" ในแผงค้นหาขั้นสูง (qname) — ค่าที่ส่งซ้ำมาเป็นอาเรย์ได้ ⇒ หยิบตัวแรกที่ไม่ว่าง ห้ามเรียก .toLowerCase() บนอาเรย์ */
   const ค่าแรก = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ''
   const q = (ค่าแรก(searchParams?.qname).trim() || ค่าแรก(searchParams?.q)).trim().toLowerCase()
-  const admin = passInfo('SITE_PASSWORD')
-  const legacyStaff = passInfo('STAFF_PASSWORD')
-  const named = Array.from({ length: 8 }, (_, i) => {
-    const n = i + 1
-    return { n, name: env(`STAFF_NAME_${n}`), pass: passInfo(`STAFF_PASS_${n}`) }
-  }).filter((x) => x.name || x.pass.set)
-
-  /* ⚠️ ชื่อมีแต่รหัสไม่มี = คนนั้นล็อกอินไม่ได้เลย · รหัสมีแต่ชื่อไม่มี = เข้าได้แต่ไม่รู้ว่าใคร */
-  const broken = named.filter((x) => !x.name || !x.pass.set)
-
-  /** แถวตามผัง ZORT — เจ้าของร้าน (แอดมิน) + พนักงานรายคน (จาก env) */
-  const envRows = [
-    { name: 'เจ้าของร้าน', role: 'Admin', ok: admin.set, passNote: admin.set ? `ตั้งแล้ว · ${admin.len} ตัว` : 'ยังไม่ได้ตั้ง' },
-    ...named.map((x) => ({
-      name: x.name || '(ไม่ได้ตั้งชื่อ)',
-      role: 'พนักงาน — เฉพาะโอนสินค้า',
-      ok: x.pass.set,
-      passNote: x.pass.set ? `ตั้งแล้ว · ${x.pass.len} ตัว` : 'ยังไม่ได้ตั้ง',
-    })),
-  ] as UserRow[]
-  for (const r of envRows) r.source = 'env'
-
-  /* ── ผู้ใช้ที่เพิ่มจากหน้าเว็บ (lib/staff-users.ts) ─────────────────────────
-     🔴 **อ่านไม่ได้ ≠ ไม่มีผู้ใช้** — `readAll()` ตั้งใจโยน error ออกมาเมื่ออ่านที่เก็บไม่ได้
-        ⇒ ถ้าเรา catch แล้วใส่ [] เงียบ ๆ จอจะขึ้นเหมือน "ยังไม่มีใครเพิ่มจากเว็บ"
-           ทั้งที่ความจริงคือ **เราไม่รู้** ⇒ คนอาจเพิ่มซ้ำ หรือคิดว่าคนที่ปิดไปแล้วยังเข้าได้
-        ⇒ เก็บเป็นสถานะ error แล้วประกาศบนจอ (กฎเดียวกับทั้งโปรเจกต์: ไม่รู้ ≠ ไม่มี) */
-  let webRows: UserRow[] = []
-  let webErr = ''
-  try {
-    const list = await listStaffUsers()
-    webRows = list.map((u) => ({
-      name: u.name,
-      role: u.role === 'account' ? 'บัญชี — เห็นเฉพาะการเงิน (ดูอย่างเดียว)' : 'พนักงาน — เฉพาะโอนสินค้า',
-      ok: u.active,
-      /* ⚠️ ผู้ใช้จากเว็บเก็บรหัสเป็นค่าที่ย้อนกลับไม่ได้ ⇒ บอกได้แค่ว่า "ตั้งแล้ว"
-         **ห้ามบอกความยาว** เหมือนฝั่ง env เพราะเราไม่รู้ และไม่ควรรู้ */
-      /* ⚠️ ป้ายสถานะข้างนอกเติมคำว่า "เข้าไม่ได้ — " ให้อยู่แล้ว ⇒ ตรงนี้เขียนสั้น
-         ไม่งั้นได้ "เข้าไม่ได้ — ถูกปิดใช้งาน — เข้าระบบไม่ได้" (เจอตอนเปิดดูด้วยตา) */
-      passNote: u.active ? 'ตั้งรหัสแล้ว (เก็บแบบย้อนกลับไม่ได้)' : 'ถูกปิดใช้งาน',
-      source: 'web' as const,
-      id: u.id,
-      createdAt: u.createdAt,
-      active: u.active,
-    }))
-  } catch (e) {
-    webErr = e instanceof Error ? e.message : String(e)
-  }
+  const { admin, legacyStaff, broken, envRows, webRows, webErr } = await buildUserRows()
 
   /* 🔴 **ชื่อซ้ำกันสองแหล่ง ห้ามยุบเป็นแถวเดียว** — เป็นคนละบัญชีจริง ๆ
      รหัสคนละตัว แก้คนละที่ ปิดคนละทาง ⇒ ยุบแล้วจะมีบัญชีหนึ่งที่ไม่มีใครเห็นและไม่มีใครปิด
@@ -262,7 +193,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
                   <td className={TD} title={เหมือนZORT
                     ? (r.source === 'web' ? 'เพิ่มจากหน้าเว็บ — ปิด/ลบได้จากหน้าเพิ่มผู้ใช้งาน' : 'ตั้งที่ Netlify env — แก้แล้วต้อง deploy ใหม่')
                     : undefined}>
-                    {เหมือนZORT ? <Link href="/core/settings-users/add" className="text-[#337ab7] hover:underline">{r.name}</Link> : r.name}{/* ZORT: ชื่อเป็นลิงก์ไปจัดการผู้ใช้ · ของเราไปหน้าเพิ่ม/ปิดผู้ใช้ (ผู้ใช้จาก env แก้ที่นั่นไม่ได้ — หน้านั้นบอกเหตุเอง) */}
+                    {เหมือนZORT ? <Link href={`/core/settings-users/detail?k=${encodeURIComponent(r.key)}`} className="text-[#337ab7] hover:underline">{r.name}</Link> : r.name}{/* ZORT: ชื่อเป็นลิงก์ไปจัดการผู้ใช้ · ของเราไปหน้าเพิ่ม/ปิดผู้ใช้ (ผู้ใช้จาก env แก้ที่นั่นไม่ได้ — หน้านั้นบอกเหตุเอง) */}
                     {dupNames.includes(r.name) && (
                       <span className="ml-1.5 text-[11.5px] text-amber-700" title="ชื่อนี้มีมากกว่าหนึ่งบัญชี — คนละบัญชีจริง ๆ">⚠️ ชื่อซ้ำ</span>
                     )}

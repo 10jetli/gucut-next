@@ -205,7 +205,12 @@ export default function BranchDetailPage() {
         ))}
         <Link href="/core/reports" className={DETAIL_BTN}>มูลค่าสินค้าคงเหลือ</Link>
         {/* ZORT วาง แก้ไข · ลบ ชิดขวาเป็นตัวหนังสือเทา (ไม่ใช่ปุ่มกรอบ) */}
-        {(['แก้ไข', 'ลบ'] as const).map((t, i) => (
+        {(['แก้ไข', 'ลบ'] as const).map((t, i) => i === 0 ? (
+          /* 6 ธ.ค.: แก้ไข → หน้าแก้ไขแบบ ZORT (ช่องปิด+เตือน) · ลบ ยังเป็นตัวเทากดไม่ได้ */
+          <Link key={t} href={`/core/branches/${encodeURIComponent(code)}/edit`} title="แก้คลังต้องทำใน ZORT — หน้าแก้ไขเปิดดูได้ แต่บันทึกไม่ได้"
+            className={เหมือนZORT ? "ml-auto inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] text-[#3e3e3e] px-3 hover:underline" : 'text-[12.5px] text-gray-600 bg-white border border-gray-200 rounded px-3 py-1.5'}>
+            {เหมือนZORT && <IconEdit />}{t}</Link>
+        ) : (
           <span key={t} title="ยังทำไม่ได้ — แก้/ลบคลังต้องทำใน ZORT"
             className={เหมือนZORT ? `${i === 0 ? 'ml-auto ' : ''}inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] text-gray-400 px-3 cursor-not-allowed` : 'text-[12.5px] text-gray-300 bg-white border border-gray-200 rounded px-3 py-1.5 cursor-not-allowed'}>
             {/* ZORT มีไอคอนดินสอ/ถังขยะหน้าคำ (ภาพ /Warehouse/Details 20 ต.ค. 2569) — วาดเอง ไม่ใช้ฟอนต์ไอคอนของ ZORT */}

@@ -106,9 +106,12 @@ function Inner() {
           <RowMenu label="คำสั่ง" items={([
             ['คัดลอก', 'ยังทำไม่ได้ — สร้างใบโอนใหม่จากใบนี้ยังไม่มี'],
             ['เพิ่ม Tag', 'ยังทำไม่ได้ — ต้องเขียนกลับ ZORT'],
-            ['แก้ไข', 'ยังทำไม่ได้ — แก้ใบต้องเขียนกลับ ZORT'],
+            ['แก้ไข', ''],
             ['ยกเลิกรายการ', 'ยังทำไม่ได้ — ยกเลิกใบต้องทำใน ZORT (ย้อนไม่ได้)'],
-          ] as const).map(([label, disabled]) => ({ label, disabled }))} />
+          ] as const).map(([label, disabled]) => label === 'แก้ไข'
+            /* 6 ธ.ค.: แก้ไข → หน้าแก้ไขแบบ ZORT (/core/transfers/edit · ช่องปิด+เตือน เพราะแก้ต้องเขียนกลับ ZORT) */
+            ? { label, onClick: () => { window.location.href = `/core/transfers/edit?id=${encodeURIComponent(id)}` } }
+            : { label, disabled })} />
           {/* 📏 โหมดเหมือน ZORT: ปุ่มขนาดเดียวกับ คำสั่ง (DOM 20 ต.ค. 2569: สูง 39 Kanit 14 ช่องใน 8/12 ขอบ 0.8 #adb5bd) แต่ตัวจาง = กดไม่ได้ */}
           <span title="ยังทำไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบโอนสินค้า"
             className={DETAIL_BTN_OFF}>🖨 พิมพ์เอกสาร</span>

@@ -214,9 +214,10 @@ function Inner() {
         <div className="flex items-center gap-2 mb-6">
           {/* 📏 ZORT มี แก้ไข · ลบ ตรงนี้ (DOM 20 ต.ค. 2569: ปุ่มกรอบ สูง 39 Kanit 14 มีไอคอน) — ของเราแก้/ลบหมวดต้องเขียนกลับ ZORT ⇒ วาดไว้แต่กดไม่ได้ เหตุใน title
               ไอคอนวาดเอง · ปุ่ม เปิดในจอสินค้า ของเราต่อท้าย */}
-          <span title="ยังทำไม่ได้ — แก้หมวดต้องเขียนกลับ ZORT" className={`${DETAIL_BTN_OFF} inline-flex items-center gap-1`}>
+          {/* 6 ธ.ค.: ไปหน้าแก้ไขแบบ ZORT (/core/categories/edit) — ช่องปิด+เตือน เพราะแก้ต้องเขียนกลับ ZORT */}
+          <Link href={`/core/categories/edit?name=${encodeURIComponent(catName)}`} title="แก้หมวดต้องเขียนกลับ ZORT — หน้าแก้ไขเปิดดูได้ แต่บันทึกไม่ได้" className={`${DETAIL_BTN} inline-flex items-center gap-1 font-['Kanit',sans-serif]`}>
             <IconEdit />แก้ไข
-          </span>
+          </Link>
           <span title="ยังทำไม่ได้ — ลบหมวดต้องทำใน ZORT" className={`${DETAIL_BTN_OFF} inline-flex items-center gap-1`}>
             <IconTrash />ลบ
           </span>
