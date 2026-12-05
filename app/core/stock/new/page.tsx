@@ -245,28 +245,30 @@ export default function NewProductPage() {
 
       {เหมือนZORT ? (
       <>
-      <div className={การ์ด}>
+      <div className={`${การ์ด} xl:!pt-[16px] xl:!pb-[33px]`}>{/* 5 ธ.ค. วัด DOM ZORT: หัว/แถวแรกสูงกว่าเรา 8 */}
         <div className="grid lg:grid-cols-2 xl:grid-cols-[514px_1fr] gap-x-[30px] xl:pl-[62px]">
           <div>
             <หัวมีไอคอน รูป="📄">รายละเอียดสินค้า</หัวมีไอคอน>
-            <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="คุณสมบัติ" />
-            <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} label="ประเภท">
+            <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="คุณสมบัติ" ชนิด="select" />
+            <แถวZ ป้ายกว้าง={128} ห่างล่าง={26} label="ประเภท">
               <span className="block pt-2 text-[13px] space-y-1">
                 <span className="block"><input type="radio" name="ptype" className="mr-2" checked={f.productType !== '1'} onChange={() => setF((v) => ({ ...v, productType: '0' }))} />สินค้า</span>
                 <span className="block"><input type="radio" name="ptype" className="mr-2" checked={f.productType === '1'} onChange={() => setF((v) => ({ ...v, productType: '1' }))} />บริการ</span>
               </span>
             </แถวZ>
-            <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={200} label="รหัสสินค้า" required hint="ตั้งผิดแล้วแก้ยาก ใช้เป็นกุญแจของทั้งระบบ"><input className={FORM_INPUT} value={f.sku} onChange={set('sku')} placeholder="เช่น 03731" /></แถวZ>
+            <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={361} label="รหัสสินค้า" required>{/* คำเตือนเห็นเสมอ — วางขวาช่อง 200 (ที่ว่างในแถว 361 แบบ ZORT) ไม่ดันแถวล่าง */}
+              <span className="flex items-center gap-2 w-[361px] max-w-full"><input className={`${FORM_INPUT} !w-[200px] shrink-0`} value={f.sku} onChange={set('sku')} placeholder="เช่น 03731" />
+                <span className="text-[11px] leading-[14px] text-gray-500">ตั้งผิดแล้วแก้ยาก ใช้เป็นกุญแจของทั้งระบบ</span></span></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ชื่อสินค้า" required><input className={FORM_INPUT} value={f.name} onChange={set('name')} placeholder="ชื่อที่จะโชว์" /></แถวZ>
-            <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="หมวดหมู่" hint="ต้องเป็นชื่อที่มีอยู่แล้วใน ZORT"><input className={FORM_INPUT} value={f.category} onChange={set('category')} placeholder="ไม่มีหมวดหมู่" /><button type="button" disabled title="สร้างหมวดหมู่ใหม่ = เขียนเข้า ZORT — จอนี้ยังทำไม่ได้ · สร้างที่ ZORT ก่อน แล้วพิมพ์ชื่อหมวดที่มีอยู่" className="block mt-1 text-[12px] text-[#337ab7] opacity-60 cursor-not-allowed">+เพิ่มหมวดหมู่</button></แถวZ>
+            <แถวZ ป้ายกว้าง={128} ห่างล่าง={23} ช่องกว้าง={360} label="หมวดหมู่"><input className={FORM_INPUT} value={f.category} onChange={set('category')} placeholder="ไม่มีหมวดหมู่" /><button type="button" disabled title="สร้างหมวดหมู่ใหม่ = เขียนเข้า ZORT — จอนี้ยังทำไม่ได้ · สร้างที่ ZORT ก่อน แล้วพิมพ์ชื่อหมวดที่มีอยู่" className="mt-1 text-[12px] text-[#337ab7] opacity-60 cursor-not-allowed">+เพิ่มหมวดหมู่</button><span className="ml-2 text-[11.5px] text-gray-500">· ต้องเป็นชื่อที่มีอยู่แล้วใน ZORT</span></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={200} label="หน่วย"><input className={FORM_INPUT} value={f.unit} onChange={set('unit')} placeholder="ตัวอย่าง: ชิ้น, ตัว" /></แถวZ>
-            <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="รหัสคิวอาร์โค้ดและบาร์โค้ด"><input className={FORM_INPUT} value={f.barcode} onChange={set('barcode')} placeholder="" /><button type="button" disabled={!f.sku.trim()} onClick={(e) => { e.preventDefault(); setF((v) => (v.sku.trim() ? { ...v, barcode: v.sku } : v)) }} title="คัดลอกรหัสสินค้ามาใส่ช่องนี้ (ทำในจอเท่านั้น ยังไม่ส่งจนกดบันทึก)" className="block mt-1 text-[12px] text-[#337ab7] hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed">คัดลอกจากรหัสสินค้า</button></แถวZ>
-            <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={314} label="Tag สินค้า" hint="ไม่เกิน 20 แท็ก"><input className={FORM_INPUT} value={f.tags} onChange={set('tags')} placeholder="คั่นด้วยจุลภาค เช่น โซ่, NEWWAVE" /></แถวZ>
+            <แถวZ ป้ายกว้าง={128} ห่างล่าง={24} ช่องกว้าง={360} label="รหัสคิวอาร์โค้ดและบาร์โค้ด"><input className={FORM_INPUT} value={f.barcode} onChange={set('barcode')} placeholder="" /><button type="button" disabled={!f.sku.trim()} onClick={(e) => { e.preventDefault(); setF((v) => (v.sku.trim() ? { ...v, barcode: v.sku } : v)) }} title="คัดลอกรหัสสินค้ามาใส่ช่องนี้ (ทำในจอเท่านั้น ยังไม่ส่งจนกดบันทึก)" className="block mt-1 text-[12px] text-[#337ab7] hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed">คัดลอกจากรหัสสินค้า</button></แถวZ>
+            <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={314} label="Tag สินค้า"><input className={FORM_INPUT} value={f.tags} onChange={set('tags')} placeholder="คั่นด้วยจุลภาค · ไม่เกิน 20 แท็ก" title="คั่นด้วยจุลภาค เช่น โซ่, NEWWAVE · ท่อรับได้ไม่เกิน 20 แท็ก" /></แถวZ>
           </div>
           <div>
-            <div className="grid grid-cols-4 w-[412px] max-w-full gap-[4px]" aria-label="รูปสินค้า (อัปตอนสร้างยังไม่ได้)">{/* ภาพ 29 พ.ย.: ช่องรูป 100×114 · ห่าง 4 */}
+            <div className="grid grid-cols-4 w-[412px] max-w-full gap-[4px] xl:mt-[50px]" aria-label="รูปสินค้า (อัปตอนสร้างยังไม่ได้)">{/* 5 ธ.ค. DOM ZORT: ช่อง 100×100 + ป้าย 17 · ห่างแถว 121 */}{/* ภาพ 29 พ.ย.: ช่องรูป 100×114 · ห่าง 4 */}
               {['รูปสินค้าหลัก', 'รูปภาพ 1', 'รูปภาพ 2', 'รูปภาพ 3', 'รูปภาพ 4', 'รูปภาพ 5', 'รูปภาพ 6', 'รูปภาพ 7', 'รูปภาพ 8'].map((t) => (
-                <div key={t} title="อัปรูปตอนสร้างยังไม่ได้ — ใส่ทีหลังที่จอแก้สินค้า" className="h-[114px] flex flex-col border border-[#dee2e6] bg-[#f8f9fa] text-center cursor-not-allowed">
+                <div key={t} title="อัปรูปตอนสร้างยังไม่ได้ — ใส่ทีหลังที่จอแก้สินค้า" className="h-[117px] flex flex-col border border-[#dee2e6] bg-[#f8f9fa] text-center cursor-not-allowed">
                   <div className="flex-1 grid place-items-center text-[#868e96] text-[26px]">⊕</div>
                   <div className="bg-[#e9ecef] text-[11px] text-[#868e96] leading-[16px]">{t}</div>
                 </div>
@@ -274,7 +276,7 @@ export default function NewProductPage() {
             </div>
             <หัวมีไอคอน รูป="☰" ห่างบน>ตั้งค่า</หัวมีไอคอน>
             {['แสดงในหน้าสั่งซื้อ', 'Serial Number', 'ล็อต/วันหมดอายุ', 'สินค้าแถม'].map((t) => (
-              <label key={t} className="block text-[13px] text-gray-400 mb-1" title="ยังส่งไม่ได้"><input type="checkbox" disabled className="mr-2" />{t}</label>
+              <label key={t} className="block text-[13px] leading-[23px] text-gray-400 mb-[3.5px]" title="ยังส่งไม่ได้"><input type="checkbox" disabled className="mr-2" />{t}</label>
             ))}
           </div>
         </div>
@@ -283,7 +285,7 @@ export default function NewProductPage() {
             <หัวมีไอคอน รูป="฿">ราคาสินค้า</หัวมีไอคอน>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={166} label="ราคาขาย"><input className={FORM_INPUT} value={f.price} onChange={set('price')} placeholder="0" inputMode="decimal" /></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={166} label="ราคาซื้อ"><input className={FORM_INPUT} value={f.cost} onChange={set('cost')} placeholder="0" inputMode="decimal" /></แถวZ>
-            <หัวมีไอคอน รูป="🚚" ห่างบน>ข้อมูลขนส่ง</หัวมีไอคอน>
+            <div className="h-[10px]" aria-hidden />{/* DOM ZORT: ราคาซื้อ→น้ำหนัก 120 */}<หัวมีไอคอน รูป="🚚" ห่างบน>ข้อมูลขนส่ง</หัวมีไอคอน>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={150} label="น้ำหนัก (กรัม)"><input className={FORM_INPUT} value={f.weight} onChange={set('weight')} placeholder="0" inputMode="decimal" /></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ขนาด (กว้าง ยาว สูง) (ซม.)">
               <span className="grid grid-cols-3 gap-2">
@@ -316,7 +318,7 @@ export default function NewProductPage() {
         <div className="xl:pl-[62px]">{/* ภาพ 29 พ.ย.: เนื้อในเริ่ม 86 จากขอบการ์ด เหมือนการ์ดบน */}
           <หัวมีไอคอน รูป="▦">คลังสินค้า</หัวมีไอคอน>
           <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ยอดยกมา" />
-          <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="สินค้าเข้าที่" />
+          <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="สินค้าเข้าที่" ชนิด="select" />
         </div>
       </div>
       </>
