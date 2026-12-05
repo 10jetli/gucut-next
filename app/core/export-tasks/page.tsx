@@ -9,9 +9,9 @@ export default function ExportTasks() {
   return (
     <div className="pt-[22px] pl-[24px] pr-[30px] pb-10">
       <div className="flex flex-wrap items-end gap-x-4">
-        <h1 className="text-[30px] leading-[36px] font-semibold text-[#3e3e3e] mt-[44px]">การจัดการ Task</h1>
+        <h1 className="text-[30px] leading-[30px] font-semibold text-[#3e3e3e] mt-[2px]">การจัดการ Task</h1>
         {/* เห็นเสมอ: เหตุที่ตารางว่าง */}
-        <p className="text-[12px] text-amber-800 pb-1.5">⚠️ {เหตุ}</p>
+        <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
       </div>
       <div className="mt-[14px] bg-white rounded-[6px] overflow-x-auto">
         <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
