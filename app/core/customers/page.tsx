@@ -52,6 +52,9 @@ import DataFreshness, { parseUtc, thaiDayTime } from '@/components/zort/DataFres
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 interface Contact {
+  /** ช่องทางโซเชียล (ท่อ 6 ธ.ค. CEO 1206-063320) — true/false · null/ไม่มีคีย์ = ยังไม่ซิงก์ (ไม่รู้ ≠ ไม่มี) */
+  social?: { facebook?: boolean | null; line?: boolean | null; instagram?: boolean | null } | null
+
   id: string; type?: string; name?: string; code?: string
   phone?: string; email?: string; branchName?: string
   /** ปิดบางส่วนมาจากเซิร์ฟเวอร์แล้ว — ฝั่งจอไม่เคยเห็นเลขเต็ม */
@@ -569,6 +572,16 @@ export default function CoreContactsPage() {
                         {/* ZORT ต่อท้ายชื่อสาขาในวงเล็บ — ค่าที่ได้มาบางแถวเป็นรหัสดิบ ("1")
                             แสดงตามที่ต้นทางให้มา ไม่แต่งเอง แล้วอธิบายไว้ท้ายตาราง */}
                         {r.branchName && <span className="text-gray-400"> ({r.branchName})</span>}
+                        {/* 📐 โหมด ZORT (ภาพ /Contact/list 6 ธ.ค.): ใต้ชื่อมีไอคอนช่องทางโซเชียล + ชื่อ (เทาเล็ก)
+                            ท่อส่งแค่ true/false ไม่ส่งชื่อบัญชี ⇒ แสดงไอคอน + ชื่อผู้ติดต่อ · null = ไม่แสดง (ยังไม่ซิงก์ ไม่ใช่ไม่มี) */}
+                        {เหมือนZORT && r.social && (r.social.line || r.social.facebook || r.social.instagram) && (
+                          <span className="block text-[11px] leading-[14px] text-[#868e96] mt-[1px]">
+                            {r.social.line && <span aria-label="LINE" title="เชื่อมต่อ LINE" className="inline-block w-[10px] h-[10px] rounded-full bg-[#06C755] align-middle mr-1" />}
+                            {r.social.facebook && <span aria-label="Facebook" title="เชื่อมต่อ Facebook" className="inline-block w-[10px] h-[10px] rounded-full bg-[#1877F2] align-middle mr-1" />}
+                            {r.social.instagram && <span aria-label="Instagram" title="เชื่อมต่อ Instagram" className="inline-block w-[10px] h-[10px] rounded-full bg-[#E1306C] align-middle mr-1" />}
+                            {r.name}
+                          </span>
+                        )}
                       </td>
                       <td className={เหมือนZORT ? `${TD} whitespace-nowrap font-['Lato','Boon',sans-serif]` : `${TD} whitespace-nowrap font-mono text-[12.5px]`}>{r.taxId || DASH}</td>
                       <td className={`${TD} whitespace-nowrap ${เหมือนZORT ? "font-['Lato','Boon',sans-serif]" : ''}`}>{r.phone || DASH}</td>
@@ -732,7 +745,7 @@ export default function CoreContactsPage() {
                 ⇒ ไม่รู้ต้องเขียนว่าไม่รู้ · เขียนเลขได้เฉพาะตอนมีเลขจริง */}
             {(typeof data.withPhone === 'number' || typeof data.withEmail === 'number'
               || typeof data.withTax === 'number') && (
-              <p className="text-[12.5px] text-gray-500 mt-3">
+              <p className={`text-[12.5px] text-gray-500 mt-3 ${เหมือนZORT ? 'zort-note' : ''}`}>{/* โหมด ZORT: สถิติเสริมของเรา หลัง ⓘ */}
               <b>ข้อมูลเพิ่มเติม (ZORT ไม่มีส่วนนี้):</b>{" "}
                 มีเบอร์ {typeof data.withPhone === 'number' ? fmtNum(data.withPhone) : 'ไม่รู้'}
                 {' '}· มีอีเมล {typeof data.withEmail === 'number' ? fmtNum(data.withEmail) : 'ไม่รู้'}
@@ -741,15 +754,12 @@ export default function CoreContactsPage() {
             )}
             </>
           )}
-          <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
+          <p className={`text-[12.5px] text-gray-500 mt-2 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>{/* โหมด ZORT: คำอธิบายของเรา หลัง ⓘ */}
             เลขประจำตัวผู้เสียภาษี<b>ถูกปิดบางส่วนมาจากเซิร์ฟเวอร์</b> (เห็น 4 ตัวท้าย) —
             จอนี้เห็นเลขเต็มไม่ได้เลยแม้แต่ในหน่วยความจำของเบราว์เซอร์ ·
             ชื่อในวงเล็บคือ<b>ชื่อสาขา</b>ตามที่ ZORT ส่งมา บางรายเป็นรหัสดิบอย่าง (1)
             เพราะต้นทางกรอกไว้แบบนั้น <b>ไม่ได้แต่งเพิ่ม</b>
-            <br />
-            ⚠️ ZORT มีคอลัมน์ให้ตั้งค่าเพิ่ม/ลด และแสดงป้าย Facebook ใต้ชื่อบางราย —
-            ของเราไม่มีเพราะ<b>ตั้งใจไม่เก็บ 15 ฟิลด์นั้น</b> (facebook · line · ig · เพศ · วันเกิด · รูป)
-            ซึ่งว่างแทบทั้งหมดและไม่มีจอไหนใช้ — <b>ฟิลด์ที่เก็บไว้เฉย ๆ คือความเสี่ยงเปล่า ๆ</b>
+            {/* 6 ธ.ค.: ลบประโยค 'ของเราไม่มีป้าย Facebook' — ท่อส่ง social แล้ว จอแสดงไอคอนใต้ชื่อ */}
           </p>
         </>
       )}
