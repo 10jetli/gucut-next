@@ -126,20 +126,23 @@ function เนื้อ() {
           </table>
         </div>
         <p className="mt-[14px] pl-[14px] text-[13px] text-[#868e96] cursor-not-allowed" title={เหตุ}>+ เพิ่มสินค้า</p>
-        <div className="mt-[18px] border-t border-[#e9ecef] pt-[20px] grid lg:grid-cols-2 gap-x-[56px] gap-y-4">
+        {/* DOM ZORT /Buy/Edit 6 ธ.ค. ส่วนล่าง (ผังเดียวกับแก้ไขใบเสนอราคา): ช่องทางจัดส่ง select 403×34 · ส่วนลด/ค่าส่ง ห่าง 60 ช่อง 259 · ก่อนภาษี/ภาษี ห่าง 34 · แถบสุทธิ */}
+        <div className="mt-[40px] -ml-[15px] border-t border-[#e9ecef] pt-[20px] grid lg:grid-cols-[578px_1fr] gap-y-4 text-[16px] text-[#3e3e3e]">
           <div>
-            <แถว ป้าย="ช่องทางจัดส่ง" กว้างป้าย={146}><select disabled title="ท่อไม่ส่งช่องทางจัดส่งของใบซื้อ" className={`${ช่อง} w-full max-w-[409px] appearance-auto`}><option>—</option></select></แถว>
-            <แถว ป้าย="หมายเหตุ" กว้างป้าย={146} สูง={140}><textarea disabled readOnly value={s(d?.note)} title={เหตุ} className="w-full max-w-[409px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
+            <div className="flex items-start h-[60px]"><span className="w-[159px] shrink-0 font-semibold leading-[23px]">ช่องทางจัดส่ง</span><select disabled title="ท่อไม่ส่งช่องทางจัดส่งของใบซื้อ" className={`${ช่อง} !h-[34px] w-full max-w-[403px] appearance-auto`}><option>—</option></select></div>
+            <div className="flex items-start"><span className="w-[159px] shrink-0 font-semibold leading-[23px]">หมายเหตุ</span><textarea disabled readOnly value={s(d?.note)} title={เหตุ} className="w-full max-w-[403px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></div>
           </div>
-          <div className="text-[14px] text-[#3e3e3e]">
-            {['ส่วนลด', 'ค่าส่ง'].map((t) => (
-              <div key={t} className="flex items-center justify-end gap-4 h-[46px]"><span className="font-semibold">{t}</span><input disabled readOnly value="—" title="ท่อรายใบยังไม่ส่งช่องนี้ของใบซื้อ" className={`${ช่อง} w-[251px] text-right`} /></div>
-            ))}
+          <div>
+            <div className="flex items-start justify-end gap-[30px] h-[60px]"><span className="font-semibold leading-[23px]">ส่วนลด</span><input disabled readOnly value="—" title="ท่อรายใบยังไม่ส่งส่วนลดของใบซื้อ — ไม่ใช่ 0" className={`${ช่อง} w-[259px] text-right`} /></div>
+            <div className="flex items-start justify-end gap-[30px] h-[74px]">
+              <span className="text-right leading-[23px]"><b>ค่าส่ง</b> <span className="text-[14px] text-[#868e96]">(ที่ถูกเก็บจากผู้ติดต่อ)</span><br /><label className="inline-flex items-center gap-1 text-[14px] cursor-not-allowed"><input type="checkbox" disabled className="w-[12px] h-[12px]" />ภาษีมูลค่าเพิ่ม</label></span>
+              <input disabled readOnly value="—" title="ท่อรายใบยังไม่ส่งค่าส่งของใบซื้อ — ไม่ใช่ 0" className={`${ช่อง} w-[259px] text-right`} />
+            </div>
             {['มูลค่ารวมก่อนภาษี', 'ภาษีมูลค่าเพิ่ม (7%)'].map((t) => (
-              <div key={t} className="flex justify-end gap-4 h-[30px] items-center"><span className="font-semibold">{t}</span><span className="w-[251px] text-right pr-3" title="ท่อรายใบยังไม่ส่งช่องนี้">—</span></div>
+              <div key={t} className="flex justify-end gap-[30px] h-[34px] items-center"><span className="font-semibold">{t}</span><span className="w-[259px] text-right pr-3" title="ท่อรายใบยังไม่ส่งช่องนี้ · ใบซื้อไม่รู้ประเภทภาษี จึงไม่คิดเอง">—</span></div>
             ))}
-            <div className="mt-[12px] ml-auto max-w-[590px] h-[54px] bg-[#e9ecef] flex items-center justify-end gap-6 pr-3">
-              <span className="font-semibold">มูลค่ารวมสุทธิ</span><span className="w-[251px] text-right text-[22px] font-semibold">{เงิน(d?.amount)}</span>
+            <div className="mt-[10px] ml-auto max-w-[572px] h-[56px] bg-[#e9ecef] flex items-center justify-end gap-[30px] pr-3">
+              <span className="font-semibold">มูลค่ารวมสุทธิ</span><span className="w-[247px] text-right text-[24px] font-semibold">{เงิน(d?.amount)}</span>
             </div>
           </div>
         </div>
