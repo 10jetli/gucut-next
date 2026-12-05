@@ -36,6 +36,8 @@ import ไอคอนZ from '@/components/zort/ZortIcon'
 import ZortNoImage from '@/components/zort/ZortNoImage'
 
 interface Row {
+  /** โหมด ZORT (list=zortproducts · CEO 6 ธ.ค.): categoryid/productid ของ ZORT · noSku = สินค้าไม่มีรหัสใน ZORT (sku ว่างบนจอ · ไม่มีหน้ารายละเอียด) */
+  zortId?: string | null; noSku?: boolean
   sku: string; name: string; qty: number; price: number; sold: number
   /** 🖼️ รูปจาก ZORT (ท่อ fc52832 + e2e9634) — `imageFile` คือรูป**ย่อในถังเรา** ใช้กับตารางยาวได้
    *  `imagePath` เป็นไฟล์ดิบ **ห้ามใช้ในตารางนี้** · `''` = ZORT ไม่มีรูป · `null` = ยังไม่รู้
@@ -325,6 +327,34 @@ function CoreStockInner() {
       const res = await fetch(url)
       const d = await res.json()
       if (!res.ok || d?.error) throw new Error(d?.error ?? `HTTP ${res.status}`)
+      /* 📐 โหมด ZORT มุมมองตั้งต้น (ไม่กรอง · ไม่เลือกแท็บ/หมวด/ช่วงราคา · เรียงตั้งต้น): แถว+จำนวนจาก list=zortproducts
+         (รวมสินค้ามีรหัส 2,674 + ไม่มีรหัส 226 = 2,900 · เรียง zortId มาก→น้อย ตามลำดับจอ ZORT — วัดจากภาพ ไม่ใช่ค่าที่ ZORT ประกาศ)
+         ตัวเลขสรุปอื่นยังมาจาก list=stock · ⚠️ onhand/available ของเส้นนี้ = รอบซิงก์สินค้าล่าสุด (ไม่ใช่ภาพถ่ายสต็อกรายวัน) */
+      const มุมมองZORT = เหมือนZORT && tabId === 'all' && kindId === 'all' && !category && sortId === 'created'
+        && Object.values(ช่วงราคา).every((v) => !v.trim())
+      if (มุมมองZORT) {
+        const zq = new URLSearchParams({ list: 'zortproducts', marketplaces: '1', limit: String(size), offset: String(off) })
+        if (qText.trim()) zq.set('q', qText.trim())
+        const zr = await fetch(`/api/web/core?${zq}`)
+        const z = await zr.json().catch(() => null)
+        if (zr.ok && z && !z.error && Array.isArray(z.rows)) {
+          d.rows = z.rows.map((r: Record<string, unknown>) => ({
+            zortId: r.zortId == null ? null : String(r.zortId), noSku: r.sku == null,
+            sku: r.sku == null ? '' : String(r.sku), name: String(r.name ?? ''),
+            qty: typeof r.onhand === 'number' ? r.onhand : 0, price: typeof r.sellprice === 'number' ? r.sellprice : 0, sold: 0,
+            buy: typeof r.purchasePrice === 'number' ? r.purchasePrice : null,
+            available: typeof r.available === 'number' ? r.available : null,
+            unit: (r.unit as string) ?? null, category: (r.category as string) ?? null, active: (r.active as boolean) ?? null,
+            imagePath: (r.imagePath as string) ?? null, imageFile: (r.imageFile as string) ?? null,
+            ...('marketplaces' in r ? { marketplaces: r.marketplaces as string[] | undefined, marketplacesBy: r.marketplacesBy as Record<string, string>, marketplacesFrom: r.marketplacesFrom as Record<string, string[]> } : {}),
+          }))
+          d.total = typeof z.total === 'number' ? z.total : d.total
+          /* ตัวนับหัวจอ/แถบเลขหน้าอ่าน rowsMatched/shown ก่อน total ⇒ ตั้งให้เป็นยอดรวมของเส้นนี้ (2,900 ตรงจอ ZORT) */
+          if (typeof z.total === 'number') { d.rowsMatched = z.total; d.shown = z.total }
+          for (const k of ['checkedMarketplaces', 'marketplacesAt', 'marketplacesNotConnected', 'marketplacesFailed']) if (k in z) d[k] = z[k]
+        }
+        /* อ่าน zortproducts ไม่ได้ ⇒ ใช้ list=stock เดิม (ไม่ทิ้งจอว่าง) */
+      }
       /* 🔴 **ตอบ 200 ไม่ได้แปลว่าทำให้** — เทียบตัวกรองที่ท่อ echo กลับมากับที่เราส่งไป
          เส้นนี้ไม่มี `applied` แบบจออื่น แต่ echo `only`/`kind` ที่ชั้นบน (ยิงยืนยันรูปแบบแล้ว
          17 ก.ย. 2569: ไม่ส่ง ⇒ `null` · ส่ง ⇒ ค่าเดิมเป๊ะ ⇒ เทียบได้โดยไม่เตือนหลอก)
@@ -967,12 +997,12 @@ function CoreStockInner() {
                         detail="ลองล้างคำค้น หรือเปลี่ยนแท็บ · ถ้าเพิ่งเพิ่มสินค้าที่ ZORT ต้องรอรอบซิงก์ถัดไป" />
                 )}
                 {rows.map((r, i) => (
-                  <tr key={r.sku} className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${picked.includes(r.sku) ? 'bg-[#eef1fa]' : ''}`}>
+                  <tr key={r.sku || `z${r.zortId}`} className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${picked.includes(r.sku) ? 'bg-[#eef1fa]' : ''}`}>
                     <td className={TD_NO}>{offset + i + 1}</td>
                     <td className={TD_CHECK}>
-                      <RowCheck label={`เลือก ${r.sku}`}
+                      {r.noSku ? null : <RowCheck label={`เลือก ${r.sku}`}
                         checked={picked.includes(r.sku)}
-                        onChange={(v) => setPicked((old) => (v ? [...old, r.sku] : old.filter((x) => x !== r.sku)))} />
+                        onChange={(v) => setPicked((old) => (v ? [...old, r.sku] : old.filter((x) => x !== r.sku)))} />}
                     </td>
                     {/* 📐 **ย้ายความกว้างจากช่องที่ใช้ไม่หมด ไปช่องที่ไม่พอ** (15 ต.ค. 2569)
                            วัดแล้ว: คอลัมน์ `รหัส` ของเรากว้าง 141px แต่รหัสยาวสุดในร้าน ~17 ตัว (~133px)
@@ -1037,7 +1067,7 @@ function CoreStockInner() {
                       {/* 🔴 เคยเป็น span สีฟ้าที่กดไม่ได้ — เจ้าของร้านกดจากมือถือ 5 จุดแล้วแจ้งว่า
                           "กดเข้าสินค้าไม่ได้เลย" · **สีฟ้าในตาราง = สัญญาว่ากดได้**
                           แก้โดยทำหน้าจริงขึ้นมา ไม่ใช่ถอดสีฟ้าออก (3 ก.ย. 2569) */}
-                      <Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className={ROW_LINK}>
+                      <Link href={r.noSku ? '#' : `/core/stock/${encodeURIComponent(r.sku)}`} onClick={r.noSku ? (e) => e.preventDefault() : undefined} title={r.noSku ? 'สินค้านี้ไม่มีรหัสใน ZORT — ยังไม่มีหน้ารายละเอียด' : undefined} className={ROW_LINK}>
                         {r.name || <span className="text-gray-400">— ท่อไม่ส่งชื่อมา</span>}
                       </Link>
                       {/* 📐 ZORT เขียนบรรทัดเล็กใต้ชื่อ `หมวดหมู่: …` (อ่านแถวจริง 15 ต.ค. 2569)
@@ -1119,7 +1149,7 @@ function CoreStockInner() {
                     </>)}
                     <td className={TD}>
                       <span className={เหมือนZORT ? 'flex items-center justify-end gap-2 w-full' : 'inline-flex items-center gap-2'}>
-                      <MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} />
+                      {r.noSku ? <span className="text-gray-400" title="ไม่มีรหัสให้จับคู่ — ไม่รู้ว่าลงขายที่ไหน (ไม่ใช่ไม่ได้ลงขาย)">—</span> : <MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} />}
                       {/* ZORT มีปุ่ม Connect ทุกแถว (เชื่อมสินค้ากับร้านบนแพลตฟอร์ม = เขียนเข้า ZORT) ⇒ วาดตามผังแต่กดไม่ได้ */}
                       {เหมือนZORT && (
                         <button type="button" disabled title="เชื่อมสินค้ากับ Marketplace ต้องทำที่ ZORT — ระบบเรายังเขียนเข้า ZORT ไม่ได้"
