@@ -33,7 +33,7 @@ export default function MovementZ({ days }: { days: number }) {
     fetch(url(days, ต่อหน้า, หน้า * ต่อหน้า)).then((r) => r.json()).then((d) => {
       if (dead) return
       if (d?.error || !Array.isArray(d?.rows)) throw new Error(String(d?.error ?? 'ท่อยังไม่ส่งตารางสินค้าเคลื่อนไหว (list=stockmovement)'))
-      setจำนวนเดิม((o) => ({ days, total: typeof d.total === 'number' ? d.total : (o?.days === days ? o.total : null), มีต่อสูงสุด: typeof d.nextOffset === 'number' ? Math.max(o?.days === days ? o.มีต่อสูงสุด : 0, หน้า + 2) : หน้า + 1 /* ตรวจ 20:12 P3: ไม่มีต่อแล้ว = เพดานลดได้ */ }))
+      setจำนวนเดิม((o) => ({ days, total: typeof d.total === 'number' ? d.total : (o?.days === days ? o.total : null), มีต่อสูงสุด: typeof d.nextOffset === 'number' ? Math.max(o?.days === days ? o.มีต่อสูงสุด : 0, หน้า + 2) : (d.rows.length === 0 && หน้า > 0 ? หน้า : หน้า + 1) /* ตรวจ 20:38: หน้าเลยท้ายข้อมูล (ว่าง) ไม่นับเป็นหน้า */ /* ตรวจ 20:12 P3: ไม่มีต่อแล้ว = เพดานลดได้ */ }))
       setข้อมูล({ rows: d.rows, total: typeof d.total === 'number' ? d.total : null, มีต่อ: typeof d.nextOffset === 'number', days, asOf: typeof d.balanceAsOfUtc === 'string' ? d.balanceAsOfUtc : '', scope: d.scope && typeof d.scope === 'object' ? d.scope : {}, skuMissing: typeof d.skuMissing === 'number' ? d.skuMissing : null })
     }).catch((e) => { if (!dead) { setข้อมูล(null); setเหตุ(String(e instanceof Error ? e.message : e)) } })
     return () => { dead = true }

@@ -79,7 +79,7 @@ export default function SalePageCreate() {
             </div>
             <hr className="border-[#e9ecef]" style={{ marginTop: 20, marginBottom: 19 }} />
             <p className={`${ป้าย} !mb-4`}>รายละเอียด</p>
-            <div className="grid grid-cols-6 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">{/* ตรวจ 20:38: มือถือ 3 คอลัมน์ ไม่ล้นทับกัน */}
               {['อักษร', 'รูป', 'YouTube Video', 'Marketplace Button', 'Social Button', 'Call to Action'].map((t) => (
                 <button key={t} type="button" disabled title={เหตุ} className="h-[56px] px-1 border border-dashed border-[#4165ed] rounded-[6px] bg-[#f8f9ff] text-[12px] text-[#3e3e3e] leading-[18px] cursor-not-allowed">{t}</button>
               ))}
@@ -96,7 +96,7 @@ export default function SalePageCreate() {
               <div className="p-2 space-y-2">
                 {[['อักษร', 'Buy Now'], ['Link', 'https://'], ['Background', '#3821C6'], ['สีตัวอักษร', '#FFFFFF']].map(([t, v]) => (
                   <div key={t} className="flex">
-                    <span className="w-[73px] shrink-0 h-[40px] px-3 flex items-center bg-[#e9ecef] border border-[#ced4da] rounded-l-[6px] text-[14px] text-[#3e3e3e]">{t}</span>
+                    <span className="w-[146px] shrink-0 h-[40px] px-3 whitespace-nowrap flex items-center bg-[#e9ecef] border border-[#ced4da] rounded-l-[6px] text-[14px] text-[#3e3e3e]">{t}</span>
                     <input disabled title={เหตุ} aria-label={t} placeholder={v} className={`${ช่อง} !rounded-l-none -ml-px`} />
                   </div>
                 ))}
