@@ -2,6 +2,8 @@
 /* 📐 แท็บ "ตามช่องทางการขาย" / "ตาม Marketplace" แบบ ZORT (/Dashboard/SaleschannelReport · /Dashboard/MKPReport · ภาพ REA 1 ธ.ค. ev_89b7f166 / ev_d5f104bc)
  *  ผัง ZORT: [การ์ดกราฟเส้นรายเดือน แยกเส้นต่อช่องทาง · ป้ายสีเลื่อนทีละ 4 (◀ 1/5 ▶)] [การ์ด "ยอดขาย"] → การ์ด "รายงาน" (ตัวเลือก + ช่องค้น) → ปุ่ม Export
  *  ข้อมูลกราฟ: ท่อ `list=orderfacets&bymonth=1` (01e94373 · แถว {month, channel, orders, amount} · ผลรวมรายเดือนต่อช่อง = byChannel.amount ท่อยืนยันแล้ว)
+ *  🏬 แกน='warehouse' (แท็บตามคลัง/สาขา · ภาพ REA ev_a3a033a8): ท่อ `bymonth=1&warehouses=1` คีย์ byWarehouseMonthly {month, code, orders, amount}
+ *     (CEO 5 ธ.ค. · gucut-web e727f246) ต้องส่งทั้งสองพารามิเตอร์ ขาดตัวใด = ไม่มีคีย์ · code "" = ใบที่ยังไม่รู้คลัง **ห้ามทิ้ง** (เป็นเส้นของตัวเอง)
  *  🔴 ท่อไม่ส่ง / applied.bymonth ไม่ตรง ⇒ เขียนเหตุในการ์ด ห้ามวาดกราฟเปล่าที่ดูเหมือนยอดศูนย์
  *  ⚠️ การ์ด "ยอดขาย" ของ ZORT ในภาพโหลดไม่ขึ้น (zguard กัน POST) ⇒ ไม่รู้ว่าข้างในเป็นอะไร ⇒ ของเราใส่ยอดรวมของช่องทางที่แสดง (ตัวเลขจริง) + บอกใน ⓘ */
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
@@ -16,7 +18,8 @@ const สี = ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa'
 const เดือนไทย = (ym: string) => `${['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][Number(ym.slice(5, 7))] ?? ym}/${Number(ym.slice(0, 4)) + 543}`
 const ย่อ = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(0)}K` : String(v))
 
-export default function ChannelSalesZ({ from, to, store, chans, กรอง, หัว, ตาราง, ส่งออก }: {
+/* store ว่าง = ไม่ส่งพารามิเตอร์ (ทุกร้าน) — แท็บคลังใช้ขอบเขตเดียวกับตารางคลัง (orderfacets&warehouses=1 ไม่ส่ง store) */
+export default function ChannelSalesZ({ from, to, store, chans, กรอง, หัว, ตาราง, ส่งออก, แกน = 'channel', ชื่อ }: {
   from: string; to: string; store: string
   /** แถวช่องทางที่จอแสดง (กรองแล้ว เช่นเฉพาะมาร์เก็ตเพลส) */
   chans: ChanRow[]
@@ -26,39 +29,51 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
   /** ตารางเดิมของเรา (ย้ายเข้าการ์ด "รายงาน") · รับคำค้นไปกรองเอง */
   ตาราง: (คำค้น: string) => ReactNode
   ส่งออก?: ReactNode
+  /** แกนของเส้นกราฟ — 'warehouse' = แยกตามคลัง (byWarehouseMonthly) */
+  แกน?: 'channel' | 'warehouse'
+  /** ชื่อที่โชว์ของคีย์เส้น (เช่น รหัสคลัง → ชื่อคลัง) */
+  ชื่อ?: (key: string) => string
 }) {
   const [แถว, setแถว] = useState<เดือนแถว[] | null>(null)
+  const ชื่อแสดง = useMemo(() => (k: string) => (ชื่อ ? ชื่อ(k) : k) || 'ยังไม่รู้คลัง', [ชื่อ])
   const [เหตุ, setเหตุ] = useState('')
   const [หน้า, setหน้า] = useState(0)
   const [คำค้น, setคำค้น] = useState('')
   useEffect(() => {
     let dead = false
     setแถว(null); setเหตุ('')
-    fetch(`/api/web/core?${new URLSearchParams({ list: 'orderfacets', from, to, bymonth: '1', store })}`)
+    const คลัง = แกน === 'warehouse'
+    fetch(`/api/web/core?${new URLSearchParams({ list: 'orderfacets', from, to, bymonth: '1', ...(store ? { store } : {}), ...(คลัง ? { warehouses: '1' } : {}) })}`)
       .then((r) => r.json())
       .then((d) => {
         if (dead) return
         if (d?.error) throw new Error(String(d.error))
+        if (คลัง) {
+          if (!d?.applied?.bymonth || !Array.isArray(d?.byWarehouseMonthly)) throw new Error('ท่อยังไม่ส่งยอดรายเดือนแยกคลัง (byWarehouseMonthly)')
+          // code "" = ใบที่ยังไม่รู้คลัง ⇒ เก็บเป็นเส้นของตัวเอง (ห้ามทิ้ง ห้ามยัดเข้าคลังไหน)
+          setแถว((d.byWarehouseMonthly as { month: string; code?: string; orders: number; amount: number }[]).map((r) => ({ month: r.month, channel: String(r.code ?? ''), orders: r.orders, amount: r.amount })))
+          return
+        }
         if (!d?.applied?.bymonth || !Array.isArray(d?.byChannelMonthly)) throw new Error('ท่อยังไม่ส่งยอดรายเดือนแยกช่องทาง (byChannelMonthly)')
         setแถว(d.byChannelMonthly as เดือนแถว[])
       })
       .catch((e) => { if (!dead) setเหตุ(String(e instanceof Error ? e.message : e)) })
     return () => { dead = true }
-  }, [from, to, store])
+  }, [from, to, store, แกน])
 
   const { เดือน, ชุด } = useMemo(() => {
     const rows = (แถว ?? []).filter((r) => (กรอง ? กรอง(r.channel) : true))
     const เดือน = Array.from(new Set(rows.map((r) => r.month))).sort()
     const ยอดช่อง = new Map<string, number>()
     rows.forEach((r) => ยอดช่อง.set(r.channel, (ยอดช่อง.get(r.channel) ?? 0) + (Number(r.amount) || 0)))
-    const ชื่อ = Array.from(ยอดช่อง.entries()).sort((a, b) => b[1] - a[1]).map(([n]) => n)
-    const ชุด = ชื่อ.map((n, i) => ({ n, สี: สี[i % สี.length], ค่า: เดือน.map((m) => rows.filter((r) => r.channel === n && r.month === m).reduce((a, r) => a + (Number(r.amount) || 0), 0)) }))
+    const ชื่อเรียง = Array.from(ยอดช่อง.entries()).sort((a, b) => b[1] - a[1]).map(([n]) => n)
+    const ชุด = ชื่อเรียง.map((n, i) => ({ n: ชื่อแสดง(n), สี: สี[i % สี.length], ค่า: เดือน.map((m) => rows.filter((r) => r.channel === n && r.month === m).reduce((a, r) => a + (Number(r.amount) || 0), 0)) }))
     return { เดือน, ชุด }
-  }, [แถว, กรอง])
+  }, [แถว, กรอง, ชื่อแสดง])
 
   const ต่อหน้า = 4
   const หน้าทั้งหมด = Math.max(1, Math.ceil(ชุด.length / ต่อหน้า))
-  const W = 560, H = 270, L = 50, R = 20, T = 40, B = 46
+  const W = 560, H = 280, L = 50, R = 20, T = 40, B = 46
   const max = Math.max(1, ...ชุด.flatMap((s) => s.ค่า))
   const ขั้น = ขั้นแกน(max)
   const ยอด = Math.ceil(max / ขั้น) * ขั้น
@@ -76,9 +91,9 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
           ) : !แถว ? (
             <p className="mt-6 text-[12.5px] text-gray-400">กำลังโหลด…</p>
           ) : ชุด.length === 0 ? (
-            <p className="mt-6 text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มียอดขายของช่องทางในกลุ่มนี้</p>
+            <p className="mt-6 text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มียอดขาย{แกน === 'warehouse' ? 'ของคลังใด' : 'ของช่องทางในกลุ่มนี้'}</p>
           ) : (
-            <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-2 font-['Lato','Boon',sans-serif]" role="img" aria-label={`กราฟ${หัว}รายเดือน`}>
+            <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-[33px] font-['Lato','Boon',sans-serif]" role="img" aria-label={`กราฟ${หัว}รายเดือน`}>
               {ชุด.slice(หน้า * ต่อหน้า, หน้า * ต่อหน้า + ต่อหน้า).map((s, i) => (
                 <g key={s.n} transform={`translate(${L + 10 + i * 105},14)`}>
                   <line x1={0} x2={22} y1={0} y2={0} stroke={s.สี} strokeWidth={2} /><circle cx={11} cy={0} r={3} fill={s.สี} />
@@ -109,14 +124,14 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             </svg>
           )}
           {/* ภาพ REA 1 ธ.ค.: ใต้กราฟ ซ้าย = ไอคอนชนิดกราฟ · ขวา = กลุ่มปุ่มช่วงเวลา · ท่อส่งยอดเป็นรายเดือนเท่านั้น ⇒ เดือนใช้ได้ ที่เหลือปิดพร้อมเหตุ */}
-          <div className="flex items-center justify-between mt-2">
+          <div className="flex items-center justify-between mt-[28px]">{/* 5 ธ.ค. วัดภาพ REA คลัง: หัวการ์ด→ป้ายเส้น 63 · ป้ายแกนเวลา→แถวปุ่ม 72 · การ์ดสูง ~425 */}
             <div className="flex items-center gap-1">
               <span className="w-7 h-7 grid place-items-center" title="กราฟเส้น"><ไอคอนZ k="↗" size={16} color="#4165ed" /></span>
               <span className="w-7 h-7 grid place-items-center opacity-40 cursor-not-allowed" title="กราฟแท่ง — ยังไม่มีในแท็บนี้"><ไอคอนZ k="▥" size={16} color="#4165ed" /></span>
             </div>
             <div className="flex">
               {['วัน', 'เดือน', 'ไตรมาส', 'ปี'].map((t) => (
-                <button key={t} type="button" disabled={t !== 'เดือน'} title={t === 'เดือน' ? undefined : 'ท่อส่งยอดแยกช่องทางเป็นรายเดือนเท่านั้น'}
+                <button key={t} type="button" disabled={t !== 'เดือน'} title={t === 'เดือน' ? undefined : `ท่อส่งยอดแยก${แกน === 'warehouse' ? 'คลัง' : 'ช่องทาง'}เป็นรายเดือนเท่านั้น`}
                   className={`text-[12px] px-2.5 h-[28px] bg-white border border-[#ced4da] -ml-px first:ml-0 first:rounded-l last:rounded-r text-[#3e3e3e] disabled:cursor-not-allowed ${t === 'เดือน' ? 'underline' : ''}`}>{t}</button>
               ))}
             </div>

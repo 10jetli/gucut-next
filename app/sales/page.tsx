@@ -1584,9 +1584,8 @@ export default function SalesReportPage() {
                  ผัง ZORT ที่กดดูเอง 15 ก.ย. 2569 (`/Dashboard/SalesReport` → แท็บนี้):
                  คอลัมน์ คลัง/สาขา · จำนวนรายการ · จำนวนรายการขาย · จำนวนรายการรายรับคืน · ยอดขาย(บาท)
                  ⇒ ของเราทำได้ 3 คอลัมน์ (คลัง · จำนวนใบขาย · ยอดขาย) · ใบรับคืนรายคลัง **ท่อยังไม่มี** ⇒ ขีด ไม่เดา */}
-          {tab === 'branch' && (
-            <Card padded={false}>
-              <p className="text-[15px] font-semibold text-gray-900 px-4 md:px-5 pt-4">ยอดขายตามคลัง/สาขา</p>
+          {tab === 'branch' && (() => { const เนื้อคลัง = (คำค้น: string) => (<>
+              {!เหมือนZORT && <p className="text-[15px] font-semibold text-gray-900 px-4 md:px-5 pt-4">ยอดขายตามคลัง/สาขา</p>}
               {/* 🔴 **ข้อความขอบเขตมาจากท่อ (`warehouseScope`) ไม่ใช่จอเขียนวันที่เอง**
                      วันที่ "เริ่มเก็บคลัง" จะขยับเมื่อกวาดย้อนหลังเสร็จ ⇒ เขียนตายตัวในจอ = คำค้างรอบหน้า */}
               {whScope && (
@@ -1616,7 +1615,7 @@ export default function SalesReportPage() {
                         ⚠️ ดึงยอดตามคลังไม่สำเร็จ: {whSalesErr} — <b>ไม่ได้แปลว่าไม่มียอด</b>
                       </td></tr>
                     )}
-                    {whSales?.map((w) => {
+                    {whSales?.filter((w) => !คำค้น || `${w.name} ${w.code} ${w.code ? '' : 'ยังไม่รู้คลัง'}`.toLowerCase().includes(คำค้น)).map((w) => {
                       const unknown = !w.code
                       const total = whSales.reduce((a, x) => a + x.sales, 0)
                       return (
@@ -1729,8 +1728,25 @@ export default function SalesReportPage() {
                 {' '}· ใบคืนที่หาใบขายไม่เจอหรืออยู่นอกช่วง <b>ไม่ถูกนับในคอลัมน์นี้</b>
                 <br />⚠️ ZORT ยังมีคอลัมน์ <b>จำนวนรายการ</b> (นับรวมทุกชนิดเอกสาร) ที่ของเรายังไม่มี
               </p>
-            </Card>
-          )}
+            </>)
+            /* 📐 โหมด ZORT (ภาพ REA ev_a3a033a8): ผัง 3 การ์ดแบบแท็บช่องทาง — กราฟเส้นรายเดือนแยกคลัง (byWarehouseMonthly · CEO 5 ธ.ค.)
+                  + การ์ดยอดขาย + การ์ด "รายงาน" ที่ใส่ตารางคลังเดิมทั้งชุด (คำเตือนขอบเขต/ใบไม่รู้คลังยังเห็นครบ) */
+            return เหมือนZORT && report ? (
+              <ChannelSalesZ แกน="warehouse" from={report.range.from} to={report.range.to} store=""
+                chans={(whSales ?? []).map((w) => ({ name: w.code ? w.name : 'ยังไม่รู้คลัง', sales: w.sales, orders: w.orders }))}
+                ชื่อ={(code) => (code ? whSales?.find((w) => w.code === code)?.name || code : 'ยังไม่รู้คลัง')}
+                หัว="ยอดขายตามคลัง/สาขา"
+                ตาราง={เนื้อคลัง}
+                ส่งออก={<ExportButton เมนูZORT label="Export สรุปยอดขายตามคลัง/สาขา ไฟล์ Excel" spec={{
+                  filename: 'ยอดขายตามคลัง',
+                  title: 'ยอดขายตามคลัง/สาขา',
+                  scope: `ช่วง ${report.range.from} – ${report.range.to} · ทุกร้าน`,
+                  fetchPage: async () => ({ rows: whSales ?? [], total: (whSales ?? []).length, done: true }),
+                  header: ['คลัง', 'รหัสคลัง', 'จำนวนใบขาย', 'ยอดขาย(บาท)', 'ใบรับคืน'],
+                  toRow: (w) => [w.code ? w.name : 'ยังไม่รู้คลัง', w.code, w.orders, w.sales, w.returns ?? ''],
+                }} />} />
+            ) : <Card padded={false}>{เนื้อคลัง('')}</Card>
+          })()}
 
           {/* 📐 โหมด ZORT: ผัง 3 การ์ด + กราฟเส้นรายเดือนแยกช่องทาง (ท่อ orderfacets&bymonth=1 · 01e94373) — ตารางเดิมย้ายเข้าการ์ด 'รายงาน' */}
           {เหมือนZORT && tab !== 'all' && tab !== 'branch' && report && (
