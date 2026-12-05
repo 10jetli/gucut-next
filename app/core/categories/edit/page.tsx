@@ -2,7 +2,7 @@
 // สินค้า → หมวดหมู่ → แก้ไขหมวดหมู่ — ผังจาก ZORT `/Product/EditCategory` (ภาพอ่านอย่างเดียว 6 ธ.ค. 2569 · zort-ui/20261205/ecat.png)
 // ผัง ZORT: หัว "แก้ไขหมวดหมู่" (ไม่มีลิงก์กลับ) · การ์ดเต็มกว้าง: ป้าย "ชื่อหมวดหมู่*" x250 · ช่อง x420 กว้าง 482 · ปุ่มบันทึกแคปซูลใต้ช่อง
 // 🔴 หมวดหมู่เป็นของ ZORT — แก้ชื่อต้องเขียนกลับ ZORT ซึ่งระบบเรายังไม่ทำ (ZORT ดูอย่างเดียว) ⇒ ช่อง/ปุ่มปิด + เตือนเห็นเสมอ
-import { Suspense } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 
@@ -10,6 +10,18 @@ const เหตุ = 'หมวดหมู่เป็นของ ZORT — แ
 
 function เนื้อ() {
   const ชื่อ = useSearchParams().get('name') ?? ''
+  /* ตรวจ 00:43 P3: ตรวจกับรายชื่อหมวดจริงก่อน — ชื่อพิมพ์ผิด/หมวดที่ถูกลบต้องไม่ดูเหมือนมีจริง
+     true = พบ · false = ไม่พบ · null = ตรวจไม่ได้ · undefined = กำลังตรวจ */
+  const [พบ, setพบ] = useState<boolean | null | undefined>(undefined)
+  useEffect(() => {
+    if (!ชื่อ) { setพบ(false); return }
+    let dead = false
+    fetch('/api/web/core?list=categories').then((r) => r.json()).then((j) => {
+      if (dead) return
+      setพบ(Array.isArray(j?.rows) ? j.rows.some((r: { name?: string }) => r?.name === ชื่อ) : null)
+    }).catch(() => { if (!dead) setพบ(null) })
+    return () => { dead = true }
+  }, [ชื่อ])
   return (
     <div className="pt-[22px] pl-[24px] pb-10" title={เหตุ}>
       <div className="flex flex-wrap items-end gap-x-4">
@@ -17,11 +29,13 @@ function เนื้อ() {
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
         <p className="text-[12px] text-amber-800 pb-1.5">⚠️ {เหตุ}</p>
       </div>
+      {พบ === false && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบหมวด “{ชื่อ || '—'}” ในรายการหมวดหมู่ — อาจพิมพ์ผิดหรือถูกลบ/เปลี่ยนชื่อแล้ว</p>}
+      {พบ === null && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ตรวจรายชื่อหมวดไม่ได้ — ยังยืนยันไม่ได้ว่าหมวด “{ชื่อ}” มีอยู่จริง</p>}
       <div className="mt-[14px] bg-white rounded-[6px] pl-[20px] pr-6 pt-[20px] pb-[22px]">
         <div className="flex items-start">
           <span className="w-[170px] pt-[8px] text-[14px] font-semibold text-[#3e3e3e]">ชื่อหมวดหมู่<span className="text-red-500">*</span></span>
           <div className="w-full max-w-[482px]">
-            <input disabled readOnly value={ชื่อ} placeholder="—" title={เหตุ} className="w-full h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[14px] text-[#3e3e3e] cursor-not-allowed" />
+            <input disabled readOnly value={พบ ? ชื่อ : ''} placeholder="—" title={เหตุ} className="w-full h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[14px] text-[#3e3e3e] cursor-not-allowed" />
             <button type="button" disabled title={เหตุ} className="mt-[20px] w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
           </div>
         </div>

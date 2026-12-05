@@ -60,6 +60,7 @@ function เนื้อ() {
         <p className="text-[12px] text-amber-800 pb-1.5">⚠️ {เหตุ}</p>
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านใบโอนไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
+      <p className="mt-2 text-[12.5px] text-gray-600">ช่องที่ขึ้น “—” หรือว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี/ไม่ระบุ)</p>
       {d === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบใบโอน “{id || '—'}”</p>}
       <div className="mt-[14px] bg-white rounded-[6px] pl-[50px] pr-6 pt-[24px] pb-[14px]">
         <หัว>ข้อมูล</หัว>

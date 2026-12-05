@@ -67,6 +67,7 @@ function เนื้อ() {
         <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านใบเสนอราคาไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
+      <p className="mt-2 text-[12.5px] text-gray-600">ช่องที่ขึ้น “—” หรือว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี/ไม่ระบุ)</p>
       {d === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบใบเสนอราคา “{id || '—'}”</p>}
       <div className="mt-[14px] bg-white rounded-[6px] px-[50px] pt-[22px] pb-[22px] grid lg:grid-cols-2 gap-x-[56px] gap-y-6">
         <div>
@@ -80,7 +81,7 @@ function เนื้อ() {
             </span>
           </แถว>
           <แถว ป้าย="อ้างอิง"><input disabled readOnly value="" title="ท่อไม่ส่งเลขอ้างอิงของใบ" className={`${ช่อง} w-full max-w-[320px]`} /></แถว>
-          <แถว ป้าย="ช่องทางการขาย"><select disabled title="ท่อไม่ส่งช่องทางการขายของใบ" className={`${ช่อง} w-full max-w-[320px] appearance-auto text-[#adb5bd]`}><option>กรุณาเลือก</option></select></แถว>
+          <แถว ป้าย="ช่องทางการขาย"><select disabled title="ท่อไม่ส่งช่องทางการขายของใบ" className={`${ช่อง} w-full max-w-[320px] appearance-auto`}><option>—</option></select></แถว>
           <แถว ป้าย="ประเภทภาษี"><select disabled title="ท่อไม่ส่งประเภทภาษีของใบ" className={`${ช่อง} w-full max-w-[320px] appearance-auto`}><option>{typeof d?.vatAmount === 'number' ? (d.vatAmount > 0 ? 'มีภาษีมูลค่าเพิ่ม (ไม่รู้ว่ารวมหรือแยก)' : 'ไม่มีภาษี') : '—'}</option></select></แถว>
         </div>
         <div>
@@ -127,7 +128,7 @@ function เนื้อ() {
         <p className="mt-[14px] pl-[14px] text-[13px] text-[#868e96] cursor-not-allowed" title={เหตุ}>+ เพิ่มสินค้า</p>
         <div className="mt-[18px] border-t border-[#e9ecef] pt-[20px] grid lg:grid-cols-2 gap-x-[56px] gap-y-4">
           <div>
-            <แถว ป้าย="ช่องทางจัดส่ง" กว้างป้าย={146}><select disabled title="ท่อไม่ส่งช่องทางจัดส่งของใบ" className={`${ช่อง} w-full max-w-[409px] appearance-auto`}><option>ไม่ระบุ</option></select></แถว>
+            <แถว ป้าย="ช่องทางจัดส่ง" กว้างป้าย={146}><select disabled title="ท่อไม่ส่งช่องทางจัดส่งของใบ" className={`${ช่อง} w-full max-w-[409px] appearance-auto`}><option>—</option></select></แถว>
             <แถว ป้าย="หมายเหตุ" กว้างป้าย={146} สูง={140}><textarea disabled readOnly value="" title="ท่อไม่ส่งหมายเหตุของใบ" className="w-full max-w-[409px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
           </div>
           <div className="text-[14px] text-[#3e3e3e]">

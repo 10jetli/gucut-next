@@ -49,6 +49,7 @@ function เนื้อ() {
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
         <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
       </div>
+      <p className="mt-2 text-[12.5px] text-gray-600">ช่องที่ขึ้น “—” หรือว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี/ไม่ระบุ)</p>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านข้อมูลผู้ติดต่อไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
       {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบผู้ติดต่อ “{key || '—'}” — ช่องว่างทั้งหมดไม่ได้แปลว่าค่าว่าง</p>}
       <div className="mt-[14px] flex flex-wrap lg:flex-nowrap items-start">
@@ -68,10 +69,10 @@ function เนื้อ() {
               <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">▤</span>ข้อมูล
             </p>
             <แถว ป้าย="รูปภาพ" สูง={126}><span aria-label="ไม่มีรูป" className="block w-[100px] h-[100px] rounded-full bg-[#dee2e6] text-[46px] text-white text-center leading-[100px]">👤</span></แถว>
-            <แถว ป้าย="กลุ่มลูกค้า"><select disabled title="ท่อไม่ส่งกลุ่มลูกค้า" className={`${ช่อง} w-[198px] appearance-auto`}><option>ไม่มีกลุ่มลูกค้า</option></select></แถว>
-            <แถว ป้าย="ประเภท"><select disabled title={เหตุ} className={`${ช่อง} w-[198px] appearance-auto`}><option>{v('type') || 'ไม่ระบุ'}</option></select></แถว>
+            <แถว ป้าย="กลุ่มลูกค้า"><select disabled title="ท่อไม่ส่งกลุ่มลูกค้า" className={`${ช่อง} w-[198px] appearance-auto`}><option>—</option></select></แถว>
+            <แถว ป้าย="ประเภท"><select disabled title={เหตุ} className={`${ช่อง} w-[198px] appearance-auto`}><option>{c === undefined ? 'กำลังโหลด…' : v('type') || '—'}</option></select></แถว>
             <แถว ป้าย="รหัส" ต้องมี><input disabled readOnly value={v('code')} title={เหตุ} className={`${ช่อง} w-[198px]`} /></แถว>
-            <แถว ป้าย="ชื่อ" ต้องมี><input disabled readOnly value={v('name') || (c ? key : '')} title={เหตุ} className={`${ช่อง} w-[198px]`} /></แถว>
+            <แถว ป้าย="ชื่อ" ต้องมี><input disabled readOnly value={v('name') || (c && sp.get('name') ? key : '')} /* ตรวจ 00:43 P3: ไม่เอา id มาโชว์เป็นชื่อ */ title={เหตุ} className={`${ช่อง} w-[198px]`} /></แถว>
             <แถว ป้าย="เลขประจำตัวผู้เสียภาษี" สูง={78}><input disabled readOnly value={v('tax_id')} title={เหตุ} className={`${ช่อง} w-full max-w-[382px]`} /></แถว>
             <แถว ป้าย="ชื่อสาขา"><input disabled readOnly value={v('branch_name')} title={เหตุ} className={`${ช่อง} w-full max-w-[382px]`} /></แถว>
             <แถว ป้าย="เลขที่สาขา"><input disabled readOnly value={v('branch_no')} title={เหตุ} className={`${ช่อง} w-full max-w-[382px]`} /></แถว>
@@ -85,7 +86,7 @@ function เนื้อ() {
             <แถว ป้าย="เบอร์โทรสาร"><input disabled readOnly value="" placeholder="—" title="ท่อไม่ส่งเบอร์โทรสาร" className={`${ช่อง} w-full max-w-[382px]`} /></แถว>
             <แถว ป้าย="อีเมล"><input disabled readOnly value={v('email')} placeholder="you@email.com" title={เหตุ} className={`${ช่อง} w-full max-w-[382px]`} /></แถว>
             <แถว ป้าย="ที่อยู่" สูง={118}><textarea disabled readOnly value={v('address')} title={เหตุ} className="w-full max-w-[382px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
-            <แถว ป้าย="เพศ"><select disabled title="ท่อไม่ส่งเพศ" className={`${ช่อง} w-[198px] appearance-auto`}><option>ไม่ระบุ</option></select></แถว>
+            <แถว ป้าย="เพศ"><select disabled title="ท่อไม่ส่งเพศ" className={`${ช่อง} w-[198px] appearance-auto`}><option>—</option></select></แถว>
             <แถว ป้าย="วันเกิด">
               <span className="inline-flex">
                 <input disabled readOnly value="" title="ท่อไม่ส่งวันเกิด" className={`${ช่อง} w-[120px] !rounded-r-none bg-[#e9ecef]`} />

@@ -46,6 +46,7 @@ export default function EditWarehouse() {
         <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านข้อมูลคลังไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
+      <p className="mt-2 text-[12.5px] text-gray-600">ช่องที่ขึ้น “—” หรือว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี/ไม่ระบุ)</p>
       {w === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบคลังรหัส “{code || '—'}” ในรายชื่อจากท่อ</p>}
       <div className="mt-[14px] bg-white rounded-[6px] pl-[20px] pr-6 pt-[18px] pb-[24px] flex flex-wrap gap-x-[100px]">
         <div className="flex-1 min-w-[560px] max-w-[652px]">
@@ -56,10 +57,10 @@ export default function EditWarehouse() {
           <แถว ป้าย="ชื่อคลัง/สาขา"><input disabled readOnly value={w?.name ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></แถว>
           <แถว ป้าย="เบอร์ติดต่อ"><input disabled readOnly value="" title="ท่อไม่ส่งเบอร์ติดต่อของคลัง" className={`${ช่อง} w-full`} /></แถว>
           <แถว ป้าย="จังหวัด">
-            <select disabled title={เหตุ} className={`${ช่อง} w-full appearance-auto`}><option>{w?.province ? w.province : '----ไม่ระบุ----'}</option></select>
+            <select disabled title={เหตุ} className={`${ช่อง} w-full appearance-auto`}><option>{w === undefined ? 'กำลังโหลด…' : w?.province ? w.province : w ? '----ไม่ระบุ----' : '—'}</option>{/* ตรวจ 00:43: 'ไม่ระบุ' เฉพาะเมื่อพบคลังและท่อส่ง province ว่างจริง */}</select>
           </แถว>
           <แถว ป้าย="อำเภอ/เขต">
-            <select disabled title="ท่อไม่ส่งอำเภอของคลัง" className={`${ช่อง} w-[200px] appearance-auto`}><option>----ไม่ระบุ----</option></select>
+            <select disabled title="ท่อไม่ส่งอำเภอของคลัง" className={`${ช่อง} w-[200px] appearance-auto`}><option>—</option></select>
           </แถว>
           <แถว ป้าย="ที่อยู่"><textarea disabled readOnly value="" title="ท่อไม่ส่งที่อยู่ของคลัง" className="w-full h-[88px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[14px] cursor-not-allowed" /></แถว>
           <div className="pl-[170px] mt-[16px]">

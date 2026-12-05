@@ -33,7 +33,9 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
         <h1 className="text-[30px] leading-[30px] font-semibold text-[#3e3e3e] mt-[1px]">ผู้ใช้งาน</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
         <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
-        {r.source === 'web'
+        {r.source === 'web' && r.active === false
+          ? <span title="ผู้ใช้นี้ถูกปิดใช้งานแล้ว" className="ml-auto -mt-[38px] inline-flex items-center justify-center w-[158px] h-[42px] rounded-full bg-[#dee2e6] text-white text-[16px] cursor-not-allowed">ถูกระงับแล้ว</span>
+          : r.source === 'web'
           ? <Link href="/core/settings-users/add" title="ปิดใช้งานผู้ใช้จากหน้าเว็บทำที่หน้าเพิ่มผู้ใช้งาน" className="ml-auto -mt-[38px] inline-flex items-center justify-center w-[158px] h-[42px] rounded-full bg-[#f8a5a5] text-white text-[16px] hover:bg-[#f28b8b]">ระงับการใช้งาน</Link>
           : <span title="ผู้ใช้จาก env ระงับได้ด้วยการลบค่าใน Netlify แล้ว deploy" className="ml-auto -mt-[38px] inline-flex items-center justify-center w-[158px] h-[42px] rounded-full bg-[#f8a5a5] text-white text-[16px] cursor-not-allowed">ระงับการใช้งาน</span>}
       </div>
