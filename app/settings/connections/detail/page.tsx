@@ -77,7 +77,10 @@ function เนื้อ() {
       </div>
       <div className="mt-[34px] flex items-center justify-between">
         <p className="text-[20px] font-semibold text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
-        <span title="แก้การตั้งค่าต้องทำที่ ZORT" className="inline-flex items-center gap-1 text-[14px] text-[#868e96] cursor-not-allowed">✎ แก้ไข</span>
+        {ชื่อ === 'PEAK'
+          /* 6 ธ.ค.: PEAK มีหน้าตั้งค่าแบบ ZORT /Integration/EditAccounting (ทุกช่องไม่เลือก — ZORT ไม่เปิด API) */
+          ? <Link href="/settings/connections/peak" className="inline-flex items-center gap-1 text-[14px] text-[#3e3e3e] hover:underline">✎ แก้ไข</Link>
+          : <span title="แก้การตั้งค่าต้องทำที่ ZORT" className="inline-flex items-center gap-1 text-[14px] text-[#868e96] cursor-not-allowed">✎ แก้ไข</span>}
       </div>
       <div className="mt-[14px] bg-white rounded-[6px] px-[20px] pt-[20px] pb-[26px] space-y-[26px]">
         {['รายการสินค้าอัตโนมัติ', 'รายการขายอัตโนมัติ'].map((t) => (
