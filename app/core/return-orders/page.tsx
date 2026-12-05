@@ -149,6 +149,9 @@ export default function ReturnOrdersPage() {
      อ่านผ่าน ref ⇒ ทุกที่ที่เรียก load (เปลี่ยนหน้า · เปลี่ยนร้าน · ค้น) ส่งสถานะเดิมต่อไปเอง ไม่ต้องไล่แก้ทุกจุด */
   const [สถานะ, setสถานะ] = useState('')
   const สถานะRef = useRef('')
+  /** จำนวนต่อหน้า — โหมด ZORT หน้าละ 20 แบบจอ ZORT /Buy/list?sttype=1 (ภาพ 6 ธ.ค.) · โหมดอื่น 100 เหมือนเดิม */
+  const ต่อหน้าRef = useRef(เหมือนZORT ? 20 : LIMIT)
+  const [ต่อหน้า, setต่อหน้า] = useState(ต่อหน้าRef.current)
   /** ตัวกรองที่ท่อใช้กับจอรอบนี้ — ไฟล์ส่งออกต้องใช้ชุดเดียวกัน (ชื่อแยกจาก d เพราะใน fetchPage มี d ของตัวเองบังอยู่) */
   const ใช้กับจอ = d?.applied
   const ตัวกรองที่ท่อไม่ได้ใช้ = d?.applied
@@ -182,7 +185,7 @@ export default function ReturnOrdersPage() {
     setLoading(true); setError(''); setNotDeployed(false)
     setPage(pg)
     try {
-      const qs = new URLSearchParams({ list: 'returnorders', limit: String(LIMIT) })
+      const qs = new URLSearchParams({ list: 'returnorders', limit: String(ต่อหน้าRef.current) })
       if (storeId) qs.set('store', storeId)
       if (term.trim()) qs.set('q', term.trim())
       /* ส่งเฉพาะช่องที่มีค่า — ส่งค่าว่างไปคือบังคับให้ท่อสลับไปอ่านกระจกโดยไม่มีใครขอ */
@@ -542,10 +545,11 @@ export default function ReturnOrdersPage() {
           <StoreEcho ขอ={store} ได้={d?.store} ท่อเลือกให้={d?.storeDefaulted} />
 
           <SortNotApplied show={เรียงไม่ติด} />
+            {/* DOM ZORT /Buy/list?sttype=1 6 ธ.ค.: หัวสูง 47 · ความกว้างคอลัมน์ตาม DOM */}
             <TableWrap>
             <table className="w-full min-w-[860px]">
               <thead className="bg-white border-b border-gray-200">
-                <tr>
+                <tr className={เหมือนZORT ? '[&>th]:h-[47px]' : ''}>
                   <th className={TH_NO} style={{ width: เหมือนZORT ? 32 : 44 }}>#</th>
                   {/* ☑️ ZORT มีช่องติ๊กหลังเลขลำดับ (คำสั่งชุดของ ZORT เขียนกลับ ⇒ ของเราคัดลอกเลขที่ใบได้อย่างเดียว) */}
                   {เหมือนZORT && <th className={TH_CHECK} style={กว้างช่องติ๊ก(29)}>
@@ -553,14 +557,14 @@ export default function ReturnOrdersPage() {
                       indeterminate={picked.length > 0 && picked.length < rows.length}
                       onChange={(v) => setPicked(v ? rows.map((r) => String(r.number)) : [])} />
                   </th>}
-                  <th className={TH} style={zw(127)}>{หัวเรียง('วันที่', 'date', 'desc')}</th>
-                  <th className={TH} style={zw(243)}>{หัวเรียง('รายการ', 'number')}</th>
-                  <th className={TH} style={zw(209)}>อ้างอิง</th>
-                  <th className={TH} style={zw(177)}>{หัวเรียง('ลูกค้า', 'customer')}</th>
+                  <th className={TH} style={zw(128)}>{หัวเรียง('วันที่', 'date', 'desc')}</th>
+                  <th className={TH} style={zw(244)}>{หัวเรียง('รายการ', 'number')}</th>
+                  <th className={TH} style={zw(210)}>อ้างอิง</th>
+                  <th className={TH} style={zw(168)}>{หัวเรียง('ลูกค้า', 'customer')}</th>
                   <th className={THR} style={zw(84)}>{หัวเรียง('มูลค่า', 'amount', 'desc')}</th>
-                  <th className={THC} style={zw(95)}>{หัวเรียง('สถานะ', 'status')}</th>
-                  <th className={THC} style={zw(118)}>{หัวเรียง('ชำระเงิน', 'paid')}</th>
-                  <th className={TH} style={{ width: เหมือนZORT ? 51 : 40 }}></th>{/* ความกว้างคอลัมน์ตาม DOM ZORT /Buy/list?sttype=1 (30 พ.ย. 23:10) */}
+                  <th className={THC} style={zw(100)}>{หัวเรียง('สถานะ', 'status')}</th>
+                  <th className={THC} style={zw(119)}>{หัวเรียง('ชำระเงิน', 'paid')}</th>
+                  <th className={TH} style={{ width: เหมือนZORT ? 52 : 40 }}></th>{/* ความกว้างคอลัมน์ตาม DOM ZORT /Buy/list?sttype=1 (30 พ.ย. 23:10) */}
                 </tr>
               </thead>
               <tbody>{เหมือนZORT && shown.length > 0 && <tr hidden aria-hidden />}{/* แถวซ่อน: ให้แถวแรกเป็นแถวสีเทาเหมือน ZORT */}
@@ -656,6 +660,16 @@ export default function ReturnOrdersPage() {
               และ **ไม่มีทางไปดูที่เหลือเลย** · PageNav อ่าน total จากท่อ ไม่รู้ total ก็บอกว่าไม่รู้เอง
               ⚠️ ไม่มีตัวเลือกจำนวนต่อหน้า เพราะเส้นนี้ยังไม่ได้พิสูจน์ว่ารับ limit อื่นครบ
                  ⇒ ให้ปุ่มที่กดแล้วได้ผลจริงเท่านั้น (กติกา "ห้ามมีปุ่มหลอก") */}
+          {เหมือนZORT ? (
+            /* 📐 โหมด ZORT: แถบเลขหน้าแบบ ZORT (เลขหน้าซ้าย · จำนวน N รายการ | จำนวนต่อหน้า) ห่างตาราง 20 — ผังเดียวกับจอดูรายการซื้อ */
+            <div className="mt-[20px]">
+              <PageNav ผังZORT offset={(page - 1) * ต่อหน้า} perPage={ต่อหน้า}
+                total={typeof d?.total === 'number' ? d.total : null}
+                rowsOnPage={rows.length} disabled={loading}
+                onGo={(off) => load(q, store, from, to, Math.floor(off / ต่อหน้า) + 1)}
+                onPerPage={(n) => { ต่อหน้าRef.current = n; setต่อหน้า(n); load(q, store, from, to, 1) }} />
+            </div>
+          ) : (
           <div className="flex justify-end mt-3">
             <PageNav
               offset={(page - 1) * LIMIT} perPage={LIMIT}
@@ -664,6 +678,7 @@ export default function ReturnOrdersPage() {
               onGo={(off) => load(q, store, from, to, Math.floor(off / LIMIT) + 1)}
             />
           </div>
+          )}
           {picked.length > 0 && (
             <BulkBar>
               <b>เลือก {picked.length.toLocaleString('th-TH')} ใบ</b>
@@ -683,7 +698,8 @@ export default function ReturnOrdersPage() {
               </ZortLookFold>
             </div>
           )}
-          {เหมือนZORT && ปุ่มส่งออก}
+          {/* DOM ZORT /Buy/list?sttype=1 6 ธ.ค.: เลขหน้า y1651 → Export y1703 → ท้ายหน้า y1794 */}
+          {เหมือนZORT && <div className="pt-[2px] pb-[6px]">{ปุ่มส่งออก}</div>}
 
           {/* ✅ ด่านเทียบหน้าที่จอขอ กับหน้าที่ท่อใช้จริง — เส้นนี้ส่ง `page` กลับมาให้
               (เคยเจอมาแล้วว่าส่งพารามิเตอร์ไปแล้วท่อเมินเงียบ ๆ ⇒ แถวที่เห็นคือชุดเดิม) */}
@@ -693,7 +709,8 @@ export default function ReturnOrdersPage() {
             </p>
           )}
 
-          <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
+          {/* 📐 โหมด ZORT: คำอธิบายแหล่งข้อมูลเป็นของเราเสริม (ไม่ใช่คำเตือน) ⇒ หลัง ⓘ · ZORT ไม่มีบรรทัดนี้ */}
+          <p className={`text-[11.5px] text-gray-400 mt-3 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
             {/* 🔴 เช่นเดียวกับบรรทัดหัวจอ — "สดทุกครั้ง" จริงเฉพาะตอนไม่ได้ค้น */}
             {d?.applied?.source === 'mirror'
               ? <>เปิดจอเฉย ๆ อ่านสดจาก ZORT · <b>ตอนค้นหาอ่านจากกระจกของเรา</b> (ท่อค้นในกระจก ไม่ได้ค้นที่ ZORT) ·{' '}</>
