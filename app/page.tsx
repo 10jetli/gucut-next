@@ -238,7 +238,7 @@ function ZortBigCard({ icon, label, value, unknown, tone }: {
   icon: string; label: string; value?: string; unknown?: string; tone?: 'red' | 'green'
 }) {
   return (
-    <Card>
+    <Card className={เหมือนZORT ? '!py-[18.5px]' : ''}>{/* ภาพ ZORT: การ์ดสูง 88 */}
       <div className="flex items-start gap-3">
         {/* โหมดเหมือน ZORT: วงไอคอน ~46px สี #d0daff (ภาพ /Dashboard 19 ต.ค. 2569 · วงเป็นภาพของ ZORT อ่าน DOM ไม่เจอ ⇒ กะจากภาพ) */}
         {/* 📐 โหมดเหมือน ZORT: ไอคอนเส้น (ปฏิทิน 3 แบบ · กล่องซ้อน) แทนอีโมจิ — ภาพ /Dashboard/Main 20 ต.ค. 2569 · วาดเอง (CardIcons) */}
@@ -632,7 +632,7 @@ export default function DashboardPage() {
   })()
 
   return (
-    <div className="p-4 md:p-6 space-y-4 md:space-y-5">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'space-y-[30px]' : 'space-y-4 md:space-y-5'}`}>{/* 5 ธ.ค. ภาพ ZORT /Dashboard/Main: การ์ดห่างกัน 30 ทุกทิศ */}
       <PageHead
         /* 🎯 โหมดเหมือน ZORT: ชื่อหัวจอ "ภาพรวม" ตามเมนู ZORT · บรรทัดสรุปเหลือ "รวม N ร้าน" (บอกว่าทำไมเลขต่างจาก ZORT ที่ดูทีละร้าน — ไม่ซ่อน) + ⓘ */
         title={เหมือนZORT ? 'ภาพรวม' : 'ภาพรวมร้าน'}
@@ -690,7 +690,7 @@ export default function DashboardPage() {
             แถว 4: สินค้าเคลื่อนไหวย้อนหลัง N วัน
           ⚠️ ของเดิมที่ ZORT ไม่มี **ไม่ได้ลบ** — ย้ายลงใต้ผังนี้ทั้งหมด (กฎในใบ)
           ═══════════════════════════════════════════════════════════════════ */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className={`grid grid-cols-1 md:grid-cols-3 ${เหมือนZORT ? 'gap-[30px] !mt-[28px]' : 'gap-3'}`}>
         <ZortBigCard
           icon="🛒" label="ยอดขายวันนี้ (บาท)"
           value={coreError ? undefined : เงินการ์ด(เงินวันนี้.จ่ายแล้ว ?? today?.totalAmount)}
@@ -708,7 +708,7 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className={`grid grid-cols-1 md:grid-cols-2 ${เหมือนZORT ? 'gap-[30px]' : 'gap-3'}`}>
         {/* 🔴 หมวดหมู่ขายดี — **ยังทำไม่ได้จริง** ไม่ใช่แค่ยังไม่ได้ทำจอ
             ยิงตรวจเอง 15 ก.ย. 2569: `list=topproducts` ส่งมาแค่ sku · name · qty · amount
             และ `list=stock` ก็ไม่ส่งหมวดหมู่รายตัว (กรองด้วย `category=` ได้ แต่ไม่คืนค่ามา)
@@ -731,8 +731,8 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <Card>
+      <div className={`grid grid-cols-1 lg:grid-cols-2 ${เหมือนZORT ? 'gap-[30px]' : 'gap-3'}`}>
+        <Card className={เหมือนZORT ? 'min-h-[428px]' : ''}>
           <div className="flex items-center justify-between gap-2 mb-1">
             {/* โหมดเหมือน ZORT: หัวการ์ดบรรทัดเดียว (เดิมสอง dropdown บีบจน "ยอด / ขายรวม" ตกสองบรรทัด — เห็นในภาพ 19 ต.ค. 2569) */}
             {เหมือนZORT ? <div className="shrink-0"><ZortCardTitle รูป="฿">ยอดขายรวม</ZortCardTitle></div> : (
@@ -817,7 +817,7 @@ export default function DashboardPage() {
           </div>
         </Card>
 
-        <Card>
+        <Card className={เหมือนZORT ? 'min-h-[428px]' : ''}>
           <div className="flex items-center justify-between gap-2 mb-2">
             {เหมือนZORT ? <ZortCardTitle รูป="▦">มูลค่าสินค้าคงเหลือรายคลัง</ZortCardTitle> : (
             <p className="text-[15px] font-semibold text-gray-900 flex items-center gap-2">
