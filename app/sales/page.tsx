@@ -939,7 +939,7 @@ export default function SalesReportPage() {
   )
 
   return (
-    <div className="p-4 md:p-6">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'lg:!pr-[39px]' : ''}`}>{/* DOM ZORT 6 ธ.ค.: เนื้อหาจบขวา x1395 (ของเรา 1410) ⇒ เว้นขวาเพิ่ม 15 */}
       {/* หัวจอแบบ ZORT: ชื่อจอ → บรรทัดช่วงเวลา → แท็บ (ภาพ 03-รายงานยอดขาย.jpg) */}
       <PageHead
         title="ยอดขาย"
@@ -1012,6 +1012,7 @@ export default function SalesReportPage() {
       )}
 
       {เหมือนZORT && <div className="h-[6px]" aria-hidden />}{/* 5 ธ.ค. ภาพ ZORT ใหม่: แถบแท็บ+การ์ดต่ำกว่าเรา 6 (ทุกแท็บ) */}
+      <div className={เหมือนZORT ? '[&_[role=tab]]:!px-4' : ''}>{/* DOM ZORT: แท็บกว้าง 80/128/164/150 (ของกลาง px-3.5 แคบกว่า) */}
       <Tabs
         tabs={[
           { id: 'all', label: 'ทั้งหมด' },
@@ -1022,6 +1023,7 @@ export default function SalesReportPage() {
         active={tab}
         onChange={(id) => setTab(id as typeof tab)}
       />
+      </div>
 
       {error && <ErrorBox title="ดึงข้อมูลจากคลังของเราไม่สำเร็จ">{error}</ErrorBox>}
       {loading && !report && <LoadingState />}
