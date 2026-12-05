@@ -245,22 +245,104 @@ export default function NewSalePage() {
           <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
           <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภท"><span className="block pt-2 text-[13px]">ขายสินค้าออก</span></แถวZ>
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รายการ" />
-          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="วันที่" />
-          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="อ้างอิง"><input className={ปิด} value={ref} readOnly title="ระบบออกให้ ใช้กันการส่งซ้ำ" /></แถวZ>
-          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ช่องทางการขาย"><input className={inp} value={channel} onChange={(e) => setChannel(e.target.value)} placeholder="เช่น หน้าร้าน" /></แถวZ>
-          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภทภาษี" />
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={21} ช่องกว้าง={320} label="วันที่" ชนิด="วันที่" />
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={20} ช่องกว้าง={320} label="อ้างอิง"><input className={`${ปิด} !h-[40px]`} value={ref} readOnly title="ระบบออกให้ ใช้กันการส่งซ้ำ" /></แถวZ>
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={26} ช่องกว้าง={320} label="ช่องทางการขาย"><input className={`${inp} !h-[34px]`} value={channel} onChange={(e) => setChannel(e.target.value)} placeholder="เช่น หน้าร้าน" /></แถวZ>
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภทภาษี" ชนิด="select" />
+          {/* ZORT มีแถว ตัวแทนจำหน่าย: 'ไม่มี' + ลิงก์ เลือกตัวแทน — ท่อยังไม่รับ ⇒ ลิงก์ปิด (เหตุใน title) */}
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} label="ตัวแทนจำหน่าย"><span className="block pt-2 text-[14px] text-[#3e3e3e]">ไม่มี <span className="text-[#4165ed] opacity-60 cursor-not-allowed" title="ระบบยังส่งตัวแทนจำหน่ายเข้า ZORT ไม่ได้ — เลือกที่ ZORT">เลือกตัวแทน</span></span></แถวZ>
         </div>
         <div>
           <หัวมีไอคอน รูป="👤">ลูกค้า</หัวมีไอคอน>
-          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภทผู้เสียภาษี" />
-          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ชื่อลูกค้า" required><input className={inp} value={customer} onChange={(e) => setCustomer(e.target.value)} /></แถวZ>
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภทผู้เสียภาษี" ชนิด={{ วิทยุ: ['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'] }} />
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ชื่อลูกค้า" required>{/* ZORT: ช่องค้น 228 + ปุ่มค้นผู้ติดต่อ/เพิ่มผู้ติดต่อ 41×41 — ของเราพิมพ์ชื่อตรง ๆ ⇒ สองปุ่มปิด (เหตุใน title) */}
+            <span className="flex gap-[5px]"><input className={`${inp} !w-[228px]`} value={customer} onChange={(e) => setCustomer(e.target.value)} />
+              {['ค้นจากรายชื่อผู้ติดต่อ', 'เพิ่มผู้ติดต่อใหม่'].map((t, i) => <button key={t} type="button" disabled title={`${t} — ยังไม่มีในจอนี้ พิมพ์ชื่อลูกค้าในช่องได้เลย`} aria-label={t}
+                className="w-[41px] h-[41px] shrink-0 border border-[#ced4da] rounded-[4px] bg-white text-[15px] text-[#3e3e3e] cursor-not-allowed">{i ? '＋' : '⌕'}</button>)}</span></แถวZ>
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รหัสลูกค้า" />
           <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="เบอร์โทรศัพท์ลูกค้า"><input className={inp} value={phone} onChange={(e) => setPhone(e.target.value)} /></แถวZ>
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="อีเมลลูกค้า" />
-          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ที่อยู่ลูกค้า" />
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ที่อยู่ลูกค้า" ชนิด="ข้อความยาว" />
         </div>
       </div>
 
+      {เหมือนZORT ? (
+      /* 📐 การ์ดสินค้าแบบ ZORT (5 ธ.ค. วัด DOM /Sell/Add 1440): ตาราง 1140 คอลัมน์ 24·79·180·257·112·133·144·166·45 หัว 36
+            ใต้ตาราง: ซ้าย ป้าย 146 + ช่อง 409 (ช่องทางจัดส่ง 34 · หมายเหตุ 130) · ขวา ป้ายชิดขวา + ช่อง 251 + ภาษี + ยอดก่อนภาษี/ภาษี + แถบเทามูลค่ารวมสุทธิ
+            ช่องที่ท่อยังไม่รับ (เลือกสินค้า · ส่วนลดต่อหน่วย · ช่องทางจัดส่ง · ภาษีมูลค่าเพิ่ม) = ปิด เหตุใน title · ยอดก่อนภาษี/ภาษี จอไม่รู้กติกาภาษีของใบ ⇒ '—' ไม่ใช่ 0 */
+      <div className={`${การ์ด} !px-[20px] !pb-[33px]`}>
+        <div className="flex items-center justify-between -mb-[6px]"><หัวมีไอคอน รูป="📦">สินค้า</หัวมีไอคอน>
+          <button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้ พิมพ์รหัส/ชื่อในตารางได้เลย"
+            className="h-[34px] px-3 mb-4 border border-[#ced4da] rounded-[4px] bg-white text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</button></div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[1000px] table-fixed text-[14px] text-[#3e3e3e]">
+            <colgroup>{[24, 79, 180, 257, 112, 133, 144, 166, 45].map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
+            <thead className="bg-[#e8ecef]">
+              <tr className="h-[36px] text-left font-normal">
+                <th className="px-1 text-[12px] font-normal">#</th><th /><th className="px-1 font-normal">รหัส</th><th className="px-1 font-normal">ชื่อสินค้า<span className="text-red-500">*</span></th>
+                <th className="px-1 font-normal">จำนวน<span className="text-red-500">*</span></th><th className="px-1 font-normal">มูลค่าต่อหน่วย<span className="text-red-500">*</span></th>
+                <th className="px-1 font-normal">ส่วนลดต่อหน่วย</th><th className="px-1 text-right font-normal">รวม</th><th />
+              </tr>
+            </thead>
+            <tbody>
+              {lines.map((l, i) => {
+                const q = Number(l.qty), pr = Number(l.price)
+                const lineTotal = Number.isFinite(q) && Number.isFinite(pr) && l.qty !== '' && l.price !== '' ? q * pr : null
+                return (
+                  <tr key={i} className="h-[58px]">
+                    <td className="px-1">{i + 1}</td>
+                    <td className="px-1"><button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้" className="h-[30px] px-2.5 border border-[#3e3e3e] rounded-[4px] bg-white text-[12px] cursor-not-allowed">เลือก</button></td>
+                    <td className="px-1"><input className={`${inp} !h-[40px]`} value={l.sku} onChange={(e) => setLine(i, 'sku', e.target.value)} aria-label="รหัสสินค้า" /></td>
+                    <td className="px-1"><input className={`${inp} !h-[40px]`} value={l.name} onChange={(e) => setLine(i, 'name', e.target.value)} aria-label="ชื่อสินค้า" /></td>
+                    <td className="px-1"><input className={`${inp} !h-[40px] text-right`} value={l.qty} onChange={(e) => setLine(i, 'qty', e.target.value)} inputMode="decimal" placeholder="0.00" aria-label="จำนวน" /></td>
+                    <td className="px-1"><input className={`${inp} !h-[40px] text-right`} value={l.price} onChange={(e) => setLine(i, 'price', e.target.value)} inputMode="decimal" placeholder="0.00" aria-label="มูลค่าต่อหน่วย" /></td>
+                    <td className="px-1"><input disabled title="ส่วนลดต่อหน่วย — ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้" aria-label="ส่วนลดต่อหน่วย (ยังส่งไม่ได้)" className="w-full h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 cursor-not-allowed" /></td>
+                    <td className="px-1 text-right tabular-nums">{lineTotal === null ? '—' : fmtMoney(lineTotal)}</td>
+                    <td className="px-1 text-center">
+                      <button type="button" disabled={lines.length <= 1} onClick={() => setLines((cur) => cur.filter((_, j) => j !== i))}
+                        className="text-[16px] text-[#4165ed] disabled:opacity-30" aria-label="ลบบรรทัด" title={lines.length <= 1 ? 'ต้องมีอย่างน้อย 1 บรรทัด' : 'ลบบรรทัด'}>✕</button>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+        <button type="button" onClick={() => setLines((v) => [...v, { ...BLANK }])} className="mt-2 ml-1 text-[14px] text-[#868e96]">＋ เพิ่มสินค้า</button>
+
+        <div className="grid xl:grid-cols-[570px_1fr] gap-x-6 mt-[62px] text-[14px] text-[#3e3e3e]">
+          <div className="xl:-ml-[15px]">
+            <div className="grid grid-cols-[146px_409px] gap-x-[15px] items-start mb-[26px]">
+              <span className="pt-1.5">ช่องทางจัดส่ง</span>
+              <span className="flex items-center justify-between h-[34px] px-3 border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed" title="ช่องทางจัดส่ง — ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ (ZORT ตั้งต้น 'ไม่ระบุ')">ไม่ระบุ<span className="text-[9px]">▼</span></span>
+            </div>
+            <label className="grid grid-cols-[146px_409px] gap-x-[15px] items-start">
+              <span className="pt-1.5">หมายเหตุ</span>
+              <textarea className={`${inp} !h-[130px] resize-y`} value={note} onChange={(e) => setNote(e.target.value)} />
+            </label>
+          </div>
+          <div className="xl:pl-[49px] xl:pr-[11px]">
+            <label className="grid grid-cols-[1fr_251px] gap-x-[30px] items-center mb-[20px]">
+              <span className="text-right">ส่วนลด</span>
+              <input className={`${inp} !h-[40px] text-right`} value={discount} onChange={(e) => setDiscount(e.target.value)} inputMode="decimal" placeholder="จำนวนเงิน (บาท)" />
+            </label>
+            <label className="grid grid-cols-[1fr_251px] gap-x-[30px] items-start">
+              <span className="text-right pt-0.5">ค่าส่ง <span className="text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span>
+                <span className="flex items-center justify-end gap-1 mt-1 text-[14px] cursor-not-allowed" title="ภาษีมูลค่าเพิ่มของค่าส่ง — ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้"><input type="checkbox" disabled className="w-[13px] h-[13px]" />ภาษีมูลค่าเพิ่ม</span></span>
+              <input className={`${inp} !h-[40px] text-right`} value={shipping} onChange={(e) => setShipping(e.target.value)} inputMode="decimal" placeholder="0.00" />
+            </label>
+            <div className="grid grid-cols-[1fr_251px] gap-x-[30px] mt-[24px] leading-[34px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
+              <span className="text-right">มูลค่ารวมก่อนภาษี</span><span className="text-right pr-3">—</span>
+              <span className="text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-3">—</span>
+            </div>
+            <div className="flex justify-between items-center bg-[#e8ecef] h-[50px] px-4 mt-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ยอดสินค้า − ส่วนลด + ค่าส่ง · ใบจริงเชื่อเลขของ ZORT">
+              <span className="ml-auto mr-[40px]">มูลค่ารวมสุทธิ</span>
+              <span className="tabular-nums text-[18px] w-[120px] text-right">{ready.length ? fmtMoney(ourNet) : '—'}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      ) : (
       <div className={การ์ด}>
         <หัวมีไอคอน รูป="📦">สินค้า</หัวมีไอคอน>
         <div className="overflow-x-auto">
@@ -312,17 +394,22 @@ export default function NewSalePage() {
         </div>
       </div>
 
-      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[19px]`}>{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
+      )}
+
+      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[19px] xl:!pb-[42px]`}>{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
         <div>
           <หัวมีไอคอน รูป="📍">ข้อมูลที่อยู่ผู้รับ</หัวมีไอคอน>
-          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ชื่อผู้รับ" />
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={6} ช่องกว้าง={320} label="ชื่อผู้รับ" />
+          {/* ZORT: ใต้ชื่อผู้รับมีลิงก์ 'คัดลอกจากข้อมูลลูกค้า' — ช่องผู้รับยังส่งไม่ได้ ⇒ ปิด */}
+          <p className="ml-[174px] mb-[24px] text-[12px] text-[#868e96] cursor-not-allowed" title="ช่องผู้รับยังส่งเข้า ZORT ไม่ได้ — คัดลอกไม่ได้">⧉ คัดลอกจากข้อมูลลูกค้า</p>
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="เบอร์โทรศัพท์ผู้รับ" />
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="อีเมลผู้รับ" />
-          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ที่อยู่/จัดส่ง"><textarea className={`${inp} min-h-[90px]`} value={address} onChange={(e) => setAddress(e.target.value)} /></แถวZ>
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ที่อยู่/จัดส่ง"><textarea className={`${inp} !h-[130px]`} value={address} onChange={(e) => setAddress(e.target.value)} />
+            <button type="button" disabled title="ตรวจสอบที่อยู่ — ยังไม่มีในจอนี้" className="mt-[10px] h-[30px] px-6 border border-[#3e3e3e] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed">ตรวจสอบที่อยู่</button></แถวZ>
         </div>
         <div>
           <หัวมีไอคอน รูป="🚚">ข้อมูลการจัดส่งสินค้า</หัวมีไอคอน>
-          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="วันส่งสินค้า" />
+          <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="วันส่งสินค้า" ชนิด="วันที่" />
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="Tracking No." />
         </div>
       </div>
@@ -341,17 +428,15 @@ export default function NewSalePage() {
         </div>
         <div>
           <หัวมีไอคอน รูป="▦">คลังสินค้า/สาขา</หัวมีไอคอน>
-          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="การโอนสินค้า">
-            <select
-              className={inp}
-              value={status}
-              title={`ค่าที่ส่งให้ ZORT: ${status}`}
-              onChange={(e) => setStatus(e.target.value as 'Pending' | 'Success')}>
-              <option value="Pending">{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Pending').text}</option>
-              <option value="Success">{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Success').text}</option>
-            </select>
-          </แถวZ>
-          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="คลัง"><input className={inp} value={warehouse} onChange={(e) => setWarehouse(e.target.value)} placeholder="เช่น KLD" /></แถวZ>
+          {/* 📐 ZORT: การโอนสินค้า = วิทยุ 'รอโอนสินค้า' → กล่องเลือกคลัง → วิทยุ 'โอนทันทีออกจากคลังสินค้า' (ค่าที่ส่งเหมือนเดิม Pending/Success) */}
+          <div className="grid sm:grid-cols-[162px_1fr] gap-x-3 text-[14px] text-[#3e3e3e]" title={`ค่าที่ส่งให้ ZORT: ${status}`}>
+            <span className="text-[13px] pt-0.5">การโอนสินค้า</span>
+            <div>
+              <label className="flex items-center gap-2"><input type="radio" name="โอน" checked={status === 'Pending'} onChange={() => setStatus('Pending')} className="w-[13px] h-[13px]" />{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Pending').text}</label>
+              <input className={`${inp} !w-[200px] !h-[34px] mt-[7px] mb-[26px] ml-[25px]`} value={warehouse} onChange={(e) => setWarehouse(e.target.value)} placeholder="คลัง เช่น KLD" aria-label="คลัง" />
+              <label className="flex items-center gap-2"><input type="radio" name="โอน" checked={status === 'Success'} onChange={() => setStatus('Success')} className="w-[13px] h-[13px]" />{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Success').text}</label>
+            </div>
+          </div>
         </div>
       </div>
       </>

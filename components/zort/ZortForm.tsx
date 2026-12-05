@@ -21,11 +21,31 @@ export function แถวZ({ label, required, hint, children, ป้ายกว
   )
 }
 
-export function ยังส่งไม่ได้({ label, ...ผัง }: { label: string; ป้ายกว้าง?: number; ช่องกว้าง?: number; ห่างล่าง?: number }) {
+/** รูปช่องแบบ ZORT (5 ธ.ค. วัด DOM /Sell/Add): วันที่ = ช่อง 241×34 + ปุ่ม ✕/ปฏิทิน · เลือก = ปุ่มดรอปดาวน์ 34 · select = กล่องเลือก 40
+ *  ข้อความยาว = กล่อง 90 · วิทยุ = ตัวเลือกวิทยุ (ตัวแรกถูกเลือก = ค่าตั้งต้นของ ZORT ซึ่งเป็นค่าที่เราส่งจริงเมื่อไม่ส่งช่องนี้) */
+export type ชนิดช่องZ = 'ช่อง' | 'วันที่' | 'เลือก' | 'select' | 'ข้อความยาว' | { วิทยุ: string[] }
+const กรอบZ = 'border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed'
+function รูปช่องปิด({ label, ชนิด }: { label: string; ชนิด: ชนิดช่องZ }) {
+  const t = `${label}: ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ — กรอกที่ ZORT`, al = `${label} (ยังส่งไม่ได้)`
+  if (typeof ชนิด === 'object') return (
+    <span className="flex flex-wrap items-center gap-x-5 h-[37px]" title={t} aria-label={al}>
+      {ชนิด.วิทยุ.map((o, i) => <span key={o} className="inline-flex items-center gap-1 text-[14px] text-[#3e3e3e]"><input type="radio" disabled defaultChecked={i === 0} className="w-[13px] h-[13px]" />{o}</span>)}
+    </span>)
+  if (ชนิด === 'วันที่') return (
+    <span className="flex" title={t}><input disabled aria-label={al} className={`${กรอบZ} w-[241px] h-[34px] px-3 text-[14px] !bg-[#e9ecef] rounded-r-none`} />
+      <span className={`${กรอบZ} w-[40px] h-[34px] grid place-items-center -ml-px rounded-none text-[13px] text-[#3e3e3e]`} aria-hidden>✕</span>
+      <span className={`${กรอบZ} w-[40px] h-[34px] grid place-items-center -ml-px rounded-l-none text-[13px] text-[#3e3e3e]`} aria-hidden>▦</span></span>)
+  if (ชนิด === 'เลือก') return (
+    <span className={`${กรอบZ} flex items-center justify-between w-full h-[34px] px-3 text-[14px] text-[#999]`} title={t} aria-label={al}>กรุณาเลือก<span className="text-[9px] text-[#3e3e3e]">▼</span></span>)
+  if (ชนิด === 'select') return <select disabled title={t} aria-label={al} className={`${กรอบZ} w-full h-[40px] px-3 text-[14px]`}><option /></select>
+  if (ชนิด === 'ข้อความยาว') return <textarea disabled title={t} aria-label={al} className={`${กรอบZ} block w-full h-[90px] px-3 text-[14px] resize-none`} />
+  return <input disabled title={t} aria-label={al} className={`${กรอบZ} w-full h-[40px] px-3 text-[14px]`} />
+}
+
+export function ยังส่งไม่ได้({ label, ชนิด = 'ช่อง', ...ผัง }: { label: string; ชนิด?: ชนิดช่องZ; ป้ายกว้าง?: number; ช่องกว้าง?: number; ห่างล่าง?: number }) {
   /* 📐 โหมดเหมือน ZORT (คำสั่งท่านประธาน 30 พ.ย. 2569 'หน้าตาเหมือนก่อน'): ช่องหน้าตาเหมือนช่องกรอกของ ZORT (พื้นขาว ไม่มีคำในช่อง)
      แต่ยังกรอกไม่ได้ — ท่อยังไม่รับช่องนี้ เหตุอยู่ใน title (ชี้ค้าง) · ห้ามเปิดให้กรอกแล้วทิ้งค่าเงียบ ๆ */
-  if (เหมือนZORT) return <แถวZ label={label} {...ผัง}><input disabled title={`${label}: ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ — กรอกที่ ZORT`} aria-label={`${label} (ยังส่งไม่ได้)`}
-    className="w-full h-[40px] border border-[#ced4da] rounded-[4px] px-3 text-[14px] bg-white cursor-not-allowed" /></แถวZ>
+  if (เหมือนZORT) return <แถวZ label={label} {...ผัง}><รูปช่องปิด label={label} ชนิด={ชนิด} /></แถวZ>
   return <แถวZ label={label}><input className={ปิด} disabled placeholder="ยังส่งไม่ได้" aria-label={`${label} (ยังส่งไม่ได้)`} /></แถวZ>
 }
 
