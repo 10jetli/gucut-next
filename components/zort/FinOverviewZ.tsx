@@ -1,0 +1,125 @@
+'use client'
+/* 📐 การเงิน → ดูภาพรวม แบบ ZORT (/Fin/Report · ภาพ ZORT ถ่ายใหม่ 5 ธ.ค. 2569 zort-ui/20261205/31.png)
+ *  ผัง ZORT: หัว "การเงินพื้นฐาน" → สองการ์ดคู่ [จำนวนเงินคงเหลือ = วงกลมยอดรายกระเป๋า] [รายได้อื่น รายจ่ายอื่น = กราฟเส้นรายเดือน + กล่องเลือก]
+ *  🔴 การ์ดซ้าย: ZORT ไม่เปิดเส้นยอดคงเหลือรายกระเป๋า (ยิงตรวจ 150 คู่ 404 · หน้ากระเป๋าเงินวาดฝั่งเซิร์ฟเวอร์) และท่านประธานสั่ง
+ *     หน้ากระเป๋าเงิน/COD "ค่อยทำสุดท้าย" (30 พ.ย. 18:32) ⇒ วางผังการ์ด + เขียนเหตุ **ห้ามวาดวงกลมปลอม**
+ *  🟢 การ์ดขวา: ถาม ZORT สดผ่านท่อ `?zortlist=incomes|expenses&from&to` (เส้นเดียวกับจอรายได้อื่น/รายจ่ายอื่น)
+ *     ⇒ ได้รายการจริง รวมเป็นรายเดือน · ถามไม่สำเร็จ / ได้ไม่ครบ (count > rows) / อ่านวันที่ไม่ได้ = เขียนเหตุ ไม่วาดเส้นศูนย์
+ */
+import { useEffect, useMemo, useState } from 'react'
+import ZortCardTitle from './ZortCardTitle'
+import { ขั้นแกน } from './ZortBarChart'
+import ไอคอนZ from './ZortIcon'
+import { ฝั่งที่ติดจาก } from '@/lib/upstream-state'
+
+const เดือนไทย = (ym: string) => `${['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][Number(ym.slice(5, 7))] ?? ym}/${Number(ym.slice(0, 4)) + 543}`
+const วันไทย = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
+/** เดือนปัจจุบัน + ย้อน 3 เดือน (ภาพ ZORT: ก.ย.–ธ.ค.) */
+function ช่วงเดือน() {
+  const today = วันไทย(); const y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7))
+  const เดือน: string[] = []
+  for (let k = 3; k >= 0; k--) { const d = new Date(Date.UTC(y, m - 1 - k, 1)); เดือน.push(d.toISOString().slice(0, 7)) }
+  return { from: `${เดือน[0]}-01`, to: today, เดือน }
+}
+type ผล = { ค่า: Record<string, number> } | { เหตุ: string }
+const วันที่ของแถว = (r: Record<string, unknown>) => {
+  for (const k of ['date', 'transactiondate', 'documentdate', 'createdate']) { const v = r[k]; if (typeof v === 'string' && /^\d{4}-\d{2}/.test(v)) return v.slice(0, 7) }
+  return null
+}
+async function ถาม(ชุด: 'incomes' | 'expenses', from: string, to: string): Promise<ผล> {
+  try {
+    const r = await fetch(`/api/web/core?${new URLSearchParams({ zortlist: ชุด, limit: '200', from, to })}`)
+    const d = await r.json().catch(() => null)
+    const ฝั่ง = ฝั่งที่ติดจาก(d)
+    if (ฝั่ง === 'ปลายทางล้ม' || d?.unknown) return { เหตุ: `ถาม ZORT ไม่สำเร็จ (${String(d?.error ?? 'ไม่ทราบเหตุ')})` }
+    if (!r.ok || d?.error || !Array.isArray(d?.rows)) return { เหตุ: String(d?.error ?? `ท่อตอบ HTTP ${r.status}`) }
+    const rows = d.rows as Record<string, unknown>[]
+    if (typeof d.count === 'number' && d.count > rows.length) return { เหตุ: `ZORT มี ${d.count} รายการ แต่ดึงมาได้ ${rows.length} — รวมรายเดือนไม่ครบ` }
+    const ค่า: Record<string, number> = {}
+    for (const row of rows) {
+      const m = วันที่ของแถว(row); const a = Number(row.amount)
+      if (!m || !Number.isFinite(a)) return { เหตุ: 'อ่านวันที่/มูลค่าของรายการไม่ได้ — ยังรวมรายเดือนไม่ได้' }
+      ค่า[m] = (ค่า[m] ?? 0) + a
+    }
+    return { ค่า }
+  } catch (e) { return { เหตุ: String(e instanceof Error ? e.message : e) } }
+}
+
+export default function FinOverviewZ() {
+  const { from, to, เดือน } = useMemo(ช่วงเดือน, [])
+  const [รับ, setรับ] = useState<ผล | null>(null)
+  const [จ่าย, setจ่าย] = useState<ผล | null>(null)
+  useEffect(() => {
+    let dead = false
+    ถาม('incomes', from, to).then((x) => { if (!dead) setรับ(x) })
+    ถาม('expenses', from, to).then((x) => { if (!dead) setจ่าย(x) })
+    return () => { dead = true }
+  }, [from, to])
+
+  const ชุด = [{ n: 'รายได้อื่น', สี: '#97aefc', ผล: รับ }, { n: 'รายจ่ายอื่น', สี: '#f2938c', ผล: จ่าย }]
+  const เหตุ = ชุด.map((s) => (s.ผล && 'เหตุ' in s.ผล ? `${s.n}: ${s.ผล.เหตุ}` : '')).filter(Boolean)
+  const พร้อม = รับ && จ่าย && เหตุ.length === 0
+  const ค่า = ชุด.map((s) => เดือน.map((m) => (s.ผล && 'ค่า' in s.ผล ? s.ผล.ค่า[m] ?? 0 : 0)))
+  const W = 560, H = 300, L = 46, R = 20, T = 40, B = 46
+  const max = Math.max(1, ...ค่า.flat())
+  const ขั้น = max <= 40 ? 10 : ขั้นแกน(max)
+  const ยอด = Math.max(40, Math.ceil(max / ขั้น) * ขั้น)
+  const x = (i: number) => L + ((W - L - R) * (i + 0.5)) / เดือน.length
+  const y = (v: number) => T + (H - T - B) * (1 - v / ยอด)
+  const ย่อ = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(0)}K` : String(v))
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-[30px] mt-2">{/* ภาพ ZORT: การ์ดเริ่ม y140 สูง 426 */}
+      <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[426px]">
+        <ZortCardTitle รูป="฿">จำนวนเงินคงเหลือ</ZortCardTitle>
+        <div className="mt-[90px] mx-auto max-w-[360px] text-center text-[12.5px] text-amber-800 leading-relaxed">
+          ⚠️ <b>ยังแสดงยอดคงเหลือรายกระเป๋าเงินไม่ได้</b> — ZORT ไม่เปิดเส้นยอดกระเป๋าเงินให้ระบบภายนอก
+          {' '}(ไม่ใช่ว่าเงินเป็นศูนย์) · หน้ากระเป๋าเงินอยู่ท้ายคิวตามที่ท่านประธานสั่ง · ดูยอดจริงที่ ZORT
+        </div>
+      </section>
+      <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[426px]">
+        <div className="flex items-center justify-between">
+          <ZortCardTitle รูป="↗">รายได้อื่น รายจ่ายอื่น</ZortCardTitle>
+          <select className="text-[12px] border border-[#ced4da] rounded px-3 h-[34px] bg-white text-[#3e3e3e] w-[190px]" defaultValue="all" aria-label="ชุดกราฟ">
+            <option value="all">รายได้อื่น รายจ่ายอื่น</option>
+          </select>
+        </div>
+        {!รับ || !จ่าย ? (
+          <p className="mt-6 text-[12.5px] text-gray-400">กำลังถาม ZORT…</p>
+        ) : !พร้อม ? (
+          <p className="mt-6 text-[12.5px] text-amber-800">⚠️ <b>ยังวาดกราฟไม่ได้</b> — {เหตุ.join(' · ')} · ไม่ใช่ว่ายอดเป็นศูนย์</p>
+        ) : (
+          <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-[30px] font-['Lato','Boon',sans-serif]" role="img" aria-label="กราฟรายได้อื่น รายจ่ายอื่น รายเดือน">
+            {ชุด.map((s, i) => (
+              <g key={s.n} transform={`translate(${L + 30 + i * 105},14)`}>
+                <line x1={0} x2={22} y1={0} y2={0} stroke={s.สี} strokeWidth={2} /><circle cx={11} cy={0} r={3} fill={s.สี} />
+                <text x={27} y={4} className="fill-[#3e3e3e] text-[11px]">{s.n}</text>
+              </g>
+            ))}
+            {[0, 1, 2, 3, 4].map((k) => (ยอด * k) / 4).map((v, i) => (
+              <g key={i}>
+                <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={i === 0 ? '#666' : '#e5e5e5'} />
+                <text x={L - 8} y={y(v) + 4} textAnchor="end" className="fill-[#3e3e3e] text-[11px]">{ย่อ(v)}</text>
+              </g>
+            ))}
+            {ชุด.map((s, j) => (
+              <g key={s.n}>
+                <path d={ค่า[j].map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')} fill="none" stroke={s.สี} strokeWidth={1.6} />
+                {ค่า[j].map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={3} fill={s.สี}><title>{`${s.n} ${เดือนไทย(เดือน[i])}: ${v.toLocaleString('th-TH')} บาท (ถาม ZORT สด)`}</title></circle>)}
+              </g>
+            ))}
+            {เดือน.map((m, i) => <text key={m} x={x(i)} y={H - B + 18} textAnchor="middle" className="fill-[#3e3e3e] text-[11.5px]">{เดือนไทย(m)}</text>)}
+            <text x={(L + W - R) / 2} y={H - 6} textAnchor="middle" className="fill-[#3e3e3e] text-[11.5px] italic">เดือน</text>
+          </svg>
+        )}
+        <div className="flex items-center justify-between mt-2">
+          <div className="flex items-center gap-1">
+            <span className="w-7 h-7 grid place-items-center" title="กราฟเส้น"><ไอคอนZ k="↗" size={16} color="#4165ed" /></span>
+            <span className="w-7 h-7 grid place-items-center opacity-40 cursor-not-allowed" title="กราฟแท่ง — ยังไม่มีในจอนี้"><ไอคอนZ k="▥" size={16} color="#4165ed" /></span>
+          </div>
+          <div className="flex gap-3 text-[13px] text-gray-300" title="เลื่อนช่วงเดือน — ยังไม่มีในจอนี้ (แสดงเดือนนี้ + ย้อน 3 เดือน)"><span>‹</span><span>›</span></div>
+        </div>
+      </section>
+    </div>
+  )
+}

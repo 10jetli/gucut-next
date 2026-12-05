@@ -15,6 +15,9 @@ import StatCard from '@/components/ui/StatCard'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { SKIP } from '@/components/ui/ErrorBox'
 import { PageHead, thaiDate } from '@/components/zort'
+import FinOverviewZ from '@/components/zort/FinOverviewZ'
+import ZortLookFold from '@/components/zort/ZortLookFold'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 interface StockResp { total: number; value: number; outOfStock: number; day: string }
 interface Bill { vendorId: string; vendorName: string; emoji: string; subject: string; date: string }
@@ -150,11 +153,14 @@ export default function CoreFinancePage() {
   return (
     <div className="p-4 md:p-6 space-y-4 md:space-y-5">
       <PageHead
-        title="การเงิน"
-        summary="รายรับจากการขายและมูลค่าของในคลัง — อ่านจากคลังของเราเอง"
+        title={เหมือนZORT ? 'การเงินพื้นฐาน' : 'การเงิน'}
+        summary={เหมือนZORT ? undefined : 'รายรับจากการขายและมูลค่าของในคลัง — อ่านจากคลังของเราเอง'}
         /* 🔁 ปุ่ม "รีเฟรช" เอาออก 16 ต.ค. 2569 — จอ ZORT /Fin/Report ไม่มี (ภาพที่เก็บไว้) */
       />
 
+      {/* 📐 โหมด ZORT (5 ธ.ค. ภาพ ZORT /Fin/Report ถ่ายใหม่): ผังสองการ์ดของ ZORT ก่อน → ตัวเลขชุดของเราทั้งหมด (คำอธิบายที่มา · รายรับ · สต็อก · บิล) ย้ายเข้า ⓘ ด้านล่าง ไม่ลบ */}
+      {เหมือนZORT && <FinOverviewZ />}
+      <ZortLookFold tone="gray" สรุป="ⓘ ตัวเลขชุดของเรา (คนละชุดกับ ZORT โดยตั้งใจ): รายรับจากการขาย 6 เดือน · มูลค่าของในคลัง · บิลค่าใช้จ่าย">
       {error && <ErrorBox title="ดึงข้อมูลการเงินไม่ได้">{error}</ErrorBox>}
       {loading && months.length === 0 && <LoadingState />}
 
@@ -268,6 +274,7 @@ export default function CoreFinancePage() {
           </Card>
         </>
       )}
+      </ZortLookFold>
     </div>
   )
 }
