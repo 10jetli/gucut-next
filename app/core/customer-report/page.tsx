@@ -158,14 +158,15 @@ function TrendChart({ rows, by = 'people' }: { rows: MonthlyRow[]; by?: 'people'
  *  ทุกเส้นหน่วยเป็นบาทเหมือนกัน ⇒ แกนเดียวได้ (ต่างจากมุมมองจำนวนที่คนกับใบปนกัน)
  *  เส้น "ไม่รู้วันซื้อครั้งแรก" โผล่เฉพาะเดือนที่ท่อส่งเกินศูนย์ — ท่อกำชับว่าถ้ามีแปลว่า JOIN เพี้ยน **อย่าซ่อน** */
 function TrendSalesChart({ rows }: { rows: MonthlyRow[] }) {
-  const W = 460; const H = 180; const padL = 44; const padR = 14; const padY = 22
+  /* 5 ธ.ค. ภาพ ZORT: ป้ายเส้น→ป้ายแกนเวลา 220 ⇒ โหมด ZORT สูงขึ้น */
+  const W = 460; const H = เหมือนZORT ? 205 : 180; const padL = 44; const padR = 14; const padY = 22
   const n = rows.length
   const มีไม่รู้ = rows.some((r) => typeof r.unknownSales === 'number' && r.unknownSales > 0)
   const เส้น: { key: keyof MonthlyRow; label: string; color: string; dash?: string }[] = [
     { key: 'newSales', label: 'ลูกค้าใหม่', color: '#8ea8f8' },
-    { key: 'repeatSales', label: 'ซื้อซ้ำ', color: '#f2938c' },
+    { key: 'repeatSales', label: เหมือนZORT ? 'ลูกค้าซื้อซ้ำ' : 'ซื้อซ้ำ', color: '#f2938c' },
     /* 📐 โหมดเหมือน ZORT: เส้นไม่ระบุเป็นน้ำเงินทึบ (#2f8dde สีเดียวกับชิ้นในวงกลมของเรา) · เดิมเทาประ = คนละสีกับวงกลมบนจอเดียวกัน */
-    { key: 'unnamedSales', label: 'ไม่ระบุชื่อ', color: เหมือนZORT ? '#2f8dde' : '#9ca3af', dash: เหมือนZORT ? undefined : '4 3' },
+    { key: 'unnamedSales', label: เหมือนZORT ? 'ไม่ระบุ' : 'ไม่ระบุชื่อ', color: เหมือนZORT ? '#2f8dde' : '#9ca3af', dash: เหมือนZORT ? undefined : '4 3' },
     ...(มีไม่รู้ ? [{ key: 'unknownSales' as const, label: 'ไม่รู้วันซื้อครั้งแรก', color: '#d97706', dash: '2 2' }] : []),
   ]
   /* ไม่รู้ยอด = null (ไม่แปลงเป็น 0) ⇒ ตัดเส้นตรงเดือนนั้น ไม่ลากลงแกน */
@@ -181,9 +182,12 @@ function TrendSalesChart({ rows }: { rows: MonthlyRow[] }) {
   const ย่อ = (v: number) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)} ล.` : v >= 1e3 ? `${Math.round(v / 1e3)}k` : String(Math.round(v)))
   return (
     <div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] mb-1">
+      {/* โหมด ZORT: ป้ายเป็นเส้น+จุดแบบ ZORT · หน่วยบาทอยู่ใน title (ทุกเส้นหน่วยเดียวกัน) */}
+      <div className={`flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] ${เหมือนZORT ? 'mt-[14px] mb-2 ml-[40px] text-[#3e3e3e]' : 'mb-1'}`}>
         {เส้น.map((l) => (
-          <span key={l.key}><span className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1" style={{ background: l.color }} />{l.label} (บาท)</span>
+          เหมือนZORT
+            ? <span key={l.key} title={`${l.label} (บาท)`} className="inline-flex items-center gap-1.5"><svg width="22" height="8" aria-hidden><line x1="0" x2="22" y1="4" y2="4" stroke={l.color} strokeWidth="2" strokeDasharray={l.dash} /><circle cx="11" cy="4" r="3" fill={l.color} /></svg>{l.label}</span>
+            : <span key={l.key}><span className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1" style={{ background: l.color }} />{l.label} (บาท)</span>
         ))}
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="แนวโน้มยอดขายรายเดือนแยกกลุ่มลูกค้า">
@@ -573,8 +577,8 @@ export default function CoreCustomersPage() {
                  ของเรามีข้อมูลแค่ในช่วงที่เลือก ⇒ ใช้ "ซื้อครั้งเดียว vs ซื้อซ้ำ **ในช่วง**" แทน
                  คนที่ซื้อครั้งแรกเมื่อปีก่อนแล้วกลับมาซื้อใบเดียวในช่วงนี้ ZORT นับซื้อซ้ำ เรานับครั้งเดียว
                  **ต้องเขียนนิยามบนจอ** ไม่งั้นคนเทียบสองจอแล้วงงว่าทำไมเลขไม่ตรง */}
-          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] mb-[30px]' : 'grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4'}>
-            <div className={เหมือนZORT ? 'bg-white rounded-[6px] p-6' : 'bg-white border border-gray-200 rounded-md p-4'}>
+          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] mb-[30px] pt-2' : 'grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4'}>{/* 5 ธ.ค. ภาพ ZORT: การ์ดคู่ y203 สูง 438 */}
+            <div className={เหมือนZORT ? 'bg-white rounded-[6px] p-6 min-h-[438px]' : 'bg-white border border-gray-200 rounded-md p-4'}>
               {/* หัวการ์ด + ตัวสลับมุมมอง — ผังเดียวกับ dropdown `typeoption` ของ ZORT
                   (กดอ่านจากจอจริง 16 ก.ย. 2569: จำนวนลูกค้า ⇒ 2 แถว · ยอดขาย ⇒ 3 แถว มี "ไม่ระบุ" เพิ่ม) */}
               <div className="flex items-center justify-between gap-3 mb-3">
@@ -771,7 +775,7 @@ export default function CoreCustomersPage() {
                   )
                 })()}
             </div>
-            <div className={เหมือนZORT ? 'bg-white rounded-[6px] p-6' : 'bg-white border border-gray-200 rounded-md p-4'}>
+            <div className={เหมือนZORT ? 'bg-white rounded-[6px] p-6 min-h-[438px]' : 'bg-white border border-gray-200 rounded-md p-4'}>
               <div className="flex items-center justify-between gap-3 mb-3">
                 {เหมือนZORT ? <ZortCardTitle รูป="↗">แนวโน้ม</ZortCardTitle> : <p className="text-[15px] font-semibold text-gray-900">📈 แนวโน้ม</p>}
                 <select
