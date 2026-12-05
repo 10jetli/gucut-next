@@ -3,6 +3,8 @@
 // เส้น: ?transfer=<id ZORT ไม่ใช่เลขที่ใบ> → {live, number, status, date, from, to, tracking,
 //   lines:[{sku,name,qty}]|null, fields} — โครงจากซอร์สท่อจริง getTransferDetail
 // ⚠️ สามสถานะบรรทัดสินค้า: null = ZORT ไม่ส่งช่องบรรทัดมา · [] = ใบนี้ไม่มีของ — คนละคำ
+import ZortChatCard from '@/components/zort/ZortChatCard'
+import ZortCardTitle from '@/components/zort/ZortCardTitle'
 import { useSkuImages, pickImage } from '@/lib/sku-images'
 import AttachLinkOff from '@/components/zort/AttachLinkOff'
 import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
@@ -285,6 +287,14 @@ function Inner() {
               {(() => {
                 const ไม่รู้ = d.lines.filter((l) => typeof l.qty !== 'number').length
                 const รวม = d.lines.reduce((a, l) => a + (typeof l.qty === 'number' ? l.qty : 0), 0)
+                /* 📐 โหมด ZORT (ภาพ /Warehouse/TransferDetails 5 ธ.ค.): ใต้ตาราง หมายเหตุ (ซ้าย) · จำนวนทั้งหมด ตัว 16 (ขวา) */
+                if (เหมือนZORT) return (
+                  <div className="flex items-start justify-between px-1 pt-5 mt-3 border-t border-[#e9ecef] font-['Boon',sans-serif]">
+                    <div><p className="text-[12px] text-[#868e96]">หมายเหตุ</p><p className="text-[13px] text-gray-400" title="ท่อยังไม่ส่งหมายเหตุของใบโอน — ไม่ใช่ว่าไม่มี">—</p></div>
+                    <div className="flex items-center gap-[120px] mr-1 text-[#3e3e3e]"><span className="text-[13px]">จำนวนทั้งหมด</span>
+                      <span className="text-[16px] tabular-nums">{รวม.toLocaleString('th-TH')}{ไม่รู้ > 0 && <span className="block text-[11.5px] text-amber-800">(ไม่รวม {ไม่รู้} บรรทัดที่ไม่รู้จำนวน)</span>}</span></div>
+                  </div>
+                )
                 return (
                   <div className="flex justify-end gap-3 px-3 py-2.5 border-t border-gray-200 text-[12.5px]">
                     <span className="text-gray-500">จำนวนทั้งหมด</span>
@@ -296,6 +306,20 @@ function Inner() {
             </TableWrap>
           )}
           </กล่องสินค้า>
+          {/* 📐 โหมด ZORT: การ์ด "การโอนสินค้า" (ป้ายสถานะ · แถบเทาวันที่ + ปุ่มพิมพ์ปิด) → การ์ดพูดคุย */}
+          {เหมือนZORT && (
+            <>
+              <section className="bg-white rounded-[6px] px-5 py-5 mb-[30px]">
+                <ZortCardTitle รูป="⇄">การโอนสินค้า</ZortCardTitle>
+                <span className={`inline-block mt-4 rounded-[24px] px-3 py-0.5 text-[13px] ${PILL_ZORT_CLASS(d.status === 'Success' ? 'green' : 'orange')}`}>{zortWord(TRANSFER_STATUS, d.status).text || '—'}</span>
+                <div className="flex items-center justify-between mt-3 h-[52px] px-4 bg-[#e9ecef] rounded text-[14px] text-[#3e3e3e]">
+                  <span>{d.date ? thaiDate(d.date) : '—'} <span className="text-[10px]">▾</span></span>
+                  <button type="button" disabled title="พิมพ์ใบโอนรายครั้ง — ยังไม่มีในจอนี้" className="h-[26px] px-2 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">พิมพ์</button>
+                </div>
+              </section>
+              <ZortChatCard ห่างบน={90} />{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 */}
+            </>
+          )}
         </>
       )}
     </div>
@@ -304,7 +328,7 @@ function Inner() {
 
 /** 📐 โหมดเหมือน ZORT: ส่วน "สินค้า" อยู่ในกล่องขาวแบบกล่องข้อมูล (ภาพ /Warehouse/TransferDetails 20 ต.ค. 2569) · โหมดเดิมไม่ห่อ */
 function กล่องสินค้า({ children }: { children: React.ReactNode }) {
-  return เหมือนZORT ? <section className="bg-white rounded-[6px] p-5 mb-[30px]">{children}</section> : <>{children}</>
+  return เหมือนZORT ? <section className="bg-white rounded-[6px] p-5 pb-[38px] mb-[30px]">{children}</section> : <>{children}</>
 }
 
 export default function TransferDetailPage() {
