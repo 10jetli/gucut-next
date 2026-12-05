@@ -574,24 +574,25 @@ export default function ProductDetailPage() {
                     {typeof row.price === 'number' ? `${fmtMoney(row.price)} บาท` : '-'}
                   </p>
                 </div>
-                <div className={`${เหมือนZORT ? 'order-5' : ''}`}>
+                <div className={`${เหมือนZORT ? 'order-4' : ''}`}>{/* ZORT: แถวสอง ต้นทุนคงเหลือเฉลี่ย (ซ้าย) | ราคาซื้อ (ขวา) */}
                   <p className={ป้าย}>ต้นทุนคงเหลือเฉลี่ย</p>
                   {/* 🔴 ต้นทุนเฉลี่ยเรามีแค่ **ระดับหมวด** (คัดจากจอ ZORT) ไม่มีระดับสินค้า
                       ⇒ ขึ้นขีด + บอกว่าไปดูที่ไหนได้ · ห้ามเอาราคาซื้อในทะเบียนมาแสดงแทน
                       เพราะพิสูจน์แล้วว่ามันต่ำกว่าต้นทุนจริง 2-3 เท่า */}
                   <p className={เหมือนZORT ? ค่า : 'text-[15px] text-gray-300'}>-</p>
-                  <p className="text-[11.5px] text-gray-400">
+                  <p className={`text-[11.5px] text-gray-400 ${เหมือนZORT ? 'zort-note' : ''}`}>
                     มีเฉพาะระดับหมวด · ดูที่ <Link href="/core/categories" className="text-[#337ab7] hover:underline">หมวดหมู่</Link>
                   </p>
                 </div>
-                <div className={`${เหมือนZORT ? 'order-4' : ''}`}>
+                <div className={`${เหมือนZORT ? 'order-5' : ''}`}>
                   <p className={ป้าย}>ราคาซื้อ</p>
                   <p className={ค่า}>
                     {/* ⚠️ null = ยังไม่ได้กรอก ไม่ใช่ 0 */}
                     {row.buy == null ? <span className="text-gray-300">-</span> : `${fmtMoney(row.buy)} บาท`}
                   </p>
                 </div>
-                <div className={`sm:col-span-2 ${เหมือนZORT ? 'order-6' : ''}`}>
+                {/* 📐 5 ธ.ค. ภาพ ZORT /Product/Details (ใหม่ + REA 1 ธ.ค.): ZORT มีแค่ รหัส · ราคาขาย · ต้นทุนคงเหลือเฉลี่ย · ราคาซื้อ ⇒ ช่องของเรา (ชุด · น้ำหนัก · ลงขายที่ · QR) หลัง ⓘ */}
+                <div className={`sm:col-span-2 ${เหมือนZORT ? 'order-6 zort-note' : ''}`}>
                   <p className={ป้าย}>สินค้าในสินค้าเป็นชุด</p>
                   {(() => {
                     const list = inBundles?.rows ?? []
@@ -643,7 +644,7 @@ export default function ProductDetailPage() {
                   })()}
                 </div>
 
-                <div className={`${เหมือนZORT ? 'order-3' : ''}`}>
+                <div className={`${เหมือนZORT ? 'order-3 zort-note' : ''}`}>
                   <p className={ป้าย}>{เหมือนZORT ? 'น้ำหนัก' : 'น้ำหนัก (กรัม)'}</p>
                   {/* ⚠️ null = ยังไม่ได้กรอกใน ZORT · 0 = ของไม่มีน้ำหนักจริง ๆ — ห้ามยุบรวมกัน
                       ทั้งคลังมีน้ำหนักจริงแค่ 23% ⇒ ช่องนี้ขึ้นขีดเป็นเรื่องปกติ ไม่ใช่ท่อพัง */}
@@ -656,7 +657,7 @@ export default function ProductDetailPage() {
                     <p className="text-[11.5px] text-gray-400">ยังไม่ได้กรอกน้ำหนักที่ ZORT</p>
                   )}
                 </div>
-                <div className={`${เหมือนZORT ? 'order-7' : ''}`}>
+                <div className={`${เหมือนZORT ? 'order-7 zort-note' : ''}`}>
                   <p className={ป้าย}>ลงขายที่</p>
                   <div className="text-[15px]"><MarketLogos list={row.marketplaces} by={row.marketplacesBy} from={row.marketplacesFrom} /></div>
                   {/* คำอธิบายจุดส้มมุมโลโก้ — เดิมอยู่แค่ใน title ซึ่งมือถือไม่มี hover · โชว์เฉพาะตอนเดาจริง */}
@@ -665,7 +666,7 @@ export default function ProductDetailPage() {
               </div>
                 {/* โหมดเหมือน ZORT: QR + บาร์โค้ดมุมขวาในกล่องข้อมูล (ZORT วางที่นี่ ไม่ใช่ท้ายจอ)
                     · ห่างขอบขวาการ์ด ~90px (ภาพสองฝั่ง 19 ต.ค. 2569: ZORT 90 · เราเดิม 28) */}
-                {เหมือนZORT && <div className="md:ml-auto md:mr-[62px] mt-4 shrink-0"><SkuCodes sku={sku} แบบZORT บาร์โค้ด={{ w: 158, h: 50 }} /></div>}
+                {เหมือนZORT && <div className="zort-note md:ml-auto md:mr-[62px] mt-4 shrink-0"><SkuCodes sku={sku} แบบZORT บาร์โค้ด={{ w: 158, h: 50 }} /></div>}
               </div>
             </div>
           </div>
