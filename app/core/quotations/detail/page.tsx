@@ -278,11 +278,12 @@ function Inner() {
           </div>
           </ZortLookFold>
 
-          {d.lines === null || d.lines === undefined ? (
+          {/* ตรวจ 02:44: มี displayLines = ใช้ได้แม้ lines ว่าง/null */}
+          {!Array.isArray(d.displayLines) && (d.lines === null || d.lines === undefined) ? (
             <p className="text-[12.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2">
               ⏳ ZORT ไม่ส่งช่องบรรทัดสินค้ามากับใบนี้ — ไม่ใช่ว่าใบว่าง
             </p>
-          ) : d.lines.length === 0 ? (
+          ) : (Array.isArray(d.displayLines) ? d.displayLines : d.lines ?? []).length === 0 ? (
             <p className="text-[12.5px] text-gray-400">ใบนี้ไม่มีบรรทัดสินค้า</p>
           ) : (
             <>
@@ -310,14 +311,14 @@ function Inner() {
                           <tr key={`${l.sku ?? ''}-${i}`}>
                             <td className={TD_NO}>{i + 1}</td>
                             <td className={TD}>{l.sku ? <Link href={`/core/stock/${encodeURIComponent(l.sku)}`} className="text-[#337ab7] hover:underline">{l.sku}</Link> : '—'}</td>
-                            <td className={TD} title={l.kind === 'bundle' ? `สินค้าชุด — ชิ้นส่วน:\n${ชิ้น}` : undefined}>{l.name || '—'}</td>
+                            <td className={TD} title={l.kind === 'bundle' ? (Array.isArray(l.components) ? `สินค้าชุด — ชิ้นส่วน:\n${ชิ้น || '(ไม่มีรายการ)'}` : 'สินค้าชุด — ท่อไม่ส่งรายการชิ้นส่วนมา') : undefined}>{l.name || '—'}</td>
                             <td className={TDR}>{เลข(l.qty)}{l.unit ? ` ${l.unit}` : ''}</td>
                             <td className={TDR} title={l.kind === 'bundle' ? 'ราคาต่อชุด = รวมชิ้นส่วน ÷ จำนวนชุด (ZORT ไม่ส่งราคาชุด · อาจต่าง 0.01)' : undefined}>{เลข(l.pricePerUnit)}</td>
                             <td className={TDR}>{l.discountAmount == null ? <span className="text-gray-300" title="ไม่รู้ส่วนลด — ไม่ใช่ 0">—</span> : l.discountAmount === 0 ? '-' : เลข(l.discountAmount)}</td>
                             <td className={TDR}>{เลข(l.total)}</td>
                           </tr>
                         )
-                      }) : d.lines.map((l, i) => {
+                      }) : (d.lines ?? []).map((l, i) => {
                         const raw = l['ทุกช่องในบรรทัด']?.discount
                         const ลด = แปลงเลข(raw)
                         const จำนวน = แปลงเลข(l.qty)
@@ -350,7 +351,7 @@ function Inner() {
                       <p className="text-[14px] text-gray-300 cursor-help" title="ท่อยังไม่ส่งหมายเหตุของใบมา — ไม่ใช่ว่าไม่มี">—</p>
                     </div>
                     <div className="text-[16px] text-[#3e3e3e]">{/* 5 ธ.ค. ภาพ ZORT: ป้ายชิดขวาที่ ~x1100 (ช่องค่ากว้าง 250) */}
-                      <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[250px] text-right">{ยอดจำนวน(Array.isArray(d.displayLines) ? d.displayLines : d.lines)}</span></div>
+                      <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[250px] text-right">{ยอดจำนวน(Array.isArray(d.displayLines) ? d.displayLines : d.lines ?? [])}</span></div>
                       <div className="flex justify-end gap-10 py-[15px]"><span>ส่วนลด</span><span className="w-[250px] text-right">{เงินหรือขีด(d.discountAmount)}</span></div>
                       {/* ตรวจ 13:32 P2: ภาษี/ค่าส่ง — ZORT โชว์เมื่อมีค่า · 0 = ไม่โชว์แบบ ZORT · ท่อไม่ส่ง = ขีดพร้อมเหตุ (ไม่ทำให้หายเงียบ) */}
                       {!(typeof d.vatAmount === 'number' && d.vatAmount === 0) && <div className="flex justify-end gap-10 py-[15px]"><span>ภาษีมูลค่าเพิ่ม</span><span className="w-[250px] text-right">{เงินหรือขีด(d.vatAmount)}</span></div>}
@@ -360,7 +361,7 @@ function Inner() {
                   </div>
                 </div>
               ) : (<>
-              <p className={`${DL_CARD_TITLE} mb-2`}>บรรทัดสินค้า ({d.lines.length})</p>
+              <p className={`${DL_CARD_TITLE} mb-2`}>บรรทัดสินค้า ({(d.lines ?? []).length})</p>
               <TableWrap>
                 <table className="w-full min-w-[560px]">
                   <thead className="bg-white border-b border-gray-200">
@@ -372,7 +373,7 @@ function Inner() {
                     </tr>
                   </thead>
                   <tbody>
-                    {d.lines.map((l, i) => (
+                    {(d.lines ?? []).map((l, i) => (
                       <tr key={`${l.sku ?? ''}-${i}`} className="border-b border-[#e8ecf8] last:border-0">
                         <td className={TD_NO}>{i + 1}</td>
                         <td className={`${TD} font-mono text-[12.5px]`}>{l.sku || '—'}</td>
@@ -409,7 +410,7 @@ function Inner() {
                       </dl>
                     </div>
                   )}
-                  {d.lines.map((l, i) => (
+                  {(d.lines ?? []).map((l, i) => (
                     <div key={i} className="bg-white rounded-md p-3">
                       <dl className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px]">
                         {Object.entries(l['ทุกช่องในบรรทัด'] ?? {}).map(([k, v]) => (

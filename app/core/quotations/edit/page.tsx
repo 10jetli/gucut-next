@@ -121,7 +121,7 @@ function เนื้อ() {
                   <td className="px-1"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full bg-[#f8f9fa]`} /></td>
                   <td className="px-1"><input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toFixed(2) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right`} /></td>
                   <td className="px-1"><input disabled readOnly value={เงิน(l.pricePerUnit)} title={l.kind === 'bundle' ? 'ราคาต่อชุด = รวมชิ้นส่วน ÷ จำนวนชุด (ZORT ไม่ส่งราคาชุด · อาจต่าง 0.01)' : เหตุ} className={`${ช่อง} w-full text-right`} /></td>
-                  <td className="px-1"><input disabled readOnly value={l.discountAmount == null ? '' : l.discountAmount === 0 ? '' : เงิน(l.discountAmount)} title={l.discountAmount == null ? 'ท่อไม่ส่งส่วนลดต่อหน่วย' : เหตุ} className={`${ช่อง} w-full text-right`} /></td>
+                  <td className="px-1"><input disabled readOnly value={l.discountAmount == null ? '—' : l.discountAmount === 0 ? '-' : เงิน(l.discountAmount)} title={l.discountAmount == null ? 'ท่อไม่ส่งส่วนลด — ไม่ใช่ 0' : l.discountAmount === 0 ? 'ไม่มีส่วนลด (0)' : เหตุ} /* ตรวจ 02:44 P2: 0 = '-' · null = '—' แบบหน้ารายละเอียด */ className={`${ช่อง} w-full text-right`} /></td>
                   <td className="px-1 text-right pr-[8px]">{เงิน(l.total)}</td>
                   <td className="text-center text-[#4165ed]" aria-hidden>✕</td>
                 </tr>
@@ -135,8 +135,8 @@ function เนื้อ() {
             ขวา: ส่วนลด/ค่าส่ง ห่าง 60 (ช่อง x1116 กว้าง 259 สูง 40) · ก่อนภาษี/ภาษี ห่าง 34 · แถบ มูลค่ารวมสุทธิ */}
         <div className="mt-[40px] -ml-[15px] border-t border-[#e9ecef] pt-[20px] grid lg:grid-cols-[578px_1fr] gap-y-4 text-[16px] text-[#3e3e3e]">
           <div>
-            <div className="flex items-start h-[60px]"><span className="w-[159px] shrink-0 font-semibold leading-[23px]">ช่องทางจัดส่ง</span><select disabled title="ท่อไม่ส่งช่องทางจัดส่งของใบ" className={`${ช่อง} !h-[34px] w-[403px] appearance-auto`}><option>—</option></select></div>
-            <div className="flex items-start"><span className="w-[159px] shrink-0 font-semibold leading-[23px]">หมายเหตุ</span><textarea disabled readOnly value="" title="ท่อไม่ส่งหมายเหตุของใบ" className="w-[403px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></div>
+            <div className="flex items-start h-[60px]"><span className="w-[159px] shrink-0 font-semibold leading-[23px]">ช่องทางจัดส่ง</span><select disabled title="ท่อไม่ส่งช่องทางจัดส่งของใบ" className={`${ช่อง} !h-[34px] w-full max-w-[403px] appearance-auto`}><option>—</option></select></div>
+            <div className="flex items-start"><span className="w-[159px] shrink-0 font-semibold leading-[23px]">หมายเหตุ</span><textarea disabled readOnly value="" title="ท่อไม่ส่งหมายเหตุของใบ" className="w-full max-w-[403px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></div>
           </div>
           <div>
             <div className="flex items-start justify-end gap-[30px] h-[60px]"><span className="font-semibold leading-[23px]">ส่วนลด</span><input disabled readOnly value={เงิน(d?.discountAmount)} title={เหตุ} className={`${ช่อง} w-[259px] text-right`} /></div>
