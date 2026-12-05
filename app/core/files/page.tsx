@@ -16,7 +16,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { fmtNum } from '@/lib/format'
 import { ลิงก์ใบขาย } from '@/lib/sale-link'
-import { TH_NO, TD_NO, PageHead, SearchRow, TableWrap, TH, TD, EmptyState, thaiDate, Tabs, RowCheck, BulkBar, TH_CHECK, TD_CHECK, RowMenu, กว้างช่องติ๊ก } from '@/components/zort'
+import { TH_NO, TD_NO, PageHead, SearchRow, TableWrap, TH, TD, EmptyState, thaiDate, Tabs, RowCheck, BulkBar, TH_CHECK, TD_CHECK, RowMenu, กว้างช่องติ๊ก, PageNav } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
 import { fetchAllPages, exportBlocked, downloadCsv, exportFilename, coverageText, thaiTimeCell } from '@/lib/csv-export'
@@ -46,7 +46,7 @@ const ชนิดเอกสาร = (t?: string) => (t === 'order' ? 'รา�
      · แท็บ Slip ใช้คำขอเดียวกับ ทั้งหมด (คลังมีแต่ Slip) — เจอแถวไม่ใช่ Slip ในหน้าที่โหลด ⇒ ขึ้นคำเตือนว่ากรองไม่ได้จริง
      · แท็บประเภทอื่น กดได้ แต่ตารางบอกว่า **ยังไม่ได้เก็บไฟล์ประเภทนี้จาก ZORT** (ไม่ใช่ 0 รายการ / ไม่มีข้อมูล — เราไม่รู้ว่า ZORT มีกี่ไฟล์)
    ⚠️ ห้ามกรองหน้าเดียวในเครื่องแล้วอ้างว่าเป็นทั้งชุด */
-const แท็บที่ยังไม่เก็บ = ['ใบแปะกล่อง', 'ใบเสร็จรับเงิน', 'ใบทำกับภาษี', 'ใบแจ้งหนี้', 'ใบเสนอราคา', 'ใบหัก ณ ที่จ่าย']
+const แท็บที่ยังไม่เก็บ = ['ใบแปะกล่อง', 'ใบเสร็จรับเงิน', 'ใบกำกับภาษี', 'ใบแจ้งหนี้', 'ใบเสนอราคา', 'ใบหัก ณ ที่จ่าย']
 const แท็บไฟล์ = [
   { id: 'Slip', label: 'Slip' },
   ...แท็บที่ยังไม่เก็บ.map((label) => ({ id: label, label })),
@@ -181,8 +181,10 @@ export default function FilesPage() {
 
       {/* 📐 โหมดเหมือน ZORT: การ์ดขาวมีแท็บชนิดไฟล์ (ไม่มีตัวเลข) — ทุกแท็บยกเว้น ทั้งหมด ปิดพร้อมเหตุ เพราะท่อยังกรองชนิดไม่ได้ */}
       {เหมือนZORT && (
+        <div className="[&_[role=tab]]:!py-[10px]">{/* DOM ZORT /FileUpload/list 6 ธ.ค.: แท็บสูง 47 (ของกลาง 49) */}
         <Tabs แถบขาว active={แท็บ} onChange={(id) => { setแท็บ(id); เลือก.ล้าง() }}
           tabs={[{ id: 'all', label: 'ทั้งหมด' }, ...แท็บไฟล์]} />
+        </div>
       )}
       {เหมือนZORT && แท็บ === 'Slip' && สถานะ === 'ok' && (
         /* แท็บ Slip ใช้คำขอเดียวกับ ทั้งหมด — ถ้าหน้านี้มีของที่ไม่ใช่ Slip/ไม่รู้ประเภท ต้องบอก (ห้ามกรองหน้าเดียวแล้วอ้างทั้งชุด) */
@@ -199,20 +201,20 @@ export default function FilesPage() {
         )
       )}
       <TableWrap>
-        <table className="w-full min-w-[820px]">
+        <table className={`w-full min-w-[820px] ${เหมือนZORT ? '-mt-px' : ''}`}>
           <thead className="bg-white border-b border-gray-200">
             <tr>
               {/* 📏 ความกว้างจากภาพ ZORT /FileUpload/list 29 พ.ย. (ตำแหน่งหัวคอลัมน์ · DOM อ่านไม่ได้ — zguard บล็อก URL ที่มีคำ upload โดยตั้งใจ) */}
-              <th className={TH_NO} style={{ width: เหมือนZORT ? 20 : 44 }}>#</th>
-              {เหมือนZORT && <th className={`${TH_CHECK} !text-left`} style={กว้างช่องติ๊ก(15)}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
-              <th className={`${TH} ${เหมือนZORT ? '!pl-0' : ''}`} style={เหมือนZORT ? { width: 332 } : undefined}>ไฟล์</th>
-              <th className={TH} style={เหมือนZORT ? { width: 221 } : undefined}>ประเภท</th>
-              <th className={TH} style={เหมือนZORT ? { width: 220 } : undefined}>รายการ</th>
-              <th className={TH} style={เหมือนZORT ? { width: 222 } : undefined}>โดย</th>
-              <th className={TH} style={เหมือนZORT && !ดูวันเก็บ ? { width: 109 } : undefined}>วันที่อัพโหลด</th>
+              <th className={TH_NO} style={{ width: เหมือนZORT ? 24 : 44 }}>#</th>
+              {เหมือนZORT && <th className={`${TH_CHECK} !text-left [&_*]:!min-w-0`} style={กว้างช่องติ๊ก(13)}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
+              <th className={`${TH} ${เหมือนZORT ? '!pl-0' : ''}`} style={เหมือนZORT ? { width: 326 } : undefined}>ไฟล์</th>{/* DOM ZORT 6 ธ.ค.: 24/13/326/218/218/218/111/38 */}
+              <th className={TH} style={เหมือนZORT ? { width: 218 } : undefined}>ประเภท</th>
+              <th className={TH} style={เหมือนZORT ? { width: 218 } : undefined}>รายการ</th>
+              <th className={TH} style={เหมือนZORT ? { width: 218 } : undefined}>โดย</th>
+              <th className={TH} style={เหมือนZORT && !ดูวันเก็บ ? { width: 111 } : undefined}>วันที่อัพโหลด</th>
               {/* ① คอลัมน์ที่ ZORT ไม่มี — วันที่ "เรา" เก็บไฟล์เข้าคลัง (ตอบคนละคำถามกับวันที่อัพโหลด) */}
               {โชว์วันเก็บ && <th className={TH}>วันที่เก็บเข้าคลัง</th>}
-              {เหมือนZORT && <th className={TH} style={{ width: 40 }}></th>}
+              {เหมือนZORT && <th className={TH} style={{ width: 38 }}></th>}
             </tr>
           </thead>
           <tbody>
@@ -232,9 +234,10 @@ export default function FilesPage() {
             {สถานะ === 'ok' && rows.map((f, i) => (
               <tr key={f.fileid} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
                 <td className={เหมือนZORT ? TD_NO : `${TD} text-gray-500`}>{fmtNum((data?.offset ?? offset) + i + 1)}</td>
-                {เหมือนZORT && <td className={`${TD_CHECK} !text-left`}><RowCheck label={`เลือก ${f.filename || f.fileid}`} checked={เลือก.เลือกอยู่(f)} onChange={(v) => เลือก.สลับ(f, v)} /></td>}
-                <td className={`${TD} ${เหมือนZORT ? '!pl-0' : ''}`}>{/* ZORT: ชื่อไฟล์ชิดช่องติ๊ก ช่องติ๊กชิดซ้าย (ภาพ 29 พ.ย.) */}
-                  <span className="break-all">{f.filename || <span className="text-gray-400">(ไม่มีชื่อไฟล์)</span>}</span>
+                {เหมือนZORT && <td className={`${TD_CHECK} !text-left [&_*]:!min-w-0`}><RowCheck label={`เลือก ${f.filename || f.fileid}`} checked={เลือก.เลือกอยู่(f)} onChange={(v) => เลือก.สลับ(f, v)} /></td>}
+                <td className={`${TD} ${เหมือนZORT ? '!pl-[9px]' : ''}`}>{/* DOM ZORT 6 ธ.ค.: ชื่อไฟล์ห่างช่องติ๊ก ~9px สีลิงก์ฟ้า */}
+                  {/* โหมด ZORT: ชื่อไฟล์สีฟ้าแบบ ZORT — แต่ไม่เป็นลิงก์ (เรามีแค่รายชื่อ ไม่มีตัวไฟล์) · title บอกว่าเปิดดูที่ ZORT */}
+                  <span className={`break-all ${เหมือนZORT ? 'text-[#337ab7] cursor-help' : ''}`} title={เหมือนZORT ? 'ระบบเรามีแค่รายชื่อไฟล์ — เปิดดูตัวไฟล์ได้ที่ ZORT' : undefined}>{f.filename || <span className="text-gray-400">(ไม่มีชื่อไฟล์)</span>}</span>
                   <span className={`block text-[11px] text-gray-400 ${เหมือนZORT ? 'zort-note' : ''}`}>{f.kind || '—'} · {ขนาด(f.bytes)}</span>
                 </td>
                 {/* 📐 โหมดเหมือน ZORT: ประเภท = ประเภทไฟล์ของ ZORT (zortUploadType) · ชนิดเอกสารที่ผูก (รายการขาย) + JPG/PNG อยู่ใน title */}
@@ -283,8 +286,16 @@ export default function FilesPage() {
         </BulkBar>
       )}
 
+      {/* 📐 โหมด ZORT: แถบเลขหน้าแบบ ZORT (เลขหน้าซ้าย · N รายการ | จำนวนต่อหน้า) ห่างตาราง 20 — ผังเดียวกับจอรายการอื่นที่ผ่านแล้ว */}
+      {เหมือนZORT && (
+        <div className="mt-[17px] mb-[35px]">{/* DOM ZORT 6 ธ.ค.: เลขหน้า y1158 → ท้ายหน้า y1274 (ไม่มีปุ่ม Export ในจอนี้) */}
+          <PageNav ผังZORT offset={data?.offset ?? offset} perPage={ต่อหน้า} rowsOnPage={rows.length}
+            total={total} disabled={สถานะ === 'loading' || แท็บยังไม่เก็บ}
+            onGo={(off) => setOffset(off)} onPerPage={(n) => { setOffset(0); setต่อหน้า(n) }} />
+        </div>
+      )}
       {/* แถบท้ายตารางตามผัง ZORT: จำนวน N รายการ | จำนวนต่อหน้า */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mt-3 text-[12.5px] text-gray-500">
+      {!เหมือนZORT && <div className="flex flex-wrap items-center justify-between gap-2 mt-3 text-[12.5px] text-gray-500">
         <span>
           {total !== null && rows.length > 0 && <>แสดง {fmtNum((data?.offset ?? offset) + 1)}–{fmtNum((data?.offset ?? offset) + rows.length)} จาก {fmtNum(total)} รายการ</>}
         </span>
@@ -299,9 +310,10 @@ export default function FilesPage() {
             {ต่อหน้าที่เลือกได้.map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         </span>
-      </div>
+      </div>}
 
-      <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
+      {/* โหมด ZORT: คำอธิบายแหล่งข้อมูล (ของเราเสริม) หลัง ⓘ — เหตุที่ "โดย/วันที่อัพโหลด" ว่าง อยู่ใน title ของช่องแล้ว */}
+      <p className={`text-[11.5px] text-gray-400 mt-3 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
         ไฟล์ที่ระบบเราดึงจาก ZORT มาเก็บไว้เอง (ตอนนี้มีเฉพาะไฟล์แนบของ<b>รายการขาย</b> — ใบซื้อ/ใบเสนอราคา/ใบคืน ยังไม่ได้ดึงมาเก็บ)
         {' '}· เรียงตามเลขที่ใบใหม่→เก่า · <b>โดย</b> กับ <b>วันที่อัพโหลด</b>: ZORT ไม่ได้บันทึกข้อมูลสองช่องนี้ไว้เลย
         {' '}· เปิดดูตัวไฟล์ได้ที่หน้ารายละเอียดของใบขาย (กดเลขที่ใบ)
