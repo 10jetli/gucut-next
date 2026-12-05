@@ -11,6 +11,7 @@
 //    ทำได้โดยส่งลำดับใบ (i) กับตัวกรองเดิมมาทาง URL แล้วขอเพื่อนบ้านสามใบจากรายการเดียวกัน
 // ⚠️ **ช่องที่คลังเงาไม่ได้เก็บ ต้องเขียนว่า "ไม่ได้เก็บไว้" ห้ามเว้นว่างเฉย ๆ**
 //    เว้นว่าง = คนอ่านนึกว่าลูกค้าไม่ได้กรอก ซึ่งคนละเรื่องกับเราไม่ได้เก็บ (เจตนาเรื่องความเป็นส่วนตัว)
+import ZortCardTitle from '@/components/zort/ZortCardTitle'
 import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { SALE_DETAIL_PAY_STATUS, SALE_DETAIL_TRANSFER_STATUS, zortWord } from '@/lib/zort-words'
@@ -146,7 +147,7 @@ function StatusCard({ icon, label, value, tone }: {
 }) {
   const color = tone === 'green' ? 'text-emerald-600' : tone === 'orange' ? 'text-orange-500' : 'text-gray-800'
   if (เหมือนZORT) return (
-    <div className="bg-white rounded-[6px] p-5 flex items-center gap-3">
+    <div className="bg-white rounded-[6px] px-5 py-[17.5px] flex items-center gap-3">{/* ภาพ ZORT 5 ธ.ค.: การ์ดสถานะสูง 93 */}
       <span aria-hidden className="w-12 h-12 rounded-full grid place-items-center text-[22px] font-semibold shrink-0"
         style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}><ไอคอนZ k={icon} size={24} /></span>
       <div className="ml-auto text-right min-w-0">
@@ -389,7 +390,7 @@ function DetailInner() {
       {loading && !order && <LoadingState />}
 
       {order && (
-        <div className="space-y-4">
+        <div className={เหมือนZORT ? "space-y-[30px]" : "space-y-4"}>{/* ภาพ ZORT /Sell/Details 5 ธ.ค.: การ์ดห่างกัน 30 */}
           {/* การ์ดสถานะ 3 ใบ — **ลอกจาก `zort-ui/04-รายละเอียดใบขาย.jpg`**
               ZORT ใช้สามใบนี้ตอบคำถามที่คนเปิดใบขายอยากรู้จริง ๆ:
                 **เงินมาหรือยัง · ของออกหรือยัง · ส่งกับใคร**
@@ -433,7 +434,7 @@ function DetailInner() {
 
           {/* การ์ดคู่: ข้อมูล / ลูกค้า
               📐 โหมดเหมือน ZORT (วัด 19 ต.ค. 2569): ZORT เป็น **การ์ดเดียว** กว้างเต็ม ข้อมูลซ้าย ลูกค้าขวา ⇒ พื้นขาวที่กล่องนอก · ไม่มีช่องคั่น */}
-          <div className={`grid grid-cols-1 md:grid-cols-2 ${เหมือนZORT ? 'gap-0 bg-white rounded-[6px] py-2' : 'gap-4'}`}>
+          <div className={`grid grid-cols-1 md:grid-cols-2 ${เหมือนZORT ? 'gap-0 bg-white rounded-[6px] py-2 min-h-[246px] !mt-[32px]' : 'gap-4'}`}>
             {/* 📏 หัว ข้อมูล/ลูกค้า: ZORT วงไอคอนห่างขอบการ์ด 54 / 553 · ของเรา 20 / 533 (DOM+ภาพ /Sell/Details 21 ต.ค. 2569) */}
             <Card title="ข้อมูล" icon="📄" หัวเยื้อง={54}>
               <div className={เหมือนZORT ? 'px-5 py-3' : 'px-4 py-3'}>
@@ -453,8 +454,9 @@ function DetailInner() {
                 )}
                 {/* 🔵 ZORT ไม่มีช่องนี้ — เราเพิ่มเอง เพราะร้านมี ZORT สองบัญชี ต้องรู้ว่าใบนี้มาจากร้านไหน
                     ย้ายลงมาจากการ์ดบนสุด เพื่อเอาที่ว่างให้การ์ดที่ ZORT ใช้จริง */}
-                <Field label="ที่มาของข้อมูล +เรา"
-                  value={order.source === 'z2' ? 'ZORT สาขา 2' : 'ZORT สาขา 1'} />
+                {/* โหมด ZORT: อยู่หลัง ⓘ (สาขามีป้ายใต้หัวจออยู่แล้ว) */}
+                <div className={เหมือนZORT ? 'zort-note' : undefined}><Field label="ที่มาของข้อมูล +เรา"
+                  value={order.source === 'z2' ? 'ZORT สาขา 2' : 'ZORT สาขา 1'} /></div>
               </div>
             </Card>
             <Card title="ลูกค้า" icon="👤" หัวเยื้อง={40}>
@@ -473,9 +475,10 @@ function DetailInner() {
           </div>
 
           {/* การ์ดสินค้า */}
-          <Card title="สินค้า" icon="📦">
+          <Card title="สินค้า" icon="📦" className={เหมือนZORT ? 'min-h-[491px]' : ''}>{/* ภาพ ZORT 5 ธ.ค.: การ์ดสินค้าสูง 491 (ใบ 4 บรรทัด) */}
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px]">
+              {/* 📐 โหมด ZORT (ภาพ /Sell/Details 5 ธ.ค.): ZORT มี 7 คอลัมน์ · ต้นทุนบรรทัด/กำไร เป็นของเรา ⇒ อยู่หลังปุ่ม ⓘ (ไม่ลบ) */}
+              <table className={`w-full min-w-[720px] ${เหมือนZORT ? 'zort-note-cols8' : ''}`}>
                 <thead className="border-b border-gray-200">
                   <tr>
                     <th className={TH_NO} style={{ width: 44 }}>#</th>
@@ -581,15 +584,17 @@ function DetailInner() {
             <div className="flex flex-wrap gap-6 px-4 py-4">
               <div className="min-w-[200px] flex-1">
                 <p className="text-[12.5px] text-gray-500">หมายเหตุ</p>
-                <p className="text-[12.5px] text-gray-400">—</p>
+                {/* ท่อยังไม่ส่งหมายเหตุของใบ (ZORT มี) ⇒ ขีด = ไม่รู้ ไม่ใช่ไม่มี */}
+                <p className="text-[12.5px] text-gray-400" title="คลังเงายังไม่ส่งหมายเหตุของใบ — ดูที่ ZORT">—</p>
               </div>
-              <div className="w-full md:w-[380px] ml-auto">
+              <div className={`w-full ml-auto ${เหมือนZORT ? 'md:w-[570px] zort-totals' : 'md:w-[380px]'}`}>
                 <div className="flex justify-between py-1.5 text-[12.5px]">
                   <span className="text-gray-500">จำนวนทั้งหมด</span>
                   <span className="text-gray-800">{qty.toLocaleString('th-TH')}</span>
                 </div>
                 {/* 🔴 เดิมเป็นขีดกลางตายตัว ⇒ อ่านว่า "ไม่มีส่วนลด" ทั้งที่แปลว่า "ไม่ได้เก็บช่องนี้" */}
-                <div className="flex justify-between py-1.5 text-[12.5px]">
+                {/* 📐 โหมด ZORT: ZORT สรุปแค่ จำนวนทั้งหมด · ส่วนลด · ค่าส่ง · มูลค่ารวมสุทธิ ⇒ บรรทัดประกอบของเรา (รวมบรรทัด · ส่วนลดรายบรรทัด · ก่อนภาษี/ภาษีที่คิดเอง) อยู่หลัง ⓘ · คำเตือนยอดไม่ลงตัวยังเห็นเสมอ */}
+                <div className={`flex justify-between py-1.5 text-[12.5px] ${เหมือนZORT ? 'zort-note' : ''}`}>
                   <span className="text-gray-500">รวมบรรทัดสินค้า</span>
                   <span className="text-gray-800">{fmtMoney(linesTotal)}</span>
                 </div>
@@ -598,7 +603,7 @@ function DetailInner() {
                     ยอดในบรรทัดสินค้าหักส่วนลดนี้มาแล้ว ⇒ เอามาลบอีกคือลบซ้ำ (เคยพลาดมาแล้ว)
                     ⇒ เขียนกำกับให้ชัด ไม่งั้นคนอ่านจะบวกลบตามเองแล้วได้เลขไม่ตรง */}
                 {hasDiscountField && (
-                  <div className="flex justify-between py-1.5 text-[12.5px]">
+                  <div className={`flex justify-between py-1.5 text-[12.5px] ${เหมือนZORT ? 'zort-note' : ''}`}>
                     <span className="text-gray-500">
                       ส่วนลดรายบรรทัด
                       <span className="text-gray-400"> (รวมในยอดบรรทัดแล้ว)</span>
@@ -610,7 +615,7 @@ function DetailInner() {
                 )}
                 {/* ── ส่วนลดท้ายบิล ── */}
                 <div className="flex justify-between py-1.5 text-[12.5px]">
-                  <span className="text-gray-500">ส่วนลดท้ายบิล</span>
+                  <span className="text-gray-500">{เหมือนZORT ? 'ส่วนลด' : 'ส่วนลดท้ายบิล'}</span>
                   {billDiscount === undefined
                     ? <span className="text-gray-300">คลังเงายังไม่ส่งช่องนี้มา</span>
                     : billDiscount === null
@@ -640,11 +645,11 @@ function DetailInner() {
                     <span className="font-semibold">{(leftover ?? 0) > 0 ? '+' : ''}{fmtMoney(leftover ?? 0)}</span>
                   </div>
                 )}
-                <div className="flex justify-between py-1.5 text-[12.5px]">
+                <div className={`flex justify-between py-1.5 text-[12.5px] ${เหมือนZORT ? 'zort-note' : ''}`}>
                   <span className="text-gray-500">มูลค่ารวมก่อนภาษี</span>
                   <span className="text-gray-800">{fmtMoney(net)}</span>
                 </div>
-                <div className="flex justify-between py-1.5 text-[12.5px]">
+                <div className={`flex justify-between py-1.5 text-[12.5px] ${เหมือนZORT ? 'zort-note' : ''}`}>
                   <span className="text-gray-500">ภาษีมูลค่าเพิ่ม (7%)</span>
                   <span className="text-gray-800">{fmtMoney(vat)}</span>
                 </div>
@@ -671,7 +676,7 @@ function DetailInner() {
                     {' '}· แจ้งฝั่งท่อ อย่าเดาเอง
                   </p>
                 )}
-                <p className="text-[10px] text-gray-400 mt-2 leading-relaxed">
+                <p className={`text-[10px] text-gray-400 mt-2 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
                   ⚠️ ยอดก่อนภาษีกับภาษีเป็น<b>ค่าที่คำนวณจากยอดรวม</b> โดยถือว่าราคารวมภาษีแล้ว
                   ไม่ใช่ตัวเลขที่เก็บไว้ในระบบ — ใบกำกับภาษีตัวจริงออกจาก PEAK
                 </p>
@@ -679,7 +684,63 @@ function DetailInner() {
             </div>
           </Card>
 
+          {/* 📐 โหมด ZORT (ภาพ /Sell/Details 5 ธ.ค. 2569 zort-ui/20261205/sd.png): ใต้การ์ดสินค้า ZORT เรียง
+                ข้อมูลการจัดส่งสินค้า (ช่องทางจัดส่ง · Tracking No.) → [การชำระเงิน | ค่าใช้จ่ายอื่น · รายได้อื่น] → การโอนสินค้า → พูดคุย
+                ของที่ท่อยังไม่ส่ง (รายการค่าใช้จ่าย/รายได้อื่น · คอมเมนต์) = ขีด + เหตุใน title ไม่ใช่ "ไม่มี" · ปุ่มที่เขียนเข้า ZORT ปิด */}
+          {เหมือนZORT && (<>
+            <Card title="ข้อมูลการจัดส่งสินค้า" icon="🚚" className="min-h-[150px]">
+              <div className="px-5 py-[10px] max-w-[560px]">
+                <Field label="ช่องทางจัดส่ง" value={order.ship_channel || 'ยังไม่ระบุขนส่ง'} muted={!order.ship_channel} />
+                <Field label="Tracking No." value={order.tracking_no || 'ใบนี้ยังไม่มีเลขพัสดุ'} muted={!order.tracking_no} />
+                {/* ของเรา (ZORT ไม่แสดงในการ์ดนี้): ชื่อผู้รับ · วันส่ง → หลัง ⓘ */}
+                <div className="zort-note">
+                  <Field label="ชื่อผู้รับ" value={order.ship_name || 'ใบนี้ไม่มีชื่อผู้รับในคลังเงา'} muted={!order.ship_name} />
+                  <Field label="วันส่งสินค้า" value={order.ship_date ? thaiDate(order.ship_date) : 'ใบนี้ยังไม่มีวันส่ง'} muted={!order.ship_date} />
+                </div>
+              </div>
+            </Card>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-[6px] min-h-[328px]">
+              <div className="px-5 py-4">
+                <ZortCardTitle รูป="฿">การชำระเงิน</ZortCardTitle>
+                <span className={`inline-block mt-4 px-3 py-0.5 rounded-full text-[13px] ${order.pay_status === 'Paid' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{payTh(order.pay_status)}</span>
+                <div className="flex justify-between mt-4 text-[14px] text-[#3e3e3e]"><span>มูลค่ารวมสุทธิ</span><span className="tabular-nums">{fmtMoney(order.amount)}</span></div>
+                {/* สลิปที่เราเก็บไว้ = ข้อมูลการชำระที่เรามี (ZORT โชว์รายการชำระในกรอบเขียว) */}
+                <div className="mt-3 border border-[#13af82] rounded-[6px] p-3"><SlipBox docno={order.number} /></div>
+              </div>
+              <div className="px-5 py-4 space-y-6">
+                {[['ค่าใช้จ่ายอื่น', 'รายการค่าใช้จ่าย', '+ เพิ่มค่าใช้จ่ายอื่น'], ['รายได้อื่น', 'รายการรายได้', '+ เพิ่มรายได้อื่น']].map(([หัว, ป้าย, ปุ่ม]) => (
+                  <div key={หัว}>
+                    <ZortCardTitle รูป="▤">{หัว}</ZortCardTitle>
+                    <div className="flex items-center justify-between mt-3 text-[14px] text-[#3e3e3e]">
+                      <span>{ป้าย}</span>
+                      <button type="button" disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" className="h-[28px] px-3 border border-[#3e3e3e] rounded-[4px] bg-white text-[12px] cursor-not-allowed">{ปุ่ม}</button>
+                    </div>
+                    <p className="mt-2 h-[34px] grid place-items-center bg-[#f8f9fa] border border-[#e9ecef] rounded text-[13px] text-gray-400" title={`ท่อยังไม่ส่ง${หัว}ของใบ — ขีด = ไม่รู้ ไม่ใช่ไม่มี (ดูที่ ZORT)`}>—</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <Card title="การโอนสินค้า" icon="⇄" className="min-h-[132px]">
+              <div className="flex flex-wrap items-center gap-4 px-5 py-3 text-[14px] text-[#3e3e3e]">
+                <span className={`px-3 py-0.5 rounded-full text-[13px] ${order.status === 'Success' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{transferTh(order.status)}</span>
+                <span>คลัง/สาขา <span className="text-[#337ab7]">{(order as { warehouse_code?: string }).warehouse_code || '—'}</span></span>
+                <span className="ml-auto flex gap-2">
+                  {['⇄ โอนสินค้าบางส่วน', '⇄ โอนสินค้าออกจากคลัง'].map((t, i) => (
+                    <button key={t} type="button" disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" className={`h-[28px] px-3 rounded-[4px] text-[12px] cursor-not-allowed ${i ? 'bg-[#4165ed] text-white' : 'border border-[#3e3e3e] bg-white'}`}>{t}</button>
+                  ))}
+                </span>
+              </div>
+            </Card>
+            <Card title="พูดคุย" icon="💬" className="min-h-[239px] !mt-[90px]">{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 สูง 239 */}
+              <div className="px-5 py-3">
+                <p className="text-[13px] text-gray-400" title="API ของ ZORT ไม่ส่งคอมเมนต์ของใบ">— (คอมเมนต์ของใบอยู่ที่ ZORT · API ไม่ส่งมา)</p>
+                <input disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" className="mt-3 w-full max-w-[600px] h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 cursor-not-allowed" />
+              </div>
+            </Card>
+          </>)}
+
           {/* การ์ดคู่ล่างสุด */}
+          {!เหมือนZORT && (<>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card title="ข้อมูลที่อยู่ผู้รับ" icon="📍">
               <div className="px-4 py-3">
@@ -725,6 +786,7 @@ function DetailInner() {
           <Card title="การชำระเงิน — สลิปที่เก็บไว้" icon="🧾">
             <SlipBox docno={order.number} />
           </Card>
+          </>)}
 
           {/* 🔬 **เทียบกับ `/Sell/Details` ของ ZORT ทีละหัวข้อ 16 ก.ย. 2569** (อ่านอย่างเดียว)
               ของเขามี 13 หัวข้อ — ที่จอนี้มีครบแล้ว: สถานะ 3 ใบ · ข้อมูล · ลูกค้า ·
@@ -741,7 +803,7 @@ function DetailInner() {
               🔑 **แปลว่าสะพาน PEAK ของ ZORT มีสองทาง: รอบกลางคืน + สั่งรายใบจากจอนี้**
                  ⇒ มีผลกับแผนสับสวิตช์ตัด ZORT โดยตรง (สับกลางวันแล้วสองระบบอาจส่งใบชุดเดียวกัน)
               ⚠️ **ไม่ได้กดปุ่มนั้น** — เป็นการเขียนเข้าสมุดบัญชีจริง (กฎ `zort-readonly`) */}
-          <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-2">
+          <p className={`text-[12.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-2 ${เหมือนZORT ? 'zort-note' : ''}`}>
             ⚠️ <b>ที่จอ ZORT มีแต่จอนี้ยังไม่มี</b> — กล่อง <b>ค่าใช้จ่ายอื่น</b> · <b>รายได้อื่น</b> ·
             <b> ประวัติการโอนสินค้า</b> · ช่อง <b>พูดคุย</b> · ปุ่ม <b>โอนสินค้าออกจากคลัง</b>
             {' '}· ส่วนปุ่มแถบบน (บริการส่งสินค้า · ส่ง SMS · Accounting · ดูกิจกรรม) <b>มีแล้วแต่เป็นสีเทา</b> — ชี้ค้างดูเหตุ
