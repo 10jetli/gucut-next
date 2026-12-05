@@ -287,7 +287,7 @@ export default function NewSalePage() {
             <tbody>
               {lines.map((l, i) => {
                 const q = Number(l.qty), pr = Number(l.price)
-                const lineTotal = Number.isFinite(q) && Number.isFinite(pr) && l.qty !== '' && l.price !== '' ? q * pr : null
+                const lineTotal = Number.isFinite(q) && Number.isFinite(pr) && l.qty.trim() !== '' && l.price.trim() !== '' ? q * pr : null
                 return (
                   <tr key={i} className="h-[58px]">
                     <td className="px-1">{i + 1}</td>
@@ -337,7 +337,8 @@ export default function NewSalePage() {
             </div>
             <div className="flex justify-between items-center bg-[#e8ecef] h-[50px] px-4 mt-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ยอดสินค้า − ส่วนลด + ค่าส่ง · ใบจริงเชื่อเลขของ ZORT">
               <span className="ml-auto mr-[40px]">มูลค่ารวมสุทธิ</span>
-              <span className="tabular-nums text-[18px] w-[120px] text-right">{ready.length ? fmtMoney(ourNet) : '—'}</span>
+              {/* ตรวจ 18:37: มีบรรทัดไม่ครบ (ไม่อยู่ใน ready) ⇒ '—' ไม่ใช่ยอดที่ขาดบางบรรทัด (คำเตือนจำนวนบรรทัดอยู่ใต้ฟอร์ม) */}
+              <span className="tabular-nums text-[18px] w-[120px] text-right" title={incomplete > 0 ? `มี ${incomplete} บรรทัดกรอกไม่ครบ — ยังคิดยอดรวมไม่ได้` : undefined}>{ready.length && incomplete === 0 ? fmtMoney(ourNet) : '—'}</span>
             </div>
           </div>
         </div>
@@ -354,7 +355,7 @@ export default function NewSalePage() {
             <tbody>
               {lines.map((l, i) => {
                 const q = Number(l.qty), p = Number(l.price)
-                const lineTotal = Number.isFinite(q) && Number.isFinite(p) && l.qty !== '' && l.price !== '' ? q * p : null
+                const lineTotal = Number.isFinite(q) && Number.isFinite(p) && l.qty.trim() !== '' && l.price.trim() !== '' ? q * p : null
                 return (
                   <tr key={i}>
                     <td className={TD}>{i + 1}</td>
@@ -496,7 +497,7 @@ export default function NewSalePage() {
           <tbody>
             {lines.map((l, i) => {
               const q = Number(l.qty), p = Number(l.price)
-              const lineTotal = Number.isFinite(q) && Number.isFinite(p) && l.qty !== '' && l.price !== '' ? q * p : null
+              const lineTotal = Number.isFinite(q) && Number.isFinite(p) && l.qty.trim() !== '' && l.price.trim() !== '' ? q * p : null
               return (
                 <tr key={i} className="border-b border-[#e8ecf8] last:border-0">
                   <td className={TD}><input className={inp} value={l.sku} onChange={(e) => setLine(i, 'sku', e.target.value)} /></td>
