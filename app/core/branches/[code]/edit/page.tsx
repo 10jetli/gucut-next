@@ -57,7 +57,7 @@ export default function EditWarehouse() {
           <แถว ป้าย="ชื่อคลัง/สาขา"><input disabled readOnly value={w?.name ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></แถว>
           <แถว ป้าย="เบอร์ติดต่อ"><input disabled readOnly value="" title="ท่อไม่ส่งเบอร์ติดต่อของคลัง" className={`${ช่อง} w-full`} /></แถว>
           <แถว ป้าย="จังหวัด">
-            <select disabled title={เหตุ} className={`${ช่อง} w-full appearance-auto`}><option>{w === undefined ? 'กำลังโหลด…' : w?.province ? w.province : w ? '----ไม่ระบุ----' : '—'}</option>{/* ตรวจ 00:43: 'ไม่ระบุ' เฉพาะเมื่อพบคลังและท่อส่ง province ว่างจริง */}</select>
+            <select disabled title={เหตุ} className={`${ช่อง} w-full appearance-auto`}><option>{w === undefined ? 'กำลังโหลด…' : w?.province ? w.province : w?.province === '' ? '----ไม่ระบุ----' : '—'}</option>{/* ตรวจ 00:43: 'ไม่ระบุ' เฉพาะเมื่อพบคลังและท่อส่ง province ว่างจริง */}</select>
           </แถว>
           <แถว ป้าย="อำเภอ/เขต">
             <select disabled title="ท่อไม่ส่งอำเภอของคลัง" className={`${ช่อง} w-[200px] appearance-auto`}><option>—</option></select>

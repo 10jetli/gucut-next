@@ -72,7 +72,7 @@ function เนื้อ() {
             <แถว ป้าย="กลุ่มลูกค้า"><select disabled title="ท่อไม่ส่งกลุ่มลูกค้า" className={`${ช่อง} w-[198px] appearance-auto`}><option>—</option></select></แถว>
             <แถว ป้าย="ประเภท"><select disabled title={เหตุ} className={`${ช่อง} w-[198px] appearance-auto`}><option>{c === undefined ? 'กำลังโหลด…' : v('type') || '—'}</option></select></แถว>
             <แถว ป้าย="รหัส" ต้องมี><input disabled readOnly value={v('code')} title={เหตุ} className={`${ช่อง} w-[198px]`} /></แถว>
-            <แถว ป้าย="ชื่อ" ต้องมี><input disabled readOnly value={v('name') || (c && sp.get('name') ? key : '')} /* ตรวจ 00:43 P3: ไม่เอา id มาโชว์เป็นชื่อ */ title={เหตุ} className={`${ช่อง} w-[198px]`} /></แถว>
+            <แถว ป้าย="ชื่อ" ต้องมี><input disabled readOnly value={v('name') || (c ? sp.get('name') ?? '' : '')} /* ตรวจ 00:43 P3: ไม่เอา id มาโชว์เป็นชื่อ */ title={เหตุ} className={`${ช่อง} w-[198px]`} /></แถว>
             <แถว ป้าย="เลขประจำตัวผู้เสียภาษี" สูง={78}><input disabled readOnly value={v('tax_id')} title={เหตุ} className={`${ช่อง} w-full max-w-[382px]`} /></แถว>
             <แถว ป้าย="ชื่อสาขา"><input disabled readOnly value={v('branch_name')} title={เหตุ} className={`${ช่อง} w-full max-w-[382px]`} /></แถว>
             <แถว ป้าย="เลขที่สาขา"><input disabled readOnly value={v('branch_no')} title={เหตุ} className={`${ช่อง} w-full max-w-[382px]`} /></แถว>

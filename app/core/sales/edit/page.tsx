@@ -60,7 +60,7 @@ function เนื้อ() {
     fetch(`/api/web/core?order=${encodeURIComponent(id)}`).then(async (r) => {
       const d = await r.json()
       if (dead) return
-      if (!r.ok || d?.error) { setผิด(String(d?.error ?? `HTTP ${r.status}`)); setO(null); return }
+      if (!r.ok || d?.error || typeof d?.skip === 'string') { setผิด(String(d?.error ?? d?.skip ?? `HTTP ${r.status}`)); setO(null); return } /* ตรวจ 01:08 P3: skip = อ่านไม่ได้ ไม่ใช่ไม่พบ */
       setO(d.order ?? null)
       setItems(Array.isArray(d.items) ? d.items : null)
     }).catch((e) => { if (!dead) { setผิด(String(e instanceof Error ? e.message : e)); setO(null) } })
@@ -142,18 +142,20 @@ function เนื้อ() {
             <แถว ป้าย="หมายเหตุ" กว้างป้าย={146} สูง={140}><textarea disabled readOnly value="" title="ท่อไม่ส่งหมายเหตุของใบ" className="w-full max-w-[409px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
           </div>
           <div className="text-[14px] text-[#3e3e3e]">
-            <div className="flex items-center justify-end gap-4 h-[46px]"><span className="font-semibold">ส่วนลด</span><input disabled readOnly value={ส่วนลดจอ === null ? '—' : ส่วนลดจอ === 0 ? '' : เงิน(ส่วนลดจอ)} placeholder="จำนวนเงิน หรือ %" title={ส่วนลดจอ === null ? 'ไม่รู้ (ท่อยังไม่ส่งส่วนลดหรือรายได้จาก Platform ของใบนี้ — ไม่ใช่ 0)' : `ส่วนลดท้ายบิล ${เงิน(o?.bill_discount)} + รายได้จาก Platform ${เงิน(o?.voucher_amount)} (สูตรตามจอ ZORT)`} className={`${ช่อง} w-[251px] text-right`} /></div>
+            <div className="flex items-center justify-end gap-4 h-[46px]"><span className="font-semibold">ส่วนลด</span><input disabled readOnly value={ส่วนลดจอ === null ? '—' : เงิน(ส่วนลดจอ)} /* ตรวจ 01:08 P2: 0 รู้จริง ⇒ 0.00 (ZORT เว้นว่าง แต่จอเราใช้ว่าง = ไม่รู้) */ placeholder="จำนวนเงิน หรือ %" title={ส่วนลดจอ === null ? 'ไม่รู้ (ท่อยังไม่ส่งส่วนลดหรือรายได้จาก Platform ของใบนี้ — ไม่ใช่ 0)' : `ส่วนลดท้ายบิล ${เงิน(o?.bill_discount)} + รายได้จาก Platform ${เงิน(o?.voucher_amount)} (สูตรตามจอ ZORT)`} className={`${ช่อง} w-[251px] text-right`} /></div>
             <div className="flex items-center justify-end gap-4 h-[46px]"><span className="font-semibold">ค่าส่ง <span className="text-[12px] font-normal text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span></span><input disabled readOnly value={o?.ship_amount == null ? '—' : เงิน(o.ship_amount)} title={o?.ship_amount == null ? 'ไม่รู้ค่าส่ง (ไม่ใช่ 0)' : เหตุ} className={`${ช่อง} w-[251px] text-right`} /></div>
             {([
               ['รายได้จาก Platform', typeof o?.voucher_amount === 'number' ? o.voucher_amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—', o?.voucher_amount == null ? 'ไม่รู้ (ใบที่ซิงก์ก่อน 5 ธ.ค. ยังไม่มีค่านี้ — ไม่ใช่ 0)' : 'voucheramount ของ ZORT'],
-              ['มูลค่ารวมก่อนภาษี', เงิน(ก่อนภาษี), 'คิดจาก มูลค่ารวมสุทธิ ÷ 1.07 (ราคารวมภาษีแล้ว)'],
-              ['ภาษีมูลค่าเพิ่ม (7%)', เงิน(ภาษี), 'คิดจาก มูลค่ารวมสุทธิ − มูลค่าก่อนภาษี'],
+              ['มูลค่ารวมก่อนภาษี*', เงิน(ก่อนภาษี), 'คิดจาก มูลค่ารวมสุทธิ ÷ 1.07 (ราคารวมภาษีแล้ว)'],
+              ['ภาษีมูลค่าเพิ่ม (7%)*', เงิน(ภาษี), 'คิดจาก มูลค่ารวมสุทธิ − มูลค่าก่อนภาษี'],
             ] as const).map(([t, v, h]) => (
               <div key={t} className="flex justify-end gap-4 h-[30px] items-center"><span className="font-semibold">{t}</span><span className="w-[251px] text-right pr-3" title={h}>{v}</span></div>
             ))}
             <div className="mt-[12px] ml-auto max-w-[590px] h-[54px] bg-[#e9ecef] flex items-center justify-end gap-6 pr-3">
               <span className="font-semibold">มูลค่ารวมสุทธิ</span><span className="w-[251px] text-right text-[22px] font-semibold">{เงิน(o?.amount)}</span>
             </div>
+            {/* ตรวจ 01:08 P3: ประเภทภาษีไม่รู้ ⇒ บอกบนจอว่าตัวเลข * คิดเอง (ไม่ใช่แค่ tooltip) */}
+            <p className="mt-1 text-right text-[11.5px] text-[#868e96]">* คิดแบบราคารวมภาษีแล้ว (สุทธิ ÷ 1.07) — ท่อไม่ส่งประเภทภาษีของใบ ถ้าใบไม่มีภาษี/แยกภาษี ตัวเลขนี้จะไม่ตรง</p>
           </div>
         </div>
       </div>

@@ -14,6 +14,7 @@ function เนื้อ() {
      true = พบ · false = ไม่พบ · null = ตรวจไม่ได้ · undefined = กำลังตรวจ */
   const [พบ, setพบ] = useState<boolean | null | undefined>(undefined)
   useEffect(() => {
+    setพบ(undefined) /* ตรวจ 01:08 P3: เปลี่ยนชื่อแล้วล้างผลเก่าก่อน */
     if (!ชื่อ) { setพบ(false); return }
     let dead = false
     fetch('/api/web/core?list=categories').then((r) => r.json()).then((j) => {

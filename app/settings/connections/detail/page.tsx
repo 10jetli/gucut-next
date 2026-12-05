@@ -1,0 +1,96 @@
+'use client'
+// ตั้งค่า → เชื่อมต่อบริการอื่น → รายละเอียดการเชื่อมต่อ — ผังจาก ZORT `/Integration/Detail` (ภาพอ่านอย่างเดียว 6 ธ.ค. 2569 · zort-ui/20261205/intd.png)
+// ผัง ZORT: ‹ การเชื่อมต่อ · โลโก้แพลตฟอร์ม · ปุ่ม "ลบการเชื่อมต่อ" ขวา · แถบชื่อ (ชื่อร้าน) · แถบหมายเหตุสีส้ม
+//   การ์ด 2×2: นำเข้าข้อมูลสินค้า · อัพเดทรูปภาพสินค้า · เชื่อมต่อข้อมูลสินค้า · นำเข้าข้อมูลรายการขายย้อนหลัง
+//     (แต่ละใบ: ปุ่ม ซิงค์ · วันที่ดึงข้อมูล · ตั้งค่าตามเวลาที่กำหนดไว้ · หมายเหตุ)
+//   "รายละเอียดการตั้งค่า" + แก้ไข · การ์ด: รายการสินค้าอัตโนมัติ · รายการขายอัตโนมัติ
+// 🔴 CEO ใบ 1206-010625 (กวาด API ทางการแล้ว Integration/Channel/SalesChannel/Marketplace = 404 ทุกเส้น):
+//    ZORT ไม่เปิดข้อมูลการ์ดสถานะ/การตั้งค่าทาง API ⇒ **ขึ้น "—" ทั้งหมด** · ห้ามเอาข้อมูลตัวซิงก์ของเราใส่แทน (ความหมายคนละอย่าง)
+//    ของเราที่มีจริง (?connections=1 ยิงตรวจสด) วางหลัง ⓘ พร้อมป้าย "สถานะการเชื่อมต่อของระบบเรา ไม่ใช่ของ ZORT"
+import { Suspense, useEffect, useState } from 'react'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+
+const เหตุ = 'ZORT ไม่เปิดข้อมูลการตั้งค่าการเชื่อมต่อทาง API — ดูที่ ZORT'
+interface Conn { name: string; zortName?: string | null; connected: boolean | null; detail?: string; lastChecked?: string; retired?: boolean; tokenExpiresAtUtc?: string | null; tokenExpired?: boolean | null; timedOut?: boolean }
+const การ์ด = ['นำเข้าข้อมูลสินค้า', 'อัพเดทรูปภาพสินค้า', 'เชื่อมต่อข้อมูลสินค้า', 'นำเข้าข้อมูลรายการขายย้อนหลัง'] as const
+
+function หัว({ รูป, children }: { รูป: string; children: string }) {
+  return (
+    <p className="flex items-center gap-[10px] text-[20px] font-semibold text-[#3e3e3e]">
+      <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">{รูป}</span>{children}
+    </p>
+  )
+}
+
+function เนื้อ() {
+  const ชื่อ = useSearchParams().get('name') ?? ''
+  const [c, setC] = useState<Conn | null | undefined>(undefined)
+  const [ผิด, setผิด] = useState('')
+  useEffect(() => {
+    let dead = false
+    fetch('/api/web/core?connections=1').then((r) => r.json()).then((j) => {
+      if (dead) return
+      const g = j?.groups && typeof j.groups === 'object' ? (Object.values(j.groups) as unknown[]).flat() as Conn[] : null
+      if (!g) { setผิด('ท่อไม่ส่งรายการเชื่อมต่อ'); setC(null); return }
+      setC(g.find((x) => x?.name === ชื่อ) ?? null)
+    }).catch((e) => { if (!dead) { setผิด(String(e instanceof Error ? e.message : e)); setC(null) } })
+    return () => { dead = true }
+  }, [ชื่อ])
+  const ป้ายชื่อ = (c?.zortName && c.zortName.trim()) || ชื่อ || '—'
+  return (
+    <div className="pt-[22px] pl-[24px] pr-[30px] pb-10" title={เหตุ}>
+      <Link href="/settings/connections" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ การเชื่อมต่อ</Link>
+      <div className="flex flex-wrap items-center gap-x-4 mt-[4px]">
+        <h1 className="text-[24px] leading-[36px] font-semibold text-[#3e3e3e]">{ชื่อ || '—'}</h1>
+        {/* เห็นเสมอ: เหตุที่ทุกช่องเป็น — */}
+        <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
+        <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className="ml-auto inline-flex items-center gap-1 text-[14px] text-[#868e96] cursor-not-allowed">🗑 ลบการเชื่อมต่อ</span>
+      </div>
+      {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
+      <div className="mt-[14px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center text-[16px] font-semibold text-[#3e3e3e]">({ป้ายชื่อ})</div>
+      <p className="mt-[14px] rounded-[6px] bg-[#fff4e5] px-[20px] py-[12px] text-[14px] text-[#e8590c]">หมายเหตุ : —</p>
+      <div className="mt-[14px] grid lg:grid-cols-2 gap-[20px]">
+        {การ์ด.map((t) => (
+          <div key={t} className="bg-white rounded-[6px] px-[20px] pt-[18px] pb-[22px]">
+            <div className="flex items-center justify-between mb-[14px]">
+              <หัว รูป="⇅">{t}</หัว>
+              <span title="ซิงค์ต้องสั่งที่ ZORT" className="h-[30px] px-3 inline-flex items-center gap-1 border border-[#adb5bd] rounded-[4px] text-[13px] text-[#3e3e3e] cursor-not-allowed">⟳ ซิงค์</span>
+            </div>
+            {['วันที่ดึงข้อมูล', 'ตั้งค่าตามเวลาที่กำหนดไว้', 'หมายเหตุ'].map((r) => (
+              <div key={r} className="flex items-center min-h-[30px] text-[14px] text-[#3e3e3e]">
+                <span className="w-[190px] shrink-0">{r}</span><span className="text-[#868e96]" title={เหตุ}>—</span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="mt-[34px] flex items-center justify-between">
+        <p className="text-[20px] font-semibold text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
+        <span title="แก้การตั้งค่าต้องทำที่ ZORT" className="inline-flex items-center gap-1 text-[14px] text-[#868e96] cursor-not-allowed">✎ แก้ไข</span>
+      </div>
+      <div className="mt-[14px] bg-white rounded-[6px] px-[20px] pt-[20px] pb-[26px] space-y-[26px]">
+        {['รายการสินค้าอัตโนมัติ', 'รายการขายอัตโนมัติ'].map((t) => (
+          <div key={t}>
+            <หัว รูป="▤">{t}</หัว>
+            <p className="mt-[10px] pl-[40px] text-[14px] text-[#868e96]" title={เหตุ}>—</p>
+          </div>
+        ))}
+      </div>
+      {/* ⓘ ของเราเอง — คนละความหมายกับการ์ดของ ZORT ข้างบน */}
+      {c && (
+        <div className="zort-note mt-[20px] bg-white rounded-[6px] px-[20px] py-[14px] text-[13px] text-[#3e3e3e]">
+          <p className="font-semibold">ⓘ สถานะการเชื่อมต่อของระบบเรา ไม่ใช่ของ ZORT (ยิงตรวจสดจากท่อ connections=1)</p>
+          <p className="mt-1">เชื่อมต่อ: {c.retired ? 'เลิกใช้แล้ว' : c.connected === true ? 'ใช้ได้' : c.connected === false ? 'ใช้ไม่ได้' : c.timedOut ? 'ตรวจไม่ทันเวลา (ไม่ได้แปลว่าพัง)' : 'ยังไม่มีตัวตรวจ'}
+            {c.tokenExpiresAtUtc ? ` · token หมดอายุ ${c.tokenExpiresAtUtc} (UTC)` : ''}{c.tokenExpired === true ? ' · หมดอายุแล้ว' : ''}{c.lastChecked ? ` · ตรวจล่าสุด ${c.lastChecked}` : ''}</p>
+          {c.detail && <p className="mt-1 text-[#868e96]">{c.detail}</p>}
+        </div>
+      )}
+      {ผิด && <p className="zort-note mt-2 text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}
+    </div>
+  )
+}
+
+export default function ConnectionDetail() {
+  return <Suspense fallback={null}><เนื้อ /></Suspense>
+}
