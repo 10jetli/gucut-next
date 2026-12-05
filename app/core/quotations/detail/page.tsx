@@ -279,11 +279,12 @@ function Inner() {
           </ZortLookFold>
 
           {/* ตรวจ 02:44: มี displayLines = ใช้ได้แม้ lines ว่าง/null */}
-          {!Array.isArray(d.displayLines) && (d.lines === null || d.lines === undefined) ? (
+          {/* ตรวจ 03:15 P2: displayLines ใช้ได้เฉพาะตารางโหมด ZORT — โหมดอื่นยังอิง lines ⇒ lines null ในโหมดอื่น = บอกว่าไม่ส่ง */}
+          {!(เหมือนZORT && Array.isArray(d.displayLines)) && (d.lines === null || d.lines === undefined) ? (
             <p className="text-[12.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2">
               ⏳ ZORT ไม่ส่งช่องบรรทัดสินค้ามากับใบนี้ — ไม่ใช่ว่าใบว่าง
             </p>
-          ) : (Array.isArray(d.displayLines) ? d.displayLines : d.lines ?? []).length === 0 ? (
+          ) : (เหมือนZORT && Array.isArray(d.displayLines) ? d.displayLines : d.lines ?? []).length === 0 ? (
             <p className="text-[12.5px] text-gray-400">ใบนี้ไม่มีบรรทัดสินค้า</p>
           ) : (
             <>

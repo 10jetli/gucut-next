@@ -123,6 +123,9 @@ async function forward(req: NextRequest, path: string[]) {
     const v = r.headers.get(safe)
     if (v) out.set(safe, v)
   }
+  /* 🔒 6 ธ.ค. (ตรวจ 03:15): ?contact=1 ส่งข้อมูลส่วนบุคคลลูกค้า/ผู้รับ (อ่านสดจาก ZORT) แต่ปลายทางไม่ตั้ง cache-control
+     ⇒ ท่อกลางบังคับ private,no-store เอง ไม่ให้เบราว์เซอร์/ตัวกลางเก็บไว้ */
+  if (req.nextUrl.searchParams.get('contact') === '1') out.set('cache-control', 'private, no-store')
 
   /* 🔒 เปิดให้เว็บของร้านเองเรียกข้ามโดเมนได้ — **เฉพาะชื่อในรายการ** (lib/origin-allow.ts)
      ชื่ออื่นจะไม่ได้หัวนี้ ⇒ เบราว์เซอร์กันไม่ให้อ่านคำตอบ */
