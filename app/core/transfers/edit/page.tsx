@@ -6,6 +6,7 @@
 // ค่า: /api/web/core?transfer= (ชุดเดียวกับหน้ารายละเอียด) + list=warehouses (ชื่อคลัง) — ช่องที่ท่อไม่ส่ง (อ้างอิง · หมายเหตุ) = ว่าง ไม่เดา
 // 🔴 ใบโอนเป็นของ ZORT — แก้ต้องเขียนกลับ ZORT (ดูอย่างเดียว) ⇒ ทุกช่องปิด + เตือนเห็นเสมอ
 import { Suspense, useEffect, useState, type ReactNode } from 'react'
+import { วันที่ZORT } from '@/lib/zort-date'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 
@@ -58,7 +59,7 @@ function เนื้อ() {
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[2px]">โอนสินค้า</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
-        <p className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">“—”/ว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี)</span></p>
+        <p data-zone="บรรทัดเตือนแก้จากจอนี้ไม่ได้ — ต่างโดยตั้งใจ (กติกาคำเตือนต้องเห็นเสมอ) · อนุมัติ CEO ใบ 1206-044137 · 6 ธ.ค. 2569 · ก้อนที่วัดได้ 1.13% (x352 y88) · ถอดพร้อมคำเตือนเมื่อหน้านี้แก้ได้จริง" className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">“—”/ว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี)</span></p>
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านใบโอนไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
       {d === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบใบโอน “{id || '—'}”</p>}
@@ -69,7 +70,7 @@ function เนื้อ() {
         <แถว ป้าย="ไป"><select disabled title={เหตุ} className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>{คลัง(d?.to) || '—'}</option></select></แถว>
         <แถว ป้าย="วันที่" สูง={54}>
           <span className="inline-flex">
-            <input disabled readOnly value={d?.date ?? ''} title={เหตุ} className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none bg-[#e9ecef]`} />
+            <input disabled readOnly value={วันที่ZORT(d?.date)} title={เหตุ} className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none bg-[#e9ecef]`} />
             <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] flex items-center justify-center text-[#868e96]" aria-hidden>✖</span>
             <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] rounded-r-[4px] flex items-center justify-center text-[#868e96]" aria-hidden>▦</span>
           </span>

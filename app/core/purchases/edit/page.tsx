@@ -8,6 +8,7 @@
 // ค่า: /api/web/core?purchase=&store= (ชุดเดียวกับหน้ารายละเอียด) — ช่องที่ท่อไม่ส่ง = ว่าง/“—” ไม่เดา
 // 🔴 รายการซื้อเป็นของ ZORT — แก้ต้องเขียนกลับ ZORT (ดูอย่างเดียว) ⇒ ทุกช่องปิด + เตือนเห็นเสมอ
 import { Suspense, useEffect, useState, type ReactNode } from 'react'
+import { วันที่ZORT } from '@/lib/zort-date'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 
@@ -80,7 +81,7 @@ function เนื้อ() {
           <หัว รูป="▤">ข้อมูล</หัว>
           <แถว ป้าย="ประเภท" สูง={40}><p className="pt-[9px] text-[13px] text-[#3e3e3e]">ซื้อสินค้าเข้า</p></แถว>
           <แถว ป้าย="รายการ" ต้องมี><input disabled readOnly value={s(d?.number)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
-          <แถว ป้าย="วันที่" ต้องมี สูง={54}>{ช่องวันที่(s(d?.poDate), เหตุ)}</แถว>
+          <แถว ป้าย="วันที่" ต้องมี สูง={54}>{ช่องวันที่(วันที่ZORT(d?.poDate), เหตุ)}</แถว>
           <แถว ป้าย="อ้างอิง"><input disabled readOnly value="" title="ท่อไม่ส่งเลขอ้างอิงของใบ" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
           <แถว ป้าย="ประเภทภาษี"><select disabled title="ท่อไม่ส่งประเภทภาษีของใบ" className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>—</option></select></แถว>
         </div>

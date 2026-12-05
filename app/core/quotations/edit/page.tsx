@@ -8,6 +8,7 @@
 // ค่า: /api/web/core?quotation= (ชุดเดียวกับหน้ารายละเอียด) — ช่องที่ท่อไม่ส่ง = ว่าง/“—” ไม่เดา
 // 🔴 ใบเสนอราคาเป็นของ ZORT — แก้ต้องเขียนกลับ ZORT (EditQuotation ตอบ Invalid ID ทุกแบบ · ดูหัวไฟล์ /new) ⇒ ทุกช่องปิด + เตือนเห็นเสมอ
 import { Suspense, useEffect, useState, type ReactNode } from 'react'
+import { วันที่ZORT } from '@/lib/zort-date'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 
@@ -78,7 +79,7 @@ function เนื้อ() {
           <แถว ป้าย="รายการ" ต้องมี><input disabled readOnly value={s(d?.number)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
           <แถว ป้าย="วันที่" ต้องมี สูง={54}>
             <span className="inline-flex">
-              <input disabled readOnly value={s(d?.date)} title={เหตุ} className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none bg-[#e9ecef]`} />
+              <input disabled readOnly value={วันที่ZORT(d?.date)} title={เหตุ} className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none bg-[#e9ecef]`} />
               <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] flex items-center justify-center text-[#868e96]" aria-hidden>✖</span>
               <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] rounded-r-[4px] flex items-center justify-center text-[#868e96]" aria-hidden>▦</span>
             </span>
