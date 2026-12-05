@@ -412,7 +412,7 @@ function Inner() {
               ฝั่งท่อขอ (16 ต.ค. 2569): **ห้ามเอายอดรวมใส่ช่องโกดัง** — ตรงวันนี้เพราะของอยู่โกดังเกือบหมด แล้วจะผิดเงียบวันย้ายของ */}
           {/* 📐 โหมด ZORT: วงกลมมูลค่าของหมวดรายคลัง จากท่อ warehousecatvalue ต่อคลัง (CEO ใบ 1205-211736) · ยอดรวมทุกคลังของเราหลัง ⓘ */}
           {เหมือนZORT && <div className="mb-4 lg:mb-0"><CategoryWarehousePieZ category={catName} /></div>}
-          <div className={`bg-white border border-gray-200 rounded-md px-4 py-3 mb-4 ${เหมือนZORT ? 'zort-note lg:col-span-2' : ''}`}>{/* ตรวจ 23:03 P3: เปิด ⓘ แล้วเต็มแถว ไม่เป็นช่องที่ 3 ข้างการ์ด */}
+          <div className={`bg-white border border-gray-200 rounded-md px-4 py-3 mb-4 ${เหมือนZORT ? 'zort-note lg:col-span-2 lg:!min-h-0' : ''}`}>{/* ตรวจ 23:03 P3: เปิด ⓘ แล้วเต็มแถว ไม่เป็นช่องที่ 3 ข้างการ์ด */}
             <p className="text-[14px] font-semibold text-gray-900">มูลค่าสินค้าคงเหลือ รายคลัง</p>
             <p className="text-[12.5px] text-gray-600 mt-1">
               รวมทุกคลัง <b>{NUM(cat?.zortValue) === null ? '—' : fmtMoney(cat!.zortValue as number)}</b> บาท (ค่าคัดจากจอ ZORT)

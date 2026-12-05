@@ -20,31 +20,7 @@ import { pipeText } from '@/components/ui/PipeNote'
 import { เหมือนZORT, แถบเลขหน้านิ่ง, ปุ่มเลขหน้านิ่ง } from '@/lib/โหมดเหมือนzort'
 
 
-/** สิทธิ์จริงของระบบ — ต้องตรงกับ middleware.ts เสมอ (แก้ที่โน่นต้องมาแก้ที่นี่)
- *  ⚠️ ห้ามเพิ่มแถวที่ middleware ไม่รู้จัก — ตารางนี้คือคำอธิบายของจริง ไม่ใช่ความตั้งใจ */
-const ROLES = [
-  {
-    name: 'Admin',
-    detail: 'เข้าได้ทุกหน้าในหลังร้าน รวมยอดขาย ต้นทุน คูปอง และการตั้งค่า',
-    who: 'เจ้าของร้าน (SITE_PASSWORD)',
-  },
-  {
-    name: 'พนักงาน',
-    detail: 'เข้าได้เฉพาะโอนสินค้า (/catalog) · จอรับคืนหน้าร้าน และ API ที่เกี่ยวข้อง — เปิดหน้าอื่นถูกพากลับ',
-    who: 'พนักงานรายคน (STAFF_PASS_1..8) · รหัสรวมรุ่นเก่า (STAFF_PASSWORD) · ผู้ใช้ที่เพิ่มจากหน้าเว็บแบบ "พนักงาน"',
-  },
-  {
-    /* เพิ่ม 14 ก.ย. 2569 · งานกระดาน t_mu1bkqy4 — ให้ครบสามชั้นเท่า ZORT
-       ⚠️ แถวนี้จะอยู่ที่นี่ได้ **ก็ต่อเมื่อ middleware รู้จักจริง** — ตารางนี้คือคำอธิบายของจริง
-          ไม่ใช่ความตั้งใจ · เทส scripts/tests/roles.test.mjs อ่านรายชื่อเส้นทางจาก middleware.ts
-          มาตรวจให้แล้วว่าตรงกัน */
-    name: 'บัญชี',
-    detail: 'เห็นเฉพาะหน้าการเงิน (ภาพรวมการเงิน · รายได้/รายจ่ายอื่น · โอนเงิน · กระเป๋าเงิน · '
-      + 'เอกสารบัญชี · รวมบิลทุกเจ้า · สะพาน PEAK) และ **แก้หรือบันทึกอะไรไม่ได้เลย** '
-      + '(กันด้วยเมธอด: คำสั่งที่ไม่ใช่ GET ถูกปฏิเสธทุกเส้น) — เปิดหน้าอื่นถูกพาไปหน้าการเงิน',
-    who: 'ผู้ใช้ที่เพิ่มจากหน้าเว็บแล้วเลือกชั้น "บัญชี" — ยังไม่มีช่อง env สำหรับชั้นนี้',
-  },
-]
+import { ROLES } from '@/lib/roles-table'
 
 export default function SettingsRolesPage() {
   return (
@@ -60,7 +36,7 @@ export default function SettingsRolesPage() {
           </span></>}
         actions={
           /* ผัง ZORT: ปุ่ม "เพิ่มสิทธิ์การใช้งานใหม่" — ของเราพาไปหน้าที่บอกตรง ๆ ว่าต้องแก้โค้ด */
-          <Link href="/core/soon/role-add"
+          <Link href="/core/settings-roles/new"
             className={HEAD_BTN}
             style={{ background: '#4165ed' }}>
             เพิ่มสิทธิ์การใช้งานใหม่
@@ -95,7 +71,7 @@ export default function SettingsRolesPage() {
                   {/* ZORT ตรงนี้เป็นลิงก์ "แก้ไข" — ของเราแก้ที่โค้ด บอกตรง ๆ ดีกว่าลิงก์ที่กดแล้วไปไหนไม่ได้ */}
                   {/* 📐 โหมด ZORT: ลิงก์ "แก้ไข" สีฟ้าแบบ ZORT (วัด DOM 30 พ.ย.) → หน้าที่บอกตรง ๆ ว่าสิทธิ์กำหนดในโค้ด */}
                   {เหมือนZORT
-                    ? <Link href="/core/soon/role-add" className="text-[14px] text-[#337ab7] hover:underline" title="สิทธิ์กำหนดใน middleware.ts — แก้ต้องแก้โค้ดแล้ว deploy">แก้ไข</Link>
+                    ? <Link href={`/core/settings-roles/edit?role=${encodeURIComponent(r.name)}`} className="text-[14px] text-[#337ab7] hover:underline" title="สิทธิ์กำหนดใน middleware.ts — แก้ต้องแก้โค้ดแล้ว deploy">แก้ไข</Link>
                     : <span className="text-[11.5px] text-gray-400" title="สิทธิ์กำหนดใน middleware.ts — แก้ต้องแก้โค้ดแล้ว deploy">
                     กำหนดในโค้ด
                   </span>}

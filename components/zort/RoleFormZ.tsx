@@ -1,0 +1,101 @@
+'use client'
+// ฟอร์มสิทธิ์การใช้งานแบบ ZORT — ใช้ร่วม /core/settings-roles/new (`/Setting/AddUserRole`) กับ /edit (`/Setting/EditUserRole`)
+// ผังวัดจาก DOM ZORT 5 ธ.ค. 2569 (zort-ui/20261205/aur.png · eur.png · eur-form.txt):
+//   การ์ดกว้าง 900 · ป้ายหมวดชิดขวาคอลัมน์ 223 (x235) · วิทยุ x473/550/647 · หมวดห่าง 68 มีเส้นคั่น
+//   เลือก "ทั้งหมด" ⇒ ใต้หมวดกางกล่องสิทธิ์ย่อย (x473 กว้าง 637 · หัวกล่องเทา · แถวห่าง 27 · ย่อยเยื้อง 30)
+// 🔴 สิทธิ์ของระบบเรากำหนดในโค้ด (middleware.ts) — ฟอร์มนี้ **ปิดทุกช่อง** + บรรทัดเตือนเห็นเสมอ ไม่ส่งอะไรออก
+import Link from 'next/link'
+import type { ReactNode } from 'react'
+import { ผังสิทธิ์ZORT, type แถวย่อยZ } from '@/lib/zort-role-tree'
+
+const ตัวเลือกที่สาม: Record<string, string> = {
+  'ใบเสนอราคา': 'ดูรายการเท่านั้น', 'รายการขาย': 'ดูรายการเท่านั้น', 'รายการรับคืน': 'ดูรายการเท่านั้น', 'รายการซื้อ': 'ดูรายการเท่านั้น',
+  'หน้าสินค้าและหมวดหมู่': 'ดูข้อมูลเท่านั้น', 'หน้าคลังสินค้า': 'บางส่วน', 'หน้าโอนสินค้า': 'ดูข้อมูลเท่านั้น',
+  'หน้าผู้ติดต่อ': 'ดูข้อมูลเท่านั้น', 'การเงินพื้นฐาน': 'บางส่วน', 'ตั้งค่า': 'บางส่วน',
+}
+
+function หัว({ รูป, children }: { รูป: string; children: string }) {
+  return (
+    <p className="flex items-center gap-[10px] h-[30px] text-[16px] font-semibold text-[#3e3e3e]">
+      <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">{รูป}</span>
+      {children}
+    </p>
+  )
+}
+
+/** ดูปิด = หน้าตาปิด (เทา) แบบจอแก้ไขของ ZORT · ไม่ปิด = หน้าตาปกติแบบจอเพิ่มของ ZORT แต่ยังกดไม่ได้ (ไม่รับเมาส์/คีย์บอร์ด) */
+function ตัวเลือก({ ป้าย, ชนิด = 'radio', เลือก, เหตุ, className = '', ดูปิด = true }: { ป้าย: string; ชนิด?: 'radio' | 'checkbox'; เลือก?: boolean; เหตุ: string; className?: string; ดูปิด?: boolean }) {
+  return (
+    <label className={`inline-flex items-center gap-[10px] h-[23px] text-[16px] text-[#3e3e3e] cursor-not-allowed whitespace-nowrap ${className}`} title={เหตุ}>
+      <input type={ชนิด} disabled={ดูปิด} aria-disabled checked={!!เลือก} readOnly tabIndex={-1} className="w-[13px] h-[13px] accent-[#4165ed] pointer-events-none" />{ป้าย}
+    </label>
+  )
+}
+
+/** กล่องสิทธิ์ย่อยของหมวด — กลุ่ม (ป้ายซ้าย x471 + ตัวเลือกขวา x592) เรียงตาม ZORT */
+function กล่องย่อย({ หัว: ชื่อหัว, แถว, ติ๊ก, เหตุ }: { หัว: string; แถว: แถวย่อยZ[]; ติ๊ก: boolean; เหตุ: string }) {
+  const ชุด: ReactNode[] = []
+  let ป้ายกลุ่ม: string | null = null; let วิทยุแรกของกลุ่ม = true
+  แถว.forEach((r, i) => {
+    if ('กลุ่ม' in r) { ป้ายกลุ่ม = r.กลุ่ม; วิทยุแรกของกลุ่ม = true; return }
+    const เลือก = ติ๊ก && (r.ชนิด === 'ติ๊ก' || วิทยุแรกของกลุ่ม) /* ทั้งหมด = ติ๊กทุกช่อง · วิทยุเลือกตัวแรก (แสดงทั้งหมด) แบบ ZORT */
+    if (r.ชนิด === 'วิทยุ') วิทยุแรกของกลุ่ม = false
+    if (r.ขวา) {
+      ชุด.push(<div key={i} className="flex h-[27px]"><span className="w-[121px] -ml-[2px] text-[16px] text-[#3e3e3e] leading-[23px]">{ป้ายกลุ่ม ?? ''}</span><ตัวเลือก ป้าย={r.ป้าย} ชนิด="radio" เลือก={เลือก} เหตุ={เหตุ} /></div>)
+      ป้ายกลุ่ม = null
+    } else {
+      ชุด.push(<div key={i} className={`h-[27px] ${r.ย่อย ? 'pl-[30px]' : ''}`}><ตัวเลือก ป้าย={r.ป้าย} ชนิด={r.ชนิด === 'ติ๊ก' ? 'checkbox' : 'radio'} เลือก={เลือก} เหตุ={เหตุ} /></div>)
+    }
+  })
+  return (
+    <div className="border border-[#dee2e6] rounded-[4px] px-[12px] pt-[10px] pb-[12px] mt-[10px] first:mt-0">
+      <p className="text-[14px] leading-[24px] text-[#868e96]">{ชื่อหัว}</p>
+      {ชุด}
+    </div>
+  )
+}
+
+/** เต็ม = สิทธิ์นี้เข้าได้ทุกอย่างจริง (Admin) ⇒ แสดง "ทั้งหมด" + ติ๊กครบแบบ ZORT
+ *  ไม่เต็ม/ไม่รู้ = ไม่เลือกอะไรเลย (ไม่เดาว่าสิทธิ์เราเท่ากับช่องไหนของ ZORT) */
+export default function RoleFormZ({ หัวเรื่อง, ชื่อสิทธิ์ = '', เต็ม, เหตุ, ค่าตั้งต้นไม่มี, ดูปิด = true }: { หัวเรื่อง: string; ชื่อสิทธิ์?: string; เต็ม?: boolean; เหตุ: string; ค่าตั้งต้นไม่มี?: boolean; ดูปิด?: boolean }) {
+  return (
+    <div className="pb-10 pt-[22px] pl-[24px]" title={เหตุ}>{/* DOM ZORT: หัว x230 y83 · การ์ด x230 · เนื้อใน x266 */}
+      <Link href="/core/settings-roles" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ สิทธิ์การใช้งาน</Link>
+      <h1 className="text-[30px] leading-[30px] font-semibold text-[#3e3e3e] mt-[1px]">{หัวเรื่อง}</h1>
+      {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
+      <p className="text-[12px] text-amber-800 mt-1">⚠️ {เหตุ}</p>
+      <div className="mt-[8px] w-full max-w-[900px] bg-white rounded-[6px] pl-[36px] pr-[25px] pt-[18px] pb-[24px] overflow-x-auto">
+        <div className="min-w-[640px]">
+          <หัว รูป="ⓘ">ข้อมูลรายละเอียด</หัว>
+          <div className="flex items-center mt-[17px] h-[40px]">
+            <span className="w-[199px] pr-[15px] text-right text-[16px] font-semibold text-[#3e3e3e]">ชื่อสิทธิ์การใช้งาน<span className="text-red-500">*</span></span>
+            <input disabled readOnly value={ชื่อสิทธิ์} title={เหตุ} className={`w-[330px] h-[40px] border border-[#ced4da] rounded-[4px] px-3 text-[14px] cursor-not-allowed ${ชื่อสิทธิ์ ? 'bg-[#e9ecef]' : 'bg-white'}`} />
+          </div>
+          <div className={ชื่อสิทธิ์ || เต็ม ? 'mt-[31px]' : 'mt-[47px]'}><หัว รูป="👁">กำหนดสิทธิ์ต่างๆ</หัว></div>
+          <div className="mt-[2px]">
+            {ผังสิทธิ์ZORT.map((หมวด, i) => {
+              const ที่สาม = ตัวเลือกที่สาม[หมวด.ชื่อ]
+              return (
+                <div key={หมวด.ชื่อ} className={`relative pt-[20px] ${เต็ม && หมวด.กล่อง.length ? 'pb-[17px]' : 'pb-[24px]'} ${i < ผังสิทธิ์ZORT.length - 1 ? 'border-b border-[#e9ecef]' : ''}`}>
+                  <span className="absolute -left-[31px] top-[20px] w-[223px] pr-[15px] text-right text-[16px] font-semibold text-[#3e3e3e] leading-[23px]">{หมวด.ชื่อ}</span>
+                  <div className="flex gap-[30px] pl-[207px] h-[23px]">
+                    <ตัวเลือก ป้าย="ไม่มี" เลือก={!เต็ม && !!ค่าตั้งต้นไม่มี} เหตุ={เหตุ} ดูปิด={ดูปิด} />
+                    <ตัวเลือก ป้าย="ทั้งหมด" เลือก={!!เต็ม} เหตุ={เหตุ} ดูปิด={ดูปิด} />
+                    {ที่สาม && <ตัวเลือก ป้าย={ที่สาม} เหตุ={เหตุ} ดูปิด={ดูปิด} />}
+                  </div>
+                  {เต็ม && หมวด.กล่อง.length > 0 && (
+                    <div className="ml-[207px] mt-[14px] max-w-[637px]">
+                      {หมวด.กล่อง.map((ก) => <กล่องย่อย key={ก.หัว} หัว={ก.หัว} แถว={ก.แถว} ติ๊ก เหตุ={เหตุ} />)}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+          <button type="button" disabled title={เหตุ}
+            className={`ml-[207px] mt-[21px] w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed ${ดูปิด ? 'opacity-60' : ''}`}>บันทึก</button>
+        </div>
+      </div>
+    </div>
+  )
+}
