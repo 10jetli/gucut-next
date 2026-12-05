@@ -15,7 +15,9 @@ const เหตุ = 'รายการขายเป็นของ ZORT — 
 const ช่อง = 'h-[38px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[13px] text-[#3e3e3e] placeholder:text-[#adb5bd] cursor-not-allowed'
 interface Order {
   number?: string; channel?: string; amount?: number; customer?: string; order_date?: string
-  bill_discount?: number | null; ship_amount?: number | null; ship_channel?: string | null; ship_name?: string | null
+  bill_discount?: number | null; ship_amount?: number | null
+  /** ท่อเพิ่ม 6 ธ.ค. (CEO ใบ 1206-004714): voucheramount ของ ZORT = ช่อง "รายได้จาก Platform" · มีเครื่องหมาย · null = ไม่รู้ */
+  voucher_amount?: number | null; ship_channel?: string | null; ship_name?: string | null
   tracking_no?: string | null; ship_date?: string | null; warehouse_code?: string | null
 }
 interface Item { sku?: string; name?: string; qty?: number; amount?: number; discount?: number | null }
@@ -66,6 +68,12 @@ function เนื้อ() {
   }, [id])
   const กลับ = id ? `/core/sales/detail?id=${encodeURIComponent(id)}` : '/core/sales'
   const บรรทัด = items ?? []
+  /* 📏 ส่วนลดบนจอ ZORT = bill_discount + voucher_amount — เทียบจอ ZORT จริง 3 ใบ 6 ธ.ค. (Lazada 7/−7 → ว่าง · 35/−35 → ว่าง · Shopee 0/+2900 → 2,900)
+     ตัวใดตัวหนึ่ง null/ไม่มี = ไม่รู้ ("—") · ผลเป็น 0 = ช่องว่างแบบ ZORT */
+  const ส่วนลดจอ = typeof o?.bill_discount === 'number' && typeof o?.voucher_amount === 'number' ? o.bill_discount + o.voucher_amount : null
+  /* ก่อนภาษี/ภาษี = สุทธิ ÷ 1.07 (ราคารวมภาษีแล้ว) — ตรงจอ ZORT ทั้งสองใบที่เทียบ (30 → 28.04/1.96 · 14,580 → 13,626.17/953.83) · กติกาเดียวกับหน้ารายละเอียด */
+  const ก่อนภาษี = typeof o?.amount === 'number' ? Math.round(o.amount / 1.07 * 100) / 100 : null
+  const ภาษี = typeof o?.amount === 'number' && ก่อนภาษี !== null ? Math.round((o.amount - ก่อนภาษี) * 100) / 100 : null
   return (
     <div className="pt-[22px] pl-[24px] pr-[30px] pb-10" title={เหตุ}>
       <Link href={กลับ} className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
@@ -134,10 +142,14 @@ function เนื้อ() {
             <แถว ป้าย="หมายเหตุ" กว้างป้าย={146} สูง={140}><textarea disabled readOnly value="" title="ท่อไม่ส่งหมายเหตุของใบ" className="w-full max-w-[409px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
           </div>
           <div className="text-[14px] text-[#3e3e3e]">
-            <div className="flex items-center justify-end gap-4 h-[46px]"><span className="font-semibold">ส่วนลด</span><input disabled readOnly value={o?.bill_discount == null ? '—' : เงิน(o.bill_discount)} title={o?.bill_discount == null ? 'ไม่รู้ส่วนลดท้ายบิล (ไม่ใช่ 0)' : เหตุ} className={`${ช่อง} w-[251px] text-right`} /></div>
+            <div className="flex items-center justify-end gap-4 h-[46px]"><span className="font-semibold">ส่วนลด</span><input disabled readOnly value={ส่วนลดจอ === null ? '—' : ส่วนลดจอ === 0 ? '' : เงิน(ส่วนลดจอ)} placeholder="จำนวนเงิน หรือ %" title={ส่วนลดจอ === null ? 'ไม่รู้ (ท่อยังไม่ส่งส่วนลดหรือรายได้จาก Platform ของใบนี้ — ไม่ใช่ 0)' : `ส่วนลดท้ายบิล ${เงิน(o?.bill_discount)} + รายได้จาก Platform ${เงิน(o?.voucher_amount)} (สูตรตามจอ ZORT)`} className={`${ช่อง} w-[251px] text-right`} /></div>
             <div className="flex items-center justify-end gap-4 h-[46px]"><span className="font-semibold">ค่าส่ง <span className="text-[12px] font-normal text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span></span><input disabled readOnly value={o?.ship_amount == null ? '—' : เงิน(o.ship_amount)} title={o?.ship_amount == null ? 'ไม่รู้ค่าส่ง (ไม่ใช่ 0)' : เหตุ} className={`${ช่อง} w-[251px] text-right`} /></div>
-            {['รายได้จาก Platform', 'มูลค่ารวมก่อนภาษี', 'ภาษีมูลค่าเพิ่ม (7%)'].map((t) => (
-              <div key={t} className="flex justify-end gap-4 h-[30px] items-center"><span className="font-semibold">{t}</span><span className="w-[251px] text-right pr-3" title="ท่อรายใบยังไม่ส่งช่องนี้">—</span></div>
+            {([
+              ['รายได้จาก Platform', typeof o?.voucher_amount === 'number' ? o.voucher_amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—', o?.voucher_amount == null ? 'ไม่รู้ (ใบที่ซิงก์ก่อน 5 ธ.ค. ยังไม่มีค่านี้ — ไม่ใช่ 0)' : 'voucheramount ของ ZORT'],
+              ['มูลค่ารวมก่อนภาษี', เงิน(ก่อนภาษี), 'คิดจาก มูลค่ารวมสุทธิ ÷ 1.07 (ราคารวมภาษีแล้ว)'],
+              ['ภาษีมูลค่าเพิ่ม (7%)', เงิน(ภาษี), 'คิดจาก มูลค่ารวมสุทธิ − มูลค่าก่อนภาษี'],
+            ] as const).map(([t, v, h]) => (
+              <div key={t} className="flex justify-end gap-4 h-[30px] items-center"><span className="font-semibold">{t}</span><span className="w-[251px] text-right pr-3" title={h}>{v}</span></div>
             ))}
             <div className="mt-[12px] ml-auto max-w-[590px] h-[54px] bg-[#e9ecef] flex items-center justify-end gap-6 pr-3">
               <span className="font-semibold">มูลค่ารวมสุทธิ</span><span className="w-[251px] text-right text-[22px] font-semibold">{เงิน(o?.amount)}</span>
