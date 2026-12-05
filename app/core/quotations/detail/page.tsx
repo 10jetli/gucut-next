@@ -331,13 +331,13 @@ function Inner() {
                       <p className="text-[14px] text-[#868e96]">หมายเหตุ</p>
                       <p className="text-[14px] text-gray-300 cursor-help" title="ท่อยังไม่ส่งหมายเหตุของใบมา — ไม่ใช่ว่าไม่มี">—</p>
                     </div>
-                    <div className="text-[16px] text-[#3e3e3e]">
-                      <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[120px] text-right">{ยอดจำนวน(d.lines)}</span></div>
-                      <div className="flex justify-end gap-10 py-[15px]"><span>ส่วนลด</span><span className="w-[120px] text-right">{เงินหรือขีด(d.discountAmount)}</span></div>
+                    <div className="text-[16px] text-[#3e3e3e]">{/* 5 ธ.ค. ภาพ ZORT: ป้ายชิดขวาที่ ~x1100 (ช่องค่ากว้าง 250) */}
+                      <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[250px] text-right">{ยอดจำนวน(d.lines)}</span></div>
+                      <div className="flex justify-end gap-10 py-[15px]"><span>ส่วนลด</span><span className="w-[250px] text-right">{เงินหรือขีด(d.discountAmount)}</span></div>
                       {/* ตรวจ 13:32 P2: ภาษี/ค่าส่ง — ZORT โชว์เมื่อมีค่า · 0 = ไม่โชว์แบบ ZORT · ท่อไม่ส่ง = ขีดพร้อมเหตุ (ไม่ทำให้หายเงียบ) */}
-                      {!(typeof d.vatAmount === 'number' && d.vatAmount === 0) && <div className="flex justify-end gap-10 py-[15px]"><span>ภาษีมูลค่าเพิ่ม</span><span className="w-[120px] text-right">{เงินหรือขีด(d.vatAmount)}</span></div>}
-                      {!(typeof d.shippingAmount === 'number' && d.shippingAmount === 0) && <div className="flex justify-end gap-10 py-[15px]"><span>ค่าขนส่ง</span><span className="w-[120px] text-right">{เงินหรือขีด(d.shippingAmount)}</span></div>}
-                      <div className="flex justify-end gap-10 py-3 px-4 mt-1 bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[120px] text-right">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
+                      {!(typeof d.vatAmount === 'number' && d.vatAmount === 0) && <div className="flex justify-end gap-10 py-[15px]"><span>ภาษีมูลค่าเพิ่ม</span><span className="w-[250px] text-right">{เงินหรือขีด(d.vatAmount)}</span></div>}
+                      {!(typeof d.shippingAmount === 'number' && d.shippingAmount === 0) && <div className="flex justify-end gap-10 py-[15px]"><span>ค่าขนส่ง</span><span className="w-[250px] text-right">{เงินหรือขีด(d.shippingAmount)}</span></div>}
+                      <div className="flex justify-end gap-10 py-3 px-4 mt-1 bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[250px] text-right">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
                     </div>
                   </div>
                 </div>
