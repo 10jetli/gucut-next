@@ -16,7 +16,7 @@ export function ไอคอนขั้น({ i, สี, ขนาด = 22 }: { 
 
 export default function StepperZ({ steps, at }: { steps: readonly string[]; at: number }) {
   return (
-    <div className="bg-white rounded-[6px] py-3 mb-[38px] flex justify-center">
+    <div className="bg-white rounded-[6px] mt-px py-[11px] mb-[30px] flex justify-center">{/* 5 ธ.ค. วัดภาพ ZORT 11+15: การ์ด y125–223 (สูง 98) · ห่างการ์ดหลัก 30 */}
       <div className="flex items-start w-full max-w-[540px]">
         {steps.map((s, i) => (
           <div key={s} className="flex items-start flex-1 last:flex-none">
