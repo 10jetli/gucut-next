@@ -73,7 +73,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
 
   const ต่อหน้า = 4
   const หน้าทั้งหมด = Math.max(1, Math.ceil(ชุด.length / ต่อหน้า))
-  const W = 560, H = 280, L = 50, R = 20, T = 40, B = 46
+  const W = 560, H = 304, L = 50, R = 20, T = 64, B = 46 /* 5 ธ.ค.: ป้ายเส้นขึ้น 23 (ภาพ REA ป้าย y376 · เส้น 1M y402) — ระยะกราฟเดิม */
   const max = Math.max(1, ...ชุด.flatMap((s) => s.ค่า))
   const ขั้น = ขั้นแกน(max)
   const ยอด = Math.ceil(max / ขั้น) * ขั้น
@@ -83,7 +83,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
 
   return (
     <div className="space-y-[30px]">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[30px]">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-[30px] items-start">{/* ZORT: การ์ดกราฟ 425 · การ์ดยอดขาย 406 สูงไม่เท่ากัน */}
         <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a]">
           <ZortCardTitle รูป="฿">{หัว}</ZortCardTitle>
           {เหตุ ? (
@@ -93,18 +93,18 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
           ) : ชุด.length === 0 ? (
             <p className="mt-6 text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มียอดขาย{แกน === 'warehouse' ? 'ของคลังใด' : 'ของช่องทางในกลุ่มนี้'}</p>
           ) : (
-            <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-[33px] font-['Lato','Boon',sans-serif]" role="img" aria-label={`กราฟ${หัว}รายเดือน`}>
+            <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-[4px] font-['Lato','Boon',sans-serif]" role="img" aria-label={`กราฟ${หัว}รายเดือน`}>
               {ชุด.slice(หน้า * ต่อหน้า, หน้า * ต่อหน้า + ต่อหน้า).map((s, i) => (
-                <g key={s.n} transform={`translate(${L + 10 + i * 105},14)`}>
+                <g key={s.n} transform={`translate(${L + 10 + i * 105},39)`}>
                   <line x1={0} x2={22} y1={0} y2={0} stroke={s.สี} strokeWidth={2} /><circle cx={11} cy={0} r={3} fill={s.สี} />
                   <text x={27} y={4} className="fill-[#3e3e3e] text-[11px]">{s.n.length > 12 ? `${s.n.slice(0, 12)}…` : s.n}<title>{s.n}</title></text>
                 </g>
               ))}
               {หน้าทั้งหมด > 1 && (
                 <g className="cursor-pointer select-none">
-                  <text x={W - 62} y={18} className={`text-[12px] ${หน้า > 0 ? 'fill-[#4165ed]' : 'fill-gray-300'}`} onClick={() => setหน้า((h) => Math.max(0, h - 1))}>◀</text>
-                  <text x={W - 46} y={18} className="fill-[#4165ed] text-[11px]">{หน้า + 1}/{หน้าทั้งหมด}</text>
-                  <text x={W - 24} y={18} className={`text-[12px] ${หน้า < หน้าทั้งหมด - 1 ? 'fill-[#4165ed]' : 'fill-gray-300'}`} onClick={() => setหน้า((h) => Math.min(หน้าทั้งหมด - 1, h + 1))}>▶</text>
+                  <text x={W - 62} y={43} className={`text-[12px] ${หน้า > 0 ? 'fill-[#4165ed]' : 'fill-gray-300'}`} onClick={() => setหน้า((h) => Math.max(0, h - 1))}>◀</text>
+                  <text x={W - 46} y={43} className="fill-[#4165ed] text-[11px]">{หน้า + 1}/{หน้าทั้งหมด}</text>
+                  <text x={W - 24} y={43} className={`text-[12px] ${หน้า < หน้าทั้งหมด - 1 ? 'fill-[#4165ed]' : 'fill-gray-300'}`} onClick={() => setหน้า((h) => Math.min(หน้าทั้งหมด - 1, h + 1))}>▶</text>
                 </g>
               )}
               {[0, 1, 2, 3, 4].map((k) => ยอด * k / 4).map((v, i) => (
@@ -124,7 +124,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             </svg>
           )}
           {/* ภาพ REA 1 ธ.ค.: ใต้กราฟ ซ้าย = ไอคอนชนิดกราฟ · ขวา = กลุ่มปุ่มช่วงเวลา · ท่อส่งยอดเป็นรายเดือนเท่านั้น ⇒ เดือนใช้ได้ ที่เหลือปิดพร้อมเหตุ */}
-          <div className="flex items-center justify-between mt-[28px]">{/* 5 ธ.ค. วัดภาพ REA คลัง: หัวการ์ด→ป้ายเส้น 63 · ป้ายแกนเวลา→แถวปุ่ม 72 · การ์ดสูง ~425 */}
+          <div className="flex items-center justify-between mt-[28px]">{/* 5 ธ.ค. วัดภาพ REA คลัง: หัวการ์ด→ป้ายเส้น 63 · ป้ายแกนเวลา→แถวปุ่ม 66 · การ์ด 280–705 (สูง 425) */}
             <div className="flex items-center gap-1">
               <span className="w-7 h-7 grid place-items-center" title="กราฟเส้น"><ไอคอนZ k="↗" size={16} color="#4165ed" /></span>
               <span className="w-7 h-7 grid place-items-center opacity-40 cursor-not-allowed" title="กราฟแท่ง — ยังไม่มีในแท็บนี้"><ไอคอนZ k="▥" size={16} color="#4165ed" /></span>
@@ -137,7 +137,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             </div>
           </div>
         </section>
-        <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a]">
+        <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[406px]">
           <ZortCardTitle รูป="฿">ยอดขาย</ZortCardTitle>
           <p className="mt-8 text-center font-['Lato','Boon',sans-serif] text-[40px] font-semibold text-[#337ab7]">{รวม.toLocaleString('th-TH', { maximumFractionDigits: 2 })}</p>
           <p className="zort-note text-center text-[11.5px] text-gray-400 mt-2">ยอดรวมของช่องทางที่แสดงในแท็บนี้ · การ์ดนี้ในจอ ZORT โหลดด้วยคำขอ POST ที่ระบบเรากันไว้ จึงยังเทียบเนื้อในไม่ได้</p>

@@ -1011,6 +1011,7 @@ export default function SalesReportPage() {
         </div>
       )}
 
+      {เหมือนZORT && <div className="h-[6px]" aria-hidden />}{/* 5 ธ.ค. ภาพ ZORT ใหม่: แถบแท็บ+การ์ดต่ำกว่าเรา 6 (ทุกแท็บ) */}
       <Tabs
         tabs={[
           { id: 'all', label: 'ทั้งหมด' },
@@ -1026,11 +1027,11 @@ export default function SalesReportPage() {
       {loading && !report && <LoadingState />}
 
       {report && (
-        <div className={`space-y-4 ${เหมือนZORT ? 'mt-[30px]' : 'mt-4'}`}>{/* ZORT (ภาพ 29 พ.ย.): แท็บ→การ์ด ห่าง ~30 */}
+        <div className={`${เหมือนZORT ? 'space-y-[30px] mt-[30px]' : 'space-y-4 mt-4'}`}>{/* ZORT (ภาพ 29 พ.ย.): แท็บ→การ์ด ห่าง ~30 */}
           {tab === 'all' && (
             <>
               {/* สองการ์ดคู่กันแบบ ZORT: สรุปยอดขายรวม | รายงาน (กราฟ) */}
-              <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px]' : 'grid grid-cols-1 lg:grid-cols-2 gap-4'}>
+              <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] [&>*]:min-h-[436px]' : 'grid grid-cols-1 lg:grid-cols-2 gap-4'}>
                 <Card>
                   {/* ⑧ ไอคอนวงกลมหน้าหัวข้อ + ③ dropdown มุมขวาบนของกล่อง (สเปกข้อ 3 กับ 8) */}
                   <div className="flex items-center justify-between gap-2 mb-2">
@@ -1049,7 +1050,7 @@ export default function SalesReportPage() {
                     ช่วง={report ? `${thaiDate(report.range.from)} – ${thaiDate(report.range.to)}` : undefined} />
                   </div>
                   {/* 📐 ZORT วางยอดกลางการ์ดสูง (ภาพ /Dashboard/SalesReport 30 พ.ย. 2569) */}
-                  <div className={`flex flex-col items-center justify-center ${เหมือนZORT ? 'pt-[90px] pb-8' : 'py-8'}`}>
+                  <div className={`flex flex-col items-center justify-center ${เหมือนZORT ? 'pt-[138px] pb-8' : 'py-8'}`}>
                     {/* 🔴 **ท่อไม่ส่งตัวเลขมา ≠ ยอดเป็นศูนย์** (เจอด้วยท่อปลอมโหมด partialgood 16 ก.ย. 2569)
                         เดิมจอเขียน "0 ใบ · เฉลี่ยใบละ 0 บาท" เมื่อ `totals` ขาดช่อง
                         ⇒ ยืนยันเลข 0 เป็นข้อเท็จจริงทั้งที่แค่ยังไม่รู้ · เลข 0 บนจอเงินคือเลขที่แพงที่สุด
