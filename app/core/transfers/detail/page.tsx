@@ -311,7 +311,8 @@ function Inner() {
             <>
               <section className="bg-white rounded-[6px] px-5 py-5 mb-[30px]">
                 <ZortCardTitle รูป="⇄">การโอนสินค้า</ZortCardTitle>
-                <span className={`inline-block mt-4 rounded-[24px] px-3 py-0.5 text-[13px] ${PILL_ZORT_CLASS(d.status === 'Success' ? 'green' : 'orange')}`}>{zortWord(TRANSFER_STATUS, d.status).text || '—'}</span>
+                {/* ตรวจ 22:33 P3: สำเร็จ=เขียว · ยกเลิก=แดง · ไม่มีสถานะ=เทา · อื่น=ส้ม */}
+                <span className={`inline-block mt-4 rounded-[24px] px-3 py-0.5 text-[13px] ${PILL_ZORT_CLASS(d.status === 'Success' ? 'green' : !d.status ? 'gray' : /void|cancel/i.test(d.status) ? 'red' : 'orange')}`}>{zortWord(TRANSFER_STATUS, d.status).text || '—'}</span>
                 <div className="flex items-center justify-between mt-3 h-[52px] px-4 bg-[#e9ecef] rounded text-[14px] text-[#3e3e3e]">
                   <span>{d.date ? thaiDate(d.date) : '—'} <span className="text-[10px]">▾</span></span>
                   <button type="button" disabled title="พิมพ์ใบโอนรายครั้ง — ยังไม่มีในจอนี้" className="h-[26px] px-2 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">พิมพ์</button>

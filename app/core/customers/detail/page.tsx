@@ -325,27 +325,39 @@ function Inner() {
           {/* 📐 โหมด ZORT (ภาพ /Contact/ContactDetail 5 ธ.ค.): การ์ดขวาของแถวบน = "ยอดขาย รายสินค้า" วงกลม — จาก d.products.rows ชุดเดียวกับตาราง
                 ⚠️ ท่อส่ง 20 อันดับแรก ⇒ วงกลมคิด % จากชุดที่ได้ และเขียนบอกเมื่อทั้งหมดมีมากกว่านั้น · ไม่มีข้อมูล = เขียนเหตุ */}
           {เหมือนZORT && (() => {
-            const rows = (d?.products?.rows ?? []).filter((r) => typeof r.amount === 'number' && r.amount > 0)
-            const สี = ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa', '#ef7d32', '#6b7280', '#5ec2e6', '#e57fb7']
-            const สีที่ = (i: number) => (i < สี.length ? สี[i] : `hsl(${Math.round((i * 137.508) % 360)} 65% 62%)`)
+            /* ตรวจ 22:33 P2/P3: ตัวเลือกรายสินค้า/รายหมวดหมู่ เปลี่ยนวงกลมจริง · ชิ้นวง 9 อันดับ + "อื่น ๆ" (ฐาน % เดียวกับป้าย)
+               · แถวที่ไม่รู้ยอด นับแล้วบอก · ท่อตัดรายการ (count > ที่ส่งมา) บอกเสมอ · ไม่มีข้อมูล ≠ ไม่มียอด */
+            const หมวด = tab === 'หมวดหมู่'
+            const ดิบ: { key: string; ป้าย: string; amount: number | undefined }[] = หมวด
+              ? (d?.products?.byCategory ?? []).map((r, i) => ({ key: `${r.category ?? i}`, ป้าย: r.category || 'ไม่มีหมวดหมู่', amount: r.amount }))
+              : (d?.products?.rows ?? []).map((r, i) => ({ key: `${r.sku ?? i}`, ป้าย: `${r.sku ?? ''} ${r.name ?? ''}`.trim() || '—', amount: r.amount }))
+            const ไม่รู้ยอด = ดิบ.filter((r) => typeof r.amount !== 'number').length
+            const rows = ดิบ.filter((r) => typeof r.amount === 'number' && (r.amount as number) > 0).sort((a, b) => (b.amount as number) - (a.amount as number))
+            const สี = ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa', '#ef7d32', '#6b7280', '#5ec2e6']
             const รวม = rows.reduce((a, r) => a + (r.amount as number), 0)
+            const ชิ้น = rows.length > 10 ? [...rows.slice(0, 9), { key: '__อื่น', ป้าย: `อื่น ๆ (${rows.length - 9} รายการ)`, amount: rows.slice(9).reduce((a, r) => a + (r.amount as number), 0) }] : rows
+            const สีที่ = (i: number, k: string) => (k === '__อื่น' ? '#ced4da' : สี[i % สี.length])
+            const ตัด = !หมวด && typeof d?.products?.count === 'number' && d.products.count > (d.products.rows?.length ?? 0)
+            const ไม่มีข้อมูล = !d?.products || (หมวด ? !Array.isArray(d.products.byCategory) : !Array.isArray(d.products.rows))
             return (
               <section className={`${DL_CARD} min-h-[396px]`}>
-                <div className="flex items-center justify-between"><ZortCardTitle รูป="↗">ยอดขาย รายสินค้า</ZortCardTitle>
+                <div className="flex items-center justify-between"><ZortCardTitle รูป="↗">{หมวด ? 'ยอดขาย รายหมวดหมู่' : 'ยอดขาย รายสินค้า'}</ZortCardTitle>
                   <select value={tab} onChange={(e) => setTab(e.target.value as typeof tab)} aria-label="มุมมอง" className="h-10 w-[108px] border border-[#ccc] rounded px-2.5 text-[13px] bg-white text-[#555]">
                     <option value="สินค้า">รายสินค้า</option><option value="หมวดหมู่">รายหมวดหมู่</option>
                   </select></div>
-                {rows.length === 0
-                  ? <p className="mt-[110px] text-center text-[12.5px] text-gray-500">{d?.products ? 'ยังไม่มียอดขายรายสินค้าของผู้ติดต่อนี้' : 'ท่อยังไม่ส่งยอดรายสินค้า — ไม่ใช่ว่าไม่มียอด'}</p>
-                  : (
-                    <div className="flex flex-wrap items-center gap-6 mt-[40px] ml-[40px]">
-                      <ZortPie ป้าย="สัดส่วนยอดขายรายสินค้า" ขนาด={185} ชิ้น={rows.slice(0, 10).map((r, i) => ({ ค่า: r.amount as number, สี: สีที่(i) }))} />
-                      <div className="font-['Arial',sans-serif] text-[12px] leading-[18px] text-[#3e3e3e] max-w-[170px]">
-                        {rows.slice(0, 10).map((r, i) => <p key={`${r.sku ?? i}`} className="truncate" title={`${r.name ?? r.sku}: ${baht(r.amount)} บาท (${((r.amount as number) / รวม * 100).toFixed(1)}%)`}><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีที่(i) }} />{r.sku} {r.name}</p>)}
+                {ไม่มีข้อมูล
+                  ? <p className="mt-[110px] text-center text-[12.5px] text-amber-800">⚠️ ท่อยังไม่ส่งยอด{หมวด ? 'รายหมวดหมู่' : 'รายสินค้า'} — ไม่ใช่ว่าไม่มียอด</p>
+                  : rows.length === 0
+                    ? <p className="mt-[110px] text-center text-[12.5px] text-gray-500">{ไม่รู้ยอด ? `ไม่รู้ยอดของ ${ไม่รู้ยอด} รายการ — วาดวงกลมไม่ได้ (ไม่ใช่ว่าไม่มียอด)` : 'ยังไม่มียอดขายของผู้ติดต่อนี้'}</p>
+                    : (
+                      <div className="flex flex-wrap items-center gap-6 mt-[40px] ml-[40px]">
+                        <ZortPie ป้าย={หมวด ? 'สัดส่วนยอดขายรายหมวดหมู่' : 'สัดส่วนยอดขายรายสินค้า'} ขนาด={185} ชิ้น={ชิ้น.map((r, i) => ({ ค่า: r.amount as number, สี: สีที่(i, r.key) }))} />
+                        <div className="font-['Arial',sans-serif] text-[12px] leading-[18px] text-[#3e3e3e] max-w-[170px]">
+                          {ชิ้น.map((r, i) => <p key={r.key} className="truncate" title={`${r.ป้าย}: ${baht(r.amount)} บาท (${((r.amount as number) / รวม * 100).toFixed(1)}%)`}><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีที่(i, r.key) }} />{r.ป้าย}</p>)}
+                        </div>
+                        {(ตัด || ไม่รู้ยอด > 0) && <p className="basis-full text-[11.5px] text-amber-800">⚠️ {ตัด ? `วงกลมคิดจาก ${d!.products!.rows!.length} อันดับแรกที่ท่อส่งมา จากทั้งหมด ${d!.products!.count} รายการ` : ''}{ตัด && ไม่รู้ยอด ? ' · ' : ''}{ไม่รู้ยอด ? `ไม่รู้ยอด ${ไม่รู้ยอด} รายการ (ไม่อยู่ในวง)` : ''}</p>}
                       </div>
-                      {rows.length > 10 && <p className="basis-full text-[11.5px] text-gray-400">วงกลมแสดง 10 อันดับแรก จาก {rows.length} รายการที่ท่อส่งมา</p>}
-                    </div>
-                  )}
+                    )}
               </section>
             )
           })()}

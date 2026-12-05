@@ -699,8 +699,9 @@ function DetailInner() {
                   <Field label="ชื่อผู้รับ" value={order.ship_name || 'ใบนี้ไม่มีชื่อผู้รับในคลังเงา'} muted={!order.ship_name} />
                   <Field label="วันส่งสินค้า" value={order.ship_date ? thaiDate(order.ship_date) : 'ใบนี้ยังไม่มีวันส่ง'} muted={!order.ship_date} />
                   {/* ตรวจ 22:04 P2: ข้อความเดิมของการ์ดผู้รับ (ที่อยู่/เบอร์ผู้รับคลังเงาไม่เก็บ) ย้ายมาด้วย ไม่หาย */}
-                  <p className="text-[12.5px] text-gray-400 italic mt-2">⚠️ <b>ที่อยู่และเบอร์ผู้รับ</b> คลังเงาไม่ได้เก็บไว้โดยตั้งใจ — ดูที่อยู่เต็มได้ที่ ZORT</p>
                 </div>
+                {/* ตรวจ 22:33 P3: บอกตั้งแต่แรก (ไม่ซ่อนหลัง ⓘ) ว่าที่อยู่/เบอร์ผู้รับต้องดูที่ ZORT */}
+                <p className="text-[12.5px] text-gray-400 italic mt-2">⚠️ <b>ที่อยู่และเบอร์ผู้รับ</b> คลังเงาไม่ได้เก็บไว้โดยตั้งใจ — ดูที่อยู่เต็มได้ที่ ZORT</p>
               </div>
             </Card>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-[6px] min-h-[328px]">
