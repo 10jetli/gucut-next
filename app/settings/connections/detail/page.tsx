@@ -24,19 +24,28 @@ function หัว({ รูป, children }: { รูป: string; children: strin
 }
 
 function เนื้อ() {
-  const ชื่อ = useSearchParams().get('name') ?? ''
+  const sp = useSearchParams()
+  const ชื่อ = sp.get('name') ?? ''
+  /** กลุ่มของแถว (ตรวจ 01:33 P3: ชื่อซ้ำข้ามกลุ่มได้ ⇒ หาในกลุ่มเดียวกันก่อน) */
+  const กลุ่ม = sp.get('group') ?? ''
   const [c, setC] = useState<Conn | null | undefined>(undefined)
   const [ผิด, setผิด] = useState('')
   useEffect(() => {
     let dead = false
+    setC(undefined); setผิด('') /* ตรวจ 01:33 P3: เปลี่ยนรายการแล้วล้างของเก่าก่อน */
     fetch('/api/web/core?connections=1').then((r) => r.json()).then((j) => {
       if (dead) return
-      const g = j?.groups && typeof j.groups === 'object' ? (Object.values(j.groups) as unknown[]).flat() as Conn[] : null
-      if (!g) { setผิด('ท่อไม่ส่งรายการเชื่อมต่อ'); setC(null); return }
-      setC(g.find((x) => x?.name === ชื่อ) ?? null)
+      const gs = j?.groups && typeof j.groups === 'object' ? j.groups as Record<string, unknown> : null
+      if (!gs) { setผิด('ท่อไม่ส่งรายการเชื่อมต่อ'); setC(null); return }
+      const ใน = (v: unknown) => (Array.isArray(v) ? v as Conn[] : [])
+      const ตรงกลุ่ม = กลุ่ม ? ใน(gs[กลุ่ม]).filter((x) => x?.name === ชื่อ) : []
+      const ทุกกลุ่ม = Object.values(gs).flatMap(ใน).filter((x) => x?.name === ชื่อ)
+      const พบ = ตรงกลุ่ม.length ? ตรงกลุ่ม : ทุกกลุ่ม
+      if (พบ.length > 1) setผิด(`ชื่อ “${ชื่อ}” ซ้ำกัน ${พบ.length} รายการ — ไม่เลือกให้ เปิดจากหน้ารายการแทน`)
+      setC(พบ.length === 1 ? พบ[0] : null)
     }).catch((e) => { if (!dead) { setผิด(String(e instanceof Error ? e.message : e)); setC(null) } })
     return () => { dead = true }
-  }, [ชื่อ])
+  }, [ชื่อ, กลุ่ม])
   const ป้ายชื่อ = (c?.zortName && c.zortName.trim()) || ชื่อ || '—'
   return (
     <div className="pt-[22px] pl-[24px] pr-[30px] pb-10" title={เหตุ}>

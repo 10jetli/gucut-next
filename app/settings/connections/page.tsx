@@ -449,7 +449,10 @@ export default function ConnectionsRegistryPage() {
                         <tr key={`${g.key}-${c.name}`} className={`border-b border-gray-100 last:border-0 hover:bg-gray-50 ${แสดงเต็ม ? '' : '[&>td]:!py-[9px]'}`}>{/* ZORT แถวสูง 38 */}
                           <td className={TD}>
                             {เหมือนZORT && !ดู && <span data-zone="กรอบโลโก้แพลตฟอร์ม (ZORT ใช้รูปโลโก้ · เราไม่ดึงรูป — CEO 10:25)" className="inline-block w-[16px] h-[16px] mr-[6px] align-[-3px]" />}
-                            {/* 6 ธ.ค.: ชื่อเป็นลิงก์ไปหน้ารายละเอียดแบบ ZORT (/Integration/Detail · ทุกช่อง — ตาม CEO 1206-010625) */}<Link href={`/settings/connections/detail?name=${encodeURIComponent(c.name)}`} className="hover:underline"><span className={c.retired ? 'text-gray-500 line-through' : 'text-blue-600'} title={เหมือนZORT && c.zortName ? c.name : undefined}>{เหมือนZORT && typeof c.zortName === 'string' && c.zortName.trim() ? c.zortName : c.name}</span></Link>
+                            {/* 6 ธ.ค.: ชื่อเป็นลิงก์ไปหน้ารายละเอียดแบบ ZORT (/Integration/Detail · ทุกช่อง — ตาม CEO 1206-010625)
+                                ตรวจ 01:33 P3: ลิงก์เฉพาะโหมด ZORT + แถวที่ยังใช้และมีชื่อใน ZORT · ส่งกลุ่มไปด้วยกันชื่อซ้ำ */}{เหมือนZORT && !c.retired && typeof c.zortName === 'string' && c.zortName.trim()
+                              ? <Link href={`/settings/connections/detail?group=${encodeURIComponent(g.key)}&name=${encodeURIComponent(c.name)}`} className="hover:underline"><span className={c.retired ? 'text-gray-500 line-through' : 'text-blue-600'} title={เหมือนZORT && c.zortName ? c.name : undefined}>{เหมือนZORT && typeof c.zortName === 'string' && c.zortName.trim() ? c.zortName : c.name}</span></Link>
+                              : <span className={c.retired ? 'text-gray-500 line-through' : 'text-blue-600'} title={เหมือนZORT && c.zortName ? c.name : undefined}>{เหมือนZORT && typeof c.zortName === 'string' && c.zortName.trim() ? c.zortName : c.name}</span>}
                             {แสดงเต็ม && c.detail && <span className="block text-[11.5px] text-gray-400">{c.detail}</span>}
                             {แสดงเต็ม && <TokenExpiry at={c.tokenExpiresAtUtc} expired={c.tokenExpired} />}
                             {แสดงเต็ม && (() => {

@@ -12,6 +12,8 @@ export default function ZortWidgets() {
       {บอก && (
         <div className="fixed right-5 bottom-[84px] z-30 bg-white border border-gray-200 rounded shadow px-3 py-2 text-[12px] text-gray-600">
           เครื่องมือของ ZORT — ไม่ได้ใช้ในระบบนี้
+          {/* 6 ธ.ค.: ผังหน้ารายการ Task แบบ ZORT (/excels/viewallexport) — ข้อมูล — (ZORT ไม่เปิด API) */}
+          <a href="/core/export-tasks" className="block mt-1 text-[#4165ed] hover:underline">ดูหน้าการจัดการ Task</a>
         </div>
       )}
       <button type="button" onClick={() => setบอก((v) => !v)} aria-label="Task Manager (เครื่องมือของ ZORT)"
