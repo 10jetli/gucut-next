@@ -112,6 +112,26 @@ function กล่องยอดขายคลัง({ isPos, ยอด, ย�
   )
 }
 
+/** 📐 การ์ดตารางแบบ ZORT ที่ยังไม่มีข้อมูล (ภาพ /Warehouse/Details 5 ธ.ค. 2569): หัวการ์ด + ตัวเลือก + แถวหัวคอลัมน์ ZORT + แถวเหตุ (ไม่ใช่ "ไม่มีข้อมูล")
+ *  ⚠️ แถวเหตุต้องบอกว่า **ยังดึงไม่ได้** ห้ามเขียน "ไม่มีข้อมูล" เหมือน ZORT — ZORT ว่างเพราะไม่มี ของเราว่างเพราะท่อยังไม่ส่ง (คนละความหมาย) */
+function ตารางรอท่อZ({ หัว, รูป, คอลัมน์, เหตุ, ตัวเลือก, ส่งออก = true }: { หัว: string; รูป: string; คอลัมน์: string[]; เหตุ: string; ตัวเลือก?: string; ส่งออก?: boolean }) {
+  return (
+    <div className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
+      <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
+        <ZortCardTitle รูป={รูป}>{หัว}</ZortCardTitle>
+        {ตัวเลือก && <select disabled title={เหตุ} className="h-10 w-[84px] border border-[#ccc] rounded px-2.5 text-[14px] bg-white text-[#555] cursor-not-allowed"><option>{ตัวเลือก}</option></select>}
+      </div>
+      <div className="overflow-x-auto px-5">
+        <table className="w-full min-w-[520px] text-[14px] text-[#3e3e3e]">
+          <thead className="bg-[#e8ecef]"><tr className="h-[36px]">{คอลัมน์.map((c, i) => <th key={c + i} className={`px-3 font-normal ${i < 2 ? 'text-left' : 'text-right'}`}>{c}</th>)}</tr></thead>
+          <tbody><tr><td colSpan={คอลัมน์.length} className="px-3 py-5 text-center text-[12.5px] text-amber-800">⚠️ ยังดึงส่วนนี้ไม่ได้ — {เหตุ} · <b>ไม่ใช่ว่าไม่มีข้อมูล</b></td></tr></tbody>
+        </table>
+      </div>
+      {ส่งออก && <div className="flex justify-end px-5 py-3"><button type="button" disabled title={เหตุ} className="h-[28px] px-2 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] opacity-60 cursor-not-allowed">Download Excel</button></div>}
+    </div>
+  )
+}
+
 export default function BranchDetailPage() {
   const params = useParams<{ code: string }>()
   const code = decodeURIComponent(String(params?.code ?? ''))
@@ -289,6 +309,16 @@ export default function BranchDetailPage() {
 
           {!เหมือนZORT && <กล่องยอดขายคลัง isPos={wh.isPos} ยอด={ยอด} ยอดล้ม={ยอดล้ม} />}
 
+          {/* 📐 โหมด ZORT (ภาพ /Warehouse/Details 5 ธ.ค.): ลำดับ ZORT = เคลื่อนไหว 7 วัน → [มูลค่ารายหมวด | ขายดี 7 วัน] → เคลื่อนไหวทั้งหมด */}
+          {เหมือนZORT && <ตารางรอท่อZ หัว="สินค้าเคลื่อนไหวย้อนหลัง 7 วัน" รูป="↗" ตัวเลือก="7 วัน" คอลัมน์={['#', 'ชื่อสินค้า', 'เข้า', 'ออก', 'เปลี่ยน', 'คงเหลือ']}
+            เหตุ="ท่อ list=stockmovement แยกตามร้าน ยังไม่กรองตามคลัง (ขอแล้ว ใบ 1205-211736)" />}
+          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] items-start' : ''}>
+          {เหมือนZORT && (
+            <div className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a] px-5 pt-4 pb-5 min-h-[380px]">
+              <ZortCardTitle รูป="↗">มูลค่าสินค้าคงเหลือ รายหมวดหมู่</ZortCardTitle>
+              <p className="mt-[110px] mx-auto max-w-[300px] text-center text-[12.5px] text-amber-800">⚠️ ยังวาดวงกลมไม่ได้ — ท่อยังไม่ส่งมูลค่าคงเหลือรายหมวดของคลังนี้ (ขอแล้ว ใบ 1205-211736) · <b>ไม่ใช่ว่ามูลค่าเป็นศูนย์</b></p>
+            </div>
+          )}
           <Card padded={false}>
             <div className="flex flex-wrap items-center gap-3 px-4 md:px-5 pt-4 pb-2">
               {เหมือนZORT
@@ -370,21 +400,25 @@ export default function BranchDetailPage() {
                 </>
               )}
           </Card>
+          </div>
+          {เหมือนZORT && <ตารางรอท่อZ หัว="สินค้าเคลื่อนไหวทั้งหมด" รูป="▦" ตัวเลือก="ทั้งหมด" ส่งออก={false}
+            คอลัมน์={['วันที่', 'ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า', 'จำนวน', 'รายการ', 'สถานะ', 'จาก/ไป']}
+            เหตุ="ท่อ list=moves ยังไม่กรองตามคลัง และยังไม่มีแถวจากใบขาย/ซื้อ/โอนของ ZORT (ขอแล้ว ใบ 1205-211736)" />}
           {/* 📐 โหมดเหมือน ZORT: ZORT ไม่มีกล่องนี้เลย ⇒ ย้ายลงมาใต้ตารางขายดี (เดิมแทรกระหว่างการ์ดกับตาราง ดันตารางลงจากตำแหน่ง ZORT) */}
           {เหมือนZORT && <กล่องยอดขายคลัง isPos={wh.isPos} ยอด={ยอด} ยอดล้ม={ยอดล้ม} />}
 
-          <PipeGapFrame
+          {!เหมือนZORT && <PipeGapFrame
             หัว="สินค้าในคลังนี้"
             คอลัมน์="# · ชื่อสินค้า · เข้า · ออก · เปลี่ยน · คงเหลือ"
             เหตุ="เส้น `list=stock` ประกาศเองว่ากรองได้แค่คำค้น (`q`) — ไม่มีพารามิเตอร์คลัง ⇒ แยกของรายคลังไม่ได้"
             คำขอ="เพิ่มตัวกรองคลังให้ `list=stock` (เช่น `warehouse=NEW`) และส่งยอดเข้า/ออก/คงเหลือรายคลัง"
-          />
-          <PipeGapFrame
+          />}
+          {!เหมือนZORT && <PipeGapFrame
             หัว="สมุดเคลื่อนไหวของคลังนี้"
             คอลัมน์="วันที่ · ประเภท · รหัสสินค้า · ชื่อสินค้า · จำนวน · รายการ · สถานะ · จาก/ไป"
             เหตุ="เส้น `list=moves` รับแค่ `sku` · `limit` · `offset` (ท่อประกาศเอง) และฐานยังเป็น 0 แถวเพราะเรายังไม่ตัดสต็อกเอง"
             คำขอ="เพิ่มตัวกรองคลังให้ `list=moves` และเติมแถวจากการเคลื่อนไหวจริงของ ZORT"
-          />
+          />}
         </>
       )}
     </div>
