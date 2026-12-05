@@ -129,7 +129,7 @@ export default function MovementZ({ days, warehouse }: { days: number; warehouse
         <ExportButton เมนูZORT label="Download Excel" spec={{
           filename: `สินค้าเคลื่อนไหว${warehouse ? `-คลัง${warehouse}` : ''}-${days}วัน`,
           title: `สินค้าเคลื่อนไหวย้อนหลัง ${days} วัน`,
-          scope: `${warehouse ? `คลัง ${warehouse}` : 'ร้าน z1'} · ${ข้อมูล?.days === days ? ข้อมูล.scope['ช่วง'] ?? `${days} วัน` : `${days} วัน`} · เข้า=${ข้อมูล?.scope['เข้า'] ?? 'ใบซื้อเท่านั้น'} · ออก=${ข้อมูล?.scope['ออก'] ?? 'ใบขายเท่านั้น'}`,
+          scope: `${warehouse ? `คลัง ${warehouse}` : 'ร้าน z1'} · ${ข้อมูล?.days === days ? ข้อมูล.scope['ช่วง'] ?? `${days} วัน` : `${days} วัน`} · เข้า=${ข้อมูล?.scope['เข้า'] ?? 'ไม่ทราบ (ยังโหลดขอบเขตจากท่อไม่สำเร็จ)'} · ออก=${ข้อมูล?.scope['ออก'] ?? 'ไม่ทราบ (ยังโหลดขอบเขตจากท่อไม่สำเร็จ)'}`,
           /* ตรวจ 19:13 P2: ไล่หน้าผ่าน fetchAllPages (หน้าละ 500) — ท่อบีบเพดานได้ ⇒ เชื่อ rows ที่ได้จริง + nextOffset · ไม่ยิงครั้งเดียว 5000 */
           limit: 500,
           fetchPage: async (offset: number, limit: number) => {

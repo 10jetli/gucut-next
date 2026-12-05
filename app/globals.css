@@ -135,6 +135,8 @@ button[aria-disabled="true"].disabled-readable {
 /* หมายเหตุประกอบในโหมดเหมือน ZORT — ซ่อนจนกว่าจะกดปุ่ม ⓘ (components/layout/ZortNotesToggle.tsx) */
 .zort-note { display: none; }
 body.show-notes .zort-note { display: block; }
+/* ตรวจ 22:04 P2: แถว flex ที่ซ่อนหลัง ⓘ ต้องกลับมาเป็น flex (ไม่งั้นป้ายกับตัวเลขติดกัน) */
+body.show-notes .zort-note.flex { display: flex; }
 .zort-note-inline { display: none; }
 body.show-notes .zort-note-inline { display: inline; }
 /* ตารางที่คอลัมน์ท้ายเป็นของเรา (ZORT ไม่มี) — ซ่อนคอลัมน์ที่ 8 เป็นต้นไปจนกดปุ่ม ⓘ (ใบขาย: ต้นทุนบรรทัด · กำไร) */

@@ -621,10 +621,10 @@ function Inner() {
                     : <p className="text-[14px] text-[#3e3e3e] whitespace-pre-wrap break-words">{d.note || '-'}</p>}
                 </div>
                 <div className="text-[16px] text-[#3e3e3e]">
-                  <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[120px] text-right">{d.lines.some((l) => !Number.isFinite(แปลงเลข(l.qty)))
+                  <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[250px] text-right">{d.lines.some((l) => !Number.isFinite(แปลงเลข(l.qty)))
                     ? <span className="text-gray-300 cursor-help" title="มีบรรทัดที่ท่อไม่ส่งจำนวนมา — รวมไม่ได้">—</span>
                     : d.lines.reduce((a, l) => a + แปลงเลข(l.qty), 0).toLocaleString('th-TH')}</span></div>
-                  <div className="flex justify-end gap-10 py-3 px-4 mt-1 bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[120px] text-right">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
+                  <div className="flex justify-end gap-10 py-3 px-4 mt-1 bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[250px] text-right">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
                 </div>
               </div>
             )}

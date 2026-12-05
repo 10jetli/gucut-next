@@ -707,8 +707,9 @@ export default function ProductDetailPage() {
                   )}
                   <div className={เหมือนZORT ? 'zort-note' : undefined}><SalesBars points={chart} mode={chartMode} /></div>
                   {/* 🔴 มีคำอธิบายสีเฉพาะตอนมีของจริง — ไม่มีเงินค้างก็ไม่ต้องรกจอ */}
+                  {/* ตรวจ 22:04 P2: โหมด ZORT กราฟที่เห็น (ZortBarChart) เป็นยอดตามใบรวม (amount = จ่ายแล้ว+ค้าง) ไม่แยกสี ⇒ คำอธิบายสีไปกับกราฟแยกสีหลัง ⓘ */}
                   {chartMode === 'amount' && chart.some((p) => p.unpaid > 0) && (
-                    <p className="text-[11.5px] text-gray-500 mt-1 flex items-center gap-3 flex-wrap">
+                    <p className={`text-[11.5px] text-gray-500 mt-1 flex items-center gap-3 flex-wrap ${เหมือนZORT ? 'zort-note' : ''}`}>
                       <span className="flex items-center gap-1">
                         <span className="inline-block w-3 h-3 rounded-sm bg-[#7c9cf0]" /> เงินที่ได้จริง
                       </span>

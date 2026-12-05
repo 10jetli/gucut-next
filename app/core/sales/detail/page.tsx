@@ -56,6 +56,8 @@ interface Order {
   /** ผู้สร้างรายการ — ท่อส่ง `create_user` มาในใบอยู่แล้ว (ยิงดู 16 ต.ค. 2569: ใบ Lazada = `""`)
    *  `""` = ZORT ไม่มีชื่อผู้สร้าง (ZORT เองขึ้น `-`) · ไม่มีคีย์ = ท่อรุ่นเก่า ⇒ ไม่โชว์บรรทัด */
   create_user?: string | null
+  /** คลังของใบ — ท่อส่งในเส้นรายใบ ?order= (เห็น NEW ในใบจริง 5 ธ.ค.) · ไม่มี = ไม่รู้ */
+  warehouse_code?: string | null
 }
 interface Item {
   line: number; sku: string; name: string; qty: number; amount: number
@@ -696,6 +698,8 @@ function DetailInner() {
                 <div className="zort-note">
                   <Field label="ชื่อผู้รับ" value={order.ship_name || 'ใบนี้ไม่มีชื่อผู้รับในคลังเงา'} muted={!order.ship_name} />
                   <Field label="วันส่งสินค้า" value={order.ship_date ? thaiDate(order.ship_date) : 'ใบนี้ยังไม่มีวันส่ง'} muted={!order.ship_date} />
+                  {/* ตรวจ 22:04 P2: ข้อความเดิมของการ์ดผู้รับ (ที่อยู่/เบอร์ผู้รับคลังเงาไม่เก็บ) ย้ายมาด้วย ไม่หาย */}
+                  <p className="text-[12.5px] text-gray-400 italic mt-2">⚠️ <b>ที่อยู่และเบอร์ผู้รับ</b> คลังเงาไม่ได้เก็บไว้โดยตั้งใจ — ดูที่อยู่เต็มได้ที่ ZORT</p>
                 </div>
               </div>
             </Card>
@@ -723,7 +727,7 @@ function DetailInner() {
             <Card title="การโอนสินค้า" icon="⇄" className="min-h-[132px]">
               <div className="flex flex-wrap items-center gap-4 px-5 py-3 text-[14px] text-[#3e3e3e]">
                 <span className={`px-3 py-0.5 rounded-full text-[13px] ${order.status === 'Success' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{transferTh(order.status)}</span>
-                <span>คลัง/สาขา <span className="text-[#337ab7]">{(order as { warehouse_code?: string }).warehouse_code || '—'}</span></span>
+                <span>คลัง/สาขา <span className="text-[#337ab7]" title={order.warehouse_code ? undefined : 'ท่อไม่ส่งคลังของใบนี้ — ไม่รู้ ไม่ใช่ไม่มีคลัง'}>{order.warehouse_code || '—'}</span></span>
                 <span className="ml-auto flex gap-2">
                   {['⇄ โอนสินค้าบางส่วน', '⇄ โอนสินค้าออกจากคลัง'].map((t, i) => (
                     <button key={t} type="button" disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" className={`h-[28px] px-3 rounded-[4px] text-[12px] cursor-not-allowed ${i ? 'bg-[#4165ed] text-white' : 'border border-[#3e3e3e] bg-white'}`}>{t}</button>

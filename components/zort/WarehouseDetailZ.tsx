@@ -34,7 +34,8 @@ export function WarehouseCatPieZ({ code }: { code: string }) {
       if (j?.error || typeof j?.known !== 'boolean') throw new Error(String(j?.error ?? 'ท่อยังไม่ส่งมูลค่ารายหมวด (list=warehousecatvalue)'))
       /* ตรวจ 21:38 P3: ท่อต้องยืนยันว่ากรองคลังนี้ — ไม่ยืนยัน = ไม่แสดง (กันป้าย "คลัง X" บนข้อมูลที่ไม่ได้กรอง) */
       const ยืนยัน = j.applied?.warehouse ?? j.warehouse
-      if (ยืนยัน !== undefined && String(ยืนยัน) !== code) throw new Error(`ท่อตอบคลัง ${ยืนยัน} ไม่ใช่ ${code}`)
+      /* ตรวจ 22:04 P3: ไม่ส่งคลังกลับมา = ไม่ยืนยัน = ไม่แสดง (เข้มเท่า MovementZ) */
+      if (ยืนยัน === undefined || ยืนยัน === null || String(ยืนยัน) !== code) throw new Error(`ท่อไม่ได้ยืนยันว่ากรองคลัง ${code} (ตอบ ${ยืนยัน ?? 'ไม่มี'})`)
       setD({ known: j.known, rows: Array.isArray(j.rows) ? j.rows : [], reason: String(j.reason ?? ''), at: String(j.collectedAtUtc ?? '') })
     }).catch((e) => { if (!dead) setเหตุ(String(e instanceof Error ? e.message : e)) })
     return () => { dead = true }
@@ -98,7 +99,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
     fetch(url(ต่อหน้า, หน้า * ต่อหน้า)).then((r) => r.json()).then((j) => {
       if (dead) return
       if (j?.error || !Array.isArray(j?.rows)) throw new Error(String(j?.error ?? 'ท่อยังไม่ส่งรายการเคลื่อนไหวของคลัง (list=warehousemoves)'))
-      if (j.applied?.warehouse !== undefined && String(j.applied.warehouse) !== code) throw new Error(`ท่อตอบคลัง ${j.applied.warehouse} ไม่ใช่ ${code}`)
+      if (String(j.applied?.warehouse ?? '') !== code) throw new Error(`ท่อไม่ได้ยืนยันว่ากรองคลัง ${code} (applied.warehouse = ${j.applied?.warehouse ?? 'ไม่มี'})`)
       const total = typeof j.total === 'number' ? j.total : null
       setรู้จำนวน({ key: `${code}|${ประเภท}`, total })
       setD({ rows: j.rows, total, มีต่อ: typeof j.nextOffset === 'number', ร้าน: String(j.applied?.store ?? j.store ?? '') })
