@@ -28,6 +28,8 @@ import { PageHead, TH_KANIT, THR_KANIT, DL_CARD } from '@/components/zort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
 import ExportButton from '@/components/zort/ExportButton'
+import ZortCardTitle from '@/components/zort/ZortCardTitle'
+import ZortPie from '@/components/zort/ZortPie'
 import { IconEdit, IconTrash } from '@/components/zort/ButtonIcons'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortKpiCards from '@/components/zort/ZortKpiCards'
@@ -262,7 +264,7 @@ function Inner() {
           </p>
         )}
         {/* 📐 โหมดเหมือน ZORT: สองการ์ดกว้างเท่ากัน (ภาพ 20 ต.ค. 2569) · การ์ดซ้ายมีรูปคนกลม แล้วตามด้วยช่องข้อมูล 7 ช่องไม่มีเส้นคั่น */}
-        <div className={เหมือนZORT ? 'grid grid-cols-1 gap-[30px] md:grid-cols-2' : 'grid grid-cols-1 gap-4 md:grid-cols-[320px_1fr]'}>
+        <div className={เหมือนZORT ? 'grid grid-cols-1 gap-[30px] md:grid-cols-2 pt-[12px] items-start [&>section:first-child]:min-h-[321px]' : 'grid grid-cols-1 gap-4 md:grid-cols-[320px_1fr]'}>
           {/* ── ข้อมูลติดต่อ ── */}
           <section className={DL_CARD}>
             {เหมือนZORT ? (
@@ -273,7 +275,10 @@ function Inner() {
             {c && เหมือนZORT ? (
               /* ช่องของ ZORT ครบ 7 ช่องเสมอ: ท่อส่งค่าว่าง = "-" แบบ ZORT · ท่อไม่ส่งช่องนั้นมาเลย = บอกตรง ๆ (ไม่ทำให้ความเงียบกลายเป็นค่าว่าง) */
               <dl className="font-['Boon',sans-serif] text-[16px] leading-[23px]">
-                {([['ชื่อ', d?.name || key, true], ...(['phone', 'email', 'address', 'tax_id', 'branch_name', 'branch_no'] as const).map((k) => [LABEL[k], c[k], k in c] as const)] as const).map(([label, v, มีช่อง]) => (
+                {([['ชื่อ', d?.name || key, true], ...(['phone', 'email', 'address', 'tax_id', 'branch_name', 'branch_no'] as const)
+                  /* 5 ธ.ค. ภาพ ZORT: เลขผู้เสียภาษี/ชื่อสาขา/เลขสาขา ZORT ไม่แสดงเมื่อว่าง ⇒ ซ่อนเฉพาะตอนท่อส่งค่าว่าง (ท่อไม่ส่งช่อง = ยังขึ้นเหตุ) */
+                  .filter((k) => !(['tax_id', 'branch_name', 'branch_no'] as string[]).includes(k) || !(k in c) || !!c[k])
+                  .map((k) => [LABEL[k], c[k], k in c] as const)] as const).map(([label, v, มีช่อง]) => (
                   /* 📏 แถวห่างกัน 31 แบบ ZORT (ภาพ /Contact/ContactDetail 20 ต.ค. 2569 · เดิม 37) ⇒ py-1 */
                   /* 📱 minmax(0,…) — ค่ายาวไม่มีช่องว่าง (เลขภาษี/อีเมล) ดันกล่องกว้าง 480 บนจอ 375 */
                   <div key={label} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] py-1">
@@ -317,9 +322,37 @@ function Inner() {
             )}
           </section>
 
+          {/* 📐 โหมด ZORT (ภาพ /Contact/ContactDetail 5 ธ.ค.): การ์ดขวาของแถวบน = "ยอดขาย รายสินค้า" วงกลม — จาก d.products.rows ชุดเดียวกับตาราง
+                ⚠️ ท่อส่ง 20 อันดับแรก ⇒ วงกลมคิด % จากชุดที่ได้ และเขียนบอกเมื่อทั้งหมดมีมากกว่านั้น · ไม่มีข้อมูล = เขียนเหตุ */}
+          {เหมือนZORT && (() => {
+            const rows = (d?.products?.rows ?? []).filter((r) => typeof r.amount === 'number' && r.amount > 0)
+            const สี = ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa', '#ef7d32', '#6b7280', '#5ec2e6', '#e57fb7']
+            const สีที่ = (i: number) => (i < สี.length ? สี[i] : `hsl(${Math.round((i * 137.508) % 360)} 65% 62%)`)
+            const รวม = rows.reduce((a, r) => a + (r.amount as number), 0)
+            return (
+              <section className={`${DL_CARD} min-h-[396px]`}>
+                <div className="flex items-center justify-between"><ZortCardTitle รูป="↗">ยอดขาย รายสินค้า</ZortCardTitle>
+                  <select value={tab} onChange={(e) => setTab(e.target.value as typeof tab)} aria-label="มุมมอง" className="h-10 w-[108px] border border-[#ccc] rounded px-2.5 text-[13px] bg-white text-[#555]">
+                    <option value="สินค้า">รายสินค้า</option><option value="หมวดหมู่">รายหมวดหมู่</option>
+                  </select></div>
+                {rows.length === 0
+                  ? <p className="mt-[110px] text-center text-[12.5px] text-gray-500">{d?.products ? 'ยังไม่มียอดขายรายสินค้าของผู้ติดต่อนี้' : 'ท่อยังไม่ส่งยอดรายสินค้า — ไม่ใช่ว่าไม่มียอด'}</p>
+                  : (
+                    <div className="flex flex-wrap items-center gap-6 mt-[40px] ml-[40px]">
+                      <ZortPie ป้าย="สัดส่วนยอดขายรายสินค้า" ขนาด={185} ชิ้น={rows.slice(0, 10).map((r, i) => ({ ค่า: r.amount as number, สี: สีที่(i) }))} />
+                      <div className="font-['Arial',sans-serif] text-[12px] leading-[18px] text-[#3e3e3e] max-w-[170px]">
+                        {rows.slice(0, 10).map((r, i) => <p key={`${r.sku ?? i}`} className="truncate" title={`${r.name ?? r.sku}: ${baht(r.amount)} บาท (${((r.amount as number) / รวม * 100).toFixed(1)}%)`}><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีที่(i) }} />{r.sku} {r.name}</p>)}
+                      </div>
+                      {rows.length > 10 && <p className="basis-full text-[11.5px] text-gray-400">วงกลมแสดง 10 อันดับแรก จาก {rows.length} รายการที่ท่อส่งมา</p>}
+                    </div>
+                  )}
+              </section>
+            )
+          })()}
+
           {/* ── ประวัติการซื้อ ── */}
-          <section className={DL_CARD}>
-            <h2 className="mb-2 font-['Boon',sans-serif] text-[14px] font-medium text-[#3e3e3e]">ประวัติการซื้อ</h2>
+          <section className={`${DL_CARD} ${เหมือนZORT ? 'md:col-span-2 flex flex-col' : ''}`}>
+            <h2 className={`mb-2 font-['Boon',sans-serif] text-[14px] font-medium text-[#3e3e3e] ${เหมือนZORT ? 'order-0' : ''}`}>{เหมือนZORT ? <ZortCardTitle รูป="▤">รายการ</ZortCardTitle> : 'ประวัติการซื้อ'}</h2>
             <div className="mb-3 flex flex-wrap gap-4 text-[12.5px]">
               <div><span className="text-gray-500">จำนวนใบ </span><b>{o?.count ?? 0}</b></div>
               <div><span className="text-gray-500">ยอดรวม </span><b>{baht(o?.total)}</b> บาท</div>
@@ -335,7 +368,7 @@ function Inner() {
             {/* 🧺 ยอดขายรายสินค้า — กล่องเดียวกับ "ยอดขาย · รายสินค้า" ของ ZORT
                 ⚠️ ท่อส่งมา 20 อันดับแรก ⇒ ต้องเขียนกำกับว่าทั้งหมดมีกี่รายการ ไม่งั้นคนอ่านนึกว่าเท่านี้ */}
             {d?.products && (d.products.rows?.length ?? 0) > 0 && (
-              <div className="mb-3 rounded-md bg-white p-5">
+              <div className={`mb-3 rounded-md bg-white p-5 ${เหมือนZORT ? 'order-3 mt-6 border-t border-[#e9ecef] pt-6' : ''}`}>{/* โหมด ZORT: ตาราง "ยอดขาย รายสินค้า" อยู่ใต้ตารางรายการแบบ ZORT */}
                 <div className="mb-1.5 flex flex-wrap items-baseline gap-2">
                   {/* แท็บเดียวกับ ZORT (รายสินค้า · รายหมวดหมู่) — ทั้งสองแท็บมาจากชุดข้อมูลเดียวกัน
                       ⇒ ตัวเลขสองแท็บบวกได้เท่ากัน ไม่ใช่คนละกติกา (กฎเรื่องแท็บข้อ 4) */}
@@ -450,7 +483,7 @@ function Inner() {
                 {d?.purchases === null && ' · และอ่านตารางใบซื้อไม่ได้ ⇒ ยังไม่รู้ว่ามีใบซื้อหรือไม่'}
               </p>
             ) : (
-              <div className="overflow-x-auto">
+              <div className={`overflow-x-auto ${เหมือนZORT ? 'order-2' : ''}`}>
                 <table className="w-full text-[12.5px]">
                   <thead>
                     <tr className="border-b border-gray-200 text-left text-gray-500">
