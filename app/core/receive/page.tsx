@@ -295,7 +295,7 @@ export default function ReceivePage() {
       {step === 0 && (
         /* 📏 ZORT /Pickandpack/Main ขั้นที่ 1 (วัด 18 ต.ค. 2569): การ์ดขาวไม่มีขอบ · หัว Kanit 30/500 · ป้าย 16 #3e3e3e · ช่องกรอกกว้าง ~250 · ปุ่ม 16/400 */
         /* 📏 วัด DOM ZORT 21 ต.ค. 2569: ช่องในบน 39 ล่าง 24 · ใต้หัว 30 · ช่องกรอก 200×40 · ช่องกรอกถึงปุ่ม 30 */
-        <div className={`bg-white text-center ${เหมือนZORT ? 'rounded-[6px] px-8 pt-[39px] pb-6' : 'rounded-md p-8'}`}>
+        <div className={`bg-white text-center ${เหมือนZORT ? 'rounded-[6px] px-8 pt-[42px] pb-6' : 'rounded-md p-8'}`}>
           <p className={`font-['Kanit','Boon',sans-serif] text-[30px] leading-[30px] font-medium text-[#3e3e3e] ${เหมือนZORT ? 'mb-[30px]' : 'mb-6'}`}>เริ่มต้นการรับสินค้าเข้า</p>
           {/* CEO 10:37: จอนี้ค้นผ่าน list=transfers (ใบโอนไม่มีเลขพัสดุ) ⇒ คงคำเรา · ZORT เขียน 'กรอกหมายเลขรายการ หรือ Tracking No.' ⇒ โซนย่อหมึก ต่างโดยตั้งใจ */}
           <p className="text-[16px] text-[#3e3e3e]"><span className="inline-block" data-zone-ink="1" data-zone="คำป้ายช่องค้น: ค้นด้วยเลขใบโอน ไม่ใช่เลขพัสดุ — CEO 10:37">กรอกหมายเลขใบโอน หรือเลขอ้างอิง</span></p>
@@ -308,7 +308,7 @@ export default function ReceivePage() {
             {' '}<b>เลขพัสดุยังไม่ยืนยันว่าค้นได้</b> ZORT จอจริงค้นได้แต่เรายังไม่เคยยิงทดสอบ
           </p>
           </ZortLookFold>
-          <div className={`flex flex-col items-center ${เหมือนZORT ? 'mt-2.5 gap-[30px]' : 'mt-4 gap-3'}`}>
+          <div className={`flex flex-col items-center ${เหมือนZORT ? 'mt-[13px] gap-[30px]' : 'mt-4 gap-3'}`}>{/* 5 ธ.ค. ช่องกรอก/ปุ่มลง 3 ตรง ZORT */}
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
