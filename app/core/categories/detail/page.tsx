@@ -341,7 +341,7 @@ function Inner() {
           {/* 📐 โหมด ZORT (REA ev_1d6f042b · /Product/CategoryDetail 1 ธ.ค.): การ์ดขายดี กับ มูลค่าคงเหลือรายคลัง วางคู่ครึ่งต่อครึ่ง */}
           <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-stretch [&>*]:min-w-0 lg:[&>*]:min-h-[546px] mb-[30px]' : ''}>{/* ภาพ ZORT /Product/CategoryDetail 5 ธ.ค.: การ์ดคู่สูง ~546 ห่าง 30 */}
           {/* 🏆 สินค้าขายดีย้อนหลัง — ผังเดียวกับ ZORT (ชื่อสินค้า · จำนวนที่ขายได้ · ยอดขาย · เรียงจำนวนที่ขายได้) */}
-          <div className={เหมือนZORT ? 'bg-white rounded-[6px]' : 'bg-white border border-gray-200 rounded-md mb-4'}>
+          <div className={เหมือนZORT ? 'bg-white rounded-[6px] mb-4 lg:mb-0' : 'bg-white border border-gray-200 rounded-md mb-4'}>{/* ตรวจ 23:03 P3: จอเล็กมีระยะ */}
             <div className="flex flex-wrap items-center gap-3 px-4 pt-3 pb-2">
               {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="🛒">{`สินค้าขายดีย้อนหลัง ${ขายดีวัน === 1 ? 'วันนี้' : ขายดีวัน === 7 ? '7 วัน' : ขายดีวัน === 30 ? '1 เดือน' : '3 เดือน'}`}</ZortCardTitle></div> : (
               <p className="mr-auto text-[14px] font-semibold text-gray-900">สินค้าขายดีย้อนหลัง {ขายดีวัน === 1 ? 'วันนี้' : ขายดีวัน === 7 ? '7 วัน' : ขายดีวัน === 30 ? '1 เดือน' : '3 เดือน'}</p>)}
@@ -411,8 +411,8 @@ function Inner() {
           {/* 🏬 มูลค่าสินค้าคงเหลือ รายคลัง — ZORT แยก โกดัง/KLD/ANJ · กระจกเรามีแต่ยอดรวมทั้งร้าน
               ฝั่งท่อขอ (16 ต.ค. 2569): **ห้ามเอายอดรวมใส่ช่องโกดัง** — ตรงวันนี้เพราะของอยู่โกดังเกือบหมด แล้วจะผิดเงียบวันย้ายของ */}
           {/* 📐 โหมด ZORT: วงกลมมูลค่าของหมวดรายคลัง จากท่อ warehousecatvalue ต่อคลัง (CEO ใบ 1205-211736) · ยอดรวมทุกคลังของเราหลัง ⓘ */}
-          {เหมือนZORT && <CategoryWarehousePieZ category={catName} />}
-          <div className={`bg-white border border-gray-200 rounded-md px-4 py-3 mb-4 ${เหมือนZORT ? 'zort-note' : ''}`}>
+          {เหมือนZORT && <div className="mb-4 lg:mb-0"><CategoryWarehousePieZ category={catName} /></div>}
+          <div className={`bg-white border border-gray-200 rounded-md px-4 py-3 mb-4 ${เหมือนZORT ? 'zort-note lg:col-span-2' : ''}`}>{/* ตรวจ 23:03 P3: เปิด ⓘ แล้วเต็มแถว ไม่เป็นช่องที่ 3 ข้างการ์ด */}
             <p className="text-[14px] font-semibold text-gray-900">มูลค่าสินค้าคงเหลือ รายคลัง</p>
             <p className="text-[12.5px] text-gray-600 mt-1">
               รวมทุกคลัง <b>{NUM(cat?.zortValue) === null ? '—' : fmtMoney(cat!.zortValue as number)}</b> บาท (ค่าคัดจากจอ ZORT)

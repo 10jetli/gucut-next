@@ -198,7 +198,9 @@ export function CategoryWarehousePieZ({ category }: { category: string }) {
           if (j?.error || typeof j?.known !== 'boolean') return { ...k, value: null, เหตุ: String(j?.error ?? 'ถามไม่ได้') }
           if (String(j.applied?.warehouse ?? j.warehouse ?? '') !== k.code) return { ...k, value: null, เหตุ: 'ท่อไม่ยืนยันคลัง' }
           if (!j.known) return { ...k, value: null, เหตุ: String(j.reason || 'ไม่รู้มูลค่ารายหมวดของคลังนี้') }
-          const row = (Array.isArray(j.rows) ? j.rows : []).find((r: { category?: string }) => r.category === category)
+          /* ตรวจ 23:03 P2: known:true แต่ไม่มี rows = คำตอบผิดรูป ⇒ ไม่รู้ (ไม่ใช่ 0) */
+          if (!Array.isArray(j.rows)) return { ...k, value: null, เหตุ: 'ท่อตอบรายหมวดผิดรูป (ไม่มี rows)' }
+          const row = j.rows.find((r: { category?: string }) => r.category === category)
           return { ...k, value: row ? (typeof row.value === 'number' ? row.value : null) : 0, เหตุ: row && typeof row.value !== 'number' ? 'ไม่รู้มูลค่า' : undefined }
         } catch (e) { return { ...k, value: null, เหตุ: String(e instanceof Error ? e.message : e) } }
       }))
@@ -208,13 +210,18 @@ export function CategoryWarehousePieZ({ category }: { category: string }) {
   }, [category])
   const รู้ = (ผล ?? []).filter((r) => typeof r.value === 'number' && r.value > 0)
   const ไม่รู้ = (ผล ?? []).filter((r) => r.value === null)
+  /* ตรวจ 23:03 P2/P3: ติดลบ/ศูนย์ ไม่หายเงียบ */
+  const ติดลบ = (ผล ?? []).filter((r) => typeof r.value === 'number' && r.value < 0)
+  const ศูนย์ = (ผล ?? []).filter((r) => r.value === 0)
   const รวม = รู้.reduce((a, r) => a + (r.value as number), 0)
   return (
     <div className="bg-white rounded-[6px] px-5 pt-4 pb-5 h-full">
       <ZortCardTitle รูป="▦">มูลค่าสินค้าคงเหลือ รายคลัง</ZortCardTitle>
       {เหตุ ? <p className="mt-[100px] text-center text-[12.5px] text-amber-800">⚠️ ยังวาดวงกลมไม่ได้ — {เหตุ} · ไม่ใช่ว่ามูลค่าเป็นศูนย์</p>
         : !ผล ? <p className="mt-6 text-[12.5px] text-gray-400">กำลังโหลด…</p>
-        : รู้.length === 0 ? <p className="mt-[100px] text-center text-[12.5px] text-amber-800">⚠️ ยังไม่รู้มูลค่าของหมวดนี้รายคลัง{ไม่รู้.length ? ` (${ไม่รู้.map((r) => r.name).join(' · ')})` : ''} — ไม่ใช่ว่ามูลค่าเป็นศูนย์</p>
+        : รู้.length === 0 ? (ไม่รู้.length
+          ? <p className="mt-[100px] text-center text-[12.5px] text-amber-800">⚠️ ยังไม่รู้มูลค่าของหมวดนี้รายคลัง ({ไม่รู้.map((r) => r.name).join(' · ')}) — ไม่ใช่ว่ามูลค่าเป็นศูนย์{ติดลบ.length ? ` · ติดลบ: ${ติดลบ.map((r) => `${r.name} ${fmtMoney(r.value as number)}`).join(' · ')}` : ''}</p>
+          : <p className="mt-[100px] text-center text-[12.5px] text-gray-600">มูลค่าคงเหลือของหมวดนี้{ศูนย์.length ? ` เป็น 0 ที่ ${ศูนย์.map((r) => r.name).join(' · ')}` : ''}{ติดลบ.length ? ` · ติดลบที่ ${ติดลบ.map((r) => `${r.name} ${fmtMoney(r.value as number)}`).join(' · ')}` : ''} — ไม่มีส่วนบวกให้วาดวงกลม</p>)
         : (
           <div className="flex flex-wrap items-center gap-6 mt-[40px] ml-[60px]">
             <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือของหมวดรายคลัง" ขนาด={185} ชิ้น={รู้.map((r, i) => ({ ค่า: r.value as number, สี: สีวงที่(i) }))} />
@@ -222,6 +229,7 @@ export function CategoryWarehousePieZ({ category }: { category: string }) {
               {รู้.map((r, i) => <p key={r.code} title={`${r.name}: ${fmtMoney(r.value as number)} บาท (${((r.value as number) / รวม * 100).toFixed(1)}%)`}><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีวงที่(i) }} />{r.name}</p>)}
             </div>
             {ไม่รู้.length > 0 && <p className="basis-full text-[11.5px] text-amber-800">⚠️ ไม่รู้มูลค่าของคลัง {ไม่รู้.map((r) => r.name).join(' · ')} (ไม่อยู่ในวง · ไม่ใช่ 0)</p>}
+            {ติดลบ.length > 0 && <p className="basis-full text-[11.5px] text-amber-800">⚠️ มูลค่าติดลบ (ไม่อยู่ในวง): {ติดลบ.map((r) => `${r.name} ${fmtMoney(r.value as number)}`).join(' · ')}</p>}
           </div>
         )}
     </div>

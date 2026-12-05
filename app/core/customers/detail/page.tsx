@@ -332,6 +332,7 @@ function Inner() {
               ? (d?.products?.byCategory ?? []).map((r, i) => ({ key: `${r.category ?? i}`, ป้าย: r.category || 'ไม่มีหมวดหมู่', amount: r.amount }))
               : (d?.products?.rows ?? []).map((r, i) => ({ key: `${r.sku ?? i}`, ป้าย: `${r.sku ?? ''} ${r.name ?? ''}`.trim() || '—', amount: r.amount }))
             const ไม่รู้ยอด = ดิบ.filter((r) => typeof r.amount !== 'number').length
+            const ไม่บวก = ดิบ.filter((r) => typeof r.amount === 'number' && (r.amount as number) <= 0).length /* ตรวจ 23:03 P3: ยอด ≤ 0 (คืนของ) บอก ไม่หายเงียบ */
             const rows = ดิบ.filter((r) => typeof r.amount === 'number' && (r.amount as number) > 0).sort((a, b) => (b.amount as number) - (a.amount as number))
             const สี = ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa', '#ef7d32', '#6b7280', '#5ec2e6']
             const รวม = rows.reduce((a, r) => a + (r.amount as number), 0)
@@ -348,14 +349,14 @@ function Inner() {
                 {ไม่มีข้อมูล
                   ? <p className="mt-[110px] text-center text-[12.5px] text-amber-800">⚠️ ท่อยังไม่ส่งยอด{หมวด ? 'รายหมวดหมู่' : 'รายสินค้า'} — ไม่ใช่ว่าไม่มียอด</p>
                   : rows.length === 0
-                    ? <p className="mt-[110px] text-center text-[12.5px] text-gray-500">{ไม่รู้ยอด ? `ไม่รู้ยอดของ ${ไม่รู้ยอด} รายการ — วาดวงกลมไม่ได้ (ไม่ใช่ว่าไม่มียอด)` : 'ยังไม่มียอดขายของผู้ติดต่อนี้'}</p>
+                    ? <p className="mt-[110px] text-center text-[12.5px] text-gray-500">{ไม่รู้ยอด ? `ไม่รู้ยอดของ ${ไม่รู้ยอด} รายการ — วาดวงกลมไม่ได้ (ไม่ใช่ว่าไม่มียอด)` : ไม่บวก ? `ยอดสุทธิเป็น 0 หรือติดลบทุกรายการ (${ไม่บวก} รายการ) — ไม่มีส่วนบวกให้วาดวงกลม` : 'ยังไม่มียอดขายของผู้ติดต่อนี้'}{ตัด ? ` · ท่อส่งมา ${d!.products!.rows!.length} จาก ${d!.products!.count} รายการ` : ''}</p>
                     : (
                       <div className="flex flex-wrap items-center gap-6 mt-[40px] ml-[40px]">
                         <ZortPie ป้าย={หมวด ? 'สัดส่วนยอดขายรายหมวดหมู่' : 'สัดส่วนยอดขายรายสินค้า'} ขนาด={185} ชิ้น={ชิ้น.map((r, i) => ({ ค่า: r.amount as number, สี: สีที่(i, r.key) }))} />
                         <div className="font-['Arial',sans-serif] text-[12px] leading-[18px] text-[#3e3e3e] max-w-[170px]">
                           {ชิ้น.map((r, i) => <p key={r.key} className="truncate" title={`${r.ป้าย}: ${baht(r.amount)} บาท (${((r.amount as number) / รวม * 100).toFixed(1)}%)`}><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีที่(i, r.key) }} />{r.ป้าย}</p>)}
                         </div>
-                        {(ตัด || ไม่รู้ยอด > 0) && <p className="basis-full text-[11.5px] text-amber-800">⚠️ {ตัด ? `วงกลมคิดจาก ${d!.products!.rows!.length} อันดับแรกที่ท่อส่งมา จากทั้งหมด ${d!.products!.count} รายการ` : ''}{ตัด && ไม่รู้ยอด ? ' · ' : ''}{ไม่รู้ยอด ? `ไม่รู้ยอด ${ไม่รู้ยอด} รายการ (ไม่อยู่ในวง)` : ''}</p>}
+                        {(ตัด || ไม่รู้ยอด > 0 || ไม่บวก > 0) && <p className="basis-full text-[11.5px] text-amber-800">⚠️ {[ตัด ? `วงกลมคิดจาก ${d!.products!.rows!.length} อันดับแรกที่ท่อส่งมา จากทั้งหมด ${d!.products!.count} รายการ` : '', ไม่รู้ยอด ? `ไม่รู้ยอด ${ไม่รู้ยอด} รายการ (ไม่อยู่ในวง)` : '', ไม่บวก ? `ยอด 0/ติดลบ ${ไม่บวก} รายการ (ไม่อยู่ในวง)` : ''].filter(Boolean).join(' · ')}</p>}
                       </div>
                     )}
               </section>
