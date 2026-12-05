@@ -34,6 +34,8 @@ export default function MovementZ({ days, warehouse }: { days: number; warehouse
     fetch(url(days, ต่อหน้า, หน้า * ต่อหน้า, warehouse)).then((r) => r.json()).then((d) => {
       if (dead) return
       if (d?.error || !Array.isArray(d?.rows)) throw new Error(String(d?.error ?? 'ท่อยังไม่ส่งตารางสินค้าเคลื่อนไหว (list=stockmovement)'))
+      /* ตรวจ 21:38 P3: กรองคลังแล้วท่อต้องยืนยันคลังเดียวกัน — ไม่งั้นไม่ติดป้าย 'คลัง X' บนข้อมูลที่ไม่ได้กรอง */
+      if (warehouse && String(d.applied?.warehouse ?? '') !== warehouse) throw new Error(`ท่อไม่ได้ยืนยันว่ากรองคลัง ${warehouse} (applied.warehouse = ${d.applied?.warehouse ?? 'ไม่มี'})`)
       setจำนวนเดิม((o) => ({ days, total: typeof d.total === 'number' ? d.total : (o?.days === days ? o.total : null), มีต่อสูงสุด: typeof d.nextOffset === 'number' ? Math.max(o?.days === days ? o.มีต่อสูงสุด : 0, หน้า + 2) : (d.rows.length === 0 && หน้า > 0 ? หน้า : หน้า + 1) /* ตรวจ 20:38: หน้าเลยท้ายข้อมูล (ว่าง) ไม่นับเป็นหน้า */ /* ตรวจ 20:12 P3: ไม่มีต่อแล้ว = เพดานลดได้ */ }))
       setข้อมูล({ rows: d.rows, total: typeof d.total === 'number' ? d.total : null, มีต่อ: typeof d.nextOffset === 'number', days, asOf: typeof d.balanceAsOfUtc === 'string' ? d.balanceAsOfUtc : '', scope: d.scope && typeof d.scope === 'object' ? d.scope : {}, skuMissing: typeof d.skuMissing === 'number' ? d.skuMissing : null })
     }).catch((e) => { if (!dead) { setข้อมูล(null); setเหตุ(String(e instanceof Error ? e.message : e)) } })
@@ -125,9 +127,9 @@ export default function MovementZ({ days, warehouse }: { days: number; warehouse
           ))}
         </div>
         <ExportButton เมนูZORT label="Download Excel" spec={{
-          filename: `สินค้าเคลื่อนไหว${days}วัน`,
+          filename: `สินค้าเคลื่อนไหว${warehouse ? `-คลัง${warehouse}` : ''}-${days}วัน`,
           title: `สินค้าเคลื่อนไหวย้อนหลัง ${days} วัน`,
-          scope: `${warehouse ? `คลัง ${warehouse}` : 'ร้าน z1'} · ${ข้อมูล?.days === days ? ข้อมูล.scope['ช่วง'] ?? `${days} วัน` : `${days} วัน`} · เข้า=ใบซื้อเท่านั้น · ออก=ใบขายเท่านั้น (ZORT รวมโอน/ปรับ/คืน)`,
+          scope: `${warehouse ? `คลัง ${warehouse}` : 'ร้าน z1'} · ${ข้อมูล?.days === days ? ข้อมูล.scope['ช่วง'] ?? `${days} วัน` : `${days} วัน`} · เข้า=${ข้อมูล?.scope['เข้า'] ?? 'ใบซื้อเท่านั้น'} · ออก=${ข้อมูล?.scope['ออก'] ?? 'ใบขายเท่านั้น'}`,
           /* ตรวจ 19:13 P2: ไล่หน้าผ่าน fetchAllPages (หน้าละ 500) — ท่อบีบเพดานได้ ⇒ เชื่อ rows ที่ได้จริง + nextOffset · ไม่ยิงครั้งเดียว 5000 */
           limit: 500,
           fetchPage: async (offset: number, limit: number) => {

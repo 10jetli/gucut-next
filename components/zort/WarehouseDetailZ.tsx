@@ -13,7 +13,9 @@ import ZortPie from './ZortPie'
 import ExportButton from './ExportButton'
 import { fmtMoney, fmtNum } from '@/lib/format'
 
-const สีวง = ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa', '#ef7d32', '#6b7280', '#5ec2e6', '#e57fb7']
+const สีหลัก = ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa', '#ef7d32', '#6b7280', '#5ec2e6', '#e57fb7']
+/** ตรวจ 21:38 P3: เกิน 10 หมวดไม่วนสีซ้ำ — สีที่ 11+ เดินวงล้อสีแบบมุมทอง (ไม่ชนกันในวงเดียว) */
+const สีวงที่ = (i: number) => (i < สีหลัก.length ? สีหลัก[i] : `hsl(${Math.round((i * 137.508) % 360)} 65% 62%)`)
 const เวลาไทย = (utc?: string) => {
   if (!utc) return ''
   const d = new Date(utc.replace(' ', 'T') + (utc.endsWith('Z') ? '' : 'Z')); if (Number.isNaN(d.getTime())) return utc
@@ -26,14 +28,21 @@ export function WarehouseCatPieZ({ code }: { code: string }) {
   const [หน้า, setหน้า] = useState(0)
   useEffect(() => {
     let dead = false
+    setD(null); setเหตุ(''); setหน้า(0) /* ตรวจ 21:38 P3: เปลี่ยนคลังล้างของเก่า */
     fetch(`/api/web/core?${new URLSearchParams({ list: 'warehousecatvalue', warehouse: code })}`).then((r) => r.json()).then((j) => {
       if (dead) return
       if (j?.error || typeof j?.known !== 'boolean') throw new Error(String(j?.error ?? 'ท่อยังไม่ส่งมูลค่ารายหมวด (list=warehousecatvalue)'))
+      /* ตรวจ 21:38 P3: ท่อต้องยืนยันว่ากรองคลังนี้ — ไม่ยืนยัน = ไม่แสดง (กันป้าย "คลัง X" บนข้อมูลที่ไม่ได้กรอง) */
+      const ยืนยัน = j.applied?.warehouse ?? j.warehouse
+      if (ยืนยัน !== undefined && String(ยืนยัน) !== code) throw new Error(`ท่อตอบคลัง ${ยืนยัน} ไม่ใช่ ${code}`)
       setD({ known: j.known, rows: Array.isArray(j.rows) ? j.rows : [], reason: String(j.reason ?? ''), at: String(j.collectedAtUtc ?? '') })
     }).catch((e) => { if (!dead) setเหตุ(String(e instanceof Error ? e.message : e)) })
     return () => { dead = true }
   }, [code])
   const แถว = (d?.rows ?? []).filter((r) => typeof r.value === 'number' && r.value > 0).sort((a, b) => (b.value as number) - (a.value as number))
+  /** ตรวจ 21:38 P2: หมวดที่ไม่รู้มูลค่า (null) / ติดลบ ห้ามหายเงียบ — นับแล้วบอกบนจอ · วงกลมคิด % จากหมวดที่รู้ค่าเท่านั้น */
+  const ไม่รู้ = (d?.rows ?? []).filter((r) => typeof r.value !== 'number').length
+  const ติดลบ = (d?.rows ?? []).filter((r) => typeof r.value === 'number' && r.value < 0).length
   const รวม = แถว.reduce((a, r) => a + (r.value as number), 0)
   const ต่อหน้า = 8, หน้าทั้งหมด = Math.max(1, Math.ceil(แถว.length / ต่อหน้า))
   return (
@@ -42,15 +51,17 @@ export function WarehouseCatPieZ({ code }: { code: string }) {
       {เหตุ ? <p className="mt-[110px] mx-auto max-w-[300px] text-center text-[12.5px] text-amber-800">⚠️ ยังวาดวงกลมไม่ได้ — {เหตุ} · <b>ไม่ใช่ว่ามูลค่าเป็นศูนย์</b></p>
         : !d ? <p className="mt-6 text-[12.5px] text-gray-400">กำลังโหลด…</p>
         : !d.known ? <p className="mt-[110px] mx-auto max-w-[320px] text-center text-[12.5px] text-amber-800">⚠️ ยังไม่รู้มูลค่ารายหมวดของคลังนี้ — {d.reason || 'ท่อไม่มีข้อมูลรายหมวดของคลังนี้'} · <b>ไม่ใช่ว่ามูลค่าเป็นศูนย์</b></p>
-        : แถว.length === 0 ? <p className="mt-6 text-[12.5px] text-gray-500">ท่อตอบว่าคลังนี้ไม่มีมูลค่าคงเหลือในหมวดใด</p>
+        : แถว.length === 0 ? (ไม่รู้ > 0
+          ? <p className="mt-[110px] mx-auto max-w-[320px] text-center text-[12.5px] text-amber-800">⚠️ ยังไม่รู้มูลค่าของ {fmtNum(ไม่รู้)} หมวด — วาดวงกลมไม่ได้ · <b>ไม่ใช่ว่ามูลค่าเป็นศูนย์</b></p>
+          : <p className="mt-6 text-[12.5px] text-gray-500">ท่อตอบว่าคลังนี้ไม่มีมูลค่าคงเหลือในหมวดใด{ติดลบ ? ` (มี ${ติดลบ} หมวดติดลบ)` : ''}</p>)
         : (
           <div className="flex flex-wrap items-center gap-6 mt-[40px] ml-[40px]">
-            <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายหมวดหมู่" ขนาด={185} ชิ้น={แถว.map((r, i) => ({ ค่า: r.value as number, สี: สีวง[i % สีวง.length] }))} />
+            <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายหมวดหมู่" ขนาด={185} ชิ้น={แถว.map((r, i) => ({ ค่า: r.value as number, สี: สีวงที่(i) }))} />
             <div className="font-['Arial',sans-serif] text-[12px] leading-[20px] text-[#3e3e3e] min-w-0">
               {แถว.slice(หน้า * ต่อหน้า, หน้า * ต่อหน้า + ต่อหน้า).map((r, k) => {
                 const i = หน้า * ต่อหน้า + k
                 return <p key={r.category} title={`${r.category}: ${fmtMoney(r.value as number)} บาท (${((r.value as number) / รวม * 100).toFixed(1)}%)`} className="truncate max-w-[150px]">
-                  <span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีวง[i % สีวง.length] }} />{r.category}</p>
+                  <span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีวงที่(i) }} />{r.category}</p>
               })}
               {หน้าทั้งหมด > 1 && (
                 <p className="mt-1 text-[12px] text-[#4165ed] select-none">
@@ -60,6 +71,7 @@ export function WarehouseCatPieZ({ code }: { code: string }) {
                 </p>
               )}
             </div>
+            {(ไม่รู้ > 0 || ติดลบ > 0) && <p className="basis-full text-[11.5px] text-amber-800">⚠️ วงกลมคิดจาก {fmtNum(แถว.length)} หมวดที่รู้มูลค่า{ไม่รู้ ? ` · ไม่รู้มูลค่า ${fmtNum(ไม่รู้)} หมวด (ไม่อยู่ในวง)` : ''}{ติดลบ ? ` · ติดลบ ${fmtNum(ติดลบ)} หมวด (ไม่อยู่ในวง)` : ''}</p>}
             {d.at && <p className="zort-note basis-full text-[11px] text-gray-400">มูลค่าจากจอหมวดหมู่ ZORT · คัดเมื่อ {เวลาไทย(d.at)}</p>}
           </div>
         )}
@@ -86,6 +98,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
     fetch(url(ต่อหน้า, หน้า * ต่อหน้า)).then((r) => r.json()).then((j) => {
       if (dead) return
       if (j?.error || !Array.isArray(j?.rows)) throw new Error(String(j?.error ?? 'ท่อยังไม่ส่งรายการเคลื่อนไหวของคลัง (list=warehousemoves)'))
+      if (j.applied?.warehouse !== undefined && String(j.applied.warehouse) !== code) throw new Error(`ท่อตอบคลัง ${j.applied.warehouse} ไม่ใช่ ${code}`)
       const total = typeof j.total === 'number' ? j.total : null
       setรู้จำนวน({ key: `${code}|${ประเภท}`, total })
       setD({ rows: j.rows, total, มีต่อ: typeof j.nextOffset === 'number', ร้าน: String(j.applied?.store ?? j.store ?? '') })
@@ -111,7 +124,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
       <p className="px-5 pb-2 text-[11.5px] text-amber-800">⚠️ {d?.ร้าน ? <>คลังนี้ของร้าน <b>{d.ร้าน}</b> · </> : null}รวมใบยกเลิก (ดูสถานะ) · โอน/ปรับ/ยอดยกมา มีแต่หัวใบ ⇒ รหัส/ชื่อ/จำนวนเป็น &ldquo;—&rdquo; (ไม่ใช่ 0) · วันที่ = วันของใบ</p>
       {เหตุ ? <p className="px-5 py-5 text-[12.5px] text-amber-800">⚠️ ยังดึงส่วนนี้ไม่ได้ — {เหตุ} · <b>ไม่ใช่ว่าไม่มีข้อมูล</b></p>
         : !d ? <p className="px-5 py-5 text-[12.5px] text-gray-400">กำลังโหลด…</p>
-        : d.rows.length === 0 ? <p className="px-5 py-5 text-[12.5px] text-gray-500">ไม่มีรายการเคลื่อนไหว{ประเภท ? `ประเภท${ชนิด[ประเภท]}` : ''}ของคลังนี้</p>
+        : d.rows.length === 0 ? <p className="px-5 py-5 text-[12.5px] text-gray-500">{หน้า > 0 ? 'หน้านี้เลยท้ายรายการแล้ว (ข้อมูลอาจเปลี่ยนระหว่างเปิดดู) — กดหน้าก่อน' : `ไม่มีรายการเคลื่อนไหว${ประเภท ? `ประเภท${ชนิด[ประเภท]}` : ''}ของคลังนี้`}</p>
         : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-[14px] text-[#3e3e3e]">
