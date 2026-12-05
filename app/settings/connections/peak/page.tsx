@@ -24,7 +24,7 @@ export default function PeakSettings() {
     <div className="pt-[22px] pl-[24px] pr-[30px] pb-10" title={เหตุ}>
       <Link href="/settings/connections" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
       <div className="flex flex-wrap items-end gap-x-4">
-        <h1 className="text-[30px] leading-[30px] font-semibold text-[#3e3e3e] mt-[1px]">ตั้งค่า PEAK</h1>
+        <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">ตั้งค่า PEAK</h1>
         {/* เห็นเสมอ: เหตุที่ไม่มีตัวเลือกถูกเลือก */}
         <p className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">ไม่มีตัวเลือกถูกเลือก = ไม่รู้ค่าที่ตั้งไว้ (ไม่ใช่ว่าไม่ได้ตั้ง)</span></p>
       </div>

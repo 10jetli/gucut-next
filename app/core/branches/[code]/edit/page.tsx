@@ -16,7 +16,7 @@ type คลัง = { code: string; name: string; province?: string; isPos?: boo
 function แถว({ ป้าย, children, สูง = 60 }: { ป้าย: string; children: ReactNode; สูง?: number }) {
   return (
     <div className="flex items-start" style={{ minHeight: สูง }}>
-      <span className="w-[183px] shrink-0 text-[16px] leading-[23px] font-semibold text-[#3e3e3e]">{ป้าย}</span>
+      <span className="w-[183px] shrink-0 text-[16px] leading-[23px] font-medium text-[#3e3e3e]">{ป้าย}</span>
       <div className="w-full max-w-[475px]">{children}</div>
     </div>
   )
@@ -41,9 +41,9 @@ export default function EditWarehouse() {
     <div className="pt-[22px] pl-[24px] pb-[59px]" title={เหตุ}>
       <Link href={`/core/branches/${encodeURIComponent(code)}`} className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
       <div className="flex flex-wrap items-end gap-x-4">
-        <h1 className="text-[30px] leading-[30px] font-semibold text-[#3e3e3e] mt-[1px]">แก้ไขคลังสินค้า/สาขา</h1>
+        <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">แก้ไขคลังสินค้า/สาขา</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
-        <p className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">“—”/ว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี)</span></p>
+        <p data-zone="บรรทัดเตือนแก้จากจอนี้ไม่ได้ — ต่างโดยตั้งใจ (กติกาคำเตือนต้องเห็นเสมอ) · อนุมัติ CEO ใบ 1206-044137 · 6 ธ.ค. 2569 · ถอดพร้อมคำเตือนเมื่อหน้านี้แก้ได้จริง" className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">“—”/ว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี)</span></p>
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านข้อมูลคลังไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
       {w === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบคลังรหัส “{code || '—'}” ในรายชื่อจากท่อ</p>}

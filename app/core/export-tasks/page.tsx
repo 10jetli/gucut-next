@@ -9,7 +9,7 @@ export default function ExportTasks() {
   return (
     <div className="pt-[22px] pl-[24px] pr-[30px] pb-10">
       <div className="flex flex-wrap items-end gap-x-4">
-        <h1 className="text-[30px] leading-[30px] font-semibold text-[#3e3e3e] mt-[2px]">การจัดการ Task</h1>
+        <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[2px]">การจัดการ Task</h1>
         {/* เห็นเสมอ: เหตุที่ตารางว่าง */}
         <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
       </div>

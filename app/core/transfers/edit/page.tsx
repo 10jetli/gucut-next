@@ -18,7 +18,7 @@ interface Resp { number?: string; date?: string; from?: string; to?: string; lin
 function แถว({ ป้าย, children, สูง = 60 }: { ป้าย: string; children: ReactNode; สูง?: number }) {
   return (
     <div className="flex items-start" style={{ minHeight: สูง }}>
-      <span className="w-[188px] shrink-0 text-[16px] leading-[23px] font-semibold text-[#3e3e3e]">{ป้าย}</span>
+      <span className="w-[188px] shrink-0 text-[16px] leading-[23px] font-medium text-[#3e3e3e]">{ป้าย}</span>
       <div className="flex-1 min-w-0">{children}</div>
     </div>
   )
@@ -56,7 +56,7 @@ function เนื้อ() {
   return (
     <div className="pt-[22px] pl-[24px] pr-[30px] pb-[33px]" title={เหตุ}>
       <div className="flex flex-wrap items-end gap-x-4">
-        <h1 className="text-[30px] leading-[30px] font-semibold text-[#3e3e3e] mt-[2px]">โอนสินค้า</h1>
+        <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[2px]">โอนสินค้า</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
         <p className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">“—”/ว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี)</span></p>
       </div>

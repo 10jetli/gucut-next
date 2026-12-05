@@ -37,7 +37,7 @@ const s = (v?: string | null) => (v == null ? '' : String(v))
 function แถว({ ป้าย, ต้องมี, children, กว้างป้าย = 188, สูง = 60 }: { ป้าย: ReactNode; ต้องมี?: boolean; children: ReactNode; กว้างป้าย?: number; สูง?: number }) {
   return (
     <div className="flex items-start" style={{ minHeight: สูง }}>
-      <span className="shrink-0 pr-2 text-[16px] leading-[23px] font-semibold text-[#3e3e3e]" style={{ width: กว้างป้าย }}>{ป้าย}{ต้องมี && <span className="text-red-500"> *</span>}</span>
+      <span className="shrink-0 pr-2 text-[16px] leading-[23px] font-medium text-[#3e3e3e]" style={{ width: กว้างป้าย }}>{ป้าย}{ต้องมี && <span className="text-red-500"> *</span>}</span>
       <div className="flex-1 min-w-0">{children}</div>
     </div>
   )
@@ -106,7 +106,7 @@ function เนื้อ() {
     <div className="pt-[22px] pl-[24px] pr-[30px] pb-10" title={เหตุ}>
       <Link href={กลับ} className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
       <div className="flex flex-wrap items-end gap-x-4">
-        <h1 className="text-[30px] leading-[30px] font-semibold text-[#3e3e3e] mt-[1px]">แก้ไขรายการขาย</h1>
+        <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">แก้ไขรายการขาย</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
         <p className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">“—”/ว่าง = ไม่รู้ (ท่อยังไม่ส่ง · ไม่ใช่ว่าไม่มี) · ช่องที่ ZORT ว่างจริงเขียนว่า (ZORT ไม่มีค่า)</span></p>
       </div>

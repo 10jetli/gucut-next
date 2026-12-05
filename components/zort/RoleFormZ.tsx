@@ -61,7 +61,7 @@ export default function RoleFormZ({ หัวเรื่อง, ชื่อส
   return (
     <div className="pb-10 pt-[22px] pl-[24px]" title={เหตุ}>{/* DOM ZORT: หัว x230 y83 · การ์ด x230 · เนื้อใน x266 */}
       <Link href="/core/settings-roles" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ สิทธิ์การใช้งาน</Link>
-      <h1 className="text-[30px] leading-[30px] font-semibold text-[#3e3e3e] mt-[1px]">{หัวเรื่อง}</h1>
+      <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">{หัวเรื่อง}</h1>
       {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
       <p className="text-[12px] text-amber-800 mt-1">⚠️ {เหตุ}</p>
       <div className="mt-[8px] w-full max-w-[900px] bg-white rounded-[6px] pl-[36px] pr-[25px] pt-[18px] pb-[24px] overflow-x-auto">
@@ -77,7 +77,7 @@ export default function RoleFormZ({ หัวเรื่อง, ชื่อส
               const ที่สาม = ตัวเลือกที่สาม[หมวด.ชื่อ]
               return (
                 <div key={หมวด.ชื่อ} className={`relative pt-[20px] ${เต็ม && หมวด.กล่อง.length ? 'pb-[17px]' : 'pb-[24px]'} ${i < ผังสิทธิ์ZORT.length - 1 ? 'border-b border-[#e9ecef]' : ''}`}>
-                  <span className="absolute -left-[31px] top-[20px] w-[223px] pr-[15px] text-right text-[16px] font-semibold text-[#3e3e3e] leading-[23px]">{หมวด.ชื่อ}</span>
+                  <span className="absolute -left-[31px] top-[20px] w-[223px] pr-[15px] text-right text-[16px] font-medium text-[#3e3e3e] leading-[23px]">{หมวด.ชื่อ}</span>
                   <div className="flex gap-[30px] pl-[207px] h-[23px]">
                     <ตัวเลือก ป้าย="ไม่มี" เลือก={!เต็ม && !!ค่าตั้งต้นไม่มี} เหตุ={เหตุ} ดูปิด={ดูปิด} />
                     <ตัวเลือก ป้าย="ทั้งหมด" เลือก={!!เต็ม} เหตุ={เหตุ} ดูปิด={ดูปิด} />
