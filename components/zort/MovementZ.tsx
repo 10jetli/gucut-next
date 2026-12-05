@@ -1,0 +1,114 @@
+'use client'
+/* 📐 ตาราง "สินค้าเคลื่อนไหวย้อนหลัง N วัน" แบบ ZORT (/Dashboard/Main · ภาพ ZORT 5 ธ.ค. 2569 zort-ui/20261205/01.png)
+ *  คอลัมน์ ZORT: รหัสสินค้า · ชื่อสินค้า · เข้า · ราคาซื้อรวม · ออก · ราคาขายรวม · เปลี่ยนแปลง · คงเหลือ · 10 แถว/หน้า · เลขหน้า · Download Excel
+ *  ท่อ: GET list=stockmovement&days&store=z1&limit&offset (CEO 5 ธ.ค. ใบ 1205-184825)
+ *  🔴 ต่างจาก ZORT โดยรู้ตัว: เข้า = ใบซื้อเท่านั้น · ออก = ใบขายเท่านั้น (ZORT รวมโอน/ปรับ/คืน) ⇒ ป้ายขอบเขตจาก scope ของท่อ **เห็นบนจอเสมอ**
+ *  🔴 null = ไม่รู้ ⇒ '—' ห้าม 0 · คงเหลือ = ณ รอบซิงก์ balanceAsOfUtc (UTC → +7 ก่อนโชว์)
+ *  🔑 เดินหน้าด้วยเลขหน้า → offset = หน้า × 10 (หน้าละ 10 ตายตัว ไม่บวก limit ที่ท่ออาจบีบ — ใช้ nextOffset ตรวจว่ามีต่อ)
+ */
+import { useEffect, useState } from 'react'
+import { fmtMoney, fmtNum } from '@/lib/format'
+import ExportButton from './ExportButton'
+
+interface แถว { sku: string; name: string; inQty: number | null; inAmount: number | null; outQty: number | null; outAmount: number | null; change: number | null; balance: number | null }
+const ต่อหน้า = 10
+const เลข = (v: number | null | undefined) => (typeof v === 'number' ? fmtNum(v) : '—')
+const เงิน = (v: number | null | undefined) => (typeof v === 'number' ? fmtMoney(v) : '—')
+const เวลาไทย = (utc: string) => {
+  const d = new Date(utc.replace(' ', 'T') + 'Z'); if (Number.isNaN(d.getTime())) return utc
+  const t = new Date(d.getTime() + 7 * 3600e3).toISOString(); return `${Number(t.slice(8, 10))}/${Number(t.slice(5, 7))}/${Number(t.slice(0, 4)) + 543} ${t.slice(11, 16)} น.`
+}
+const url = (days: number, limit: number, offset: number) => `/api/web/core?${new URLSearchParams({ list: 'stockmovement', days: String(days), store: 'z1', limit: String(limit), offset: String(offset) })}`
+
+export default function MovementZ({ days }: { days: number }) {
+  const [หน้า, setหน้า] = useState(0)
+  const [ข้อมูล, setข้อมูล] = useState<{ rows: แถว[]; total: number | null; asOf: string; scope: Record<string, string>; skuMissing: number | null } | null>(null)
+  const [เหตุ, setเหตุ] = useState('')
+  useEffect(() => { setหน้า(0) }, [days])
+  useEffect(() => {
+    let dead = false
+    setเหตุ('')
+    fetch(url(days, ต่อหน้า, หน้า * ต่อหน้า)).then((r) => r.json()).then((d) => {
+      if (dead) return
+      if (d?.error || !Array.isArray(d?.rows)) throw new Error(String(d?.error ?? 'ท่อยังไม่ส่งตารางสินค้าเคลื่อนไหว (list=stockmovement)'))
+      setข้อมูล({ rows: d.rows, total: typeof d.total === 'number' ? d.total : null, asOf: typeof d.balanceAsOfUtc === 'string' ? d.balanceAsOfUtc : '', scope: d.scope && typeof d.scope === 'object' ? d.scope : {}, skuMissing: typeof d.skuMissing === 'number' ? d.skuMissing : null })
+    }).catch((e) => { if (!dead) { setข้อมูล(null); setเหตุ(String(e instanceof Error ? e.message : e)) } })
+    return () => { dead = true }
+  }, [days, หน้า])
+
+  const หน้าทั้งหมด = ข้อมูล?.total ? Math.ceil(ข้อมูล.total / ต่อหน้า) : 1
+  const ปุ่มหน้า = (() => {
+    const n = หน้าทั้งหมด; if (n <= 9) return Array.from({ length: n }, (_, i) => i)
+    const s = new Set([0, 1, 2, 3, 4, 5, 6, n - 2, n - 1, หน้า - 1, หน้า, หน้า + 1].filter((i) => i >= 0 && i < n))
+    return Array.from(s).sort((a, b) => a - b)
+  })()
+  const TH = 'py-[10px] px-2 font-normal text-[14px]'
+
+  return (
+    <div>
+      {/* ป้ายขอบเขต (เห็นเสมอ): ตัวเลขนับคนละฐานกับ ZORT บางส่วน — ข้อความมาจาก scope ของท่อ ไม่เขียนเอง */}
+      <p className="text-[11.5px] text-amber-800 px-4 md:px-5 pt-1 leading-relaxed">
+        ⚠️ เข้า = {ข้อมูล?.scope['เข้า'] ?? 'ใบซื้อเท่านั้น'} · ออก = {ข้อมูล?.scope['ออก'] ?? 'ใบขายเท่านั้น'}
+        {ข้อมูล?.asOf ? <> · คงเหลือ ณ {เวลาไทย(ข้อมูล.asOf)}</> : null}
+        {ข้อมูล?.skuMissing ? <> · มี {fmtNum(ข้อมูล.skuMissing)} บรรทัดขายที่ไม่มีรหัสสินค้า ไม่อยู่ในตาราง</> : null}
+      </p>
+      {เหตุ ? (
+        <p className="px-4 md:px-5 py-4 text-[12.5px] text-amber-800">⚠️ <b>ยังดึงตารางไม่ได้</b> — {เหตุ} · ไม่ใช่ว่าไม่มีความเคลื่อนไหว</p>
+      ) : !ข้อมูล ? (
+        <p className="px-4 md:px-5 py-4 text-[12.5px] text-gray-400">กำลังโหลด…</p>
+      ) : ข้อมูล.rows.length === 0 ? (
+        <p className="px-4 md:px-5 py-4 text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มีสินค้าเคลื่อนไหว (ตามขอบเขตด้านบน)</p>
+      ) : (
+        <div className="overflow-x-auto mt-3">
+          <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
+            <thead>
+              <tr className="border-y border-[#e8ecf8]">
+                <th className={`${TH} text-left pl-5`}>รหัสสินค้า</th><th className={`${TH} text-left`}>ชื่อสินค้า</th>
+                <th className={`${TH} text-right text-[#4165ed]`}>เข้า</th><th className={`${TH} text-right`}>ราคาซื้อรวม</th>
+                <th className={`${TH} text-right text-[#4165ed]`}>ออก</th><th className={`${TH} text-right`}>ราคาขายรวม</th>
+                <th className={`${TH} text-right text-[#4165ed]`}>เปลี่ยนแปลง</th><th className={`${TH} text-right pr-5`}>คงเหลือ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ข้อมูล.rows.map((r) => (
+                <tr key={r.sku} className="border-b border-[#e8ecf8] last:border-0 align-top">
+                  <td className="py-[9px] px-2 pl-5 text-[#4165ed] whitespace-nowrap">{r.sku}</td>
+                  <td className="py-[9px] px-2 max-w-[300px]">{r.name}</td>
+                  <td className="py-[9px] px-2 text-right">{เลข(r.inQty)}</td>
+                  <td className="py-[9px] px-2 text-right">{เงิน(r.inAmount)}</td>
+                  <td className="py-[9px] px-2 text-right">{เลข(r.outQty)}</td>
+                  <td className="py-[9px] px-2 text-right" title="ออก × ราคาขายสินค้าตอนนี้ (สูตรเดียวกับ ZORT)">{เงิน(r.outAmount)}</td>
+                  <td className="py-[9px] px-2 text-right">{เลข(r.change)}</td>
+                  <td className="py-[9px] px-2 pr-5 text-right text-[#13af82]">{เลข(r.balance)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className="flex items-center justify-between px-4 md:px-5 py-4">
+        <div className="flex gap-1">
+          {ปุ่มหน้า.map((i, k) => (
+            <span key={i} className="flex gap-1">
+              {k > 0 && i - ปุ่มหน้า[k - 1] > 1 && <span className="px-1 text-[12px] text-gray-400">…</span>}
+              <button type="button" onClick={() => setหน้า(i)} className={`min-w-[24px] h-[24px] px-1 text-[12px] border border-[#ced4da] rounded-[3px] ${i === หน้า ? 'bg-[#e9ecef]' : 'bg-white'}`}>{i + 1}</button>
+            </span>
+          ))}
+        </div>
+        <ExportButton เมนูZORT label="Download Excel" spec={{
+          filename: `สินค้าเคลื่อนไหว${days}วัน`,
+          title: `สินค้าเคลื่อนไหวย้อนหลัง ${days} วัน`,
+          scope: `ร้าน z1 · ${ข้อมูล?.scope['ช่วง'] ?? `${days} วัน`} · เข้า=ใบซื้อเท่านั้น · ออก=ใบขายเท่านั้น (ZORT รวมโอน/ปรับ/คืน)`,
+          fetchPage: async () => {
+            const d = await fetch(url(days, 5000, 0)).then((r) => r.json())
+            if (d?.error || !Array.isArray(d?.rows)) throw new Error(String(d?.error ?? 'ดึงตารางไม่สำเร็จ'))
+            if (typeof d.total === 'number' && d.total > d.rows.length) throw new Error(`ได้ ${d.rows.length} จาก ${d.total} แถว — ไม่ครบ`)
+            return { rows: d.rows as แถว[], total: d.rows.length, done: true }
+          },
+          header: ['รหัสสินค้า', 'ชื่อสินค้า', 'เข้า', 'ราคาซื้อรวม', 'ออก', 'ราคาขายรวม', 'เปลี่ยนแปลง', 'คงเหลือ'],
+          toRow: (r: แถว) => [r.sku, r.name, r.inQty ?? '', r.inAmount ?? '', r.outQty ?? '', r.outAmount ?? '', r.change ?? '', r.balance ?? ''],
+        }} />
+      </div>
+    </div>
+  )
+}

@@ -20,6 +20,8 @@ import ErrorBox from '@/components/ui/ErrorBox'
 import Card from '@/components/ui/Card'
 import StatCard from '@/components/ui/StatCard'
 import { PageHead, BtnGhost, thaiDate } from '@/components/zort'
+import ZortLookFold from '@/components/zort/ZortLookFold'
+import MovementZ from '@/components/zort/MovementZ'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortCardTitle from '@/components/zort/ZortCardTitle'
 import ZortPie from '@/components/zort/ZortPie'
@@ -866,6 +868,7 @@ export default function DashboardPage() {
                ยังไม่รวมรับเข้า/ปรับ ⇒ เขียนไว้ ไม่ให้คนอ่านเหมาว่าเป็นทุกความเคลื่อนไหว */}
         {/* 📐 1 ธ.ค.: โหมด ZORT สองบรรทัดหมายเหตุนี้ (หมายเหตุล้วน) อยู่หลังปุ่ม ⓘ ลอย — ไม่ลบ · โหมดปกติเหมือนเดิม */}
         {/* ตรวจ 19:24 P3: บรรทัด 'นับจากยอดขาย ยังไม่รวมรับเข้า/ปรับยอด' ต้องเห็นเสมอ (หัวการ์ดเขียนแค่ 'เคลื่อนไหว') · ซ่อนหลัง ⓘ เฉพาะรายชื่อคอลัมน์ที่ขาด */}
+        {เหมือนZORT ? <MovementZ days={moverDays} /> : (<>
         <p className="text-[11.5px] text-gray-400 px-4 md:px-5 pt-1">
           นับจาก<b>ยอดขายรายสินค้า</b>ในช่วงที่เลือก — ยังไม่รวมรับเข้า/ปรับยอด
         </p>
@@ -919,8 +922,12 @@ export default function DashboardPage() {
             </table>
           )}
         </div>
+        </>)}
       </Card>
 
+      {/* 📐 5 ธ.ค. โหมด ZORT: ก้อนของที่เรามีเกิน ZORT ทั้งหมดอยู่หลัง ⓘ (กติกาทุกหน้า: ฟีเจอร์เสริม ⇒ ⓘ · ไม่ลบ) · โหมดปกติเหมือนเดิม */}
+      <ZortLookFold tone="gray" สรุป="ⓘ ของที่ ZORT ไม่มีในหน้านี้: ทางลัดของคุณ · ตัวเลขเพิ่มเติมของเรา">
+      <div className="space-y-4 md:space-y-5">
       {/* ══ ใต้เส้นนี้คือของที่ **เรามีเกิน ZORT** — ย้ายลงมาทั้งก้อน ไม่ได้ลบ (กฎในใบ) ══ */}
       <p className="text-[12.5px] text-gray-400 border-t border-gray-200 pt-3">
         ⬇️ ส่วนล่างนี้เป็นของที่ <b>ZORT ไม่มีในหน้านี้</b> — ของเราเพิ่มเอง เก็บไว้ท้ายหน้าเพื่อให้ผังข้างบนเทียบกับ ZORT ได้ตรง ๆ
@@ -1081,6 +1088,8 @@ export default function DashboardPage() {
           ))}
         </Card>
       </div>
+      </div>
+      </ZortLookFold>
     </div>
   )
 }
