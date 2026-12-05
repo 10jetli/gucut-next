@@ -35,9 +35,14 @@ async function ถาม(ชุด: 'incomes' | 'expenses', from: string, to: st
     if (!r.ok || d?.error || !Array.isArray(d?.rows)) return { เหตุ: String(d?.error ?? `ท่อตอบ HTTP ${r.status}`) }
     const rows = d.rows as Record<string, unknown>[]
     if (typeof d.count === 'number' && d.count > rows.length) return { เหตุ: `ZORT มี ${d.count} รายการ แต่ดึงมาได้ ${rows.length} — รวมรายเดือนไม่ครบ` }
+    /* ตรวจ 19:13 P3: ท่อไม่บอก count แล้วได้เต็มเพดาน = อาจถูกตัด ⇒ ไม่รวมเหมือนครบ */
+    if (typeof d.count !== 'number' && rows.length >= 200) return { เหตุ: `ได้ ${rows.length} รายการเต็มเพดาน และท่อไม่บอกจำนวนทั้งหมด — อาจไม่ครบ` }
     const ค่า: Record<string, number> = {}
     for (const row of rows) {
-      const m = วันที่ของแถว(row); const a = Number(row.amount)
+      /* ใบยกเลิกไม่นับ (ถ้าท่อส่งสถานะมา) · ตรวจ 19:13 P2: amount ต้องเป็นตัวเลขจริง — null/'' ห้ามกลายเป็น 0 */
+      if (/void|cancel|ยกเลิก/i.test(String(row.status ?? row.paymentstatus ?? ''))) continue
+      const m = วันที่ของแถว(row); const raw = row.amount
+      const a = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : NaN
       if (!m || !Number.isFinite(a)) return { เหตุ: 'อ่านวันที่/มูลค่าของรายการไม่ได้ — ยังรวมรายเดือนไม่ได้' }
       ค่า[m] = (ค่า[m] ?? 0) + a
     }
@@ -64,9 +69,11 @@ export default function FinOverviewZ() {
   const max = Math.max(1, ...ค่า.flat())
   const ขั้น = max <= 40 ? 10 : ขั้นแกน(max)
   const ยอด = Math.max(40, Math.ceil(max / ขั้น) * ขั้น)
+  /* ตรวจ 19:13 P2: ขีดแกนตั้งตามขั้นจริง (ไม่แบ่ง 4 ส่วนตายตัว) ⇒ ป้ายตรงค่าเส้นเสมอ */
+  const ขีด = Array.from({ length: Math.round(ยอด / ขั้น) + 1 }, (_, i) => i * ขั้น)
   const x = (i: number) => L + ((W - L - R) * (i + 0.5)) / เดือน.length
   const y = (v: number) => T + (H - T - B) * (1 - v / ยอด)
-  const ย่อ = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(0)}K` : String(v))
+  const ย่อ = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(2)}K` : v.toLocaleString('th-TH'))
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-[30px] mt-2">{/* ภาพ ZORT: การ์ดเริ่ม y140 สูง 426 */}
@@ -96,7 +103,7 @@ export default function FinOverviewZ() {
                 <text x={27} y={4} className="fill-[#3e3e3e] text-[11px]">{s.n}</text>
               </g>
             ))}
-            {[0, 1, 2, 3, 4].map((k) => (ยอด * k) / 4).map((v, i) => (
+            {ขีด.map((v, i) => (
               <g key={i}>
                 <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={i === 0 ? '#666' : '#e5e5e5'} />
                 <text x={L - 8} y={y(v) + 4} textAnchor="end" className="fill-[#3e3e3e] text-[11px]">{ย่อ(v)}</text>

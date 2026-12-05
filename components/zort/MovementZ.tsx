@@ -22,21 +22,22 @@ const url = (days: number, limit: number, offset: number) => `/api/web/core?${ne
 
 export default function MovementZ({ days }: { days: number }) {
   const [หน้า, setหน้า] = useState(0)
-  const [ข้อมูล, setข้อมูล] = useState<{ rows: แถว[]; total: number | null; asOf: string; scope: Record<string, string>; skuMissing: number | null } | null>(null)
+  const [ข้อมูล, setข้อมูล] = useState<{ rows: แถว[]; total: number | null; มีต่อ: boolean; asOf: string; scope: Record<string, string>; skuMissing: number | null; days: number } | null>(null)
   const [เหตุ, setเหตุ] = useState('')
   useEffect(() => { setหน้า(0) }, [days])
   useEffect(() => {
     let dead = false
-    setเหตุ('')
+    setเหตุ(''); setข้อมูล(null) /* ตรวจ 19:13 P3: ล้างชุดเก่า ไม่ให้เห็นแถวช่วง/หน้าเก่าใต้ตัวเลือกใหม่ */
     fetch(url(days, ต่อหน้า, หน้า * ต่อหน้า)).then((r) => r.json()).then((d) => {
       if (dead) return
       if (d?.error || !Array.isArray(d?.rows)) throw new Error(String(d?.error ?? 'ท่อยังไม่ส่งตารางสินค้าเคลื่อนไหว (list=stockmovement)'))
-      setข้อมูล({ rows: d.rows, total: typeof d.total === 'number' ? d.total : null, asOf: typeof d.balanceAsOfUtc === 'string' ? d.balanceAsOfUtc : '', scope: d.scope && typeof d.scope === 'object' ? d.scope : {}, skuMissing: typeof d.skuMissing === 'number' ? d.skuMissing : null })
+      setข้อมูล({ rows: d.rows, total: typeof d.total === 'number' ? d.total : null, มีต่อ: typeof d.nextOffset === 'number', days, asOf: typeof d.balanceAsOfUtc === 'string' ? d.balanceAsOfUtc : '', scope: d.scope && typeof d.scope === 'object' ? d.scope : {}, skuMissing: typeof d.skuMissing === 'number' ? d.skuMissing : null })
     }).catch((e) => { if (!dead) { setข้อมูล(null); setเหตุ(String(e instanceof Error ? e.message : e)) } })
     return () => { dead = true }
   }, [days, หน้า])
 
-  const หน้าทั้งหมด = ข้อมูล?.total ? Math.ceil(ข้อมูล.total / ต่อหน้า) : 1
+  /* ตรวจ 19:13 P3: ไม่มี total ⇒ ใช้ nextOffset บอกว่ามีหน้าถัดไป (ไม่ติดอยู่หน้าเดียว) */
+  const หน้าทั้งหมด = ข้อมูล?.total ? Math.ceil(ข้อมูล.total / ต่อหน้า) : หน้า + (ข้อมูล?.มีต่อ ? 2 : 1)
   const ปุ่มหน้า = (() => {
     const n = หน้าทั้งหมด; if (n <= 9) return Array.from({ length: n }, (_, i) => i)
     const s = new Set([0, 1, 2, 3, 4, 5, 6, n - 2, n - 1, หน้า - 1, หน้า, หน้า + 1].filter((i) => i >= 0 && i < n))
@@ -48,7 +49,7 @@ export default function MovementZ({ days }: { days: number }) {
     <div>
       {/* ป้ายขอบเขต (เห็นเสมอ): ตัวเลขนับคนละฐานกับ ZORT บางส่วน — ข้อความมาจาก scope ของท่อ ไม่เขียนเอง */}
       <p className="text-[11.5px] text-amber-800 px-4 md:px-5 pt-1 leading-relaxed">
-        ⚠️ เข้า = {ข้อมูล?.scope['เข้า'] ?? 'ใบซื้อเท่านั้น'} · ออก = {ข้อมูล?.scope['ออก'] ?? 'ใบขายเท่านั้น'}
+        ⚠️ <b>ร้าน z1 เท่านั้น</b> (ตารางสินค้า/ราคา/คงเหลือเป็นของร้าน z1 — ไม่รวมร้านอื่น) · เข้า = {ข้อมูล?.scope['เข้า'] ?? 'ใบซื้อเท่านั้น'} · ออก = {ข้อมูล?.scope['ออก'] ?? 'ใบขายเท่านั้น'}
         {ข้อมูล?.asOf ? <> · คงเหลือ ณ {เวลาไทย(ข้อมูล.asOf)}</> : null}
         {ข้อมูล?.skuMissing ? <> · มี {fmtNum(ข้อมูล.skuMissing)} บรรทัดขายที่ไม่มีรหัสสินค้า ไม่อยู่ในตาราง</> : null}
       </p>
@@ -98,15 +99,17 @@ export default function MovementZ({ days }: { days: number }) {
         <ExportButton เมนูZORT label="Download Excel" spec={{
           filename: `สินค้าเคลื่อนไหว${days}วัน`,
           title: `สินค้าเคลื่อนไหวย้อนหลัง ${days} วัน`,
-          scope: `ร้าน z1 · ${ข้อมูล?.scope['ช่วง'] ?? `${days} วัน`} · เข้า=ใบซื้อเท่านั้น · ออก=ใบขายเท่านั้น (ZORT รวมโอน/ปรับ/คืน)`,
-          fetchPage: async () => {
-            const d = await fetch(url(days, 5000, 0)).then((r) => r.json())
+          scope: `ร้าน z1 · ${ข้อมูล?.days === days ? ข้อมูล.scope['ช่วง'] ?? `${days} วัน` : `${days} วัน`} · เข้า=ใบซื้อเท่านั้น · ออก=ใบขายเท่านั้น (ZORT รวมโอน/ปรับ/คืน)`,
+          /* ตรวจ 19:13 P2: ไล่หน้าผ่าน fetchAllPages (หน้าละ 500) — ท่อบีบเพดานได้ ⇒ เชื่อ rows ที่ได้จริง + nextOffset · ไม่ยิงครั้งเดียว 5000 */
+          limit: 500,
+          fetchPage: async (offset: number, limit: number) => {
+            const d = await fetch(url(days, limit, offset)).then((r) => r.json())
             if (d?.error || !Array.isArray(d?.rows)) throw new Error(String(d?.error ?? 'ดึงตารางไม่สำเร็จ'))
-            if (typeof d.total === 'number' && d.total > d.rows.length) throw new Error(`ได้ ${d.rows.length} จาก ${d.total} แถว — ไม่ครบ`)
-            return { rows: d.rows as แถว[], total: d.rows.length, done: true }
+            return { rows: d.rows as แถว[], total: typeof d.total === 'number' ? d.total : null, done: typeof d.nextOffset !== 'number' }
           },
+          note: 'ราคาซื้อรวม = เข้า × ราคาทุนของสินค้าตอนนี้ · ราคาขายรวม = ออก × ราคาขายของสินค้าตอนนี้ (สูตรเดียวกับจอ ZORT — ไม่ใช่ยอดขายจริงของบรรทัด) · ช่องว่าง = ไม่รู้',
           header: ['รหัสสินค้า', 'ชื่อสินค้า', 'เข้า', 'ราคาซื้อรวม', 'ออก', 'ราคาขายรวม', 'เปลี่ยนแปลง', 'คงเหลือ'],
-          toRow: (r: แถว) => [r.sku, r.name, r.inQty ?? '', r.inAmount ?? '', r.outQty ?? '', r.outAmount ?? '', r.change ?? '', r.balance ?? ''],
+          toRow: (r: แถว) => [r.sku, r.name, r.inQty ?? null, r.inAmount ?? null, r.outQty ?? null, r.outAmount ?? null, r.change ?? null, r.balance ?? null],
         }} />
       </div>
     </div>
