@@ -1,0 +1,165 @@
+'use client'
+/* 📐 ส่วนข้อมูลของหน้ารายละเอียดคลังแบบ ZORT (/Warehouse/Details · ภาพ 5 ธ.ค. 2569 zort-ui/20261205/wd.png)
+ *  ท่อ (CEO 5 ธ.ค. ใบ 1205-211736 · GET ทั้งหมด):
+ *   - list=warehousecatvalue&warehouse= → {known, rows[{category,value,valueAvailable,skus}], totalValue, collectedAtUtc, reason?}
+ *     known:false (KLD/ANJ) ⇒ **ห้ามวาดวงกลม 0** เขียนเหตุ
+ *   - list=warehousemoves&warehouse=[&type][&limit&offset] → rows[{day,type,sku,name,qty,ref,party,status,from,to}] · total · nextOffset
+ *     โอน/ปรับ/ยอดยกมา มีแต่หัวใบ ⇒ sku/name/qty null ⇒ '—' (ไม่ใช่ 0)
+ *  คลัง = (ร้าน, รหัส) — ไม่ส่ง store ให้ท่อเดาจากใบจริง แล้วอ่าน applied.store มาบอกบนจอ
+ */
+import { useEffect, useState } from 'react'
+import ZortCardTitle from './ZortCardTitle'
+import ZortPie from './ZortPie'
+import ExportButton from './ExportButton'
+import { fmtMoney, fmtNum } from '@/lib/format'
+
+const สีวง = ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa', '#ef7d32', '#6b7280', '#5ec2e6', '#e57fb7']
+const เวลาไทย = (utc?: string) => {
+  if (!utc) return ''
+  const d = new Date(utc.replace(' ', 'T') + (utc.endsWith('Z') ? '' : 'Z')); if (Number.isNaN(d.getTime())) return utc
+  const t = new Date(d.getTime() + 7 * 3600e3).toISOString(); return `${Number(t.slice(8, 10))}/${Number(t.slice(5, 7))}/${Number(t.slice(0, 4)) + 543}`
+}
+
+export function WarehouseCatPieZ({ code }: { code: string }) {
+  const [d, setD] = useState<{ known: boolean; rows: { category: string; value: number | null }[]; reason: string; at: string } | null>(null)
+  const [เหตุ, setเหตุ] = useState('')
+  const [หน้า, setหน้า] = useState(0)
+  useEffect(() => {
+    let dead = false
+    fetch(`/api/web/core?${new URLSearchParams({ list: 'warehousecatvalue', warehouse: code })}`).then((r) => r.json()).then((j) => {
+      if (dead) return
+      if (j?.error || typeof j?.known !== 'boolean') throw new Error(String(j?.error ?? 'ท่อยังไม่ส่งมูลค่ารายหมวด (list=warehousecatvalue)'))
+      setD({ known: j.known, rows: Array.isArray(j.rows) ? j.rows : [], reason: String(j.reason ?? ''), at: String(j.collectedAtUtc ?? '') })
+    }).catch((e) => { if (!dead) setเหตุ(String(e instanceof Error ? e.message : e)) })
+    return () => { dead = true }
+  }, [code])
+  const แถว = (d?.rows ?? []).filter((r) => typeof r.value === 'number' && r.value > 0).sort((a, b) => (b.value as number) - (a.value as number))
+  const รวม = แถว.reduce((a, r) => a + (r.value as number), 0)
+  const ต่อหน้า = 8, หน้าทั้งหมด = Math.max(1, Math.ceil(แถว.length / ต่อหน้า))
+  return (
+    <div className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a] px-5 pt-4 pb-5 min-h-[380px]">
+      <ZortCardTitle รูป="↗">มูลค่าสินค้าคงเหลือ รายหมวดหมู่</ZortCardTitle>
+      {เหตุ ? <p className="mt-[110px] mx-auto max-w-[300px] text-center text-[12.5px] text-amber-800">⚠️ ยังวาดวงกลมไม่ได้ — {เหตุ} · <b>ไม่ใช่ว่ามูลค่าเป็นศูนย์</b></p>
+        : !d ? <p className="mt-6 text-[12.5px] text-gray-400">กำลังโหลด…</p>
+        : !d.known ? <p className="mt-[110px] mx-auto max-w-[320px] text-center text-[12.5px] text-amber-800">⚠️ ยังไม่รู้มูลค่ารายหมวดของคลังนี้ — {d.reason || 'ท่อไม่มีข้อมูลรายหมวดของคลังนี้'} · <b>ไม่ใช่ว่ามูลค่าเป็นศูนย์</b></p>
+        : แถว.length === 0 ? <p className="mt-6 text-[12.5px] text-gray-500">ท่อตอบว่าคลังนี้ไม่มีมูลค่าคงเหลือในหมวดใด</p>
+        : (
+          <div className="flex flex-wrap items-center gap-6 mt-[40px] ml-[40px]">
+            <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายหมวดหมู่" ขนาด={185} ชิ้น={แถว.map((r, i) => ({ ค่า: r.value as number, สี: สีวง[i % สีวง.length] }))} />
+            <div className="font-['Arial',sans-serif] text-[12px] leading-[20px] text-[#3e3e3e] min-w-0">
+              {แถว.slice(หน้า * ต่อหน้า, หน้า * ต่อหน้า + ต่อหน้า).map((r, k) => {
+                const i = หน้า * ต่อหน้า + k
+                return <p key={r.category} title={`${r.category}: ${fmtMoney(r.value as number)} บาท (${((r.value as number) / รวม * 100).toFixed(1)}%)`} className="truncate max-w-[150px]">
+                  <span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีวง[i % สีวง.length] }} />{r.category}</p>
+              })}
+              {หน้าทั้งหมด > 1 && (
+                <p className="mt-1 text-[12px] text-[#4165ed] select-none">
+                  <button type="button" disabled={หน้า === 0} onClick={() => setหน้า((h) => h - 1)} className="disabled:text-gray-300">▲</button>
+                  {' '}{หน้า + 1}/{หน้าทั้งหมด}{' '}
+                  <button type="button" disabled={หน้า >= หน้าทั้งหมด - 1} onClick={() => setหน้า((h) => h + 1)} className="disabled:text-gray-300">▼</button>
+                </p>
+              )}
+            </div>
+            {d.at && <p className="zort-note basis-full text-[11px] text-gray-400">มูลค่าจากจอหมวดหมู่ ZORT · คัดเมื่อ {เวลาไทย(d.at)}</p>}
+          </div>
+        )}
+    </div>
+  )
+}
+
+const ชนิด: Record<string, string> = { sale: 'ขาย', purchase: 'ซื้อ', transfer: 'โอน', adjust: 'ปรับ', initial: 'ยอดยกมา' }
+const สถานะ: Record<string, string> = { Success: 'สำเร็จ', Pending: 'รอดำเนินการ', Voided: 'ยกเลิก', Void: 'ยกเลิก', Cancelled: 'ยกเลิก' }
+interface แถวเคลื่อน { day: string; type: string; sku: string | null; name: string | null; qty: number | null; ref: string | null; party: string | null; status: string | null; from: string | null; to: string | null }
+const ต่อหน้า = 20
+
+export function WarehouseMovesZ({ code }: { code: string }) {
+  const [ประเภท, setประเภท] = useState('')
+  const [หน้า, setหน้า] = useState(0)
+  const [d, setD] = useState<{ rows: แถวเคลื่อน[]; total: number | null; มีต่อ: boolean; ร้าน: string } | null>(null)
+  const [รู้จำนวน, setรู้จำนวน] = useState<{ key: string; total: number | null } | null>(null)
+  const [เหตุ, setเหตุ] = useState('')
+  const url = (limit: number, offset: number) => `/api/web/core?${new URLSearchParams({ list: 'warehousemoves', warehouse: code, limit: String(limit), offset: String(offset), ...(ประเภท ? { type: ประเภท } : {}) })}`
+  useEffect(() => { setหน้า(0) }, [ประเภท, code])
+  useEffect(() => {
+    let dead = false
+    setD(null); setเหตุ('')
+    fetch(url(ต่อหน้า, หน้า * ต่อหน้า)).then((r) => r.json()).then((j) => {
+      if (dead) return
+      if (j?.error || !Array.isArray(j?.rows)) throw new Error(String(j?.error ?? 'ท่อยังไม่ส่งรายการเคลื่อนไหวของคลัง (list=warehousemoves)'))
+      const total = typeof j.total === 'number' ? j.total : null
+      setรู้จำนวน({ key: `${code}|${ประเภท}`, total })
+      setD({ rows: j.rows, total, มีต่อ: typeof j.nextOffset === 'number', ร้าน: String(j.applied?.store ?? j.store ?? '') })
+    }).catch((e) => { if (!dead) setเหตุ(String(e instanceof Error ? e.message : e)) })
+    return () => { dead = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, ประเภท, หน้า])
+  const total = รู้จำนวน?.key === `${code}|${ประเภท}` ? รู้จำนวน.total : null
+  const หน้าทั้งหมด = total !== null ? Math.max(1, Math.ceil(total / ต่อหน้า)) : หน้า + (d?.มีต่อ ? 2 : 1)
+  const ปุ่ม = (() => { const n = หน้าทั้งหมด; if (n <= 9) return Array.from({ length: n }, (_, i) => i); return Array.from(new Set([0, 1, 2, 3, 4, หน้า - 1, หน้า, หน้า + 1, n - 3, n - 2, n - 1].filter((i) => i >= 0 && i < n))).sort((a, b) => a - b) })()
+  const ขีด = (v: string | null | undefined) => (v ? v : '—')
+  return (
+    <div className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
+      <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
+        <ZortCardTitle รูป="▦">สินค้าเคลื่อนไหวทั้งหมด</ZortCardTitle>
+        <select value={ประเภท} onChange={(e) => setประเภท(e.target.value)} aria-label="ประเภทการเคลื่อนไหว"
+          className="h-10 w-[190px] border border-[#ccc] rounded px-2.5 text-[14px] bg-white text-[#555]">
+          <option value="">ทั้งหมด</option>
+          {Object.entries(ชนิด).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+      </div>
+      {/* ขอบเขตเห็นเสมอ: ร้านที่ท่อตีความ · โอน/ปรับ/ยอดยกมามีแต่หัวใบ */}
+      <p className="px-5 pb-2 text-[11.5px] text-amber-800">⚠️ {d?.ร้าน ? <>คลังนี้ของร้าน <b>{d.ร้าน}</b> · </> : null}รวมใบยกเลิก (ดูสถานะ) · โอน/ปรับ/ยอดยกมา มีแต่หัวใบ ⇒ รหัส/ชื่อ/จำนวนเป็น &ldquo;—&rdquo; (ไม่ใช่ 0) · วันที่ = วันของใบ</p>
+      {เหตุ ? <p className="px-5 py-5 text-[12.5px] text-amber-800">⚠️ ยังดึงส่วนนี้ไม่ได้ — {เหตุ} · <b>ไม่ใช่ว่าไม่มีข้อมูล</b></p>
+        : !d ? <p className="px-5 py-5 text-[12.5px] text-gray-400">กำลังโหลด…</p>
+        : d.rows.length === 0 ? <p className="px-5 py-5 text-[12.5px] text-gray-500">ไม่มีรายการเคลื่อนไหว{ประเภท ? `ประเภท${ชนิด[ประเภท]}` : ''}ของคลังนี้</p>
+        : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[980px] text-[14px] text-[#3e3e3e]">
+              <thead><tr className="h-[40px] border-y border-[#e8ecf8] text-left">
+                {['วันที่', 'ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า'].map((t, i) => <th key={t} className={`px-2 font-normal ${i === 0 ? 'pl-5' : ''}`}>{t}</th>)}
+                <th className="px-2 font-normal text-right">จำนวน</th><th className="px-2 font-normal">รายการ</th><th className="px-2 font-normal">สถานะ</th><th className="px-2 pr-5 font-normal">จาก/ไป</th>
+              </tr></thead>
+              <tbody>
+                {d.rows.map((r, i) => (
+                  <tr key={`${r.ref}-${r.sku}-${i}`} className="border-b border-[#e8ecf8] align-top">
+                    <td className="px-2 pl-5 py-[9px] whitespace-nowrap">{r.day ? `${Number(r.day.slice(8, 10))}/${Number(r.day.slice(5, 7))}/${Number(r.day.slice(0, 4)) + 543}` : '—'}</td>
+                    <td className="px-2 py-[9px]">{ชนิด[r.type] ?? r.type}</td>
+                    <td className="px-2 py-[9px] text-[#4165ed]">{ขีด(r.sku)}</td>
+                    <td className="px-2 py-[9px] max-w-[260px]">{ขีด(r.name)}</td>
+                    <td className="px-2 py-[9px] text-right tabular-nums">{typeof r.qty === 'number' ? fmtNum(r.qty) : '—'}</td>
+                    <td className="px-2 py-[9px]"><span className="text-[#4165ed]">{ขีด(r.ref)}</span>{r.party && <span className="block text-[11.5px] text-[#868e96]">{r.party}</span>}</td>
+                    <td className="px-2 py-[9px]">{r.status ? <span className={`inline-block px-2 rounded-full text-[12px] ${/void|cancel/i.test(r.status) ? 'bg-red-50 text-red-700' : r.status === 'Success' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{สถานะ[r.status] ?? r.status}</span> : '—'}</td>
+                    <td className="px-2 pr-5 py-[9px] whitespace-nowrap">{r.from && r.to ? `${r.from} → ${r.to}` : r.to ? `→ ${r.to}` : r.from && r.type === 'transfer' ? `${r.from} →` : '-'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      <div className="flex items-center justify-between px-5 py-4">
+        <div className="flex gap-1">
+          {ปุ่ม.map((i, k) => (
+            <span key={i} className="flex gap-1">
+              {k > 0 && i - ปุ่ม[k - 1] > 1 && <span className="px-1 text-[12px] text-gray-400">…</span>}
+              <button type="button" onClick={() => setหน้า(i)} className={`min-w-[24px] h-[24px] px-1 text-[12px] border border-[#ced4da] rounded-[3px] ${i === หน้า ? 'bg-[#e9ecef]' : 'bg-white'}`}>{i + 1}</button>
+            </span>
+          ))}
+        </div>
+        <ExportButton เมนูZORT label="Download Excel" spec={{
+          filename: `เคลื่อนไหวคลัง-${code}${ประเภท ? `-${ประเภท}` : ''}`,
+          title: `สินค้าเคลื่อนไหวทั้งหมด คลัง ${code}`,
+          scope: `คลัง ${code}${ประเภท ? ` · ประเภท${ชนิด[ประเภท]}` : ' · ทุกประเภท'}`,
+          note: 'รวมใบยกเลิก (ดูสถานะ) · โอน/ปรับ/ยอดยกมา มีแต่หัวใบ ⇒ รหัส/ชื่อ/จำนวนว่าง (ไม่รู้ ไม่ใช่ 0) · จำนวน ขาย=ลบ ซื้อ=บวก',
+          limit: 500,
+          fetchPage: async (offset: number, limit: number) => {
+            const j = await fetch(url(limit, offset)).then((r) => r.json())
+            if (j?.error || !Array.isArray(j?.rows)) throw new Error(String(j?.error ?? 'ดึงรายการไม่สำเร็จ'))
+            return { rows: j.rows as แถวเคลื่อน[], total: typeof j.total === 'number' ? j.total : null, done: typeof j.nextOffset !== 'number' }
+          },
+          header: ['วันที่', 'ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า', 'จำนวน', 'รายการ', 'คู่ค้า', 'สถานะ', 'จาก', 'ไป'],
+          toRow: (r: แถวเคลื่อน) => [r.day, ชนิด[r.type] ?? r.type, r.sku, r.name, r.qty, r.ref, r.party, r.status, r.from, r.to],
+        }} />
+      </div>
+    </div>
+  )
+}

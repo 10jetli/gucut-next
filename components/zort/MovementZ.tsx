@@ -18,26 +18,27 @@ const เวลาไทย = (utc: string) => {
   const d = new Date(utc.replace(' ', 'T') + 'Z'); if (Number.isNaN(d.getTime())) return utc
   const t = new Date(d.getTime() + 7 * 3600e3).toISOString(); return `${Number(t.slice(8, 10))}/${Number(t.slice(5, 7))}/${Number(t.slice(0, 4)) + 543} ${t.slice(11, 16)} น.`
 }
-const url = (days: number, limit: number, offset: number) => `/api/web/core?${new URLSearchParams({ list: 'stockmovement', days: String(days), store: 'z1', limit: String(limit), offset: String(offset) })}`
+/** warehouse = กรองคลัง (CEO ใบ 1205-211736) — ส่งคลังแล้ว **ไม่ส่ง store** ให้ท่อเดาร้านจากใบจริง (NEW=z1 · KLD/ANJ=z2) */
+const url = (days: number, limit: number, offset: number, warehouse?: string) => `/api/web/core?${new URLSearchParams({ list: 'stockmovement', days: String(days), ...(warehouse ? { warehouse } : { store: 'z1' }), limit: String(limit), offset: String(offset) })}`
 
-export default function MovementZ({ days }: { days: number }) {
+export default function MovementZ({ days, warehouse }: { days: number; warehouse?: string }) {
   const [หน้า, setหน้า] = useState(0)
   const [ข้อมูล, setข้อมูล] = useState<{ rows: แถว[]; total: number | null; มีต่อ: boolean; asOf: string; scope: Record<string, string>; skuMissing: number | null; days: number } | null>(null)
   const [เหตุ, setเหตุ] = useState('')
   /** ตรวจ 19:37 P3: จำนวนหน้าของช่วง days เดียวกันเก็บแยก — ล้างแค่แถวตอนเปลี่ยนหน้า แถบเลขหน้าไม่หด/ไม่หายตอนโหลดหรือพลาด */
   const [จำนวนเดิม, setจำนวนเดิม] = useState<{ days: number; total: number | null; มีต่อสูงสุด: number } | null>(null)
-  useEffect(() => { setหน้า(0); setจำนวนเดิม(null) }, [days])
+  useEffect(() => { setหน้า(0); setจำนวนเดิม(null) }, [days, warehouse])
   useEffect(() => {
     let dead = false
     setเหตุ(''); setข้อมูล(null) /* ตรวจ 19:13 P3: ล้างชุดเก่า ไม่ให้เห็นแถวช่วง/หน้าเก่าใต้ตัวเลือกใหม่ */
-    fetch(url(days, ต่อหน้า, หน้า * ต่อหน้า)).then((r) => r.json()).then((d) => {
+    fetch(url(days, ต่อหน้า, หน้า * ต่อหน้า, warehouse)).then((r) => r.json()).then((d) => {
       if (dead) return
       if (d?.error || !Array.isArray(d?.rows)) throw new Error(String(d?.error ?? 'ท่อยังไม่ส่งตารางสินค้าเคลื่อนไหว (list=stockmovement)'))
       setจำนวนเดิม((o) => ({ days, total: typeof d.total === 'number' ? d.total : (o?.days === days ? o.total : null), มีต่อสูงสุด: typeof d.nextOffset === 'number' ? Math.max(o?.days === days ? o.มีต่อสูงสุด : 0, หน้า + 2) : (d.rows.length === 0 && หน้า > 0 ? หน้า : หน้า + 1) /* ตรวจ 20:38: หน้าเลยท้ายข้อมูล (ว่าง) ไม่นับเป็นหน้า */ /* ตรวจ 20:12 P3: ไม่มีต่อแล้ว = เพดานลดได้ */ }))
       setข้อมูล({ rows: d.rows, total: typeof d.total === 'number' ? d.total : null, มีต่อ: typeof d.nextOffset === 'number', days, asOf: typeof d.balanceAsOfUtc === 'string' ? d.balanceAsOfUtc : '', scope: d.scope && typeof d.scope === 'object' ? d.scope : {}, skuMissing: typeof d.skuMissing === 'number' ? d.skuMissing : null })
     }).catch((e) => { if (!dead) { setข้อมูล(null); setเหตุ(String(e instanceof Error ? e.message : e)) } })
     return () => { dead = true }
-  }, [days, หน้า])
+  }, [days, หน้า, warehouse])
 
   /* ตรวจ 19:13 P3: ไม่มี total ⇒ ใช้ nextOffset บอกว่ามีหน้าถัดไป (ไม่ติดอยู่หน้าเดียว) */
   const รู้จำนวน = จำนวนเดิม?.days === days ? จำนวนเดิม : null
@@ -53,7 +54,7 @@ export default function MovementZ({ days }: { days: number }) {
     <div>
       {/* ป้ายขอบเขต (เห็นเสมอ): ตัวเลขนับคนละฐานกับ ZORT บางส่วน — ข้อความมาจาก scope ของท่อ ไม่เขียนเอง */}
       <p className="text-[11.5px] text-amber-800 px-4 md:px-5 pt-1 leading-relaxed">
-        ⚠️ <b>ร้าน z1 เท่านั้น</b> (ตารางสินค้า/ราคา/คงเหลือเป็นของร้าน z1 — ไม่รวมร้านอื่น) · เข้า = {ข้อมูล?.scope['เข้า'] ?? 'ใบซื้อเท่านั้น'} · ออก = {ข้อมูล?.scope['ออก'] ?? 'ใบขายเท่านั้น'}
+        ⚠️ {warehouse ? <><b>คลัง {warehouse}</b>{ข้อมูล?.scope['คลัง'] ? ` (${ข้อมูล.scope['คลัง']})` : ''} · </> : <><b>ร้าน z1 เท่านั้น</b> (ตารางสินค้า/ราคา/คงเหลือเป็นของร้าน z1 — ไม่รวมร้านอื่น) · </>}เข้า = {ข้อมูล?.scope['เข้า'] ?? 'ใบซื้อเท่านั้น'} · ออก = {ข้อมูล?.scope['ออก'] ?? 'ใบขายเท่านั้น'}
         {ข้อมูล?.asOf ? <> · คงเหลือ ณ {เวลาไทย(ข้อมูล.asOf)}</> : null}
         {ข้อมูล?.skuMissing ? <> · มี {fmtNum(ข้อมูล.skuMissing)} บรรทัดขายที่ไม่มีรหัสสินค้า ไม่อยู่ในตาราง</> : null}
       </p>
@@ -65,7 +66,29 @@ export default function MovementZ({ days }: { days: number }) {
         <p className="px-4 md:px-5 py-4 text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มีสินค้าเคลื่อนไหว (ตามขอบเขตด้านบน)</p>
       ) : (
         <div className="overflow-x-auto mt-3">
-          <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
+          <table className={`w-full ${warehouse ? 'min-w-[600px]' : 'min-w-[900px]'} text-[14px] text-[#3e3e3e]`}>
+            {warehouse ? (<>
+            {/* 📐 แบบคลัง (ZORT /Warehouse/Details): # · ชื่อสินค้า · เข้า · ออก · เปลี่ยน · คงเหลือ (ไม่มีคอลัมน์เงิน) */}
+            <thead>
+              <tr className="border-y border-[#e8ecf8] bg-[#e8ecef]">
+                <th className={`${TH} text-left pl-5 w-[50px]`}>#</th><th className={`${TH} text-left`}>ชื่อสินค้า</th>
+                <th className={`${TH} text-right text-[#4165ed]`}>เข้า</th><th className={`${TH} text-right text-[#4165ed]`}>ออก</th>
+                <th className={`${TH} text-right text-[#4165ed]`}>เปลี่ยน</th><th className={`${TH} text-right pr-5`}>คงเหลือ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ข้อมูล.rows.map((r, k) => (
+                <tr key={r.sku} className="border-b border-[#e8ecf8] last:border-0 align-top">
+                  <td className="py-[9px] px-2 pl-5">{หน้า * ต่อหน้า + k + 1}</td>
+                  <td className="py-[9px] px-2"><span className="text-[#4165ed]">{r.sku}</span> {r.name}</td>
+                  <td className="py-[9px] px-2 text-right">{เลข(r.inQty)}</td>
+                  <td className="py-[9px] px-2 text-right">{เลข(r.outQty)}</td>
+                  <td className="py-[9px] px-2 text-right">{เลข(r.change)}</td>
+                  <td className="py-[9px] px-2 pr-5 text-right text-[#13af82]">{เลข(r.balance)}</td>
+                </tr>
+              ))}
+            </tbody>
+            </>) : (<>
             <thead>
               <tr className="border-y border-[#e8ecf8]">
                 <th className={`${TH} text-left pl-5`}>รหัสสินค้า</th><th className={`${TH} text-left`}>ชื่อสินค้า</th>
@@ -88,6 +111,7 @@ export default function MovementZ({ days }: { days: number }) {
                 </tr>
               ))}
             </tbody>
+            </>)}
           </table>
         </div>
       )}
@@ -103,11 +127,11 @@ export default function MovementZ({ days }: { days: number }) {
         <ExportButton เมนูZORT label="Download Excel" spec={{
           filename: `สินค้าเคลื่อนไหว${days}วัน`,
           title: `สินค้าเคลื่อนไหวย้อนหลัง ${days} วัน`,
-          scope: `ร้าน z1 · ${ข้อมูล?.days === days ? ข้อมูล.scope['ช่วง'] ?? `${days} วัน` : `${days} วัน`} · เข้า=ใบซื้อเท่านั้น · ออก=ใบขายเท่านั้น (ZORT รวมโอน/ปรับ/คืน)`,
+          scope: `${warehouse ? `คลัง ${warehouse}` : 'ร้าน z1'} · ${ข้อมูล?.days === days ? ข้อมูล.scope['ช่วง'] ?? `${days} วัน` : `${days} วัน`} · เข้า=ใบซื้อเท่านั้น · ออก=ใบขายเท่านั้น (ZORT รวมโอน/ปรับ/คืน)`,
           /* ตรวจ 19:13 P2: ไล่หน้าผ่าน fetchAllPages (หน้าละ 500) — ท่อบีบเพดานได้ ⇒ เชื่อ rows ที่ได้จริง + nextOffset · ไม่ยิงครั้งเดียว 5000 */
           limit: 500,
           fetchPage: async (offset: number, limit: number) => {
-            const d = await fetch(url(days, limit, offset)).then((r) => r.json())
+            const d = await fetch(url(days, limit, offset, warehouse)).then((r) => r.json())
             if (d?.error || !Array.isArray(d?.rows)) throw new Error(String(d?.error ?? 'ดึงตารางไม่สำเร็จ'))
             return { rows: d.rows as แถว[], total: typeof d.total === 'number' ? d.total : null, done: typeof d.nextOffset !== 'number' }
           },

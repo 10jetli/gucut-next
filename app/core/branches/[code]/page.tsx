@@ -40,6 +40,8 @@ import { คลาสตัวเลือก } from '@/components/zort/formCtl'
 import ZortKpiCards from '@/components/zort/ZortKpiCards'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import ZortCardTitle from '@/components/zort/ZortCardTitle'
+import MovementZ from '@/components/zort/MovementZ'
+import { WarehouseCatPieZ, WarehouseMovesZ } from '@/components/zort/WarehouseDetailZ'
 
 interface Warehouse {
   code: string; name: string; province?: string; isPos?: boolean
@@ -112,25 +114,7 @@ function กล่องยอดขายคลัง({ isPos, ยอด, ย�
   )
 }
 
-/** 📐 การ์ดตารางแบบ ZORT ที่ยังไม่มีข้อมูล (ภาพ /Warehouse/Details 5 ธ.ค. 2569): หัวการ์ด + ตัวเลือก + แถวหัวคอลัมน์ ZORT + แถวเหตุ (ไม่ใช่ "ไม่มีข้อมูล")
- *  ⚠️ แถวเหตุต้องบอกว่า **ยังดึงไม่ได้** ห้ามเขียน "ไม่มีข้อมูล" เหมือน ZORT — ZORT ว่างเพราะไม่มี ของเราว่างเพราะท่อยังไม่ส่ง (คนละความหมาย) */
-function ตารางรอท่อZ({ หัว, รูป, คอลัมน์, เหตุ, ตัวเลือก, ส่งออก = true }: { หัว: string; รูป: string; คอลัมน์: string[]; เหตุ: string; ตัวเลือก?: string; ส่งออก?: boolean }) {
-  return (
-    <div className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
-      <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
-        <ZortCardTitle รูป={รูป}>{หัว}</ZortCardTitle>
-        {ตัวเลือก && <select disabled title={เหตุ} className="h-10 w-[84px] border border-[#ccc] rounded px-2.5 text-[14px] bg-white text-[#555] cursor-not-allowed"><option>{ตัวเลือก}</option></select>}
-      </div>
-      <div className="overflow-x-auto px-5">
-        <table className="w-full min-w-[520px] text-[14px] text-[#3e3e3e]">
-          <thead className="bg-[#e8ecef]"><tr className="h-[36px]">{คอลัมน์.map((c, i) => <th key={c + i} className={`px-3 font-normal ${i < 2 ? 'text-left' : 'text-right'}`}>{c}</th>)}</tr></thead>
-          <tbody><tr><td colSpan={คอลัมน์.length} className="px-3 py-5 text-center text-[12.5px] text-amber-800">⚠️ ยังดึงส่วนนี้ไม่ได้ — {เหตุ} · <b>ไม่ใช่ว่าไม่มีข้อมูล</b></td></tr></tbody>
-        </table>
-      </div>
-      {ส่งออก && <div className="flex justify-end px-5 py-3"><button type="button" disabled title={เหตุ} className="h-[28px] px-2 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] opacity-60 cursor-not-allowed">Download Excel</button></div>}
-    </div>
-  )
-}
+const ป้ายวันคลัง = (n: number) => (n === 1 ? 'วันนี้' : n === 30 ? '1 เดือน' : n === 90 ? '3 เดือน' : `${n} วัน`)
 
 export default function BranchDetailPage() {
   const params = useParams<{ code: string }>()
@@ -178,6 +162,8 @@ export default function BranchDetailPage() {
      ท่อ `list=topproducts&warehouse=` กรองรายคลังได้จริง (ยิงดู 16 ต.ค. 2569: NEW 75 รหัส · KLD 22 · รหัสมั่ว 0 และ applied.warehouse ตอบกลับตรง)
      ⚠️ "1 เดือน/3 เดือน" ของตารางนี้ใน ZORT นับแบบไหนยังไม่ได้วัด ⇒ นับถอยเป็นวัน และ **เขียนช่วงจริงบนจอเสมอ** */
   const [ขายดีช่วง, setขายดีช่วง] = useState(7)
+  /** ช่วงวันของตารางสินค้าเคลื่อนไหว (โหมด ZORT) — ตัวเลือกเดียวกับ ZORT: วันนี้/7 วัน/1 เดือน/3 เดือน */
+  const [เคลื่อนวัน, setเคลื่อนวัน] = useState(7)
   const [ขายดี, setขายดี] = useState<{ items: { sku: string; name: string; qty: number; amount: number | null }[]; totalSkus: number | null; offset: number; nextOffset: number | null; เรียง: string | null; from: string; to: string } | null>(null)
   const [ขายดีล้ม, setขายดีล้ม] = useState('')
   const โหลดขายดี = useCallback(async (วัน: number, offset = 0) => {
@@ -310,15 +296,21 @@ export default function BranchDetailPage() {
           {!เหมือนZORT && <กล่องยอดขายคลัง isPos={wh.isPos} ยอด={ยอด} ยอดล้ม={ยอดล้ม} />}
 
           {/* 📐 โหมด ZORT (ภาพ /Warehouse/Details 5 ธ.ค.): ลำดับ ZORT = เคลื่อนไหว 7 วัน → [มูลค่ารายหมวด | ขายดี 7 วัน] → เคลื่อนไหวทั้งหมด */}
-          {เหมือนZORT && <ตารางรอท่อZ หัว="สินค้าเคลื่อนไหวย้อนหลัง 7 วัน" รูป="↗" ตัวเลือก="7 วัน" คอลัมน์={['#', 'ชื่อสินค้า', 'เข้า', 'ออก', 'เปลี่ยน', 'คงเหลือ']}
-            เหตุ="ท่อ list=stockmovement แยกตามร้าน ยังไม่กรองตามคลัง (ขอแล้ว ใบ 1205-211736)" />}
-          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] items-start' : ''}>
           {เหมือนZORT && (
-            <div className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a] px-5 pt-4 pb-5 min-h-[380px]">
-              <ZortCardTitle รูป="↗">มูลค่าสินค้าคงเหลือ รายหมวดหมู่</ZortCardTitle>
-              <p className="mt-[110px] mx-auto max-w-[300px] text-center text-[12.5px] text-amber-800">⚠️ ยังวาดวงกลมไม่ได้ — ท่อยังไม่ส่งมูลค่าคงเหลือรายหมวดของคลังนี้ (ขอแล้ว ใบ 1205-211736) · <b>ไม่ใช่ว่ามูลค่าเป็นศูนย์</b></p>
+            <div className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
+              <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-1">
+                <ZortCardTitle รูป="↗">สินค้าเคลื่อนไหวย้อนหลัง {ป้ายวันคลัง(เคลื่อนวัน)}</ZortCardTitle>
+                <select value={เคลื่อนวัน} onChange={(e) => setเคลื่อนวัน(Number(e.target.value))} aria-label="ช่วงวัน"
+                  className="h-10 w-[84px] border border-[#ccc] rounded px-2.5 text-[14px] bg-white text-[#555]">
+                  <option value={1}>วันนี้</option><option value={7}>7 วัน</option><option value={30}>1 เดือน</option><option value={90}>3 เดือน</option>
+                </select>
+              </div>
+              {/* ท่อ list=stockmovement&warehouse= (CEO ใบ 1205-211736) — ตารางเดียวกับหน้าภาพรวม กรองคลังนี้ */}
+              <MovementZ days={เคลื่อนวัน} warehouse={wh.code} />
             </div>
           )}
+          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] items-start' : ''}>
+          {เหมือนZORT && <WarehouseCatPieZ code={wh.code} />}
           <Card padded={false}>
             <div className="flex flex-wrap items-center gap-3 px-4 md:px-5 pt-4 pb-2">
               {เหมือนZORT
@@ -401,9 +393,7 @@ export default function BranchDetailPage() {
               )}
           </Card>
           </div>
-          {เหมือนZORT && <ตารางรอท่อZ หัว="สินค้าเคลื่อนไหวทั้งหมด" รูป="▦" ตัวเลือก="ทั้งหมด" ส่งออก={false}
-            คอลัมน์={['วันที่', 'ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า', 'จำนวน', 'รายการ', 'สถานะ', 'จาก/ไป']}
-            เหตุ="ท่อ list=moves ยังไม่กรองตามคลัง และยังไม่มีแถวจากใบขาย/ซื้อ/โอนของ ZORT (ขอแล้ว ใบ 1205-211736)" />}
+          {เหมือนZORT && <WarehouseMovesZ code={wh.code} />}
           {/* 📐 โหมดเหมือน ZORT: ZORT ไม่มีกล่องนี้เลย ⇒ ย้ายลงมาใต้ตารางขายดี (เดิมแทรกระหว่างการ์ดกับตาราง ดันตารางลงจากตำแหน่ง ZORT) */}
           {เหมือนZORT && <กล่องยอดขายคลัง isPos={wh.isPos} ยอด={ยอด} ยอดล้ม={ยอดล้ม} />}
 
