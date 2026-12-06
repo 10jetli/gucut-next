@@ -20,7 +20,7 @@ type State = 'loading' | 'have' | 'none' | 'unknown' | 'error' | 'missing'
 /** `ชนิด="ชุด"` สำหรับหน้าสินค้าเป็นชุด — เส้น productlabels ครอบเฉพาะสินค้าเดี่ยว ⇒ รหัสชุดตกกอง missing เสมอ
  *  (ยิงจริง 17 ต.ค. 2569: 00073-30-KK มีอยู่ใน ZORT แต่ได้ missing · หัวไฟล์นี้จดชุด 00073-11.8-NW ไว้แล้วตั้งแต่ 14 ก.ย.)
  *  ⇒ บนหน้าชุด missing แปลว่า "เส้นนี้ไม่ครอบชุด" **ไม่ใช่** "ZORT ไม่มีรหัสนี้" */
-export default function SkuCodes({ sku, ชนิด = 'สินค้า', แบบZORT = false, บาร์โค้ด = { w: 155, h: 27 } }: {
+export default function SkuCodes({ sku, ชนิด = 'สินค้า', แบบZORT = false, บาร์โค้ด = { w: 155, h: 27 }, โน้ตข้าง = false }: {
   sku: string; ชนิด?: 'สินค้า' | 'ชุด'
   /** ขนาดบาร์โค้ดในโหมด แบบZORT — ZORT ใช้ไม่เท่ากันต่อจอ (วัด DOM 19 ต.ค. 2569): ชุด 155×27 · สินค้า 158×50
    *  ⚠️ วัดซ้ำ 20 ต.ค. 2569 ที่จอ 1280 CSS (dpr 1.25 แบบเครื่องวัด): ชุด 219×38 — ขนาดเปลี่ยนตามความกว้างจอ ⇒ จอชุดส่ง 219×38 เอง */
@@ -29,6 +29,8 @@ export default function SkuCodes({ sku, ชนิด = 'สินค้า', แ
    *  ⚠️ ที่มาของเลขบาร์โค้ด (กอง none/unknown/missing) ยังขึ้นครบ — ย่อเป็นบรรทัดเล็ก ไม่ตัดทิ้ง
    *  เพราะคนพิมพ์ฉลากต้องรู้ว่าสแกนแล้วได้รหัสสินค้า ไม่ใช่เลขบาร์โค้ด */
   แบบZORT?: boolean
+  /** วางคำเตือนที่มาของบาร์โค้ดไว้ซ้ายของ QR (ที่ว่างตามจอ ZORT) แทนใต้บาร์โค้ด — ไม่ดันตารางข้างล่างลง · ยังเห็นเสมอ ไม่ซ่อน */
+  โน้ตข้าง?: boolean
 }) {
   const [barcode, setBarcode] = useState<string | null>(null)
   const [state, setState] = useState<State>('loading')
@@ -73,7 +75,7 @@ export default function SkuCodes({ sku, ชนิด = 'สินค้า', แ
   const qr = qrEncode(sku)
 
   return (
-    <div className={แบบZORT ? 'flex flex-col items-start gap-3' : 'flex flex-wrap items-start gap-5'} style={แบบZORT ? { width: Math.max(150, บาร์โค้ด.w) } : undefined}>
+    <div className={แบบZORT ? `flex flex-col items-start gap-3${โน้ตข้าง ? ' relative' : ''}` : 'flex flex-wrap items-start gap-5'} style={แบบZORT ? { width: Math.max(150, บาร์โค้ด.w) } : undefined}>
       <div>
         {!แบบZORT && <p className="text-[11.5px] text-gray-500 mb-1">QR ของรหัสสินค้า</p>}
         {qr
@@ -114,6 +116,7 @@ export default function SkuCodes({ sku, ชนิด = 'สินค้า', แ
           )}
 
         {/* 🔴 ที่มาของเลขที่พิมพ์ — ส่วนที่ห้ามเงียบ */}
+        <div className={โน้ตข้าง ? 'absolute right-full mr-5 top-[90px] w-[230px]' : ''} data-zone={โน้ตข้าง ? 'คำเตือนที่มาบาร์โค้ด (ZORT ไม่มี · ชั้นอนุมัติล่วงหน้า · 6 ธ.ค.)' : undefined}>
         {state === 'loading' && <p className="text-[11.5px] text-gray-400 mt-1">กำลังถามว่า ZORT มีบาร์โค้ดของรายการนี้ไหม…</p>}
         {state === 'have' && <p className="text-[11.5px] text-emerald-700 mt-1">✅ เลขนี้คือบาร์โค้ดที่ตั้งไว้ใน ZORT</p>}
         {state === 'none' && (
@@ -145,6 +148,7 @@ export default function SkuCodes({ sku, ชนิด = 'สินค้า', แ
             {' '}⇒ <b>อย่าเพิ่งพิมพ์ฉลากจากรูปนี้</b>
           </p>
         )}
+        </div>
       </div>
     </div>
   )
