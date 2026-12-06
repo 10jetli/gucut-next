@@ -73,7 +73,7 @@ function เนื้อ() {
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านใบเสนอราคาไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
       {d === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบใบเสนอราคา “{id || '—'}”</p>}
-      <div className="mt-[28px] bg-white rounded-[6px] pl-[35px] pr-[30px] pt-[22px] pb-[15px] grid xl:grid-cols-[578px_1fr] gap-y-6">
+      <div className="mt-[28px] bg-white rounded-[6px] pl-[35px] pr-[30px] pt-[22px] pb-[15px] grid xl:grid-cols-[600px_1fr] gap-y-6">{/* ภาพ ZORT: คอลัมน์ลูกค้าเริ่มขวากว่าเดิม 22 · ป้ายแคบลง 14 */}
         <div>
           <หัว รูป="▤">ข้อมูล</หัว>
           <แถว ป้าย="รายการ" ต้องมี><input disabled readOnly value={s(d?.number)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
@@ -90,18 +90,18 @@ function เนื้อ() {
         </div>
         <div>
           <หัว รูป="👤">ลูกค้า</หัว>
-          <แถว ป้าย="ประเภทผู้เสียภาษี" สูง={56}>
+          <แถว กว้างป้าย={174} ป้าย="ประเภทผู้เสียภาษี" สูง={56}>
             <span className="flex flex-wrap gap-x-[17px] pt-[9px] text-[14px] leading-[23px] text-[#3e3e3e]" title="ท่อไม่ส่งประเภทผู้เสียภาษี — ไม่เลือกให้ (ไม่เดา)">
               {['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'].map((t) => <label key={t} className="inline-flex items-center gap-1 cursor-not-allowed"><input type="radio" disabled className="w-[13px] h-[13px]" />{t}</label>)}
             </span>
           </แถว>
-          <แถว ป้าย="ชื่อลูกค้า" สูง={61}><input disabled readOnly value={s(d?.customer)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
-          <แถว ป้าย="รหัสลูกค้า"><input disabled readOnly value="" title="ท่อไม่ส่งรหัสลูกค้าของใบ" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
-          <แถว ป้าย="เบอร์โทรศัพท์ลูกค้า"><input disabled readOnly value={s(d?.customerPhone)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
-          <แถว ป้าย="เบอร์มือถือลูกค้า"><input disabled readOnly value="" title="ท่อไม่ส่งเบอร์มือถือแยก" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
-          <แถว ป้าย="เบอร์โทรสารลูกค้า"><input disabled readOnly value="" title="ท่อไม่ส่งเบอร์โทรสาร" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
-          <แถว ป้าย="อีเมลลูกค้า"><input disabled readOnly value={s(d?.customerEmail)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
-          <แถว ป้าย="ที่อยู่ลูกค้า" สูง={100}><textarea disabled readOnly value={s(d?.customerAddress)} title={เหตุ} className="w-full max-w-[315px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
+          <แถว กว้างป้าย={174} ป้าย="ชื่อลูกค้า" สูง={61}><input disabled readOnly value={s(d?.customer)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+          <แถว กว้างป้าย={174} ป้าย="รหัสลูกค้า"><input disabled readOnly value="" title="ท่อไม่ส่งรหัสลูกค้าของใบ" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+          <แถว กว้างป้าย={174} ป้าย="เบอร์โทรศัพท์ลูกค้า"><input disabled readOnly value={s(d?.customerPhone)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+          <แถว กว้างป้าย={174} ป้าย="เบอร์มือถือลูกค้า"><input disabled readOnly value="" title="ท่อไม่ส่งเบอร์มือถือแยก" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+          <แถว กว้างป้าย={174} ป้าย="เบอร์โทรสารลูกค้า"><input disabled readOnly value="" title="ท่อไม่ส่งเบอร์โทรสาร" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+          <แถว กว้างป้าย={174} ป้าย="อีเมลลูกค้า"><input disabled readOnly value={s(d?.customerEmail)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+          <แถว กว้างป้าย={174} ป้าย="ที่อยู่ลูกค้า" สูง={100}><textarea disabled readOnly value={s(d?.customerAddress)} title={เหตุ} className="w-full max-w-[315px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
         </div>
       </div>
       <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[18px] pb-[22px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · ห่าง 30 · การ์ดสินค้า 790–1312 */}

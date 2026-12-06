@@ -76,7 +76,7 @@ function เนื้อ() {
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านรายการซื้อไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
       {d === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบรายการซื้อ “{no || '—'}”</p>}
-      <div className="mt-[28px] bg-white rounded-[6px] pl-[35px] pr-[30px] pt-[22px] pb-[11px] grid xl:grid-cols-[578px_1fr] gap-y-6">
+      <div className="mt-[28px] bg-white rounded-[6px] pl-[35px] pr-[30px] pt-[22px] pb-[11px] grid xl:grid-cols-[600px_1fr] gap-y-6">{/* ภาพ ZORT: คอลัมน์ผู้ติดต่อเริ่มขวากว่าเดิม 22 · ป้ายแคบลง 14 */}
         <div>
           <หัว รูป="▤">ข้อมูล</หัว>
           <แถว ป้าย="ประเภท" สูง={40}><p className="pt-[9px] text-[13px] text-[#3e3e3e]">ซื้อสินค้าเข้า</p></แถว>
@@ -87,16 +87,16 @@ function เนื้อ() {
         </div>
         <div>
           <หัว รูป="👤">ผู้ติดต่อ</หัว>
-          <แถว ป้าย="ประเภทผู้เสียภาษี" สูง={56}>
+          <แถว กว้างป้าย={174} ป้าย="ประเภทผู้เสียภาษี" สูง={56}>
             <span className="flex flex-wrap gap-x-[17px] pt-[9px] text-[14px] leading-[23px] text-[#3e3e3e]" title="ท่อไม่ส่งประเภทผู้เสียภาษี — ไม่เลือกให้ (ไม่เดา)">
               {['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'].map((t) => <label key={t} className="inline-flex items-center gap-1 cursor-not-allowed"><input type="radio" disabled className="w-[13px] h-[13px]" />{t}</label>)}
             </span>
           </แถว>
-          <แถว ป้าย="ชื่อผู้ติดต่อ"><input disabled readOnly value={s(d?.vendor)} placeholder="—" title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+          <แถว กว้างป้าย={174} ป้าย="ชื่อผู้ติดต่อ"><input disabled readOnly value={s(d?.vendor)} placeholder="—" title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
           {['รหัสผู้ติดต่อ', 'เบอร์โทรศัพท์ผู้ติดต่อ', 'เบอร์มือถือผู้ติดต่อ', 'เบอร์โทรสารผู้ติดต่อ', 'อีเมลผู้ติดต่อ'].map((t) => (
             <แถว key={t} ป้าย={t}><input disabled readOnly value="" title="ท่อรายใบยังไม่ส่งช่องนี้" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
           ))}
-          <แถว ป้าย="ที่อยู่ผู้ติดต่อ" สูง={100}><textarea disabled readOnly value="" title="ท่อรายใบยังไม่ส่งที่อยู่ผู้ติดต่อ" className="w-full max-w-[315px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
+          <แถว กว้างป้าย={174} ป้าย="ที่อยู่ผู้ติดต่อ" สูง={100}><textarea disabled readOnly value="" title="ท่อรายใบยังไม่ส่งที่อยู่ผู้ติดต่อ" className="w-full max-w-[315px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
         </div>
       </div>
       <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[18px] pb-[36px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · การ์ดสินค้า 790–1351 · การ์ดจัดส่ง 1381–1565 */}
