@@ -105,7 +105,8 @@ export default function Sidebar({
       {/* โลโก้ + ปุ่มพับเมนู — ZORT วางโลโก้ซ้าย ปุ่มพับขวา
           📏 จอเซลเพจของ ZORT เป็นแอปแยก หัวเมนูสูงกว่าจออื่น ~27px (ภาพ 29 พ.ย.: แถวเมนูแรก y115 vs 88)
              ⇒ หัวสูงขึ้นเฉพาะหน้านี้ ให้แถวเมนูตรง (CEO ตัดสิน 1 ธ.ค. 05:51 ข้อ 1 ก — เหมือนจริงดีกว่าซ่อน) */}
-      <div className={`${หัวสูงแบบแอปเซลเพจ ? 'h-[83px]' : 'h-14'} px-3 flex items-center gap-2 shrink-0`}>
+      {/* data-zone โลโก้: ย้ายจาก tools/โซนยกเว้น.json มาไว้ที่หน้า (CEO 13:32 · ไฟล์โซนแหล่งเดียว) */}
+      <div data-zone={เหมือนZORT ? 'โลโก้ (ท่านอนุมัติ: ใช้โลโก้ของเรา ไม่ลอกโลโก้ ZORT)' : undefined} className={`${หัวสูงแบบแอปเซลเพจ ? 'h-[83px]' : 'h-14'} px-3 flex items-center gap-2 shrink-0`}>
         <div className="w-7 h-7 rounded-md bg-white/15 flex items-center justify-center shrink-0">
           <span className="text-[12.5px] font-black text-white leading-none">G</span>
         </div>
@@ -162,7 +163,7 @@ export default function Sidebar({
                     style={open && !เหมือนZORT ? { borderBottom: `2px solid ${GROUP_LINE}`, paddingBottom: '6.5px' } /* เส้น 2px กินความสูง ⇒ ลด padding ล่างให้รวม 41 เท่า ZORT */ : undefined} aria-expanded={open}
                   >
                     {/* 📐 โหมดเหมือน ZORT: ไอคอนเส้น 20 สีตามตัวหนังสือ (วาดเอง · NavIcon) · โหมดปกติคงอีโมจิ */}
-                    <span className={เหมือนZORT ? 'w-5 h-5 grid place-items-center shrink-0 mr-1' : 'text-[16px] w-5 text-center shrink-0'}>{เหมือนZORT ? <NavIcon k={item.icon} /> : item.icon}</span>
+                    <span data-zone={เหมือนZORT ? 'ไอคอนเมนูซ้าย (ลายไอคอนเป็นของ ZORT — ตกลงไม่ลอกรูป/ไอคอน ZORT)' : undefined} className={เหมือนZORT ? 'w-5 h-5 grid place-items-center shrink-0 mr-1' : 'text-[16px] w-5 text-center shrink-0'}>{เหมือนZORT ? <NavIcon k={item.icon} /> : item.icon}</span>
                     {!collapsed && (
                       <>
                         <span className="truncate flex-1 text-left">{item.label}</span>
@@ -234,7 +235,7 @@ export default function Sidebar({
               const style = active ? { background: ITEM_ACTIVE } : undefined
               const inner = (
                 <>
-                  <span className={เหมือนZORT ? 'w-5 h-5 grid place-items-center shrink-0 mr-1' : 'text-[15px] w-5 text-center shrink-0'}>{เหมือนZORT ? <NavIcon k={item.icon} /> : item.icon}</span>
+                  <span data-zone={เหมือนZORT ? 'ไอคอนเมนูซ้าย (ลายไอคอนเป็นของ ZORT — ตกลงไม่ลอกรูป/ไอคอน ZORT)' : undefined} className={เหมือนZORT ? 'w-5 h-5 grid place-items-center shrink-0 mr-1' : 'text-[15px] w-5 text-center shrink-0'}>{เหมือนZORT ? <NavIcon k={item.icon} /> : item.icon}</span>
                   {!collapsed && <span className="truncate">{item.label}</span>}
                 </>
               )

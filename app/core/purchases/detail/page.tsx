@@ -599,8 +599,8 @@ function Inner() {
                             : '—'}
                         </td>
                         <td className="py-1 pr-2">{l.name || '—'}</td>
-                        {/* ใบ 1206-114821 เสร็จ 6 ธ.ค.: ท่อส่ง lines[].unit (null = ไม่รู้ ⇒ ไม่เดาหน่วย) · ZORT ขึ้น '1 PCS' */}
-                        <td className="py-1 pr-2 text-right tabular-nums">{baht(l.qty)}{l.unit ? ` ${l.unit}` : ''}</td>
+                        {/* หน่วยจากท่อ lines[].unit — ไม่ใช่สตริงหรือว่าง = ไม่รู้ ⇒ ไม่เดาหน่วย · ZORT ขึ้น '1 PCS' */}
+                        <td className="py-1 pr-2 text-right tabular-nums">{baht(l.qty)}{typeof l.unit === 'string' && l.unit.trim() ? ` ${l.unit.trim()}` : ''}</td>
                         <td className="py-1 pr-2 text-right tabular-nums">{baht(l.price)}</td>
                         {/* ZORT มีคอลัมน์นี้ · ท่อเส้น ?purchase= ยังไม่ส่งส่วนลดรายบรรทัด ⇒ ไม่รู้ ไม่ใช่ 0 (ดูกล่องเหลืองข้างบน) */}
                         <td className="py-1 pr-2 text-right text-gray-300" title="ท่อยังไม่ส่งส่วนลดรายบรรทัดมา">—</td>
