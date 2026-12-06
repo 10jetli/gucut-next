@@ -33,6 +33,7 @@ const ตาราง = เส้น(<path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM
 const เครื่องพิมพ์ = เส้น(<><path d="M7 9V4h10v5M7 17H5v-7h14v7h-2" /><path d="M7 14h10v6H7z" /></>)
 const รูปภาพ = เส้น(<><path d="M4 5h16v14H4z" /><circle cx="9" cy="10" r="1.8" /><path d="M4 17l5-5 4 4 2.5-2.5L20 18" /></>)
 
+const อาคาร = เส้น(<><path d="M5 20V5h14v15M3 20h18" /><path d="M8.5 8.5h2M13.5 8.5h2M8.5 12h2M13.5 12h2M10.5 20v-4h3v4" /></>)
 const รถเข็น = เส้น(<><path d="M3 4.5h2.2l2.1 10h10.2l2-7H6.4" /><circle cx="9" cy="18.5" r="1.5" /><circle cx="16.5" cy="18.5" r="1.5" /></>)
 const ไอคอน: Record<string, (size: number, color?: string) => ReactNode> = {
   '☰': รายการ, '⊞': ตาราง, '🖨': เครื่องพิมพ์, '🖼️': รูปภาพ,
@@ -44,6 +45,7 @@ const ไอคอน: Record<string, (size: number, color?: string) => ReactNod
   '➤': รถ, '🚚': รถ,
   '📄': เอกสาร,
   '👤': คน,
+  '🏢': อาคาร,
   '▦': กล่องซ้อน,
   '✓': ถูก,
 }
