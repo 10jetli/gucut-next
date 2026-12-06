@@ -211,7 +211,7 @@ function Inner() {
                     {(แถว as ReadonlyArray<readonly [string, string | null | undefined]>).filter(([k, v]) => !(เหมือนZORT && v === '' && k !== 'ผู้สร้างรายการ')).map(([k, v]) => (/* ZORT ซ่อนแถวลูกค้าที่ว่าง (REA ev_1ac55508) · ไม่รู้ (undefined) ยังขึ้นขีด+เหตุ */
                       <div key={k} className="grid grid-cols-[1fr_2fr] py-1 pl-[15px] md:pr-[45px]">
                         <span className="font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#868e96] px-[15px]">{k}</span>
-                        <span className={`font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#3e3e3e] px-[15px] break-words ${เหมือนZORT ? '!pl-[20px]' : ''}`}>
+                        <span className={`font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#3e3e3e] px-[15px] break-words ${เหมือนZORT ? (หัว === 'ลูกค้า' ? '!pl-[27px]' : '!pl-[20px]') : ''}`}>{/* ภาพ ZORT 21:33: ค่าฝั่งลูกค้าเริ่มขวากว่าอีก 7 */}
                           {v === '' ? '-'
                             /* ZORT: ชื่อลูกค้าเป็นลิงก์ไปรายละเอียดผู้ติดต่อ (ภาพ QT-202506001 21 ต.ค. 2569) · ของเรามีจอปลายทางแล้ว (/core/customers/detail) */
                             : k === 'ชื่อลูกค้า' && v
@@ -357,7 +357,7 @@ function Inner() {
                       {/* ตรวจ 13:32 P2: ภาษี/ค่าส่ง — ZORT โชว์เมื่อมีค่า · 0 = ไม่โชว์แบบ ZORT · ท่อไม่ส่ง = ขีดพร้อมเหตุ (ไม่ทำให้หายเงียบ) */}
                       {!(typeof d.vatAmount === 'number' && d.vatAmount === 0) && <div className="flex justify-end gap-10 py-[15px]"><span>ภาษีมูลค่าเพิ่ม</span><span className="w-[250px] text-right pr-3">{เงินหรือขีด(d.vatAmount)}</span></div>}
                       {!(typeof d.shippingAmount === 'number' && d.shippingAmount === 0) && <div className="flex justify-end gap-10 py-[15px]"><span>ค่าขนส่ง</span><span className="w-[250px] text-right pr-3">{เงินหรือขีด(d.shippingAmount)}</span></div>}
-                      <div className="flex justify-end gap-10 py-3 px-4 mt-1 bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[250px] text-right">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
+                      <div className="flex justify-end gap-10 py-3 px-4 mt-1 bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[250px] text-right text-[22px] leading-[27px]">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
                     </div>
                   </div>
                 </div>
