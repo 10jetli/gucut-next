@@ -302,6 +302,8 @@ export default function NewProductPage() {
               <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="รูป" hint="สินค้าใหม่ต้องกรอกช่องนี้หรือช่องล่าง · จดไว้ฝั่งเรา ไม่ส่งเข้า ZORT"><input className={FORM_INPUT} value={f.รูป} onChange={set('รูป')} placeholder="ลิงก์รูป หรือ “ถ่ายแล้ว”" /></แถวZ>
               <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ยังไม่มีรูปเพราะ"><input className={FORM_INPUT} value={f.ไม่มีรูปเพราะ} onChange={set('ไม่มีรูปเพราะ')} placeholder="เช่น ของยังไม่เข้าคลัง" /></แถวZ>
             </div>
+            {/* 6 ธ.ค.: ZORT ไม่มี VAT ขาย/ซื้อ/คำอธิบายในจอเพิ่มสินค้า (อ่าน DOM แล้ว) ⇒ โหมด ZORT อยู่หลัง ⓘ (ไม่บังคับ · ท่อรับได้) · ช่องรูปยังเห็นเพราะเป็นด่านบังคับของร้าน */}
+            <div className={เหมือนZORT ? 'zort-note' : ''}>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={166} label="VAT ขาย">
               <select className={FORM_INPUT} value={f.vat} onChange={(e) => setF((v) => ({ ...v, vat: e.target.value }))}>
                 <option value="">ไม่ระบุ</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option>
@@ -313,6 +315,7 @@ export default function NewProductPage() {
               </select>
             </แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="คำอธิบาย" hint="ไม่เกิน 500 ตัวอักษร"><input className={FORM_INPUT} value={f.description} onChange={set('description')} placeholder="" /></แถวZ>
+            </div>
           </div>
         </div>
       </div>
