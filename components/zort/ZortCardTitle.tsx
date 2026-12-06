@@ -6,10 +6,11 @@ import type { ReactNode } from 'react'
 import ไอคอนZ from './ZortIcon'
 import { ZORT_ICON_BG, ZORT_BLUE } from './index'
 
-export default function ZortCardTitle({ รูป, children }: { รูป: string; children: ReactNode }) {
+/** `วงเล็ก` = วง 26 (กลางเดิม · ต่ำลง 2.5 · ห่างชื่อ 10) — วัดภาพ ZORT /Dashboard/BuyReport 6 ธ.ค. 2569 (จอนี้วงเล็กกว่าจออื่น) */
+export default function ZortCardTitle({ รูป, children, วงเล็ก = false }: { รูป: string; children: ReactNode; วงเล็ก?: boolean }) {
   return (
-    <span className="flex items-center gap-3 min-w-0">
-      <span aria-hidden className="w-[34px] h-[34px] rounded-full grid place-items-center text-[16px] shrink-0" style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}>{/* ไอคอนเส้นวาดเอง (ZortIcon ชุดเดียวกับจอรายละเอียด) */}<ไอคอนZ k={รูป} size={18} /></span>
+    <span className={`flex items-center min-w-0 ${วงเล็ก ? 'gap-[10px] min-h-[34px]' : 'gap-3'}`}>
+      <span aria-hidden className={`rounded-full grid place-items-center text-[16px] shrink-0 ${วงเล็ก ? 'w-[26px] h-[26px] mx-[4px] relative top-[2.5px]' : 'w-[34px] h-[34px]'}`} style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}>{/* ไอคอนเส้นวาดเอง (ZortIcon ชุดเดียวกับจอรายละเอียด) */}<ไอคอนZ k={รูป} size={18} /></span>
       <span className="font-['Kanit',sans-serif] text-[20px] leading-[28px] font-medium text-[#3e3e3e] truncate">{children}</span>
     </span>
   )

@@ -6,7 +6,7 @@ import { ขั้นแกน, ย่อเลข } from './ZortBarChart'
 
 export interface LinePoint { label: string; value: number }
 
-export default function ZortLineChart({ points, legend, xTitle = 'ช่วงเวลา', ป้ายกำกับ, จุด = false, กว้างวิว = 449 }: {
+export default function ZortLineChart({ points, legend, xTitle = 'ช่วงเวลา', ป้ายกำกับ, จุด = false, กว้างวิว = 449, ผัง }: {
   points: LinePoint[]
   /** ชื่อเส้นเหนือกราฟ เช่น "ยอดขายรวม" */
   legend: string
@@ -17,8 +17,11 @@ export default function ZortLineChart({ points, legend, xTitle = 'ช่วง�
   จุด?: boolean
   /** ความกว้าง viewBox — ZORT /Dashboard/BuyReport svg 528×300 (วัด 1 ธ.ค.) · ค่าตั้งต้น 449 = SalesReport · สูงคงที่ 300 */
   กว้างวิว?: number
+  /** ผังแกนวัดจากภาพ ZORT รายจอ (ไม่ส่ง = ผังเดิม) · แบบแถบ: จุดอยู่กลางช่องเท่า ๆ กัน (Chart.js category offset) · R เกินกล่องได้ (ZORT ล้นกรอบ) */
+  ผัง?: { L: number; R: number; T: number; B: number; แบบแถบ?: boolean; ชื่อY?: number }
 }) {
-  const W = กว้างวิว, H = 300, L = 72, R = กว้างวิว - 6, T = 59, B = 243
+  const W = กว้างวิว, H = 300
+  const { L, R, T, B } = ผัง ?? { L: 72, R: กว้างวิว - 6, T: 59, B: 243 }
   /* ZORT วาดแกน 0–40 ตอนทุกค่าเป็นศูนย์ (ภาพ /Dashboard/BuyReport 29 พ.ย. 2569) */
   const max = points.every((p) => !p.value) ? 40 : Math.max(1, ...points.map((p) => p.value))
   const ขั้น = ขั้นแกน(max, 4)
@@ -26,11 +29,12 @@ export default function ZortLineChart({ points, legend, xTitle = 'ช่วง�
   const ขีด = Array.from({ length: Math.round(ยอด / ขั้น) + 1 }, (_, i) => i * ขั้น)
   const n = points.length
   const ขอบ = n <= 6 ? 26 : 9 // ป้ายแนวนอนต้องเว้นขอบไม่ให้ป้ายท้ายถูกตัด
-  const x = (i: number) => n <= 1 ? (L + R) / 2 : L + ขอบ + ((R - L - ขอบ * 2) * i) / (n - 1)
+  const x = (i: number) => ผัง?.แบบแถบ ? L + ((R - L) * (i + 0.5)) / Math.max(1, n)
+    : n <= 1 ? (L + R) / 2 : L + ขอบ + ((R - L - ขอบ * 2) * i) / (n - 1)
   const y = (v: number) => B - (v / ยอด) * (B - T)
   const ทุก = Math.max(1, Math.ceil(n / 11))
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto font-['Lato','Boon',sans-serif]" role="img" aria-label={ป้ายกำกับ}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto overflow-visible font-['Lato','Boon',sans-serif]" role="img" aria-label={ป้ายกำกับ}>
       <line x1={82} x2={112} y1={34} y2={34} stroke="#97adfd" strokeWidth={2} />
       {จุด && <circle cx={97} cy={34} r={3.5} fill="#97adfd" />}
       <text x={116} y={38} fontSize={11} fill="#222">{legend}</text>
@@ -47,7 +51,7 @@ export default function ZortLineChart({ points, legend, xTitle = 'ช่วง�
         <text key={i} x={x(i)} y={B + 18} fontSize={11} fill="#222" textAnchor={n <= 6 ? 'middle' : 'end'}
           transform={n <= 6 ? undefined : `rotate(-30 ${x(i)} ${B + 14})`}>{p.label}</text>
       ))}
-      <text x={(L + R) / 2} y={H - 4} fontSize={11} fill="#222" textAnchor="middle" fontStyle="italic">{xTitle}</text>
+      <text x={(L + R) / 2} y={ผัง?.ชื่อY ?? H - 4} fontSize={11} fill="#222" textAnchor="middle" fontStyle="italic">{xTitle}</text>
     </svg>
   )
 }
