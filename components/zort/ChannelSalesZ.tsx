@@ -31,7 +31,8 @@ export const ลำดับช่องทางZORT: readonly string[] = ['Fac
 const ตัดชื่อ = (t: string) => { const a = Array.from(t); return a.length > 12 ? `${a.slice(0, 12).join('')}…` : t }
 /** ความกว้างป้ายเส้นโดยประมาณ (หน่วย viewBox) — ZORT วางป้ายต่อกันตามความยาวชื่อ (ภาพ BranchReport/MKPReport 6 ธ.ค.)
  *  ตัวละตินใหญ่ ~8 เล็ก/เลข ~5.8 · ตัวไทยฐาน ~6.6 · สระ/วรรณยุกต์บนล่างไม่กินที่ · บวกเส้น+วง+ช่องไฟ 49 (เทียบภาพ: โกดัง 75 · KLD 70 · Shopee-gucut 120) */
-const กว้างป้าย = (t: string) => 49 + Array.from(t).reduce((a, c) => a + (/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(c) ? 0 : /[\u0E00-\u0E7F]/.test(c) ? 6.6 : /[A-Z]/.test(c) ? 8 : 5.8), 0)
+/* 7 ธ.ค. ภาพคู่ SaleschannelReport: ตัวป้าย 12px จริง (=12.8 หน่วย svg ที่ย่อ ×0.94) · ข้อความเริ่ม +31 · ช่องห่างท้าย 22 */
+const กว้างป้าย = (t: string) => 53 + Array.from(t).reduce((a, c) => a + (/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(c) ? 0 : /[\u0E00-\u0E7F]/.test(c) ? 6.0 : /[A-Z]/.test(c) ? 7.3 : 5.3), 0)
 
 export interface ChanRow { name: string; sales: number; orders: number }
 type เดือนแถว = { month: string; channel: string; orders: number; amount: number }
@@ -145,9 +146,9 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
           ) : (
             <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-[11px] font-['Lato','Boon',sans-serif]" role="img" aria-label={`กราฟ${หัว}รายเดือน`}>
               {(หน้าป้าย[Math.min(หน้า, หน้าป้าย.length - 1)] || []).map((s, i, a) => ( /* coerce-ok: ไม่มีเส้น = ไม่มีป้าย (ว่างจริง ไม่ใช่ไม่รู้) */
-                <g key={s.n} transform={`translate(${L + 5 + a.slice(0, i).reduce((w, q) => w + กว้างป้าย(ตัดชื่อ(q.n)), 0)},39)`}>{/* 6 ธ.ค. ภาพ ZORT: ป้ายเส้นห่างกัน ~72 · เริ่ม x70 */}
+                <g key={s.n} transform={`translate(${L + 5 + a.slice(0, i).reduce((w, q) => w + กว้างป้าย(ตัดชื่อ(q.n)), 0)},36)`}>{/* 6 ธ.ค. ภาพ ZORT: ป้ายเส้นห่างกัน ~72 · เริ่ม x70 · 7 ธ.ค.: ขึ้น 3 */}
                   <line x1={0} x2={22} y1={0} y2={0} stroke={s.สี} strokeWidth={2} /><circle cx={11} cy={0} r={3} fill={s.สี} />
-                  <text x={27} y={4} className="fill-[#212529] text-[14px]">{ตัดชื่อ(s.n)}<title>{s.n}</title></text>
+                  <text x={31} y={4} className="fill-[#212529] text-[12.8px]">{ตัดชื่อ(s.n)}<title>{s.n}</title></text>
                 </g>
               ))}
               {หน้าทั้งหมด > 1 && (
