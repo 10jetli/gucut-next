@@ -6,6 +6,7 @@
  * 🔴 ค่า `null` = **ยังไม่รู้** — วาดแท่งลายทางเต็มความสูง ไม่ใช่แท่ง 0 (0 คือรู้แล้วว่าไม่มีขาย)
  */
 import type { ReactNode } from 'react'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 export interface BarPoint { label: string; value: number | null }
 
@@ -50,7 +51,8 @@ export default function ZortBarChart({ points, legend, xTitle = 'เดือน
             <span key={v} className={`absolute left-0 right-0 border-t ${i === 0 ? 'border-[#666]' : i % 2 === 0 ? 'border-[#d4d4d4]' : 'border-[#ececec]'}`}
               style={{ top: สูง - (v / ยอด) * สูง }} />
           ))}
-          <div className="absolute inset-0 flex items-end">
+          {/* ความสูงแท่ง = ข้อมูล (ยอดของเรากับ ZORT คิดคนละฐาน) ⇒ โซนข้อมูลกราฟตามใบ CEO 1206-160800 (แบบเดียวกับเส้นกราฟรายงาน) */}
+          <div className="absolute inset-0 flex items-end" data-zone={เหมือนZORT ? 'แท่งข้อมูลกราฟ — ต่างเฉพาะข้อมูล (CEO ใบ 1206-160800)' : undefined}>
             {points.map((p) => (
               <div key={p.label} className="flex-1 h-full flex items-end justify-center min-w-0"
                 title={p.value === null ? 'ยังไม่รู้ยอด ไม่ใช่ 0' : ย่อเลข(p.value)}>
