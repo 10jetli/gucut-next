@@ -110,10 +110,10 @@ export default function SalePageCreate() {
             <div className="rounded-[6px] border border-[#e9ecef]" style={{ marginTop: 16 }}>
               {/* DOM ZORT: หัวการ์ดมีปุ่มเลื่อนขึ้น/ลง 40×40 + ปุ่มลบวงแดง 24 · ช่องค่าตั้งต้นของฟอร์ม ZORT (ไม่ใช่ข้อมูลร้าน) · สีมีกล่องสี 40 ซ้าย · ปุ่มล้าง 20 ขวา */}
               <div className="bg-[#eff2f9] h-[56px] pl-4 pr-[14px] flex items-center gap-3 text-[16px] text-[#3e3e3e]">
-                <span className="text-[#4165ed]">☰</span><span className="flex-1">ปุ่ม Call to Action</span>
-                <button type="button" disabled title={เหตุ} aria-label="เลื่อนขึ้น" className="w-[40px] h-[40px] text-[#868e96] cursor-not-allowed">⌃</button>
-                <button type="button" disabled title={เหตุ} aria-label="เลื่อนลง" className="w-[40px] h-[40px] -ml-2 text-[#868e96] cursor-not-allowed">⌄</button>
-                <button type="button" disabled title={เหตุ} aria-label="ลบ" className="w-[24px] h-[24px] ml-2 rounded-full bg-[#f03e3e] text-white text-[14px] leading-none cursor-not-allowed">×</button>
+                <svg aria-hidden width="20" height="14" viewBox="0 0 20 14" stroke="#4165ed" strokeWidth="1.6" strokeLinecap="round"><path d="M1 1h18M1 7h18M1 13h18" /></svg><span className="flex-1">ปุ่ม Call to Action</span>{/* 6 ธ.ค. ภาพ ZORT: ไอคอนเส้น (เดิมตัวอักษร ☰ ⌃ ⌄ ×) */}
+                <button type="button" disabled title={เหตุ} aria-label="เลื่อนขึ้น" className="w-[40px] h-[40px] grid place-items-center cursor-not-allowed"><svg aria-hidden width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="#868e96" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M1 9l8-8 8 8" /></svg></button>
+                <button type="button" disabled title={เหตุ} aria-label="เลื่อนลง" className="w-[40px] h-[40px] -ml-2 grid place-items-center cursor-not-allowed"><svg aria-hidden width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="#868e96" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M1 1l8 8 8-8" /></svg></button>
+                <button type="button" disabled title={เหตุ} aria-label="ลบ" className="w-[24px] h-[24px] ml-2 rounded-full bg-[#f03e3e] grid place-items-center cursor-not-allowed"><svg aria-hidden width="10" height="10" viewBox="0 0 10 10" stroke="#fff" strokeWidth="1.6" strokeLinecap="round"><path d="M1 1l8 8M9 1L1 9" /></svg></button>
               </div>
               <div className="p-4 space-y-2">
                 {[['อักษร', 'Buy Now', ''], ['Link', '', 'https://'], ['Background', '#3821C6', 'สี'], ['สีตัวอักษร', '#FFFFFF', 'สี']].map(([t, v, ph]) => (
