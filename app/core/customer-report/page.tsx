@@ -239,6 +239,8 @@ function TrendSalesChart({ rows }: { rows: MonthlyRow[] }) {
   )
 }
 
+const ZORTต่างฐาน = 'ZORT นับตามรหัสผู้ติดต่อและไม่นับใบที่ไม่ระบุผู้ติดต่อ จึงได้สัดส่วนต่างกัน'
+
 export default function CoreCustomersPage() {
   const [days, setDays] = useState(90)
   /** โหมดเหมือน ZORT: แผง ค้นหาขั้นสูง (ที่อยู่ของกล่องเลือกช่วง — หัวจอ ZORT เป็นข้อความ ไม่ใช่กล่องเลือก) */
@@ -718,8 +720,9 @@ export default function CoreCustomersPage() {
                             <p className="text-amber-700">นับจาก {named.length.toLocaleString('th-TH')} รายที่โหลดมาเท่านั้น
                               {distinctNames !== null && <> (ทั้งช่วงมี {distinctNames.toLocaleString('th-TH')} ราย)</>} — ZORT โชว์ตัวเลขของทั้งชุด เทียบกันตรง ๆ ไม่ได้</p>
                           )}
+                          <p className="text-amber-700">{ZORTต่างฐาน}</p>
                           {hasZortDef
-                            ? <p className={historyFrom ? '' : 'zort-note'}>นิยามแบบ ZORT: &ldquo;ใหม่&rdquo; = ซื้อครั้งแรก(ทั้งประวัติ)อยู่ในช่วงที่เลือก{historyFrom && <> · <b className="text-amber-700">ข้อมูลย้อนได้ถึง {thaiDate(historyFrom)}</b> — คนที่เคยซื้อก่อนหน้านั้นจะถูกนับเป็น &ldquo;ใหม่&rdquo; เกินจริง</>}</p>
+                            ? <p className={historyFrom ? '' : 'zort-note'}>นิยามของเรา (นับตามชื่อลูกค้า): &ldquo;ใหม่&rdquo; = ซื้อครั้งแรก(ทั้งประวัติ)อยู่ในช่วงที่เลือก{historyFrom && <> · <b className="text-amber-700">ข้อมูลย้อนได้ถึง {thaiDate(historyFrom)}</b> — คนที่เคยซื้อก่อนหน้านั้นจะถูกนับเป็น &ldquo;ใหม่&rdquo; เกินจริง</>}</p>
                             : <p>นับเฉพาะช่วงที่เลือก — ZORT นับ &ldquo;ใหม่/ซื้อซ้ำ&rdquo; จากประวัติทั้งหมด จึงเทียบตัวเลขกันตรง ๆ ไม่ได้ (นิยามคนละช่วงเวลา)</p>}
                         </div>
                       </div>
@@ -758,13 +761,17 @@ export default function CoreCustomersPage() {
                         )}
                         {hasZortDef ? (
                           <p className="text-[11.5px] text-gray-400 leading-relaxed max-w-[300px] pt-1">
-                            นิยามแบบ ZORT: &ldquo;ใหม่&rdquo; = ซื้อครั้งแรก(ทั้งประวัติ)อยู่ในช่วงที่เลือก
+                            นิยามของเรา (นับตามชื่อลูกค้า): &ldquo;ใหม่&rdquo; = ซื้อครั้งแรก(ทั้งประวัติ)อยู่ในช่วงที่เลือก
                             {historyFrom && (
                               <> · <b className="text-amber-700">ข้อมูลย้อนได้ถึง {thaiDate(historyFrom)}</b> —
                                 คนที่เคยซื้อก่อนหน้านั้นจะถูกนับเป็น &ldquo;ใหม่&rdquo; เกินจริง</>
                             )}
                           </p>
-                        ) : (
+                        ) : null}
+                        {/* 6 ธ.ค. CEO ใบ 1206-065349: ZORT นับตามรหัสผู้ติดต่อ · ใบไม่มีรหัส (51% ส่วนใหญ่มาร์เก็ตเพลส) = เส้น "ไม่ระบุ" ไม่อยู่ในวงกลม
+                            ⇒ สัดส่วนต่างจากจอ ZORT (70.4/29.6) · ทำให้ตรงต้องมีรหัสผู้ติดต่อต่อใบในคลังเงา (ท่อจดไว้) */}
+                        <p className="text-[11.5px] text-amber-700 leading-relaxed max-w-[300px]">{ZORTต่างฐาน}</p>
+                        {!hasZortDef && (
                           <p className="text-[11.5px] text-gray-400 leading-relaxed max-w-[300px] pt-1">
                             นับเฉพาะช่วงที่เลือก — ZORT นับ &ldquo;ใหม่/ซื้อซ้ำ&rdquo; จากประวัติทั้งหมด
                             จึงเทียบตัวเลขกันตรง ๆ ไม่ได้ (นิยามคนละช่วงเวลา)

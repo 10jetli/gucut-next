@@ -19,7 +19,8 @@ const เวลาไทย = (utc: string) => {
   const t = new Date(d.getTime() + 7 * 3600e3).toISOString(); return `${Number(t.slice(8, 10))}/${Number(t.slice(5, 7))}/${Number(t.slice(0, 4)) + 543} ${t.slice(11, 16)} น.`
 }
 /** warehouse = กรองคลัง (CEO ใบ 1205-211736) — ส่งคลังแล้ว **ไม่ส่ง store** ให้ท่อเดาร้านจากใบจริง (NEW=z1 · KLD/ANJ=z2) */
-const url = (days: number, limit: number, offset: number, warehouse?: string) => `/api/web/core?${new URLSearchParams({ list: 'stockmovement', days: String(days), ...(warehouse ? { warehouse } : { store: 'z1' }), limit: String(limit), offset: String(offset) })}`
+const url = (days: number, limit: number, offset: number, warehouse?: string) => `/api/web/core?${new URLSearchParams({ list: 'stockmovement', days: String(days), ...(warehouse ? { warehouse } : { store: 'z1', sort: 'recent' }), limit: String(limit), offset: String(offset) })}`
+/* 6 ธ.ค. (CEO ใบ 1206-065234 ข): ภาพรวม (ไม่ระบุคลัง) เรียง sort=recent = "ใกล้เคียง" ลำดับจอ ZORT (ตรง 8/10 แถวแรก) — ไม่ใช่ลำดับ ZORT เป๊ะ กุญแจเรียงจริงยังไม่รู้ · ของในสินค้าชุด/โซ่ตัดแบ่งยังนับต่างจาก ZORT */
 
 export default function MovementZ({ days, warehouse }: { days: number; warehouse?: string }) {
   const [หน้า, setหน้า] = useState(0)

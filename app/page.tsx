@@ -230,6 +230,8 @@ function Shortcut({ href, icon, label, soon }: { href: string; icon: string; lab
 /** การ์ดตัวเลขแบบ ZORT: ไอคอนวงกลมชิดซ้าย · ป้ายกับตัวเลขชิดขวา */
 /** การ์ดเงินแถวบน — โหมดเหมือน ZORT ทศนิยม 2 ตำแหน่งเสมอ (17,410.30) · โหมดปกติคงของเดิม */
 const เงินการ์ด = เหมือนZORT ? fmtMoney2 : fmtMoney
+/** โหมด ZORT: การ์ด/ยอดรายเดือน/YTD ดูร้าน z1 ร้านเดียว แบบจอ ZORT บัญชีนี้ (CEO ใบ 1206-065234) · โหมดเรา = รวมทุกร้าน */
+const ร้านZ = เหมือนZORT ? '&store=z1' : ''
 
 /** อีโมจิของการ์ดแถวบน → ไอคอนเส้นแบบ ZORT (เฉพาะโหมดเหมือน ZORT · อีโมจิที่ไม่อยู่ในนี้ใช้ตัวเดิม) */
 const ไอคอนการ์ดZ: Record<string, React.ReactNode> = {
@@ -463,8 +465,10 @@ export default function DashboardPage() {
 
     const d0 = thaiDay(0)
     const [tRes, wRes, sRes, rRes, retRes, sheetRes, pendRes, mRes, whRes, movRes, catRes] = await Promise.allSettled([
-      getJson(`/api/web/core?list=orders&from=${d0}&to=${d0}&limit=1`),
-      getJson(`/api/web/core?list=orders&from=${thaiDay(6)}&to=${d0}&limit=1`),
+      /* 6 ธ.ค. (CEO ใบ 1206-065234 ก): โหมด ZORT = ร้าน z1 (ศีตกาล) ร้านเดียว · รวม VAT · นับใบ Pending · ไม่นับ Voided
+         หลักฐาน: 'วันนี้ 723.40' ของ ZORT = ใบ Pending 2 ใบของ z1 (573.40 + 150.00) */
+      getJson(`/api/web/core?list=orders&from=${d0}&to=${d0}&limit=1${ร้านZ}`),
+      getJson(`/api/web/core?list=orders&from=${thaiDay(6)}&to=${d0}&limit=1${ร้านZ}`),
       getJson(`/api/web/core?list=stock&limit=1`),
       getJson(`/api/web/core?list=orders&from=${thaiDay(30)}&to=${d0}&limit=6`),
       /* 🔴 **เดิมยิง `/api/returns?days=30` แล้วได้ 403 ทุกครั้ง** (เจอ 18 ก.ย. 2569 ตอนไล่ทดลองใช้ทุกจอ)
@@ -478,7 +482,7 @@ export default function DashboardPage() {
       getJson('/api/sheets'),
       getJson('/api/web/core?pending=1'),
       /* 24 เดือน — พอสำหรับทั้ง "ยอดปีนี้" และ "เทียบกับปีที่แล้วช่วงเดียวกัน (YTD)" */
-      getJson('/api/web/core?monthly=1&months=24'),
+      getJson(`/api/web/core?monthly=1&months=24${ร้านZ}`),
       getJson('/api/web/core?list=warehouses'),
       getJson(`/api/web/core?list=topproducts&from=${thaiDay(moverDays - 1)}&to=${d0}&limit=10`),
       /* ยอดตามหมวดของ **ปีนี้** (1 ม.ค. → วันนี้) — ใช้กับการ์ด "หมวดหมู่ขายดีปีนี้" */
@@ -653,7 +657,9 @@ export default function DashboardPage() {
         actions={เหมือนZORT ? (
           <span suppressHydrationWarning data-zone-ink="รวม N ร้าน ของเรา (บอกเหตุเลขต่างจาก ZORT ที่ดูทีละร้าน)" className="cursor-help font-['Kanit','Boon',sans-serif] text-[14px] text-[#868e96]"
             title={`ตัวเลขจากคลังของเราเอง (ไม่ได้ยิง ZORT) · อัพเดต ${refreshed.toLocaleTimeString('th-TH')}`}>
-            {storeNames ? <>รวม {storeNames} </> : null}<span className="text-gray-400">ⓘ</span>
+            {/* 6 ธ.ค.: 'รวม N ร้าน' ย้ายไปโหมดของเรา · โหมด ZORT ดู z1 ร้านเดียว — คงบรรทัดบอกว่าเดือน/ปียังต่างจาก ZORT
+                (ZORT ตัดใบ Pending บางกลุ่มที่ยังไม่รู้กติกา · CEO ใบ 1206-065234) */}
+            <span data-zone-ink="บรรทัดบอกเหตุเลขต่าง ZORT (CEO 1206-065234)">ร้านศีตกาล (z1) · ยอดเดือน/ปียังต่างจาก ZORT (กติกาใบรอดำเนินการของ ZORT ยังไม่รู้) </span><span className="text-gray-400">ⓘ</span>
           </span>
         ) :
           <BtnGhost onClick={load} disabled={loading}>
@@ -695,7 +701,7 @@ export default function DashboardPage() {
       <div className={`grid grid-cols-1 md:grid-cols-3 ${เหมือนZORT ? 'gap-[30px] !mt-[28px]' : 'gap-3'}`}>
         <ZortBigCard
           icon="🛒" label="ยอดขายวันนี้ (บาท)"
-          value={coreError ? undefined : เงินการ์ด(เงินวันนี้.จ่ายแล้ว ?? today?.totalAmount)}
+          value={coreError ? undefined : เงินการ์ด(เหมือนZORT ? today?.totalAmount /* ZORT นับใบ Pending ด้วย (ยืนยันจาก 723.40) */ : (เงินวันนี้.จ่ายแล้ว ?? today?.totalAmount))}
           unknown={coreError ? 'ดึงยอดวันนี้ไม่ได้ — ยังไม่รู้ว่าวันนี้ขายได้เท่าไหร่' : undefined}
         />
         <ZortBigCard
