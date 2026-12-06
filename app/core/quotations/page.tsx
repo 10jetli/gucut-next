@@ -463,7 +463,7 @@ export default function QuotationsPage() {
                     <td className={TD}>
                       {/* กดเลขเข้ารายละเอียด (ZORT กดได้ — กวาดคลาส 8 ก.ย.) · ใบไร้ id = บอกตรง ๆ */}
                       {r.id !== null && r.id !== undefined
-                        ? <Link href={`/core/quotations/detail?id=${encodeURIComponent(String(r.id))}`}
+                        ? <Link href={`/core/quotations/detail?id=${encodeURIComponent(String(r.id))}&nav=1`}
                             className={ROW_LINK}>{r.number}</Link>
                         : <span className="text-gray-900 font-medium" title="ใบนี้ ZORT ไม่ส่ง id มา — เปิดรายละเอียดไม่ได้">{r.number}</span>}
                     </td>

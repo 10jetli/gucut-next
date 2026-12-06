@@ -567,7 +567,7 @@ export default function CorePurchasesPage() {
                       {/* เลขที่ใบ → รายละเอียดรายใบ (แบบแผนข้อ 1 ของ ZORT: เลขเอกสารกดได้เสมอ)
                           เส้น ?purchase= เปิดให้แล้ว 8 ก.ย. 2569 */}
                       {/* 🏬 พก store ไปด้วย — เลขที่ใบของสองร้านซ้ำกันได้ ⇒ ถ้าไม่บอกร้าน หน้ารายใบจะไปเปิดของ z1 เสมอ */}
-                      <Link href={`/core/purchases/detail?no=${encodeURIComponent(r.number)}${store ? `&store=${store}` : ''}`}
+                      <Link href={`/core/purchases/detail?no=${encodeURIComponent(r.number)}${store ? `&store=${store}` : ''}&nav=1`}
                         className={`${ROW_LINK} whitespace-nowrap`}>{r.number}</Link>
                     </td>
                     <td className={TD}>{r.vendor

@@ -5,6 +5,8 @@
  *     (จอที่มีหลายพันใบ เช่น ใบขาย ใช้ตัวนี้ไม่ได้ — ต้องให้ท่อบอกใบก่อน/ถัดไปเอง) */
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 export default function NavPrevNext({ ลิสต์URL, คีย์, ปัจจุบัน, ลิงก์ }: {
   /** URL ของเส้นรายการ เช่น `/api/web/core?list=purchases&limit=200` */
@@ -14,6 +16,10 @@ export default function NavPrevNext({ ลิสต์URL, คีย์, ปั�
   ปัจจุบัน: string
   ลิงก์: (k: string) => string
 }) {
+  /* 7 ธ.ค. ภาพคู่ /Quotation/Details: ZORT ขึ้น "N จาก T" เฉพาะเมื่อเปิดจากจอรายการ (เปิดลิงก์ตรงไม่ขึ้น)
+     ⇒ โหมดเหมือน ZORT: ขึ้นเมื่อ URL มี nav=1 (จอรายการใส่ให้ตอนกด · ปุ่ม ‹ › ส่งต่อ) · โหมดปกติขึ้นเสมอเหมือนเดิม */
+  const มาจากรายการ = useSearchParams().get('nav') === '1'
+  const ลิงก์ต่อ = (k: string) => { const u = ลิงก์(k); return เหมือนZORT ? `${u}${u.includes('?') ? '&' : '?'}nav=1` : u }
   const [ลิสต์, setลิสต์] = useState<string[] | null>(null)
   useEffect(() => {
     let ยกเลิก = false
@@ -25,9 +31,10 @@ export default function NavPrevNext({ ลิสต์URL, คีย์, ปั�
   }, [ลิสต์URL, คีย์])
   const i = ลิสต์ ? ลิสต์.indexOf(ปัจจุบัน) : -1
   if (!ลิสต์ || i < 0) return null
+  if (เหมือนZORT && !มาจากรายการ) return null
   const ลูกศร = (d: string) => <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
   const ปุ่ม = (k: string | undefined, ป้าย: string, d: string) => k
-    ? <Link href={ลิงก์(k)} aria-label={ป้าย} title={ป้าย} className="w-7 h-7 grid place-items-center rounded hover:bg-gray-100 text-[#3e3e3e]">{ลูกศร(d)}</Link>
+    ? <Link href={ลิงก์ต่อ(k)} aria-label={ป้าย} title={ป้าย} className="w-7 h-7 grid place-items-center rounded hover:bg-gray-100 text-[#3e3e3e]">{ลูกศร(d)}</Link>
     : <span aria-hidden className="w-7 h-7 grid place-items-center text-[#ced4da]">{ลูกศร(d)}</span>
   return (
     <span className="flex items-center gap-1 text-[13px] text-[#868e96]">
