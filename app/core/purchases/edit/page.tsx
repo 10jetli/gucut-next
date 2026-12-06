@@ -23,7 +23,7 @@ const s = (v?: string | null) => (v == null ? '' : String(v))
 function แถว({ ป้าย, ต้องมี, children, กว้างป้าย = 188, สูง = 60 }: { ป้าย: ReactNode; ต้องมี?: boolean; children: ReactNode; กว้างป้าย?: number; สูง?: number }) {
   return (
     <div className="flex items-start" style={{ minHeight: สูง }}>
-      <span className="shrink-0 pr-2 text-[16px] leading-[23px] font-medium text-[#3e3e3e]" style={{ width: กว้างป้าย }}>{ป้าย}{ต้องมี && <span className="text-red-500"> *</span>}</span>
+      <span className="shrink-0 pr-2 pt-[7px] text-[16px] leading-[23px] font-medium text-[#3e3e3e]" style={{ width: กว้างป้าย }}>{ป้าย}{ต้องมี && <span className="text-red-500"> *</span>}</span>
       <div className="flex-1 min-w-0">{children}</div>
     </div>
   )
@@ -76,7 +76,7 @@ function เนื้อ() {
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านรายการซื้อไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
       {d === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบรายการซื้อ “{no || '—'}”</p>}
-      <div className="mt-[28px] bg-white rounded-[6px] pl-[35px] pr-[30px] pt-[22px] pb-[22px] grid xl:grid-cols-[578px_1fr] gap-y-6">
+      <div className="mt-[28px] bg-white rounded-[6px] pl-[35px] pr-[30px] pt-[22px] pb-[11px] grid xl:grid-cols-[578px_1fr] gap-y-6">
         <div>
           <หัว รูป="▤">ข้อมูล</หัว>
           <แถว ป้าย="ประเภท" สูง={40}><p className="pt-[9px] text-[13px] text-[#3e3e3e]">ซื้อสินค้าเข้า</p></แถว>
@@ -99,7 +99,7 @@ function เนื้อ() {
           <แถว ป้าย="ที่อยู่ผู้ติดต่อ" สูง={100}><textarea disabled readOnly value="" title="ท่อรายใบยังไม่ส่งที่อยู่ผู้ติดต่อ" className="w-full max-w-[315px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
         </div>
       </div>
-      <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[18px] pb-[22px]">
+      <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[18px] pb-[36px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · การ์ดสินค้า 790–1351 · การ์ดจัดส่ง 1381–1565 */}
         <div className="pl-[16px]"><หัว รูป="▤" ขวา={<span title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1124px] text-[13px] text-[#3e3e3e]">
@@ -140,7 +140,7 @@ function เนื้อ() {
               <input disabled readOnly value="—" title="ท่อรายใบยังไม่ส่งค่าส่งของใบซื้อ — ไม่ใช่ 0" className={`${ช่อง} w-[259px] text-right`} />
             </div>
             {['มูลค่ารวมก่อนภาษี', 'ภาษีมูลค่าเพิ่ม (7%)'].map((t) => (
-              <div key={t} className="flex justify-end gap-[30px] h-[34px] items-center"><span className="font-semibold">{t}</span><span className="w-[259px] text-right pr-3" title="ท่อรายใบยังไม่ส่งช่องนี้ · ใบซื้อไม่รู้ประเภทภาษี จึงไม่คิดเอง">—</span></div>
+              <div key={t} className="flex justify-end gap-[30px] h-[34px] items-center"><span className="font-normal">{t}</span>{/* 6 ธ.ค. ภาพ ZORT: ป้ายสองแถวนี้ตัวปกติ */}<span className="w-[259px] text-right pr-3" title="ท่อรายใบยังไม่ส่งช่องนี้ · ใบซื้อไม่รู้ประเภทภาษี จึงไม่คิดเอง">—</span></div>
             ))}
             <div className="mt-[10px] ml-auto max-w-[572px] h-[56px] bg-[#e9ecef] flex items-center justify-end gap-[30px] pr-3">
               <span className="font-semibold">มูลค่ารวมสุทธิ</span><span className="w-[247px] text-right text-[24px] font-semibold">{เงิน(d?.amount)}</span>
@@ -148,12 +148,12 @@ function เนื้อ() {
           </div>
         </div>
       </div>
-      <div className="mt-[30px] bg-white rounded-[6px] px-[50px] pt-[22px] pb-[26px]">
+      <div className="mt-[30px] bg-white rounded-[6px] pl-[35px] pr-[50px] pt-[19px] pb-[23px]">{/* 6 ธ.ค. ภาพ ZORT /Buy/Edit: การ์ดสูง 184 · ป้าย 'วันที่ส่งสินค้า' (เดิมเขียน 'วันที่จัดส่ง' ไม่ตรง ZORT) */}
         <หัว รูป="🚚">ข้อมูลการจัดส่งสินค้า</หัว>
-        <แถว ป้าย="วันที่จัดส่ง">{ช่องวันที่('', 'ท่อไม่ส่งวันที่จัดส่งของใบซื้อ')}</แถว>
-        <แถว ป้าย="Tracking No."><input disabled readOnly value="" title="ท่อไม่ส่งเลขพัสดุของใบซื้อ" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+        <แถว ป้าย="วันที่ส่งสินค้า" กว้างป้าย={190} สูง={54}>{ช่องวันที่('', 'ท่อไม่ส่งวันที่จัดส่งของใบซื้อ')}</แถว>
+        <แถว ป้าย="Tracking No." กว้างป้าย={190} สูง={40}><input disabled readOnly value="" title="ท่อไม่ส่งเลขพัสดุของใบซื้อ" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
       </div>
-      <div className="mt-[30px] flex justify-between items-center">
+      <div className="mt-[30px] mb-[16px] flex justify-between items-center">
         <Link href={กลับ} className="pl-[30px] text-[14px] text-[#868e96] hover:underline">กลับ</Link>
         <button type="button" disabled title={เหตุ} className="w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
       </div>
