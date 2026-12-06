@@ -192,9 +192,9 @@ function NewPurchaseOrderInner() {
         /* 📐 โหมดเหมือน ZORT: ผังฟอร์ม /Buy/Add (อ่านช่องจากจอจริง 20 ต.ค. 2569 · ไม่กรอก ไม่กดบันทึก)
              ซ้าย ข้อมูล: รายการ · วันที่ · อ้างอิง · ประเภทภาษี  ·  ขวา ผู้ติดต่อ: ชื่อ · รหัส · เบอร์ · อีเมล · ที่อยู่
            ช่องที่ใช้ได้เป็น state ตัวเดิม (vendor · note) — body ที่ส่ง addpo ไม่เปลี่ยน · ช่องที่ยังส่งไม่ได้วาดไว้แต่ปิด */
-        <div className="mb-[15px]">{/* 5 ธ.ค. วัด DOM: การ์ดข้อมูล→การ์ดสินค้า ตรง ZORT */}
+        <div className="mb-[15px] xl:mb-[30px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดข้อมูล 163–640 · ห่าง 30 · การ์ดสินค้า 670–1211 */}
           {/* 📐 ภาพ 29 พ.ย.: ZORT /Buy/Add วาง ข้อมูล | ผู้ติดต่อ ในการ์ดเดียวสองคอลัมน์ (ผังเดียวกับ /Sell/Add) · ป้ายเริ่ม 50 · ขวาเริ่ม ~634 */}
-          <section className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[19px] shadow-[0_3px_6px_#4165ed1a] grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6">
+          <section className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[19px] xl:!pb-[2px] shadow-[0_3px_6px_#4165ed1a] grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6">
           <div>
             <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
             <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภท"><span className="block pt-0 text-[16px] leading-[22px]">ซื้อสินค้าเข้า</span></แถวZ>
@@ -237,7 +237,7 @@ function NewPurchaseOrderInner() {
       {เหมือนZORT ? (<>
       {/* 📐 การ์ดสินค้าแบบ ZORT /Buy/Add (5 ธ.ค. ภาพ ZORT ถ่ายใหม่ · ผังเดียวกับ /Sell/Add): ตาราง 9 คอลัมน์ + ผังซ้าย/ขวาใต้ตาราง
             ท่อ addpo รับแค่ ผู้ขาย · หมายเหตุ · บรรทัด (รหัส ชื่อ จำนวน ราคา) ⇒ ช่องอื่นปิด เหตุใน title · ยอดก่อนภาษี/ภาษี '—' (ไม่รู้ประเภทภาษี) */}
-      <div className="bg-white rounded-[6px] p-6 !px-[20px] !pb-[17px] shadow-[0_3px_6px_#4165ed1a]">
+      <div className="bg-white rounded-[6px] p-6 !px-[20px] !pb-[17px] xl:!pb-[23px] shadow-[0_3px_6px_#4165ed1a]">
         <div className="flex items-center justify-between -mb-[6px]"><หัวมีไอคอน รูป="📦">สินค้า</หัวมีไอคอน>
           <button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้ พิมพ์รหัส/ชื่อในตารางได้เลย"
             className="h-[34px] px-3 mb-4 border border-[#ced4da] rounded-[4px] bg-white text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</button></div>
