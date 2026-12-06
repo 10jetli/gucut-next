@@ -11,15 +11,17 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 
 const เหตุ = 'ใบโอนเป็นของ ZORT — แก้จากจอนี้ไม่ได้ (ต้องแก้ที่ ZORT) · จอนี้ไม่ส่งอะไรเข้า ZORT'
-const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[13px] text-[#3e3e3e] cursor-not-allowed'
+const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[14px] text-[#3e3e3e] disabled:text-[#3e3e3e] disabled:opacity-100 cursor-not-allowed' /* 6 ธ.ค. DOM ZORT: ตัวหนังสือในช่อง 14 */
 interface Line { unit?: string | null; sku?: string; name?: string; qty?: number }
-interface Resp { number?: string; date?: string; from?: string; to?: string; lines?: Line[] | null; error?: string; skip?: string }
+interface Resp { number?: string; date?: string; from?: string; to?: string;
+  /** ท่อ 4cbecd7c (6 ธ.ค.): null = ZORT ไม่ส่งช่องมา/ไม่รู้ · '' = ว่างจริง */
+  note?: string | null; reference?: string | null; transferType?: string | null; lines?: Line[] | null; error?: string; skip?: string }
 
 /** DOM ZORT 6 ธ.ค.: ป้าย x265 (16px) · ช่อง x453 กว้าง 315 · แถวห่าง 60/47/60/54 */
 function แถว({ ป้าย, children, สูง = 60 }: { ป้าย: string; children: ReactNode; สูง?: number }) {
   return (
     <div className="flex items-start" style={{ minHeight: สูง }}>
-      <span className="w-[188px] shrink-0 text-[16px] leading-[23px] font-medium text-[#3e3e3e]">{ป้าย}</span>
+      <span className="w-[188px] shrink-0 pl-[15px] text-[16px] leading-[23px] font-medium text-[#3e3e3e]">{ป้าย}</span>
       <div className="flex-1 min-w-0">{children}</div>
     </div>
   )
@@ -27,7 +29,7 @@ function แถว({ ป้าย, children, สูง = 60 }: { ป้าย: s
 function หัว({ children, ขวา }: { children: string; ขวา?: ReactNode }) {
   return (
     <div className="flex items-center justify-between mb-[16px]">
-      <p className="flex items-center gap-[10px] text-[20px] font-semibold text-[#3e3e3e]">
+      <p className="flex items-center gap-[10px] ml-[18px] text-[20px] font-semibold text-[#3e3e3e]">{/* ภาพ ZORT: หัวการ์ดเริ่มขวาอีก ~18 */}
         <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">▤</span>{children}
       </p>{ขวา}
     </div>
@@ -71,24 +73,24 @@ function เนื้อ() {
         <แถว ป้าย="ไป"><select disabled title={เหตุ} className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>{คลัง(d?.to) || '—'}</option></select></แถว>
         <แถว ป้าย="วันที่" สูง={54}>
           <span className="inline-flex">
-            <input disabled readOnly value={วันที่ZORT(d?.date)} title={เหตุ} className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none bg-[#e9ecef]`} />
+            <input disabled readOnly value={วันที่ZORT(d?.date)} title={เหตุ} className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none !bg-[#e9ecef]`} />
             <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] flex items-center justify-center text-[#868e96]" aria-hidden>✖</span>
             <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] rounded-r-[4px] flex items-center justify-center text-[#868e96]" aria-hidden>▦</span>
           </span>
         </แถว>
-        <แถว ป้าย="อ้างอิง"><input disabled readOnly value="" title="ท่อไม่ส่งเลขอ้างอิงของใบโอน" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+        <แถว ป้าย="อ้างอิง"><input disabled readOnly value={d?.reference ?? ''} placeholder={d && d.reference == null ? '—' : undefined} title={d && d.reference == null ? 'ZORT ไม่ส่งเลขอ้างอิงของใบนี้มา (ไม่รู้)' : เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
       </div>
-      <div className="mt-[21px] bg-white rounded-[6px] pl-[20px] pr-[29px] pt-[18px] pb-[22px]">
+      <div className="mt-[21px] bg-white rounded-[6px] pl-[20px] pr-[14px] pt-[18px] pb-[22px]">{/* DOM ZORT 6 ธ.ค.: ตาราง 250–1390 (1140) */}
         <div className="pl-[16px]"><หัว ขวา={<span title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-[13px] text-[#3e3e3e]">
-            <thead><tr className="bg-[#e9ecef] h-[34px] text-left font-semibold">
-              <th className="w-[39px] text-center">#</th><th className="w-[79px]" aria-hidden /><th className="w-[314px] px-1">รหัสสินค้า</th><th className="w-[314px] px-1">ชื่อสินค้า <span className="text-red-500">*</span></th><th className="w-[335px] px-1 text-right">จำนวน <span className="text-red-500">*</span></th><th className="w-[45px]" aria-hidden />
+            <thead><tr className="bg-[#e9ecef] h-[36px] text-left text-[14px] [&>th]:font-normal">{/* DOM ZORT: หัวตาราง 14/400 สูง 36 · # 12 เทา */}
+              <th className="w-[39px] text-center text-[12px] text-[#868e96]">#</th><th className="w-[79px]" aria-hidden /><th className="w-[314px] px-1">รหัสสินค้า</th><th className="w-[314px] px-1">ชื่อสินค้า <span className="text-red-500">*</span></th><th className="w-[335px] px-1 text-right">จำนวน <span className="text-red-500">*</span></th><th className="w-[45px]" aria-hidden />
             </tr></thead>
             <tbody>
               {บรรทัด.map((l, i) => (
-                <tr key={i} className="align-top">
-                  <td className="pt-[12px] text-center">{i + 1}</td>
+                <tr key={i} className="align-top h-[73px]">{/* DOM ZORT: แถว 73 */}
+                  <td className="pt-[12px] text-center text-[12px] text-[#868e96]">{i + 1}</td>
                   <td className="pt-[8px] pl-[18px]"><span className="h-[28px] px-2 inline-flex items-center border border-[#adb5bd] rounded-[3px] text-[12px] cursor-not-allowed" title={เหตุ}>เลือก</span></td>
                   <td className="px-1 pt-[6px]"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></td>
                   <td className="px-1 pt-[6px]"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full`} /></td>
@@ -104,14 +106,14 @@ function เนื้อ() {
           </table>
         </div>
         <p className="mt-[17px] h-[39px] inline-flex items-center px-[10px] text-[14px] text-[#868e96] cursor-not-allowed" title={เหตุ}>+ เพิ่มสินค้า</p>
-        <div className="mt-[26px] border-t border-[#e9ecef] pt-[18px] flex items-start">
+        <div className="mt-[26px] border-t border-[#e9ecef] pt-[10px] flex items-start">
           <span className="w-[152px] shrink-0 text-[16px] font-semibold text-[#3e3e3e]">หมายเหตุ</span>
-          <textarea disabled readOnly value="" title="ท่อไม่ส่งหมายเหตุของใบโอน" className="w-full max-w-[381px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" />
+          <textarea disabled readOnly value={d?.note ?? ''} placeholder={d && d.note == null ? '—' : undefined} title={d && d.note == null ? 'ZORT ไม่ส่งหมายเหตุของใบนี้มา (ไม่รู้)' : เหตุ} className="w-full max-w-[381px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" />
         </div>
       </div>
       <div className="mt-[28px] flex justify-between items-center">
         {id ? <Link href={`/core/transfers/detail?id=${encodeURIComponent(id)}`} className="zort-note text-[13px] text-[#868e96] hover:underline">‹ กลับไปรายละเอียดใบโอน</Link> : <span />}
-        <button type="button" disabled title={เหตุ} className="ml-auto mr-[15px] w-[123px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
+        <button type="button" disabled title={เหตุ} className="ml-auto mr-[-6px] w-[123px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
       </div>
     </div>
   )
