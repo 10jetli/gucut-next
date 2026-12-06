@@ -104,9 +104,9 @@ function เนื้อ() {
           <แถว กว้างป้าย={174} ป้าย="ที่อยู่ลูกค้า" สูง={100}><textarea disabled readOnly value={s(d?.customerAddress)} title={เหตุ} className="w-full max-w-[315px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
         </div>
       </div>
-      <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[18px] pb-[22px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · ห่าง 30 · การ์ดสินค้า 790–1312 */}
+      <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[18px] pb-[19px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · ห่าง 30 · การ์ดสินค้า 790–1312 */}
         <div className="pl-[16px]"><หัว รูป="▤" ขวา={<span title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto mt-[12px]">{/* ภาพ ZORT 22:47: ตารางต่ำกว่าเดิม 8 */}
           <table className="w-full min-w-[1124px] text-[13px] text-[#3e3e3e]">
             <thead><tr className="bg-[#e9ecef] h-[36px] text-left font-semibold">{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 */}
               <th className="w-[24px] text-center">#</th><th className="w-[78px]" aria-hidden /><th className="w-[177px] px-1">รหัส</th><th className="w-[253px] px-1">ชื่อสินค้า <span className="text-red-500">*</span></th>
@@ -115,7 +115,7 @@ function เนื้อ() {
             </tr></thead>
             <tbody>
               {บรรทัด.map((l, i) => (
-                <tr key={i} className="align-middle h-[50px]">
+                <tr key={i} className="align-middle h-[56px]">
                   <td className="text-center">{i + 1}</td>
                   <td className="pl-[17px]"><span className="h-[28px] px-2 inline-flex items-center border border-[#adb5bd] rounded-[3px] text-[12px] cursor-not-allowed" title={เหตุ}>เลือก</span></td>
                   <td className="px-1"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full bg-[#f8f9fa]`} /></td>
@@ -131,10 +131,10 @@ function เนื้อ() {
             </tbody>
           </table>
         </div>
-        <p className="mt-[14px] pl-[14px] text-[13px] text-[#868e96] cursor-not-allowed" title={เหตุ}>+ เพิ่มสินค้า</p>
+        <p className="mt-[19px] pl-[14px] text-[13px] text-[#868e96] cursor-not-allowed" title={เหตุ}>+ เพิ่มสินค้า</p>{/* ภาพ ZORT 22:47: ห่างแถวสินค้าอีก 16 */}
         {/* DOM ZORT 6 ธ.ค. ส่วนล่าง: ช่องทางจัดส่ง x235 (select x394 กว้าง 403 สูง 34) · หมายเหตุ y+60 ·
             ขวา: ส่วนลด/ค่าส่ง ห่าง 60 (ช่อง x1116 กว้าง 259 สูง 40) · ก่อนภาษี/ภาษี ห่าง 34 · แถบ มูลค่ารวมสุทธิ */}
-        <div className="mt-[40px] -ml-[15px] border-t border-[#e9ecef] pt-[20px] grid xl:grid-cols-[578px_1fr] gap-y-4 text-[16px] text-[#3e3e3e]">
+        <div className="mt-[32px] -ml-[15px] border-t border-[#e9ecef] pt-[20px] grid xl:grid-cols-[578px_1fr] gap-y-4 text-[16px] text-[#3e3e3e]">
           <div>
             <div className="flex items-start h-[60px]"><span className="w-[159px] shrink-0 font-medium leading-[23px]">ช่องทางจัดส่ง</span><select disabled title="ท่อไม่ส่งช่องทางจัดส่งของใบ" className={`${ช่อง} !h-[34px] w-full max-w-[403px] appearance-auto`}><option>—</option></select></div>
             <div className="flex items-start"><span className="w-[159px] shrink-0 font-medium leading-[23px]">หมายเหตุ</span><textarea disabled readOnly value="" title="ท่อไม่ส่งหมายเหตุของใบ" className="w-full max-w-[403px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></div>
