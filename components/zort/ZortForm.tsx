@@ -30,7 +30,7 @@ function รูปช่องปิด({ label, ชนิด }: { label: string
   const t = `${label}: ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ — กรอกที่ ZORT`, al = `${label} (ยังส่งไม่ได้)`
   if (typeof ชนิด === 'object') return (
     <span className="flex flex-wrap items-center gap-x-5 h-[37px]" title={t} aria-label={al}>
-      {ชนิด.วิทยุ.map((o, i) => <span key={o} className="inline-flex items-center gap-1 text-[14px] text-[#3e3e3e]"><input type="radio" disabled defaultChecked={i === 0} className="w-[13px] h-[13px]" />{o}</span>)}
+      {ชนิด.วิทยุ.map((o, i) => <span key={o} className="inline-flex items-center gap-1 text-[16px] text-[#3e3e3e]"><input type="radio" disabled defaultChecked={i === 0} className="w-[13px] h-[13px]" />{o}</span>)}
     </span>)
   if (ชนิด === 'วันที่') return (
     <span className="flex" title={t}><input disabled aria-label={al} className={`${กรอบZ} w-[241px] h-[34px] px-3 text-[14px] !bg-[#e9ecef] rounded-r-none`} />

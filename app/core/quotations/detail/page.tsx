@@ -202,8 +202,8 @@ function Inner() {
                     ['อีเมลลูกค้า', 'customerEmail' in d ? (d.customerEmail || '') : undefined],
                     ['ที่อยู่ลูกค้า', 'customerAddress' in d ? (d.customerAddress || '') : undefined],
                   ]],
-                ] as const).map(([หัว, รูป, แถว], ลำดับ) => (
-                  <section key={หัว} className={`mt-4 md:mt-0 ${เหมือนZORT && ลำดับ === 1 ? 'md:ml-[15px]' : ''}`}>{/* 6 ธ.ค. DOM ZORT: คอลัมน์ลูกค้าขวา 15 */}
+                ] as const).map(([หัว, รูป, แถว]) => (
+                  <section key={หัว} className={`mt-4 md:mt-0 ${เหมือนZORT && หัว === 'ลูกค้า' ? 'md:ml-[15px]' : ''}`}>{/* 6 ธ.ค. DOM ZORT: คอลัมน์ลูกค้าขวา 15 */}
                     <div className={`flex items-center gap-3 pl-[30px] ${เหมือนZORT ? 'mt-[6px] mb-[10px]' : 'mb-4'}`}>{/* 6 ธ.ค. DOM ZORT: หัวข้อมูล/ลูกค้า top 415 (ของเรา 409) · แถวล่างคงที่ */}
                       <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
                       <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{หัว}</h2>
@@ -446,7 +446,7 @@ function Inner() {
               ช่องทั้งหมดที่ ZORT ส่งมากับหัวใบ: <span className="font-mono">{(d.fields ?? []).join(', ') || 'ไม่ทราบ'}</span>
             </p>
           )}
-          <ZortChatCard ห่างบน={เหมือนZORT ? 91 : 45} ห่างล่าง={เหมือนZORT ? 28 : 24} แบบใบ={เหมือนZORT} />{/* 6 ธ.ค.: ส่วนพับไล่ปัญหาย้ายหลัง ⓘ ⇒ ระยะการ์ดสินค้า→พูดคุย 90 ตามภาพ ZORT (เดิม 21 + ส่วนพับ) */}{/* ภาพ REA 1 ธ.ค.: การ์ดสินค้า→พูดคุย ห่าง ~110 รวมบรรทัดพับของเรา */}
+          <ZortChatCard ห่างบน={เหมือนZORT ? 91 : 45} แบบใบ={เหมือนZORT} />{/* 6 ธ.ค.: ส่วนพับไล่ปัญหาย้ายหลัง ⓘ ⇒ ระยะการ์ดสินค้า→พูดคุย 90 ตามภาพ ZORT (เดิม 21 + ส่วนพับ) */}{/* ภาพ REA 1 ธ.ค.: การ์ดสินค้า→พูดคุย ห่าง ~110 รวมบรรทัดพับของเรา */}
           {เหมือนZORT && <div className="h-[19px]" aria-hidden />}{/* ภาพ ZORT: การ์ดพูดคุย→ท้ายเว็บ 94 · การ์ดพูดคุยเตี้ยลง 9 (6 ธ.ค.) ⇒ ชดเชย 19 */}
         </>
       )}

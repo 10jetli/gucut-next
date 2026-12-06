@@ -28,11 +28,19 @@ export default function ZortReadyBar({ ตำแหน่ง = 'บน' }: { ต
   /* ผู้ตรวจ 1209: ห้ามตัดคำเตือนด้วย … ⇒ แถบวัดตัวเอง: บรรทัดเดียว (≤40px) จึงลอยไม่กินที่ได้ · ตัดหลายบรรทัดเมื่อไหร่
      กลับเข้าลำดับปกติทันที (กินที่ ดันท้ายเว็บลง แต่ไม่ทับปุ่ม และข้อความครบ) */
   const [หลายบรรทัด, setหลายบรรทัด] = useState(false)
+  useEffect(() => { setหลายบรรทัด(false) }, [pathname])
   const ตัวเฝ้า = useRef<ResizeObserver | null>(null)
   const วัดแถบ = useCallback((el: HTMLDivElement | null) => {
     ตัวเฝ้า.current?.disconnect(); ตัวเฝ้า.current = null
     if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(() => setหลายบรรทัด(el.getBoundingClientRect().height > 40))
+    /* ผู้ตรวจ 1234: นับบรรทัดจากความสูงเนื้อหา ÷ line-height จริง (ซูม/ขยายฟอนต์ไม่หลอก) · เป็นหลายบรรทัดแล้วไม่สลับกลับ
+       (กันวน ลอย↔ไม่ลอย) จนกว่าเปลี่ยนหน้า */
+    const ro = new ResizeObserver(() => {
+      const cs = getComputedStyle(el)
+      const บรรทัด = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5 || 18
+      const เนื้อ = el.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0)
+      if (เนื้อ > บรรทัด * 1.5) setหลายบรรทัด(true)
+    })
     ro.observe(el); ตัวเฝ้า.current = ro
   }, [])
   useEffect(() => {
