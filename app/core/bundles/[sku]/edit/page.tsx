@@ -250,7 +250,7 @@ export default function EditBundlePage() {
             {result?.stale && <p className="text-[12.5px] text-amber-800 mt-2">⚠️ ค่าใน ZORT ไม่ตรงกับที่จอเห็นตอนกด — มีคนแก้คาบเกี่ยว ท่อจึงไม่เขียน · โหลดค่าใหม่ก่อน</p>}
             {result?.updated && result?.keptRecipe !== true && <p className="text-[12.5px] text-amber-800 mt-2">⚠️ ท่อไม่ได้ยืนยันว่าสูตรส่วนประกอบถูกส่งกลับไปครบ — เปิดหน้ารายละเอียดดูสูตร</p>}
             {result?.updated && result?.after === null && <p className="text-[12.5px] text-gray-600 mt-2">ℹ️ บันทึกแล้ว แต่ยังอ่านค่ากลับจาก ZORT ไม่ได้ (ไม่ได้แปลว่าไม่สำเร็จ)</p>}
-            <div className="flex items-center gap-3 -mt-[12px] pl-[240px]">
+            <div className={`flex items-center gap-3 pl-[240px] ${error || result ? 'mt-3' : '-mt-[12px]'}`}>{/* ผู้ตรวจ 1803: ดึงขึ้นเฉพาะตอนไม่มีข้อความผล/ข้อผิดพลาด (มีข้อความ = เว้นปกติ ไม่ทับ) */}
               <button type="button" disabled={!แก้ได้ || busy || !ref} onClick={() => void send(dryOk)}
                 title={dryOk ? 'ส่งค่าที่ทดลองผ่านแล้วเข้า ZORT จริง' : 'ครั้งแรกเป็นการทดลอง — ยังไม่เข้า ZORT'}
                 className="rounded-full px-6 h-[38px] text-[14px] text-white bg-[#4165ed] disabled:opacity-50">

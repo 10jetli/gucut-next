@@ -900,6 +900,9 @@ export default function SalesReportPage() {
   const catSeries = useCategorySeries('sales', report?.range.from ?? '', report?.range.to ?? '', '', chartView === 'cat')
   // ⚠️ แยก "ช่องทางมาร์เก็ตเพลส" กับ "คลัง/สาขา" ด้วยชื่อช่องทางจริง ไม่ใช่เดาจากลำดับ
   const MKT = /shopee|lazada|tiktok/i
+  /* ผู้ตรวจ 1803 ข้อ 2: ฟังก์ชันที่ส่งให้ ChannelSalesZ ต้องคงที่ข้ามรอบเรนเดอร์ — สร้างใหม่ทุกรอบ ⇒ หน้าป้ายเส้นถูกคำนวณใหม่ แล้ว reset กลับหน้า 1 ตลอด (กดเลื่อนหน้าไม่ได้) */
+  const กรองMarketplace = useCallback((n: string) => MKT.test(n), [])
+  const ชื่อคลังจากรหัส = useCallback((code: string) => (code ? whSales?.find((w) => w.code === code)?.name || code : 'ยังไม่รู้คลัง'), [whSales])
   const chans = report?.channels ?? []
   const shown =
     /* 🔄 **แท็บ branch ไม่ได้ใช้ตัวนี้แล้ว** (15 ก.ย. 2569) — เดิมกรองช่องทางที่ชื่อมีคำว่า POS/หน้าร้าน
@@ -1749,7 +1752,7 @@ export default function SalesReportPage() {
                 /* CEO ใบ 1206-152701: ZORT /Dashboard/BranchReport = บัญชี z1 ร้านเดียว (KLD/ANJ อยู่ z2) ⇒ โหมด ZORT ส่ง store=z1 · โหมดปกติรวมทุกร้าน (ต่างโดยตั้งใจ) */
                 store={เหมือนZORT ? 'z1' : ''} เส้นครบ={เหมือนZORT ? รหัสคลังทั้งหมด : undefined}
                 chans={(whSales ?? []).map((w) => ({ name: w.code ? w.name : 'ยังไม่รู้คลัง', sales: w.sales, orders: w.orders }))}
-                ชื่อ={(code) => (code ? whSales?.find((w) => w.code === code)?.name || code : 'ยังไม่รู้คลัง')}
+                ชื่อ={ชื่อคลังจากรหัส}
                 หัว="ยอดขายตามคลัง/สาขา"
                 ตาราง={เนื้อคลัง}
                 ส่งออก={<ExportButton เมนูZORT label="Export สรุปยอดขายตามคลัง/สาขา ไฟล์ Excel" spec={{
@@ -1766,7 +1769,7 @@ export default function SalesReportPage() {
           {/* 📐 โหมด ZORT: ผัง 3 การ์ด + กราฟเส้นรายเดือนแยกช่องทาง (ท่อ orderfacets&bymonth=1 · 01e94373) — ตารางเดิมย้ายเข้าการ์ด 'รายงาน' */}
           {เหมือนZORT && tab !== 'all' && tab !== 'branch' && report && (
             <ChannelSalesZ from={report.range.from} to={report.range.to} store={ร้านรายงาน}
-              chans={shown} กรอง={tab === 'mkt' ? (n: string) => MKT.test(n) : undefined}
+              chans={shown} กรอง={tab === 'mkt' ? กรองMarketplace : undefined}
               /* CEO ใบ 1206-155551: แท็บช่องทางเรียงตามลำดับ 16 ช่องของ ZORT (รวมช่องยอด 0) · แท็บ Marketplace ZORT เรียงตามยอด */
               เส้นครบ={tab === 'chan' ? ลำดับช่องทางZORT : undefined} ลำดับตาย={tab === 'chan'}
               หัว={tab === 'mkt' ? 'ยอดขายตาม Marketplace' : 'ยอดขายตามช่องทางการขาย'}
