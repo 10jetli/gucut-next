@@ -178,7 +178,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             <div className="flex">
               {['วัน', 'เดือน', 'ไตรมาส', 'ปี'].map((t) => (
                 <button key={t} type="button" disabled={t !== 'เดือน'} title={t === 'เดือน' ? undefined : `ท่อส่งยอดแยก${แกน === 'warehouse' ? 'คลัง' : 'ช่องทาง'}เป็นรายเดือนเท่านั้น`}
-                  className={`text-[12px] px-[9px] h-[28px] bg-white border border-[#ced4da] -ml-px first:ml-0 first:rounded-l last:rounded-r text-[#3e3e3e] disabled:cursor-not-allowed ${t === 'เดือน' ? 'underline' : ''}`}>{t}</button>
+                  className={`font-['Boon',sans-serif] text-[12px] px-[9px] h-[28px] bg-white border border-[#ced4da] -ml-px first:ml-0 first:rounded-l last:rounded-r text-[#3e3e3e] disabled:cursor-not-allowed ${t === 'เดือน' ? 'underline' : ''}`}>{t}</button>
               ))}
             </div>
           </div>
