@@ -85,7 +85,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
     <div className="space-y-[30px]">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-[30px] items-start">{/* ZORT: การ์ดกราฟ 425 · การ์ดยอดขาย 406 สูงไม่เท่ากัน */}
         <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a]">
-          <ZortCardTitle รูป="฿">{หัว}</ZortCardTitle>
+          <ZortCardTitle รูป="🛒">{หัว}</ZortCardTitle>
           {เหตุ ? (
             <p className="mt-6 text-[12.5px] text-amber-800">⚠️ <b>ยังวาดกราฟไม่ได้</b> — {เหตุ} · ไม่ใช่ว่ายอดเป็นศูนย์</p>
           ) : !แถว ? (
@@ -138,7 +138,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
           </div>
         </section>
         <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[406px]">
-          <ZortCardTitle รูป="฿">ยอดขาย</ZortCardTitle>
+          <ZortCardTitle รูป="🛒">ยอดขาย</ZortCardTitle>
           <p className="mt-8 text-center font-['Lato','Boon',sans-serif] text-[40px] font-semibold text-[#337ab7]">{รวม.toLocaleString('th-TH', { maximumFractionDigits: 2 })}</p>
           <p className="zort-note text-center text-[11.5px] text-gray-400 mt-2">ยอดรวมของช่องทางที่แสดงในแท็บนี้ · การ์ดนี้ในจอ ZORT โหลดด้วยคำขอ POST ที่ระบบเรากันไว้ จึงยังเทียบเนื้อในไม่ได้</p>
         </section>
