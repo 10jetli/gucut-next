@@ -141,11 +141,12 @@ export default function SalePageCreate() {
         </div>
         <div className="mt-[24px] h-[245px] bg-[#eff2f9]" />
         <div className="mt-[62px] h-[20px] bg-[#f8f8f8]" />
-        <div className="flex items-center gap-3 mt-[24px] px-2">
-          <span className="w-[32px] h-[32px] rounded bg-[#e9ecef] grid place-items-center text-[12px] font-bold text-[#4165ed]">ST</span>
-          <span className="text-[14px] text-[#4165ed]">{บริษัท ? ย่อนิติบุคคล(บริษัท) : ''}</span>
+        {/* CEO ใบ 1207-055216: โลโก้ร้าน = ข้อมูลบัญชีร้าน (แบบชื่อบริษัทแถบบน) ⇒ data-zone เฉพาะกรอบโลโก้ · กรอบ 60×60 ตำแหน่งตรงภาพ ZORT (x1020 · ชื่อบริษัท x1100) */}
+        <div className="flex items-start gap-5 mt-[29px]">
+          <span data-zone="โลโก้ร้าน — ข้อมูลบัญชีร้าน (CEO ใบ 1207-055216)" className="w-[60px] h-[60px] shrink-0 rounded bg-[#e9ecef] grid place-items-center text-[16px] font-bold text-[#4165ed]">ST</span>
+          <span className="text-[14px] text-[#4165ed] mt-[10px]">{บริษัท ? ย่อนิติบุคคล(บริษัท) : ''}</span>
         </div>
-        <div className="mt-[68px] h-[48px] rounded-[6px] bg-[#3821C6] text-white text-[18px] font-semibold grid place-items-center">Buy Now</div>
+        <div className="mt-[35px] h-[48px] rounded-[6px] bg-[#3821C6] text-white text-[18px] font-semibold grid place-items-center">Buy Now</div>
       </aside>
     </div>
   )
