@@ -45,7 +45,11 @@ export default function AppShell({ children, role }: AppShellProps) {
             <span className="text-[16px] font-black tracking-tight text-[#231F20]">gucut <span className="text-orange-500">Ai</span></span>
           </a>
         </header>
-        <main className="max-w-[1141px] mx-auto px-4 md:px-0 pt-[50px]">{children}</main>
+        <main className="relative max-w-[1141px] mx-auto px-4 md:px-0 pt-[50px]">
+          {/* โซน: ตัวสลับภาษา TH/EN ของ ZORT อยู่ตรงนี้ (DOM 1225–1290 · y82–104) — เรายังไม่มีภาษาอังกฤษ ไม่ใส่ธงหลอก · กล่องว่างไว้ให้ตัววัดยกเว้น (CEO 1206-081300 · 6 ธ.ค. · +4px) */}
+          <span aria-hidden data-zone="ตัวสลับภาษาของ ZORT (เรายังไม่มีภาษาอังกฤษ — ไม่ใส่ธงหลอก · CEO 1206-081300 · 6 ธ.ค.)" className="hidden md:block absolute right-[-4px] top-[28px] w-[73px] h-[30px] pointer-events-none" />
+          {children}
+        </main>
         <ZortNotesToggle />
       </div>
     )

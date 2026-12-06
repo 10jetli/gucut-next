@@ -533,7 +533,7 @@ export default function ConnectionsRegistryPage() {
                   </thead>
                   <tbody>
                     <tr className="border-b border-gray-100 [&>td]:!py-[9px]">
-                      <td className={TD}><span className="text-blue-600">ZORT API</span></td>
+                      <td className={TD}><span className="text-blue-600 cursor-default" title="ZORT ไม่เปิดรายละเอียดคีย์ให้อ่าน — กดดูไม่ได้ (ไม่แสดงคีย์โดยตั้งใจ)">ZORT API</span></td>
                       <td className={TD}><span className="text-gray-400">—</span></td>
                       <td className={TD}><span className="text-gray-400">—</span></td>
                       <td className={`${TD} text-right !pr-4`}><span className="px-1 text-[16px] leading-none text-gray-300" aria-hidden>⋮</span></td>

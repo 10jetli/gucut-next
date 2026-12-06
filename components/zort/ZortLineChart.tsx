@@ -51,7 +51,7 @@ export default function ZortLineChart({ points, legend, xTitle = 'ช่วง�
         <text key={i} x={x(i)} y={B + 18} fontSize={11} fill="#222" textAnchor={n <= 6 ? 'middle' : 'end'}
           transform={n <= 6 ? undefined : `rotate(-30 ${x(i)} ${B + 14})`}>{p.label}</text>
       ))}
-      <text x={(L + R) / 2} y={ผัง?.ชื่อY ?? H - 4} fontSize={11} fill="#222" textAnchor="middle" fontStyle="italic">{xTitle}</text>
+      <text x={(L + R) / 2} y={n <= 6 && ผัง?.ชื่อY ? ผัง.ชื่อY : H - 4} fontSize={11} fill="#222" textAnchor="middle" fontStyle="italic">{xTitle}</text>
     </svg>
   )
 }
