@@ -18,6 +18,7 @@ import { useParams } from 'next/navigation'
 import { PageHead, WriteResult } from '@/components/zort'
 import type { WriteResp } from '@/components/zort'
 import PillSend from '@/components/ui/PillSend'
+import ไอคอนZ from '@/components/zort/ZortIcon'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 interface ZortBundle {
@@ -219,7 +220,7 @@ export default function EditBundlePage() {
         ไม่ส่งช่องเพิ่มจากเดิม (ชื่อ · ราคา · VAT ที่ไม่ได้แตะ = ไม่ส่ง) · ช่องที่ ZORT มีแต่ API ไม่ให้แก้ = ล็อกไว้ */
   if (เหมือนZORT) {
     const แก้ได้ = !!bundle
-    const ช่อง = 'w-full max-w-[419px] h-[40px] border border-[#ced4da] rounded-[4px] px-3 text-[14px] text-[#3e3e3e] bg-white disabled:bg-[#e9ecef] disabled:cursor-not-allowed'
+    const ช่อง = 'w-full max-w-[419px] h-[40px] border border-[#ced4da] rounded-[4px] px-3 text-[14px] font-light text-[#3e3e3e] bg-white disabled:bg-[#e9ecef] disabled:cursor-not-allowed'
     const แถว = (ป้าย: React.ReactNode, ช่องนี้: React.ReactNode, ระยะ = 'py-[10px]') => (
       <div className={`flex items-start ${ระยะ}`}><span className="w-[240px] shrink-0 pl-[15px] pt-[8px] font-['Boon',sans-serif] text-[16px] text-[#3e3e3e]">{ป้าย}</span><div className="flex-1">{ช่องนี้}</div></div>
     )
@@ -232,17 +233,17 @@ export default function EditBundlePage() {
         {ไม่มีค่า && <p className="text-[12.5px] text-amber-800 mb-2">⚠️ ZORT มีชุดนี้ แต่ท่อยังไม่ส่งค่าปัจจุบันมา (ขาด {ไม่มีค่า.ขาด.join(' · ')}) — ช่องจึงว่างและแก้ไม่ได้ ไม่ใช่ค่าว่างจริง</p>}
         <div className="bg-white rounded-[6px] shadow-sm">
           <div className="flex px-0 border-b border-[#e8ecf8] text-[16px] font-light">{/* 6 ธ.ค. DOM ZORT /Bundle/Edit: แท็บ 16 · ป้าย 16 x235 · ช่อง x475 กว้าง 419 · แถวห่าง 60 · ปุ่มบันทึกใต้คอลัมน์ช่อง */}
-            <span className="px-[16px] pt-[16px] pb-3 text-[#4165ed] border-b-2 border-[#4165ed]">ข้อมูลทั่วไป</span>
-            <span className="px-[16px] pt-[16px] pb-3 text-gray-400 cursor-not-allowed" title="API แก้รายการส่วนประกอบของชุดไม่ได้ — ดูรายการได้ที่หน้ารายละเอียด">สินค้า</span>
-            <span className="px-[16px] pt-[16px] pb-3 text-gray-400 cursor-not-allowed" title="ยังแก้รูปของชุดผ่าน API ไม่ได้">รูปภาพ</span>
+            <span className="px-[16px] pt-[10px] pb-3 text-[#4165ed] border-b-2 border-[#4165ed]">ข้อมูลทั่วไป</span>
+            <span className="px-[16px] pt-[10px] pb-3 text-gray-400 cursor-not-allowed" title="API แก้รายการส่วนประกอบของชุดไม่ได้ — ดูรายการได้ที่หน้ารายละเอียด">สินค้า</span>
+            <span className="px-[16px] pt-[10px] pb-3 text-gray-400 cursor-not-allowed" title="ยังแก้รูปของชุดผ่าน API ไม่ได้">รูปภาพ</span>
           </div>
-          <div className="px-0 pt-[30px] pb-[28px]">
-            {แถว('รหัสสินค้า', <input value={sku} disabled className={ช่อง} />)}
+          <div className="px-0 pt-[31px] pb-[31px]">{/* ภาพ ZORT 21:54: แท็บสูงกว่าเดิม 6 · แถวแรกขึ้นอีก 6 · ท้ายการ์ดคงที่ */}
+            {แถว('รหัสสินค้า', <input value={sku} disabled title="รหัสสินค้าแก้จากจอนี้ไม่ได้" className={`${ช่อง} disabled:!bg-white`} />)}
             {แถว(<>ชื่อสินค้า <span className="text-red-500">*</span></>, <input value={fields.name} disabled={!แก้ได้} maxLength={200} onChange={(e) => setFields((v) => ({ ...v, name: e.target.value }))} className={ช่อง} />)}
             {แถว('ราคาขาย', <input value={fields.price} disabled={!แก้ได้} inputMode="decimal" onChange={(e) => setFields((v) => ({ ...v, price: e.target.value }))} className={`${ช่อง} !max-w-[195px]`} />)}
             {แถว('หน่วย', <input disabled title="API ไม่ส่งหน่วยของชุด — แก้จากจอนี้ไม่ได้" className={ช่อง} />)}
             {แถว('รหัสคิวอาร์โค้ดและบาร์โค้ด', <><input disabled title="API ไม่ส่งรหัสบาร์โค้ดของชุด — แก้จากจอนี้ไม่ได้" className={ช่อง} /><span className="block text-[12px] text-gray-400 mt-1">คัดลอกจากรหัสสินค้า</span></>)}
-            {แถว('กำหนดวันหมดอายุ', <input disabled title="API ไม่ให้แก้วันหมดอายุของชุด" className={`${ช่อง} !max-w-[340px]`} />, 'pt-[15px] pb-[10px]')}
+            {แถว('กำหนดวันหมดอายุ', <span className="flex" title="API ไม่ให้แก้วันหมดอายุของชุด">{/* ZORT: ช่องวันที่ + ปุ่ม ✖ + ปฏิทิน */}<input disabled className={`${ช่อง} !max-w-[346px] !rounded-r-none`} /><button type="button" disabled aria-label="ล้างวันหมดอายุ" className="w-[38px] h-[40px] border border-l-0 border-[#ced4da] bg-[#e9ecef] text-[#3e3e3e] text-[13px] cursor-not-allowed">✖</button><button type="button" disabled aria-label="เลือกวัน" className="w-[42px] h-[40px] border border-l-0 border-[#ced4da] rounded-r-[4px] bg-[#e9ecef] grid place-items-center cursor-not-allowed"><ไอคอนZ k="📅" size={14} color="#3e3e3e" /></button></span>, 'pt-[15px] pb-[10px]')}
             {แถว('เปิดการใช้งาน', <span className={`inline-block mt-1.5 text-[12px] rounded-full px-3 py-0.5 ${bundle?.active === false ? 'bg-gray-100 text-gray-500' : bundle?.active ? 'bg-[#e6f7ee] text-[#28a745]' : 'bg-gray-50 text-gray-400'}`}>{bundle?.active === false ? 'ปิดการใช้งาน' : bundle?.active ? 'เปิดการใช้งาน' : '—'}</span>, 'pt-[4px] pb-[10px]')}
             {error && <p className="text-[12.5px] text-red-800 mt-2">⚠️ {error}</p>}
             <WriteResult r={result} />
@@ -253,7 +254,7 @@ export default function EditBundlePage() {
             <div className={`flex items-center gap-3 pl-[240px] ${error || result ? 'mt-3' : '-mt-[12px]'}`}>{/* ผู้ตรวจ 1803: ดึงขึ้นเฉพาะตอนไม่มีข้อความผล/ข้อผิดพลาด (มีข้อความ = เว้นปกติ ไม่ทับ) */}
               <button type="button" disabled={!แก้ได้ || busy || !ref} onClick={() => void send(dryOk)}
                 title={dryOk ? 'ส่งค่าที่ทดลองผ่านแล้วเข้า ZORT จริง' : 'ครั้งแรกเป็นการทดลอง — ยังไม่เข้า ZORT'}
-                className="rounded-full px-6 h-[38px] text-[14px] text-white bg-[#4165ed] disabled:opacity-50">
+                className="rounded-full px-[30px] h-[40px] text-[16px] text-white bg-[#4165ed] disabled:opacity-50">
                 {busy ? 'กำลังส่ง…' : dryOk ? 'ยืนยันบันทึกเข้า ZORT' : 'บันทึก'}
               </button>
               {แก้ได้ && !dryOk && <span className="text-[12px] text-gray-500">กดบันทึกครั้งแรก = ทดลอง (ยังไม่เข้า ZORT)</span>}
