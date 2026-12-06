@@ -208,7 +208,7 @@ function Inner() {
                 ] as const).map(([k, v]) => (
                   <div key={k} className="grid grid-cols-[1fr_2fr] py-1 pl-[15px] md:pr-[45px]">
                     <span className="font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#868e96] px-[15px]">{k}</span>
-                    <span className="font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#3e3e3e] px-[15px]">{v}</span>
+                    <span className="font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#3e3e3e] px-[15px] !pl-[19px]">{v}</span>{/* ภาพคู่ 06:07: ค่า ZORT เริ่มขวากว่า 4 (การ์ดนี้อยู่ในกิ่งโหมด ZORT) */}
                   </div>
                 ))}
                 </div>
@@ -267,7 +267,7 @@ function Inner() {
               <table className="w-full min-w-[480px]">
                 <thead className="bg-white border-b border-gray-200">
                   {/* 📐 ผัง ZORT `/Warehouse/TransferDetails` (อ่าน 16 ต.ค. 2569): # · รหัสสินค้า · ชื่อสินค้า · จำนวน + บรรทัด จำนวนทั้งหมด */}
-                  <tr><th className={เหมือนZORT ? `${TH_NO} w-[58px] !px-[5px]` : TH}>#</th>{/* ภาพ ZORT 22:00: # Lato 12 เทา กว้าง 58 */}<th className={TH}>รหัสสินค้า</th><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right`}>จำนวน</th></tr>
+                  <tr><th className={เหมือนZORT ? `${TH_NO} w-[50px] !px-[5px] !text-center` : TH}>#</th>{/* ภาพคู่ 06:21: # กึ่งกลาง x35 · รหัสเริ่ม x68 ⇒ กว้าง 50 */}<th className={TH}>รหัสสินค้า</th><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right`}>จำนวน</th></tr>
                 </thead>
                 <tbody>
                   {d.lines.map((l, i) => (
