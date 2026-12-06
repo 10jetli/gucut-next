@@ -35,9 +35,11 @@ export interface ZortSaveBarProps {
   err?: string
   /** จอเจ้าของล็อกฟอร์มแล้ว (เช่น 06: กดส่งจริงไปแล้วไม่ว่าผลไหน) ⇒ ปิดทุกปุ่ม */
   ล็อก?: boolean
+  /** ระยะการ์ด→แถวปุ่ม (ค่าตั้งต้น 33 ตาม ZORT) — จอที่มีบรรทัดเตือนอยู่เหนือปุ่ม (ในลำดับปกติ) ลดลงเท่าความสูงบรรทัดนั้น */
+  ห่างบน?: number
 }
 
-export default function ZortSaveBar({ backHref, busy, runDry, sendReal, dryOk, realBlocked, summary, ล็อก = false, err = '' }: ZortSaveBarProps) {
+export default function ZortSaveBar({ backHref, busy, runDry, sendReal, dryOk, realBlocked, summary, ล็อก = false, err = '', ห่างบน = 33 }: ZortSaveBarProps) {
   const [เปิด, setเปิด] = useState<null | 'save' | 'new'>(null)
   const [กำลังส่งจริง, setกำลังส่งจริง] = useState(false)
   /** สถานะกล่อง: ยืนยัน → (ส่งจริง) → สำเร็จ | ไม่แน่ชัด · สองสถานะหลังไม่มีปุ่มส่งจริง */
@@ -70,7 +72,7 @@ export default function ZortSaveBar({ backHref, busy, runDry, sendReal, dryOk, r
   const ปุ่ม = "font-['Kanit',sans-serif] text-[16px] leading-[24px] h-[42px] rounded-[24px] disabled:opacity-50"
   return (
     <>
-      <div className="flex items-center justify-between mt-[33px] mb-[27px]">{/* ภาพ ZORT: ปุ่ม→ท้ายเว็บ 89 (วัด 12 + ใบเสนอราคา ⇒ +27 ตรงสุด) */}
+      <div className="flex items-center justify-between mb-[27px]" style={{ marginTop: ห่างบน }}>{/* ภาพ ZORT: ปุ่ม→ท้ายเว็บ 89 (วัด 12 + ใบเสนอราคา ⇒ +27 ตรงสุด) */}
         <Link href={backHref} className={`${ปุ่ม} w-[91px] grid place-items-center text-[#868e96] hover:underline`}>กลับ</Link>
         <div className="flex items-center gap-[10px]">
           <button type="button" onClick={() => กดบันทึก('new')} disabled={busy || ล็อก}

@@ -463,7 +463,6 @@ function NewPurchaseOrderInner() {
       <WriteResult r={res} />
 
       {/* 6 ธ.ค.: บรรทัดเตือนแก้ไม่ได้ อยู่เหนือปุ่มบันทึก — อ่านก่อนส่ง และแถบเหลืองที่ลอยเหนือท้ายเว็บไม่ทับ (เดิมใต้ปุ่มแล้วโดนทับ) */}
-      <div className={เหมือนZORT ? 'h-0 overflow-visible relative z-[1]' : ''}>{/* โหมด ZORT: ลอยในช่อง 33 ระหว่างการ์ดกับปุ่ม — ไม่กินความสูง ไม่โดนแถบเหลืองทับ */}
       <div data-zone={เหมือนZORT ? 'บรรทัดเตือนใบซื้อส่งแล้วแก้ไม่ได้ (CEO 1206-080900 · 6 ธ.ค.)' : undefined} className={เหมือนZORT ? 'w-fit' : ''}>
       <ZortLookFold tone="amber" สรุป="⚠️ ใบสั่งซื้อที่ส่งแล้วแก้ผ่านระบบไม่ได้ ทำให้ถูกตั้งแต่แรก">
       <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
@@ -474,10 +473,9 @@ function NewPurchaseOrderInner() {
       </p>
       </ZortLookFold>
       </div>
-      </div>
       {เหมือนZORT ? (
         /* CEO 1206-082600 ทาง 2: ท้ายฟอร์มแบบ ZORT — ข้างในทดลองส่งก่อนเสมอ แล้วยืนยันในกล่อง (ดู ZortSaveBar) */
-        <ZortSaveBar backHref="/core/purchases" busy={busy} dryOk={dryOk}
+        <ZortSaveBar backHref="/core/purchases" ห่างบน={16} busy={busy} dryOk={dryOk}
           runDry={() => send(false)} sendReal={() => send(true)} err={err}
           realBlocked={!REAL_SEND_ENABLED ? <><b>ยังไม่เปิดให้ส่งจริง</b> — {เหตุที่ยังไม่เปิด('purchases/new')}</>
             : quick ? <><b>แบบอย่างง่ายยังไม่เปิดส่งจริง</b> — ใบนี้บันทึกเป็น &ldquo;สำเร็จ&rdquo; (รับของเข้าคลังทันที) · ใช้แบบปกติแทน</> : undefined}

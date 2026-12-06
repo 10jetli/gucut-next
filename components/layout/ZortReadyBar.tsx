@@ -44,8 +44,8 @@ export default function ZortReadyBar({ ตำแหน่ง = 'บน' }: { ต
       /* CEO 1206-082600 (ข): ป้ายต้องเห็น แต่ห้ามดันความสูงผัง ⇒ จอส่งจริงใช้กล่องติดขอบล่างสูง 0 แล้ววาดแถบลอยขึ้นด้านบน
          (เดิมดึงท้ายเว็บขึ้น 31 — ตรงเฉพาะหน้าที่บังเอิญมีบรรทัดใต้ปุ่มมาชดเชย · 6 ธ.ค. เปลี่ยนเป็นไม่กินที่เลย ใช้ได้ทุกหน้า)
          ผู้ใช้จริง: แถบยังติดขอบล่างจอขณะเลื่อนเหมือนเดิม · ภาพเต็มหน้า: แถบลอยทับช่องว่างเหนือท้ายเว็บ */
-      <div className={`sticky bottom-[64px] md:bottom-0 z-20 ${ส่งจริงได้(pathname ?? '') ? 'h-0' : ''}`}>
-      <div data-zone={ส่งจริงได้(pathname ?? '') && b.หัว.includes('ห้ามเปิดใบเดิมซ้ำ') ? 'แถบเตือนห้ามเปิดใบเดิมซ้ำในแอป ZORT (CEO 1206-082600 · 6 ธ.ค.)' : undefined} className={`${ส่งจริงได้(pathname ?? '') ? 'absolute left-0 right-0 bottom-0' : ''} px-4 md:px-6 py-1.5 text-[12.5px] border-t ${
+      <div className={`sticky bottom-[64px] md:bottom-0 z-20 ${ส่งจริงได้(pathname ?? '') ? 'xl:h-0' : ''}`}>{/* ผู้ตรวจ 1118: ลอยไม่กินที่เฉพาะจอ ≥1280 (ป้ายบรรทัดเดียว) · จอแคบป้ายตัดหลายบรรทัด ⇒ กินที่ตามปกติ ไม่ทับปุ่ม */}
+      <div data-zone={ส่งจริงได้(pathname ?? '') && b.หัว.includes('ห้ามเปิดใบเดิมซ้ำ') ? 'แถบเตือนห้ามเปิดใบเดิมซ้ำในแอป ZORT (CEO 1206-082600 · 6 ธ.ค.)' : undefined} className={`${ส่งจริงได้(pathname ?? '') ? 'xl:absolute xl:left-0 xl:right-0 xl:bottom-0' : ''} px-4 md:px-6 py-1.5 text-[12.5px] border-t ${
         b.tone === 'green'
           ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
           : 'bg-amber-50 text-amber-800 border-amber-200'
