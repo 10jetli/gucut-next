@@ -216,9 +216,9 @@ export default function Sidebar({
                           </>
                         )
                         return isStaticLink(c.href) ? (
-                          <a key={c.href} href={c.href} className={cls} style={style}>{inner}</a>
+                          <a key={c.href} href={c.href} className={cls} style={style} data-sidebar-active={active ? '1' : undefined}>{inner}</a>
                         ) : (
-                          <Link key={c.href} href={c.href} className={cls} style={style}>{inner}</Link>
+                          <Link key={c.href} href={c.href} className={cls} style={style} data-sidebar-active={active ? '1' : undefined}>{inner}</Link>
                         )
                       })}
                     </div>

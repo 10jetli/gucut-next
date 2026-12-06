@@ -654,6 +654,12 @@ export default function SalesReportPage() {
   const [error, setError] = useState('')
   const [refreshed, setRefreshed] = useState(new Date())
   const [tab, setTab] = useState<'all' | 'branch' | 'chan' | 'mkt'>('all')
+  /* CEO ใบ 1206-154824 ข้อ 2: ZORT /Dashboard/MKPReport ไม่ไฮไลต์เมนูลูก 'ยอดขาย' ⇒ แท็บ Marketplace โหมด ZORT ปิดไฮไลต์ (ถอดเมื่อเปลี่ยนแท็บ/ออกจากหน้า) */
+  useEffect(() => {
+    if (!(เหมือนZORT && tab === 'mkt')) return
+    document.documentElement.setAttribute('data-zort-no-active', '1')
+    return () => document.documentElement.removeAttribute('data-zort-no-active')
+  }, [tab])
   const [bucket, setBucket] = useState<Bucket>(เหมือนZORT ? 'month' : 'day')
   /** กล่องกราฟ: ยอดขายรวม | ยอดขายตามหมวดหมู่ (ตัววาดร่วมกับจอยอดซื้อ — CategorySeriesChart) */
   const [chartView, setChartView] = useState<'total' | 'cat'>('total')

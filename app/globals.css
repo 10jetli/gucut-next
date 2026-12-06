@@ -134,6 +134,8 @@ button[aria-disabled="true"].disabled-readable {
 
 /* หมายเหตุประกอบในโหมดเหมือน ZORT — ซ่อนจนกว่าจะกดปุ่ม ⓘ (components/layout/ZortNotesToggle.tsx) */
 .zort-note { display: none; }
+/* 6 ธ.ค. (CEO ใบ 1206-154824 ข้อ 2): ZORT /Dashboard/MKPReport ไม่ไฮไลต์เมนูลูก — หน้าใดตั้ง html[data-zort-no-active] ⇒ เมนูลูกที่ active ไม่มีพื้น */
+html[data-zort-no-active] [data-sidebar-active] { background: transparent !important; }
 body.show-notes .zort-note { display: block; }
 /* ตรวจ 22:04 P2: แถว flex ที่ซ่อนหลัง ⓘ ต้องกลับมาเป็น flex (ไม่งั้นป้ายกับตัวเลขติดกัน) */
 body.show-notes .zort-note.flex { display: flex; }
