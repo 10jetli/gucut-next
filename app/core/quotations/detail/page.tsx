@@ -92,7 +92,7 @@ function Inner() {
   return (
     <div className={`p-4 md:p-6 ${เหมือนZORT ? '' : 'max-w-[860px]'}`}>
       {/* 📐 โหมดเหมือน ZORT (วัด /Quotation/Details 19 ต.ค. 2569 · ใบ QT-202506001): ลิงก์กลับ Kanit 14 · จอกว้างเต็ม */}
-      <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-1" : 'text-[12.5px] mb-2'}><Link href="/core/quotations" className="text-[#337ab7] hover:underline">‹ ใบเสนอราคา</Link></p>
+      <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-[1px]" : 'text-[12.5px] mb-2'}><Link href="/core/quotations" className="text-[#337ab7] hover:underline">‹ ใบเสนอราคา</Link></p>
       {/* ⚠️ ห้ามเอา number ขึ้นหัวเรื่องตอนท่อส่งผิดชั้น — มันคือจำนวนสินค้า ไม่ใช่เลขที่ใบ */}
       {/* หัวจอตาม ZORT: "รายละเอียดใบเสนอราคา" · เลขที่ใบอยู่ในช่อง "รายการ" (อ่านจอจริง 16 ต.ค. 2569) */}
       <PageHead title="รายละเอียดใบเสนอราคา"
@@ -110,7 +110,7 @@ function Inner() {
       {/* 🧰 แถบปุ่มแบบ ZORT /Quotation/Details (อ่านปุ่ม+เมนูจาก HTML 16 ต.ค. 2569 · ไม่ได้กด)
           คำสั่ง ▾ (คัดลอก · เพิ่ม Tag · ซ่อน) · พิมพ์เอกสาร ▾ (พิมพ์เอกสาร · พิมพ์เอกสาร + จัดเก็บ) — ยังทำไม่ได้ทั้งหมด ⇒ สีเทาพร้อมเหตุ */}
       {d && !wrongLevel && (
-        <div className={`flex flex-wrap items-center gap-2 mb-4 ${เหมือนZORT ? 'mt-[25px]' : ''}`} /* 📐 โหมดเหมือน ZORT: แถบปุ่มที่ y=194 เท่า ZORT (วัด DOM 19 ต.ค. 2569 · margin ยุบรวมกับ mb หัวจอ ⇒ ใส่ระยะเต็ม) */>
+        <div className={`flex flex-wrap items-center gap-2 mb-4 ${เหมือนZORT ? 'mt-[28px]' : ''}`} /* 📐 โหมดเหมือน ZORT: แถบปุ่มที่ y=194 เท่า ZORT (วัด DOM 19 ต.ค. 2569 · margin ยุบรวมกับ mb หัวจอ ⇒ ใส่ระยะเต็ม) */>
           <RowMenu label="คำสั่ง" items={([
             ['คัดลอก', 'ยังทำไม่ได้ — จอสร้างใบเสนอราคายังรับค่าจากใบเดิมไม่ได้ (สร้างใหม่ได้ที่ปุ่ม "สร้าง" ของจอรายการ)'],
             ['เพิ่ม Tag', 'ยังทำไม่ได้ — ต้องเขียนกลับ ZORT'],
