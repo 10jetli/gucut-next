@@ -431,7 +431,7 @@ export default function NewSalePage() {
         </div>
       </div>
 
-      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[19px] xl:!pb-[30px] xl:!mt-[30px]`}>{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดชำระ|คลัง 1764–1972 */}{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
+      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[19px] xl:!pb-[2px] xl:!mt-[30px]`}>{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดชำระ|คลัง 1764–1972 · คำอธิบายสองบรรทัดเป็นตัวกำหนดความสูง (23:2x) */}{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
         <div>
           <หัวมีไอคอน รูป="฿">การชำระเงิน</หัวมีไอคอน>
           {/* 6 ธ.ค. ภาพ ZORT /Sell/Add: แถว 'การชำระเงิน' = "ไม่มี" + ปุ่ม "เพิ่มการชำระเงิน" + คำอธิบาย (กรอกในกล่อง)
@@ -441,8 +441,8 @@ export default function NewSalePage() {
               <p className="text-[14px] text-[#3e3e3e] leading-[23px]">{paid.trim() || paymentMethod.trim() || cod
                 ? [paid.trim() && `รับชำระ ${paid.trim()} บาท`, paymentMethod.trim(), cod && 'เก็บเงินปลายทาง'].filter(Boolean).join(' · ')
                 : 'ไม่มี'}</p>
-              <button type="button" onClick={() => setเปิดจ่าย(true)} className="mt-[8px] h-[28px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[13px] text-[#3e3e3e] hover:bg-gray-50">เพิ่มการชำระเงิน</button>
-              <p className="text-[12px] text-[#868e96] mt-[6px] leading-[18px]">ใช้สำหรับบันทึกการชำระเงิน เพื่อแสดงสถานะการชำระเงินของรายการขาย</p>
+              <button type="button" onClick={() => setเปิดจ่าย(true)} className="mt-[8px] h-[32px] w-[150px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#3e3e3e] hover:bg-gray-50">เพิ่มการชำระเงิน</button>{/* ภาพ ZORT 23:17: ปุ่ม 150×32 ตัว 14 */}
+              <p className="text-[14px] text-[#868e96] mt-[10px] leading-[23px] max-w-[360px]">ใช้สำหรับบันทึกการชำระเงิน เพื่อแสดงสถานะการชำระเงินของรายการขาย (ยอดขาย)</p>
             </div>
           </แถวZ>
           {เปิดจ่าย && (
@@ -468,11 +468,11 @@ export default function NewSalePage() {
           <หัวมีไอคอน รูป="▦">คลังสินค้า/สาขา</หัวมีไอคอน>
           {/* 📐 ZORT: การโอนสินค้า = วิทยุ 'รอโอนสินค้า' → กล่องเลือกคลัง → วิทยุ 'โอนทันทีออกจากคลังสินค้า' (ค่าที่ส่งเหมือนเดิม Pending/Success) */}
           <div className="grid sm:grid-cols-[162px_1fr] gap-x-3 text-[14px] text-[#3e3e3e]" title={`ค่าที่ส่งให้ ZORT: ${status}`}>
-            <span className="text-[13px] pt-0.5">การโอนสินค้า</span>
+            <span className="text-[14px] pt-0.5">การโอนสินค้า</span>
             <div>
-              <label className="flex items-center gap-2"><input type="radio" name="โอน" checked={status === 'Pending'} onChange={() => setStatus('Pending')} className="w-[13px] h-[13px]" />{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Pending').text}</label>
+              <label className="flex items-center gap-2 font-medium"><input type="radio" name="โอน" checked={status === 'Pending'} onChange={() => setStatus('Pending')} className="w-[13px] h-[13px]" />{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Pending').text}</label>
               <input className={`${inp} !w-[200px] !h-[34px] mt-[7px] mb-[26px] ml-[25px]`} value={warehouse} onChange={(e) => setWarehouse(e.target.value)} placeholder="คลัง เช่น KLD" aria-label="คลัง" />
-              <label className="flex items-center gap-2"><input type="radio" name="โอน" checked={status === 'Success'} onChange={() => setStatus('Success')} className="w-[13px] h-[13px]" />{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Success').text}</label>
+              <label className="flex items-center gap-2 font-medium"><input type="radio" name="โอน" checked={status === 'Success'} onChange={() => setStatus('Success')} className="w-[13px] h-[13px]" />{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Success').text}</label>
             </div>
           </div>
         </div>
