@@ -494,7 +494,7 @@ function Inner() {
                 ['สถานะการชำระเงิน', d.paymentStatus ? zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text : null, '฿'],
                 ['สถานะการโอนสินค้า', d.status ? zortWord(PURCHASE_DETAIL_TRANSFER_STATUS, d.status).text : null, '▤'],
               ] as const).map(([หัว, ค่า, รูป]) => (
-                <div key={หัว} className="bg-white rounded-[6px] p-5 flex items-center justify-between">
+                <div key={หัว} className="bg-white rounded-[6px] px-5 py-[17px] flex items-center justify-between">{/* 6 ธ.ค. วัดภาพ ZORT: การ์ดสถานะสูง 95 */}
                   <span aria-hidden className="w-12 h-12 rounded-full grid place-items-center text-[22px] font-semibold" style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}><ไอคอนZ k={รูป} size={24} /></span>
                   <div className="text-right">
                     {/* ⚠️ ต้องระบุ Boon เอง — h2 รับ Kanit จากหัวเรื่องร่วม (ป้ายของ ZORT คือ Boon 14 #868e96) */}
@@ -513,7 +513,7 @@ function Inner() {
                 หัว Kanit 20 มีวงไอคอน · แถวสูง 23 ห่าง 31 · ZORT ข้อมูลมีแค่ รายการ · ประเภทรายการ · วันที่
                 ⇒ กล่องเดิมสองใบของเรา (คลัง · โน้ต · อัปเดตกระจก · ยอดเงิน) พับไว้ใต้กล่องนี้ ไม่ลบ */}
           {เหมือนZORT && (
-            <section className="mb-[30px] bg-white rounded-[6px] p-5 md:grid md:grid-cols-2">
+            <section className="mb-[30px] bg-white rounded-[6px] p-5 pb-[32px] md:grid md:grid-cols-2">{/* 6 ธ.ค.: การ์ดข้อมูลสูง 193 ตาม ZORT (เดิม 181) */}
               {([
                 ['📄', 'ข้อมูล', [['รายการ', d.number || no], ['ประเภทรายการ', 'ซื้อสินค้าเข้า'], ['วันที่', d.poDate ? thaiDate(d.poDate, 'เต็ม') : '—']]],
                 ['👤', 'ผู้ติดต่อ', [
@@ -541,7 +541,7 @@ function Inner() {
           )}
           {!เหมือนZORT && พับข้อมูลเพิ่ม(d)}
 
-          <section className={`${DL_CARD} ${เหมือนZORT ? 'pb-[32px]' : ''}`}>{/* ZORT: การ์ดสินค้าเว้นท้ายมากกว่า */}
+          <section className={`${DL_CARD} ${เหมือนZORT ? 'pb-[35px]' : ''}`}>{/* ZORT: การ์ดสินค้าเว้นท้ายมากกว่า · 6 ธ.ค. สูง 314 */}
             {/* 📐 โหมดเหมือน ZORT: หัว "สินค้า" Kanit 20 มีวงไอคอน (ภาพ /Buy/Details 20 ต.ค. 2569) · จำนวนบรรทัดอยู่ใน title */}
             {เหมือนZORT ? (
               <div className="flex items-center gap-3 mb-3" title={d.lines?.length ? `${d.lines.length} บรรทัด` : undefined}>
@@ -634,7 +634,7 @@ function Inner() {
           {/* 📐 โหมด ZORT: การ์ด การชำระเงิน | ค่าใช้จ่ายอื่น · การโอนสินค้า (ผัง /Buy/Details) — ค่าใช้จ่ายอื่นท่อยังไม่ส่ง ⇒ ขีด+เหตุ */}
           {เหมือนZORT && (
             <>
-              <section className={`${DL_CARD} mt-[30px] pb-[36px] md:grid md:grid-cols-2 gap-6`}>{/* ZORT เว้นระหว่างการ์ด 30 */}
+              <section className={`${DL_CARD} mt-[30px] pb-[24px] md:grid md:grid-cols-2 gap-6`}>{/* 6 ธ.ค.: สูง 169 ตาม ZORT */}{/* ZORT เว้นระหว่างการ์ด 30 */}
                 {[['การชำระเงิน', '฿'], ['ค่าใช้จ่ายอื่น', '🧾']].map(([หัว, รูป]) => (
                   <div key={หัว}>
                     <div className="flex items-center gap-3 mb-3">
@@ -650,7 +650,7 @@ function Inner() {
                   </div>
                 ))}
               </section>
-              <section className={`${DL_CARD} mt-[30px] pb-[44px]`}>
+              <section className={`${DL_CARD} mt-[30px] pb-[39px]`}>{/* 6 ธ.ค.: สูง 132 ตาม ZORT */}
                 <div className="flex items-center gap-3 mb-3">
                   <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="⇄" size={17} color="#4165ed" /></span>
                   <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">การโอนสินค้า</h2>
@@ -678,7 +678,7 @@ function Inner() {
               </div>
             </div>
           )}
-          <ZortChatCard ห่างบน={เหมือนZORT ? 78 : 45} />{/* ZORT /Buy/Details: การ์ดโอน→พูดคุย ห่าง 90 (มีบรรทัด mt-3 คั่น) */}
+          <ZortChatCard ห่างบน={เหมือนZORT ? 90 : 45} />{/* ZORT /Buy/Details: การ์ดโอน→พูดคุย ห่าง 90 (มีบรรทัด mt-3 คั่น) */}
           {เหมือนZORT && <div className="mt-4">{พับข้อมูลเพิ่ม(d)}</div>}
         </>
       )}

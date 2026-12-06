@@ -17,7 +17,7 @@ export default function ZortChatCard({ ห่างบน = 45 }: { ห่าง
           <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">พูดคุย</h2>
         </div>
         {/* ผัง ZORT (REA ev_1ac55508): ปุ่มแท็กคน (เล็ก มีกรอบ) · เส้นคั่น · ST + ช่องพิมพ์ — ข้อความบอกเหตุของเราอยู่ข้างปุ่ม (โซนหมึก) */}
-        <div className="flex items-center gap-3 mb-[24px]">
+        <div className="flex items-center gap-3 mb-[15px]">{/* 6 ธ.ค. วัดภาพ ZORT (ใบซื้อ/ใบเสนอราคา): การ์ดพูดคุยสูง 240 — เดิม 249 */}
           <button type="button" disabled title="ปิดไว้ — แท็กคนในคอมเมนต์คือการเขียนเข้า ZORT · ทำได้ที่ ZORT"
             className="inline-grid place-items-center w-[41px] h-[28px] border border-[#adb5bd] rounded-[4px] bg-white cursor-not-allowed">
             <svg aria-hidden width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="#3e3e3e" strokeWidth="1.2"><circle cx="6" cy="4" r="2.6" /><path d="M1.5 13c0-2.8 2-4.4 4.5-4.4s4.5 1.6 4.5 4.4" /><path d="M11 9.5l1.4 1.4 2.6-2.6" /></svg>
