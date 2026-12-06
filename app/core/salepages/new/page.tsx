@@ -19,7 +19,7 @@ export default function SalePageCreate() {
   const [แท็บที่เปิด, setแท็บ] = useState<(typeof แท็บ)[number]>('สินค้า')
   const บริษัท = useCompanyName()
   return (
-    <div className="flex flex-wrap xl:flex-nowrap gap-[44px] xl:pl-[54px] pb-10 min-h-screen -mt-[3px]" title={เหตุ}>{/* 5 ธ.ค. DOM ZORT: ฟอร์มเริ่ม x260 · หัว y87 */}
+    <div className="flex flex-wrap xl:flex-nowrap gap-[44px] xl:pl-[54px] pb-[88px] -mt-[3px]" title={เหตุ}>{/* 5 ธ.ค. DOM ZORT: ฟอร์มเริ่ม x260 · หัว y87 */}
       <div className="w-full max-w-[700px]">
         <Link href="/core/salepages" className="inline-flex items-center gap-1.5 text-[16px] text-[#868e96] hover:underline">← กลับ</Link>
         <div className="flex flex-wrap items-end gap-x-4 mt-[8px]">
@@ -86,23 +86,39 @@ export default function SalePageCreate() {
             </div>
             <div className="rounded-[6px] border border-[#e9ecef] overflow-hidden" style={{ marginTop: 16 }}>
               <p className="bg-[#e9ecef] h-[48px] px-4 flex items-center text-[16px] text-[#3e3e3e]">อักษร</p>
-              <div className="px-4 py-2 text-[14px] text-[#3e3e3e] flex flex-wrap gap-x-3 gap-y-1 border-b border-[#e9ecef]" aria-hidden>
-                <b>B</b><i>I</i><u>U</u><s>S</s><span>{'{}'}</span><span>x²</span><span>x₂</span><span className="w-[100px]">Normal ▾</span><span className="w-[50px]">16 ▾</span><span className="w-[100px]">Font ▾</span>
+              {/* DOM ZORT 6 ธ.ค.: แถบเครื่องมือสองแถว แถวแรก y1675 (Normal 108 · 16 58 · Font 113 สูง 28) */}
+              <div className="px-4 pt-[10px] pb-[6px] text-[16px] text-[#3e3e3e] border-b border-[#e9ecef]" aria-hidden>
+                <div className="flex items-center gap-x-[18px] h-[28px]">
+                  <b>B</b><i className="font-serif">I</i><u>U</u><s>S</s><span>{'{}'}</span><span>x²</span><span>x₂</span>
+                  <span className="w-[108px] flex justify-between pr-1">Normal<span>▾</span></span><span className="w-[50px] flex justify-between pr-1">16<span>▾</span></span><span className="w-[105px] flex justify-between pr-1">Font<span>▾</span></span>
+                </div>
+                <div className="flex items-center gap-x-[18px] h-[28px] text-[15px] text-[#555]">
+                  <span>☰</span><span>⒈</span><span>⇤</span><span>⇥</span><span>≡</span><span>≡</span><span>≡</span><span>≡</span><span>✎</span><span>⚲</span><span>⛓</span><span>▦</span><span>☺</span><span>▣</span><span>⌫</span><span>↶</span><span>↷</span>
+                </div>
               </div>
-              <div className="h-[100px]" />
+              <div className="h-[62px]" />
             </div>
             <div className="rounded-[6px] border border-[#e9ecef]" style={{ marginTop: 16 }}>
-              <p className="bg-[#e9ecef] h-[56px] px-4 flex items-center gap-3 text-[16px] text-[#3e3e3e]"><span className="text-[#4165ed]">☰</span>ปุ่ม Call to Action</p>
-              <div className="p-2 space-y-2">
-                {[['อักษร', 'Buy Now'], ['Link', 'https://'], ['Background', '#3821C6'], ['สีตัวอักษร', '#FFFFFF']].map(([t, v]) => (
-                  <div key={t} className="flex">
+              {/* DOM ZORT: หัวการ์ดมีปุ่มเลื่อนขึ้น/ลง 40×40 + ปุ่มลบวงแดง 24 · ช่องค่าตั้งต้นของฟอร์ม ZORT (ไม่ใช่ข้อมูลร้าน) · สีมีกล่องสี 40 ซ้าย · ปุ่มล้าง 20 ขวา */}
+              <div className="bg-[#e9ecef] h-[56px] pl-4 pr-[14px] flex items-center gap-3 text-[16px] text-[#3e3e3e]">
+                <span className="text-[#4165ed]">☰</span><span className="flex-1">ปุ่ม Call to Action</span>
+                <button type="button" disabled title={เหตุ} aria-label="เลื่อนขึ้น" className="w-[40px] h-[40px] text-[#868e96] cursor-not-allowed">⌃</button>
+                <button type="button" disabled title={เหตุ} aria-label="เลื่อนลง" className="w-[40px] h-[40px] -ml-2 text-[#868e96] cursor-not-allowed">⌄</button>
+                <button type="button" disabled title={เหตุ} aria-label="ลบ" className="w-[24px] h-[24px] ml-2 rounded-full bg-[#f03e3e] text-white text-[14px] leading-none cursor-not-allowed">×</button>
+              </div>
+              <div className="p-4 space-y-2">
+                {[['อักษร', 'Buy Now', ''], ['Link', '', 'https://'], ['Background', '#3821C6', 'สี'], ['สีตัวอักษร', '#FFFFFF', 'สี']].map(([t, v, ph]) => (
+                  <div key={t} className="flex relative">
                     <span className="w-[146px] shrink-0 h-[40px] px-3 whitespace-nowrap flex items-center bg-[#e9ecef] border border-[#ced4da] rounded-l-[6px] text-[14px] text-[#3e3e3e]">{t}</span>
-                    <input disabled title={เหตุ} aria-label={t} placeholder={v} className={`${ช่อง} !rounded-l-none -ml-px`} />
+                    {ph === 'สี' && <span className="absolute left-[146px] top-0 w-[40px] h-[40px] grid place-items-center" aria-hidden><span className="w-[16px] h-[16px] border border-[#ced4da]" style={{ background: v }} /></span>}
+                    <input disabled readOnly title={เหตุ} aria-label={t} value={v} placeholder={ph === 'สี' ? '' : ph}
+                      className={`${ช่อง} !rounded-l-none -ml-px !text-[#3e3e3e] ${ph === 'สี' ? '!pl-[44px]' : ''}`} />
+                    {v && <span className="absolute right-[10px] top-[10px] w-[20px] h-[20px] rounded-full bg-[#adb5bd] text-white text-[12px] grid place-items-center" aria-hidden>×</span>}
                   </div>
                 ))}
               </div>
             </div>
-            <button type="button" disabled title={เหตุ} style={{ marginTop: 68 }} className="w-full h-[40px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
+            <button type="button" disabled title={เหตุ} style={{ marginTop: 54 }} className="w-full h-[40px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
           </div>
           )}
         </div>
