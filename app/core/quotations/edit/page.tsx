@@ -73,20 +73,20 @@ function เนื้อ() {
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านใบเสนอราคาไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
       {d === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบใบเสนอราคา “{id || '—'}”</p>}
-      <div className="mt-[28px] bg-white rounded-[6px] pl-[35px] pr-[30px] pt-[22px] pb-[15px] grid xl:grid-cols-[600px_1fr] gap-y-6">{/* ภาพ ZORT: คอลัมน์ลูกค้าเริ่มขวากว่าเดิม 22 · ป้ายแคบลง 14 */}
+      <div className="mt-[28px] bg-white rounded-[6px] pl-[50px] pr-[30px] pt-[22px] pb-[15px] grid xl:grid-cols-[585px_1fr] gap-y-6">{/* ภาพ ZORT 22:5x: ป้ายซ้ายเริ่ม x281 (ของเรา 266) ⇒ เยื้อง 50 · คอลัมน์ขวาคงที่ */}{/* ภาพ ZORT: คอลัมน์ลูกค้าเริ่มขวากว่าเดิม 22 · ป้ายแคบลง 14 */}
         <div>
           <หัว รูป="▤">ข้อมูล</หัว>
-          <แถว ป้าย="รายการ" ต้องมี><input disabled readOnly value={s(d?.number)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
-          <แถว ป้าย="วันที่" ต้องมี สูง={54}>
+          <แถว กว้างป้าย={183} ป้าย="รายการ" ต้องมี><input disabled readOnly value={s(d?.number)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+          <แถว กว้างป้าย={183} ป้าย="วันที่" ต้องมี สูง={54}>
             <span className="inline-flex">
               <input disabled readOnly value={วันที่ZORT(d?.date)} title={เหตุ} className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none bg-[#e9ecef]`} />
               <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] flex items-center justify-center text-[#868e96]" aria-hidden>✖</span>
               <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] rounded-r-[4px] flex items-center justify-center text-[#868e96]" aria-hidden>▦</span>
             </span>
           </แถว>
-          <แถว ป้าย="อ้างอิง"><input disabled readOnly value="" title="ท่อไม่ส่งเลขอ้างอิงของใบ" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
-          <แถว ป้าย="ช่องทางการขาย"><select disabled title="ท่อไม่ส่งช่องทางการขายของใบ" className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>—</option></select></แถว>
-          <แถว ป้าย="ประเภทภาษี"><select disabled title="ท่อไม่ส่งประเภทภาษีของใบ" className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>{typeof d?.vatAmount === 'number' ? (d.vatAmount > 0 ? 'มีภาษีมูลค่าเพิ่ม (ไม่รู้ว่ารวมหรือแยก)' : 'ไม่มีภาษี') : '—'}</option></select></แถว>
+          <แถว กว้างป้าย={183} ป้าย="อ้างอิง"><input disabled readOnly value="" title="ท่อไม่ส่งเลขอ้างอิงของใบ" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+          <แถว กว้างป้าย={183} ป้าย="ช่องทางการขาย"><select disabled title="ท่อไม่ส่งช่องทางการขายของใบ" className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>—</option></select></แถว>
+          <แถว กว้างป้าย={183} ป้าย="ประเภทภาษี"><select disabled title="ท่อไม่ส่งประเภทภาษีของใบ" className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>{typeof d?.vatAmount === 'number' ? (d.vatAmount > 0 ? 'มีภาษีมูลค่าเพิ่ม (ไม่รู้ว่ารวมหรือแยก)' : 'ไม่มีภาษี') : '—'}</option></select></แถว>
         </div>
         <div>
           <หัว รูป="👤">ลูกค้า</หัว>
