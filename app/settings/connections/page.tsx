@@ -515,12 +515,43 @@ export default function ConnectionsRegistryPage() {
             )
           })}
 
+          {/* 🔑 ตาราง API แบบ ZORT (DOM 6 ธ.ค.: หัว 44 · แถว 38 · คอลัมน์ 278/485/272/143) — ผังเท่านั้น
+              ZORT ไม่เปิดรายการคีย์ทาง API (กวาด Api/ApiKey/Integration/Setting = 404 ทุกตัว · ตัวควบคุม 4/4 · 6 ธ.ค.)
+              ⇒ ทุกช่อง "—" + เหตุที่เห็นบนจอ · 🔒 ห้ามแสดงคีย์ ไม่ว่าเต็มหรือบางส่วน (คีย์อยู่ในตัวแปรลับเท่านั้น) */}
+          {เหมือนZORT && !ดู && (
+            <div className="mb-4">
+              <TableWrap>
+                <table className="w-full min-w-[720px]">
+                  <thead className="bg-gray-50 border-b border-gray-200">
+                    <tr className="[&>th]:h-[44px]">
+                      <th className={TH} style={{ width: 278 }}>API</th>
+                      <th className={TH} style={{ width: 485 }}>Store name</th>
+                      <th className={TH} style={{ width: 272 }}>API Key</th>
+                      <th className={TH} />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className="border-b border-gray-100 [&>td]:!py-[9px]">
+                      <td className={TD}><span className="text-blue-600">ZORT API</span></td>
+                      <td className={TD}><span className="text-gray-400">—</span></td>
+                      <td className={TD}><span className="text-gray-400">—</span></td>
+                      <td className={`${TD} text-right !pr-4`}><span className="px-1 text-[16px] leading-none text-gray-300" aria-hidden>⋮</span></td>
+                    </tr>
+                    <tr className="[&>td]:!py-[9px]">
+                      <td className={`${TD} text-[12px] text-amber-800`} colSpan={4}>⚠️ ZORT ไม่เปิดรายการคีย์ API ให้อ่านทาง API — จำนวน/ชื่อร้านจึงขึ้น — · ไม่แสดงคีย์บนจอโดยตั้งใจ</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </TableWrap>
+            </div>
+          )}
+
           <p className={`text-[12.5px] text-gray-500 mt-2 leading-relaxed ${แสดงเต็ม ? '' : 'hidden'}`}>
             ⚠️ คอลัมน์ <b>การกระจายสินค้า</b> ของ ZORT เขียน 100% ทุกแถว (เขามีระบบแบ่งสต็อกไปรายช่องทาง)
             — ของเรา<b>ยังไม่มีระบบนั้น</b> จึงเป็นขีด · ใส่ 100% ตามเขาก็ได้ แต่นั่นคือการบอกว่ามีระบบที่ไม่มีอยู่
             <br />
             ⚠️ ZORT มีตาราง <b>API</b> ต่อท้าย แสดง Store name กับ API Key ที่ปิดบางส่วน —
-            <b> ของเราตั้งใจไม่ทำ</b> คีย์ทั้งหมดอยู่ในตัวแปรลับที่ Netlify
+            <b> ของเราแสดงแค่ผังกับ —</b> (ZORT ไม่เปิดรายการคีย์ทาง API) คีย์ทั้งหมดอยู่ในตัวแปรลับเท่านั้น
             การเอาคีย์มาโชว์บนจอ (ต่อให้ปิดบางส่วน) ไม่ได้ช่วยให้ทำงานอะไรได้เพิ่ม แต่เพิ่มที่ให้มันรั่ว
             <br />
             ⚠️ กลุ่ม <b>Warehouse</b> ไม่มีในจอ ZORT — เป็นของเราเอง (ZORT 2 ร้านคือ<b>ต้นทาง</b>ของคลังเงา)
