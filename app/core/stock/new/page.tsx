@@ -285,12 +285,12 @@ export default function NewProductPage() {
             ))}
           </div>
         </div>
-        <div className="grid lg:grid-cols-2 xl:grid-cols-[514px_1fr] gap-x-[30px] xl:pl-[62px] mt-4">
+        <div className="grid lg:grid-cols-2 xl:grid-cols-[514px_1fr] gap-x-[30px] xl:pl-[62px] mt-[10px]">{/* DOM ZORT: Tag→หัวราคา 70 */}
           <div>
             <หัวมีไอคอน รูป="฿">ราคาสินค้า</หัวมีไอคอน>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={166} label="ราคาขาย"><input className={FORM_INPUT} value={f.price} onChange={set('price')} placeholder="0" inputMode="decimal" /></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={166} label="ราคาซื้อ"><input className={FORM_INPUT} value={f.cost} onChange={set('cost')} placeholder="0" inputMode="decimal" /></แถวZ>
-            <div className="h-[10px]" aria-hidden />{/* DOM ZORT: ราคาซื้อ→น้ำหนัก 120 */}<หัวมีไอคอน รูป="🚚" ห่างบน>ข้อมูลขนส่ง</หัวมีไอคอน>
+            <div className="h-[10px]" aria-hidden />{/* DOM ZORT: ราคาซื้อ→หัวขนส่ง 70 (6 ธ.ค. วัดซ้ำหลังป้าย 16/500) */}<หัวมีไอคอน รูป="🚚">ข้อมูลขนส่ง</หัวมีไอคอน>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={150} label="น้ำหนัก (กรัม)"><input className={FORM_INPUT} value={f.weight} onChange={set('weight')} placeholder="0" inputMode="decimal" /></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ขนาด (กว้าง ยาว สูง) (ซม.)">
               <span className="grid grid-cols-3 gap-2">
@@ -322,7 +322,7 @@ export default function NewProductPage() {
           </div>
         </div>
       </div>
-      <div className={การ์ด}>
+      <div className={`${การ์ด} xl:!mt-[27px]`}>{/* DOM ZORT: น้ำหนัก→หัวคลังสินค้า 209 */}
         <div className="xl:pl-[62px]">{/* ภาพ 29 พ.ย.: เนื้อในเริ่ม 86 จากขอบการ์ด เหมือนการ์ดบน */}
           <หัวมีไอคอน รูป="▦">คลังสินค้า</หัวมีไอคอน>
           <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ยอดยกมา" />
