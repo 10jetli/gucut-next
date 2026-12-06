@@ -223,7 +223,7 @@ export default function CoreProductReportPage() {
       <option value="category">รายหมวดหมู่</option>
     </select>
   )
-  /* 7 ธ.ค. ภาพ ZORT: วงกลมใช้ชุดสีเดียวกับกราฟเส้น (โกดัง #97adfd · KLD #ff8373) */
+  /* 7 ธ.ค. ภาพ ZORT: วงกลมใช้ชุดสีเดียวกับกราฟเส้น (โกดัง #97adfd · KLD #ff8373 วัดจากภาพ) · สีที่ 3–5 = ชุดสี Chart.js ของ ZORT ที่อ่านจาก DOM SaleschannelReport 6 ธ.ค. (ChannelSalesZ) ไม่ได้เดา */
   const สีคลัง = เหมือนZORT ? ['#97adfd', '#ff8373', '#2f8dde', '#ffda83', '#ffa3ca'] : ['#8ea8f8', '#d1d5db', '#f2938c', '#13af82', '#efb15d']
   /* 📐 โหมดเหมือน ZORT (ภาพ 04-รายงาน-สินค้า 29 พ.ย. 2569): วงกลม+ป้ายสีของ ZORT มีแค่ โกดัง · KLD — ไม่มี ANJ (มูลค่า 0)
      ⇒ วงกลมกับป้ายสีวาดเฉพาะคลังที่เปิดใช้ (active ไม่ใช่ false) และมูลค่ามากกว่า 0 — ชิ้น 0 บาทไม่มีพื้นที่ในวงอยู่แล้ว
@@ -515,7 +515,7 @@ export default function CoreProductReportPage() {
               />
             </div>
 
-            <div data-zone={เหมือนZORT ? "ตารางสินค้าจม/ใกล้หมด — ZORT โหลดด้วย POST (แท็บดูอย่างเดียวกัน POST ⇒ ตารางว่าง) · ข้อมูลวัดไม่ได้ (ใบ 1206-152400)" : undefined}>
+            <div data-zone={เหมือนZORT ? "ตารางสินค้าจม — ZORT โหลดด้วย POST (แท็บดูอย่างเดียวกัน POST ⇒ ตารางว่าง) · ข้อมูลวัดไม่ได้ (ใบ 1206-152400)" : undefined}>
             <TableWrap>
               <table className="w-full min-w-[760px]">
                 <thead className="bg-white border-b border-gray-200">
@@ -709,7 +709,7 @@ export default function CoreProductReportPage() {
                 {(whs ?? []).map((w) => <option key={w.code}>{w.name || w.code}</option>)}
               </select>
             </div>
-            <div data-zone={เหมือนZORT ? "ตารางสินค้าจม/ใกล้หมด — ZORT โหลดด้วย POST (แท็บดูอย่างเดียวกัน POST ⇒ ตารางว่าง) · ข้อมูลวัดไม่ได้ (ใบ 1206-152400)" : undefined}>
+            
             <TableWrap>
               <table className="w-full min-w-[560px]">
                 <thead className="bg-white border-b border-gray-200">
@@ -730,7 +730,7 @@ export default function CoreProductReportPage() {
                 </tbody>
               </table>
             </TableWrap>
-            </div>
+            
           </Card>
 
           <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
