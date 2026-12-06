@@ -11,12 +11,12 @@ export const ปิด = 'w-full border border-gray-200 rounded px-3 py-2 text-[
 /** แถวป้ายซ้าย-ช่องขวา · ค่าตั้งต้นเดิม (ป้าย 150 · ห่าง 12) ใช้ร่วม 06/12/41
  *  ป้ายกว้าง/ช่องกว้าง/ห่างล่าง = ผังรายจอ (จอเพิ่มสินค้า /Product/CreateMainProduct ภาพ 29 พ.ย.: ป้าย 128 · ห่าง 20 · ช่องกว้างไม่เท่ากัน)
  *  hint: เห็นเสมอ (ตรวจ 20:01 P2 — บางคำช่วยเป็นเงื่อนไขส่งผ่าน เช่น ประตูรูป/หมวดต้องมีอยู่จริง) */
-export function แถวZ({ label, required, hint, children, ป้ายกว้าง, ช่องกว้าง, ห่างล่าง }: { label: string; required?: boolean; hint?: string; children: ReactNode; ป้ายกว้าง?: number; ช่องกว้าง?: number; ห่างล่าง?: number }) {
+export function แถวZ({ label, required, hint, children, ป้ายกว้าง, ช่องกว้าง, ห่างล่าง, ป้ายลง = 0 }: { ป้ายลง?: number; label: string; required?: boolean; hint?: string; children: ReactNode; ป้ายกว้าง?: number; ช่องกว้าง?: number; ห่างล่าง?: number }) {
   return (
     <label className={`grid ${ป้ายกว้าง ? 'sm:grid-cols-[var(--ป้าย)_1fr]' : 'sm:grid-cols-[150px_1fr]'} items-start gap-x-3 gap-y-1 ${ห่างล่าง === undefined ? 'mb-3' : ''}`}
       style={{ ...(ป้ายกว้าง ? { ['--ป้าย' as string]: `${ป้ายกว้าง - 12}px` } : {}), ...(ห่างล่าง !== undefined ? { marginBottom: ห่างล่าง } : {}) }}>
       {/* 6 ธ.ค. DOM ZORT /Buy/Add: ป้าย 16/500 บรรทัด 22.86 ชิดบนแถว (โหมด ZORT) */}
-      <span className={`text-[#3e3e3e] ${เหมือนZORT ? 'text-[16px] font-medium leading-[22.86px] pt-0' : 'text-[13px] pt-2'}`}>{label}{required && <span className="text-red-500"> *</span>}</span>
+      <span style={เหมือนZORT && ป้ายลง ? { paddingTop: ป้ายลง } : undefined} className={`text-[#3e3e3e] ${เหมือนZORT ? 'text-[16px] font-medium leading-[22.86px] pt-0' : 'text-[13px] pt-2'}`}>{/* ป้ายลง: /Quotation/Add ป้ายลงจากบนแถว 8 (6 ธ.ค. ภาพ ZORT) — จออื่นชิดบน */}{label}{required && <span className="text-red-500"> *</span>}</span>
       <span className="block min-w-0" style={ช่องกว้าง ? { maxWidth: ช่องกว้าง } : undefined}>{children}{hint && <span className="block text-[11.5px] text-gray-400 mt-1">{hint}</span>}</span>
     </label>
   )
@@ -43,7 +43,7 @@ function รูปช่องปิด({ label, ชนิด }: { label: string
   return <input disabled title={t} aria-label={al} className={`${กรอบZ} w-full h-[40px] px-3 text-[14px]`} />
 }
 
-export function ยังส่งไม่ได้({ label, ชนิด = 'ช่อง', ...ผัง }: { label: string; ชนิด?: ชนิดช่องZ; ป้ายกว้าง?: number; ช่องกว้าง?: number; ห่างล่าง?: number }) {
+export function ยังส่งไม่ได้({ label, ชนิด = 'ช่อง', ...ผัง }: { label: string; ชนิด?: ชนิดช่องZ; ป้ายกว้าง?: number; ช่องกว้าง?: number; ห่างล่าง?: number; ป้ายลง?: number }) {
   /* 📐 โหมดเหมือน ZORT (คำสั่งท่านประธาน 30 พ.ย. 2569 'หน้าตาเหมือนก่อน'): ช่องหน้าตาเหมือนช่องกรอกของ ZORT (พื้นขาว ไม่มีคำในช่อง)
      แต่ยังกรอกไม่ได้ — ท่อยังไม่รับช่องนี้ เหตุอยู่ใน title (ชี้ค้าง) · ห้ามเปิดให้กรอกแล้วทิ้งค่าเงียบ ๆ */
   if (เหมือนZORT) return <แถวZ label={label} {...ผัง}><รูปช่องปิด label={label} ชนิด={ชนิด} /></แถวZ>
