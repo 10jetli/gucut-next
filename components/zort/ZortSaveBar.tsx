@@ -45,10 +45,10 @@ export default function ZortSaveBar({ backHref, busy, runDry, sendReal, dryOk, r
   useEffect(() => { if (เปิด) ยกเลิกRef.current?.focus() }, [เปิด, ขั้น])
   useEffect(() => {
     if (!เปิด) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !กำลังส่งจริง) setเปิด(null) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !กำลังส่งจริง && !(ขั้น === 'สำเร็จ' && เปิด === 'new')) setเปิด(null) /* สำเร็จแบบสร้างใหม่ ต้องกดรับทราบ (โหลดจอ ref ใหม่) — ผู้ตรวจ 0914 P3-4 */ }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [เปิด, กำลังส่งจริง])
+  }, [เปิด, กำลังส่งจริง, ขั้น])
 
   const กดบันทึก = async (แบบ: 'save' | 'new') => {
     if (busy || ล็อก) return
@@ -91,7 +91,7 @@ export default function ZortSaveBar({ backHref, busy, runDry, sendReal, dryOk, r
             </p>
             {ขั้น === 'ไม่แน่ชัด' && (
               <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded px-3 py-2 mb-3">
-                🔴 <b>ก่อนส่งใหม่ ให้เปิด ZORT ดูก่อนว่ามีใบนี้แล้วหรือยัง</b> — ZORT อาจบันทึกไปแล้วแม้จอได้ error · ส่งใหม่ต้องปิดกล่องแล้วกดบันทึก (ทดลองก่อนอีกรอบ)
+                🔴 <b>ก่อนส่งใหม่ ให้เปิด ZORT ดูก่อนว่ามีใบนี้แล้วหรือยัง</b> — ZORT อาจบันทึกไปแล้วแม้จอได้ error · {ล็อก ? <>ฟอร์มนี้ล็อกแล้ว ส่งซ้ำจากใบนี้ไม่ได้ — ถ้าใน ZORT ยังไม่มีใบนี้ค่อยเปิดใบใหม่ (ได้เลขอ้างอิงใหม่ ตัวกันซ้ำจะไม่ช่วยใบเดิม)</> : <>ส่งใหม่ต้องปิดกล่องแล้วกดบันทึก (ทดลองก่อนอีกรอบ · เลขอ้างอิงเดิมกันซ้ำให้ถ้าใบแรกเข้าไปแล้ว)</>}
               </p>
             )}
             {err && <p className="text-[12.5px] text-red-800 bg-red-50 border border-red-300 rounded px-3 py-2 mb-3">{err}</p>}
@@ -101,7 +101,7 @@ export default function ZortSaveBar({ backHref, busy, runDry, sendReal, dryOk, r
             </p>
             <div className="text-[13px]">{summary}</div>
             {realBlocked && <p className="text-[12.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2 mt-3">⚠️ {realBlocked}</p>}
-            {!realBlocked && !dryOk && <p className="text-[12.5px] text-amber-800 mt-3">⚠️ เนื้อหาเปลี่ยนหลังทดลองส่ง — ปิดกล่องแล้วกดบันทึกใหม่</p>}
+            {!realBlocked && !dryOk && ขั้น === 'ยืนยัน' && <p className="text-[12.5px] text-amber-800 mt-3">⚠️ เนื้อหาเปลี่ยนหลังทดลองส่ง — ปิดกล่องแล้วกดบันทึกใหม่</p>}
             <div className="flex justify-end gap-2 mt-4">
               {ขั้น === 'สำเร็จ' && เปิด === 'new' ? (
                 <button ref={ยกเลิกRef} type="button" onClick={() => window.location.reload()}

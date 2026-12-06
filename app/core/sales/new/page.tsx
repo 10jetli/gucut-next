@@ -200,6 +200,7 @@ export default function NewSalePage() {
       if (looksLikeFallThrough(r)) {
         setErr('เส้น addsale ยังไม่มีบนเซิร์ฟเวอร์ — ท่อตอบ "คำตอบหน้าแรก" กลับมาแทน (ยังไม่ deploy) '
           + '⇒ ยังทดลองส่งไม่ได้ · ไม่ใช่ว่าข้อมูลที่กรอกผิด')
+        if (confirm) setLocked(true) /* ผู้ตรวจ 0914: กดส่งจริงแล้วไม่ว่าผลไหน ล็อก (ตามกติกาเดิมของจอ) */
         return false
       }
       setRes(r)
@@ -213,6 +214,7 @@ export default function NewSalePage() {
       return confirm ? !!(r?.ok && !r?.dryRun) : !!(r?.dryRun && r?.ok !== false) /* ผู้ตรวจ 0844 P3-1: ส่งจริงนับสำเร็จเมื่อไม่ใช่ผลทดลอง */
     } catch (e) {
       setErr(String(e instanceof Error ? e.message : e))
+      if (confirm) setLocked(true) /* เน็ตหลุดตอนส่งจริง = ไม่รู้ผล ⇒ ล็อกเหมือนกรณีอื่น (ผู้ตรวจ 0914 ข้อสังเกต) */
       return false
     } finally { setBusy(false) }
   }, [customer, phone, address, channel, warehouse, status, discount, shipping, paid, paymentMethod, note, ready, incomplete, ref, sig])
@@ -565,6 +567,10 @@ export default function NewSalePage() {
           summary={<>
             <p>ลูกค้า: <b>{customer.trim() || '—'}</b> · {ready.length.toLocaleString('th-TH')} บรรทัด · ยอดสินค้า <b>{fmtMoney(ourLinesTotal)}</b></p>
             <p className="text-gray-500 mt-1">เลขอ้างอิง (กันส่งซ้ำ): {ref}</p>
+            {/* ผู้ตรวจ 0914 P2-2: กล่อง 'ZORT ตอบไม่ได้' ต้องมาก่อน WriteResult ในกล่องยืนยันด้วย (ไม่ใช่แค่บนจอหลังฉาก) */}
+            {res && !res.dryRun && ดูเหมือนZORTล่ม(res) && (
+              <p className="text-amber-900 bg-amber-50 border border-amber-300 rounded px-3 py-2 mt-2">⚠️ <b>ระบบ ZORT ตอบไม่ได้ตอนนี้ — ไม่ได้แปลว่าไม่มีอะไรถูกสร้าง</b> · เปิด ZORT ดูก่อนว่ามีใบนี้แล้วหรือยัง (อ้างอิง <code>{res.ref || ref}</code>)</p>
+            )}
             <div className="mt-2"><WriteResult r={res} /></div>
           </>} />
         {locked && (
