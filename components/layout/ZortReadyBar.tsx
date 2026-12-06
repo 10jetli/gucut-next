@@ -41,9 +41,9 @@ export default function ZortReadyBar({ ตำแหน่ง = 'บน' }: { ต
     const มีหมายเหตุสต็อก = กระทบสต็อก.has((pathname ?? '').replace(/\/+$/, '')) && ส่งจริงได้(pathname ?? '')
     if (b.tone === 'green' && !มีหมายเหตุสต็อก) return null
     return (
-      /* CEO 1206-082600 (ข): จอส่งจริง (ฟอร์มเขียนเข้า ZORT) ป้ายต้องเห็นแต่ห้ามดันความสูงผัง ⇒ ดึงท้ายเว็บขึ้นมาใต้ป้าย 31
+      /* CEO 1206-082600 (ข): จอส่งจริง (ฟอร์มเขียนเข้า ZORT) ป้ายต้องเห็นแต่ห้ามดันความสูงผัง ⇒ ดึงท้ายเว็บขึ้นมาใต้ป้าย 31 (เฉพาะจอ ≥1280 ที่ป้ายเป็นบรรทัดเดียว · ผู้ตรวจ 0844)
          (ท้ายเว็บมีที่ว่างเหนือข้อความ ~44 — ป้ายทับเฉพาะที่ว่าง ไม่ทับตัวหนังสือ) · จออื่นคงเดิม */
-      <div data-zone={ส่งจริงได้(pathname ?? '') ? 'แถบเตือนห้ามเปิดใบเดิมซ้ำในแอป ZORT (CEO 1206-082600 · 6 ธ.ค.)' : undefined} className={`sticky bottom-[64px] md:bottom-0 z-20 px-4 md:px-6 py-1.5 text-[12.5px] border-t ${ส่งจริงได้(pathname ?? '') ? 'md:-mb-[31px]' : ''} ${
+      <div data-zone={ส่งจริงได้(pathname ?? '') && b.หัว.includes('ห้ามเปิดใบเดิมซ้ำ') ? 'แถบเตือนห้ามเปิดใบเดิมซ้ำในแอป ZORT (CEO 1206-082600 · 6 ธ.ค.)' : undefined} className={`sticky bottom-[64px] md:bottom-0 z-20 px-4 md:px-6 py-1.5 text-[12.5px] border-t ${ส่งจริงได้(pathname ?? '') ? 'xl:-mb-[31px]' : ''} ${
         b.tone === 'green'
           ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
           : 'bg-amber-50 text-amber-800 border-amber-200'

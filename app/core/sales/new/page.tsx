@@ -34,6 +34,7 @@ import type { WriteResp } from '@/components/zort'
 import { looksLikeFallThrough } from '@/lib/api-shape'
 import { SALE_CREATE_TRANSFER_CHOICE, zortWord } from '@/lib/zort-words'
 import { ส่งจริงได้ } from '@/lib/real-send'
+import ZortSaveBar from '@/components/zort/ZortSaveBar'
 import PillSend from '@/components/ui/PillSend'
 
 interface Line { sku: string; name: string; qty: string; price: string }
@@ -155,17 +156,18 @@ export default function NewSalePage() {
   const ourNet = ourLinesTotal - (Number(discount) || 0) + (Number(shipping) || 0)
   /* ท่อคิดยอดเอง ⇒ ต่างกันเมื่อไหร่แปลว่าเราสองฝั่งคิดคนละกติกา ต้องฟ้อง */
 
-  const send = useCallback(async (confirm: boolean) => {
+  /** คืน true = ทดลองผ่าน / ส่งจริงสำเร็จ — ตรรกะ/ด่าน/ล็อกเดิมไม่เปลี่ยน แค่บอกผลให้ ZortSaveBar */
+  const send = useCallback(async (confirm: boolean): Promise<boolean> => {
     setErr(''); setRes(null)
-    if (!customer.trim()) { setErr('ต้องมีชื่อลูกค้า'); return }
-    if (!ready.length) { setErr('ต้องมีบรรทัดที่กรอกครบอย่างน้อย 1 บรรทัด (รหัส · ชื่อ · จำนวน · ราคา)'); return }
-    if (incomplete > 0) { setErr(`มี ${incomplete} บรรทัดที่กรอกไม่ครบ — ลบทิ้งหรือกรอกให้ครบก่อน (ท่อบังคับครบทั้งสี่ช่อง)`); return }
+    if (!customer.trim()) { setErr('ต้องมีชื่อลูกค้า'); return false }
+    if (!ready.length) { setErr('ต้องมีบรรทัดที่กรอกครบอย่างน้อย 1 บรรทัด (รหัส · ชื่อ · จำนวน · ราคา)'); return false }
+    if (incomplete > 0) { setErr(`มี ${incomplete} บรรทัดที่กรอกไม่ครบ — ลบทิ้งหรือกรอกให้ครบก่อน (ท่อบังคับครบทั้งสี่ช่อง)`); return false }
     const dup = ready.map((l) => l.sku).filter((v, i, a) => a.indexOf(v) !== i)
-    if (dup.length) { setErr(`รหัสสินค้าซ้ำกันในใบเดียว: ${Array.from(new Set(dup)).join(', ')} — รวมเป็นบรรทัดเดียวก่อน`); return }
+    if (dup.length) { setErr(`รหัสสินค้าซ้ำกันในใบเดียว: ${Array.from(new Set(dup)).join(', ')} — รวมเป็นบรรทัดเดียวก่อน`); return false }
     /* ⚠️ ท่อกำหนดว่า paid กับ paymentMethod ต้องมาคู่กัน — ขาดข้างเดียวคือข้อมูลเงินไม่ครบ */
     const hasPaid = paid.trim() !== ''
     const hasMethod = paymentMethod.trim() !== ''
-    if (hasPaid !== hasMethod) { setErr('ยอดที่รับชำระกับวิธีชำระเงิน ต้องกรอกคู่กัน (กรอกอย่างเดียวไม่ได้)'); return }
+    if (hasPaid !== hasMethod) { setErr('ยอดที่รับชำระกับวิธีชำระเงิน ต้องกรอกคู่กัน (กรอกอย่างเดียวไม่ได้)'); return false }
     setBusy(true)
     try {
       const num = (v: string) => (v.trim() === '' ? undefined : Number(v))
@@ -198,7 +200,7 @@ export default function NewSalePage() {
       if (looksLikeFallThrough(r)) {
         setErr('เส้น addsale ยังไม่มีบนเซิร์ฟเวอร์ — ท่อตอบ "คำตอบหน้าแรก" กลับมาแทน (ยังไม่ deploy) '
           + '⇒ ยังทดลองส่งไม่ได้ · ไม่ใช่ว่าข้อมูลที่กรอกผิด')
-        return
+        return false
       }
       setRes(r)
       if (!confirm && r?.dryRun && r?.ok !== false) setOkDry(sig)
@@ -208,8 +210,10 @@ export default function NewSalePage() {
          ⇒ ถ้า ZORT บันทึกใบแรกไว้แล้วแต่ตอบ error = ได้ใบสองใบ สต็อกหายสองรอบ */
       if (confirm) setLocked(true)
       if (confirm && r?.ok) setOkDry('')
+      return confirm ? !!(r?.ok && !r?.dryRun) : !!(r?.dryRun && r?.ok !== false) /* ผู้ตรวจ 0844 P3-1: ส่งจริงนับสำเร็จเมื่อไม่ใช่ผลทดลอง */
     } catch (e) {
       setErr(String(e instanceof Error ? e.message : e))
+      return false
     } finally { setBusy(false) }
   }, [customer, phone, address, channel, warehouse, status, discount, shipping, paid, paymentMethod, note, ready, incomplete, ref, sig])
 
@@ -552,6 +556,24 @@ export default function NewSalePage() {
 
       {err && <div className="text-[12.5px] text-red-800 bg-red-50 border border-red-300 rounded-md px-3.5 py-2.5 mt-3">{err}</div>}
 
+      {เหมือนZORT ? (<>
+        {/* CEO 1206-082600 ทาง 2 (ลอกจากหน้า 12 หลังผู้ตรวจผ่าน · CEO 1206-083800): ท้ายฟอร์มแบบ ZORT — ทดลองก่อนเสมอ แล้วยืนยันในกล่อง
+            ref สร้างครั้งเดียวตอนเปิดจอ (useEffect deps ว่าง) · ล็อกหลังส่งจริงทุกผลคงเดิม */}
+        <ZortSaveBar backHref="/core/sales" busy={busy || !ref} dryOk={dryOk} ล็อก={locked}
+          runDry={() => send(false)} sendReal={() => send(true)} err={err}
+          realBlocked={!REAL_SEND_ENABLED ? <><b>ยังไม่เปิดให้ส่งจริง</b></> : undefined}
+          summary={<>
+            <p>ลูกค้า: <b>{customer.trim() || '—'}</b> · {ready.length.toLocaleString('th-TH')} บรรทัด · ยอดสินค้า <b>{fmtMoney(ourLinesTotal)}</b></p>
+            <p className="text-gray-500 mt-1">เลขอ้างอิง (กันส่งซ้ำ): {ref}</p>
+            <div className="mt-2"><WriteResult r={res} /></div>
+          </>} />
+        {locked && (
+          <p className="text-[12.5px] text-gray-600 mt-2">
+            ส่งใบนี้ไปแล้ว — ปิดการส่งซ้ำของใบนี้ถาวร ·{' '}
+            <button onClick={() => window.location.reload()} className="text-blue-600 hover:underline">เปิดใบใหม่ (โหลดหน้าใหม่ จะได้เลขอ้างอิงใหม่)</button>
+          </p>
+        )}
+      </>) : (<>
       <div className="flex flex-wrap items-center gap-2 mt-4">
         {เหมือนZORT && <Link href="/core/sales" className="mr-auto text-[14px] text-gray-500 px-4">กลับ</Link>}
         <button onClick={() => send(false)} disabled={busy || !ref || locked}
@@ -581,6 +603,7 @@ export default function NewSalePage() {
       ) : !dryOk && (
         <p className="text-[12.5px] text-gray-500 mt-2">ต้องทดลองส่งให้ผ่านก่อน · แก้อะไรหลังซ้อม ปุ่มส่งจริงจะปิดเองอีกครั้ง</p>
       )}
+      </>)}
 
       {/* 🔴 **ZORT ตอบไม่ได้ ≠ ข้อมูลผิด ≠ โค้ดเราพัง** — กล่องนี้ต้องมาก่อน WriteResult
           ไม่งั้นคนจะอ่านกล่องแดง "ไม่สำเร็จ ไม่มีอะไรถูกสร้าง" ซึ่ง **ยืนยันแบบนั้นไม่ได้** */}

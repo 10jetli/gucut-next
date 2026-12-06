@@ -10,13 +10,13 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 
 const เหตุ = 'คลัง/สาขาเป็นของ ZORT — แก้จากจอนี้ไม่ได้ (ต้องแก้ที่ ZORT) · จอนี้ไม่ส่งอะไรเข้า ZORT'
-const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[14px] text-[#3e3e3e] cursor-not-allowed'
+const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[14px] text-[#3e3e3e] disabled:text-[#3e3e3e] disabled:opacity-100 cursor-not-allowed'
 type คลัง = { code: string; name: string; province?: string; isPos?: boolean }
 
 function แถว({ ป้าย, children, สูง = 60 }: { ป้าย: string; children: ReactNode; สูง?: number }) {
   return (
     <div className="flex items-start" style={{ minHeight: สูง }}>
-      <span className="w-[183px] shrink-0 text-[16px] leading-[23px] font-medium text-[#3e3e3e]">{ป้าย}</span>
+      <span className="w-[185px] shrink-0 pl-[15px] text-[16px] leading-[22px] -mt-px font-medium text-[#3e3e3e]">{ป้าย}</span>{/* DOM ZORT: ป้ายเยื้องใน 15 · ช่องเริ่มขวาอีก 2 */}
       <div className="w-full max-w-[475px]">{children}</div>
     </div>
   )
@@ -69,7 +69,10 @@ export default function EditWarehouse() {
         </div>
         <div className="w-[200px] text-center">
           <p className="text-[16px] font-semibold text-[#3e3e3e]">รูปโลโก้คลังสินค้า/สาขา</p>
-          <div className="mt-[6px] w-[200px] h-[142px] border border-[#dee2e6] rounded-[4px] flex items-center justify-center" aria-label="ยังไม่มีรูปโลโก้" title="ท่อไม่ส่งรูปโลโก้ของคลัง"><span aria-hidden className="w-[96px] h-[96px] rounded-full bg-[#ced4da] flex items-end justify-center overflow-hidden"><span className="w-[52px] h-[40px] mb-[18px] bg-white [clip-path:polygon(50%_0,100%_35%,100%_100%,0_100%,0_35%)]" /></span></div>
+          {/* 6 ธ.ค. ภาพ ZORT: กรอบเส้นประ · วงเทา 96 · รูปโกดัง (หลังคาโค้ง + ช่องประตู + กล่อง) — วาดเอง ไม่ใช้รูปของ ZORT */}
+          <div className="mt-[6px] w-[200px] h-[142px] border border-dashed border-[#dee2e6] rounded-[4px] flex items-center justify-center" aria-label="ยังไม่มีรูปโลโก้" title="ท่อไม่ส่งรูปโลโก้ของคลัง"><span aria-hidden className="w-[96px] h-[96px] rounded-full bg-[#ced4da] grid place-items-center">
+            <svg width="64" height="52" viewBox="0 0 64 52" fill="#fff"><path d="M32 2 L62 18 V50 H54 V24 H10 V50 H2 V18 Z" /><rect x="14" y="27" width="36" height="5" /><rect x="14" y="34" width="36" height="16" /><g fill="#ced4da"><rect x="18" y="38" width="8" height="12" /><rect x="28" y="42" width="8" height="8" /><rect x="38" y="36" width="8" height="14" /></g></svg>
+          </span></div>
         </div>
       </div>
     </div>

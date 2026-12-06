@@ -52,6 +52,7 @@
 //
 // 🚫 **ยังไม่เปิด และห้ามเปิดพร้อมกัน**: ลบสินค้าเป็นชุด · แก้ไขเป็นชุด (รอท่านประธานสั่งแยก)
 // 🚫 **ห้ามลบ TEST-20260918 ก่อน 20 ก.ย. 2569** (ต้องดูข้ามวันว่ามันเข้ากระจกเมื่อไหร่)
+import ZortSaveBar from '@/components/zort/ZortSaveBar'
 import { การ์ด, แถวZ, ยังส่งไม่ได้, หัวมีไอคอน } from '@/components/zort/ZortForm'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
@@ -143,22 +144,23 @@ export default function NewProductPage() {
   const sig = useMemo(() => JSON.stringify(f), [f])
   const dryOk = okDry !== '' && okDry === sig
 
-  const send = useCallback(async (confirm: boolean) => {
+  /** คืน true = ทดลองผ่าน / ส่งจริงสำเร็จ — ตรรกะ/ด่าน/ล็อกเดิมไม่เปลี่ยน แค่บอกผลให้ ZortSaveBar */
+  const send = useCallback(async (confirm: boolean): Promise<boolean> => {
     setErr(''); setRes(null)
-    if (!f.sku.trim() || !f.name.trim()) { setErr('ต้องมีทั้งรหัสสินค้าและชื่อสินค้า'); return }
+    if (!f.sku.trim() || !f.name.trim()) { setErr('ต้องมีทั้งรหัสสินค้าและชื่อสินค้า'); return false }
     /* 🔑 บอกที่จอก่อน ไม่ปล่อยให้ท่อตีกลับ — ข้อความของท่อถูกแล้วแต่มาถึงหลังกดและอ่านยากกว่า
        ⚠️ และห้ามใส่ค่าให้เองอัตโนมัติ (เช่นเติม "ยังไม่ได้ถ่าย") — นั่นคือการตอบแทนคนกรอก
           ว่าสินค้านี้ไม่มีรูป ซึ่งเป็นหนี้ที่ร้านต้องรู้ตัวว่ากำลังก่อ */
     if (!f.รูป.trim() && !f.ไม่มีรูปเพราะ.trim()) {
       setErr('ต้องกรอก “รูป” (ลิงก์หรือคำยืนยันว่าถ่ายแล้ว) หรือ “ยังไม่มีรูปเพราะ” อย่างน้อยหนึ่งช่อง — '
         + 'กติกาของท่อตั้งแต่ 28 ก.ย. 2569 ไม่ใช่กฎของจอนี้')
-      return
+      return false
     }
     /* ⚠️ ตัวเลขต้องเป็นตัวเลขจริง — ท่อจะตีกลับอยู่แล้ว แต่บอกที่จอเร็วกว่าและชัดกว่า */
     for (const [k, label] of [['price', 'ราคาขาย'], ['cost', 'ราคาซื้อ'],
       ['weight', 'น้ำหนัก'], ['width', 'กว้าง'], ['length', 'ยาว'], ['height', 'สูง']] as const) {
       const raw = f[k].trim()
-      if (raw !== '' && !Number.isFinite(Number(raw))) { setErr(`${label}ต้องเป็นตัวเลข`); return }
+      if (raw !== '' && !Number.isFinite(Number(raw))) { setErr(`${label}ต้องเป็นตัวเลข`); return false }
     }
     setBusy(true)
     try {
@@ -197,7 +199,8 @@ export default function NewProductPage() {
          ทั้งสามกรณีมีของอยู่ใน ZORT แล้ว (หรืออาจมี) ⇒ กดซ้ำได้ = ทางไปสู่สินค้าซ้ำ
          และ ZORT ลบสินค้าผ่าน API ไม่ได้ ⇒ ปิดทางไว้ก่อน ให้เปิดหน้าใหม่ถ้าจะเพิ่มตัวถัดไป */
       if (confirm && (r?.ok || r?.duplicate || r?.unknown)) { setOkDry(''); setLocked(true) }
-    } catch (e) { setErr(String(e instanceof Error ? e.message : e)) } finally { setBusy(false) }
+      return confirm ? !!(r?.ok && !r?.dryRun) : !!(r?.dryRun && r?.ok !== false) /* ผู้ตรวจ 0844 P3-1: ส่งจริงนับสำเร็จเมื่อไม่ใช่ผลทดลอง */
+    } catch (e) { setErr(String(e instanceof Error ? e.message : e)); return false } finally { setBusy(false) }
   }, [f, ref, sig])
 
   /* 🔴🔴 **เคยเป็นบั๊กที่ทำให้ฟอร์มนี้ใช้ไม่ได้เลย — พิมพ์ได้ทีละตัวอักษร** (แก้ 18 ก.ย. 2569)
@@ -473,6 +476,24 @@ export default function NewProductPage() {
       )}
 
       {/* 📐 โหมด ZORT (ภาพ 29 พ.ย.): แถวปุ่มท้ายจอ — 'กลับ' ชิดซ้าย · ปุ่มส่งชิดขวา (ปุ่ม/ด่านของเราเดิมทุกอย่าง แตะแค่ตำแหน่ง) */}
+      {เหมือนZORT ? (<>
+        {/* CEO 1206-082600 ทาง 2 (ลอกจากหน้า 12 · CEO 1206-083800): ท้ายฟอร์มแบบ ZORT — ทดลองก่อนเสมอ แล้วยืนยันในกล่อง
+            ref สร้างครั้งเดียวตอนเปิดจอ (useEffect deps ว่าง) · ล็อกหลังส่งจริง (สำเร็จ/ซ้ำ/ไม่รู้ผล) คงเดิม */}
+        <ZortSaveBar backHref="/core/stock" busy={busy || !ref} dryOk={dryOk} ล็อก={locked}
+          runDry={() => send(false)} sendReal={() => send(true)} err={err}
+          realBlocked={!REAL_SEND_ENABLED ? <><b>ยังไม่เปิดให้ส่งจริง</b> — {เหตุที่ยังไม่เปิด('stock/new')}</> : undefined}
+          summary={<>
+            <p>รหัส <b>{f.sku.trim() || '—'}</b> · {f.name.trim() || '—'}</p>
+            <p className="text-gray-500 mt-1">เลขอ้างอิง (กันส่งซ้ำ): {ref}</p>
+            <div className="mt-2"><WriteResult r={res} /></div>
+          </>} />
+        {locked && (
+          <p className="text-[12.5px] text-gray-600 mt-2">
+            ส่งใบนี้ไปแล้ว — ปิดการส่งซ้ำไว้ ·{' '}
+            <button onClick={() => window.location.reload()} className="text-blue-600 hover:underline">เพิ่มสินค้าตัวถัดไป (เปิดใบใหม่ — จะได้เลขอ้างอิงใหม่)</button>
+          </p>
+        )}
+      </>) : (
       <div className={`flex flex-wrap items-center gap-3 ${เหมือนZORT ? 'mt-[30px] justify-end' : 'mt-4'}`}>
         {เหมือนZORT && <Link href="/core/stock" className="mr-auto ml-[15px] text-[14px] text-[#3e3e3e] hover:underline">กลับ</Link>}
         <button onClick={() => send(false)} disabled={busy || !ref || locked}
@@ -501,6 +522,7 @@ export default function NewProductPage() {
             ? <span className="text-[12.5px] text-amber-800"><b>ยังไม่เปิดให้ส่งจริง</b> — {เหตุที่ยังไม่เปิด('stock/new')}</span>
             : !dryOk && <span className="text-[12.5px] text-gray-500">{okDry === '' ? 'ต้องกดทดลองส่งให้ผ่านก่อน' : 'เนื้อหาเปลี่ยนหลังทดลองส่ง — ต้องทดลองใหม่'}</span>}
       </div>
+      )}
 
       <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">{/* ตรวจ 20:01 P2: เห็นเสมอ — หมวดผิดได้สินค้าไม่มีหมวดแบบเงียบ */}
         ⚠️ <b>ZORT เมินช่องที่ไม่รู้จักแบบเงียบ ๆ</b> — ส่งชื่อหมวดที่ไม่มีอยู่จริง มันจะสร้างสินค้าให้

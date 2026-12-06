@@ -46,8 +46,8 @@ export default function AppShell({ children, role }: AppShellProps) {
           </a>
         </header>
         <main className="relative max-w-[1141px] mx-auto px-4 md:px-0 pt-[50px]">
-          {/* โซน: ตัวสลับภาษา TH/EN ของ ZORT อยู่ตรงนี้ (DOM 1225–1290 · y82–104) — เรายังไม่มีภาษาอังกฤษ ไม่ใส่ธงหลอก · กล่องว่างไว้ให้ตัววัดยกเว้น (CEO 1206-081300 · 6 ธ.ค. · +4px) */}
-          <span aria-hidden data-zone="ตัวสลับภาษาของ ZORT (เรายังไม่มีภาษาอังกฤษ — ไม่ใส่ธงหลอก · CEO 1206-081300 · 6 ธ.ค.)" className="hidden md:block absolute right-[-4px] top-[28px] w-[73px] h-[30px] pointer-events-none" />
+          {/* โซน: ตัวสลับภาษา TH/EN ของ ZORT อยู่ตรงนี้ (DOM 1225–1290 · y82–104) — เรายังไม่มีภาษาอังกฤษ ไม่ใส่ธงหลอก · กล่องว่างไว้ให้ตัววัดยกเว้น (CEO 1206-081300 · 6 ธ.ค. · +4 ซ้าย/บน/ล่าง · ขวาชิดขอบ main ไม่ล้น — ผู้ตรวจ 0844 P3-3) */}
+          <span aria-hidden data-zone="ตัวสลับภาษาของ ZORT (เรายังไม่มีภาษาอังกฤษ — ไม่ใส่ธงหลอก · CEO 1206-081300 · 6 ธ.ค.)" className="hidden md:block absolute right-0 top-[28px] w-[69px] h-[30px] pointer-events-none" />
           {children}
         </main>
         <ZortNotesToggle />

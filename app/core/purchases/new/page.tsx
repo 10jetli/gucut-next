@@ -120,7 +120,7 @@ function NewPurchaseOrderInner() {
       setRes(r)
       if (!confirm && r?.dryRun && r?.ok !== false) setOkDry(sig)
       if (confirm && r?.ok) setOkDry('')
-      return confirm ? !!r?.ok : !!(r?.dryRun && r?.ok !== false)
+      return confirm ? !!(r?.ok && !r?.dryRun) : !!(r?.dryRun && r?.ok !== false) /* ผู้ตรวจ 0844 P3-1: ส่งจริงนับสำเร็จเมื่อไม่ใช่ผลทดลอง */
     } catch (e) { setErr(String(e instanceof Error ? e.message : e)); return false } finally { setBusy(false) }
   }, [vendor, note, clean, ref, sig, quick, priced, total, paid, paymentMethod])
 
@@ -465,7 +465,7 @@ function NewPurchaseOrderInner() {
       {เหมือนZORT ? (
         /* CEO 1206-082600 ทาง 2: ท้ายฟอร์มแบบ ZORT — ข้างในทดลองส่งก่อนเสมอ แล้วยืนยันในกล่อง (ดู ZortSaveBar) */
         <ZortSaveBar backHref="/core/purchases" busy={busy} dryOk={dryOk}
-          runDry={() => send(false)} sendReal={() => send(true)}
+          runDry={() => send(false)} sendReal={() => send(true)} err={err}
           realBlocked={!REAL_SEND_ENABLED ? <><b>ยังไม่เปิดให้ส่งจริง</b> — {เหตุที่ยังไม่เปิด('purchases/new')}</>
             : quick ? <><b>แบบอย่างง่ายยังไม่เปิดส่งจริง</b> — ใบนี้บันทึกเป็น &ldquo;สำเร็จ&rdquo; (รับของเข้าคลังทันที) · ใช้แบบปกติแทน</> : undefined}
           summary={<>
