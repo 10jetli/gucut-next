@@ -37,6 +37,7 @@ import { LinesTotalCheck } from '@/components/zort/LinesTotalCheck'
 import type { WriteResp } from '@/components/zort'
 import { ส่งจริงได้, เหตุที่ยังไม่เปิด } from '@/lib/real-send'
 import PillSend from '@/components/ui/PillSend'
+import ZortSaveBar from '@/components/zort/ZortSaveBar'
 
 interface Line { sku: string; qty: string; price: string }
 
@@ -107,14 +108,15 @@ export default function NewQuotationPage() {
   const total = clean.reduce((s, l) => s + (l.price ?? 0) * l.qty, 0)
   const priced = clean.filter((l) => l.price !== null).length
 
-  const send = useCallback(async (confirm: boolean) => {
+  /** คืน true = ทดลองผ่าน / ส่งจริงสำเร็จ (ok && !dryRun) — ตรรกะ/ด่านเดิมไม่เปลี่ยน แค่บอกผลให้ ZortSaveBar */
+  const send = useCallback(async (confirm: boolean): Promise<boolean> => {
     setErr(''); setRes(null)
-    if (!customer.trim()) { setErr('ต้องมีชื่อลูกค้า'); return }
-    if (!clean.length) { setErr('ต้องมีรายการสินค้าอย่างน้อย 1 บรรทัด (จำนวนต้องมากกว่า 0)'); return }
+    if (!customer.trim()) { setErr('ต้องมีชื่อลูกค้า'); return false }
+    if (!clean.length) { setErr('ต้องมีรายการสินค้าอย่างน้อย 1 บรรทัด (จำนวนต้องมากกว่า 0)'); return false }
     /* ⚠️ รหัสซ้ำในใบเดียว — เราไม่รู้ว่า ZORT รวมให้หรือทิ้งบรรทัดหลัง ⇒ กันไว้ก่อน ให้คนรวมเอง
        (บทเรียนจากจอรับสินค้า: ตาข่ายกันซ้ำที่ปลายทางกลืนบรรทัดที่สองแบบเงียบ ๆ) */
     const dup = clean.map((l) => l.sku).filter((v, i, a) => a.indexOf(v) !== i)
-    if (dup.length) { setErr(`รหัสสินค้าซ้ำกันในใบเดียว: ${Array.from(new Set(dup)).join(', ')} — รวมเป็นบรรทัดเดียวก่อน`); return }
+    if (dup.length) { setErr(`รหัสสินค้าซ้ำกันในใบเดียว: ${Array.from(new Set(dup)).join(', ')} — รวมเป็นบรรทัดเดียวก่อน`); return false }
     setBusy(true)
     try {
       const r: WriteResp = await fetch('/api/web/core?addquotation=1', {
@@ -134,8 +136,10 @@ export default function NewQuotationPage() {
       // ซ้อมผ่าน = จำลายเซ็นของเนื้อหาไว้ · แก้อะไรหลังจากนี้ ปุ่มส่งจริงจะปิดเอง
       if (!confirm && r?.dryRun && r?.ok !== false) setOkDry(sig)
       if (confirm && r?.ok) setOkDry('')
+      return confirm ? !!(r?.ok && !r?.dryRun) : !!(r?.dryRun && r?.ok !== false)
     } catch (e) {
       setErr(String(e instanceof Error ? e.message : e))
+      return false
     } finally { setBusy(false) }
   }, [customer, phone, note, reference, clean, ref, sig])
 
@@ -388,6 +392,18 @@ export default function NewQuotationPage() {
       <WriteResult r={res} />
 
       {/* 🔴 ปุ่มส่งจริงปิดอยู่จนกว่าจะซ้อม "เนื้อหาชุดเดียวกัน" ผ่าน — ไม่ใช่แค่ "เคยกดซ้อม" */}
+      {เหมือนZORT ? (
+        /* ฟอร์มเขียนเข้า ZORT คลาสเดียวกับ 06/12/17 (CEO 1206-082600 ทาง 2) — ทดลองก่อนเสมอ แล้วยืนยันในกล่อง
+           ref สร้างครั้งเดียวตอนเปิดจอ (useEffect deps ว่าง · ตรวจแล้ว 6 ธ.ค.) */
+        <ZortSaveBar backHref="/core/quotations" busy={busy || !ref} dryOk={dryOk} err={err}
+          runDry={() => send(false)} sendReal={() => send(true)}
+          realBlocked={!REAL_SEND_ENABLED ? <><b>ยังไม่เปิดให้ส่งจริง</b> — {เหตุที่ยังไม่เปิด('quotations/new')}</> : undefined}
+          summary={<>
+            <p>ลูกค้า: <b>{customer.trim() || '—'}</b> · {clean.length.toLocaleString('th-TH')} บรรทัด · ยอด <b>{fmtMoney(total)}</b></p>
+            <p className="text-gray-500 mt-1">เลขอ้างอิง (กันส่งซ้ำ): {ref}</p>
+            <div className="mt-2"><WriteResult r={res} /></div>
+          </>} />
+      ) : (
       <div className="flex flex-wrap items-center gap-3 mt-4">
         <button onClick={() => send(false)} disabled={busy || !ref}
           className="text-[14px] font-semibold text-gray-800 bg-white border-2 border-gray-300 rounded-full px-6 py-2 disabled:opacity-50 hover:bg-gray-50">
@@ -409,6 +425,7 @@ export default function NewQuotationPage() {
           </span>
         )}
       </div>
+      )}
 
       <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
         {/* 🔴 ท่าที่พิสูจน์แล้วว่าประหยัดเอกสารจริง — ซ้อมดูตัวเลขก่อน ถึงยอมเสียใบจริง */}

@@ -64,7 +64,8 @@ export default function RoleFormZ({ หัวเรื่อง, ชื่อส
       <Link href="/core/settings-roles" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ สิทธิ์การใช้งาน</Link>
       <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">{หัวเรื่อง}</h1>
       {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
-      <p className="text-[12px] text-amber-800 mt-1">⚠️ {เหตุ}</p>
+      {/* โซนบรรทัดเตือน (คลาสอนุมัติล่วงหน้า CEO 1206-080900 · 6 ธ.ค.) — กล่อง = ตัวบรรทัด */}
+      <p data-zone="บรรทัดเตือนแก้จากจอนี้ไม่ได้ (CEO 1206-080900 · 6 ธ.ค.)" className="text-[12px] text-amber-800 mt-1 w-fit">⚠️ {เหตุ}</p>
       <div className="mt-[8px] w-full max-w-[900px] bg-white rounded-[6px] pl-[36px] pr-[25px] pt-[18px] pb-[24px] overflow-x-auto">
         <div className="min-w-[640px]">
           <หัว รูป="ⓘ">ข้อมูลรายละเอียด</หัว>
