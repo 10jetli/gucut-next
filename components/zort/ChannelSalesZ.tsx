@@ -9,6 +9,14 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import ZortCardTitle from './ZortCardTitle'
 import { ขั้นแกน } from './ZortBarChart'
+
+/** ครึ่งขั้นเป็นเลขสวย (1·2·5 × 10^n) ⇒ ZORT วาดเส้นรอง */
+function เส้นรอง(ขั้น: number): boolean {
+  const ครึ่ง = ขั้น / 2
+  if (!(ครึ่ง > 0)) return false
+  const p = 10 ** Math.floor(Math.log10(ครึ่ง))
+  return [1, 2, 5].some((k) => Math.abs(ครึ่ง - k * p) < 1e-9 * p)
+}
 import ไอคอนZ from './ZortIcon'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
@@ -150,9 +158,13 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
                   <polygon points={`${W - 1},37 ${W - 15},29.5 ${W - 15},44.5`} className={`cursor-pointer ${หน้า < หน้าทั้งหมด - 1 ? 'fill-[#0000cc]' : 'fill-[#cccccc]'}`} onClick={() => setหน้า((h) => Math.min(หน้าทั้งหมด - 1, h + 1))}><title>หน้าถัดไป</title></polygon>
                 </g>
               )}
+              {/* 7 ธ.ค. ภาพ ZORT (MKP/ช่องทาง): มีเส้นรองจาง #ebebeb กลางช่อง เมื่อครึ่งขั้นเป็นเลขสวย (50K ใช่ · 125K ไม่ใช่ — แท็บคลังไม่มี) · เส้นคม 1px #ccc */}
+              {เส้นรอง(ขั้น) && [0, 1, 2, 3].map((k) => ยอด * (k + 0.5) / 4).map((v, i) => (
+                <line key={`m${i}`} x1={L} x2={W - R} y1={Math.round(y(v)) + 0.5} y2={Math.round(y(v)) + 0.5} stroke="#ebebeb" />
+              ))}
               {[0, 1, 2, 3, 4].map((k) => ยอด * k / 4).map((v, i) => (
                 <g key={i}>
-                  <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={i === 0 ? '#333' : '#d0d0d0'} />{/* 6 ธ.ค. ภาพ ZORT: เส้นฐานดำ · เส้นตารางเทากลาง */}
+                  <line x1={L} x2={W - R} y1={Math.round(y(v)) + 0.5} y2={Math.round(y(v)) + 0.5} stroke={i === 0 ? '#333' : '#cccccc'} />{/* 6 ธ.ค. ภาพ ZORT: เส้นฐานดำ · เส้นตารางเทากลาง */}
                   <text x={L - 8} y={y(v) + 4} textAnchor="end" className="fill-[#3e3e3e] text-[13.5px]">{ย่อ(v)}</text>
                 </g>
               ))}
