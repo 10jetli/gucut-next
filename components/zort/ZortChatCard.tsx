@@ -8,7 +8,8 @@ import { เหมือนZORT } from '@/lib/โหมดเหมือนzort
 import { StMark } from '@/components/layout/TopBarActions'
 
 /** ห่างใต้แถวคอมเมนต์: ใบซื้อ/ใบเสนอราคา 15 (การ์ดสูง 240) · ใบโอน 24 (ผู้ตรวจ 1209 · 6 ธ.ค. วัดแยกหน้า ไม่ใช้ค่าเดียวทุกหน้า) */
-export default function ZortChatCard({ ห่างบน = 45, ห่างล่าง = 24 }: { ห่างบน?: number; ห่างล่าง?: number }) {
+/** แบบใบ = DOM ZORT ใบเสนอราคา 6 ธ.ค.: หัว→เส้นคั่น 100 · เส้น→ช่องพิมพ์ 21 · ช่องพิมพ์ชิดท้ายการ์ด (สูงรวมเท่าเดิม) */
+export default function ZortChatCard({ ห่างบน = 45, ห่างล่าง = 24, แบบใบ = false }: { ห่างบน?: number; ห่างล่าง?: number; แบบใบ?: boolean }) {
   if (!เหมือนZORT) return null
   return (
     <section style={{ marginTop: ห่างบน }} className="mb-4 bg-white rounded-[6px] px-5 py-5">{/* ZORT: การ์ดพูดคุยห่างการ์ดก่อนหน้า ~90 (มีบรรทัดพับของเราคั่นอยู่แล้ว) */}
@@ -25,7 +26,7 @@ export default function ZortChatCard({ ห่างบน = 45, ห่างล�
           </button>
           <p data-zone-ink="บอกเหตุการ์ดพูดคุย (CEO 13:17)" className="font-['Boon',sans-serif] text-[13px] text-[#868e96] m-0">คอมเมนต์ในใบอยู่ใน ZORT — ZORT API ไม่ส่งมา (ใบนี้อาจมีคอมเมนต์อยู่ที่ ZORT)</p>
         </div>
-        <div className="border-t border-[#e9ecef] pt-[28px] pb-[32px] flex items-start gap-3">
+        <div className={`border-t border-[#e9ecef] flex items-start gap-3 ${แบบใบ ? 'pt-[20px] pb-[27px]' : 'pt-[28px] pb-[32px]'}`}>
           <span className="w-[50px] pt-[8px] grid place-items-center" aria-hidden><StMark size={38} /></span>
           <textarea disabled rows={2} aria-label="เขียนข้อความ (ปิดไว้)" title="ปิดไว้ — การพิมพ์คอมเมนต์คือการเขียนเข้า ZORT ซึ่ง ZORT API ไม่เปิดให้ · พิมพ์ได้ที่ ZORT"
             placeholder="เขียนข้อความที่นี่...." className="flex-1 h-[52px] border border-[#767676] rounded-[2px] px-[2px] py-[2px] text-[14px] bg-white cursor-not-allowed" />

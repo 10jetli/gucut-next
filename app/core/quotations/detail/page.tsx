@@ -202,16 +202,16 @@ function Inner() {
                     ['อีเมลลูกค้า', 'customerEmail' in d ? (d.customerEmail || '') : undefined],
                     ['ที่อยู่ลูกค้า', 'customerAddress' in d ? (d.customerAddress || '') : undefined],
                   ]],
-                ] as const).map(([หัว, รูป, แถว]) => (
-                  <section key={หัว} className="mt-4 md:mt-0">
-                    <div className="flex items-center gap-3 mb-4 pl-[30px]">
+                ] as const).map(([หัว, รูป, แถว], ลำดับ) => (
+                  <section key={หัว} className={`mt-4 md:mt-0 ${เหมือนZORT && ลำดับ === 1 ? 'md:ml-[15px]' : ''}`}>{/* 6 ธ.ค. DOM ZORT: คอลัมน์ลูกค้าขวา 15 */}
+                    <div className={`flex items-center gap-3 pl-[30px] ${เหมือนZORT ? 'mt-[6px] mb-[10px]' : 'mb-4'}`}>{/* 6 ธ.ค. DOM ZORT: หัวข้อมูล/ลูกค้า top 415 (ของเรา 409) · แถวล่างคงที่ */}
                       <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
                       <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{หัว}</h2>
                     </div>
                     {(แถว as ReadonlyArray<readonly [string, string | null | undefined]>).filter(([k, v]) => !(เหมือนZORT && v === '' && k !== 'ผู้สร้างรายการ')).map(([k, v]) => (/* ZORT ซ่อนแถวลูกค้าที่ว่าง (REA ev_1ac55508) · ไม่รู้ (undefined) ยังขึ้นขีด+เหตุ */
                       <div key={k} className="grid grid-cols-[1fr_2fr] py-1 pl-[15px] md:pr-[45px]">
                         <span className="font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#868e96] px-[15px]">{k}</span>
-                        <span className="font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#3e3e3e] px-[15px] break-words">
+                        <span className={`font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#3e3e3e] px-[15px] break-words ${เหมือนZORT ? '!pl-[20px]' : ''}`}>
                           {v === '' ? '-'
                             /* ZORT: ชื่อลูกค้าเป็นลิงก์ไปรายละเอียดผู้ติดต่อ (ภาพ QT-202506001 21 ต.ค. 2569) · ของเรามีจอปลายทางแล้ว (/core/customers/detail) */
                             : k === 'ชื่อลูกค้า' && v
@@ -299,7 +299,7 @@ function Inner() {
                   <table className="w-full min-w-[560px]">
                     <thead className="bg-[#e9ecef]">
                       <tr>
-                        <th className={TH}>#</th><th className={TH}>รหัส</th><th className={TH}>ชื่อสินค้า</th>
+                        <th className={`${TH} ${เหมือนZORT ? 'w-[34px] !px-[5px]' : ''}`}>#</th>{/* 6 ธ.ค. DOM ZORT: คอลัมน์ # กว้าง 34 pad 5 */}<th className={TH}>รหัส</th><th className={TH}>ชื่อสินค้า</th>
                         <th className={THR}>จำนวน</th><th className={THR}>มูลค่าต่อหน่วย</th><th className={THR}>ส่วนลดต่อหน่วย</th><th className={THR}>รวม</th>
                       </tr>
                     </thead>
@@ -446,7 +446,7 @@ function Inner() {
               ช่องทั้งหมดที่ ZORT ส่งมากับหัวใบ: <span className="font-mono">{(d.fields ?? []).join(', ') || 'ไม่ทราบ'}</span>
             </p>
           )}
-          <ZortChatCard ห่างบน={เหมือนZORT ? 91 : 45} ห่างล่าง={เหมือนZORT ? 15 : 24} />{/* 6 ธ.ค.: ส่วนพับไล่ปัญหาย้ายหลัง ⓘ ⇒ ระยะการ์ดสินค้า→พูดคุย 90 ตามภาพ ZORT (เดิม 21 + ส่วนพับ) */}{/* ภาพ REA 1 ธ.ค.: การ์ดสินค้า→พูดคุย ห่าง ~110 รวมบรรทัดพับของเรา */}
+          <ZortChatCard ห่างบน={เหมือนZORT ? 91 : 45} ห่างล่าง={เหมือนZORT ? 28 : 24} แบบใบ={เหมือนZORT} />{/* 6 ธ.ค.: ส่วนพับไล่ปัญหาย้ายหลัง ⓘ ⇒ ระยะการ์ดสินค้า→พูดคุย 90 ตามภาพ ZORT (เดิม 21 + ส่วนพับ) */}{/* ภาพ REA 1 ธ.ค.: การ์ดสินค้า→พูดคุย ห่าง ~110 รวมบรรทัดพับของเรา */}
           {เหมือนZORT && <div className="h-[19px]" aria-hidden />}{/* ภาพ ZORT: การ์ดพูดคุย→ท้ายเว็บ 94 · การ์ดพูดคุยเตี้ยลง 9 (6 ธ.ค.) ⇒ ชดเชย 19 */}
         </>
       )}
