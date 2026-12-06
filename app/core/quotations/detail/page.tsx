@@ -177,7 +177,7 @@ function Inner() {
               {/* 📏 การ์ดสถานะต่ำกว่าแถวปุ่ม 30 แบบ ZORT (ของเรา 20) ⇒ padding บน 8 · ป้าย Boon 14 (h2 รับ Kanit จากหัวเรื่องร่วม) */}
               <div className="mb-[30px] pt-2 grid gap-[30px] md:grid-cols-2">
                 <div className="bg-white rounded-[6px] p-5 flex items-center justify-between">
-                  <span aria-hidden className="w-12 h-12 rounded-full grid place-items-center text-[22px] font-semibold" style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}><ไอคอนZ k="▤" size={24} /></span>
+                  <span aria-hidden className="w-12 h-12 rounded-full grid place-items-center text-[22px] font-semibold" style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}><ไอคอนZ k="📦" size={26} /></span>{/* ภาพ ZORT: ไอคอนกล่องพัสดุ */}
                   <div className="text-right">
                     <h2 className="font-['Boon',sans-serif] text-[14px] leading-[18px] font-medium text-[#868e96] m-0">สถานะรายการ</h2>
                     <div className="mt-[6px]">
@@ -191,7 +191,7 @@ function Inner() {
               {/* 📐 ผังเดียวกับใบโอน/ใบซื้อ (ภาพ /Quotation/Details QT-202506001 20 ต.ค. 2569): กล่องช่องใน 20 · หัวเว้นซ้าย 30 · แถว 1/3|2/3 สูง 23 ห่าง 31
                   ลูกค้า ZORT มี 5 แถว — ท่อส่งแค่ชื่อ (ZORT ตอบ createusername/customerphone/customeremail/customeraddress มาในช่องดิบ แต่ท่อไม่ส่งต่อ · ขอ CTO แล้ว 20 ต.ค.)
                   ⇒ แถวที่ยังไม่มีขึ้นขีด + เหตุใน title ไม่เดาค่า */}
-              <div className={`mb-4 bg-white rounded-[6px] p-5 md:grid md:grid-cols-2 ${เหมือนZORT ? '!mb-[30px] pb-[19px]' : ''}`}>{/* ZORT การ์ดข้อมูลสูง 162 · ถัดไปมีบรรทัดพับ ~25 ⇒ รวมห่างการ์ดสินค้า 30 */}
+              <div className={`mb-4 bg-white rounded-[6px] p-5 md:grid md:grid-cols-2 ${เหมือนZORT ? '!mb-[30px] pb-[22px]' : ''}`}>{/* ZORT การ์ดข้อมูลสูง 162 · ถัดไปมีบรรทัดพับ ~25 ⇒ รวมห่างการ์ดสินค้า 30 */}
                 {([
                   ['ข้อมูล', '📄', [['รายการ', d.number || null], ['วันที่', d.date ? thaiDate(d.date, 'เต็ม') : null]]],
                   /* ค่า: undefined = ท่อไม่ส่งคีย์ (ขีด + เหตุ) · '' = ZORT ไม่มีค่า (ขึ้น - แบบ ZORT) · สตริง = ค่าจริง */
@@ -204,7 +204,7 @@ function Inner() {
                   ]],
                 ] as const).map(([หัว, รูป, แถว]) => (
                   <section key={หัว} className={`mt-4 md:mt-0 ${เหมือนZORT && หัว === 'ลูกค้า' ? 'md:ml-[15px]' : ''}`}>{/* 6 ธ.ค. DOM ZORT: คอลัมน์ลูกค้าขวา 15 */}
-                    <div className={`flex items-center gap-3 pl-[30px] ${เหมือนZORT ? 'mt-[12px] mb-[17px]' : 'mb-4'}`}>{/* 6 ธ.ค. ภาพ ZORT (การ์ดสถานะ 95 แล้ว): หัวห่างขอบการ์ด 45 · หัว→แถวแรก 45 */}
+                    <div className={`flex items-center gap-3 pl-[30px] ${เหมือนZORT ? 'mt-[10px] mb-[16px]' : 'mb-4'}`}>{/* 6 ธ.ค. ภาพ ZORT (การ์ดสถานะ 95 แล้ว): หัวห่างขอบการ์ด 45 · หัว→แถวแรก 45 */}
                       <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
                       <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{หัว}</h2>
                     </div>
