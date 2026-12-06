@@ -119,6 +119,12 @@ export default function NewSalePage() {
   const [cod, setCod] = useState(false)
   /** โหมด ZORT: กล่องเพิ่มการชำระเงิน (แบบปุ่มของ ZORT /Sell/Add) */
   const [เปิดจ่าย, setเปิดจ่าย] = useState(false)
+  useEffect(() => {
+    if (!เปิดจ่าย) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setเปิดจ่าย(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [เปิดจ่าย])
   const [note, setNote] = useState('')
   const [lines, setLines] = useState<Line[]>([{ ...BLANK }])
   const [busy, setBusy] = useState(false)
@@ -441,7 +447,7 @@ export default function NewSalePage() {
           </แถวZ>
           {เปิดจ่าย && (
             <div className="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4" role="dialog" aria-modal="true" aria-label="เพิ่มการชำระเงิน"
-              onKeyDown={(e) => { if (e.key === 'Escape') setเปิดจ่าย(false) }}>
+              onMouseDown={(e) => { if (e.target === e.currentTarget) setเปิดจ่าย(false) }}>{/* ผู้ตรวจ 1144: คลิกพื้นหลังปิดได้ · Escape ฟังที่ window (useEffect) */}
               <div className="bg-white rounded-[8px] shadow-xl w-full max-w-[560px] p-5">
                 <p className="text-[18px] font-medium text-[#3e3e3e] mb-3">เพิ่มการชำระเงิน</p>
           <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รับชำระแล้ว (บาท)"><input className={inp} value={paid} onChange={(e) => setPaid(e.target.value)} inputMode="decimal" /></แถวZ>
