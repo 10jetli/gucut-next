@@ -19,7 +19,9 @@ const เดือนไทย = (ym: string) => `${['', 'ม.ค.', 'ก.พ.',
 const ย่อ = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(0)}K` : String(v))
 
 /* store ว่าง = ไม่ส่งพารามิเตอร์ (ทุกร้าน) — แท็บคลังใช้ขอบเขตเดียวกับตารางคลัง (orderfacets&warehouses=1 ไม่ส่ง store) */
-export default function ChannelSalesZ({ from, to, store, chans, กรอง, หัว, ตาราง, ส่งออก, แกน = 'channel', ชื่อ }: {
+export default function ChannelSalesZ({ from, to, store, chans, กรอง, หัว, ตาราง, ส่งออก, แกน = 'channel', ชื่อ, เส้นครบ }: {
+  /** รหัสเส้นที่ต้องวาดเสมอ แม้ไม่มียอด (เป็น 0 ทุกเดือน แบบ ZORT) — แท็บคลังส่งรายชื่อคลังทั้งหมด */
+  เส้นครบ?: string[]
   from: string; to: string; store: string
   /** แถวช่องทางที่จอแสดง (กรองแล้ว เช่นเฉพาะมาร์เก็ตเพลส) */
   chans: ChanRow[]
@@ -66,14 +68,16 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
     const เดือน = Array.from(new Set(rows.map((r) => r.month))).sort()
     const ยอดช่อง = new Map<string, number>()
     rows.forEach((r) => ยอดช่อง.set(r.channel, (ยอดช่อง.get(r.channel) ?? 0) + (Number(r.amount) || 0)))
+    /* เส้นที่ไม่มียอดในช่วงนี้ยังต้องอยู่ (ZORT วาด 0) — เติมจากรายชื่อ ไม่ใช่จากยอด */
+    for (const c of เส้นครบ ?? []) if (!ยอดช่อง.has(c)) ยอดช่อง.set(c, 0)
     const ชื่อเรียง = Array.from(ยอดช่อง.entries()).sort((a, b) => b[1] - a[1]).map(([n]) => n)
     const ชุด = ชื่อเรียง.map((n, i) => ({ n: ชื่อแสดง(n), สี: สี[i % สี.length], ค่า: เดือน.map((m) => rows.filter((r) => r.channel === n && r.month === m).reduce((a, r) => a + (Number(r.amount) || 0), 0)) }))
     return { เดือน, ชุด }
-  }, [แถว, กรอง, ชื่อแสดง])
+  }, [แถว, กรอง, ชื่อแสดง, เส้นครบ])
 
   const ต่อหน้า = 4
   const หน้าทั้งหมด = Math.max(1, Math.ceil(ชุด.length / ต่อหน้า))
-  const W = 560, H = 304, L = 50, R = 20, T = 64, B = 46 /* 5 ธ.ค.: ป้ายเส้นขึ้น 23 (ภาพ REA ป้าย y376 · เส้น 1M y402) — ระยะกราฟเดิม */
+  const W = 560, H = 304, L = 50, R = 0, T = 67, B = 44 /* 6 ธ.ค. ภาพ ZORT BranchReport: พื้นที่กราฟขวาสุด x548 · 1M y132 · 0 y316 */ /* 5 ธ.ค.: ป้ายเส้นขึ้น 23 (ภาพ REA ป้าย y376 · เส้น 1M y402) — ระยะกราฟเดิม */
   const max = Math.max(1, ...ชุด.flatMap((s) => s.ค่า))
   const ขั้น = ขั้นแกน(max)
   const ยอด = Math.ceil(max / ขั้น) * ขั้น
@@ -95,9 +99,9 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
           ) : (
             <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-[4px] font-['Lato','Boon',sans-serif]" role="img" aria-label={`กราฟ${หัว}รายเดือน`}>
               {ชุด.slice(หน้า * ต่อหน้า, หน้า * ต่อหน้า + ต่อหน้า).map((s, i) => (
-                <g key={s.n} transform={`translate(${L + 10 + i * 105},39)`}>
+                <g key={s.n} transform={`translate(${L + 5 + i * 72},39)`}>{/* 6 ธ.ค. ภาพ ZORT: ป้ายเส้นห่างกัน ~72 · เริ่ม x70 */}
                   <line x1={0} x2={22} y1={0} y2={0} stroke={s.สี} strokeWidth={2} /><circle cx={11} cy={0} r={3} fill={s.สี} />
-                  <text x={27} y={4} className="fill-[#3e3e3e] text-[11px]">{s.n.length > 12 ? `${s.n.slice(0, 12)}…` : s.n}<title>{s.n}</title></text>
+                  <text x={27} y={4} className="fill-[#3e3e3e] text-[12px]">{s.n.length > 12 ? `${s.n.slice(0, 12)}…` : s.n}<title>{s.n}</title></text>
                 </g>
               ))}
               {หน้าทั้งหมด > 1 && (
@@ -109,18 +113,18 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
               )}
               {[0, 1, 2, 3, 4].map((k) => ยอด * k / 4).map((v, i) => (
                 <g key={i}>
-                  <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={i === 0 ? '#666' : '#e5e5e5'} />
-                  <text x={L - 8} y={y(v) + 4} textAnchor="end" className="fill-[#3e3e3e] text-[11px]">{ย่อ(v)}</text>
+                  <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={i === 0 ? '#333' : '#d0d0d0'} />{/* 6 ธ.ค. ภาพ ZORT: เส้นฐานดำ · เส้นตารางเทากลาง */}
+                  <text x={L - 8} y={y(v) + 4} textAnchor="end" className="fill-[#3e3e3e] text-[12px]">{ย่อ(v)}</text>
                 </g>
               ))}
               {ชุด.map((s) => (
                 <g key={s.n}>
-                  <path d={s.ค่า.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')} fill="none" stroke={s.สี} strokeWidth={1.6} />
+                  <path d={s.ค่า.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')} fill="none" stroke={s.สี} strokeWidth={2} />
                   {s.ค่า.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={3} fill={s.สี}><title>{`${s.n} ${เดือนไทย(เดือน[i])}: ${v.toLocaleString('th-TH')} บาท`}</title></circle>)}
                 </g>
               ))}
-              {เดือน.map((m, i) => <text key={m} x={x(i)} y={H - B + 18} textAnchor="middle" className="fill-[#3e3e3e] text-[11.5px]">{เดือนไทย(m)}</text>)}
-              <text x={(L + W - R) / 2} y={H - 6} textAnchor="middle" className="fill-[#3e3e3e] text-[11.5px] italic">ช่วงเวลา</text>
+              {เดือน.map((m, i) => <text key={m} x={x(i)} y={H - B + 18} textAnchor="middle" className="fill-[#3e3e3e] text-[12px]">{เดือนไทย(m)}</text>)}
+              <text x={(L + W - R) / 2} y={H - 6} textAnchor="middle" className="fill-[#3e3e3e] text-[12px]">ช่วงเวลา</text>
             </svg>
           )}
           {/* ภาพ REA 1 ธ.ค.: ใต้กราฟ ซ้าย = ไอคอนชนิดกราฟ · ขวา = กลุ่มปุ่มช่วงเวลา · ท่อส่งยอดเป็นรายเดือนเท่านั้น ⇒ เดือนใช้ได้ ที่เหลือปิดพร้อมเหตุ */}

@@ -605,6 +605,8 @@ export default function SalesReportPage() {
      ตอนนี้ท่อมี `warehouse_code` แล้ว (gucut-web 270f04e) ⇒ แบ่งตามคลังจริงได้
      🔴 **ข้อมูลคลังเต็มเฉพาะใบ 1–15 ก.ย. 2569** ใบก่อนหน้าเป็น null จนกว่าจะกวาดย้อนหลังเสร็จ
         ⇒ ใบที่ยังไม่รู้คลัง **ต้องเป็นกองของตัวเอง** ห้ามยัดเข้าคลังไหน ห้ามตัดทิ้ง (ฝั่งท่อกำชับ) */
+  /** รายชื่อคลังทั้งหมด (list=warehouses) — กราฟโหมด ZORT วาดทุกคลังจากรายชื่อ ไม่ใช่จากยอด (CEO ใบ 1206-152701) */
+  const [whList, setWhList] = useState<{ code: string; name: string }[]>([])
   const [whSales, setWhSales] = useState<{
     code: string; name: string; orders: number; sales: number
     /** 🔴 ใบคืนรายคลัง (ท่อ gucut-web 26cbd2e) — `null` = **อ่านใบคืนไม่ได้ ⇒ ยังไม่รู้** · `0` = อ่านได้และไม่มีใบคืนจริง
@@ -843,9 +845,10 @@ export default function SalesReportPage() {
           throw new Error('ท่อรุ่นนี้ยังไม่ส่งยอดแยกตามคลังมา (ไม่มี byWarehouse)')
         }
         const nameOf = new Map<string, string>(
-          (Array.isArray(w?.warehouses) ? w.warehouses : [])
+          (Array.isArray(w?.warehouses) ? w.warehouses : []) // coerce-ok: รายชื่อคลังใช้ตั้งชื่อเท่านั้น — ไม่มี = ใช้รหัสแทน
             .map((x: { code?: string; name?: string }) => [String(x.code ?? ''), String(x.name ?? '')]),
         )
+        setWhList(Array.from(nameOf.entries()).filter(([c]) => c).map(([code, name]) => ({ code, name: name || code })))
         setWhSales((d.byWarehouse as {
           code: string; orders: number; amount: number; returns?: number | null; returnsAmount?: number | null
         }[]).map((x) => ({
@@ -1735,7 +1738,9 @@ export default function SalesReportPage() {
             /* 📐 โหมด ZORT (ภาพ REA ev_a3a033a8): ผัง 3 การ์ดแบบแท็บช่องทาง — กราฟเส้นรายเดือนแยกคลัง (byWarehouseMonthly · CEO 5 ธ.ค.)
                   + การ์ดยอดขาย + การ์ด "รายงาน" ที่ใส่ตารางคลังเดิมทั้งชุด (คำเตือนขอบเขต/ใบไม่รู้คลังยังเห็นครบ) */
             return เหมือนZORT && report ? (
-              <ChannelSalesZ แกน="warehouse" from={report.range.from} to={report.range.to} store=""
+              <ChannelSalesZ แกน="warehouse" from={report.range.from} to={report.range.to}
+                /* CEO ใบ 1206-152701: ZORT /Dashboard/BranchReport = บัญชี z1 ร้านเดียว (KLD/ANJ อยู่ z2) ⇒ โหมด ZORT ส่ง store=z1 · โหมดปกติรวมทุกร้าน (ต่างโดยตั้งใจ) */
+                store={เหมือนZORT ? 'z1' : ''} เส้นครบ={whList.map((w) => w.code)}
                 chans={(whSales ?? []).map((w) => ({ name: w.code ? w.name : 'ยังไม่รู้คลัง', sales: w.sales, orders: w.orders }))}
                 ชื่อ={(code) => (code ? whSales?.find((w) => w.code === code)?.name || code : 'ยังไม่รู้คลัง')}
                 หัว="ยอดขายตามคลัง/สาขา"
