@@ -397,7 +397,7 @@ function Inner() {
 
               {/* ก้อนดิบเก็บไว้ในส่วนพับ — ฝั่งท่อสั่งห้ามลบ เพราะเป็นตัวจับวัน ZORT เปลี่ยนชื่อช่อง
                   (ถ้าเหลือแต่ช่องที่ตั้งชื่อแล้ว วันนั้นยอดจะกลายเป็น 0 เงียบ ๆ โดยไม่มีใครเห็นว่ามีช่องใหม่โผล่มา) */}
-              <details className="mt-3">
+              <details className={`mt-3 ${เหมือนZORT ? 'zort-note' : ''}`}>{/* 6 ธ.ค.: ส่วนไล่ปัญหาของเรา ZORT ไม่มี ⇒ โหมด ZORT อยู่หลัง ⓘ (ยังเปิดดูได้) */}
                 <summary className="text-[12.5px] text-gray-500 cursor-pointer">ดูทุกช่องดิบที่ ZORT ส่งมา (ไว้ไล่ปัญหา)</summary>
                 <div className="mt-2 space-y-2">
                   {named && money && Object.keys(money).length > 0 && (
@@ -437,7 +437,7 @@ function Inner() {
 
           {/* ตรวจ 13:32 P3: โหมด ZORT พับรายชื่อช่องหัวใบไว้ (ยังเปิดดูได้ทุกใบ รวมใบไม่มีบรรทัด) · โหมดปกติโชว์ตรง ๆ */}
           {เหมือนZORT ? (
-            <details className="mt-1" data-zone-ink="ส่วนพับไล่ปัญหาของเรา">
+            <details className="mt-1 zort-note" data-zone-ink="ส่วนพับไล่ปัญหาของเรา">{/* 6 ธ.ค.: หลัง ⓘ */}
               <summary className="text-[11.5px] text-gray-400 cursor-pointer">ช่องหัวใบที่ ZORT ส่งมา</summary>
               <p className="text-[11.5px] text-gray-400 mt-1 font-mono">{(d.fields ?? []).join(', ') || 'ไม่ทราบ'}</p>
             </details>
@@ -446,7 +446,8 @@ function Inner() {
               ช่องทั้งหมดที่ ZORT ส่งมากับหัวใบ: <span className="font-mono">{(d.fields ?? []).join(', ') || 'ไม่ทราบ'}</span>
             </p>
           )}
-          <ZortChatCard ห่างบน={เหมือนZORT ? 21 : 45} />{/* ภาพ REA 1 ธ.ค.: การ์ดสินค้า→พูดคุย ห่าง ~110 รวมบรรทัดพับของเรา */}
+          <ZortChatCard ห่างบน={เหมือนZORT ? 91 : 45} />{/* 6 ธ.ค.: ส่วนพับไล่ปัญหาย้ายหลัง ⓘ ⇒ ระยะการ์ดสินค้า→พูดคุย 90 ตามภาพ ZORT (เดิม 21 + ส่วนพับ) */}{/* ภาพ REA 1 ธ.ค.: การ์ดสินค้า→พูดคุย ห่าง ~110 รวมบรรทัดพับของเรา */}
+          {เหมือนZORT && <div className="h-[10px]" aria-hidden />}{/* ภาพ ZORT: การ์ดพูดคุย→ท้ายเว็บ 94 (ของเรา 84) */}
         </>
       )}
     </div>
