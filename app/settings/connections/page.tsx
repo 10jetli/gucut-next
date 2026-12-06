@@ -406,7 +406,7 @@ export default function ConnectionsRegistryPage() {
           </ZortLookFold>}
 
           {all.length === 0 && (
-            <TableWrap>
+            <TableWrap แถว38={เหมือนZORT && !ดู}>
               <table className="w-full">
                 <tbody>
                   <EmptyState cols={1} icon="🔌" title="ยังไม่มีข้อมูลการเชื่อมต่อ"
@@ -416,6 +416,7 @@ export default function ConnectionsRegistryPage() {
             </TableWrap>
           )}
 
+          {เหมือนZORT && !ดู && <div className="h-[3px]" aria-hidden />}{/* DOM ZORT 6 ธ.ค.: ตารางแรกเริ่ม y163 (ของเรา 160) */}
           {shown.map((g) => {
             /* โหมด ZORT (CEO 10:25): กลุ่ม Warehouse + แถว gucut.com = ฟีเจอร์เสริม ⇒ อยู่หลัง ⓘ · เรียงตาม ZORT (TikTok·Shopee·Lazada / Facebook·LINE) */
             if (เหมือนZORT && !ดู && g.key === 'warehouse') return null
@@ -425,8 +426,8 @@ export default function ConnectionsRegistryPage() {
               .slice().sort((a, b) => (เหมือนZORT && !ดู ? ลำดับZ(a.name) - ลำดับZ(b.name) : 0))
             if (rows.length === 0) return null
             return (
-              <div key={g.key} className="mb-4">
-                <TableWrap>
+              <div key={g.key} className={เหมือนZORT && !ดู ? "mb-[19px]" : "mb-4"}>
+                <TableWrap แถว38={เหมือนZORT && !ดู}>
                   <table className="w-full min-w-[720px]">
                     <thead className="bg-gray-50 border-b border-gray-200">
                       <tr>
@@ -519,8 +520,8 @@ export default function ConnectionsRegistryPage() {
               ZORT ไม่เปิดรายการคีย์ทาง API (กวาด Api/ApiKey/Integration/Setting = 404 ทุกตัว · ตัวควบคุม 4/4 · 6 ธ.ค.)
               ⇒ ทุกช่อง "—" + เหตุที่เห็นบนจอ · 🔒 ห้ามแสดงคีย์ ไม่ว่าเต็มหรือบางส่วน (คีย์อยู่ในตัวแปรลับเท่านั้น) */}
           {เหมือนZORT && !ดู && (
-            <div className="mb-4">
-              <TableWrap>
+            <div className="mb-[24px]">{/* ภาพ ZORT: ตาราง API → ท้ายเว็บห่าง 85 */}
+              <TableWrap แถว38={เหมือนZORT && !ดู}>
                 <table className="w-full min-w-[720px]">
                   <thead className="bg-gray-50 border-b border-gray-200">
                     <tr className="[&>th]:h-[44px]">
