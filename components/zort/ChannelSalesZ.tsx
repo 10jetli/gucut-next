@@ -10,6 +10,9 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import ZortCardTitle from './ZortCardTitle'
 import { ขั้นแกน } from './ZortBarChart'
 
+import ไอคอนZ from './ZortIcon'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
+
 /** ครึ่งขั้นเป็นเลขสวย (1·2·5 × 10^n) ⇒ ZORT วาดเส้นรอง */
 function เส้นรอง(ขั้น: number): boolean {
   const ครึ่ง = ขั้น / 2
@@ -17,8 +20,6 @@ function เส้นรอง(ขั้น: number): boolean {
   const p = 10 ** Math.floor(Math.log10(ครึ่ง))
   return [1, 2, 5].some((k) => Math.abs(ครึ่ง - k * p) < 1e-9 * p)
 }
-import ไอคอนZ from './ZortIcon'
-import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 /** 📐 กราฟรายคลัง/ช่องทางของ ZORT = **ยอดก่อน VAT** (CEO ใบ 1206-153152 ยิงจริง: ÷1.07 ตรงทั้ง 4 เดือน · ZORT นับ Pending ด้วย)
  *  ⚠️ ค่าประมาณ: ท่อยังไม่มี VAT รายใบ ⇒ ใบที่ไม่คิด VAT จะคลาดเล็กน้อย · ใช้กับเส้นกราฟเท่านั้น ห้ามใช้กับการ์ดยอดขาย (การ์ดรวม VAT พิสูจน์แล้ว) */
@@ -31,8 +32,23 @@ export const ลำดับช่องทางZORT: readonly string[] = ['Fac
 const ตัดชื่อ = (t: string) => { const a = Array.from(t); return a.length > 12 ? `${a.slice(0, 12).join('')}…` : t }
 /** ความกว้างป้ายเส้นโดยประมาณ (หน่วย viewBox) — ZORT วางป้ายต่อกันตามความยาวชื่อ (ภาพ BranchReport/MKPReport 6 ธ.ค.)
  *  ตัวละตินใหญ่ ~8 เล็ก/เลข ~5.8 · ตัวไทยฐาน ~6.6 · สระ/วรรณยุกต์บนล่างไม่กินที่ · บวกเส้น+วง+ช่องไฟ 49 (เทียบภาพ: โกดัง 75 · KLD 70 · Shopee-gucut 120) */
-/* 7 ธ.ค. ภาพคู่ SaleschannelReport: ตัวป้าย 12px จริง (=12.8 หน่วย svg ที่ย่อ ×0.94) · ข้อความเริ่ม +31 · ช่องห่างท้าย 22 */
-const กว้างป้าย = (t: string) => 53 + Array.from(t).reduce((a, c) => a + (/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(c) ? 0 : /[\u0E00-\u0E7F]/.test(c) ? 6.0 : /[A-Z]/.test(c) ? 7.3 : 5.3), 0)
+/* 7 ธ.ค. 01:5x วัดพิกเซลภาพ ZORT (SaleschannelReport): ป้ายเส้น = ช่องคงที่ 48px + ความกว้างข้อความ 12px
+   (Facebook 101 · LINE 75 · Instagram 101) = วิธีเดียวกับ Chart.js ⇒ วัดข้อความด้วย canvas ฟอนต์เดียวกัน
+   หน่วยในกราฟ = px ÷ 0.94 (svg ถูกย่อตามความกว้างการ์ด) · ไม่มี canvas (ฝั่งเซิร์ฟเวอร์) ⇒ ใช้ค่าประมาณเดิม */
+const ย่อกราฟ = 0.94
+let แคนวาส: CanvasRenderingContext2D | null | undefined
+function กว้างข้อความpx(t: string): number | null {
+  if (typeof document === 'undefined') return null
+  if (แคนวาส === undefined) { try { แคนวาส = document.createElement('canvas').getContext('2d') } catch { แคนวาส = null } }
+  if (!แคนวาส) return null
+  แคนวาส.font = "12px 'Helvetica Neue', Helvetica, Arial, sans-serif"
+  return แคนวาส.measureText(t).width
+}
+const กว้างป้าย = (t: string) => {
+  const px = กว้างข้อความpx(t)
+  if (px !== null) return (48 + px) / ย่อกราฟ
+  return 53 + Array.from(t).reduce((a, c) => a + (/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(c) ? 0 : /[\u0E00-\u0E7F]/.test(c) ? 6.0 : /[A-Z]/.test(c) ? 7.3 : 5.3), 0)
+}
 
 export interface ChanRow { name: string; sales: number; orders: number }
 type เดือนแถว = { month: string; channel: string; orders: number; amount: number }
@@ -146,9 +162,9 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
           ) : (
             <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-[11px] font-['Lato','Boon',sans-serif]" role="img" aria-label={`กราฟ${หัว}รายเดือน`}>
               {(หน้าป้าย[Math.min(หน้า, หน้าป้าย.length - 1)] || []).map((s, i, a) => ( /* coerce-ok: ไม่มีเส้น = ไม่มีป้าย (ว่างจริง ไม่ใช่ไม่รู้) */
-                <g key={s.n} transform={`translate(${L + 5 + a.slice(0, i).reduce((w, q) => w + กว้างป้าย(ตัดชื่อ(q.n)), 0)},36)`}>{/* 6 ธ.ค. ภาพ ZORT: ป้ายเส้นห่างกัน ~72 · เริ่ม x70 · 7 ธ.ค.: ขึ้น 3 */}
-                  <line x1={0} x2={22} y1={0} y2={0} stroke={s.สี} strokeWidth={2} /><circle cx={11} cy={0} r={3} fill={s.สี} />
-                  <text x={31} y={4} className="fill-[#212529] text-[12.8px]">{ตัดชื่อ(s.n)}<title>{s.n}</title></text>
+                <g key={s.n} transform={`translate(${L + 3 + a.slice(0, i).reduce((w, q) => w + กว้างป้าย(ตัดชื่อ(q.n)), 0)},38)`}>{/* 6 ธ.ค. ภาพ ZORT: ป้ายเส้นห่างกัน ~72 · เริ่ม x70 · 7 ธ.ค. วัดพิกเซล: แถว y376 · เริ่ม x300 */}
+                  <line x1={0} x2={25.5} y1={0} y2={0} stroke={s.สี} strokeWidth={2} /><circle cx={12.8} cy={0} r={3} fill={s.สี} />
+                  <text x={31} y={4} className="fill-[#212529] text-[12.8px]" style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" }}>{ตัดชื่อ(s.n)}<title>{s.n}</title></text>
                 </g>
               ))}
               {หน้าทั้งหมด > 1 && (
@@ -159,8 +175,8 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
                   <polygon points={`${W - 1},37 ${W - 15},29.5 ${W - 15},44.5`} className={`cursor-pointer ${หน้า < หน้าทั้งหมด - 1 ? 'fill-[#0000cc]' : 'fill-[#cccccc]'}`} onClick={() => setหน้า((h) => Math.min(หน้าทั้งหมด - 1, h + 1))}><title>หน้าถัดไป</title></polygon>
                 </g>
               )}
-              {/* 7 ธ.ค. ภาพ ZORT (MKP/ช่องทาง): มีเส้นรองจาง #ebebeb กลางช่อง เมื่อครึ่งขั้นเป็นเลขสวย (50K ใช่ · 125K ไม่ใช่ — แท็บคลังไม่มี) · เส้นคม 1px #ccc */}
-              {เส้นรอง(ขั้น) && [0, 1, 2, 3].map((k) => ยอด * (k + 0.5) / 4).map((v, i) => (
+              {/* 7 ธ.ค. ภาพ ZORT (MKP/ช่องทาง): มีเส้นรองจาง #ebebeb กลางช่อง เมื่อครึ่งช่องแกน (ยอด/4 — ระยะเส้นหลักจริง · ผู้ตรวจ 0156) เป็นเลขสวย (50K ใช่ · 125K ไม่ใช่ — แท็บคลังไม่มี) · เส้นคม 1px #ccc */}
+              {เส้นรอง(ยอด / 4) && [0, 1, 2, 3].map((k) => ยอด * (k + 0.5) / 4).map((v, i) => (
                 <line key={`m${i}`} x1={L} x2={W - R} y1={Math.round(y(v)) + 0.5} y2={Math.round(y(v)) + 0.5} stroke="#ebebeb" />
               ))}
               {[0, 1, 2, 3, 4].map((k) => ยอด * k / 4).map((v, i) => (
