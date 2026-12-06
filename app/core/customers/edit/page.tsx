@@ -11,7 +11,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 
 const เหตุ = 'ผู้ติดต่อเป็นของ ZORT — แก้จากจอนี้ไม่ได้ (ต้องแก้ที่ ZORT) · จอนี้ไม่ส่งอะไรเข้า ZORT'
-const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[13px] text-[#3e3e3e] placeholder:text-[#adb5bd] cursor-not-allowed'
+const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[14px] text-[#3e3e3e] disabled:text-[#3e3e3e] disabled:opacity-100 placeholder:text-[#adb5bd] cursor-not-allowed' /* 6 ธ.ค. ภาพ ZORT: ตัวหนังสือในช่อง 14 เข้ม */
 const แท็บ = ['ข้อมูล', 'การติดต่อ', 'ข้อมูลที่อยู่ผู้รับ', 'ธนาคาร', 'สื่อออนไลน์'] as const
 
 function แถว({ ป้าย, ต้องมี, children, สูง = 60 }: { ป้าย: string; ต้องมี?: boolean; children: ReactNode; สูง?: number }) {
@@ -88,7 +88,7 @@ function เนื้อ() {
             <แถว ป้าย="เพศ"><select disabled title="ท่อไม่ส่งเพศ" className={`${ช่อง} w-[200px] appearance-auto`}><option>—</option></select></แถว>
             <แถว ป้าย="วันเกิด">
               <span className="inline-flex">
-                <input disabled readOnly value="" title="ท่อไม่ส่งวันเกิด" className={`${ช่อง} w-[120px] !rounded-r-none bg-[#e9ecef]`} />
+                <input disabled readOnly value="" title="ท่อไม่ส่งวันเกิด" className={`${ช่อง} w-[120px] !rounded-r-none !bg-[#e9ecef]`} />
                 <span className="w-[40px] h-[40px] border border-l-0 border-[#ced4da] flex items-center justify-center text-[#868e96]" aria-hidden>✖</span>
                 <span className="w-[40px] h-[40px] border border-l-0 border-[#ced4da] rounded-r-[4px] flex items-center justify-center text-[#868e96]" aria-hidden>▦</span>
               </span>

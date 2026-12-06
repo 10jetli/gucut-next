@@ -26,7 +26,7 @@ function หัว({ รูป, children }: { รูป: string; children: strin
 /** ดูปิด = หน้าตาปิด (เทา) แบบจอแก้ไขของ ZORT · ไม่ปิด = หน้าตาปกติแบบจอเพิ่มของ ZORT แต่ยังกดไม่ได้ (ไม่รับเมาส์/คีย์บอร์ด) */
 function ตัวเลือก({ ป้าย, ชนิด = 'radio', เลือก, เหตุ, className = '', ดูปิด = true }: { ป้าย: string; ชนิด?: 'radio' | 'checkbox'; เลือก?: boolean; เหตุ: string; className?: string; ดูปิด?: boolean }) {
   return (
-    <label className={`inline-flex items-center gap-[10px] h-[23px] text-[16px] text-[#3e3e3e] cursor-not-allowed whitespace-nowrap ${className}`} title={เหตุ}>
+    <label className={`inline-flex items-center gap-[12px] h-[23px] text-[16px] font-medium text-[#3e3e3e] cursor-not-allowed whitespace-nowrap ${className}`} title={เหตุ}>
       <input type={ชนิด} disabled={ดูปิด} aria-disabled checked={!!เลือก} readOnly tabIndex={-1} className="w-[13px] h-[13px] accent-[#4165ed] pointer-events-none" />{ป้าย}
     </label>
   )
@@ -41,7 +41,7 @@ function กล่องย่อย({ หัว: ชื่อหัว, แถ�
     const เลือก = ติ๊ก && (r.ชนิด === 'ติ๊ก' || วิทยุแรกของกลุ่ม) /* ทั้งหมด = ติ๊กทุกช่อง · วิทยุเลือกตัวแรก (แสดงทั้งหมด) แบบ ZORT */
     if (r.ชนิด === 'วิทยุ') วิทยุแรกของกลุ่ม = false
     if (r.ขวา) {
-      ชุด.push(<div key={i} className="flex h-[27px]"><span className="w-[121px] -ml-[2px] text-[16px] text-[#3e3e3e] leading-[23px]">{ป้ายกลุ่ม ?? ''}</span><ตัวเลือก ป้าย={r.ป้าย} ชนิด="radio" เลือก={เลือก} เหตุ={เหตุ} /></div>)
+      ชุด.push(<div key={i} className="flex h-[27px]"><span className="w-[105px] ml-[2px] text-[14px] font-medium text-[#3e3e3e] leading-[23px]">{ป้ายกลุ่ม ?? ''}</span>{/* 6 ธ.ค. ภาพ ZORT: ป้ายกลุ่ม x486 · วิทยุ x593 (ของเรา 482/605) */}<ตัวเลือก ป้าย={r.ป้าย} ชนิด="radio" เลือก={เลือก} เหตุ={เหตุ} /></div>)
       ป้ายกลุ่ม = null
     } else {
       ชุด.push(<div key={i} className={`h-[27px] ${r.ย่อย ? 'pl-[30px]' : ''}`}><ตัวเลือก ป้าย={r.ป้าย} ชนิด={r.ชนิด === 'ติ๊ก' ? 'checkbox' : 'radio'} เลือก={เลือก} เหตุ={เหตุ} /></div>)
