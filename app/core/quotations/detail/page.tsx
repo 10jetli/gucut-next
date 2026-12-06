@@ -352,7 +352,7 @@ function Inner() {
                       <p className="text-[14px] text-gray-300 cursor-help" title="ท่อยังไม่ส่งหมายเหตุของใบมา — ไม่ใช่ว่าไม่มี">—</p>
                     </div>
                     <div className="text-[16px] text-[#3e3e3e] pt-1">{/* 5 ธ.ค. ภาพ ZORT: ป้ายชิดขวาที่ ~x1100 (ช่องค่ากว้าง 250) */}
-                      <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[250px] text-right pr-3">{ยอดจำนวน(Array.isArray(d.displayLines) ? d.displayLines : d.lines ?? [])}</span></div>
+                      <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[250px] text-right pr-3">{ยอดจำนวน(Array.isArray(d.displayLines) ? d.displayLines : Array.isArray(d.lines) ? d.lines : null)}</span></div>
                       <div className="flex justify-end gap-10 py-[15px]"><span>ส่วนลด</span><span className="w-[250px] text-right pr-3">{เงินหรือขีด(d.discountAmount)}</span></div>
                       {/* ตรวจ 13:32 P2: ภาษี/ค่าส่ง — ZORT โชว์เมื่อมีค่า · 0 = ไม่โชว์แบบ ZORT · ท่อไม่ส่ง = ขีดพร้อมเหตุ (ไม่ทำให้หายเงียบ) */}
                       {!(typeof d.vatAmount === 'number' && d.vatAmount === 0) && <div className="flex justify-end gap-10 py-[15px]"><span>ภาษีมูลค่าเพิ่ม</span><span className="w-[250px] text-right pr-3">{เงินหรือขีด(d.vatAmount)}</span></div>}
@@ -455,7 +455,9 @@ function Inner() {
 }
 
 /** ตรวจ 13:32 P3: ไม่รู้ ≠ 0 — บรรทัดไหนจำนวนไม่ใช่ตัวเลข ยอดรวมเป็น '—' พร้อมเหตุ */
-function ยอดจำนวน(lines: { qty?: unknown }[]) {
+function ยอดจำนวน(lines: { qty?: unknown }[] | null) {
+  /* ท่อไม่ส่งบรรทัดมาเลย = ไม่รู้ ไม่ใช่ 0 (ผู้ตรวจ 2149) */
+  if (lines === null) return <span className="text-gray-300 cursor-help" title="ท่อไม่ส่งบรรทัดสินค้ามา — รวมจำนวนไม่ได้">—</span>
   let รวม = 0
   for (const l of lines) {
     const n = แปลงเลข(l.qty)
