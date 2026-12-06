@@ -6,12 +6,12 @@
 /** ไอคอนขั้นที่ i (0 แว่นขยาย · 1 กล่อง · 2 กล่องมีถูก) — จอที่มีแถบขั้นแบบเดิมใช้ร่วมได้ */
 export function ไอคอนขั้น({ i, สี, ขนาด = 22 }: { i: number; สี: string; ขนาด?: number }) {
   return (
-    <svg viewBox="0 0 24 24" width={ขนาด} height={ขนาด} fill="none" stroke={สี} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 24 24" width={ขนาด} height={ขนาด} fill="none" stroke={สี} strokeWidth={i === 0 ? 3.2 : 1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>{/* 6 ธ.ค. DOM ZORT: ขั้น 1 แว่นทึบหนา (solid) · กล่องเส้นบาง (light) ขนาด 18 */}
       {i === 0 && <><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5" /></>}
       {/* 6 ธ.ค. ภาพ ZORT /Pickandpack/Main: กล่องมองหน้าตรง (ฝา + เทปกลาง) · ขั้น 3 มีวงถูกมุมขวาล่าง */}
-      {i >= 1 && <><rect x="3" y="4" width="18" height="5" rx="1" /><path d={i === 2 ? 'M4.5 9v10a1 1 0 0 0 1 1h6' : 'M4.5 9v10a1 1 0 0 0 1 1h13'} /><path d="M12 4v5" /></>}
-      {i === 1 && <path d="M19.5 9v10a1 1 0 0 1-1 1" />}
-      {i === 2 && <><path d="M19.5 9v3" /><circle cx="17.5" cy="17.5" r="4" /><path d="M15.8 17.6l1.2 1.2 2.2-2.4" /></>}
+      {/* กล่องสี่เหลี่ยม: เส้นฝาที่ 1/3 · รอยต่อกลางฝา · ขั้น 3 มีวงถูกมุมขวาล่างทับขอบ */}
+      {i === 1 && <><rect x="4" y="4" width="16" height="16" rx="1.5" /><path d="M4 10h16M12 4v6" /></>}
+      {i === 2 && <><path d="M13 20H5.5A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5V13" /><path d="M4 10h16M12 4v6" /><circle cx="18" cy="18" r="4.2" /><path d="M16.2 18.1l1.3 1.3 2.3-2.5" /></>}
     </svg>
   )
 }
@@ -24,12 +24,12 @@ export default function StepperZ({ steps, at }: { steps: readonly string[]; at: 
           <div key={s} className="flex items-start flex-1 last:flex-none">
             <div className="flex flex-col items-center w-[110px] shrink-0">
               <div className="w-9 h-9 rounded-full grid place-items-center" style={i === at ? { background: '#4165ed' } : undefined}>
-                <ไอคอนขั้น i={i} สี={i === at ? '#fff' : '#4165ed'} ขนาด={i === 0 ? 18 : 22} />
+                <ไอคอนขั้น i={i} สี={i === at ? '#fff' : '#4165ed'} ขนาด={i === 0 ? 20 : 24} />
               </div>
               <p className={`font-['Kanit',sans-serif] text-[14px] leading-[14px] mt-2 ${i <= at ? 'text-[#3e3e3e]' : 'text-[#ced4da]'}`}>ขั้นตอนที่ {i + 1}</p>
               <p className={`font-['Kanit',sans-serif] text-[12px] leading-[18px] ${i <= at ? 'text-[#868e96]' : 'text-[#ced4da]'}`}>{s}</p>
             </div>
-            {i < steps.length - 1 && <div className="flex-1 border-t border-dashed border-[#ced4da] mt-[17px] -mx-[28px]" />}
+            {i < steps.length - 1 && <div className="flex-1 border-t border-dashed border-[#ced4da] mt-[17px] -mx-[36px]" />}
           </div>
         ))}
       </div>

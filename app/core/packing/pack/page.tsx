@@ -165,7 +165,7 @@ export default function PackWizardPage() {
             </button>
           </form>
           {/* ⚠️ คำเตือนของเรา (ไม่บล็อกตามสถานะ) ยังเห็นบนจอเสมอ — 5 ธ.ค. ย้ายจากเหนือช่องกรอกมาใต้ปุ่ม ให้ช่องกรอก/ปุ่มอยู่ตำแหน่งเดียวกับ ZORT */}
-          {เหมือนZORT && <p className="text-[12px] text-amber-700 absolute left-0 right-0 bottom-[3px] leading-[16px]">{/* 6 ธ.ค.: ยังเห็นเสมอ แต่วางในช่องล่างของการ์ด (ZORT ไม่มีบรรทัดนี้ · การ์ดสูงเท่า ZORT) */}⚠️ จอนี้ไม่บล็อกตามสถานะ — ใบที่โอนครบแล้วยังค้นเจอที่นี่ แต่ไปแพ็คใน ZORT ไม่ได้</p>}
+          {เหมือนZORT && <p data-zone="บรรทัดเตือนไม่บล็อกตามสถานะ (CEO 1206-080655 · 6 ธ.ค.)" className="text-[12px] text-amber-700 absolute left-0 right-0 bottom-[3px] leading-[16px] mx-auto w-fit">{/* 6 ธ.ค.: ยังเห็นเสมอ แต่วางในช่องล่างของการ์ด (ZORT ไม่มีบรรทัดนี้ · การ์ดสูงเท่า ZORT) */}⚠️ จอนี้ไม่บล็อกตามสถานะ — ใบที่โอนครบแล้วยังค้นเจอที่นี่ แต่ไปแพ็คใน ZORT ไม่ได้</p>}
 
           {Array.isArray(candidates) && candidates.length > 0 && (
             <div className="mt-5 text-left">
