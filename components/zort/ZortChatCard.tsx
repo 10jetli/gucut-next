@@ -3,7 +3,6 @@
 // 🔴 ห้ามเป็นการ์ดเปล่าที่ดูเหมือน "ไม่มีคอมเมนต์" — ใบใน ZORT อาจมีคอมเมนต์อยู่จริง แต่ ZORT API ไม่ส่งมา
 //    ⇒ เขียนบอกในการ์ดเสมอ · ช่องพิมพ์ปิดพร้อมเหตุ (การพิมพ์คอมเมนต์ = เขียนเข้า ZORT · ห้ามผ่านเส้นภายใน)
 import { ZORT_ICON_BG } from '@/components/zort'
-import ไอคอนZ from '@/components/zort/ZortIcon'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { StMark } from '@/components/layout/TopBarActions'
 
@@ -14,10 +13,12 @@ export default function ZortChatCard({ ห่างบน = 45, ห่างล�
   const ห่างล่าง = ห่างล่างที่ส่ง ?? (แบบใบ ? 28 : 24)
   if (!เหมือนZORT) return null
   return (
-    <section style={{ marginTop: ห่างบน }} className="mb-4 bg-white rounded-[6px] px-5 py-5">{/* ZORT: การ์ดพูดคุยห่างการ์ดก่อนหน้า ~90 (มีบรรทัดพับของเราคั่นอยู่แล้ว) */}
+    <section style={{ marginTop: ห่างบน }} className="mb-4 bg-white rounded-[6px] px-5 pt-5 pb-[18px]">{/* ZORT: การ์ดพูดคุยห่างการ์ดก่อนหน้า ~90 (มีบรรทัดพับของเราคั่นอยู่แล้ว) */}
       <div className="max-w-[600px] mx-auto">
-        <div className="flex items-center gap-3 mb-3">
-          <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="💬" size={17} color="#4165ed" /></span>
+        <div className="flex items-center gap-3 -mt-1 mb-[20px]">{/* ภาพ ZORT 22:00 (ใบโอน): หัวสูงกว่าเดิม 4 · ปุ่มแท็กต่ำกว่าเดิม 4 */}
+          <span aria-hidden className="w-7 h-7 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}>{/* ไอคอนกล่องข้อความสองใบ เส้นวาดเอง (ไม่ลอกไฟล์ ZORT) */}
+            <svg width="16" height="15" viewBox="0 0 16 15" fill="none" stroke="#4165ed" strokeWidth="1.3" strokeLinejoin="round"><path d="M1.5 2.2a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4.6a1 1 0 0 1-1 1H5.2L3 9.6V7.8h-.5a1 1 0 0 1-1-1z" /><path d="M10.5 5h3a1 1 0 0 1 1 1v4.6a1 1 0 0 1-1 1H13v1.8l-2.2-1.8H7.5a1 1 0 0 1-1-1V7.8" /></svg>
+          </span>
           <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">พูดคุย</h2>
         </div>
         {/* ผัง ZORT (REA ev_1ac55508): ปุ่มแท็กคน (เล็ก มีกรอบ) · เส้นคั่น · ST + ช่องพิมพ์ — ข้อความบอกเหตุของเราอยู่ข้างปุ่ม (โซนหมึก) */}
