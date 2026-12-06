@@ -156,7 +156,7 @@ export default function PackWizardPage() {
           <form onSubmit={(e) => { e.preventDefault(); search() }} className={`flex flex-col items-center ${เหมือนZORT ? 'mt-2.5 gap-[30px]' : 'gap-3'}`}>
             <input value={q} onChange={(e) => setQ(e.target.value)} autoFocus
               placeholder={เหมือนZORT ? undefined : 'เลขที่ใบ หรือเลขพัสดุ'} aria-label="เลขที่ใบ หรือเลขพัสดุ" title="เลขที่ใบ หรือเลขพัสดุ"
-              className={เหมือนZORT ? 'w-[200px] h-10 text-[14px] text-[#3e3e3e] border border-[#ccc] rounded px-3 outline-none focus:border-[#66afe9] focus:shadow-[0_0_8px_rgba(102,175,233,0.6)]' : 'w-[260px] text-center text-[14px] border border-gray-300 rounded px-3 py-2 outline-none focus:border-blue-500'} />
+              className={เหมือนZORT ? 'w-[200px] h-10 text-[14px] text-[#3e3e3e] border border-[#ccc] rounded px-3 outline-none focus:border-[#66afe9] focus:shadow-[0_0_8px_#66afe999]' : 'w-[260px] text-center text-[14px] border border-gray-300 rounded px-3 py-2 outline-none focus:border-blue-500'} />
             {/* 5 ธ.ค.: ZORT ปุ่มเข้มเสมอแม้ช่องว่าง ⇒ โหมด ZORT ปิดเฉพาะตอนค้นอยู่ (ช่องว่างกด = ขึ้นข้อความให้กรอก ไม่เงียบ) */}
             <button type="submit" disabled={busy || (!เหมือนZORT && !q.trim())}
               className={`${เหมือนZORT ? "font-['Kanit',sans-serif] text-[16px] leading-6 font-normal px-8 py-[9px]" : 'text-[12.5px] font-semibold px-6 py-2'} text-white rounded-full disabled:opacity-50`}

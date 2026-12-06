@@ -327,7 +327,7 @@ export default function ReceivePage() {
               onKeyDown={(e) => { if (e.key === 'Enter') find() }}
               autoFocus={เหมือนZORT}
               placeholder={เหมือนZORT ? undefined : 'เช่น TF-2026xxxxxx'} /* ZORT ช่องนี้ไม่มีตัวอย่าง — ป้ายข้างบนบอกแล้ว */
-              className={`${FORM_INPUT} ${เหมือนZORT ? 'max-w-[200px] focus:!border-[#66afe9] focus:shadow-[0_0_8px_rgba(102,175,233,0.6)]' : 'max-w-[250px]'}`}
+              className={`${FORM_INPUT} ${เหมือนZORT ? 'max-w-[200px] focus:!border-[#66afe9] focus:shadow-[0_0_8px_#66afe999]' : 'max-w-[250px]'}`}
             />
             <button
               onClick={find}

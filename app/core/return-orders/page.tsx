@@ -577,7 +577,7 @@ export default function ReturnOrdersPage() {
                 )}
                 {shown.map((r, i) => (
                   <tr key={`${r.number}-${i}`} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
-                    <td className={TD_NO}>{(page - 1) * ต่อหน้า + i + 1}</td>{/* ตรวจ 06:38: เลขต่อเนื่องข้ามหน้า (ยิงจริง limit=20&page=2 ได้ 20 แถว page 2 จาก 769 — ท่อรับ limit จริง) */}
+                    <td className={TD_NO}>{(page - 1) * ต่อหน้า + i + 1}</td>{/* ตรวจ 06:38: เลขต่อเนื่องข้ามหน้า — ยิงจริงหน้า 2 ด้วย limit เท่าต่อหน้า ได้แถวครบหน้า (ท่อรับ limit จริง) */}
                     {เหมือนZORT && <td className={TD_CHECK} onClick={(e) => e.stopPropagation()}>
                       <RowCheck label={`เลือก ${r.number}`} checked={picked.includes(String(r.number))}
                         onChange={(v) => setPicked((old) => (v ? [...old, String(r.number)] : old.filter((x) => x !== String(r.number))))} />

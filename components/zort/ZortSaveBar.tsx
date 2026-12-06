@@ -113,7 +113,7 @@ export default function ZortSaveBar({ backHref, busy, runDry, sendReal, dryOk, r
               )}
               {!realBlocked && ขั้น === 'ยืนยัน' && (
                 <button type="button" onClick={ส่งจริง} disabled={!dryOk || กำลังส่งจริง || busy || ล็อก}
-                  className="text-[14px] font-semibold px-5 h-[38px] rounded-full bg-[#4165ed] text-white disabled:opacity-40 disabled:cursor-not-allowed">
+                  className="text-[14px] font-semibold px-5 h-[38px] rounded-full bg-[#4165ed] text-white disabled-readable disabled:cursor-not-allowed">
                   {กำลังส่งจริง ? 'กำลังส่ง…' : 'ส่งเข้า ZORT จริง'}
                 </button>
               )}
