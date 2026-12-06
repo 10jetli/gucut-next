@@ -250,7 +250,7 @@ function mirrorAt(v?: string | null): string | null | undefined {
   return m ? `${thaiDate(m[1])} ${m[2]}` : v
 }
 
-interface Line { line?: number; sku?: string; name?: string; qty?: number; price?: number }
+interface Line { line?: number; sku?: string; name?: string; qty?: number; price?: number; unit?: string | null }
 interface Resp {
   number?: string; vendor?: string | null; poDate?: string | null
   status?: string | null; paymentStatus?: string | null; warehouse?: string | null
@@ -599,7 +599,8 @@ function Inner() {
                             : '—'}
                         </td>
                         <td className="py-1 pr-2">{l.name || '—'}</td>
-                        <td className="py-1 pr-2 text-right tabular-nums">{baht(l.qty)}</td>
+                        {/* ใบ 1206-114821 เสร็จ 6 ธ.ค.: ท่อส่ง lines[].unit (null = ไม่รู้ ⇒ ไม่เดาหน่วย) · ZORT ขึ้น '1 PCS' */}
+                        <td className="py-1 pr-2 text-right tabular-nums">{baht(l.qty)}{l.unit ? ` ${l.unit}` : ''}</td>
                         <td className="py-1 pr-2 text-right tabular-nums">{baht(l.price)}</td>
                         {/* ZORT มีคอลัมน์นี้ · ท่อเส้น ?purchase= ยังไม่ส่งส่วนลดรายบรรทัด ⇒ ไม่รู้ ไม่ใช่ 0 (ดูกล่องเหลืองข้างบน) */}
                         <td className="py-1 pr-2 text-right text-gray-300" title="ท่อยังไม่ส่งส่วนลดรายบรรทัดมา">—</td>
