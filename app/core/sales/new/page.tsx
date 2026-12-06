@@ -441,7 +441,7 @@ export default function NewSalePage() {
               <p className="text-[14px] text-[#3e3e3e] leading-[23px]">{paid.trim() || paymentMethod.trim() || cod
                 ? [paid.trim() && `รับชำระ ${paid.trim()} บาท`, paymentMethod.trim(), cod && 'เก็บเงินปลายทาง'].filter(Boolean).join(' · ')
                 : 'ไม่มี'}</p>
-              <button type="button" onClick={() => setเปิดจ่าย(true)} className="mt-[8px] h-[32px] w-[150px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#3e3e3e] hover:bg-gray-50">เพิ่มการชำระเงิน</button>{/* ภาพ ZORT 23:17: ปุ่ม 150×32 ตัว 14 */}
+              <button type="button" onClick={() => setเปิดจ่าย(true)} className="mt-[8px] h-[32px] w-[150px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#3e3e3e] hover:bg-gray-50">เพิ่มการชำระเงิน</button>
               <p className="text-[14px] text-[#868e96] mt-[10px] leading-[23px] max-w-[360px]">ใช้สำหรับบันทึกการชำระเงิน เพื่อแสดงสถานะการชำระเงินของรายการขาย (ยอดขาย)</p>
             </div>
           </แถวZ>
