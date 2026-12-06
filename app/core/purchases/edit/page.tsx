@@ -7,14 +7,14 @@
 //   การ์ด "ข้อมูลการจัดส่งสินค้า": วันที่จัดส่ง · Tracking No. · ท้าย: กลับ · บันทึก
 // ค่า: /api/web/core?purchase=&store= (ชุดเดียวกับหน้ารายละเอียด) — ช่องที่ท่อไม่ส่ง = ว่าง/“—” ไม่เดา
 // 🔴 รายการซื้อเป็นของ ZORT — แก้ต้องเขียนกลับ ZORT (ดูอย่างเดียว) ⇒ ทุกช่องปิด + เตือนเห็นเสมอ
-import { Suspense, useEffect, useState, type ReactNode } from 'react'
+import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { วันที่ZORT } from '@/lib/zort-date'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 
 const เหตุ = 'รายการซื้อเป็นของ ZORT — แก้จากจอนี้ไม่ได้ (ต้องแก้ที่ ZORT) · จอนี้ไม่ส่งอะไรเข้า ZORT'
 const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[13px] text-[#3e3e3e] placeholder:text-[#adb5bd] cursor-not-allowed'
-interface Line { sku?: string; name?: string; qty?: number; price?: number }
+interface Line { sku?: string; name?: string; qty?: number; price?: number; unit?: string | null }
 interface Resp { number?: string; vendor?: string | null; poDate?: string | null; note?: string | null; amount?: number; lines?: Line[]; error?: string; skip?: string; duplicate?: boolean }
 const เงิน = (n?: number | null) => (typeof n === 'number' ? n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—')
 const s = (v?: string | null) => (v == null ? '' : String(v))
@@ -99,7 +99,7 @@ function เนื้อ() {
           <แถว กว้างป้าย={174} ป้าย="ที่อยู่ผู้ติดต่อ" สูง={100}><textarea disabled readOnly value="" title="ท่อรายใบยังไม่ส่งที่อยู่ผู้ติดต่อ" className="w-full max-w-[315px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
         </div>
       </div>
-      <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[18px] pb-[36px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · การ์ดสินค้า 790–1351 · การ์ดจัดส่ง 1381–1565 */}
+      <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[18px] pb-[14px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · การ์ดสินค้า 790–1351 · การ์ดจัดส่ง 1381–1565 */}
         <div className="pl-[16px]"><หัว รูป="▤" ขวา={<span title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1124px] text-[13px] text-[#3e3e3e]">
@@ -110,7 +110,8 @@ function เนื้อ() {
             </tr></thead>
             <tbody>
               {บรรทัด.map((l, i) => (
-                <tr key={i} className="align-middle h-[50px]">
+                <Fragment key={i}>
+                <tr className="align-middle h-[50px]">
                   <td className="text-center">{i + 1}</td>
                   <td className="pl-[17px]"><span className="h-[28px] px-2 inline-flex items-center border border-[#adb5bd] rounded-[3px] text-[12px] cursor-not-allowed" title={เหตุ}>เลือก</span></td>
                   <td className="px-1"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></td>
@@ -121,6 +122,9 @@ function เนื้อ() {
                   <td className="px-1 text-right pr-[8px]" title="จำนวน × มูลค่าต่อหน่วย (ไม่หักส่วนลด — ท่อไม่ส่ง)">{typeof l.qty === 'number' && typeof l.price === 'number' ? เงิน(l.qty * l.price) : '—'}</td>
                   <td className="text-center text-[#4165ed]" aria-hidden>✕</td>
                 </tr>
+                {/* ภาพ ZORT /Buy/Edit 22:53: หน่วยสินค้าใต้ช่องส่วนลด (ชิดขวา) · ท่อ lines[].unit — ไม่รู้ = ขีด */}
+                <tr className="h-[22px] align-top"><td colSpan={6} /><td className="px-1 text-right text-[12px] leading-[16px] text-[#3e3e3e]">{typeof l.unit === 'string' && l.unit.trim() ? l.unit.trim() : <span className="text-gray-300" title="ท่อไม่ส่งหน่วยของบรรทัดนี้">—</span>}</td><td colSpan={2} /></tr>
+                </Fragment>
               ))}
               {d && บรรทัด.length === 0 && <tr><td colSpan={9} className="py-6 text-center text-[#868e96]">{Array.isArray(d.lines) ? 'ใบนี้ไม่มีรายการสินค้า' : 'ท่อไม่ส่งรายการสินค้าของใบนี้ — ไม่ใช่ว่าไม่มีสินค้า'}</td></tr>}
             </tbody>
