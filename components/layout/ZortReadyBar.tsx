@@ -37,8 +37,8 @@ export default function ZortReadyBar({ ตำแหน่ง = 'บน' }: { ต
        (กันวน ลอย↔ไม่ลอย) จนกว่าเปลี่ยนหน้า */
     const ro = new ResizeObserver(() => {
       const cs = getComputedStyle(el)
-      const บรรทัด = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5 || 18
-      const เนื้อ = el.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0)
+      const บรรทัด = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5 || 18 // coerce-ok: ค่า CSS จากเบราว์เซอร์ ไม่ใช่ข้อมูลจากท่อ
+      const เนื้อ = el.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) // coerce-ok: ค่า CSS จากเบราว์เซอร์
       if (เนื้อ > บรรทัด * 1.5) setหลายบรรทัด(true)
     })
     ro.observe(el); ตัวเฝ้า.current = ro

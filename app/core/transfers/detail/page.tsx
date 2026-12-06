@@ -296,10 +296,12 @@ function Inner() {
                 if (เหมือนZORT) return (
                   <div className="flex items-start justify-between px-1 pt-4 mt-3 border-t border-[#e9ecef] font-['Boon',sans-serif]">
                     {/* 6 ธ.ค. ภาพ ZORT: หมายเหตุ 14 เทา · ค่าหมายเหตุ 16 เทา · จำนวนทั้งหมด 16 เริ่ม x≈1017 */}
-                    <div><p className="text-[14px] text-[#868e96]">หมายเหตุ</p>{typeof d.note === 'string' && d.note.trim()
-                      ? <p className="text-[14px] text-[#868e96] whitespace-pre-wrap">{d.note.trim()}</p>
-                      : <p className="text-[16px] text-gray-400" title="ใบนี้ไม่มีหมายเหตุ หรือท่อไม่ได้ส่งมา">—</p>}</div>
-                    <div className="flex items-center gap-[270px] mr-1 text-[#3e3e3e]"><span className="text-[16px]">จำนวนทั้งหมด</span>
+                    <div><p className="text-[14px] text-[#868e96]">หมายเหตุ</p>{typeof d.note !== 'string'
+                      ? <p className="text-[16px] text-gray-400" title="ท่อไม่ได้ส่งหมายเหตุของใบนี้ — ไม่รู้ (ไม่ใช่ว่าไม่มี)">—</p>
+                      : d.note.trim() === ''
+                        ? <p className="text-[14px] text-[#868e96] min-h-[21px]" title="ใบนี้ไม่มีหมายเหตุใน ZORT" />
+                        : <p className="text-[14px] text-[#868e96] whitespace-pre-wrap">{d.note}</p>}</div>
+                    <div className="flex items-center gap-6 xl:gap-[270px] mr-1 text-[#3e3e3e]"><span className="text-[16px]">จำนวนทั้งหมด</span>
                       <span className="text-[16px] tabular-nums">{รวม.toLocaleString('th-TH')}{ไม่รู้ > 0 && <span className="block text-[11.5px] text-amber-800">(ไม่รวม {ไม่รู้} บรรทัดที่ไม่รู้จำนวน)</span>}</span></div>
                   </div>
                 )

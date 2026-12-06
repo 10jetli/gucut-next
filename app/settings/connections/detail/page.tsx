@@ -99,7 +99,7 @@ function เนื้อ() {
           {c.detail && <p className="mt-1 text-[#868e96]">{c.detail}</p>}
         </div>
       )}
-      {ผิด && <p className="zort-note mt-2 text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}
+      {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}
     </div>
   )
 }

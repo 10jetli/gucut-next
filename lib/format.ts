@@ -354,6 +354,7 @@ export function เลขหรือไม่รู้(ค่า: unknown): num
   if (ค่า === null || ค่า === undefined) return null
   if (typeof ค่า === 'boolean' || typeof ค่า === 'object') return null
   if (typeof ค่า === 'string' && ค่า.trim() === '') return null
-  const n = Number(ค่า)
+  /* 6 ธ.ค. 2569: รับ '1,234' ด้วย (เดิมอยู่ใน แปลงเลข() ของ components/zort — รวมเหลือตัวเดียว ตาม CEO) */
+  const n = Number(typeof ค่า === 'string' ? ค่า.replace(/,/g, '').trim() : ค่า)
   return Number.isFinite(n) ? n : null
 }

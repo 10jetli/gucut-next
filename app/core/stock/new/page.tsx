@@ -160,7 +160,7 @@ export default function NewProductPage() {
     for (const [k, label] of [['price', 'ราคาขาย'], ['cost', 'ราคาซื้อ'],
       ['weight', 'น้ำหนัก'], ['width', 'กว้าง'], ['length', 'ยาว'], ['height', 'สูง']] as const) {
       const raw = f[k].trim()
-      if (raw !== '' && !Number.isFinite(Number(raw))) { setErr(`${label}ต้องเป็นตัวเลข`); return false }
+      if (raw !== '' && !Number.isFinite(Number(raw))) { setErr(`${label}ต้องเป็นตัวเลข`); return false } // coerce-ok: ตรวจว่ากรอกเป็นตัวเลขไหม (ว่างข้ามแล้ว)
     }
     setBusy(true)
     try {

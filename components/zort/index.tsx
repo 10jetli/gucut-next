@@ -12,7 +12,7 @@
 import { useState, type ReactNode, type CSSProperties } from 'react'
 import { PAY_STATUS, zortWord } from '@/lib/zort-words'
 import Link from 'next/link'
-import { thaiDate } from '@/lib/format'
+import { thaiDate, เลขหรือไม่รู้ } from '@/lib/format'
 import { pipeText } from '@/components/ui/PipeNote'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
@@ -523,10 +523,9 @@ const CHANNEL_DOT: [RegExp, string][] = [
   [/pos|หน้าร้าน/i, 'bg-emerald-500'],
 ]
 /** จำนวน/เงินจากท่อ: number ตรง ๆ · สตริงไม่ว่าง (ตัดจุลภาค) · อื่น ๆ = NaN (ไม่รู้ ≠ 0) — ใช้ร่วมหน้ารายละเอียดใบ */
+/* 6 ธ.ค. 2569 (CEO): ตัวแปลงเลขเหลือตัวเดียว = เลขหรือไม่รู้() ใน lib/format.ts · ตัวนี้แค่ห่อให้ผู้เรียกเดิมได้ NaN แทน null */
 export function แปลงเลข(v: unknown): number {
-  if (typeof v === 'number') return v
-  if (typeof v === 'string') { const t = v.replace(/,/g, '').trim(); return t === '' ? NaN : Number(t) }
-  return NaN
+  return เลขหรือไม่รู้(v) ?? NaN
 }
 export function ChannelTag({ name }: { name: string }) {
   if (!name) return <span className="text-gray-400">—</span>
