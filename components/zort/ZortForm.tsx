@@ -15,7 +15,8 @@ export function แถวZ({ label, required, hint, children, ป้ายกว
   return (
     <label className={`grid ${ป้ายกว้าง ? 'sm:grid-cols-[var(--ป้าย)_1fr]' : 'sm:grid-cols-[150px_1fr]'} items-start gap-x-3 gap-y-1 ${ห่างล่าง === undefined ? 'mb-3' : ''}`}
       style={{ ...(ป้ายกว้าง ? { ['--ป้าย' as string]: `${ป้ายกว้าง - 12}px` } : {}), ...(ห่างล่าง !== undefined ? { marginBottom: ห่างล่าง } : {}) }}>
-      <span className="text-[13px] text-[#3e3e3e] pt-2">{label}{required && <span className="text-red-500"> *</span>}</span>
+      {/* 6 ธ.ค. DOM ZORT /Buy/Add: ป้าย 16/500 บรรทัด 22.86 ชิดบนแถว (โหมด ZORT) */}
+      <span className={`text-[#3e3e3e] ${เหมือนZORT ? 'text-[16px] font-medium leading-[22.86px] pt-0' : 'text-[13px] pt-2'}`}>{label}{required && <span className="text-red-500"> *</span>}</span>
       <span className="block min-w-0" style={ช่องกว้าง ? { maxWidth: ช่องกว้าง } : undefined}>{children}{hint && <span className="block text-[11.5px] text-gray-400 mt-1">{hint}</span>}</span>
     </label>
   )

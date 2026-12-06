@@ -22,6 +22,7 @@ import { LinesTotalCheck } from '@/components/zort/LinesTotalCheck'
 import type { WriteResp } from '@/components/zort'
 import { ส่งจริงได้, เหตุที่ยังไม่เปิด } from '@/lib/real-send'
 import PillSend from '@/components/ui/PillSend'
+import ZortSaveBar from '@/components/zort/ZortSaveBar'
 
 interface Line { sku: string; name: string; qty: string; price: string }
 const BLANK: Line = { sku: '', name: '', qty: '', price: '' }
@@ -84,21 +85,22 @@ function NewPurchaseOrderInner() {
   const priced = clean.filter((l) => l.price !== null).length
   const total = clean.reduce((s, l) => s + (l.price ?? 0) * l.qty, 0)
 
-  const send = useCallback(async (confirm: boolean) => {
+  /** คืน true = ทดลองผ่าน (confirm=false) / ส่งจริงสำเร็จ (confirm=true) — ตรรกะ/ด่านเดิมไม่เปลี่ยน แค่บอกผลให้ ZortSaveBar */
+  const send = useCallback(async (confirm: boolean): Promise<boolean> => {
     setErr(''); setRes(null)
-    if (!clean.length) { setErr('ต้องมีรายการสินค้าอย่างน้อย 1 บรรทัด (จำนวนต้องมากกว่า 0)'); return }
+    if (!clean.length) { setErr('ต้องมีรายการสินค้าอย่างน้อย 1 บรรทัด (จำนวนต้องมากกว่า 0)'); return false }
     const dup = clean.map((l) => l.sku).filter((v, i, a) => a.indexOf(v) !== i)
-    if (dup.length) { setErr(`รหัสสินค้าซ้ำกันในใบเดียว: ${Array.from(new Set(dup)).join(', ')} — รวมเป็นบรรทัดเดียวก่อน`); return }
+    if (dup.length) { setErr(`รหัสสินค้าซ้ำกันในใบเดียว: ${Array.from(new Set(dup)).join(', ')} — รวมเป็นบรรทัดเดียวก่อน`); return false }
     /* แบบง่าย: ตรวจที่จอก่อนให้ข้อความชัด (ท่อตีกลับอยู่แล้วถ้าผิด) */
     let quickFields: Record<string, string | number> = {}
     if (quick) {
-      if (priced < clean.length) { setErr('แบบง่ายต้องใส่ราคาครบทุกบรรทัด — ZORT ไม่คิดราคาให้ และจ่ายเงินพร้อมกันต้องรู้ยอดใบ'); return }
+      if (priced < clean.length) { setErr('แบบง่ายต้องใส่ราคาครบทุกบรรทัด — ZORT ไม่คิดราคาให้ และจ่ายเงินพร้อมกันต้องรู้ยอดใบ'); return false }
       quickFields = { status: 'Success' }
       if (paid.trim() !== '') {
         const n = Number(paid)
-        if (!Number.isFinite(n) || n <= 0) { setErr('ยอดที่จ่ายต้องเป็นตัวเลขมากกว่า 0'); return }
-        if (n > Math.round(total * 100) / 100) { setErr(`ยอดที่จ่าย ${n} มากกว่ายอดใบ ${Math.round(total * 100) / 100}`); return }
-        if (!paymentMethod.trim()) { setErr('ใส่ยอดจ่ายแล้วต้องระบุวิธีชำระ (ชื่อที่มีใน ZORT)'); return }
+        if (!Number.isFinite(n) || n <= 0) { setErr('ยอดที่จ่ายต้องเป็นตัวเลขมากกว่า 0'); return false }
+        if (n > Math.round(total * 100) / 100) { setErr(`ยอดที่จ่าย ${n} มากกว่ายอดใบ ${Math.round(total * 100) / 100}`); return false }
+        if (!paymentMethod.trim()) { setErr('ใส่ยอดจ่ายแล้วต้องระบุวิธีชำระ (ชื่อที่มีใน ZORT)'); return false }
         quickFields = { ...quickFields, paid: n, paymentMethod: paymentMethod.trim() }
       }
     }
@@ -118,7 +120,8 @@ function NewPurchaseOrderInner() {
       setRes(r)
       if (!confirm && r?.dryRun && r?.ok !== false) setOkDry(sig)
       if (confirm && r?.ok) setOkDry('')
-    } catch (e) { setErr(String(e instanceof Error ? e.message : e)) } finally { setBusy(false) }
+      return confirm ? !!r?.ok : !!(r?.dryRun && r?.ok !== false)
+    } catch (e) { setErr(String(e instanceof Error ? e.message : e)); return false } finally { setBusy(false) }
   }, [vendor, note, clean, ref, sig, quick, priced, total, paid, paymentMethod])
 
   /* 🔴 คำเตือนส่งจริง (ห้ามซ่อน) — โหมด ZORT วางท้ายแถวหัวจอ (หัวจอ ZORT ไม่มีบรรทัดใต้ชื่อ) · โหมดปกติอยู่ใต้หัวจอเหมือนเดิม */
@@ -459,6 +462,21 @@ function NewPurchaseOrderInner() {
 
       <WriteResult r={res} />
 
+      {เหมือนZORT ? (
+        /* CEO 1206-082600 ทาง 2: ท้ายฟอร์มแบบ ZORT — ข้างในทดลองส่งก่อนเสมอ แล้วยืนยันในกล่อง (ดู ZortSaveBar) */
+        <ZortSaveBar backHref="/core/purchases" busy={busy} dryOk={dryOk}
+          runDry={() => send(false)} sendReal={() => send(true)}
+          realBlocked={!REAL_SEND_ENABLED ? <><b>ยังไม่เปิดให้ส่งจริง</b> — {เหตุที่ยังไม่เปิด('purchases/new')}</>
+            : quick ? <><b>แบบอย่างง่ายยังไม่เปิดส่งจริง</b> — ใบนี้บันทึกเป็น &ldquo;สำเร็จ&rdquo; (รับของเข้าคลังทันที) · ใช้แบบปกติแทน</> : undefined}
+          summary={<>
+            <p>ผู้ขาย: <b>{vendor.trim() || '—'}</b> · {clean.length.toLocaleString('th-TH')} บรรทัด
+              {' '}· ยอดตามราคาที่ใส่ <b>{total.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b>
+              {priced < clean.length && <span className="text-amber-800"> · ⚠️ ไม่ใส่ราคา {clean.length - priced} บรรทัด (จะเป็น 0 บาทใน ZORT)</span>}</p>
+            {note.trim() && <p className="text-gray-600 mt-1">หมายเหตุ: {note.trim()}</p>}
+            <p className="text-gray-500 mt-1">เลขอ้างอิง (กันส่งซ้ำ): {ref}</p>
+            <div className="mt-2"><WriteResult r={res} /></div>
+          </>} />
+      ) : (
       <div className="flex flex-wrap items-center gap-3 mt-4">
         <button onClick={() => send(false)} disabled={busy}
           className="text-[14px] font-semibold text-gray-800 bg-white border-2 border-gray-300 rounded-full px-6 py-2 disabled:opacity-50 hover:bg-gray-50">
@@ -474,7 +492,10 @@ function NewPurchaseOrderInner() {
             ? <span className="text-[12.5px] text-amber-800"><b>แบบอย่างง่ายยังไม่เปิดส่งจริง</b> — ใบนี้บันทึกเป็น &ldquo;สำเร็จ&rdquo; ซึ่งรับของเข้าคลังทันทีและยกเลิกจากที่นี่ไม่ได้ · ใช้ <a href="/core/purchases/new" className="underline">สร้างใบสั่งซื้อแบบปกติ</a> แทน</span>
             : !dryOk && <span className="text-[12.5px] text-gray-500">{okDry === '' ? 'ต้องกดทดลองส่งให้ผ่านก่อน' : 'เนื้อหาเปลี่ยนหลังทดลองส่ง — ต้องทดลองใหม่'}</span>}
       </div>
+      )}
 
+      {/* โซนบรรทัดเตือน (คลาส CEO 1206-080900 · 6 ธ.ค.) — กล่อง = ตัวบรรทัด */}
+      <div data-zone={เหมือนZORT ? 'บรรทัดเตือนใบซื้อส่งแล้วแก้ไม่ได้ (CEO 1206-080900 · 6 ธ.ค.)' : undefined} className={เหมือนZORT ? 'w-fit' : ''}>
       <ZortLookFold tone="amber" สรุป="⚠️ ใบสั่งซื้อที่ส่งแล้วแก้ผ่านระบบไม่ได้ ทำให้ถูกตั้งแต่แรก">
       <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
         เลขอ้างอิง <b>{ref}</b> สร้างครั้งเดียวตอนเปิดหน้า ใช้เป็นตัวกันส่งซ้ำ — อยากสร้างใบใหม่ให้เปิดหน้านี้ใหม่ ·
@@ -483,6 +504,7 @@ function NewPurchaseOrderInner() {
         ระหว่างนี้ถือว่า <b>ทำใบให้ถูกตั้งแต่แรก</b>
       </p>
       </ZortLookFold>
+      </div>
     </div>
   )
 }
