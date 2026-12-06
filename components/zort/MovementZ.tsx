@@ -56,11 +56,19 @@ export default function MovementZ({ days, warehouse }: { days: number; warehouse
   return (
     <div>
       {/* ป้ายขอบเขต (เห็นเสมอ): ตัวเลขนับคนละฐานกับ ZORT บางส่วน — ข้อความมาจาก scope ของท่อ ไม่เขียนเอง */}
+      {warehouse ? (
       <p className="text-[11.5px] text-amber-800 px-4 md:px-5 pt-1 leading-relaxed">
-        ⚠️ {warehouse ? <><b>คลัง {warehouse}</b>{ข้อมูล?.scope['คลัง'] ? ` (${ข้อมูล.scope['คลัง']})` : ''} · </> : <><b>ร้าน z1 เท่านั้น</b> (ตารางสินค้า/ราคา/คงเหลือเป็นของร้าน z1 — ไม่รวมร้านอื่น) · </>}เข้า = {ข้อมูล?.scope['เข้า'] ?? 'ใบซื้อเท่านั้น'} · ออก = {ข้อมูล?.scope['ออก'] ?? 'ใบขายเท่านั้น'}
-        {ข้อมูล?.asOf ? <> · คงเหลือ ณ {เวลาไทย(ข้อมูล.asOf)}</> : null}
-        {ข้อมูล?.skuMissing ? <> · มี {fmtNum(ข้อมูล.skuMissing)} บรรทัดขายที่ไม่มีรหัสสินค้า ไม่อยู่ในตาราง</> : null}
-      </p>
+          ⚠️ {warehouse ? <><b>คลัง {warehouse}</b>{ข้อมูล?.scope['คลัง'] ? ` (${ข้อมูล.scope['คลัง']})` : ''} · </> : <><b>ร้าน z1 เท่านั้น</b> (ตารางสินค้า/ราคา/คงเหลือเป็นของร้าน z1 — ไม่รวมร้านอื่น) · </>}เข้า = {ข้อมูล?.scope['เข้า'] ?? 'ใบซื้อเท่านั้น'} · ออก = {ข้อมูล?.scope['ออก'] ?? 'ใบขายเท่านั้น'}
+          {ข้อมูล?.asOf ? <> · คงเหลือ ณ {เวลาไทย(ข้อมูล.asOf)}</> : null}
+          {ข้อมูล?.skuMissing ? <> · มี {fmtNum(ข้อมูล.skuMissing)} บรรทัดขายที่ไม่มีรหัสสินค้า ไม่อยู่ในตาราง</> : null}
+        </p>
+      ) : (
+        /* 📐 6 ธ.ค. ภาพรวม: ZORT ไม่มีบรรทัดนี้ ⇒ เหลือบรรทัดเดียว (คำเตือนยังเห็น) · รายละเอียดขอบเขตอยู่หลัง ⓘ */
+        <p className="text-[11.5px] text-amber-800 px-4 md:px-5 -mt-1 whitespace-nowrap overflow-hidden text-ellipsis"
+          title={`ตารางสินค้า/ราคา/คงเหลือเป็นของร้าน z1 — ไม่รวมร้านอื่น · เข้า = ${ข้อมูล?.scope['เข้า'] ?? 'ใบซื้อเท่านั้น'} · ออก = ${ข้อมูล?.scope['ออก'] ?? 'ใบขายเท่านั้น'} · ลำดับ = ใกล้เคียงจอ ZORT (sort=recent) ไม่ใช่ลำดับเป๊ะ · สินค้าชุด/โซ่ตัดแบ่ง ZORT นับต่างจากเรา`}>
+          ⚠️ <b>ร้าน z1 เท่านั้น</b> · ลำดับใกล้เคียง ZORT{ข้อมูล?.asOf ? <> · คงเหลือ ณ {เวลาไทย(ข้อมูล.asOf)}</> : null}{ข้อมูล?.skuMissing ? <> · {fmtNum(ข้อมูล.skuMissing)} บรรทัดไม่มีรหัส</> : null} <span className="text-gray-400">ⓘ</span>
+        </p>
+      )}
       {เหตุ ? (
         <p className="px-4 md:px-5 py-4 text-[12.5px] text-amber-800">⚠️ <b>ยังดึงตารางไม่ได้</b> — {เหตุ} · ไม่ใช่ว่าไม่มีความเคลื่อนไหว</p>
       ) : !ข้อมูล ? (
@@ -93,24 +101,24 @@ export default function MovementZ({ days, warehouse }: { days: number; warehouse
             </tbody>
             </>) : (<>
             <thead>
-              <tr className="border-y border-[#e8ecf8]">
-                <th className={`${TH} text-left pl-5`}>รหัสสินค้า</th><th className={`${TH} text-left`}>ชื่อสินค้า</th>
+              <tr className="bg-[#eef0f4] [&>th]:h-[44px] [&>th]:font-medium [&>th]:text-[#3e3e3e]">
+                <th className={`${TH} text-left pl-2`}>รหัสสินค้า</th><th className={`${TH} text-left`}>ชื่อสินค้า</th>
                 <th className={`${TH} text-right text-[#4165ed]`}>เข้า</th><th className={`${TH} text-right`}>ราคาซื้อรวม</th>
                 <th className={`${TH} text-right text-[#4165ed]`}>ออก</th><th className={`${TH} text-right`}>ราคาขายรวม</th>
                 <th className={`${TH} text-right text-[#4165ed]`}>เปลี่ยนแปลง</th><th className={`${TH} text-right pr-5`}>คงเหลือ</th>
               </tr>
             </thead>
             <tbody>
-              {ข้อมูล.rows.map((r) => (
-                <tr key={r.sku} className="border-b border-[#e8ecf8] last:border-0 align-top">
-                  <td className="py-[9px] px-2 pl-5 text-[#4165ed] whitespace-nowrap">{r.sku}</td>
-                  <td className="py-[9px] px-2 max-w-[300px]">{r.name}</td>
+              {ข้อมูล.rows.map((r, k) => (
+                <tr key={r.sku} className={`align-top [&>td]:!py-[8px] ${k % 2 ? 'bg-[#f7f8fa]' : ''}`}>
+                  <td className="py-[9px] px-2 text-[#4165ed] whitespace-nowrap">{r.sku}</td>
+                  <td className="py-[9px] px-2 w-[340px] max-w-[340px] text-[#4165ed]">{r.name}</td>
                   <td className="py-[9px] px-2 text-right">{เลข(r.inQty)}</td>
                   <td className="py-[9px] px-2 text-right">{เงิน(r.inAmount)}</td>
                   <td className="py-[9px] px-2 text-right">{เลข(r.outQty)}</td>
                   <td className="py-[9px] px-2 text-right" title="ออก × ราคาขายสินค้าตอนนี้ (สูตรเดียวกับ ZORT)">{เงิน(r.outAmount)}</td>
-                  <td className="py-[9px] px-2 text-right">{เลข(r.change)}</td>
-                  <td className="py-[9px] px-2 pr-5 text-right text-[#13af82]">{เลข(r.balance)}</td>
+                  <td className="py-[9px] px-2 text-right font-semibold">{เลข(r.change)}</td>
+                  <td className="py-[9px] px-2 text-right font-semibold text-[#13af82]">{เลข(r.balance)}</td>
                 </tr>
               ))}
             </tbody>
