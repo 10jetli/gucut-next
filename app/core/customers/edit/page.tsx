@@ -60,11 +60,11 @@ function เนื้อ() {
           ))}
         </nav>
         <div className="flex-1 min-w-0 bg-white rounded-r-[6px]">
-          <p className="h-[36px] px-[30px] flex items-center text-[14px] text-[#3e3e3e] border-b border-[#e9ecef]">{แท็บที่เปิด}</p>
+          <p className="h-[40px] mt-[3px] px-[30px] flex items-center text-[16px] text-[#3e3e3e] border-b border-[#e9ecef]">{แท็บที่เปิด}</p>
           {แท็บที่เปิด !== 'ข้อมูล' ? (
             <p className="px-[30px] py-10 text-[13px] text-[#868e96]">แท็บ{แท็บที่เปิด}ของ ZORT — ท่อยังไม่ส่งข้อมูลส่วนนี้ · {เหตุ}</p>
           ) : (
-          <div className="pl-[15px] pr-[30px] pt-[18px] pb-[40px]">
+          <div className="pl-[15px] pr-[30px] pt-[11px] pb-[40px]">
             <p className="flex items-center gap-[10px] ml-[18px] mt-[9px] text-[20px] font-semibold text-[#3e3e3e] mb-[5px]">{/* 6 ธ.ค. ภาพ ZORT: หัวการ์ดขวา 18 ลง 9 · ไอคอนอาคาร */}
               <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] flex items-center justify-center"><ไอคอนZ k="🏢" size={17} color="#4165ed" /></span>ข้อมูล
             </p>
