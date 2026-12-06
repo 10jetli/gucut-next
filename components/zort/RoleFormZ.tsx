@@ -32,6 +32,7 @@ function ตัวเลือก({ ป้าย, ชนิด = 'radio', เล
   )
 }
 
+/* 6 ธ.ค. วัดตำแหน่งหัวหมวด ZORT เทียบของเรา: หมวดมีกล่องสั้น ~2px ⇒ ช่องล่าง 19 · แถววิทยุมีป้ายกลุ่ม (5 แถว/หมวด) เกิน ~0.5/แถว ⇒ 26.5 */
 /** กล่องสิทธิ์ย่อยของหมวด — กลุ่ม (ป้ายซ้าย x471 + ตัวเลือกขวา x592) เรียงตาม ZORT */
 function กล่องย่อย({ หัว: ชื่อหัว, แถว, ติ๊ก, เหตุ }: { หัว: string; แถว: แถวย่อยZ[]; ติ๊ก: boolean; เหตุ: string }) {
   const ชุด: ReactNode[] = []
@@ -41,14 +42,14 @@ function กล่องย่อย({ หัว: ชื่อหัว, แถ�
     const เลือก = ติ๊ก && (r.ชนิด === 'ติ๊ก' || วิทยุแรกของกลุ่ม) /* ทั้งหมด = ติ๊กทุกช่อง · วิทยุเลือกตัวแรก (แสดงทั้งหมด) แบบ ZORT */
     if (r.ชนิด === 'วิทยุ') วิทยุแรกของกลุ่ม = false
     if (r.ขวา) {
-      ชุด.push(<div key={i} className="flex h-[27px]"><span className="w-[105px] ml-[2px] text-[14px] font-medium text-[#3e3e3e] leading-[23px]">{ป้ายกลุ่ม ?? ''}</span>{/* 6 ธ.ค. ภาพ ZORT: ป้ายกลุ่ม x486 · วิทยุ x593 (ของเรา 482/605) */}<ตัวเลือก ป้าย={r.ป้าย} ชนิด="radio" เลือก={เลือก} เหตุ={เหตุ} /></div>)
+      ชุด.push(<div key={i} className="flex h-[26.5px]"><span className="w-[105px] ml-[2px] text-[14px] font-medium text-[#3e3e3e] leading-[23px]">{ป้ายกลุ่ม ?? ''}</span>{/* 6 ธ.ค. ภาพ ZORT: ป้ายกลุ่ม x486 · วิทยุ x593 (ของเรา 482/605) */}<ตัวเลือก ป้าย={r.ป้าย} ชนิด="radio" เลือก={เลือก} เหตุ={เหตุ} /></div>)
       ป้ายกลุ่ม = null
     } else {
       ชุด.push(<div key={i} className={`h-[27px] ${r.ย่อย ? 'pl-[30px]' : ''}`}><ตัวเลือก ป้าย={r.ป้าย} ชนิด={r.ชนิด === 'ติ๊ก' ? 'checkbox' : 'radio'} เลือก={เลือก} เหตุ={เหตุ} /></div>)
     }
   })
   return (
-    <div className="border border-[#dee2e6] rounded-[4px] px-[12px] pt-[10px] pb-[12px] mt-[10px] first:mt-0">
+    <div className="border border-[#dee2e6] rounded-[4px] px-[12px] pt-[8px] pb-[14px] mt-[10px] first:mt-0">
       <p className="text-[14px] leading-[24px] text-[#868e96]">{ชื่อหัว}</p>
       {ชุด}
     </div>
@@ -72,11 +73,11 @@ export default function RoleFormZ({ หัวเรื่อง, ชื่อส
             <input disabled readOnly value={ชื่อสิทธิ์} title={เหตุ} className={`w-[330px] h-[40px] border border-[#ced4da] rounded-[4px] px-3 text-[14px] cursor-not-allowed ${ชื่อสิทธิ์ ? 'bg-[#e9ecef]' : 'bg-white'}`} />
           </div>
           <div className={ชื่อสิทธิ์ || เต็ม ? 'mt-[31px]' : 'mt-[47px]'}><หัว รูป="👁">กำหนดสิทธิ์ต่างๆ</หัว></div>
-          <div className="mt-[2px]">
+          <div className="mt-0">
             {ผังสิทธิ์ZORT.map((หมวด, i) => {
               const ที่สาม = ตัวเลือกที่สาม[หมวด.ชื่อ]
               return (
-                <div key={หมวด.ชื่อ} className={`relative pt-[20px] ${เต็ม && หมวด.กล่อง.length ? 'pb-[17px]' : 'pb-[24px]'} ${i < ผังสิทธิ์ZORT.length - 1 ? 'border-b border-[#e9ecef]' : ''}`}>
+                <div key={หมวด.ชื่อ} className={`relative pt-[20px] ${เต็ม && หมวด.กล่อง.length ? 'pb-[19px]' : 'pb-[24px]'} ${i < ผังสิทธิ์ZORT.length - 1 ? 'border-b border-[#e9ecef]' : ''}`}>
                   <span className="absolute -left-[31px] top-[20px] w-[223px] pr-[15px] text-right text-[16px] font-medium text-[#3e3e3e] leading-[23px]">{หมวด.ชื่อ}</span>
                   <div className="flex gap-[30px] pl-[207px] h-[23px]">
                     <ตัวเลือก ป้าย="ไม่มี" เลือก={!เต็ม && !!ค่าตั้งต้นไม่มี} เหตุ={เหตุ} ดูปิด={ดูปิด} />
@@ -93,7 +94,7 @@ export default function RoleFormZ({ หัวเรื่อง, ชื่อส
             })}
           </div>
           <button type="button" disabled title={เหตุ}
-            className={`ml-[207px] mt-[21px] w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed ${ดูปิด ? 'opacity-60' : ''}`}>บันทึก</button>
+            className={`ml-[207px] mt-[10px] w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed ${ดูปิด ? 'opacity-60' : ''}`}>บันทึก</button>
         </div>
       </div>
     </div>
