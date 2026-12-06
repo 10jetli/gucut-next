@@ -13,7 +13,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 
 const เหตุ = 'รายการซื้อเป็นของ ZORT — แก้จากจอนี้ไม่ได้ (ต้องแก้ที่ ZORT) · จอนี้ไม่ส่งอะไรเข้า ZORT'
-const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[13px] text-[#3e3e3e] placeholder:text-[#adb5bd] cursor-not-allowed'
+const ช่อง = 'h-[40px] border border-[#adb5bd] rounded-[4px] bg-white px-3 text-[13px] text-[#3e3e3e] placeholder:text-[#adb5bd] cursor-not-allowed'
 interface Line { sku?: string; name?: string; qty?: number; price?: number; unit?: string | null }
 interface Resp { number?: string; vendor?: string | null; poDate?: string | null; note?: string | null; amount?: number; lines?: Line[]; error?: string; skip?: string; duplicate?: boolean }
 const เงิน = (n?: number | null) => (typeof n === 'number' ? n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—')
