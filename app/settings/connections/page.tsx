@@ -328,8 +328,8 @@ export default function ConnectionsRegistryPage() {
           {/* 🔴 บรรทัดนี้คือสิ่งที่ทำให้จอนี้มีค่ากว่า "ยังไม่มีจอ" — มันคือรายการงานที่เหลือ */}
           {แสดงเต็ม && <ZortLookFold
             เปิดไว้={หลุด.length > 0 || (data.timedOut ?? 0) > 0 || !!data.tokenRefresh?.resultError}
-            tone={หลุด.length > 0 ? 'amber' : 'gray'}
-            สรุป={หลุด.length > 0 ? '⚠️ มีการเชื่อมต่อหลุดเพราะ token หมดอายุ' : 'ⓘ ผลการตรวจการเชื่อมต่อรอบล่าสุด'}>
+            tone={หลุด.length > 0 || data.tokenRefresh?.resultError ? 'amber' : 'gray'}
+            สรุป={หลุด.length > 0 ? '⚠️ มีการเชื่อมต่อหลุดเพราะ token หมดอายุ' : data.tokenRefresh?.resultError ? '⚠️ ต่ออายุ token ไม่สำเร็จ — ดูรายละเอียดข้างใน' : 'ⓘ ผลการตรวจการเชื่อมต่อรอบล่าสุด'}>
           <div className="text-[12.5px] text-gray-700 bg-gray-50 border border-gray-200 rounded-md px-3.5 py-2.5 mb-3 leading-relaxed">
             ทุกบรรทัดในจอนี้<b>มาจากการยิงของจริง</b> ไม่มีบรรทัดไหนเขียนตายตัว
             {data.checkedAt && <> · ตรวจเมื่อ {new Date(data.checkedAt).toLocaleString('th-TH')}</>}

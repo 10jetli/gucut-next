@@ -354,7 +354,14 @@ export function เลขหรือไม่รู้(ค่า: unknown): num
   if (ค่า === null || ค่า === undefined) return null
   if (typeof ค่า === 'boolean' || typeof ค่า === 'object') return null
   if (typeof ค่า === 'string' && ค่า.trim() === '') return null
-  /* 6 ธ.ค. 2569: รับ '1,234' ด้วย (เดิมอยู่ใน แปลงเลข() ของ components/zort — รวมเหลือตัวเดียว ตาม CEO) */
-  const n = Number(typeof ค่า === 'string' ? ค่า.replace(/,/g, '').trim() : ค่า)
+  /* 6 ธ.ค. 2569: รับ '1,234' ด้วย (เดิมอยู่ใน แปลงเลข() ของ components/zort — รวมเหลือตัวเดียว ตาม CEO)
+     ⚠️ ตัดจุลภาคเฉพาะรูปหลักพันที่ถูก (1,234 · 12,345.5) — '1,2,3' / '1,,5' = ไม่รู้ (ผู้ตรวจ 1456) */
+  let ดิบ: unknown = ค่า
+  if (typeof ค่า === 'string' && ค่า.includes(',')) {
+    const t = ค่า.trim()
+    if (!/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) return null
+    ดิบ = t.replace(/,/g, '')
+  }
+  const n = Number(ดิบ) // coerce-ok: ตัวแปลงกลางเอง — null/ว่าง/object/boolean ถูกคัดออกด้านบนแล้ว
   return Number.isFinite(n) ? n : null
 }

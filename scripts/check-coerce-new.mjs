@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* กัน "ไม่รู้ค่า แต่จอขึ้น 0/ไม่มี" ตัวใหม่ — ดู **เฉพาะบรรทัดที่เพิ่ม** ใน app/ + components/
+/* กัน "ไม่รู้ค่า แต่จอขึ้น 0/ไม่มี" ตัวใหม่ — ดู **เฉพาะบรรทัดที่เพิ่ม** ใน app/ + components/ + lib/ (lib เพิ่มตามผู้ตรวจ 1456)
  * (CEO 6 ธ.ค. 2569: สถิติผู้ตรวจ 103 รอบ คลาสนี้โดนติ ~58 ครั้ง 35 รอบ ทุกวัน · ตัวช่วยที่ถูกมีอยู่แล้วแต่ไม่มีใครใช้
  *  ⇒ ผิดซ้ำต้องแก้ที่ระบบ ไม่ใช่เพิ่มคำสั่ง)
  *
@@ -65,7 +65,7 @@ if (process.argv.includes('--self-test')) {
 }
 
 const BASE = process.argv.slice(2).find((a) => !a.startsWith('--')) || 'HEAD~1'
-const r = spawnSync('git', ['diff', '-U0', '--no-color', `${BASE}..HEAD`, '--', 'app', 'components'], { encoding: 'utf8', maxBuffer: 64 << 20 })
+const r = spawnSync('git', ['diff', '-U0', '--no-color', `${BASE}..HEAD`, '--', 'app', 'components', 'lib'], { encoding: 'utf8', maxBuffer: 64 << 20 })
 if (r.status !== 0) { console.error(`❌ check-coerce-new: git diff ${BASE}..HEAD ไม่สำเร็จ — ${r.stderr.trim()}`); process.exit(2) }
 
 const เจอ = []
