@@ -102,7 +102,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
     return { เดือน, ชุด }
   }, [แถว, กรอง, ชื่อแสดง, เส้นครบ, ลำดับตาย])
 
-  const W = 560, H = 312, L = 50, R = 0, T = 67, B = 52 /* 6 ธ.ค. ภาพ ZORT BranchReport: พื้นที่กราฟขวาสุด x548 · 1M y132 · 0 y316 */ /* 5 ธ.ค.: ป้ายเส้นขึ้น 23 (ภาพ REA ป้าย y376 · เส้น 1M y402) — ระยะกราฟเดิม */
+  const W = 560, H = 312, L = 50, R = 0, T = 65, B = 51.5 /* 7 ธ.ค. 01:3x: วัดพิกเซลจริง เส้นบน 404→402 · ฐาน 585.5→586 (svg ถูกย่อ ×0.94) · 6 ธ.ค. ภาพ ZORT BranchReport: พื้นที่กราฟขวาสุด x548 · 1M y132 · 0 y316 */ /* 5 ธ.ค.: ป้ายเส้นขึ้น 23 (ภาพ REA ป้าย y376 · เส้น 1M y402) — ระยะกราฟเดิม */
   const ต่อหน้า = 4
   /* ผู้ตรวจ 1621 ข้อ 5: ป้ายเส้นห้ามชนปุ่มเลื่อนหน้า ⇒ แบ่งหน้าตามความกว้างจริง (ไม่เกิน 4 ต่อหน้า และไม่เกินพื้นที่ซ้ายของปุ่ม)
      พื้นที่ = W − L − 5 − 75 (ปุ่มเลื่อนหน้ากิน ~65 + ช่องไฟ 10) · ป้ายเดียวที่ยาวเกินพื้นที่ยังได้หน้าของตัวเอง (ชื่อตัดที่ 12 ตัวแล้ว) */
@@ -182,15 +182,15 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             </svg>
           )}
           {/* ภาพ REA 1 ธ.ค.: ใต้กราฟ ซ้าย = ไอคอนชนิดกราฟ · ขวา = กลุ่มปุ่มช่วงเวลา · ท่อส่งยอดเป็นรายเดือนเท่านั้น ⇒ เดือนใช้ได้ ที่เหลือปิดพร้อมเหตุ */}
-          <div className="flex items-center justify-between mt-[24px] xl:-mr-[9px]">{/* 7 ธ.ค. 01:2x ภาพคู่ BranchReport: การ์ดกราฟสูงเกิน 6 ⇒ 30→24 */}{/* 6 ธ.ค.: svg สูงขึ้น 8 (ช่วงเวลา) ⇒ mt 28→21 · 5 ธ.ค. วัดภาพ REA คลัง: หัวการ์ด→ป้ายเส้น 63 · ป้ายแกนเวลา→แถวปุ่ม 66 · การ์ด 280–705 (สูง 425) */}
+          <div className="flex items-center justify-between mt-[23px] xl:-mr-[9px]">{/* 7 ธ.ค. 01:2x ภาพคู่ BranchReport: การ์ดกราฟสูงเกิน 6 ⇒ 30→24 */}{/* 6 ธ.ค.: svg สูงขึ้น 8 (ช่วงเวลา) ⇒ mt 28→21 · 5 ธ.ค. วัดภาพ REA คลัง: หัวการ์ด→ป้ายเส้น 63 · ป้ายแกนเวลา→แถวปุ่ม 66 · การ์ด 280–705 (สูง 425) */}
             <div className="flex items-center gap-1">
-              <span className="w-7 h-7 grid place-items-center" title="กราฟเส้น"><ไอคอนZ k="↗" size={16} color="#4165ed" /></span>
-              <span className="w-7 h-7 grid place-items-center opacity-40 cursor-not-allowed" title="กราฟแท่ง — ยังไม่มีในแท็บนี้"><ไอคอนZ k="▥" size={16} color="#4165ed" /></span>
+              <span className="w-7 h-7 grid place-items-center" title="กราฟเส้น"><ไอคอนZ k="↗" size={20} color="#4165ed" /></span>
+              <span className="w-7 h-7 grid place-items-center opacity-40 cursor-not-allowed" title="กราฟแท่ง — ยังไม่มีในแท็บนี้"><ไอคอนZ k="▥" size={20} color="#4165ed" /></span>
             </div>
             <div className="flex">
               {['วัน', 'เดือน', 'ไตรมาส', 'ปี'].map((t) => (
                 <button key={t} type="button" disabled={t !== 'เดือน'} title={t === 'เดือน' ? undefined : `ท่อส่งยอดแยก${แกน === 'warehouse' ? 'คลัง' : 'ช่องทาง'}เป็นรายเดือนเท่านั้น`}
-                  className={`font-['Boon',sans-serif] text-[12px] px-[9px] h-[28px] bg-white border border-[#ced4da] -ml-px first:ml-0 first:rounded-l last:rounded-r text-[#3e3e3e] disabled:cursor-not-allowed ${t === 'เดือน' ? 'underline' : ''}`}>{t}</button>
+                  className={`font-['Boon',sans-serif] text-[12px] px-[10px] h-[29px] bg-white border border-[#ced4da] -ml-px first:ml-0 first:rounded-l last:rounded-r text-[#3e3e3e] disabled:cursor-not-allowed ${t === 'เดือน' ? 'underline' : ''}`}>{t}</button>
               ))}
             </div>
           </div>
