@@ -15,6 +15,12 @@ import { เหมือนZORT } from '@/lib/โหมดเหมือนzort
 /** 📐 กราฟรายคลัง/ช่องทางของ ZORT = **ยอดก่อน VAT** (CEO ใบ 1206-153152 ยิงจริง: ÷1.07 ตรงทั้ง 4 เดือน · ZORT นับ Pending ด้วย)
  *  ⚠️ ค่าประมาณ: ท่อยังไม่มี VAT รายใบ ⇒ ใบที่ไม่คิด VAT จะคลาดเล็กน้อย · ใช้กับเส้นกราฟเท่านั้น ห้ามใช้กับการ์ดยอดขาย (การ์ดรวม VAT พิสูจน์แล้ว) */
 const ตัวหารVATกราฟ = เหมือนZORT ? 1.07 : 1
+const ไม่มีรายชื่อ: readonly string[] = []
+/** ลำดับช่องทางการขายของ ZORT — อ่านตรงตัวจากคำตอบ GET /Dashboard/GetJsonSalesChart?type=5 (6 ธ.ค. 2569 · CEO ใบ 1206-155551)
+ *  = ลำดับรายการช่องทางในตั้งค่า ZORT (ไม่ใช่ตามยอด) · มีช่องยอด 0 ด้วย ⇒ ZORT เพิ่ม/ลบช่องทางเมื่อไหร่ต้องอ่านใหม่ */
+export const ลำดับช่องทางZORT: readonly string[] = ['Facebook', 'LINE', 'Instagram', 'Agent', 'Lazada-gucut', 'Shopee-gucut', 'Facebook เลื่อยยนต์ gucut newwave', 'WooCommerce', 'Line OA @gucut1', 'POS', 'TIKTOK', 'Shopify', 'Shopify-zort', 'ขายหน้าร้าน', 'gucut', '🔮GUCUT.COM']
+/** ตัดชื่อป้ายเส้น 12 ตัวอักษร นับเป็น code point (ผู้ตรวจ 1556: เดิมนับ UTF-16 ไม่ตรงกับตัววัดความกว้าง) */
+const ตัดชื่อ = (t: string) => { const a = Array.from(t); return a.length > 12 ? `${a.slice(0, 12).join('')}…` : t }
 /** ความกว้างป้ายเส้นโดยประมาณ (หน่วย viewBox) — ZORT วางป้ายต่อกันตามความยาวชื่อ (ภาพ BranchReport/MKPReport 6 ธ.ค.)
  *  ตัวละตินใหญ่ ~8 เล็ก/เลข ~5.8 · ตัวไทยฐาน ~6.6 · สระ/วรรณยุกต์บนล่างไม่กินที่ · บวกเส้น+วง+ช่องไฟ 49 (เทียบภาพ: โกดัง 75 · KLD 70 · Shopee-gucut 120) */
 const กว้างป้าย = (t: string) => 49 + Array.from(t).reduce((a, c) => a + (/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(c) ? 0 : /[\u0E00-\u0E7F]/.test(c) ? 6.6 : /[A-Z]/.test(c) ? 8 : 5.8), 0)
@@ -22,14 +28,17 @@ const กว้างป้าย = (t: string) => 49 + Array.from(t).reduce((a,
 export interface ChanRow { name: string; sales: number; orders: number }
 type เดือนแถว = { month: string; channel: string; orders: number; amount: number }
 
-const สี = ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa', '#ef7d32', '#6b7280']
+/* 6 ธ.ค. อ่านสีเส้นจาก DOM ZORT /Dashboard/SaleschannelReport (ดูอย่างเดียว): วนรอบ 7 สี (ตัวที่ 6–7 ซ้ำกันจริงใน ZORT) */
+const สี = เหมือนZORT ? ['#97adfd', '#ff8373', '#2f8dde', '#ffda83', '#ffa3ca', '#9bd1ff', '#9bd1ff'] : ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa', '#ef7d32', '#6b7280']
 const เดือนไทย = (ym: string) => `${['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][Number(ym.slice(5, 7))] ?? ym}/${Number(ym.slice(0, 4)) + 543}`
 const ย่อ = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(0)}K` : String(v))
 
 /* store ว่าง = ไม่ส่งพารามิเตอร์ (ทุกร้าน) — แท็บคลังใช้ขอบเขตเดียวกับตารางคลัง (orderfacets&warehouses=1 ไม่ส่ง store) */
-export default function ChannelSalesZ({ from, to, store, chans, กรอง, หัว, ตาราง, ส่งออก, แกน = 'channel', ชื่อ, เส้นครบ }: {
-  /** รหัสเส้นที่ต้องวาดเสมอ แม้ไม่มียอด (เป็น 0 ทุกเดือน แบบ ZORT) — แท็บคลังส่งรายชื่อคลังทั้งหมด */
-  เส้นครบ?: string[]
+export default function ChannelSalesZ({ from, to, store, chans, กรอง, หัว, ตาราง, ส่งออก, แกน = 'channel', ชื่อ, เส้นครบ = ไม่มีรายชื่อ, ลำดับตาย = false }: {
+  /** รหัสเส้นที่ต้องวาดเสมอ แม้ไม่มียอด (เป็น 0 ทุกเดือน แบบ ZORT) — แท็บคลังส่งรายชื่อคลังทั้งหมด · แท็บช่องทางส่งลำดับ 16 ช่องของ ZORT */
+  เส้นครบ?: readonly string[]
+  /** true = เรียงเส้นตามลำดับใน เส้นครบ (ZORT ช่องทาง: ลำดับตั้งค่า ไม่ใช่ตามยอด) · false = เรียงตามยอด */
+  ลำดับตาย?: boolean
   from: string; to: string; store: string
   /** แถวช่องทางที่จอแสดง (กรองแล้ว เช่นเฉพาะมาร์เก็ตเพลส) */
   chans: ChanRow[]
@@ -75,13 +84,15 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
     const rows = (แถว ?? []).filter((r) => (กรอง ? กรอง(r.channel) : true))
     const เดือน = Array.from(new Set(rows.map((r) => r.month))).sort()
     const ยอดช่อง = new Map<string, number>()
-    rows.forEach((r) => ยอดช่อง.set(r.channel, (ยอดช่อง.get(r.channel) ?? 0) + (Number(r.amount) || 0)))
+    rows.forEach((r) => ยอดช่อง.set(r.channel, (ยอดช่อง.get(r.channel) ?? 0) + (Number(r.amount) || 0) / ตัวหารVATกราฟ)) // coerce-ok: ผลรวมเส้นกราฟ — orderfacets ส่ง amount เป็นตัวเลขเสมอ (แถวที่ท่อไม่ส่งรายเดือนถูกตีกลับด้านบนแล้ว)
     /* เส้นที่ไม่มียอดในช่วงนี้ยังต้องอยู่ (ZORT วาด 0) — เติมจากรายชื่อ ไม่ใช่จากยอด */
-    for (const c of เส้นครบ ?? []) if (!ยอดช่อง.has(c)) ยอดช่อง.set(c, 0)
-    const ชื่อเรียง = Array.from(ยอดช่อง.entries()).sort((a, b) => b[1] - a[1]).map(([n]) => n)
-    const ชุด = ชื่อเรียง.map((n, i) => ({ n: ชื่อแสดง(n), สี: สี[i % สี.length], ค่า: เดือน.map((m) => rows.filter((r) => r.channel === n && r.month === m).reduce((a, r) => a + (Number(r.amount) || 0), 0) / ตัวหารVATกราฟ) }))
+    for (const c of เส้นครบ) if (!ยอดช่อง.has(c)) ยอดช่อง.set(c, 0)
+    const ลำดับใน = (n: string) => { const i = เส้นครบ.indexOf(n); return i < 0 ? เส้นครบ.length : i }
+    const ชื่อเรียง = Array.from(ยอดช่อง.entries())
+      .sort((a, b) => (ลำดับตาย ? ลำดับใน(a[0]) - ลำดับใน(b[0]) : 0) || b[1] - a[1]).map(([n]) => n)
+    const ชุด = ชื่อเรียง.map((n, i) => ({ n: ชื่อแสดง(n), สี: สี[i % สี.length], ค่า: เดือน.map((m) => rows.filter((r) => r.channel === n && r.month === m).reduce((a, r) => a + (Number(r.amount) || 0), 0) / ตัวหารVATกราฟ) })) // coerce-ok: เหมือนบรรทัดผลรวมข้างบน
     return { เดือน, ชุด }
-  }, [แถว, กรอง, ชื่อแสดง, เส้นครบ])
+  }, [แถว, กรอง, ชื่อแสดง, เส้นครบ, ลำดับตาย])
 
   const ต่อหน้า = 4
   const หน้าทั้งหมด = Math.max(1, Math.ceil(ชุด.length / ต่อหน้า))
@@ -91,7 +102,10 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
   const ยอด = Math.ceil(max / ขั้น) * ขั้น
   const x = (i: number) => L + ((W - L - R) * (i + 0.5)) / Math.max(เดือน.length, 1)
   const y = (v: number) => T + (H - T - B) * (1 - v / ยอด)
-  const รวม = chans.reduce((a, c) => a + c.sales, 0)
+  /* ผู้ตรวจ 1556 ข้อ 4: โหมด ZORT ที่ระบุร้าน (แท็บคลัง z1) ⇒ การ์ดยอดขายต้องเป็นขอบเขตเดียวกับกราฟ (ร้านนั้น · รวม VAT) ไม่ใช่ chans ที่รวมทุกร้าน */
+  const รวม = เหมือนZORT && store && แถว
+    ? แถว.filter((r) => (กรอง ? กรอง(r.channel) : true)).reduce((a, r) => a + (Number(r.amount) || 0), 0) // coerce-ok: ผลรวมจาก orderfacets (ตัวเลขเสมอ)
+    : chans.reduce((a, c) => a + c.sales, 0)
 
   return (
     <div className="space-y-[30px]">
@@ -107,9 +121,9 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
           ) : (
             <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-[11px] font-['Lato','Boon',sans-serif]" role="img" aria-label={`กราฟ${หัว}รายเดือน`}>
               {ชุด.slice(หน้า * ต่อหน้า, หน้า * ต่อหน้า + ต่อหน้า).map((s, i, a) => (
-                <g key={s.n} transform={`translate(${L + 5 + a.slice(0, i).reduce((w, q) => w + กว้างป้าย(q.n.length > 12 ? `${q.n.slice(0, 12)}…` : q.n), 0)},39)`}>{/* 6 ธ.ค. ภาพ ZORT: ป้ายเส้นห่างกัน ~72 · เริ่ม x70 */}
+                <g key={s.n} transform={`translate(${L + 5 + a.slice(0, i).reduce((w, q) => w + กว้างป้าย(ตัดชื่อ(q.n)), 0)},39)`}>{/* 6 ธ.ค. ภาพ ZORT: ป้ายเส้นห่างกัน ~72 · เริ่ม x70 */}
                   <line x1={0} x2={22} y1={0} y2={0} stroke={s.สี} strokeWidth={2} /><circle cx={11} cy={0} r={3} fill={s.สี} />
-                  <text x={27} y={4} className="fill-[#212529] text-[14px]">{s.n.length > 12 ? `${s.n.slice(0, 12)}…` : s.n}<title>{s.n}</title></text>
+                  <text x={27} y={4} className="fill-[#212529] text-[14px]">{ตัดชื่อ(s.n)}<title>{s.n}</title></text>
                 </g>
               ))}
               {หน้าทั้งหมด > 1 && (
@@ -125,12 +139,15 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
                   <text x={L - 8} y={y(v) + 4} textAnchor="end" className="fill-[#3e3e3e] text-[13.5px]">{ย่อ(v)}</text>
                 </g>
               ))}
+              {/* CEO ใบ 1206-160800: ตำแหน่งจุดกราฟ = ข้อมูล (สูตร ZORT ตัด VAT รายใบ + วันนับต่าง · คลังเงาไม่มีช่องให้เทียบ) ⇒ โซนเฉพาะกลุ่มเส้น+จุด · แกน ป้าย ลำดับ สี ยังวัดเต็ม */}
+              <g data-zone={เหมือนZORT ? 'เส้นข้อมูลกราฟ — ต่างเฉพาะข้อมูล (CEO ใบ 1206-160800 · 6 ธ.ค.)' : undefined}>
               {ชุด.map((s) => (
                 <g key={s.n}>
                   <path d={s.ค่า.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')} fill="none" stroke={s.สี} strokeWidth={2} />
                   {s.ค่า.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={3} fill={s.สี}><title>{`${s.n} ${เดือนไทย(เดือน[i])}: ${v.toLocaleString('th-TH')} บาท`}</title></circle>)}
                 </g>
               ))}
+              </g>
               {เดือน.map((m, i) => <text key={m} x={x(i)} y={H - B + 18} textAnchor="middle" className="fill-[#212529] text-[13.5px]">{เดือนไทย(m)}</text>)}
               <text x={(L + W - R) / 2} y={H - 6} textAnchor="middle" className="fill-[#212529] text-[13.5px] font-medium italic">ช่วงเวลา</text>
             </svg>

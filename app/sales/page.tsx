@@ -6,7 +6,7 @@
 //    ตัวเลขชุดเดียวกับที่ /core/sales ใช้ จึงเทียบกันได้ตรง ๆ ไม่ใช่คนละแหล่ง
 // รีเฟรชด้วยปุ่มเท่านั้น ไม่มี auto-refresh (กติกาเจ้าของร้าน)
 import { คลาสตัวเลือก } from '@/components/zort/formCtl'
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useMemo } from 'react'
 import Link from 'next/link'
 import { fmtMoney, fmtNum, มิลลิวินาทีจากท่อ, ต้นเดือนย้อนหลังแบบZORT, TH_MONTH_SHORT, วันตัวเลข } from '@/lib/format'
 import Card from '@/components/ui/Card'
@@ -16,6 +16,7 @@ import ExportButton, { ZORT_EXPORT_BTN, ไอคอนไฟล์ } from '@/co
 import ChannelSalesZ from '@/components/zort/ChannelSalesZ'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortLineChart from '@/components/zort/ZortLineChart'
+import { ลำดับช่องทางZORT } from '@/components/zort/ChannelSalesZ'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 import { ยอดขายแบบZORT, type ผลยอดแบบZORT, type แถวใบคืน } from '@/lib/zort-sales-total'
 import LoadingState from '@/components/ui/LoadingState'
@@ -607,6 +608,7 @@ export default function SalesReportPage() {
         ⇒ ใบที่ยังไม่รู้คลัง **ต้องเป็นกองของตัวเอง** ห้ามยัดเข้าคลังไหน ห้ามตัดทิ้ง (ฝั่งท่อกำชับ) */
   /** รายชื่อคลังทั้งหมด (list=warehouses) — กราฟโหมด ZORT วาดทุกคลังจากรายชื่อ ไม่ใช่จากยอด (CEO ใบ 1206-152701) */
   const [whList, setWhList] = useState<{ code: string; name: string }[]>([])
+  const รหัสคลังทั้งหมด = useMemo(() => whList.map((w) => w.code), [whList])
   const [whSales, setWhSales] = useState<{
     code: string; name: string; orders: number; sales: number
     /** 🔴 ใบคืนรายคลัง (ท่อ gucut-web 26cbd2e) — `null` = **อ่านใบคืนไม่ได้ ⇒ ยังไม่รู้** · `0` = อ่านได้และไม่มีใบคืนจริง
@@ -1740,7 +1742,7 @@ export default function SalesReportPage() {
             return เหมือนZORT && report ? (
               <ChannelSalesZ แกน="warehouse" from={report.range.from} to={report.range.to}
                 /* CEO ใบ 1206-152701: ZORT /Dashboard/BranchReport = บัญชี z1 ร้านเดียว (KLD/ANJ อยู่ z2) ⇒ โหมด ZORT ส่ง store=z1 · โหมดปกติรวมทุกร้าน (ต่างโดยตั้งใจ) */
-                store={เหมือนZORT ? 'z1' : ''} เส้นครบ={whList.map((w) => w.code)}
+                store={เหมือนZORT ? 'z1' : ''} เส้นครบ={เหมือนZORT ? รหัสคลังทั้งหมด : undefined}
                 chans={(whSales ?? []).map((w) => ({ name: w.code ? w.name : 'ยังไม่รู้คลัง', sales: w.sales, orders: w.orders }))}
                 ชื่อ={(code) => (code ? whSales?.find((w) => w.code === code)?.name || code : 'ยังไม่รู้คลัง')}
                 หัว="ยอดขายตามคลัง/สาขา"
@@ -1760,6 +1762,8 @@ export default function SalesReportPage() {
           {เหมือนZORT && tab !== 'all' && tab !== 'branch' && report && (
             <ChannelSalesZ from={report.range.from} to={report.range.to} store={ร้านรายงาน}
               chans={shown} กรอง={tab === 'mkt' ? (n: string) => MKT.test(n) : undefined}
+              /* CEO ใบ 1206-155551: แท็บช่องทางเรียงตามลำดับ 16 ช่องของ ZORT (รวมช่องยอด 0) · แท็บ Marketplace ZORT เรียงตามยอด */
+              เส้นครบ={tab === 'chan' ? ลำดับช่องทางZORT : undefined} ลำดับตาย={tab === 'chan'}
               หัว={tab === 'mkt' ? 'ยอดขายตาม Marketplace' : 'ยอดขายตามช่องทางการขาย'}
               ตาราง={(คำค้น) => ตารางช่องทาง(คำค้น ? shown.filter((c) => c.name.toLowerCase().includes(คำค้น)) : shown)}
               ส่งออก={<ExportButton เมนูZORT label={tab === 'mkt' ? 'Export สรุปยอดขายตาม Marketplace ไฟล์ Excel' : 'Export สรุปยอดขายตามช่องทางการขาย ไฟล์ Excel'} spec={{
