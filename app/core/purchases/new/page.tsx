@@ -197,7 +197,7 @@ function NewPurchaseOrderInner() {
           <section className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[19px] shadow-[0_3px_6px_#4165ed1a] grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6">
           <div>
             <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
-            <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภท"><span className="block pt-2 text-[13px]">ซื้อสินค้าเข้า</span></แถวZ>
+            <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภท"><span className="block pt-0 text-[16px] leading-[22px]">ซื้อสินค้าเข้า</span></แถวZ>
             <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รายการ" />
             <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={21} ช่องกว้าง={320} label="วันที่" ชนิด="วันที่" />
             <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={20} ช่องกว้าง={320} label="อ้างอิง" />
@@ -310,7 +310,7 @@ function NewPurchaseOrderInner() {
       </div>
 
       {/* การ์ดข้อมูลการจัดส่งสินค้า (ZORT ใบซื้อมีแค่ วันที่ส่งสินค้า · Tracking No.) — ท่อยังไม่รับ ⇒ ปิด */}
-      <div className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[19px] mt-[30px] shadow-[0_3px_6px_#4165ed1a]">
+      <div className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[19px] xl:!pb-[21px] mt-[30px] shadow-[0_3px_6px_#4165ed1a]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดนี้สูง 184 */}
         <หัวมีไอคอน รูป="🚚">ข้อมูลการจัดส่งสินค้า</หัวมีไอคอน>
         <div className="max-w-[560px]">
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={20} ช่องกว้าง={320} label="วันที่ส่งสินค้า" ชนิด="วันที่" />
@@ -319,23 +319,23 @@ function NewPurchaseOrderInner() {
       </div>
 
       {/* การ์ดการชำระเงิน | คลังสินค้า/สาขา แบบ ZORT — ใบปกติส่งสถานะรอโอน (Pending) · แบบอย่างง่าย (?quick=1) = โอนทันที (Success) ⇒ วิทยุแสดงค่าที่ส่งจริง ปิดไว้ เปลี่ยนที่ลิงก์ สร้างอย่างง่าย */}
-      <div className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[19px] mt-[30px] shadow-[0_3px_6px_#4165ed1a] grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 text-[14px] text-[#3e3e3e]">
+      <div className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[19px] mt-[30px] shadow-[0_3px_6px_#4165ed1a] grid lg:grid-cols-2 xl:grid-cols-[530px_1fr] gap-x-6 text-[16px] text-[#3e3e3e]">{/* 6 ธ.ค. DOM ZORT /Buy/Add: การ์ดนี้ Boon 16 · บรรทัดอธิบาย 14 กว้าง 315 */}
         <div>
           <หัวมีไอคอน รูป="฿">การชำระเงิน</หัวมีไอคอน>
           <div className="grid grid-cols-[162px_1fr] gap-x-3">
-            <span className="text-[13px]">การชำระเงิน</span>
+            <span className="font-medium">การชำระเงิน</span>
             <div>
               <p>{quick && paid.trim() ? <>จ่ายแล้ว {paid} ({paymentMethod || 'ยังไม่ระบุวิธี'}) — กรอกในกล่องสีเหลืองด้านบน</> : 'ไม่มี'}</p>
               <button type="button" disabled title="เพิ่มการชำระเงิน — ใบปกติยังส่งการจ่ายไม่ได้ · ใช้ สร้างอย่างง่าย (กล่องสีเหลือง) ถ้าจ่ายแล้ว"
                 className="mt-[10px] h-[28px] w-[150px] border border-[#3e3e3e] rounded-[4px] bg-white text-[12px] cursor-not-allowed">เพิ่มการชำระเงิน</button>
-              <p className="mt-[10px] text-[12px] text-[#868e96] max-w-[320px]">ใช้สำหรับบันทึกการชำระเงิน เพื่อแสดงสถานะการชำระเงินของรายการซื้อ</p>
+              <p className="mt-[10px] text-[14px] leading-[20px] text-[#868e96] max-w-[315px]">ใช้สำหรับบันทึกการชำระเงิน เพื่อแสดงสถานะการชำระเงินของรายการซื้อ</p>
             </div>
           </div>
         </div>
         <div>
           <หัวมีไอคอน รูป="▦">คลังสินค้า/สาขา</หัวมีไอคอน>
-          <div className="grid grid-cols-[154px_1fr] gap-x-3" title={`ค่าที่ส่งให้ ZORT: ${quick ? 'Success (โอนทันที)' : 'Pending (รอโอน)'} · คลังที่รับของ ${เหตุช่องใบซื้อ}`}>
-            <span className="text-[13px]">การโอนสินค้า</span>
+          <div className="grid grid-cols-[154px_1fr] xl:grid-cols-[184px_1fr] gap-x-3" title={`ค่าที่ส่งให้ ZORT: ${quick ? 'Success (โอนทันที)' : 'Pending (รอโอน)'} · คลังที่รับของ ${เหตุช่องใบซื้อ}`}>
+            <span className="font-medium">การโอนสินค้า</span>
             <div>
               <label className="flex items-center gap-2"><input type="radio" disabled checked={!quick} readOnly className="w-[13px] h-[13px]" />รอโอนสินค้า</label>
               <span className="flex items-center justify-between w-[200px] h-[34px] mt-[7px] mb-[26px] ml-[25px] px-3 border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed">ไม่ระบุ<span className="text-[9px]">▼</span></span>
