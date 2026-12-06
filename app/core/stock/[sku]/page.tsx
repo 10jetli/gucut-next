@@ -565,7 +565,7 @@ export default function ProductDetailPage() {
               <div className={เหมือนZORT ? 'flex flex-wrap md:flex-nowrap items-start gap-6' : ''}>
               {/* 🧭 โหมดเหมือน ZORT: ลำดับช่องตาม /Product/Details (รหัส · ราคาขาย · น้ำหนัก · ราคาซื้อ · ต้นทุนเฉลี่ย · ชุด) ด้วย order
                      ไม่ย้ายโค้ด ⇒ โหมดปกติเรียงเดิม · คอลัมน์ละ 250 ตาม ZORT · ป้าย/ค่าใช้ค่ากลาง ZORT_INFO_* */}
-              <div className={เหมือนZORT ? 'grid grid-cols-2 gap-y-[18px] mt-4 max-w-[500px]' : 'grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-4 mt-4 max-w-[640px]'}>
+              <div className={เหมือนZORT ? 'grid grid-cols-[286px_220px] gap-y-[18px] mt-4' : 'grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-4 mt-4 max-w-[640px]'}>{/* 7 ธ.ค. ภาพคู่: คอลัมน์ที่สองเริ่ม +286 (เดิมกล่องหดตามเนื้อหา ป้ายชนกัน) */}
                 <div className={`${เหมือนZORT ? 'order-1' : ''}`}>
                   <p className={ป้าย}>รหัสสินค้า</p>
                   <p className={ค่า}>{row.sku}</p>
