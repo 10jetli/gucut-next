@@ -91,17 +91,17 @@ export default function SalePageCreate() {
               {/* DOM ZORT 6 ธ.ค. (react-draft-wysiwyg): แถบ y1668 สูง 69 padding 6/5/0 เส้นล่าง #e8ecef
                   แถว 1 ปุ่ม 7 อัน y1679 (กล่อง 20 สูง · ขอบ #f1f1f1 · ห่าง 8) + ดรอปดาวน์ 110/60/115 สูง 30 · แถว 2 ปุ่ม 17 อัน y1710 · ช่องพิมพ์ y1742 สูง 56 */}
               <div className="pt-[6px] pl-[5px] pr-[5px] border-b border-[#e8ecef] text-[12px] text-[#222]" aria-hidden>
-                <div className="flex items-center h-[30px] mb-[6px]">
+                <div className="flex flex-wrap items-center min-h-[30px] mb-[6px] gap-y-[6px]">{/* ตัดบรรทัดได้บนจอแคบ (ผู้ตรวจ 0738 ข้อ 2) */}
                   {RDW_ICONS.slice(0, 7).map((g, k) => (
-                    <span key={k} title={g.t} style={{ width: g.w, opacity: g.op }} className="mx-[4px] h-[20px] border border-[#f1f1f1] rounded-[2px] grid place-items-center"><img src={g.src} alt="" /></span>
+                    <span key={k} title={เหตุ} aria-label={g.t || undefined} style={{ width: g.w, opacity: g.op }} className="mx-[4px] h-[20px] border border-[#f1f1f1] rounded-[2px] grid place-items-center"><img src={g.src} alt="" /></span>
                   ))}
                   {[['Normal', 110], ['16', 60], ['Font', 115]].map(([t, w]) => (
                     <span key={t} style={{ width: w as number }} className="mx-[3px] h-[30px] px-[5px] border border-[#f1f1f1] rounded-[2px] flex items-center justify-between text-[14px]">{t}<span className="text-[12px]">▼</span></span>
                   ))}
                 </div>
-                <div className="flex items-center h-[20px] mb-[6px]">
+                <div className="flex flex-wrap items-center min-h-[20px] mb-[6px] gap-y-[6px]">
                   {RDW_ICONS.slice(7).map((g, k) => (
-                    <span key={k} title={g.t} style={{ width: g.w, opacity: g.op }} className="mx-[4px] h-[20px] border border-[#f1f1f1] rounded-[2px] grid place-items-center"><img src={g.src} alt="" /></span>
+                    <span key={k} title={เหตุ} aria-label={g.t || undefined} style={{ width: g.w, opacity: g.op }} className="mx-[4px] h-[20px] border border-[#f1f1f1] rounded-[2px] grid place-items-center"><img src={g.src} alt="" /></span>
                   ))}
                 </div>
               </div>
@@ -132,7 +132,8 @@ export default function SalePageCreate() {
           )}
         </div>
       </div>
-      <aside className="w-full max-w-[420px] bg-white px-4 pt-[21px] min-h-[600px] xl:fixed xl:top-[52px] xl:bottom-0 xl:right-[16px] xl:w-[420px] xl:pt-[24px] xl:z-[5] xl:overflow-y-auto" aria-label="ตัวอย่างเซลเพจ">{/* ภาพ ZORT: คอลัมน์ Preview ติดจอ ใต้แถบบน (y52) ยาวถึงล่างสุด ทับท้ายเว็บ */}
+      <aside className="w-full max-w-[420px] bg-white px-4 pt-[21px] min-h-[600px] min-[1440px]:fixed min-[1440px]:top-[52px] min-[1440px]:bottom-0 min-[1440px]:right-[16px] min-[1440px]:w-[420px] min-[1440px]:pt-[24px] min-[1440px]:z-[5] min-[1440px]:overflow-y-auto" aria-label="ตัวอย่างเซลเพจ">{/* ภาพ ZORT: คอลัมน์ Preview ติดจอ ใต้แถบบน (y52) ยาวถึงล่างสุด ทับท้ายเว็บ
+          ⚠️ ติดจอเฉพาะจอ ≥1440 (ฟอร์มจบ x960 · แผงเริ่ม x1004 ไม่ทับ) — จอ 1280–1439 แผงอยู่ในแถวปกติ ไม่ทับฟอร์ม (ผู้ตรวจ 0738 ข้อ 1) */}
         {/* วัดภาพ ZORT 6 ธ.ค.: หัว Preview 20px y81 · ปุ่มพับ 40×40 · เส้นใต้ y132 #dedede · กล่องรูป y157–402 #eff2f9 · แถบ 464–484 #f8f8f8 · ชื่อร้าน y512 · Buy Now y608 */}
         <div className="flex items-start justify-between h-[56px] border-b border-[#dedede]">
           <span className="text-[20px] leading-[30px] mt-[5px] text-[#3e3e3e]">Preview</span>

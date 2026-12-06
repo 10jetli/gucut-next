@@ -1,3 +1,27 @@
+/* ไอคอนด้านล่างมาจาก react-draft-wysiwyg (https://github.com/jpuri/react-draft-wysiwyg) — สัญญาอนุญาต MIT:
+
+   MIT License
+
+   Copyright (c) 2016 Jyoti Puri
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+*/
 /** ไอคอนแถบเครื่องมือ react-draft-wysiwyg (MIT · ชุดเดียวกับที่ฟอร์มเซลเพจ ZORT ใช้ · คัดจาก DOM ZORT 6 ธ.ค. 2569)
  *  w = ความกว้างกล่องจริง · op = ความทึบ (0.3 = ปุ่มที่ใช้ไม่ได้ในจอ ZORT) · แถว 1 = 7 ตัวแรก */
 export const RDW_ICONS: { t: string; src: string; w: number; op: number }[] = [
