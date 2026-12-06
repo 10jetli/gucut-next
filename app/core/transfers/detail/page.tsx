@@ -25,6 +25,8 @@ interface Line {
 interface Resp {
   live?: boolean; number?: string; status?: string; date?: string
   from?: string; to?: string; tracking?: string
+  /** ท่อ ?transfer= ส่ง note (description ของ ZORT) แล้ว — 4cbecd7c · ไม่มี/ว่าง = ไม่รู้ */
+  note?: string | null
   lines?: Line[] | null; fields?: string[]; error?: string; skip?: string
 }
 
@@ -186,7 +188,7 @@ function Inner() {
                    แถว ป้าย 1/3 (104) | ค่า 2/3 ช่องในข้างละ 15 · วันที่เดือนเต็มแบบ ZORT (13 ตุลาคม 2569)
                    แถวสูง 23 ห่างกัน 31 (วัดซ้ำ 20 ต.ค. 20:3x) ⇒ py-1 */}
               {/* 📏 ภาพ 21 ต.ค. 2569: หัว ข้อมูล/ผู้ติดต่อ ZORT ห่างขอบบนกล่อง 42 ของเรา 36 ⇒ ช่องในบน 26 (เดิม 20) */}
-              <section className="mb-[30px] bg-white rounded-[6px] p-5 pt-[26px]">
+              <section className="mb-[30px] bg-white rounded-[6px] px-5 pt-[26px] pb-[24px]">
                 {/* 📐 ZORT แบ่งกล่องสองคอลัมน์: ข้อมูล | ผู้ติดต่อ (ผู้สร้างรายการ) — ภาพ TF-202610025 20 ต.ค. 2569 */}
                 <div className="md:grid md:grid-cols-2">
                 <div>
@@ -292,9 +294,12 @@ function Inner() {
                 const รวม = d.lines.reduce((a, l) => a + (typeof l.qty === 'number' ? l.qty : 0), 0)
                 /* 📐 โหมด ZORT (ภาพ /Warehouse/TransferDetails 5 ธ.ค.): ใต้ตาราง หมายเหตุ (ซ้าย) · จำนวนทั้งหมด ตัว 16 (ขวา) */
                 if (เหมือนZORT) return (
-                  <div className="flex items-start justify-between px-1 pt-5 mt-3 border-t border-[#e9ecef] font-['Boon',sans-serif]">
-                    <div><p className="text-[12px] text-[#868e96]">หมายเหตุ</p><p className="text-[13px] text-gray-400" title="ท่อยังไม่ส่งหมายเหตุของใบโอน — ไม่ใช่ว่าไม่มี">—</p></div>
-                    <div className="flex items-center gap-[120px] mr-1 text-[#3e3e3e]"><span className="text-[13px]">จำนวนทั้งหมด</span>
+                  <div className="flex items-start justify-between px-1 pt-4 mt-3 border-t border-[#e9ecef] font-['Boon',sans-serif]">
+                    {/* 6 ธ.ค. ภาพ ZORT: หมายเหตุ 14 เทา · ค่าหมายเหตุ 16 เทา · จำนวนทั้งหมด 16 เริ่ม x≈1017 */}
+                    <div><p className="text-[14px] text-[#868e96]">หมายเหตุ</p>{typeof d.note === 'string' && d.note.trim()
+                      ? <p className="text-[14px] text-[#868e96] whitespace-pre-wrap">{d.note.trim()}</p>
+                      : <p className="text-[16px] text-gray-400" title="ใบนี้ไม่มีหมายเหตุ หรือท่อไม่ได้ส่งมา">—</p>}</div>
+                    <div className="flex items-center gap-[270px] mr-1 text-[#3e3e3e]"><span className="text-[16px]">จำนวนทั้งหมด</span>
                       <span className="text-[16px] tabular-nums">{รวม.toLocaleString('th-TH')}{ไม่รู้ > 0 && <span className="block text-[11.5px] text-amber-800">(ไม่รวม {ไม่รู้} บรรทัดที่ไม่รู้จำนวน)</span>}</span></div>
                   </div>
                 )
@@ -312,7 +317,7 @@ function Inner() {
           {/* 📐 โหมด ZORT: การ์ด "การโอนสินค้า" (ป้ายสถานะ · แถบเทาวันที่ + ปุ่มพิมพ์ปิด) → การ์ดพูดคุย */}
           {เหมือนZORT && (
             <>
-              <section className="bg-white rounded-[6px] px-5 py-5 mb-[30px]">
+              <section className="bg-white rounded-[6px] px-5 pt-5 pb-[18px] mb-[30px]">{/* 6 ธ.ค. ขอบภาพ ZORT: สูง 176 */}
                 <ZortCardTitle รูป="⇄">การโอนสินค้า</ZortCardTitle>
                 {/* ตรวจ 22:33 P3: สำเร็จ=เขียว · ยกเลิก=แดง · ไม่มีสถานะ=เทา · อื่น=ส้ม */}
                 <span className={`inline-block mt-4 rounded-[24px] px-3 py-0.5 text-[13px] ${PILL_ZORT_CLASS(d.status === 'Success' ? 'green' : !d.status ? 'gray' : /void|cancel/i.test(d.status) ? 'red' : 'orange')}`}>{zortWord(TRANSFER_STATUS, d.status).text || '—'}</span>
@@ -321,7 +326,7 @@ function Inner() {
                   <button type="button" disabled title="พิมพ์ใบโอนรายครั้ง — ยังไม่มีในจอนี้" className="h-[26px] px-2 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">พิมพ์</button>
                 </div>
               </section>
-              <ZortChatCard ห่างบน={90} />{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 */}
+              <ZortChatCard ห่างบน={90} ห่างล่าง={15} /><div className="h-[22px]" aria-hidden />{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดพูดคุยสูง 240 · ท้ายเว็บห่าง 163 */}{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 */}
             </>
           )}
         </>
