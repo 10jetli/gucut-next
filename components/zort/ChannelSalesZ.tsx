@@ -128,9 +128,10 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
               ))}
               {หน้าทั้งหมด > 1 && (
                 <g className="cursor-pointer select-none">
-                  <text x={W - 62} y={43} className={`text-[12px] ${หน้า > 0 ? 'fill-[#4165ed]' : 'fill-gray-300'}`} onClick={() => setหน้า((h) => Math.max(0, h - 1))}>◀</text>
-                  <text x={W - 46} y={43} className="fill-[#4165ed] text-[11px]">{หน้า + 1}/{หน้าทั้งหมด}</text>
-                  <text x={W - 24} y={43} className={`text-[12px] ${หน้า < หน้าทั้งหมด - 1 ? 'fill-[#4165ed]' : 'fill-gray-300'}`} onClick={() => setหน้า((h) => Math.min(หน้าทั้งหมด - 1, h + 1))}>▶</text>
+                  {/* 6 ธ.ค. ภาพ ZORT: ลูกศรสามเหลี่ยมทึบ ~12 · ปิด=เทา #ccc · เปิด=น้ำเงินเข้ม #0000cc · ข้อความ 1/5 สีเดียวกัน */}
+                  <polygon points={`${W - 65},37 ${W - 51},29.5 ${W - 51},44.5`} className={`cursor-pointer ${หน้า > 0 ? 'fill-[#0000cc]' : 'fill-[#cccccc]'}`} onClick={() => setหน้า((h) => Math.max(0, h - 1))}><title>หน้าก่อน</title></polygon>
+                  <text x={W - 21} y={42} textAnchor="end" className="fill-[#0000cc] text-[13.5px]">{หน้า + 1}/{หน้าทั้งหมด}</text>
+                  <polygon points={`${W - 1},37 ${W - 15},29.5 ${W - 15},44.5`} className={`cursor-pointer ${หน้า < หน้าทั้งหมด - 1 ? 'fill-[#0000cc]' : 'fill-[#cccccc]'}`} onClick={() => setหน้า((h) => Math.min(หน้าทั้งหมด - 1, h + 1))}><title>หน้าถัดไป</title></polygon>
                 </g>
               )}
               {[0, 1, 2, 3, 4].map((k) => ยอด * k / 4).map((v, i) => (
