@@ -223,7 +223,8 @@ export default function CoreProductReportPage() {
       <option value="category">รายหมวดหมู่</option>
     </select>
   )
-  const สีคลัง = ['#8ea8f8', '#d1d5db', '#f2938c', '#13af82', '#efb15d']
+  /* 7 ธ.ค. ภาพ ZORT: วงกลมใช้ชุดสีเดียวกับกราฟเส้น (โกดัง #97adfd · KLD #ff8373) */
+  const สีคลัง = เหมือนZORT ? ['#97adfd', '#ff8373', '#2f8dde', '#ffda83', '#ffa3ca'] : ['#8ea8f8', '#d1d5db', '#f2938c', '#13af82', '#efb15d']
   /* 📐 โหมดเหมือน ZORT (ภาพ 04-รายงาน-สินค้า 29 พ.ย. 2569): วงกลม+ป้ายสีของ ZORT มีแค่ โกดัง · KLD — ไม่มี ANJ (มูลค่า 0)
      ⇒ วงกลมกับป้ายสีวาดเฉพาะคลังที่เปิดใช้ (active ไม่ใช่ false) และมูลค่ามากกว่า 0 — ชิ้น 0 บาทไม่มีพื้นที่ในวงอยู่แล้ว
      ⚠️ ตัดออกจากภาพเท่านั้น · ตารางรายคลังในกล่องพับยังมีครบทุกคลัง · สีคงตามลำดับเดิมของคลัง (ไม่สลับสีเมื่อตัด) */
@@ -248,7 +249,7 @@ export default function CoreProductReportPage() {
             <Card>
               {/* 📐 โหมดเหมือน ZORT (ภาพ /Dashboard/ProductReport 19 ต.ค. 2569): การ์ดมีแค่ยอดรวมตัวใหญ่ + ปุ่ม Download Excel
                    ⇒ ใช้เฉพาะตอนมียอดสดจาก ZORT (เลขที่ตรงกับ ZORT) · เนื้อหาเดิมทั้งก้อน (เลขวิธีคิดของเรา + กล่องเตือน) พับไว้ใต้บรรทัดสรุป ไม่ถอด */}
-              {โหมดZ ? <div className="mb-2"><ZortCardTitle รูป="฿">สรุปมูลค่าสินค้าทั้งหมด</ZortCardTitle></div>
+              {โหมดZ ? <div className="mb-2"><ZortCardTitle รูป="🛒" วงเล็ก>สรุปมูลค่าสินค้าทั้งหมด</ZortCardTitle></div>
                 : <p className="text-[15px] font-semibold text-gray-900 mb-2">สรุปมูลค่าสินค้าทั้งหมด</p>}
               {โหมดZ && (
                 /* 📏 ZORT ยอดรวมอยู่กลางการ์ดแนวตั้ง (ภาพ 1600: ตัวเลข y≈420 · ของเราเดิม 330 ⇒ ต่ำลง ~72 px CSS) */
@@ -377,8 +378,8 @@ export default function CoreProductReportPage() {
               {วาดวงคลัง && คลังในวง.length > 0 && (
                 /* 📏 ZORT วงกลมอยู่ต่ำกว่า (ภาพ 1600: จุดกลาง y≈458 · ของเราเดิม 385 ⇒ ต่ำลง ~58 px CSS) */
                 /* 📏 ป้ายสีของ ZORT (DOM 20 ต.ค. 2569): Arial 12px #3e3e3e · ชิดขอบบนของวงกลม (ไม่ใช่กึ่งกลาง) · บรรทัดห่าง ~23 */
-                <div className="flex items-start justify-center gap-8 flex-wrap pt-[62px] pb-6 md:pr-[56px]">{/* ภาพ 29 พ.ย.: วงสูงขึ้น 20 · ซ้ายกว่าเดิม ~28 · ขนาด ~185 */}
-                  <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายคลัง" ขนาด={185} ชิ้น={คลังในวง.map(({ w, สี }) => ({ ค่า: w.stockValue as number, สี }))} />
+                <div className="flex items-start justify-center gap-8 flex-wrap pt-[66px] pb-6 md:pr-[56px]">{/* ภาพคู่ 03:50: วง ZORT 183 กลาง y365 */}{/* ภาพ 29 พ.ย.: วงสูงขึ้น 20 · ซ้ายกว่าเดิม ~28 · ขนาด ~185 */}
+                  <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายคลัง" ขนาด={193} ชิ้น={คลังในวง.map(({ w, สี }) => ({ ค่า: w.stockValue as number, สี }))} />
                   <div className="font-['Arial',sans-serif] text-[12px] leading-[23px] text-[#3e3e3e]">
                     {คลังในวง.map(({ w, สี }) => (
                       <p key={w.code}><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สี }} />{w.name || w.code}</p>
@@ -514,6 +515,7 @@ export default function CoreProductReportPage() {
               />
             </div>
 
+            <div data-zone={เหมือนZORT ? "ตารางสินค้าจม/ใกล้หมด — ZORT โหลดด้วย POST (แท็บดูอย่างเดียวกัน POST ⇒ ตารางว่าง) · ข้อมูลวัดไม่ได้ (ใบ 1206-152400)" : undefined}>
             <TableWrap>
               <table className="w-full min-w-[760px]">
                 <thead className="bg-white border-b border-gray-200">
@@ -586,6 +588,7 @@ export default function CoreProductReportPage() {
                 </tbody>
               </table>
             </TableWrap>
+            </div>
             {/* 🔴 ตัวนับ (total) กับแถว (ครั้งละ 50) มาคนละขนาด ⇒ ต้องบอกว่าเห็นแถวไหนถึงแถวไหน (CLAUDE.md กฎแท็บข้อ 4)
                 ZORT ก็แบ่งหน้าตารางนี้ (1 2 3 … 194) · เดิมจอเราแสดง 50 แถวแรกเฉย ๆ ไม่มีทางไปหน้าถัดไป */}
             {dead && typeof dead.total === 'number' && dead.total > 0 && (
@@ -706,6 +709,7 @@ export default function CoreProductReportPage() {
                 {(whs ?? []).map((w) => <option key={w.code}>{w.name || w.code}</option>)}
               </select>
             </div>
+            <div data-zone={เหมือนZORT ? "ตารางสินค้าจม/ใกล้หมด — ZORT โหลดด้วย POST (แท็บดูอย่างเดียวกัน POST ⇒ ตารางว่าง) · ข้อมูลวัดไม่ได้ (ใบ 1206-152400)" : undefined}>
             <TableWrap>
               <table className="w-full min-w-[560px]">
                 <thead className="bg-white border-b border-gray-200">
@@ -726,6 +730,7 @@ export default function CoreProductReportPage() {
                 </tbody>
               </table>
             </TableWrap>
+            </div>
           </Card>
 
           <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
