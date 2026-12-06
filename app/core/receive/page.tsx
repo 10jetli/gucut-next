@@ -310,6 +310,8 @@ export default function ReceivePage() {
           <p className="text-[16px] text-[#3e3e3e]"><span className="inline-block" data-zone-ink="1" data-zone="คำป้ายช่องค้น: ค้นด้วยเลขใบโอน ไม่ใช่เลขพัสดุ — CEO 10:37">กรอกหมายเลขใบโอน หรือเลขอ้างอิง</span></p>
           {/* 🔴 ต้องบอกตั้งแต่ก่อนกรอก ว่าเลขพัสดุใช้ไม่ได้ — ไม่ใช่ปล่อยให้ค้นแล้วขึ้น "ไม่พบ"
               ซึ่งจะทำให้คนสรุปผิดว่า "ไม่มีใบนี้ในระบบ" ทั้งที่ระบบแค่ค้นด้วยเลขนั้นไม่เป็น */}
+          {/* โซนบรรทัดเตือนที่ต้องเห็นเสมอ (คลาสอนุมัติล่วงหน้า CEO 1206-080900 · 6 ธ.ค.) — กล่อง = ตัวบรรทัด (w-fit) */}
+          <div data-zone="บรรทัดเตือนเลขพัสดุยังไม่ยืนยัน (CEO 1206-080900 · 6 ธ.ค.)" className={เหมือนZORT ? 'w-fit mx-auto' : ''}>
           <ZortLookFold tone="gray" สรุป={<>ⓘ ค้นจากไหน (ZORT สดก่อน · คลังเงา) และเลขพัสดุยังไม่ยืนยัน</>}>
           <p className="text-[11.5px] text-gray-600 bg-gray-50 border border-gray-200 rounded px-3 py-1.5 mt-2.5 inline-block leading-relaxed">
             หาให้สองทาง: <b>ถาม ZORT สดก่อน</b> (ได้รายการสินค้ากับเลขพัสดุมาด้วย)
@@ -317,6 +319,7 @@ export default function ReceivePage() {
             {' '}<b>เลขพัสดุยังไม่ยืนยันว่าค้นได้</b> ZORT จอจริงค้นได้แต่เรายังไม่เคยยิงทดสอบ
           </p>
           </ZortLookFold>
+          </div>
           <div className={`flex flex-col items-center ${เหมือนZORT ? 'mt-[13px] gap-[30px]' : 'mt-4 gap-3'}`}>{/* 5 ธ.ค. ช่องกรอก/ปุ่มลง 3 ตรง ZORT */}
             <input
               value={q}
@@ -324,7 +327,7 @@ export default function ReceivePage() {
               onKeyDown={(e) => { if (e.key === 'Enter') find() }}
               autoFocus={เหมือนZORT}
               placeholder={เหมือนZORT ? undefined : 'เช่น TF-2026xxxxxx'} /* ZORT ช่องนี้ไม่มีตัวอย่าง — ป้ายข้างบนบอกแล้ว */
-              className={`${FORM_INPUT} ${เหมือนZORT ? 'max-w-[200px]' : 'max-w-[250px]'}`}
+              className={`${FORM_INPUT} ${เหมือนZORT ? 'max-w-[200px] focus:!border-[#66afe9] focus:shadow-[0_0_8px_rgba(102,175,233,0.6)]' : 'max-w-[250px]'}`}
             />
             <button
               onClick={find}
