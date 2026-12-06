@@ -256,7 +256,7 @@ export default function NewSalePage() {
 
       {เหมือนZORT ? (
       <>
-      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[19px]`}>{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
+      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[19px] xl:!pb-[4px]`}>{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดข้อมูล 163–640 */}{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
         <div>
           <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
           <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภท"><span className="block pt-2 text-[13px]">ขายสินค้าออก</span></แถวZ>
@@ -286,7 +286,7 @@ export default function NewSalePage() {
       /* 📐 การ์ดสินค้าแบบ ZORT (5 ธ.ค. วัด DOM /Sell/Add 1440): ตาราง 1140 คอลัมน์ 24·79·180·257·112·133·144·166·45 หัว 36
             ใต้ตาราง: ซ้าย ป้าย 146 + ช่อง 409 (ช่องทางจัดส่ง 34 · หมายเหตุ 130) · ขวา ป้ายชิดขวา + ช่อง 251 + ภาษี + ยอดก่อนภาษี/ภาษี + แถบเทามูลค่ารวมสุทธิ
             ช่องที่ท่อยังไม่รับ (เลือกสินค้า · ส่วนลดต่อหน่วย · ช่องทางจัดส่ง · ภาษีมูลค่าเพิ่ม) = ปิด เหตุใน title · ยอดก่อนภาษี/ภาษี จอไม่รู้กติกาภาษีของใบ ⇒ '—' ไม่ใช่ 0 */
-      <div className={`${การ์ด} !px-[20px] !pb-[33px]`}>
+      <div className={`${การ์ด} !px-[20px] !pb-[33px] xl:!pb-[24px] xl:!mt-[30px]`}>{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดสินค้า 670–1212 */}
         <div className="flex items-center justify-between -mb-[6px]"><หัวมีไอคอน รูป="📦">สินค้า</หัวมีไอคอน>
           <button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้ พิมพ์รหัส/ชื่อในตารางได้เลย"
             className="h-[34px] px-3 mb-4 border border-[#ced4da] rounded-[4px] bg-white text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</button></div>
@@ -413,7 +413,7 @@ export default function NewSalePage() {
 
       )}
 
-      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[19px] xl:!pb-[42px]`}>{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
+      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[19px] xl:!pb-[21px] xl:!mt-[30px]`}>{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดจัดส่ง 1242–1734 */}{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
         <div>
           <หัวมีไอคอน รูป="📍">ข้อมูลที่อยู่ผู้รับ</หัวมีไอคอน>
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={6} ช่องกว้าง={320} label="ชื่อผู้รับ" />
@@ -431,7 +431,7 @@ export default function NewSalePage() {
         </div>
       </div>
 
-      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[19px]`}>{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
+      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[19px] xl:!pb-[30px] xl:!mt-[30px]`}>{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดชำระ|คลัง 1764–1972 */}{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
         <div>
           <หัวมีไอคอน รูป="฿">การชำระเงิน</หัวมีไอคอน>
           {/* 6 ธ.ค. ภาพ ZORT /Sell/Add: แถว 'การชำระเงิน' = "ไม่มี" + ปุ่ม "เพิ่มการชำระเงิน" + คำอธิบาย (กรอกในกล่อง)
