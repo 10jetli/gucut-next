@@ -254,7 +254,7 @@ export default function NewQuotationPage() {
               <tr className="h-[36px] text-left">
                 {/* ภาพ ZORT 23:08: หัวตัวหนา · ดอกจันเฉพาะช่องที่จอนี้บังคับจริง (จำนวน · ชื่อ/ราคาไม่บังคับ ⇒ ไม่ติด แม้ ZORT ติด — กติกาผู้ตรวจ 18:37) · จำนวน/มูลค่า/ส่วนลด ชิดขวา */}
                 <th className="px-1 text-[12px] font-normal">#</th><th /><th className="px-1 font-semibold">รหัส</th><th className="px-1 font-semibold">ชื่อสินค้า</th>
-                <th className="px-1 font-semibold text-right">จำนวน <span className="text-red-500">*</span></th><th className="px-1 font-semibold text-right">มูลค่าต่อหน่วย</th>
+                <th className="px-1 font-semibold text-right">จำนวน<span className="text-red-500">*</span></th><th className="px-1 font-semibold text-right">มูลค่าต่อหน่วย</th>
                 <th className="px-1 font-semibold text-right">ส่วนลดต่อหน่วย</th><th className="px-1 text-right font-semibold">รวม</th><th />
               </tr>
             </thead>
@@ -306,7 +306,7 @@ export default function NewQuotationPage() {
               <span className="sm:text-right">มูลค่ารวมก่อนภาษี</span><span className="text-right pr-3">—</span>
               <span className="sm:text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-3">—</span>
             </div>
-            <div className="flex justify-between items-center bg-[#e8ecef] h-[50px] px-4 mt-[14px] -ml-[61px] -mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ผลรวม จำนวน × มูลค่าต่อหน่วย · ใบจริงเชื่อเลขของ ZORT">
+            <div className="flex justify-between items-center bg-[#e8ecef] h-[50px] px-4 mt-[14px] sm:-ml-[61px] sm:-mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ผลรวม จำนวน × มูลค่าต่อหน่วย · ใบจริงเชื่อเลขของ ZORT">
               <span className="ml-auto mr-[40px]">มูลค่ารวมสุทธิ</span>
               <span className="tabular-nums text-[18px] w-[120px] text-right">{clean.length && priced === clean.length ? fmtMoney(total) : '—'}</span>
             </div>

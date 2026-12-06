@@ -351,7 +351,7 @@ export default function NewSalePage() {
               <span className="sm:text-right">มูลค่ารวมก่อนภาษี</span><span className="text-right pr-3">—</span>
               <span className="sm:text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-3">—</span>
             </div>
-            <div className="flex justify-between items-center bg-[#e8ecef] h-[50px] px-4 mt-[14px] -ml-[61px] -mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ยอดสินค้า − ส่วนลด + ค่าส่ง · ใบจริงเชื่อเลขของ ZORT">
+            <div className="flex justify-between items-center bg-[#e8ecef] h-[50px] px-4 mt-[14px] sm:-ml-[61px] sm:-mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ยอดสินค้า − ส่วนลด + ค่าส่ง · ใบจริงเชื่อเลขของ ZORT">
               <span className="ml-auto mr-[40px]">มูลค่ารวมสุทธิ</span>
               {/* ตรวจ 18:37: มีบรรทัดไม่ครบ (ไม่อยู่ใน ready) ⇒ '—' ไม่ใช่ยอดที่ขาดบางบรรทัด (คำเตือนจำนวนบรรทัดอยู่ใต้ฟอร์ม) */}
               <span className="tabular-nums text-[18px] w-[120px] text-right" title={incomplete > 0 ? `มี ${incomplete} บรรทัดกรอกไม่ครบ — ยังคิดยอดรวมไม่ได้` : undefined}>{ready.length && incomplete === 0 ? fmtMoney(ourNet) : '—'}</span>
