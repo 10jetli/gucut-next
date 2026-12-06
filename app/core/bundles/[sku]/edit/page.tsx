@@ -219,38 +219,38 @@ export default function EditBundlePage() {
         ไม่ส่งช่องเพิ่มจากเดิม (ชื่อ · ราคา · VAT ที่ไม่ได้แตะ = ไม่ส่ง) · ช่องที่ ZORT มีแต่ API ไม่ให้แก้ = ล็อกไว้ */
   if (เหมือนZORT) {
     const แก้ได้ = !!bundle
-    const ช่อง = 'w-full max-w-[420px] h-[38px] border border-[#ced4da] rounded-[4px] px-3 text-[14px] text-[#3e3e3e] bg-white disabled:bg-[#e9ecef] disabled:cursor-not-allowed'
-    const แถว = (ป้าย: React.ReactNode, ช่องนี้: React.ReactNode) => (
-      <div className="flex items-start gap-4 py-2"><span className="w-[230px] shrink-0 pt-2 text-[14px] text-[#3e3e3e]">{ป้าย}</span><div className="flex-1">{ช่องนี้}</div></div>
+    const ช่อง = 'w-full max-w-[419px] h-[40px] border border-[#ced4da] rounded-[4px] px-3 text-[14px] text-[#3e3e3e] bg-white disabled:bg-[#e9ecef] disabled:cursor-not-allowed'
+    const แถว = (ป้าย: React.ReactNode, ช่องนี้: React.ReactNode, ระยะ = 'py-[10px]') => (
+      <div className={`flex items-start ${ระยะ}`}><span className="w-[240px] shrink-0 pl-[15px] pt-[8px] font-['Boon',sans-serif] text-[16px] text-[#3e3e3e]">{ป้าย}</span><div className="flex-1">{ช่องนี้}</div></div>
     )
     return (
-      <div className="px-[30px] pt-5 pb-4 font-['Kanit','Boon',sans-serif]">
-        <h1 className="text-[28px] text-[#3e3e3e] font-normal mb-4">แก้ไข {bundle?.name || sku}</h1>
+      <div className="px-[30px] pt-5 pb-[49px] font-['Kanit','Boon',sans-serif]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ด 140–712 · ท้ายเว็บห่าง 153 */}
+        <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[4px] mb-[28px] -ml-[6px]">แก้ไข {bundle?.name || sku}</h1>
         {loading && <p className="text-[12.5px] text-gray-500 mb-2">กำลังถาม ZORT…</p>}
         {loadErr && <p className="text-[12.5px] text-red-800 mb-2">ถาม ZORT ไม่สำเร็จ — ยังไม่ได้แก้อะไร · {loadErr} <button type="button" onClick={() => void load()} className="underline">ลองใหม่</button></p>}
         {notFound && <p className="text-[12.5px] text-amber-800 mb-2">ZORT ตอบว่าไม่พบชุดรหัส {sku} ตรงตัว — แก้จากจอนี้ไม่ได้</p>}
         {ไม่มีค่า && <p className="text-[12.5px] text-amber-800 mb-2">⚠️ ZORT มีชุดนี้ แต่ท่อยังไม่ส่งค่าปัจจุบันมา (ขาด {ไม่มีค่า.ขาด.join(' · ')}) — ช่องจึงว่างและแก้ไม่ได้ ไม่ใช่ค่าว่างจริง</p>}
         <div className="bg-white rounded-[6px] shadow-sm">
-          <div className="flex gap-6 px-5 border-b border-[#e8ecf8] text-[14px]">
-            <span className="py-3 text-[#4165ed] border-b-2 border-[#4165ed]">ข้อมูลทั่วไป</span>
-            <span className="py-3 text-gray-400 cursor-not-allowed" title="API แก้รายการส่วนประกอบของชุดไม่ได้ — ดูรายการได้ที่หน้ารายละเอียด">สินค้า</span>
-            <span className="py-3 text-gray-400 cursor-not-allowed" title="ยังแก้รูปของชุดผ่าน API ไม่ได้">รูปภาพ</span>
+          <div className="flex px-0 border-b border-[#e8ecf8] text-[16px] font-light">{/* 6 ธ.ค. DOM ZORT /Bundle/Edit: แท็บ 16 · ป้าย 16 x235 · ช่อง x475 กว้าง 419 · แถวห่าง 60 · ปุ่มบันทึกใต้คอลัมน์ช่อง */}
+            <span className="px-[16px] pt-[16px] pb-3 text-[#4165ed] border-b-2 border-[#4165ed]">ข้อมูลทั่วไป</span>
+            <span className="px-[16px] pt-[16px] pb-3 text-gray-400 cursor-not-allowed" title="API แก้รายการส่วนประกอบของชุดไม่ได้ — ดูรายการได้ที่หน้ารายละเอียด">สินค้า</span>
+            <span className="px-[16px] pt-[16px] pb-3 text-gray-400 cursor-not-allowed" title="ยังแก้รูปของชุดผ่าน API ไม่ได้">รูปภาพ</span>
           </div>
-          <div className="px-5 py-4">
+          <div className="px-0 pt-[30px] pb-[28px]">
             {แถว('รหัสสินค้า', <input value={sku} disabled className={ช่อง} />)}
             {แถว(<>ชื่อสินค้า <span className="text-red-500">*</span></>, <input value={fields.name} disabled={!แก้ได้} maxLength={200} onChange={(e) => setFields((v) => ({ ...v, name: e.target.value }))} className={ช่อง} />)}
-            {แถว('ราคาขาย', <input value={fields.price} disabled={!แก้ได้} inputMode="decimal" onChange={(e) => setFields((v) => ({ ...v, price: e.target.value }))} className={`${ช่อง} max-w-[195px]`} />)}
+            {แถว('ราคาขาย', <input value={fields.price} disabled={!แก้ได้} inputMode="decimal" onChange={(e) => setFields((v) => ({ ...v, price: e.target.value }))} className={`${ช่อง} !max-w-[195px]`} />)}
             {แถว('หน่วย', <input disabled title="API ไม่ส่งหน่วยของชุด — แก้จากจอนี้ไม่ได้" className={ช่อง} />)}
             {แถว('รหัสคิวอาร์โค้ดและบาร์โค้ด', <><input disabled title="API ไม่ส่งรหัสบาร์โค้ดของชุด — แก้จากจอนี้ไม่ได้" className={ช่อง} /><span className="block text-[12px] text-gray-400 mt-1">คัดลอกจากรหัสสินค้า</span></>)}
-            {แถว('กำหนดวันหมดอายุ', <input disabled title="API ไม่ให้แก้วันหมดอายุของชุด" className={ช่อง} />)}
-            {แถว('เปิดการใช้งาน', <span className={`inline-block mt-1.5 text-[12px] rounded-full px-3 py-0.5 ${bundle?.active === false ? 'bg-gray-100 text-gray-500' : bundle?.active ? 'bg-[#e6f7ee] text-[#28a745]' : 'bg-gray-50 text-gray-400'}`}>{bundle?.active === false ? 'ปิดการใช้งาน' : bundle?.active ? 'เปิดการใช้งาน' : '—'}</span>)}
+            {แถว('กำหนดวันหมดอายุ', <input disabled title="API ไม่ให้แก้วันหมดอายุของชุด" className={`${ช่อง} !max-w-[340px]`} />, 'pt-[15px] pb-[10px]')}
+            {แถว('เปิดการใช้งาน', <span className={`inline-block mt-1.5 text-[12px] rounded-full px-3 py-0.5 ${bundle?.active === false ? 'bg-gray-100 text-gray-500' : bundle?.active ? 'bg-[#e6f7ee] text-[#28a745]' : 'bg-gray-50 text-gray-400'}`}>{bundle?.active === false ? 'ปิดการใช้งาน' : bundle?.active ? 'เปิดการใช้งาน' : '—'}</span>, 'pt-[4px] pb-[10px]')}
             {error && <p className="text-[12.5px] text-red-800 mt-2">⚠️ {error}</p>}
             <WriteResult r={result} />
             {result?.mismatch && <p className="text-[12.5px] text-red-800 mt-2">🔴 รหัสชุดไม่ตรงกับ id ที่ส่งไป — ท่อไม่ได้เขียนอะไรเลย · โหลดหน้านี้ใหม่</p>}
             {result?.stale && <p className="text-[12.5px] text-amber-800 mt-2">⚠️ ค่าใน ZORT ไม่ตรงกับที่จอเห็นตอนกด — มีคนแก้คาบเกี่ยว ท่อจึงไม่เขียน · โหลดค่าใหม่ก่อน</p>}
             {result?.updated && result?.keptRecipe !== true && <p className="text-[12.5px] text-amber-800 mt-2">⚠️ ท่อไม่ได้ยืนยันว่าสูตรส่วนประกอบถูกส่งกลับไปครบ — เปิดหน้ารายละเอียดดูสูตร</p>}
             {result?.updated && result?.after === null && <p className="text-[12.5px] text-gray-600 mt-2">ℹ️ บันทึกแล้ว แต่ยังอ่านค่ากลับจาก ZORT ไม่ได้ (ไม่ได้แปลว่าไม่สำเร็จ)</p>}
-            <div className="flex items-center gap-3 mt-3">
+            <div className="flex items-center gap-3 -mt-[12px] pl-[240px]">
               <button type="button" disabled={!แก้ได้ || busy || !ref} onClick={() => void send(dryOk)}
                 title={dryOk ? 'ส่งค่าที่ทดลองผ่านแล้วเข้า ZORT จริง' : 'ครั้งแรกเป็นการทดลอง — ยังไม่เข้า ZORT'}
                 className="rounded-full px-6 h-[38px] text-[14px] text-white bg-[#4165ed] disabled:opacity-50">
