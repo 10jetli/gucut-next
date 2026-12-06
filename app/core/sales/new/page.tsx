@@ -117,6 +117,8 @@ export default function NewSalePage() {
           ใบที่ลงผิดเดือนจะไปโผล่ผิดงวด ⇒ ต้องรู้ก่อนว่า ZORT ยอมย้อนหลังกี่วัน
           และจอต้องกันวันที่ข้ามงวดที่ปิดบัญชีแล้ว (ฝั่งท่อตั้งเงื่อนไขนี้ 18 ก.ย. 2569) */
   const [cod, setCod] = useState(false)
+  /** โหมด ZORT: กล่องเพิ่มการชำระเงิน (แบบปุ่มของ ZORT /Sell/Add) */
+  const [เปิดจ่าย, setเปิดจ่าย] = useState(false)
   const [note, setNote] = useState('')
   const [lines, setLines] = useState<Line[]>([{ ...BLANK }])
   const [busy, setBusy] = useState(false)
@@ -426,6 +428,22 @@ export default function NewSalePage() {
       <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[19px]`}>{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
         <div>
           <หัวมีไอคอน รูป="฿">การชำระเงิน</หัวมีไอคอน>
+          {/* 6 ธ.ค. ภาพ ZORT /Sell/Add: แถว 'การชำระเงิน' = "ไม่มี" + ปุ่ม "เพิ่มการชำระเงิน" + คำอธิบาย (กรอกในกล่อง)
+              ⇒ ช่องเดิมสามช่อง (รับชำระ · วิธีชำระ · เก็บเงินปลายทาง) ย้ายเข้ากล่อง · ค่าที่ส่งเหมือนเดิมทุกตัว · แก้แล้วต้องทดลองส่งใหม่ (sig เดิม) */}
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="การชำระเงิน">
+            <div>
+              <p className="text-[14px] text-[#3e3e3e] leading-[23px]">{paid.trim() || paymentMethod.trim() || cod
+                ? [paid.trim() && `รับชำระ ${paid.trim()} บาท`, paymentMethod.trim(), cod && 'เก็บเงินปลายทาง'].filter(Boolean).join(' · ')
+                : 'ไม่มี'}</p>
+              <button type="button" onClick={() => setเปิดจ่าย(true)} className="mt-[8px] h-[28px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[13px] text-[#3e3e3e] hover:bg-gray-50">เพิ่มการชำระเงิน</button>
+              <p className="text-[12px] text-[#868e96] mt-[6px] leading-[18px]">ใช้สำหรับบันทึกการชำระเงิน เพื่อแสดงสถานะการชำระเงินของรายการขาย</p>
+            </div>
+          </แถวZ>
+          {เปิดจ่าย && (
+            <div className="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4" role="dialog" aria-modal="true" aria-label="เพิ่มการชำระเงิน"
+              onKeyDown={(e) => { if (e.key === 'Escape') setเปิดจ่าย(false) }}>
+              <div className="bg-white rounded-[8px] shadow-xl w-full max-w-[560px] p-5">
+                <p className="text-[18px] font-medium text-[#3e3e3e] mb-3">เพิ่มการชำระเงิน</p>
           <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รับชำระแล้ว (บาท)"><input className={inp} value={paid} onChange={(e) => setPaid(e.target.value)} inputMode="decimal" /></แถวZ>
           <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="วิธีชำระเงิน">
             <select className={inp} value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
@@ -434,6 +452,11 @@ export default function NewSalePage() {
             </select>
           </แถวZ>
           <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="เก็บเงินปลายทาง"><input type="checkbox" checked={cod} onChange={(e) => setCod(e.target.checked)} className="w-4 h-4 mt-2.5" /></แถวZ>
+                <p className="text-[12px] text-[#868e96] mt-1">แก้ค่าแล้วต้องกดบันทึกใหม่ (ระบบทดลองส่งก่อนทุกครั้ง)</p>
+                <div className="flex justify-end mt-3"><button type="button" autoFocus onClick={() => setเปิดจ่าย(false)} className="text-[14px] px-5 h-[38px] rounded-full bg-[#4165ed] text-white">เสร็จ</button></div>
+              </div>
+            </div>
+          )}
         </div>
         <div>
           <หัวมีไอคอน รูป="▦">คลังสินค้า/สาขา</หัวมีไอคอน>
