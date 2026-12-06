@@ -95,7 +95,21 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
   }, [แถว, กรอง, ชื่อแสดง, เส้นครบ, ลำดับตาย])
 
   const ต่อหน้า = 4
-  const หน้าทั้งหมด = Math.max(1, Math.ceil(ชุด.length / ต่อหน้า))
+  /* ผู้ตรวจ 1621 ข้อ 5: ป้ายเส้นห้ามชนปุ่มเลื่อนหน้า ⇒ แบ่งหน้าตามความกว้างจริง (ไม่เกิน 4 ต่อหน้า และไม่เกินพื้นที่ซ้ายของปุ่ม)
+     พื้นที่ = W − L − 5 − 75 (ปุ่มเลื่อนหน้ากิน ~65 + ช่องไฟ 10) · ป้ายเดียวที่ยาวเกินพื้นที่ยังได้หน้าของตัวเอง (ชื่อตัดที่ 12 ตัวแล้ว) */
+  const หน้าป้าย = useMemo(() => {
+    const พื้นที่ = 560 - 50 - 5 - 75
+    const ออก: typeof ชุด[] = []
+    let ปัจจุบัน: typeof ชุด = [], กว้าง = 0
+    for (const s of ชุด) {
+      const w = กว้างป้าย(ตัดชื่อ(s.n))
+      if (ปัจจุบัน.length && (ปัจจุบัน.length >= ต่อหน้า || กว้าง + w > พื้นที่)) { ออก.push(ปัจจุบัน); ปัจจุบัน = []; กว้าง = 0 }
+      ปัจจุบัน.push(s); กว้าง += w
+    }
+    if (ปัจจุบัน.length) ออก.push(ปัจจุบัน)
+    return ออก
+  }, [ชุด])
+  const หน้าทั้งหมด = Math.max(1, หน้าป้าย.length)
   const W = 560, H = 312, L = 50, R = 0, T = 67, B = 52 /* 6 ธ.ค. ภาพ ZORT BranchReport: พื้นที่กราฟขวาสุด x548 · 1M y132 · 0 y316 */ /* 5 ธ.ค.: ป้ายเส้นขึ้น 23 (ภาพ REA ป้าย y376 · เส้น 1M y402) — ระยะกราฟเดิม */
   const max = Math.max(1, ...ชุด.flatMap((s) => s.ค่า))
   const ขั้น = ขั้นแกน(max)
@@ -120,7 +134,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             <p className="mt-6 text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มียอดขาย{แกน === 'warehouse' ? 'ของคลังใด' : 'ของช่องทางในกลุ่มนี้'}</p>
           ) : (
             <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-[11px] font-['Lato','Boon',sans-serif]" role="img" aria-label={`กราฟ${หัว}รายเดือน`}>
-              {ชุด.slice(หน้า * ต่อหน้า, หน้า * ต่อหน้า + ต่อหน้า).map((s, i, a) => (
+              {(หน้าป้าย[Math.min(หน้า, หน้าป้าย.length - 1)] ?? []).map((s, i, a) => (
                 <g key={s.n} transform={`translate(${L + 5 + a.slice(0, i).reduce((w, q) => w + กว้างป้าย(ตัดชื่อ(q.n)), 0)},39)`}>{/* 6 ธ.ค. ภาพ ZORT: ป้ายเส้นห่างกัน ~72 · เริ่ม x70 */}
                   <line x1={0} x2={22} y1={0} y2={0} stroke={s.สี} strokeWidth={2} /><circle cx={11} cy={0} r={3} fill={s.สี} />
                   <text x={27} y={4} className="fill-[#212529] text-[14px]">{ตัดชื่อ(s.n)}<title>{s.n}</title></text>
