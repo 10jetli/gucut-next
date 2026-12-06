@@ -15,6 +15,9 @@ import { เหมือนZORT } from '@/lib/โหมดเหมือนzort
 /** 📐 กราฟรายคลัง/ช่องทางของ ZORT = **ยอดก่อน VAT** (CEO ใบ 1206-153152 ยิงจริง: ÷1.07 ตรงทั้ง 4 เดือน · ZORT นับ Pending ด้วย)
  *  ⚠️ ค่าประมาณ: ท่อยังไม่มี VAT รายใบ ⇒ ใบที่ไม่คิด VAT จะคลาดเล็กน้อย · ใช้กับเส้นกราฟเท่านั้น ห้ามใช้กับการ์ดยอดขาย (การ์ดรวม VAT พิสูจน์แล้ว) */
 const ตัวหารVATกราฟ = เหมือนZORT ? 1.07 : 1
+/** ความกว้างป้ายเส้นโดยประมาณ (หน่วย viewBox) — ZORT วางป้ายต่อกันตามความยาวชื่อ (ภาพ BranchReport/MKPReport 6 ธ.ค.)
+ *  ตัวละตินใหญ่ ~8 เล็ก/เลข ~5.8 · ตัวไทยฐาน ~6.6 · สระ/วรรณยุกต์บนล่างไม่กินที่ · บวกเส้น+วง+ช่องไฟ 49 (เทียบภาพ: โกดัง 75 · KLD 70 · Shopee-gucut 120) */
+const กว้างป้าย = (t: string) => 49 + Array.from(t).reduce((a, c) => a + (/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(c) ? 0 : /[\u0E00-\u0E7F]/.test(c) ? 6.6 : /[A-Z]/.test(c) ? 8 : 5.8), 0)
 
 export interface ChanRow { name: string; sales: number; orders: number }
 type เดือนแถว = { month: string; channel: string; orders: number; amount: number }
@@ -103,8 +106,8 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             <p className="mt-6 text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มียอดขาย{แกน === 'warehouse' ? 'ของคลังใด' : 'ของช่องทางในกลุ่มนี้'}</p>
           ) : (
             <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-[11px] font-['Lato','Boon',sans-serif]" role="img" aria-label={`กราฟ${หัว}รายเดือน`}>
-              {ชุด.slice(หน้า * ต่อหน้า, หน้า * ต่อหน้า + ต่อหน้า).map((s, i) => (
-                <g key={s.n} transform={`translate(${L + 5 + i * 79},39)`}>{/* 6 ธ.ค. ภาพ ZORT: ป้ายเส้นห่างกัน ~72 · เริ่ม x70 */}
+              {ชุด.slice(หน้า * ต่อหน้า, หน้า * ต่อหน้า + ต่อหน้า).map((s, i, a) => (
+                <g key={s.n} transform={`translate(${L + 5 + a.slice(0, i).reduce((w, q) => w + กว้างป้าย(q.n.length > 12 ? `${q.n.slice(0, 12)}…` : q.n), 0)},39)`}>{/* 6 ธ.ค. ภาพ ZORT: ป้ายเส้นห่างกัน ~72 · เริ่ม x70 */}
                   <line x1={0} x2={22} y1={0} y2={0} stroke={s.สี} strokeWidth={2} /><circle cx={11} cy={0} r={3} fill={s.สี} />
                   <text x={27} y={4} className="fill-[#212529] text-[14px]">{s.n.length > 12 ? `${s.n.slice(0, 12)}…` : s.n}<title>{s.n}</title></text>
                 </g>
