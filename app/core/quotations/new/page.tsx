@@ -252,9 +252,9 @@ export default function NewQuotationPage() {
             <colgroup>{[24, 79, 180, 257, 112, 133, 144, 166, 45].map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
             <thead className="bg-[#e8ecef]">
               <tr className="h-[36px] text-left">
-                {/* ภาพ ZORT 23:08: หัวตัวหนา · ดอกจันช่องบังคับ (ชื่อ · จำนวน · มูลค่า) · จำนวน/มูลค่า/ส่วนลด ชิดขวา */}
-                <th className="px-1 text-[12px] font-normal">#</th><th /><th className="px-1 font-semibold">รหัส</th><th className="px-1 font-semibold">ชื่อสินค้า <span className="text-red-500">*</span></th>
-                <th className="px-1 font-semibold text-right">จำนวน <span className="text-red-500">*</span></th><th className="px-1 font-semibold text-right">มูลค่าต่อหน่วย <span className="text-red-500">*</span></th>
+                {/* ภาพ ZORT 23:08: หัวตัวหนา · ดอกจันเฉพาะช่องที่จอนี้บังคับจริง (จำนวน · ชื่อ/ราคาไม่บังคับ ⇒ ไม่ติด แม้ ZORT ติด — กติกาผู้ตรวจ 18:37) · จำนวน/มูลค่า/ส่วนลด ชิดขวา */}
+                <th className="px-1 text-[12px] font-normal">#</th><th /><th className="px-1 font-semibold">รหัส</th><th className="px-1 font-semibold">ชื่อสินค้า</th>
+                <th className="px-1 font-semibold text-right">จำนวน <span className="text-red-500">*</span></th><th className="px-1 font-semibold text-right">มูลค่าต่อหน่วย</th>
                 <th className="px-1 font-semibold text-right">ส่วนลดต่อหน่วย</th><th className="px-1 text-right font-semibold">รวม</th><th />
               </tr>
             </thead>

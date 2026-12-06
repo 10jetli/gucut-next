@@ -246,9 +246,9 @@ function NewPurchaseOrderInner() {
             <colgroup>{[24, 79, 180, 257, 112, 133, 144, 166, 45].map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
             <thead className="bg-[#e8ecef]">
               <tr className="h-[36px] text-left">
-                <th className="px-1 text-[12px] font-normal">#</th><th /><th className="px-1 font-normal">รหัส</th><th className="px-1 font-normal">ชื่อสินค้า</th>{/* ตรวจ 18:37: ใบซื้อไม่บังคับชื่อ/ราคา (ไม่ใส่ = ใช้ชื่อใน ZORT · ไม่มีราคามีคำเตือน) ⇒ ไม่ติด * แม้ ZORT ติด */}
-                <th className="px-1 font-normal">จำนวน<span className="text-red-500">*</span></th><th className="px-1 font-normal">มูลค่าต่อหน่วย</th>
-                <th className="px-1 font-normal">ส่วนลดต่อหน่วย</th><th className="px-1 text-right font-normal">รวม</th><th />
+                <th className="px-1 text-[12px] font-normal">#</th><th /><th className="px-1 font-semibold">รหัส</th><th className="px-1 font-semibold">ชื่อสินค้า</th>{/* ตรวจ 18:37: ใบซื้อไม่บังคับชื่อ/ราคา (ไม่ใส่ = ใช้ชื่อใน ZORT · ไม่มีราคามีคำเตือน) ⇒ ไม่ติด * แม้ ZORT ติด */}
+                <th className="px-1 font-semibold text-right">จำนวน<span className="text-red-500">*</span></th><th className="px-1 font-semibold text-right">มูลค่าต่อหน่วย</th>
+                <th className="px-1 font-semibold text-right">ส่วนลดต่อหน่วย</th><th className="px-1 text-right font-semibold">รวม</th><th />
               </tr>
             </thead>
             <tbody>
@@ -301,7 +301,7 @@ function NewPurchaseOrderInner() {
               <span className="sm:text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-3">—</span>
             </div>
             {/* รวมสุทธิ: เฉพาะเมื่อทุกบรรทัดใส่ราคา — ไม่ครบ = '—' (บรรทัดไม่มีราคา ZORT ไม่คิดให้ จะเป็น 0 ในใบจริง ดูคำเตือนด้านล่าง) */}
-            <div className="flex justify-between items-center bg-[#e8ecef] h-[50px] px-4 mt-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ผลรวม จำนวน × มูลค่าต่อหน่วย · ใบจริงเชื่อเลขของ ZORT">
+            <div className="flex justify-between items-center bg-[#e8ecef] h-[50px] px-4 mt-[14px] -ml-[61px] -mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ผลรวม จำนวน × มูลค่าต่อหน่วย · ใบจริงเชื่อเลขของ ZORT">
               <span className="ml-auto mr-[40px]">มูลค่ารวมสุทธิ</span>
               <span className="tabular-nums text-[18px] w-[120px] text-right">{clean.length && priced === clean.length ? fmtMoney(total) : '—'}</span>
             </div>
