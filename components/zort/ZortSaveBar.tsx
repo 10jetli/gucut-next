@@ -70,7 +70,7 @@ export default function ZortSaveBar({ backHref, busy, runDry, sendReal, dryOk, r
   const ปุ่ม = "font-['Kanit',sans-serif] text-[16px] leading-[24px] h-[42px] rounded-[24px] disabled:opacity-50"
   return (
     <>
-      <div className="flex items-center justify-between mt-[33px]">
+      <div className="flex items-center justify-between mt-[33px] mb-[27px]">{/* ภาพ ZORT: ปุ่ม→ท้ายเว็บ 89 (วัด 12 + ใบเสนอราคา ⇒ +27 ตรงสุด) */}
         <Link href={backHref} className={`${ปุ่ม} w-[91px] grid place-items-center text-[#868e96] hover:underline`}>กลับ</Link>
         <div className="flex items-center gap-[10px]">
           <button type="button" onClick={() => กดบันทึก('new')} disabled={busy || ล็อก}

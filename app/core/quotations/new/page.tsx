@@ -161,6 +161,8 @@ export default function NewQuotationPage() {
 
       {/* 🔴 คำเตือนอยู่เหนือฟอร์ม ไม่ใช่ใต้ปุ่ม — คนอ่านก่อนกรอก ไม่ใช่หลังกด
              📐 โหมด ZORT: ย่อเป็นบรรทัดสรุปที่เห็นเสมอ (เรื่องหลักครบ) กดอ่านเต็ม — หัวจอ ZORT ไม่มีกล่องใต้ชื่อ */}
+      {/* โซนบรรทัดเตือน (คลาส CEO 1206-080900 · 6 ธ.ค.) — กล่อง = บรรทัดพับ */}
+      <div data-zone={เหมือนZORT ? 'บรรทัดเตือนส่งแล้วแก้/ลบไม่ได้ (CEO 1206-080900 · 6 ธ.ค.)' : undefined} className={เหมือนZORT ? 'w-fit' : ''}>
       <ZortLookFold tone="amber" สรุป={<>⚠️ ส่งแล้ว <b>แก้/ยกเลิก/ลบใบผ่านระบบไม่ได้</b> · ต้องทดลองส่งผ่านก่อน · หลังส่งใบแรกดูยอดใน ZORT · เลขอ้างอิง {ref}</>}>
       <div className="text-[12.5px] text-red-900 bg-red-50 border border-red-300 rounded-md px-3.5 py-2.5 mb-4 leading-relaxed">
         🔴 <b>ZORT ไม่เปิดช่องทางให้ลบใบเสนอราคา</b> (ยิงตรวจ 6 ก.ย. 2569) —
@@ -179,6 +181,7 @@ export default function NewQuotationPage() {
         {' '}⇒ <b>ทำใบให้ถูกตั้งแต่แรก</b> ส่งผิดแล้วต้องเข้าไปยกเลิกในหน้าจอ ZORT เอง
       </div>
       </ZortLookFold>
+      </div>
 
       {เหมือนZORT ? (
         /* 📐 โหมดเหมือน ZORT: ผังฟอร์ม /Quotation/Add (ภาพ ZORT ถ่ายใหม่ 5 ธ.ค. 2569 zort-ui/20261205/qa.png · ผังเดียวกับ /Sell/Add)
@@ -427,7 +430,8 @@ export default function NewQuotationPage() {
       </div>
       )}
 
-      <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
+      {/* 6 ธ.ค.: โหมด ZORT ย่อหน้านี้อยู่หลัง ⓘ — คำเตือนหลัก (แก้/ยกเลิก/ลบไม่ได้) เห็นเสมอที่บรรทัดพับบนหัวจอแล้ว */}
+      <p className={`text-[11.5px] text-gray-400 mt-3 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
         {/* 🔴 ท่าที่พิสูจน์แล้วว่าประหยัดเอกสารจริง — ซ้อมดูตัวเลขก่อน ถึงยอมเสียใบจริง */}
         💡 <b>ก่อนกดส่งจริง ให้ดูยอดใน &ldquo;ทดลองส่ง&rdquo; ก่อนทุกครั้ง</b> —
         ถ้ายอดในนั้นยังไม่ถูก ส่งจริงไปก็ได้ใบผิดที่ลบไม่ได้ ·
@@ -446,7 +450,7 @@ export default function NewQuotationPage() {
         <b> จอนี้สร้างได้เฉพาะใบเสนอราคา</b> (ขอบเขตของจอนี้เอง) — จอเขียนจริงที่เปิดแล้ว:
         {' '}ใบเสนอราคา (6 ก.ย. 2569) · <Link href="/core/stock/new" className="text-[#337ab7] hover:underline">เพิ่มสินค้า</Link>
         {' '}และ <Link href="/core/sales/new" className="text-[#337ab7] hover:underline">สร้างใบขาย</Link> (18 ก.ย. 2569)
-        {' '}· <b>ใบสั่งซื้อยังไม่เปิด</b> ·
+        {' '}และ <Link href="/core/purchases/new" className="text-[#337ab7] hover:underline">สร้างใบสั่งซื้อ</Link> (เปิดส่งจริงแล้ว — ตรวจทะเบียน realSend 6 ธ.ค. 2569) ·
         ดูสิ่งที่ ZORT เปิดให้ทำได้ที่{' '}
         <Link href="/core/zort-noapi" className="text-[#337ab7] hover:underline">ZORT เปิดให้ทำอะไรผ่าน API</Link>
       </p>
