@@ -52,10 +52,10 @@ export default function BundleSalesChartZ({ ชื่อ, ชุด }: { ชื�
   return (
     <svg width={W} height={428} viewBox={`0 0 ${W} 428`} className="absolute left-0 top-0 pointer-events-none"
       role="img" aria-label={`กราฟยอดขาย ${ชื่อ}`}>
-      {/* จุดบอกหน้า 3 จุดบนขอบการ์ด (ZORT: ●● เข้ม + ● อ่อน) */}
-      <circle cx={475} cy={3} r={3} fill="#2f57a1" />
-      <circle cx={485} cy={3} r={3} fill="#2f57a1" />
-      <circle cx={495} cy={3} r={3} fill="#98adf8" />
+      {/* จุดบอกหน้า 3 จุดบนขอบการ์ด (ZORT ภาพ 6 ธ.ค.: อ่อน · น้ำเงินเข้ม · น้ำเงิน) */}
+      <circle cx={475} cy={3} r={3} fill="#d2dbfc" />
+      <circle cx={485} cy={3} r={3} fill="#435cac" />
+      <circle cx={495} cy={3} r={3} fill="#4364e4" />
       <rect x={L} y={103} width={24} height={12} fill={สีเส้น} />
       <text x={99} y={113} fontSize={12} fill="#666" fontFamily="Helvetica Neue, Helvetica, Arial, sans-serif">{ชื่อ}</text>
       {Array.from({ length: 9 }, (_, k) => {
