@@ -212,7 +212,7 @@ function Inner() {
                   </div>
                 ))}
                 </div>
-                <div className="mt-4 md:mt-0">
+                <div className="mt-4 md:mt-0 md:ml-[12px]">{/* 7 ธ.ค. ภาพคู่ 03:37: คอลัมน์ผู้ติดต่อ ZORT เริ่มขวากว่า 12 */}
                   <div className="flex items-center gap-3 mb-4 pl-[30px]">
                     <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="👤" size={17} color="#4165ed" /></span>
                     <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">ผู้ติดต่อ</h2>
@@ -319,13 +319,13 @@ function Inner() {
           {/* 📐 โหมด ZORT: การ์ด "การโอนสินค้า" (ป้ายสถานะ · แถบเทาวันที่ + ปุ่มพิมพ์ปิด) → การ์ดพูดคุย */}
           {เหมือนZORT && (
             <>
-              <section className="bg-white rounded-[6px] px-[50px] pt-5 pb-[18px] mb-[30px]">{/* 6 ธ.ค. ขอบภาพ ZORT: สูง 176 · เนื้อในเยื้อง 50 ทั้งสองข้าง (ภาพ 22:00) */}
-                <ZortCardTitle รูป="⇄" วงเล็ก>การโอนสินค้า</ZortCardTitle>
+              <section className="bg-white rounded-[6px] px-[50px] pt-5 pb-[19px] mb-[30px]">{/* 6 ธ.ค. ขอบภาพ ZORT: สูง 176 · เนื้อในเยื้อง 50 ทั้งสองข้าง (ภาพ 22:00) */}
+                <span className="block relative -top-[6px]"><ZortCardTitle รูป="⇄" วงเล็ก>การโอนสินค้า</ZortCardTitle></span>{/* ภาพคู่ 03:38: หัวการ์ด ZORT สูงกว่า 6 (ป้ายสถานะคงที่) */}
                 {/* ตรวจ 22:33 P3: สำเร็จ=เขียว · ยกเลิก=แดง · ไม่มีสถานะ=เทา · อื่น=ส้ม */}
-                <span className={`inline-block mt-4 rounded-[24px] px-3 py-0.5 text-[13px] ${PILL_ZORT_CLASS(d.status === 'Success' ? 'green' : !d.status ? 'gray' : /void|cancel/i.test(d.status) ? 'red' : 'orange')}`}>{zortWord(TRANSFER_STATUS, d.status).text || '—'}</span>
-                <div className="flex items-center justify-between mt-3 h-[52px] px-4 bg-[#e9ecef] rounded text-[14px] text-[#3e3e3e]">
-                  <span className="font-medium">{d.date ? thaiDate(d.date, 'เต็ม') : '—'} <span className="text-[10px]">▾</span></span>{/* ZORT: "4 ธันวาคม 2569 ˅" */}
-                  <button type="button" disabled title="พิมพ์ใบโอนรายครั้ง — ยังไม่มีในจอนี้" className="h-[26px] px-2 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">พิมพ์</button>
+                <span className={`inline-block mt-4 rounded-[24px] px-3 py-0.5 text-[14px] ${PILL_ZORT_CLASS(d.status === 'Success' ? 'green' : !d.status ? 'gray' : /void|cancel/i.test(d.status) ? 'red' : 'orange')}`}>{zortWord(TRANSFER_STATUS, d.status).text || '—'}</span>
+                <div className="flex items-center justify-between mt-[10px] h-[52px] pl-2 pr-2 bg-[#e9ecef] rounded text-[14px] text-[#3e3e3e]">
+                  <span className="font-semibold">{d.date ? thaiDate(d.date, 'เต็ม') : '—'} <svg aria-hidden width="8" height="5" viewBox="0 0 8 5" className="inline-block align-middle" fill="none" stroke="#3e3e3e" strokeWidth="1.3"><path d="M1 1l3 3 3-3" /></svg></span>{/* ZORT: "4 ธันวาคม 2569 ˅" */}
+                  <button type="button" disabled title="พิมพ์ใบโอนรายครั้ง — ยังไม่มีในจอนี้" className="h-[26px] px-[10px] border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">พิมพ์</button>
                 </div>
               </section>
               <ZortChatCard ห่างบน={90} ห่างล่าง={15} /><div className="h-[19px]" aria-hidden />{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดพูดคุยสูง 240 · ท้ายเว็บห่าง 163 */}{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 */}
