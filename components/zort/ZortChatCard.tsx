@@ -7,7 +7,8 @@ import ไอคอนZ from '@/components/zort/ZortIcon'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { StMark } from '@/components/layout/TopBarActions'
 
-export default function ZortChatCard({ ห่างบน = 45 }: { ห่างบน?: number }) {
+/** ห่างใต้แถวคอมเมนต์: ใบซื้อ/ใบเสนอราคา 15 (การ์ดสูง 240) · ใบโอน 24 (ผู้ตรวจ 1209 · 6 ธ.ค. วัดแยกหน้า ไม่ใช้ค่าเดียวทุกหน้า) */
+export default function ZortChatCard({ ห่างบน = 45, ห่างล่าง = 24 }: { ห่างบน?: number; ห่างล่าง?: number }) {
   if (!เหมือนZORT) return null
   return (
     <section style={{ marginTop: ห่างบน }} className="mb-4 bg-white rounded-[6px] px-5 py-5">{/* ZORT: การ์ดพูดคุยห่างการ์ดก่อนหน้า ~90 (มีบรรทัดพับของเราคั่นอยู่แล้ว) */}
@@ -17,7 +18,7 @@ export default function ZortChatCard({ ห่างบน = 45 }: { ห่าง
           <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">พูดคุย</h2>
         </div>
         {/* ผัง ZORT (REA ev_1ac55508): ปุ่มแท็กคน (เล็ก มีกรอบ) · เส้นคั่น · ST + ช่องพิมพ์ — ข้อความบอกเหตุของเราอยู่ข้างปุ่ม (โซนหมึก) */}
-        <div className="flex items-center gap-3 mb-[15px]">{/* 6 ธ.ค. วัดภาพ ZORT (ใบซื้อ/ใบเสนอราคา): การ์ดพูดคุยสูง 240 — เดิม 249 */}
+        <div className="flex items-center gap-3" style={{ marginBottom: ห่างล่าง }}>{/* 6 ธ.ค. วัดภาพ ZORT (ใบซื้อ/ใบเสนอราคา): การ์ดพูดคุยสูง 240 — เดิม 249 */}
           <button type="button" disabled title="ปิดไว้ — แท็กคนในคอมเมนต์คือการเขียนเข้า ZORT · ทำได้ที่ ZORT"
             className="inline-grid place-items-center w-[41px] h-[28px] border border-[#adb5bd] rounded-[4px] bg-white cursor-not-allowed">
             <svg aria-hidden width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="#3e3e3e" strokeWidth="1.2"><circle cx="6" cy="4" r="2.6" /><path d="M1.5 13c0-2.8 2-4.4 4.5-4.4s4.5 1.6 4.5 4.4" /><path d="M11 9.5l1.4 1.4 2.6-2.6" /></svg>

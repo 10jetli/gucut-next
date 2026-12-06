@@ -97,7 +97,7 @@ function เนื้อ() {
                   <td className="px-1 pt-[6px]"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full`} /></td>
                   <td className="px-1 pt-[8px]">
                     <div className="flex">{/* 6 ธ.ค. ภาพ ZORT: ช่องจำนวนมีปุ่มเพิ่ม/ลดติดขวา กว้าง 18 — ของเรากดไม่ได้ (ไม่แก้ใบใน ZORT) */}
-                      <input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toFixed(2) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right rounded-r-none`} />
+                      <input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toFixed(2) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right !rounded-r-none`} />
                       <span aria-hidden title={เหตุ} className="w-[18px] shrink-0 flex flex-col border border-l-0 border-[#ced4da] rounded-r-[4px] text-[#3e3e3e] cursor-not-allowed">
                         <span className="flex-1 grid place-items-center border-b border-[#ced4da] text-[10px] leading-none">▲</span>
                         <span className="flex-1 grid place-items-center text-[10px] leading-none">▼</span>

@@ -513,7 +513,7 @@ function Inner() {
                 หัว Kanit 20 มีวงไอคอน · แถวสูง 23 ห่าง 31 · ZORT ข้อมูลมีแค่ รายการ · ประเภทรายการ · วันที่
                 ⇒ กล่องเดิมสองใบของเรา (คลัง · โน้ต · อัปเดตกระจก · ยอดเงิน) พับไว้ใต้กล่องนี้ ไม่ลบ */}
           {เหมือนZORT && (
-            <section className="mb-[30px] bg-white rounded-[6px] p-5 pb-[32px] md:grid md:grid-cols-2">{/* 6 ธ.ค.: การ์ดข้อมูลสูง 193 ตาม ZORT (เดิม 181) */}
+            <section className="mb-[30px] bg-white rounded-[6px] px-5 pt-5 pb-[32px] md:grid md:grid-cols-2">{/* 6 ธ.ค.: การ์ดข้อมูลสูง 193 ตาม ZORT (เดิม 181) */}
               {([
                 ['📄', 'ข้อมูล', [['รายการ', d.number || no], ['ประเภทรายการ', 'ซื้อสินค้าเข้า'], ['วันที่', d.poDate ? thaiDate(d.poDate, 'เต็ม') : '—']]],
                 ['👤', 'ผู้ติดต่อ', [
@@ -678,7 +678,7 @@ function Inner() {
               </div>
             </div>
           )}
-          <ZortChatCard ห่างบน={เหมือนZORT ? 90 : 45} />{/* ZORT /Buy/Details: การ์ดโอน→พูดคุย ห่าง 90 (มีบรรทัด mt-3 คั่น) */}
+          <ZortChatCard ห่างบน={เหมือนZORT ? 90 : 45} ห่างล่าง={เหมือนZORT ? 15 : 24} />{/* ZORT /Buy/Details: การ์ดโอน→พูดคุย ห่าง 90 (มีบรรทัด mt-3 คั่น) */}
           {เหมือนZORT && <div className="mt-4">{พับข้อมูลเพิ่ม(d)}</div>}
         </>
       )}
