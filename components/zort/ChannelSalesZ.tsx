@@ -170,7 +170,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             </svg>
           )}
           {/* ภาพ REA 1 ธ.ค.: ใต้กราฟ ซ้าย = ไอคอนชนิดกราฟ · ขวา = กลุ่มปุ่มช่วงเวลา · ท่อส่งยอดเป็นรายเดือนเท่านั้น ⇒ เดือนใช้ได้ ที่เหลือปิดพร้อมเหตุ */}
-          <div className="flex items-center justify-between mt-[30px] xl:-mr-[9px]">{/* 6 ธ.ค.: svg สูงขึ้น 8 (ช่วงเวลา) ⇒ mt 28→21 · 5 ธ.ค. วัดภาพ REA คลัง: หัวการ์ด→ป้ายเส้น 63 · ป้ายแกนเวลา→แถวปุ่ม 66 · การ์ด 280–705 (สูง 425) */}
+          <div className="flex items-center justify-between mt-[24px] xl:-mr-[9px]">{/* 7 ธ.ค. 01:2x ภาพคู่ BranchReport: การ์ดกราฟสูงเกิน 6 ⇒ 30→24 */}{/* 6 ธ.ค.: svg สูงขึ้น 8 (ช่วงเวลา) ⇒ mt 28→21 · 5 ธ.ค. วัดภาพ REA คลัง: หัวการ์ด→ป้ายเส้น 63 · ป้ายแกนเวลา→แถวปุ่ม 66 · การ์ด 280–705 (สูง 425) */}
             <div className="flex items-center gap-1">
               <span className="w-7 h-7 grid place-items-center" title="กราฟเส้น"><ไอคอนZ k="↗" size={16} color="#4165ed" /></span>
               <span className="w-7 h-7 grid place-items-center opacity-40 cursor-not-allowed" title="กราฟแท่ง — ยังไม่มีในแท็บนี้"><ไอคอนZ k="▥" size={16} color="#4165ed" /></span>
