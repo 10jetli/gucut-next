@@ -40,7 +40,7 @@ export default function AppShell({ children, role }: AppShellProps) {
     return (
       <div className="min-h-screen bg-[#eef1fa]">
         <header className="bg-white h-[50px] flex items-center px-4 md:px-[150px] shadow-sm">
-          <a href="/core/sales" className="flex items-center gap-2" title="กลับหน้ารายการขาย">
+          <a href="/core/sales" className="flex items-center gap-2" title="กลับหน้ารายการขาย" data-zone="ชื่อบริษัท+โลโก้แถบบน (ท่านอนุมัติ: ของเรา) — แถบบนจอเต็มแพ็ค/รับสินค้า">
             <span className="w-7 h-7 rounded-md bg-[#231F20] flex items-center justify-center"><span className="text-[12.5px] font-black text-white leading-none">G</span></span>
             <span className="text-[16px] font-black tracking-tight text-[#231F20]">gucut <span className="text-orange-500">Ai</span></span>
           </a>

@@ -125,7 +125,7 @@ export default function PackWizardPage() {
       {step === 0 && (
         /* 📏 โหมดเหมือน ZORT — ขนาดเดียวกับการ์ดขั้นที่ 1 ของจอรับสินค้า (วัด DOM ZORT 21 ต.ค. 2569):
              ช่องในบน 39 ล่าง 24 · หัว Kanit 30/500 · ใต้หัว 30 · ป้าย 16 · ช่องกรอก 200×40 · ช่องกรอกถึงปุ่ม 30 */
-        <div className={`bg-white text-center ${เหมือนZORT ? 'rounded-[6px] px-8 pt-[42px] pb-6' : 'border border-gray-200 rounded-md p-6 md:p-10'}`}>
+        <div className={`bg-white text-center ${เหมือนZORT ? 'relative rounded-[6px] px-8 pt-[42px] pb-6' : 'border border-gray-200 rounded-md p-6 md:p-10'}`}>
           <h1 className={เหมือนZORT ? "font-['Kanit','Boon',sans-serif] text-[30px] leading-[30px] font-medium text-[#3e3e3e] mb-[30px]" : 'text-[20px] font-bold text-gray-900 mb-2'}>เริ่มต้นการแพ็คสินค้า</h1>
           {เหมือนZORT ? (
             <p className="text-[16px] text-[#3e3e3e]">กรอกหมายเลขรายการ หรือ Tracking No.</p>
@@ -144,7 +144,7 @@ export default function PackWizardPage() {
           {เหมือนZORT ? (
             /* โหมดเหมือน ZORT: บรรทัดหมายเหตุสีเทาแบบ ZORT + คำเตือนของเรา (ไม่บล็อกตามสถานะ) **ยังเห็นบนจอ** บรรทัดเดียว — คำเตือนห้ามซ่อนหลัง hover */
             <>
-              <p className="text-[14px] text-[#868e96]">หมายเหตุ การโอนสินค้าของรายการต้องเป็นสถานะรอโอน, รอบางส่วน</p>
+              <p className="text-[14px] text-[#868e96]">หมายเหตุ การโอนสินค้าของรายการต้องเป็น<u>สถานะรอโอน, รอบางส่วน</u></p>
             </>
           ) : (
           <p className="text-[11.5px] text-gray-500 mb-4 leading-relaxed max-w-[420px] mx-auto">
@@ -156,7 +156,7 @@ export default function PackWizardPage() {
           <form onSubmit={(e) => { e.preventDefault(); search() }} className={`flex flex-col items-center ${เหมือนZORT ? 'mt-2.5 gap-[30px]' : 'gap-3'}`}>
             <input value={q} onChange={(e) => setQ(e.target.value)} autoFocus
               placeholder={เหมือนZORT ? undefined : 'เลขที่ใบ หรือเลขพัสดุ'} aria-label="เลขที่ใบ หรือเลขพัสดุ" title="เลขที่ใบ หรือเลขพัสดุ"
-              className={เหมือนZORT ? 'w-[200px] h-10 text-[14px] text-[#3e3e3e] border border-[#ccc] rounded px-3 outline-none focus:border-[#66afe9]' : 'w-[260px] text-center text-[14px] border border-gray-300 rounded px-3 py-2 outline-none focus:border-blue-500'} />
+              className={เหมือนZORT ? 'w-[200px] h-10 text-[14px] text-[#3e3e3e] border border-[#ccc] rounded px-3 outline-none focus:border-[#66afe9] focus:shadow-[0_0_8px_rgba(102,175,233,0.6)]' : 'w-[260px] text-center text-[14px] border border-gray-300 rounded px-3 py-2 outline-none focus:border-blue-500'} />
             {/* 5 ธ.ค.: ZORT ปุ่มเข้มเสมอแม้ช่องว่าง ⇒ โหมด ZORT ปิดเฉพาะตอนค้นอยู่ (ช่องว่างกด = ขึ้นข้อความให้กรอก ไม่เงียบ) */}
             <button type="submit" disabled={busy || (!เหมือนZORT && !q.trim())}
               className={`${เหมือนZORT ? "font-['Kanit',sans-serif] text-[16px] leading-6 font-normal px-8 py-[9px]" : 'text-[12.5px] font-semibold px-6 py-2'} text-white rounded-full disabled:opacity-50`}
@@ -165,7 +165,7 @@ export default function PackWizardPage() {
             </button>
           </form>
           {/* ⚠️ คำเตือนของเรา (ไม่บล็อกตามสถานะ) ยังเห็นบนจอเสมอ — 5 ธ.ค. ย้ายจากเหนือช่องกรอกมาใต้ปุ่ม ให้ช่องกรอก/ปุ่มอยู่ตำแหน่งเดียวกับ ZORT */}
-          {เหมือนZORT && <p className="text-[12px] text-amber-700 mt-3">⚠️ จอนี้ไม่บล็อกตามสถานะ — ใบที่โอนครบแล้วยังค้นเจอที่นี่ แต่ไปแพ็คใน ZORT ไม่ได้</p>}
+          {เหมือนZORT && <p className="text-[12px] text-amber-700 absolute left-0 right-0 bottom-[3px] leading-[16px]">{/* 6 ธ.ค.: ยังเห็นเสมอ แต่วางในช่องล่างของการ์ด (ZORT ไม่มีบรรทัดนี้ · การ์ดสูงเท่า ZORT) */}⚠️ จอนี้ไม่บล็อกตามสถานะ — ใบที่โอนครบแล้วยังค้นเจอที่นี่ แต่ไปแพ็คใน ZORT ไม่ได้</p>}
 
           {Array.isArray(candidates) && candidates.length > 0 && (
             <div className="mt-5 text-left">
@@ -294,6 +294,8 @@ export default function PackWizardPage() {
           เก็บโครงไว้ที่ `~/zort-export-private/zort-แพ็คสินค้า-จอรายละเอียด.json` (ไม่เข้า repo)
           ของเขาเป็นจอ **เขียนข้อมูล** (บันทึกสถานะแพ็ค · Tracking · วันส่ง) ของเราเป็นจอ **เช็คของ** อย่างเดียว
           ⇒ เขียนรายการให้ครบว่าอะไรต้องไปทำที่ ZORT ไม่ใช่ปล่อยให้คนหาในจอเราแล้วไม่เจอ */}
+      {/* 6 ธ.ค.: ZORT ไม่มีส่วนนี้ ⇒ โหมด ZORT ย้ายไปหลัง ⓘ (zort-note — กดปุ่ม ⓘ มุมขวาล่างเพื่อดู) · คำเตือนไม่บล็อกตามสถานะใต้ปุ่มยังเห็นเสมอ */}
+      <div className={เหมือนZORT ? 'zort-note' : ''}>
       {/* 📐 โหมดเหมือน ZORT: ZORT ไม่มีกล่องนี้ ⇒ พับเป็นบรรทัดเดียว (ยังกดอ่านได้) */}
       <ZortLookFold tone="gray" สรุป={<>ⓘ จอแพ็คของ ZORT ทำอะไรได้มากกว่าจอนี้ (ยังต้องไปกดแพ็คและใส่เลขพัสดุที่ ZORT)</>}>
       <div className="text-[12.5px] text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-3.5 py-2.5 mt-4 leading-relaxed">
@@ -308,8 +310,9 @@ export default function PackWizardPage() {
         </div>
       </div>
       </ZortLookFold>
+      </div>
 
-      <p className="text-[11.5px] text-gray-400 mt-4 text-center">
+      <p className={`text-[11.5px] text-gray-400 mt-4 text-center ${เหมือนZORT ? 'zort-note' : ''}`}>
         ดูว่าวันนี้ต้องแพ็คใบไหนบ้างที่{' '}
         <Link href="/core/packing" className="text-[#337ab7] hover:underline">แพ็คสินค้า (รายการงานค้าง)</Link>
       </p>
