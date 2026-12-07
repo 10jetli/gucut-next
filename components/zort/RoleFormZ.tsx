@@ -27,7 +27,7 @@ function หัว({ รูป, children }: { รูป: string; children: strin
 function ตัวเลือก({ ป้าย, ชนิด = 'radio', เลือก, เหตุ, className = '', ดูปิด = true }: { ป้าย: string; ชนิด?: 'radio' | 'checkbox'; เลือก?: boolean; เหตุ: string; className?: string; ดูปิด?: boolean }) {
   return (
     <label className={`inline-flex items-center gap-[12px] h-[23px] text-[16px] font-medium text-[#3e3e3e] cursor-not-allowed whitespace-nowrap ${className}`} title={เหตุ}>
-      <input type={ชนิด} disabled={ดูปิด} aria-disabled checked={!!เลือก} readOnly tabIndex={-1} className="w-[13px] h-[13px] accent-[#4165ed] pointer-events-none" />{ป้าย}
+      <input type={ชนิด} disabled={ดูปิด} aria-disabled checked={!!เลือก} readOnly tabIndex={-1} className={`w-[13px] h-[13px] ${ดูปิด ? 'accent-[#4165ed]' : 'accent-auto'} pointer-events-none`} />{ป้าย}
     </label>
   )
 }
