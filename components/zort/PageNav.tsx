@@ -86,7 +86,9 @@ function pagesรายงาน(cur: number, last: number, total: number, perPa
   if (last <= 8) return Array.from({ length: last }, (_, i) => i + 1)
   const s0 = cur <= 3 ? 1 : Math.min(cur - 2, Math.max(1, last - 4))
   const m = Math.max(1, Math.floor(total / (perPage * 2)))
-  const set = new Set<number>([1, ...Array.from({ length: 5 }, (_, i) => s0 + i), m, m + 1, last - 2, last - 1, last].filter((p) => p >= 1 && p <= last))
+  /* หน้า 79 ของ 79 (ภาพ 7 ธ.ค. 11:54): กลางเป็น 38 39 (หน้าแรกเป็น 39 40) ⇒ อยู่เลยกลางไปแล้ว = คู่กลางขยับลงหนึ่ง */
+  const [g1, g2] = cur > m ? [m - 1, m] : [m, m + 1]
+  const set = new Set<number>([1, ...Array.from({ length: 5 }, (_, i) => s0 + i), g1, g2, last - 2, last - 1, last].filter((p) => p >= 1 && p <= last))
   const ps = Array.from(set).sort((a, b) => a - b)
   const out: (number | '…')[] = []
   ps.forEach((p, i) => { if (i > 0 && p - ps[i - 1] > 1) out.push('…'); out.push(p) })
