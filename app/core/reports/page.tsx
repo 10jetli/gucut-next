@@ -143,13 +143,17 @@ export default function CoreProductReportPage() {
     ;(async () => {
       try {
         const ทั้งหมด: { sku: string | null; name: string; category?: string | null; onhand: unknown; zortId: unknown }[] = []
+        /* ผู้ตรวจ 1212 #1: จบได้ทางเดียวคือท่อบอกว่าหมด (ไม่มี nextOffset) · ครบเพดานรอบ / nextOffset ไม่เดินหน้า = ข้อมูลไม่ครบ ⇒ แจ้งพลาด ไม่โชว์เป็นครบ */
+        let ครบ = false
         for (let off = 0, รอบ = 0; รอบ < 40; รอบ++) {
           const d = await fetch(`/api/web/core?list=zortproducts&limit=200&offset=${off}`).then((r) => r.json())
           if (!d || d.error || !Array.isArray(d.rows)) throw new Error(String(d?.error || 'ท่อไม่ส่งแถวมา'))
           ทั้งหมด.push(...d.rows)
-          if (typeof d.nextOffset !== 'number' || d.rows.length === 0) break
+          if (typeof d.nextOffset !== 'number') { ครบ = true; break }
+          if (d.nextOffset <= off) throw new Error('ท่อไม่เลื่อนหน้า (nextOffset ไม่เดินหน้า) — ดึงไม่ครบ')
           off = d.nextOffset
         }
+        if (!ครบ) throw new Error('ดึงรายการสินค้าไม่ครบ (เกินเพดานรอบ) — ไม่แสดงเป็นครบ')
         const แถว = ทั้งหมด
           .filter((r) => typeof r.onhand === 'number' && r.onhand > 0 && r.onhand <= 10 && typeof r.zortId === 'number')
           .map((r) => ({ sku: r.sku, name: r.name, category: r.category, onhand: r.onhand as number, zortId: r.zortId as number }))
@@ -718,7 +722,7 @@ export default function CoreProductReportPage() {
               </div>
             )}
             {/* 📗 "Download Excel" ใต้ตารางสินค้าจม — ZORT มีปุ่มนี้ใต้ตัวแบ่งหน้า (อ่านจอจริง 16 ต.ค. 2569)
-                ไล่ทุกหน้าด้วย offset ของท่อ · ไม่ส่ง limit เอง (ท่อให้หน้าละ 50) · จบเมื่อท่อไม่ส่ง nextOffset */}
+                ไล่ทุกหน้าด้วย offset ของท่อ · ส่ง limit=200 (เพดานของท่อ deadstock = 200 · core-stock.mjs listDeadStock · nextOffset คิดจาก limit ที่ใช้จริง) · จบเมื่อท่อไม่ส่ง nextOffset */}
             {!เหมือนZORT && ส่งออกจม && (
               <div className="flex justify-end px-4 md:px-5 py-2.5 border-t border-gray-200">
                 {ส่งออกจม}

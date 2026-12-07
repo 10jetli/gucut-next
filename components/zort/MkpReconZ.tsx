@@ -104,7 +104,7 @@ export default function MkpReconZ() {
       </section>
 
       <section className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
-        {หัวการ์ด('รายงานการโอนเงิน', `จำนวน ${ผล === null || พลาด ? '—' : แถวรอบ.length.toLocaleString('th-TH')} รายการ, มูลค่าทั้งหมด — บาท`)}
+        {หัวการ์ด('รายงานการโอนเงิน', `จำนวน ${ผล === null || พลาด || เลือก !== 'lazada' ? '—' : แถวรอบ.length.toLocaleString('th-TH')} รายการ, มูลค่าทั้งหมด — บาท`)}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
             <thead className="bg-[#e8ecef]"><tr className="h-[44px]">
