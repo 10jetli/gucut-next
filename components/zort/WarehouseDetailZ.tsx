@@ -13,6 +13,7 @@ import ZortCardTitle from './ZortCardTitle'
 import ZortPie from './ZortPie'
 import ExportButton from './ExportButton'
 import { fmtMoney, fmtNum } from '@/lib/format'
+import { relDay } from './index'
 
 const สีหลัก = ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa', '#ef7d32', '#6b7280', '#5ec2e6', '#e57fb7']
 /** ตรวจ 21:38 P3: เกิน 10 หมวดไม่วนสีซ้ำ — สีที่ 11+ เดินวงล้อสีแบบมุมทอง (ไม่ชนกันในวงเดียว) */
@@ -132,17 +133,17 @@ export function WarehouseMovesZ({ code }: { code: string }) {
         : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-[14px] text-[#3e3e3e]">
-              <thead><tr className="h-[40px] border-y border-[#e8ecf8] text-left">
+              <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-left">{/* ภาพ ZORT 7 ธ.ค.: หัวตารางพื้นเทา */}
                 {['วันที่', 'ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า'].map((t, i) => <th key={t} className={`px-2 font-normal ${i === 0 ? 'pl-5' : ''}`}>{t}</th>)}
                 <th className="px-2 font-normal text-right">จำนวน</th><th className="px-2 font-normal">รายการ</th><th className="px-2 font-normal">สถานะ</th><th className="px-2 pr-5 font-normal">จาก/ไป</th>
               </tr></thead>
               <tbody>
                 {d.rows.map((r, i) => (
                   <tr key={`${r.ref}-${r.sku}-${i}`} className="border-b border-[#e8ecf8] align-top">
-                    <td className="px-2 pl-5 py-[9px] whitespace-nowrap">{r.day ? `${Number(r.day.slice(8, 10))}/${Number(r.day.slice(5, 7))}/${Number(r.day.slice(0, 4)) + 543}` : '—'}</td>
+                    <td className="px-2 pl-5 py-[9px] whitespace-nowrap" title={r.day ?? undefined}>{r.day ? relDay(r.day.slice(0, 10)) : '—'}</td>{/* ZORT: วันนี้/เมื่อวานนี้ (relDay คิดวันไทย) */}
                     <td className="px-2 py-[9px]">{ชนิด[r.type] ?? r.type}</td>
                     <td className="px-2 py-[9px] text-[#4165ed]">{ขีด(r.sku)}</td>
-                    <td className="px-2 py-[9px] max-w-[260px]">{ขีด(r.name)}</td>
+                    <td className="px-2 py-[9px] max-w-[260px] text-[#337ab7]">{ขีด(r.name)}</td>
                     <td className="px-2 py-[9px] text-right tabular-nums">{typeof r.qty === 'number' ? fmtNum(r.qty) : '—'}</td>
                     <td className="px-2 py-[9px]"><span className="text-[#4165ed]">{ขีด(r.ref)}</span>{r.party && <span className="block text-[11.5px] text-[#868e96]">{r.party}</span>}</td>
                     <td className="px-2 py-[9px]">{r.status ? <span className={`inline-block px-2 rounded-full text-[12px] ${/void|cancel/i.test(r.status) ? 'bg-red-50 text-red-700' : r.status === 'Success' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{สถานะ[r.status] ?? r.status}</span> : '—'}</td>
