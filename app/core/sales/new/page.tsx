@@ -592,7 +592,7 @@ export default function NewSalePage() {
       {เหมือนZORT ? (<>
         {/* CEO 1206-082600 ทาง 2 (ลอกจากหน้า 12 หลังผู้ตรวจผ่าน · CEO 1206-083800): ท้ายฟอร์มแบบ ZORT — ทดลองก่อนเสมอ แล้วยืนยันในกล่อง
             ref สร้างครั้งเดียวตอนเปิดจอ (useEffect deps ว่าง) · ล็อกหลังส่งจริงทุกผลคงเดิม */}
-        <ZortSaveBar backHref="/core/sales" busy={busy || !ref} dryOk={dryOk} ล็อก={locked}
+        <ZortSaveBar ห่างบน={30} backHref="/core/sales" busy={busy || !ref} dryOk={dryOk} ล็อก={locked}
           runDry={() => send(false)} sendReal={() => send(true)} err={err}
           realBlocked={!REAL_SEND_ENABLED ? <><b>ยังไม่เปิดให้ส่งจริง</b></> : undefined}
           summary={<>
