@@ -14,8 +14,6 @@ import { useEffect, useMemo, useState } from 'react'
 import ZortCardTitle from './ZortCardTitle'
 import { ไอคอนไฟล์ } from './ExportButton'
 
-type แถวLazada = { statement?: string | null; orderRef?: string | null }
-type ผลเจ้า = { platform: string; ok?: boolean; grain?: string; rows?: unknown[]; skip?: string; error?: string; truncated?: boolean }
 
 const ร้าน = [
   { key: 'lazada', name: 'Lazada-gucut', logo: '/logos/lazada.png' },
@@ -38,42 +36,40 @@ function เลขเรียง({ เลข }: { เลข: string[] }) {
 
 export default function MkpReconZ() {
   const [เลือก, setเลือก] = useState<(typeof ร้าน)[number]['key']>('lazada')
-  const [ผล, setผล] = useState<ผลเจ้า[] | null>(null)
+  /* 7 ธ.ค. 14:06 ท่อกระจกรอบ Lazada (CEO ใบ 1207-134837 · หลัก 37a790af): GET list=mkplazadarounds — อ่านกระจก ไม่ยิง Lazada สด
+        ⚠️ ความครบของกระจกดูที่ mirrorTruncated (ไม่ใช่ truncated ของตัวห่อ) · ยอดโอนพิสูจน์แล้วแค่ 1 รอบ ⇒ ยังไม่แสดง (—) จนท่านอนุมัติ */
+  type รอบLz = { statement: string; orders: string[]; orderCount: number; paidStatus?: string[]; transferAmount?: number | null }
+  const [รอบทั้งหมด, setรอบทั้งหมด] = useState<รอบLz[] | null>(null)
+  const [กระจกไม่ครบ, setกระจกไม่ครบ] = useState<boolean | null>(null)
   const [พลาด, setพลาด] = useState('')
+  const [ช่วง, setช่วง] = useState('')
   useEffect(() => {
     let dead = false
-    fetch('/api/web/core?mkpfinance=1&days=7').then((r) => r.json()).then((d) => {
+    fetch('/api/web/core?list=mkplazadarounds&days=14').then((r) => r.json()).then((d) => {
       if (dead) return
-      if (d?.error) throw new Error(String(d.error))
-      setผล(Array.isArray(d?.results) ? d.results : [])
+      if (!d || d.error || !Array.isArray(d.rows)) throw new Error(String(d?.error || 'ท่อไม่ส่งรอบมา'))
+      const rows = (d.rows as รอบLz[]).filter((r) => r && typeof r.statement === 'string' && Array.isArray(r.orders))
+      setรอบทั้งหมด(rows)
+      setกระจกไม่ครบ(typeof d.mirrorTruncated === 'boolean' ? d.mirrorTruncated : null)
+      if (rows[0]) setช่วง(rows[0].statement)
     }).catch((e) => { if (!dead) setพลาด(String(e instanceof Error ? e.message : e)) })
     return () => { dead = true }
   }, [])
+  const ผล = รอบทั้งหมด
   const ร้านนี้ = ร้าน.find((r) => r.key === เลือก)!
-  /* ท่อตัดหน้าแรก (truncated) ⇒ รอบ/เลขออเดอร์อาจไม่ครบ ต้องบอกบนจอ ไม่ใช่เงียบ (7 ธ.ค. · ท่อ mkpfinance หน้าละ 20 บรรทัดค่าธรรมเนียม) */
-  const ตัดหน้า = เลือก === 'lazada' && !!ผล?.find((r) => r.platform === 'lazada')?.truncated
-  /* รอบล่าสุดของ Lazada: จัดกองตาม statement แล้วเอารอบที่ใหม่สุด (ZORT เปิดมาที่รอบล่าสุดเหมือนกัน) */
+  /* กระจกบอกว่าซิงก์ล่าสุดไม่ครบ / ไม่รู้ ⇒ ต้องบอกบนจอ */
+  const ตัดหน้า = เลือก === 'lazada' && กระจกไม่ครบ !== false && รอบทั้งหมด !== null
+  /* รอบที่แสดง = รอบที่เลือกในช่องช่วง (ตั้งต้น = รอบล่าสุดในกระจก · กติกาเลือกรอบของ ZORT ยังไม่พิสูจน์ — ท่านสั่งถ่ายคู่ 2 วันก่อนเขียน) */
   const รอบ = useMemo(() => {
-    if (เลือก !== 'lazada' || !ผล) return null
-    const lz = ผล.find((r) => r.platform === 'lazada')
-    if (!lz?.ok || !Array.isArray(lz.rows)) return null
-    const กอง = new Map<string, Set<string>>()
-    for (const r of lz.rows as แถวLazada[]) {
-      if (!r?.statement) continue
-      const s = กอง.get(r.statement) ?? new Set<string>()
-      if (r.orderRef) s.add(r.orderRef)
-      กอง.set(r.statement, s)
-    }
-    const เวลา = (t: string) => Date.parse(t.split(' - ')[0] ?? '') || 0
-    const [ชื่อ, ชุด] = Array.from(กอง.entries()).sort((a, b) => เวลา(b[0]) - เวลา(a[0]))[0] ?? [] // coerce-ok: ไม่มีรอบ ⇒ ชื่อ undefined ⇒ คืน null (การ์ดขึ้นเหตุว่าง ไม่ใช่ 0)
-    return ชื่อ ? { ชื่อ, เลข: Array.from(ชุด ?? []) } : null // coerce-ok: มีชื่อ = มีชุดเสมอ (สร้างคู่กันใน Map)
-  }, [ผล, เลือก])
-  /* แถวในตาราง = รอบในช่วงที่เลือก (ZORT เปิดมาที่รอบล่าสุด) ⇒ หัวการ์ดนับจากแถวที่แสดงจริง (ผู้ตรวจ 1105 #1) */
+    if (เลือก !== 'lazada' || !รอบทั้งหมด) return null
+    const r = รอบทั้งหมด.find((x) => x.statement === ช่วง) ?? รอบทั้งหมด[0]
+    return r ? { ชื่อ: r.statement, เลข: r.orders, จำนวน: r.orderCount, ยอด: typeof r.transferAmount === 'number' ? r.transferAmount : null } : null
+  }, [รอบทั้งหมด, เลือก, ช่วง])
   const แถวรอบ = รอบ ? [รอบ] : []
   const เหตุว่าง = พลาด ? `อ่านข้อมูลไม่สำเร็จ: ${พลาด} — ไม่ได้แปลว่าไม่มี`
     : ผล === null ? 'กำลังโหลด…'
     : เลือก !== 'lazada' ? `${ร้านนี้.name}: ยังไม่ได้จับคู่ข้อมูลการเงินกับคอลัมน์ของ ZORT (ห้ามแต่งตัวเลข)`
-    : 'ยังไม่มีรอบบัญชีของ Lazada ในช่วง 7 วัน'
+    : 'ยังไม่มีรอบบัญชีของ Lazada ในกระจก (ย้อนสองสัปดาห์)'
   const หัวการ์ด = (ชื่อการ์ด: string, รอง?: string) => (
     <div className="flex flex-wrap items-center gap-3 px-5 pt-5 pb-4">
       <div className="mr-auto flex items-center gap-2">
@@ -82,11 +78,11 @@ export default function MkpReconZ() {
         <div>
           <p className="text-[18px] font-semibold text-[#3e3e3e] font-['Kanit',sans-serif] leading-tight">{ชื่อการ์ด}</p>
           {รอง !== undefined && <p className="text-[15px] text-[#3e3e3e]" data-zone={โซน}>{รอง}</p>}
-          {ตัดหน้า && <p className="text-[11.5px] text-amber-700" title="ท่อการเงิน Lazada ส่งมาเฉพาะหน้าแรกของบรรทัดค่าธรรมเนียม (truncated) ⇒ รอบที่แสดงและเลขออเดอร์อาจยังไม่ครบ">⚠️ ข้อมูลหน้าแรกเท่านั้น อาจไม่ครบ ⓘ</p>}
+          {ตัดหน้า && <p className="text-[11.5px] text-amber-700" title="กระจกการเงิน Lazada: ซิงก์ล่าสุดไม่ครบช่วง หรือยังไม่รู้ (mirrorTruncated) ⇒ รอบ/เลขออเดอร์อาจยังไม่ครบ">⚠️ กระจกอาจยังไม่ครบ ⓘ</p>}
         </div>
       </div>
-      <select className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[216px]" aria-label="รอบบัญชี" value={รอบ?.ชื่อ ?? ''} onChange={() => {}}>
-        <option value={รอบ?.ชื่อ ?? ''}>{รอบ?.ชื่อ ?? '—'}</option>
+      <select className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[216px]" aria-label="รอบบัญชี" value={รอบ?.ชื่อ ?? ''} onChange={(e) => setช่วง(e.target.value)} disabled={!รอบทั้งหมด?.length || เลือก !== 'lazada'}>
+        {เลือก === 'lazada' && รอบทั้งหมด?.length ? รอบทั้งหมด.map((r) => <option key={r.statement} value={r.statement}>{r.statement}</option>) : <option value="">—</option>}
       </select>
       <input placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" disabled className="h-10 w-[216px] rounded-full border border-[#ced4da] px-4 text-[13px] bg-white" />
     </div>
@@ -107,7 +103,7 @@ export default function MkpReconZ() {
       </section>
 
       <section className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
-        {หัวการ์ด('รายงานการโอนเงิน', `จำนวน ${ผล === null || พลาด || เลือก !== 'lazada' ? '—' : แถวรอบ.length.toLocaleString('th-TH')} รายการ, มูลค่าทั้งหมด — บาท`)}
+        {หัวการ์ด('รายงานการโอนเงิน', `จำนวน ${ผล === null || พลาด || เลือก !== 'lazada' ? '—' : แถวรอบ.length.toLocaleString('th-TH')} รายการ, มูลค่าทั้งหมด ${รอบ && รอบ.ยอด !== null ? รอบ.ยอด.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'} บาท`)}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
             <thead className="bg-[#e8ecef]"><tr className="h-[44px]">
@@ -119,9 +115,9 @@ export default function MkpReconZ() {
                 <tr key={รอบ.ชื่อ} className="align-top text-center">
                   <td className="py-2 px-2" data-zone={โซน}>{รอบ.ชื่อ}</td>
                   <td className="py-2 px-2 text-gray-400" data-zone={โซน} title="ท่อยังไม่มีหมายเลขธุรกรรมการโอน">—</td>
-                  <td className="py-2 px-2" data-zone={โซน}>{รอบ.เลข.length.toLocaleString('th-TH')}</td>
+                  <td className="py-2 px-2" data-zone={โซน}>{รอบ.จำนวน.toLocaleString('th-TH')}</td>
                   <td className="py-2 px-2" data-zone={โซน}><เลขเรียง เลข={รอบ.เลข} /></td>
-                  <td className="py-2 px-2 text-gray-400" data-zone={โซน} title="ยอดโอนของ Lazada ยังไม่มีสูตรที่พิสูจน์แล้ว — ไม่แต่งตัวเลข">—</td>
+                  <td className="py-2 px-2" data-zone={โซน}>{รอบ.ยอด !== null ? รอบ.ยอด.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>{/* CEO ใบ 1207-142223: ถ่ายคู่รอบ 05 Dec + 04 Dec ยอดตรง ZORT ⇒ แสดงได้ ไม่ติด ⓘ */}
                   <td className="py-2 px-2"><span className={ปุ่มปิด} title="ZORT ดาวน์โหลดไฟล์ของรอบจาก Lazada — ของเรายังไม่มีไฟล์นี้"><ไอคอนไฟล์ />Download</span></td>
                 </tr>
               )) : (
