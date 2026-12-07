@@ -27,7 +27,7 @@ export default function ZortChatCard({ ห่างบน = 45, ห่างล�
             className="inline-grid place-items-center w-[41px] h-[28px] border border-[#adb5bd] rounded-[4px] bg-white cursor-not-allowed">
             <svg aria-hidden width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="#3e3e3e" strokeWidth="1.2"><circle cx="6" cy="4" r="2.6" /><path d="M1.5 13c0-2.8 2-4.4 4.5-4.4s4.5 1.6 4.5 4.4" /><path d="M11 9.5l1.4 1.4 2.6-2.6" /></svg>
           </button>
-          <p data-zone-ink="บอกเหตุการ์ดพูดคุย (CEO 13:17)" className="font-['Boon',sans-serif] text-[13px] text-[#868e96] m-0">คอมเมนต์ในใบอยู่ใน ZORT — ZORT API ไม่ส่งมา (ใบนี้อาจมีคอมเมนต์อยู่ที่ ZORT)</p>
+          <p data-zone="เส้นเตือนของเรา (ZORT ไม่มี) — บอกเหตุการ์ดพูดคุย (CEO 13:17 · ชั้นคำเตือนอนุมัติล่วงหน้า · 7 ธ.ค. เดิมโซนหมึก)" className="font-['Boon',sans-serif] text-[13px] text-[#868e96] m-0">คอมเมนต์ในใบอยู่ใน ZORT — ZORT API ไม่ส่งมา (ใบนี้อาจมีคอมเมนต์อยู่ที่ ZORT)</p>
         </div>
         <div className={`border-t border-[#e9ecef] flex items-start gap-3 ${แบบใบ ? 'pt-[20px] pb-[27px]' : 'pt-[28px] pb-[32px]'}`}>
           <span className="w-[50px] pt-[8px] grid place-items-center" aria-hidden data-zone="โลโก้ร้าน — ข้อมูลบัญชีร้าน (CEO ใบ 1207-055216)"><StMark size={38} /></span>
