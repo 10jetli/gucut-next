@@ -425,10 +425,10 @@ export default function BundleDetailPage() {
                 <ZortKpiCards items={([
                   ['สินค้าคงเหลือ', '#ebf6ff', '#2f8dde', '▦', typeof bundle.onhand === 'number' ? `${fmtNum(bundle.onhand)} ${unit}` : '—'],
                   ['สินค้าพร้อมขาย', '#cefff1', '#13af82', '✓', typeof bundle.available === 'number' ? `${fmtNum(bundle.available)} ${unit}` : '—'],
-                  ['ยอดขายเดือนนี้ (บาท)', '#d0daff', '#4165ed', '฿', monthSum.amount !== null ? fmtMoney(monthSum.amount) : (salesUnknownWhy ? 'ยังไม่รู้' : '—')],
+                  ['ยอดขายเดือนนี้ (บาท)', '#d0daff', '#4165ed', '฿', monthSum.amount !== null ? (monthSum.amount === 0 ? '-' : fmtMoney(monthSum.amount)) : (salesUnknownWhy ? 'ยังไม่รู้' : '—')], /* ZORT: ยอด 0 ขึ้น '-' (ภาพปล่อย POST 7 ธ.ค.) · ไม่รู้ยังเป็น ยังไม่รู้/— */
                 ] as const).map(([ป้าย, วง, สี, รูป, ค่า]) => ({ ป้าย, วง, สี, รูป, ว่าง: ค่า === '—',
-                  /* ZORT โหลดค่าการ์ดทั้ง 3 ด้วย POST (doGetBundleStockAndAvailableStock · GetJsonSalwsDataCurrentMonthly — อ่านคำขอ 21:5x) ⇒ แท็บดูอย่างเดียวกัน POST ⇒ ขึ้น N/A · ข้อมูลวัดไม่ได้ (CEO ใบ 1206-153400) */
-                  ค่า: <span data-zone="ค่าการ์ด — ZORT โหลดด้วย POST ขึ้น N/A (ใบ 1206-153400)">{ค่า}</span> }))} />
+                  /* 7 ธ.ค.: ภาพ ZORT ที่ปล่อย POST อ่านรายงาน (CEO ใบ 1207-060047) มีค่าการ์ดแล้ว ⇒ ถอดโซน POST */
+                  ค่า }))} />
               </div>
               {bundle.available === 0 && พับที่มาการ์ด(bundle)}
             </>
@@ -695,8 +695,8 @@ export default function BundleDetailPage() {
                         )}
                       </td>
                       {/* 🔴 null = ZORT ไม่ส่งมา ⇒ "—" **ห้ามเขียน 0** */}
-                      <td className={TDR}>{w.stock === null ? <span className="text-gray-300">—</span> : `${fmtNum(w.stock)} ${unit}`}</td>
-                      <td className={TDR}>{w.available === null ? <span className="text-gray-300">—</span> : `${fmtNum(w.available)} ${unit}`}</td>
+                      <td className={TDR} data-zone={เหมือนZORT ? 'ค่าคงเหลือรายคลัง — ข้อมูลจาก API (ZORT ขึ้นไม่มีข้อมูล · CEO ใบ 1206-215158 · เฉพาะเซลล์ค่า)' : undefined}>{w.stock === null ? <span className="text-gray-300">—</span> : `${fmtNum(w.stock)} ${unit}`}</td>
+                      <td className={TDR} data-zone={เหมือนZORT ? 'ค่าคงเหลือรายคลัง — ข้อมูลจาก API (ZORT ขึ้นไม่มีข้อมูล · CEO ใบ 1206-215158 · เฉพาะเซลล์ค่า)' : undefined}>{w.available === null ? <span className="text-gray-300">—</span> : `${fmtNum(w.available)} ${unit}`}</td>
                     </tr>
                   )
                 })}

@@ -81,7 +81,8 @@ export default function SkuCodes({ sku, ชนิด = 'สินค้า', แ
         {qr
           ? (
             <svg viewBox={/* แบบZORT: ตัดขอบขาวออก — canvas ของ ZORT 150px ไม่มีขอบ (มีขอบแล้วตัวรหัสเล็กกว่า ZORT) */ แบบZORT ? `2 2 ${qr.size} ${qr.size}` : `0 0 ${qr.size + 4} ${qr.size + 4}`} width={แบบZORT ? 150 : 104} height={แบบZORT ? 150 : 104}
-              shapeRendering="crispEdges" className={แบบZORT ? 'bg-white' : 'border border-gray-200 rounded bg-white'}>
+              shapeRendering="crispEdges" className={แบบZORT ? 'bg-white' : 'border border-gray-200 rounded bg-white'}
+              data-zone={แบบZORT && ชนิด === 'ชุด' ? 'ลาย QR — ข้อมูล (เนื้อใน QR ของ ZORT ไม่รู้ · CEO ใบ 1206-215158)' : undefined}>
               {/* ขอบขาว 2 โมดูลรอบนอก — ไม่มีขอบ เครื่องอ่านหาไม่เจอ (เหมือน quiet zone ของบาร์โค้ด) */}
               <rect x="0" y="0" width={qr.size + 4} height={qr.size + 4} fill="#fff" />
               {qr.modules.map((row, r) => row.map((v, c) => (v
