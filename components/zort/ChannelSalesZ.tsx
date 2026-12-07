@@ -50,7 +50,7 @@ const กว้างป้าย = (t: string) => {
   return 53 + Array.from(t).reduce((a, c) => a + (/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(c) ? 0 : /[\u0E00-\u0E7F]/.test(c) ? 6.0 : /[A-Z]/.test(c) ? 7.3 : 5.3), 0)
 }
 
-export interface ChanRow { name: string; sales: number; orders: number }
+export interface ChanRow { name: string; sales: number; orders: number; /** ใบรับคืน · null/ไม่ส่ง = ไม่รู้ (ขึ้นขีด ไม่ใช่ 0) */ returns?: number | null }
 type เดือนแถว = { month: string; channel: string; orders: number; amount: number }
 
 /* 6 ธ.ค. อ่านสีเส้นจาก DOM ZORT /Dashboard/SaleschannelReport (ดูอย่างเดียว): วนรอบ 7 สี (ตัวที่ 6–7 ซ้ำกันจริงใน ZORT) */
@@ -144,6 +144,8 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
   const x = (i: number) => L + ((W - L - R) * (i + 0.5)) / Math.max(เดือน.length, 1)
   const y = (v: number) => T + (H - T - B) * (1 - v / ยอด)
   /* ผู้ตรวจ 1556 ข้อ 4: โหมด ZORT ที่ระบุร้าน (แท็บคลัง z1) ⇒ การ์ดยอดขายต้องเป็นขอบเขตเดียวกับกราฟ (ร้านนั้น · รวม VAT) ไม่ใช่ chans ที่รวมทุกร้าน */
+  /* แถวตารางการ์ดยอดขาย: โหมด ZORT ส่ง store ⇒ แสดงเฉพาะกลุ่มที่มีรายการในร้านนั้น (ZORT BranchReport = z1 ร้านเดียว · CEO ใบ 1206-152701) */
+  const ชื่อในร้าน = เหมือนZORT && store && แถว ? new Set(แถว.filter((r) => r.orders > 0).map((r) => ชื่อแสดง(r.channel))) : null
   const รวม = เหมือนZORT && store && แถว
     ? แถว.filter((r) => (กรอง ? กรอง(r.channel) : true)).reduce((a, r) => a + (Number(r.amount) || 0), 0) // coerce-ok: ผลรวมจาก orderfacets (ตัวเลขเสมอ)
     : chans.reduce((a, c) => a + c.sales, 0)
@@ -212,10 +214,40 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             </div>
           </div>
         </section>
-        <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[406px]">
+        <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[426px] flex flex-col !pt-4">{/* ภาพ ZORT ปล่อย POST: การ์ดสูง 426 เท่าการ์ดกราฟ · หัวสูงกว่า 4 */}
           <ZortCardTitle รูป="🛒">ยอดขาย</ZortCardTitle>
-          <p className="mt-8 text-center font-['Lato','Boon',sans-serif] text-[40px] font-semibold text-[#337ab7]"><span data-zone={เหมือนZORT ? 'ตัวเลขการ์ดยอดขาย — ZORT โหลดด้วย POST ที่แท็บดูอย่างเดียวกัน วัดไม่ได้ (CEO ใบ 1206-152400 ข้อ 2 · 6 ธ.ค.)' : undefined}>{รวม.toLocaleString('th-TH', { maximumFractionDigits: 2 })}</span></p>
-          <p className="zort-note text-center text-[11.5px] text-gray-400 mt-2">ยอดรวมของช่องทางที่แสดงในแท็บนี้ · การ์ดนี้ในจอ ZORT โหลดด้วยคำขอ POST ที่ระบบเรากันไว้ จึงยังเทียบเนื้อในไม่ได้</p>
+          {/* 7 ธ.ค. ภาพ ZORT ที่ปล่อย POST อ่านรายงาน (CEO ใบ 1207-060047): การ์ดนี้เป็นตาราง กลุ่ม · จำนวนรายการ · จำนวนรายการขาย · จำนวนรายการรับคืน · ยอดขาย(บาท)
+                จำนวนรายการ = ขาย − รับคืน (ZORT 1,845 − 90 = 1,755) · ไม่รู้รับคืน ⇒ ขีด ไม่ใช่ 0 · แถวเฉพาะกลุ่มที่มีรายการ */}
+          <div className="-mx-5 mt-[7px] overflow-x-auto">
+            <table className="w-full table-fixed text-[14px] text-[#3e3e3e] font-['Boon',sans-serif]">
+              <colgroup><col /><col className="w-[120px]" /><col className="w-[112px]" /><col className="w-[128px]" /><col className="w-[112px]" /></colgroup>{/* ภาพ ZORT: ขอบขวาคอลัมน์ห่างขอบการ์ด 352/240/112/0 */}
+              <thead className="bg-[#e8ecef]"><tr className="h-[64px] align-middle">
+                <th className="pl-2 text-left font-semibold text-[#337ab7]">{แกน === 'warehouse' ? 'คลัง/สาขา' : กรอง ? 'Marketplace' : 'ช่องทาง'}</th>
+                <th className="text-right font-semibold px-2 w-[120px]">จำนวนรายการ</th>
+                <th className="text-right font-semibold px-2 w-[112px]">จำนวนรายการ<br />ขาย</th>
+                <th className="text-right font-semibold px-2 w-[128px]">จำนวนรายการ<br />รายรับคืน</th>
+                <th className="text-right font-semibold pr-2 text-[#337ab7] w-[112px]">ยอดขาย(บาท)</th>
+              </tr></thead>
+              <tbody>
+                {chans.filter((c) => c.orders > 0 && (!กรอง || กรอง(c.name)) && (!ชื่อในร้าน || ชื่อในร้าน.has(c.name))).map((c) => {
+                  const คืน = typeof c.returns === 'number' ? c.returns : null
+                  return (
+                    <tr key={c.name} className="h-[36px] even:bg-[#f8f9fa]">{/* ค่าในเซลล์ = ข้อมูล (นับ/รวมคนละฐานกับ ZORT) ⇒ zone เฉพาะเซลล์ค่า ไม่ครอบหัว (แนวใบ 1206-215158) */}
+                      <td className="pl-2 text-[#337ab7]">{ชื่อ ? ชื่อ(c.name) : c.name}</td>
+                      <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{คืน === null ? '—' : (c.orders - คืน).toLocaleString('th-TH')}</td>
+                      <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{c.orders.toLocaleString('th-TH')}</td>
+                      <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{คืน === null ? '—' : คืน.toLocaleString('th-TH')}</td>
+                      <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right pr-2 text-[#337ab7]">{c.sales.toLocaleString('th-TH', { maximumFractionDigits: 0 })}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="mt-auto pt-4 flex items-center justify-between">
+            <span className="inline-grid place-items-center w-[24px] h-[26px] border border-[#ced4da] rounded-[3px] bg-[#e9ecef] text-[12px] text-[#3e3e3e]" aria-hidden>1</span>
+            <span className="inline-flex items-center gap-1 h-[30px] px-[10px] border border-[#adb5bd] rounded-[4px] text-[13px] font-medium text-[#3e3e3e] cursor-not-allowed" title="ส่งออกใช้ปุ่ม Export ด้านล่างของจอ"><svg aria-hidden width="11" height="13" viewBox="0 0 11 13" fill="none" stroke="#3e3e3e" strokeWidth="1.1"><path d="M1 1h6l3 3v8H1z" /><path d="M3.5 6l4 4M7.5 6l-4 4" /></svg>Download Excel</span>
+          </div>
         </section>
       </div>
       <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a]">

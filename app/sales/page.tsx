@@ -1751,7 +1751,7 @@ export default function SalesReportPage() {
               <ChannelSalesZ แกน="warehouse" from={report.range.from} to={report.range.to}
                 /* CEO ใบ 1206-152701: ZORT /Dashboard/BranchReport = บัญชี z1 ร้านเดียว (KLD/ANJ อยู่ z2) ⇒ โหมด ZORT ส่ง store=z1 · โหมดปกติรวมทุกร้าน (ต่างโดยตั้งใจ) */
                 store={เหมือนZORT ? 'z1' : ''} เส้นครบ={เหมือนZORT ? รหัสคลังทั้งหมด : undefined}
-                chans={(whSales ?? []).map((w) => ({ name: w.code ? w.name : 'ยังไม่รู้คลัง', sales: w.sales, orders: w.orders }))}
+                chans={(whSales ?? []).map((w) => ({ name: w.code ? w.name : 'ยังไม่รู้คลัง', sales: w.sales, orders: w.orders, returns: typeof w.returns === 'number' ? w.returns : null }))}
                 ชื่อ={ชื่อคลังจากรหัส}
                 หัว="ยอดขายตามคลัง/สาขา"
                 ตาราง={เนื้อคลัง}
