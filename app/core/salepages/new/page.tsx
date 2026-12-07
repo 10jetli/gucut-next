@@ -49,8 +49,8 @@ export default function SalePageCreate() {
             </span>
             <label className={ป้าย} style={{ marginTop: 16 }}>สินค้า <span className="text-red-500">*</span></label>
             <input disabled title={เหตุ} placeholder="ชื่อสินค้า" className={ช่อง} />
-            <p className="text-[14px] leading-[21px] text-[#3e3e3e]" style={{ marginTop: 12 }}>ใส่ชื่อสินค้า เพื่อเริ่มสร้าง Sale page</p>
-            <div className="h-[72px] rounded-[6px] bg-[#eff2f9] flex items-center justify-end px-4" style={{ marginTop: 5 }}>
+            <p className="text-[14px] leading-[21px] text-[#3e3e3e]" style={{ marginTop: 5 }}>ใส่ชื่อสินค้า เพื่อเริ่มสร้าง Sale page</p>
+            <div className="h-[72px] rounded-[6px] bg-[#eff2f9] flex items-center justify-end px-4" style={{ marginTop: 12 }}>
               <button type="button" disabled title={เหตุ} className="h-[28px] px-3 text-[12px] bg-white border border-[#ced4da] rounded-[4px] cursor-not-allowed">เลือกสินค้า</button>
             </div>
             <label className={ป้าย} style={{ marginTop: 16 }}>ชื่อ Sale Page <span className="text-red-500">*</span></label>
