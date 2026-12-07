@@ -151,7 +151,7 @@ function Inner() {
                       note: 'ใบขายกับใบซื้อเป็นสองกองที่ท่อตัดมาแยกกัน — ไม่ได้เรียงปนกันตามวัน · ดูใบขายครบทุกใบได้ที่จอรายการขาย',
                       header: ['ประเภท', 'รายการ', 'วันที่', 'มูลค่า', 'สถานะ', 'การชำระเงิน'],
                       fetchPage: async () => {
-                        const ขาย = (o?.recent ?? []).map((r) => ['ขายออก', r.number ?? null, r.order_date ?? null, typeof r.amount === 'number' ? r.amount : null,
+                        const ขาย = (o?.recent ?? []).map((r) => ['ขายออก', r.number ?? null, r.order_date ?? null, typeof r.amount === 'number' ? r.amount : null, // coerce-ok: ไม่มีใบขาย = ไฟล์ไม่มีแถวขาย · total ของไฟล์บอกจำนวนจริง (ย้ายมาจากการ์ดเดิม)
                           r.status ? zortWord(SALE_STATUS, r.status).text : null, r.pay_status ? zortWord(PAY_STATUS, r.pay_status).text : null])
                         const ซื้อ = buys.map((r) => ['ซื้อเข้า', r.number ?? null, r.date ?? null, typeof r.amount === 'number' ? r.amount : null,
                           r.status ? zortWord(PURCHASE_STATUS, r.status).text : null, r.payStatus ? zortWord(PAY_STATUS, r.payStatus).text : null])
@@ -394,7 +394,7 @@ function Inner() {
                  การ์ดเดิม (สรุป/กล่องพับ/หมายเหตุ) ใช้ในโหมดปกติ · ข้อความสรุปย้ายไป title ของ 'จำนวน N รายการ' */}
           {เหมือนZORT && (() => {
             const แถว = [
-              ...(o?.recent ?? []).map((r) => ({ ชนิด: 'ขายออก', เลข: r.number ?? null, ลิงก์: r.number ? ลิงก์ใบขาย(r.number, r.order_date) : null, วัน: r.order_date ?? null, มูลค่า: r.amount, สถานะ: r.status ? zortWord(SALE_STATUS, r.status).text : null, จ่าย: r.pay_status ? zortWord(PAY_STATUS, r.pay_status).text : null })),
+              ...(o?.recent ?? []).map((r) => ({ ชนิด: 'ขายออก', เลข: r.number ?? null, ลิงก์: r.number ? ลิงก์ใบขาย(r.number, r.order_date) : null, วัน: r.order_date ?? null, มูลค่า: r.amount, สถานะ: r.status ? zortWord(SALE_STATUS, r.status).text : null, จ่าย: r.pay_status ? zortWord(PAY_STATUS, r.pay_status).text : null })), // coerce-ok: ไม่มีใบขาย = แถวว่างพร้อมข้อความ · จำนวนจริงอยู่ที่ 'จำนวน N รายการ'
               ...buys.map((r) => ({ ชนิด: 'ซื้อเข้า', เลข: r.number ?? null, ลิงก์: null as string | null, วัน: r.date ?? null, มูลค่า: r.amount, สถานะ: r.status ? zortWord(PURCHASE_STATUS, r.status).text : null, จ่าย: r.payStatus ? zortWord(PAY_STATUS, r.payStatus).text : null })),
             ] // coerce-ok: ไม่มีใบ = แถวว่างพร้อมข้อความ · purchases null แจ้งในท้ายการ์ด
             const ทั้งหมด = typeof o?.count === 'number' && (d?.purchases === null || typeof d?.purchases?.count === 'number') ? o.count + (d?.purchases?.count ?? 0) : null // coerce-ok: purchases null = อ่านไม่ได้ ⇒ นับเฉพาะใบขายและบอกใน title
