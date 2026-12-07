@@ -166,7 +166,7 @@ const วันครบ = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && Numbe
 const หัวฟ้า = เหมือนZORT ? '!text-[#337ab7]' : ''
 
 /* วัดภาพ ZORT /Dashboard/BuyReport 6 ธ.ค. (กราฟอยู่ x848): แกน 0 y521 จาก x905–1382 · ขีด 40 y337 · จุดกลางช่อง 4 ช่อง */
-const ผังกราฟZ = { L: 57, R: 534, T: 58, B: 242, แบบแถบ: true, ชื่อY: 285 }
+const ผังกราฟZ = { L: 57, R: 534, T: 58, B: 242, แบบแถบ: true, ชื่อY: 285, ป้ายเลื่อน: -25, ป้ายขนาด: 14 } /* ป้ายเส้น: ภาพปล่อย POST 7 ธ.ค. 18:47 */
 
 const zw3 = (n: number) => (เหมือนZORT ? { width: n } : undefined)  // ความกว้างคอลัมน์ตามภาพ ZORT /Dashboard/BuyReport
 

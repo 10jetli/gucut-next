@@ -18,7 +18,7 @@ export default function ZortLineChart({ points, legend, xTitle = 'ช่วง�
   /** ความกว้าง viewBox — ZORT /Dashboard/BuyReport svg 528×300 (วัด 1 ธ.ค.) · ค่าตั้งต้น 449 = SalesReport · สูงคงที่ 300 */
   กว้างวิว?: number
   /** ผังแกนวัดจากภาพ ZORT รายจอ (ไม่ส่ง = ผังเดิม) · แบบแถบ: จุดอยู่กลางช่องเท่า ๆ กัน (Chart.js category offset) · R เกินกล่องได้ (ZORT ล้นกรอบ) */
-  ผัง?: { L: number; R: number; T: number; B: number; แบบแถบ?: boolean; ชื่อY?: number }
+  ผัง?: { L: number; R: number; T: number; B: number; แบบแถบ?: boolean; ชื่อY?: number; ป้ายเลื่อน?: number; ป้ายขนาด?: number }
 }) {
   const W = กว้างวิว, H = 300
   const { L, R, T, B } = ผัง ?? { L: 72, R: กว้างวิว - 6, T: 59, B: 243 }
@@ -35,9 +35,10 @@ export default function ZortLineChart({ points, legend, xTitle = 'ช่วง�
   const ทุก = Math.max(1, Math.ceil(n / 11))
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto overflow-visible font-['Lato','Boon',sans-serif]" role="img" aria-label={ป้ายกำกับ}>
-      <line x1={82} x2={112} y1={34} y2={34} stroke="#97adfd" strokeWidth={2} />
-      {จุด && <circle cx={97} cy={34} r={3.5} fill="#97adfd" />}
-      <text x={116} y={38} fontSize={11} fill="#222">{legend}</text>
+      {/* ผัง.ป้ายเลื่อน/ป้ายขนาด: ตำแหน่ง/ขนาดป้ายเส้นต่อจอ (ค่าเดิม = ไม่ส่ง) · BuyReport ภาพปล่อย POST 7 ธ.ค.: ซ้ายกว่า 25 ตัว 14 */}
+      <line x1={82 + (ผัง?.ป้ายเลื่อน ?? 0)} x2={112 + (ผัง?.ป้ายเลื่อน ?? 0)} y1={34} y2={34} stroke="#97adfd" strokeWidth={2} />
+      {จุด && <circle cx={97 + (ผัง?.ป้ายเลื่อน ?? 0)} cy={34} r={3.5} fill="#97adfd" />}
+      <text x={116 + (ผัง?.ป้ายเลื่อน ?? 0)} y={38} fontSize={ผัง?.ป้ายขนาด ?? 11} fill="#222">{legend}</text>
       {ขีด.map((v, i) => (
         <g key={v}>
           <line x1={L} x2={R} y1={y(v)} y2={y(v)} stroke={i === 0 ? '#333' : '#e6e6e6'} strokeWidth={1} />
