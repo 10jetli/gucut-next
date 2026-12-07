@@ -30,7 +30,8 @@ import ไอคอนZ from '@/components/zort/ZortIcon'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import type { WriteResp } from '@/components/zort'
 import { ส่งจริงได้, เหตุที่ยังไม่เปิด } from '@/lib/real-send'
-import { เลขอ้างอิงเอกสาร } from '@/lib/format'
+import { เลขอ้างอิงเอกสาร, fmtMoney2 } from '@/lib/format'
+import PrintSheet, { PrintBlocked } from '@/components/zort/PrintSheet'
 import PillSend from '@/components/ui/PillSend'
 import ZortChatCard from '@/components/zort/ZortChatCard'
 import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
@@ -392,7 +393,18 @@ function Inner() {
   )
 
   return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? '' : 'max-w-[900px]'}`}>
+    <>
+    {!(d && Array.isArray(d.lines)) && <PrintBlocked เหตุ={loading ? 'กำลังอ่านใบ' : !d ? 'อ่านใบไม่สำเร็จ' : 'ท่อไม่ส่งบรรทัดสินค้ามา (ไม่รู้ ≠ ไม่มีสินค้า)'} />}
+    {d && Array.isArray(d.lines) && (
+      <PrintSheet title="ใบสั่งซื้อ" number={d.number ?? no ?? ''} date={d.poDate ? thaiDate(d.poDate, 'เต็ม') : ''}
+        สถานะ={d.status ? zortWord(PURCHASE_DETAIL_TRANSFER_STATUS, d.status).text || d.status : ''} ยกเลิก={String(d.status ?? '').trim().toLowerCase() === 'voided'}
+        party={[['ผู้ขาย', d.vendor ?? ''], ['คลัง', d.warehouse ?? '']]} money note={d.note ?? null}
+        rows={d.lines.map((l) => ({ sku: l.sku ?? null, name: l.name ?? null, unit: l.unit ?? null,
+          qty: typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH') : '—', price: fmtMoney2(l.price ?? null),
+          total: typeof l.qty === 'number' && typeof l.price === 'number' ? fmtMoney2(l.qty * l.price) : '—' }))}
+        totals={[['มูลค่ารวมสุทธิ', fmtMoney2(typeof d.amount === 'number' ? d.amount : null)]]} />
+    )}
+    <div className={`p-4 md:p-6 print:hidden ${เหมือนZORT ? '' : 'max-w-[900px]'}`}>
       {/* 📐 โหมดเหมือน ZORT — วัด DOM /Buy/Details 19 ต.ค. 2569: ลิงก์กลับ Kanit 14 #337ab7 · จอกว้างเต็ม (การ์ดสถานะสองใบเต็มแถว) */}
       <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-1" : 'text-[12.5px] mb-2'}>
         <Link href="/core/purchases" className="text-[#337ab7] hover:underline">‹ รายการซื้อ</Link>
@@ -447,10 +459,11 @@ function Inner() {
             /* 6 ธ.ค.: แก้ไข (ลำดับตาม ZORT ต่อจาก คัดลอก) → หน้าแก้ไขแบบ ZORT · ช่องปิด+เตือน */
             .flatMap((it) => it.label === 'คัดลอก' ? [it, { label: 'แก้ไข', onClick: () => { window.location.href = `/core/purchases/edit?no=${encodeURIComponent(no)}${store ? `&store=${store}` : ''}` } }] : [it])} />
           <RowMenu label="🖨 พิมพ์เอกสาร" items={([
-            ['พิมพ์เอกสาร', 'ยังทำไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบสั่งซื้อ (มีแต่ใบขาย)'],
-            ['พิมพ์ใบแปะจดหมาย/กล่อง', 'ยังทำไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบสั่งซื้อ'],
-            ['พิมพ์เอกสาร + จัดเก็บ', 'ยังทำไม่ได้ — จัดเก็บไฟล์ไว้ในระบบไฟล์ของ ZORT = เขียนกลับ'],
-          ] as const).map(([label, disabled]) => ({ label, disabled }))} />
+            /* 🖨 8 ธ.ค. (แบบเดียวกับใบเสนอราคา/ใบโอน · CEO ใบ 1208-004802): พิมพ์จากข้อมูลที่จออ่านแล้ว */
+            ['พิมพ์เอกสาร', !d ? 'ยังอ่านใบไม่สำเร็จ — พิมพ์ไม่ได้' : !Array.isArray(d.lines) ? 'ท่อไม่ส่งบรรทัดสินค้ามา — พิมพ์ไม่ได้ (ไม่รู้ ≠ ไม่มีสินค้า)' : null, () => window.print()],
+            ['พิมพ์ใบแปะจดหมาย/กล่อง', 'ยังทำไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบสั่งซื้อ', undefined],
+            ['พิมพ์เอกสาร + จัดเก็บ', 'ยังทำไม่ได้ — จัดเก็บไฟล์ไว้ในระบบไฟล์ของ ZORT = เขียนกลับ', undefined],
+          ] as const).map(([label, disabled, onClick]) => ({ label, disabled: disabled ?? undefined, onClick }))} />
           {เหมือนZORT && (d.number || no) && (
             <button type="button" onClick={() => { setเปิดรับ(true); setเคยเปิดรับ(true) }}
               className="font-['Kanit',sans-serif] text-[14px] h-[34px] px-3 rounded-[4px] border border-[#4165ed] text-[#4165ed] bg-white hover:bg-[#f0f4ff]">
@@ -684,6 +697,7 @@ function Inner() {
         </>
       )}
     </div>
+    </>
   )
 }
 
