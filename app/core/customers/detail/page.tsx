@@ -140,6 +140,30 @@ function Inner() {
         (คำเตือนที่ขึ้นตอนไม่เกี่ยวข้อง จะถูกเมินจนวันที่มันสำคัญจริง) */
   const ป้าย = ป้ายชื่อซ้ำจาก(!!sp.get('name') && !sp.get('id'), d?.['ชื่อซ้ำกันหลายราย'], !!d)
 
+  /* ปุ่ม Download Excel ของตารางรายการ — ใช้ทั้งการ์ดเดิมและการ์ดแบบ ZORT */
+  const ส่งออกรายการ = (
+    <ExportButton
+                    label="Download Excel"
+                    spec={{
+                      filename: `รายการของผู้ติดต่อ-${d?.name ?? ''}`,
+                      title: `รายการของผู้ติดต่อ ${d?.name ?? ''}`,
+                      scope: `ใบที่ตารางในจอรายละเอียดผู้ติดต่อแสดง (ใบขายล่าสุด ${o?.recent?.length ?? 0} ใบ · ใบซื้อล่าสุด ${buys.length} ใบ)`,
+                      note: 'ใบขายกับใบซื้อเป็นสองกองที่ท่อตัดมาแยกกัน — ไม่ได้เรียงปนกันตามวัน · ดูใบขายครบทุกใบได้ที่จอรายการขาย',
+                      header: ['ประเภท', 'รายการ', 'วันที่', 'มูลค่า', 'สถานะ', 'การชำระเงิน'],
+                      fetchPage: async () => {
+                        const ขาย = (o?.recent ?? []).map((r) => ['ขายออก', r.number ?? null, r.order_date ?? null, typeof r.amount === 'number' ? r.amount : null,
+                          r.status ? zortWord(SALE_STATUS, r.status).text : null, r.pay_status ? zortWord(PAY_STATUS, r.pay_status).text : null])
+                        const ซื้อ = buys.map((r) => ['ซื้อเข้า', r.number ?? null, r.date ?? null, typeof r.amount === 'number' ? r.amount : null,
+                          r.status ? zortWord(PURCHASE_STATUS, r.status).text : null, r.payStatus ? zortWord(PAY_STATUS, r.payStatus).text : null])
+                        const ทั้งหมดขาย = typeof o?.count === 'number' ? o.count : null
+                        const ทั้งหมดซื้อ = d?.purchases === null ? null : (typeof d?.purchases?.count === 'number' ? d.purchases.count : buys.length)
+                        return { rows: [...ขาย, ...ซื้อ], total: ทั้งหมดขาย === null || ทั้งหมดซื้อ === null ? null : ทั้งหมดขาย + ทั้งหมดซื้อ, done: true }
+                      },
+                      toRow: (r) => r,
+                    }}
+                  />
+  )
+
   return (
     <div className={`p-4 md:p-6 ${เหมือนZORT ? '' : 'max-w-[980px]'}`}>
       {/* 📐 โหมดเหมือน ZORT (วัด DOM /Contact/ContactDetail 19 ต.ค. 2569 · C20892): ลิงก์กลับ Kanit 14 · จอกว้างเต็ม */}
@@ -366,7 +390,56 @@ function Inner() {
             )
           })()}
 
+          {/* 📐 การ์ด "รายการ" แบบ ZORT /Contact/ContactDetail (ภาพปล่อย POST 7 ธ.ค.): ตัวเลือก+ค้นบนหัว · หัวตารางเทา · ป้ายสถานะ · ท้าย: เลขหน้า + จำนวน N รายการ + Download Excel
+                 การ์ดเดิม (สรุป/กล่องพับ/หมายเหตุ) ใช้ในโหมดปกติ · ข้อความสรุปย้ายไป title ของ 'จำนวน N รายการ' */}
+          {เหมือนZORT && (() => {
+            const แถว = [
+              ...(o?.recent ?? []).map((r) => ({ ชนิด: 'ขายออก', เลข: r.number ?? null, ลิงก์: r.number ? ลิงก์ใบขาย(r.number, r.order_date) : null, วัน: r.order_date ?? null, มูลค่า: r.amount, สถานะ: r.status ? zortWord(SALE_STATUS, r.status).text : null, จ่าย: r.pay_status ? zortWord(PAY_STATUS, r.pay_status).text : null })),
+              ...buys.map((r) => ({ ชนิด: 'ซื้อเข้า', เลข: r.number ?? null, ลิงก์: null as string | null, วัน: r.date ?? null, มูลค่า: r.amount, สถานะ: r.status ? zortWord(PURCHASE_STATUS, r.status).text : null, จ่าย: r.payStatus ? zortWord(PAY_STATUS, r.payStatus).text : null })),
+            ] // coerce-ok: ไม่มีใบ = แถวว่างพร้อมข้อความ · purchases null แจ้งในท้ายการ์ด
+            const ทั้งหมด = typeof o?.count === 'number' && (d?.purchases === null || typeof d?.purchases?.count === 'number') ? o.count + (d?.purchases?.count ?? 0) : null // coerce-ok: purchases null = อ่านไม่ได้ ⇒ นับเฉพาะใบขายและบอกใน title
+            const ป้าย = (t: string | null, ok: boolean) => t ? <span className={`inline-block px-2.5 rounded-full text-[12px] leading-[22px] ${ok ? 'bg-[#e6f7ee] text-[#28a745]' : 'bg-gray-100 text-gray-600'}`}>{t}</span> : <span className="text-gray-300">—</span>
+            return (
+              <section className={`${DL_CARD} md:col-span-2 !p-0`}>
+                <div className="flex flex-wrap items-center gap-3 px-5 min-h-[80px]">
+                  <div className="mr-auto"><ZortCardTitle รูป="▤">รายการ</ZortCardTitle></div>
+                  <select disabled title="ยังกรองชนิดรายการไม่ได้ — ตารางแสดงใบขายและใบซื้อที่ท่อส่งมา" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px] disabled:opacity-100 cursor-not-allowed"><option>รายการซื้อขายทั้งหมด</option></select>
+                  <input disabled placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#ced4da] px-4 text-[13px] bg-white" />
+                </div>
+                <table className="w-full text-[14px] text-[#3e3e3e]">
+                  <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#337ab7] text-left">
+                    <th className="pl-5 font-semibold w-[50px]">#</th><th className="px-2 font-semibold">ประเภท</th><th className="px-2 font-semibold">รายการ</th>
+                    <th className="px-2 font-semibold">วันที่</th><th className="px-2 font-semibold text-right">มูลค่า</th><th className="px-2 font-semibold text-center">สถานะ</th><th className="px-2 pr-5 font-semibold text-center">การชำระเงิน</th>
+                  </tr></thead>
+                  <tbody>
+                    {แถว.length === 0 && <tr><td colSpan={7} className="py-6 text-center text-[12.5px] text-gray-500">{masked ? 'ดูประวัติไม่ได้เพราะชื่อถูกปิดบัง' : 'ยังไม่มีรายการที่จับคู่กับผู้ติดต่อนี้'}</td></tr>}
+                    {แถว.map((r, i) => (
+                      <tr key={`${r.ชนิด}-${r.เลข ?? i}`} className="h-[44px] even:bg-[#f8f9fa]">
+                        <td className="pl-5 text-[12px]">{i + 1}</td>
+                        <td className="px-2">{r.ชนิด}</td>
+                        <td className="px-2">{r.ลิงก์ ? <Link href={r.ลิงก์} className="text-[#337ab7] hover:underline">{r.เลข}</Link> : (r.เลข ?? '—')}</td>
+                        <td className="px-2 whitespace-nowrap" title={r.วัน ?? undefined}>{r.วัน ? thaiDate(r.วัน) : '—'}</td>
+                        <td className="px-2 text-right tabular-nums">{baht(r.มูลค่า)}</td>
+                        <td className="px-2 text-center">{ป้าย(r.สถานะ, r.สถานะ === 'สำเร็จ')}</td>
+                        <td className="px-2 pr-5 text-center">{ป้าย(r.จ่าย, r.จ่าย === 'ชำระครบ')}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div className="flex items-center gap-3 px-5 py-[16px]">
+                  <span className="inline-grid place-items-center w-[24px] h-[26px] border border-[#ced4da] rounded-[3px] bg-[#e9ecef] text-[12px] text-[#3e3e3e] mr-auto" aria-hidden>1</span>
+                  {typeof o?.count === 'number' && o.count > (o.recent?.length ?? 0) && (
+                    <Link href={ลิงก์ใบของลูกค้า(d?.name ?? '', o.firstDay, o.lastDay)} className="text-[12px] text-[#337ab7] hover:underline" title="ตารางนี้แสดงใบล่าสุดที่ท่อส่งมา — ดูครบที่จอรายการขาย">ดูครบทุกใบ</Link>
+                  )}
+                  {d?.purchases === null && <span className="text-[11.5px] text-amber-700" title="อ่านตารางใบซื้อไม่ได้รอบนี้ — ยังไม่รู้ว่ามีใบซื้อไหม">⚠️ ใบซื้อยังไม่รู้ ⓘ</span>}
+                  <span className="text-[13px] text-[#868e96]" title={`ใบขาย ${o?.count ?? '—'} ใบ · ยอดรวม ${baht(o?.total)} บาท${o?.firstDay ? ` · ซื้อครั้งแรก ${thaiDate(o.firstDay)}` : ''}${o?.lastDay ? ` · ล่าสุด ${thaiDate(o.lastDay)}` : ''}`}>จำนวน {ทั้งหมด === null ? '—' : ทั้งหมด.toLocaleString('th-TH')} รายการ</span>
+                  {ส่งออกรายการ}
+                </div>
+              </section>
+            )
+          })()}
           {/* ── ประวัติการซื้อ ── */}
+          {!เหมือนZORT && (
           <section className={`${DL_CARD} ${เหมือนZORT ? 'md:col-span-2 flex flex-col' : ''}`}>
             <h2 className={`mb-2 font-['Boon',sans-serif] text-[14px] font-medium text-[#3e3e3e] ${เหมือนZORT ? 'order-0' : ''}`}>{เหมือนZORT ? <ZortCardTitle รูป="▤">รายการ</ZortCardTitle> : 'ประวัติการซื้อ'}</h2>
             <div className="mb-3 flex flex-wrap gap-4 text-[12.5px]">
@@ -602,31 +675,13 @@ function Inner() {
                     🔴 ท่อตัดใบขาย/ใบซื้อมาแค่กลุ่มล่าสุด ⇒ ไฟล์มีเท่าที่ตารางแสดง (จำนวนในหัวไฟล์อ่านจากแถวจริง ไม่พิมพ์ค้าง)
                        total = จำนวนทั้งหมดที่ท่อนับให้ ⇒ ตัวส่งออกเขียนในหัวไฟล์เองว่าไม่ครบ (ไม่ปล่อยให้คนนึกว่าครบ) */}
                 <div className="mt-3">
-                  <ExportButton
-                    label="Download Excel"
-                    spec={{
-                      filename: `รายการของผู้ติดต่อ-${d?.name ?? ''}`,
-                      title: `รายการของผู้ติดต่อ ${d?.name ?? ''}`,
-                      scope: `ใบที่ตารางในจอรายละเอียดผู้ติดต่อแสดง (ใบขายล่าสุด ${o?.recent?.length ?? 0} ใบ · ใบซื้อล่าสุด ${buys.length} ใบ)`,
-                      note: 'ใบขายกับใบซื้อเป็นสองกองที่ท่อตัดมาแยกกัน — ไม่ได้เรียงปนกันตามวัน · ดูใบขายครบทุกใบได้ที่จอรายการขาย',
-                      header: ['ประเภท', 'รายการ', 'วันที่', 'มูลค่า', 'สถานะ', 'การชำระเงิน'],
-                      fetchPage: async () => {
-                        const ขาย = (o?.recent ?? []).map((r) => ['ขายออก', r.number ?? null, r.order_date ?? null, typeof r.amount === 'number' ? r.amount : null,
-                          r.status ? zortWord(SALE_STATUS, r.status).text : null, r.pay_status ? zortWord(PAY_STATUS, r.pay_status).text : null])
-                        const ซื้อ = buys.map((r) => ['ซื้อเข้า', r.number ?? null, r.date ?? null, typeof r.amount === 'number' ? r.amount : null,
-                          r.status ? zortWord(PURCHASE_STATUS, r.status).text : null, r.payStatus ? zortWord(PAY_STATUS, r.payStatus).text : null])
-                        const ทั้งหมดขาย = typeof o?.count === 'number' ? o.count : null
-                        const ทั้งหมดซื้อ = d?.purchases === null ? null : (typeof d?.purchases?.count === 'number' ? d.purchases.count : buys.length)
-                        return { rows: [...ขาย, ...ซื้อ], total: ทั้งหมดขาย === null || ทั้งหมดซื้อ === null ? null : ทั้งหมดขาย + ทั้งหมดซื้อ, done: true }
-                      },
-                      toRow: (r) => r,
-                    }}
-                  />
+                  {ส่งออกรายการ}
                 </div>
               </div>
             )}
 
           </section>
+          )}
 
           {/* 📐 การ์ด "ยอดขาย รายสินค้า" แยกใต้การ์ดรายการ แบบ ZORT /Contact/ContactDetail (ภาพปล่อย POST 7 ธ.ค.):
                  รหัสสินค้า · สินค้า · จำนวน · ยอดขาย(บาท) · ยอดขาย (%) แถบฟ้า · หน้าละสิบ · Download Excel (ท่อยังไม่ส่งหมวดรายแถว)
