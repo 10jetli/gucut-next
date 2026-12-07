@@ -624,7 +624,7 @@ export default function CoreProductReportPage() {
               /* 📐 แถวใต้ตารางแบบ ZORT: เลขหน้า (ซ้าย) + Download Excel (ขวา) · คำเตือนของเราขึ้นเฉพาะตอนเกิดจริง (ไม่ซ่อน) */
               <div className="flex items-center gap-3 px-5 py-4">
                 <div className="min-w-0 flex-1">
-                  <PageNav ผังZORT offset={dead.offset ?? 0} perPage={dead.limit ?? 10} total={dead.total}
+                  <PageNav ผังZORT ผังรายงาน offset={dead.offset ?? 0} perPage={dead.limit ?? 10} total={dead.total}
                     rowsOnPage={dead.rows?.length ?? 0} disabled={deadBusy} onGo={(off) => { void loadDeadPage(off) }} />
                 </div>
                 {!เรียงจม && dead.sortApplied !== 'lastsold' && <span className="text-[11.5px] text-amber-700">⚠️ ลำดับไม่ใช่วันที่ขายล่าสุด</span>}

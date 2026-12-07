@@ -78,7 +78,22 @@ function pagesZORT(cur: number, last: number): (number | '…')[] {
   return out
 }
 
-export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPerPage, disabled, ผังZORT }: Props & { /** โหมด ZORT แบบเต็ม: เลขหน้าซ้าย (ไม่มีลูกศร) · ขวา 'จำนวน N รายการ | จำนวนต่อหน้า [ ]' (วัด /Buy/list 30 พ.ย.) — เลือกใช้ทีละจอ */ ผังZORT?: boolean }) {
+/** 📏 ตัวแบ่งหน้าการ์ดตารางในจอรายงาน ZORT (/Dashboard/*Report · ภาพปล่อย POST 7 ธ.ค. หน้า 1):
+ *  47 หน้า (465 แถว) → 1–5 … 23 24 … 45–47 · 79 หน้า → 1–5 … 39 40 … 77–79 · 192 หน้า → 1–5 … 95 96 … 190–192
+ *  ⇒ บล็อกแรก 5 หน้า + กลาง floor(แถว/(2×ต่อหน้า)) กับหน้าถัดไป + ท้าย 3 หน้า (กลางคิดจากจำนวนแถว ไม่ใช่จำนวนหน้า — 192 หน้าได้ 95 ไม่ใช่ 96)
+ *  ⚠️ ตอนอยู่หน้าอื่นยังไม่ได้วัด ⇒ บล็อก 5 หน้าเลื่อนตามหน้าปัจจุบัน (หน้าปัจจุบันต้องเห็นเสมอ) */
+function pagesรายงาน(cur: number, last: number, total: number, perPage: number): (number | '…')[] {
+  if (last <= 8) return Array.from({ length: last }, (_, i) => i + 1)
+  const s0 = cur <= 3 ? 1 : Math.min(cur - 2, Math.max(1, last - 4))
+  const m = Math.max(1, Math.floor(total / (perPage * 2)))
+  const set = new Set<number>([1, ...Array.from({ length: 5 }, (_, i) => s0 + i), m, m + 1, last - 2, last - 1, last].filter((p) => p >= 1 && p <= last))
+  const ps = Array.from(set).sort((a, b) => a - b)
+  const out: (number | '…')[] = []
+  ps.forEach((p, i) => { if (i > 0 && p - ps[i - 1] > 1) out.push('…'); out.push(p) })
+  return out
+}
+
+export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPerPage, disabled, ผังZORT, ผังรายงาน }: Props & { /** การ์ดตารางในจอรายงาน ZORT: บล็อกแรก 5 หน้า · ไม่มีบรรทัด จำนวน N รายการ | จำนวนต่อหน้า */ ผังรายงาน?: boolean } & { /** โหมด ZORT แบบเต็ม: เลขหน้าซ้าย (ไม่มีลูกศร) · ขวา 'จำนวน N รายการ | จำนวนต่อหน้า [ ]' (วัด /Buy/list 30 พ.ย.) — เลือกใช้ทีละจอ */ ผังZORT?: boolean }) {
   const cur = Math.floor(offset / perPage) + 1
   const รู้จำนวนทั้งชุด = typeof total === 'number'
   const last = รู้จำนวนทั้งชุด ? Math.max(1, Math.ceil((total as number) / perPage)) : null
@@ -90,7 +105,7 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
     <div className="flex w-full items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-1">
         {/* ZORT: 0 รายการ = ไม่มีปุ่มเลขหน้าเลย (จอ /ZDocument/list · /MarketplaceProduct ว่าง 1 ธ.ค.) */}
-        {last !== null && total !== 0 && pagesZORT(cur, last).map((p, i) => (
+        {last !== null && total !== 0 && (ผังรายงาน ? pagesรายงาน(cur, last, total as number, perPage) : pagesZORT(cur, last)).map((p, i) => (
           p === '…'
             ? <span key={`gap${i}`} className="font-['Lato','Boon',sans-serif] text-[12px] text-[#3e3e3e] select-none">...</span>
             : <button key={p} type="button" className={p === cur ? HERE : PLAIN} aria-current={p === cur ? 'page' : undefined}
@@ -103,7 +118,7 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
           <button type="button" className={PLAIN} disabled={disabled || !มีหน้าถัดไป} onClick={() => onGo(offset + perPage)} aria-label="หน้าถัดไป">›</button>
         </>}
       </div>
-      <span className="flex items-center gap-2 font-['Kanit','Boon',sans-serif] text-[14px] font-light text-[#868e96]">{/* ZORT: Kanit 14/300 (DOM /ZDocument/list 1 ธ.ค.) */}
+      {!ผังรายงาน && <span className="flex items-center gap-2 font-['Kanit','Boon',sans-serif] text-[14px] font-light text-[#868e96]">{/* ZORT: Kanit 14/300 (DOM /ZDocument/list 1 ธ.ค.) */}
         จำนวน {รู้จำนวนทั้งชุด ? (total as number).toLocaleString('th-TH') : '—'} รายการ | จำนวนต่อหน้า
         {onPerPage && (
           <select value={perPage} disabled={disabled} aria-label="จำนวนต่อหน้า" onChange={(e) => onPerPage(Number(e.target.value))}
@@ -111,7 +126,7 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
             {PAGE_CHOICES.map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         )}
-      </span>
+      </span>}
     </div>
   )
 

@@ -1806,7 +1806,7 @@ export default function SalesReportPage() {
               </div>
               <div className="pt-4 flex items-center gap-3">
                 <div className="min-w-0">
-                  <PageNav ผังZORT offset={whOff} perPage={10} total={whTotal} rowsOnPage={whItems?.length ?? 0}
+                  <PageNav ผังZORT ผังรายงาน offset={whOff} perPage={10} total={whTotal} rowsOnPage={whItems?.length ?? 0}
                     disabled={whItems === null} onGo={(off) => setWhOff(off)} />
                 </div>
                 {/* คำเตือนที่ ZORT ไม่มี — คงไว้ให้เห็น (โซนเส้นเตือน ท่านอนุมัติล่วงหน้า · 7 ธ.ค.) */}
