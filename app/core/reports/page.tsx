@@ -769,7 +769,7 @@ export default function CoreProductReportPage() {
                  การ์ด "สต็อกที่ต้องดู" ของเราพับเข้าปุ่มสลับที่หัวการ์ด (CEO ใบ 1207-114121 ข้อ 2 · ไม่ถอดความสามารถ) */}
           {เหมือนZORT && (
             <Card padded={false} className="mt-[30px]">
-              <div className="flex flex-wrap items-center gap-3 px-5 pt-5 pb-4">
+              <div className="flex flex-wrap items-center gap-3 px-5 min-h-[80px]">{/* ภาพ 7 ธ.ค.: หัวการ์ด 80 · แถว 56 */}
                 <div className="mr-auto flex items-center gap-2">
                   <ZortCardTitle รูป="▥">สินค้าใกล้หมด</ZortCardTitle>
                   <span className="text-[13px] text-[#868e96] cursor-help" title="เกณฑ์: คงเหลือ (ไม่ใช่พร้อมขาย) มากกว่า 0 และไม่เกินสิบ เรียงคงเหลือมาก→น้อย แล้วสินค้าใหม่ก่อน — อนุมานจากการเทียบกับ ZORT 7 ธ.ค. 2569 (จำนวนรหัส/เลขหน้า/ลำดับแถวแรกตรงกัน) เพราะ ZORT ไม่เปิดช่องเกณฑ์ทาง API · ตรวจหน้าสุดท้าย 7 ธ.ค.: ต่างจาก ZORT หนึ่งรหัส (00753) ยังไม่ทราบเหตุ — ไม่ได้ตัดทิ้ง">ⓘ</span>
@@ -799,8 +799,8 @@ export default function CoreProductReportPage() {
                     {ใกล้หมด === null && <tr><td colSpan={3} className="py-6 text-center text-[12.5px] text-gray-500">{ใกล้หมดพลาด ? `ดึงรายการไม่สำเร็จ: ${ใกล้หมดพลาด} — ไม่ได้แปลว่าไม่มีสินค้าใกล้หมด` : 'กำลังโหลด…'}</td></tr>}
                     {ใกล้หมด && ใกล้หมด.length === 0 && <tr><td colSpan={3} className="py-6 text-center text-[12.5px] text-gray-500">ไม่มีสินค้าที่คงเหลือหนึ่งถึงสิบชิ้น</td></tr>}
                     {(ใกล้หมด ?? []).slice(ใกล้หมดหน้า, ใกล้หมดหน้า + 10).map((r) => ( /* coerce-ok: null = กำลังโหลด/พลาด มีแถวบอกเหตุแยกด้านบน */
-                      <tr key={r.zortId} className="border-b border-[#e8ecf8] last:border-0">
-                        <td data-zone={โซนค่าจม} className="pl-2 py-2 text-[#337ab7] whitespace-nowrap align-top">{r.sku ?? '—'}</td>
+                      <tr key={r.zortId} className="h-[56px] border-b border-[#e8ecf8] last:border-0">
+                        <td data-zone={โซนค่าจม} className="pl-2 py-2 h-[56px] text-[#337ab7] whitespace-nowrap align-top">{r.sku ?? '—'}</td>
                         <td data-zone={โซนค่าจม} className="px-2 py-2 align-top">
                           {r.sku ? <Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{r.name}</Link> : r.name}
                           {r.category && <span className="block text-[11.5px] text-gray-400">หมวดหมู่: {r.category}</span>}
@@ -832,6 +832,31 @@ export default function CoreProductReportPage() {
           {/* 🧾 การ์ด "ล็อตใกล้หมดอายุ" — ผังเดียวกับ ZORT (/Dashboard/ProductReport อ่านจอจริง 16 ต.ค. 2569:
                  หัวการ์ด + ตัวเลือกคลัง `lowexpirylotwarehouseid` + ตาราง ล็อต/สินค้า/วันหมดอายุ/จำนวนคงเหลือ · ZORT ขึ้น 0 แถว)
                  ระบบเรายังไม่เก็บล็อต/วันหมดอายุ ⇒ แสดงผังพร้อมเหตุ ไม่เดาแถว · ตัวเลือกคลังปิดไว้เพราะไม่มีอะไรให้กรอง */}
+          {เหมือนZORT ? (
+            /* 📐 การ์ดล็อตแบบ ZORT (ภาพปล่อย POST 7 ธ.ค.: ZORT ขึ้น 'ไม่มีข้อมูล' + Download Excel) · ของเรายังไม่เก็บล็อต ⇒ บอกเหตุบรรทัดเดียว ไม่เดาแถว */
+            <Card padded={false} className="mt-[30px]">
+              <div className="flex flex-wrap items-center gap-3 px-5 min-h-[80px]">{/* ภาพ 7 ธ.ค.: หัวการ์ด 80 · แถวว่าง 80 · แถวปุ่ม 75 */}
+                <div className="mr-auto"><ZortCardTitle รูป="▥">ล็อตใกล้หมดอายุ</ZortCardTitle></div>
+                <select disabled title="ระบบเรายังไม่เก็บล็อต — ตัวกรองคลังยังไม่มีผล" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px]">
+                  <option>ทั้งหมด</option>
+                  {(whs ?? []).map((w) => <option key={w.code}>{w.name || w.code}</option>)}
+                </select>
+              </div>
+              <TableWrap>
+                <table className="w-full min-w-[560px] text-[14px] text-[#3e3e3e]">
+                  <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#337ab7]">
+                    <th className="text-left pl-2 font-semibold">ล็อต</th><th className="text-left px-2 font-semibold">สินค้า</th>
+                    <th className="text-left px-2 font-semibold">วันหมดอายุ</th><th className="text-right pr-5 font-semibold">จำนวนคงเหลือ</th>
+                  </tr></thead>
+                  <tbody><tr><td colSpan={4} className="h-[80px] text-center text-[14px] text-[#3e3e3e]"
+                    title="ตารางนี้ว่างเพราะระบบเรายังไม่เก็บข้อมูลล็อต/วันหมดอายุ ไม่ได้แปลว่าตรวจแล้วไม่มี (ฝั่ง ZORT ขึ้น ไม่มีข้อมูล เช่นกัน · ภาพ 7 ธ.ค.)">ไม่มีข้อมูล <span className="text-[12px] text-amber-700">(ระบบเรายังไม่เก็บล็อต ⓘ)</span></td></tr></tbody>
+                </table>
+              </TableWrap>
+              <div className="flex justify-end items-center px-5 h-[75px]">
+                <span className={`${ZORT_EXPORT_BTN} cursor-not-allowed`} title="ยังไม่มีข้อมูลล็อตให้ส่งออก"><ไอคอนไฟล์ />Download Excel</span>
+              </div>
+            </Card>
+          ) : (
           <Card padded={false} className="mt-4">
             <div className="flex flex-wrap items-center gap-3 px-4 md:px-5 pt-4 pb-2">
               <p className="text-[15px] font-semibold text-gray-900 mr-auto">ล็อตใกล้หมดอายุ</p>
@@ -863,6 +888,7 @@ export default function CoreProductReportPage() {
             </TableWrap>
             
           </Card>
+          )}
 
           <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
             การวิเคราะห์ยอดขาย (ยอดรายเดือน · ช่องทางที่ทำเงิน · สินค้าขายดี) ย้ายไปอยู่ที่
