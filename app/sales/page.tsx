@@ -621,7 +621,7 @@ export default function SalesReportPage() {
   const [whScope, setWhScope] = useState('')
   /** 🏬 คลังที่เลือกในแท็บคลัง (ว่าง = ทั้งหมด) — ZORT มี dropdown ตัวนี้กรองตารางสินค้าข้างล่าง */
   const [whPick, setWhPick] = useState('')
-  const [whItems, setWhItems] = useState<{ sku: string; name: string; qty: number; amount: number }[] | null>(null)
+  const [whItems, setWhItems] = useState<{ sku: string; name: string; zortName?: string | null; qty: number; amount: number }[] | null>(null)
   const [whItemsErr, setWhItemsErr] = useState('')
   /* โหมด ZORT แท็บคลัง: ตารางสินค้าแบ่งหน้าละสิบแถว (เหมือน /Dashboard/BranchReport) — total จาก totalSkus ของท่อ (null = ไม่รู้) */
   const [whOff, setWhOff] = useState(0)
@@ -992,7 +992,7 @@ export default function SalesReportPage() {
                           <td className="pl-2 text-[#337ab7] whitespace-nowrap" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">
                             <Link href={`/core/stock/${encodeURIComponent(it.sku)}`} className="hover:underline">{it.sku}</Link>
                           </td>
-                          <td className="px-2 text-[#337ab7]" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">{it.name}</td>
+                          <td className="px-2 text-[#337ab7]" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">{it.zortName || it.name}</td>
                           <td className="px-2 text-right" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">{fmtNum(it.qty)}</td>
                           <td className="px-2 text-right text-[#337ab7]" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">{typeof it.amount === 'number' ? it.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</td>
                           <td className="pl-2 pr-5" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">

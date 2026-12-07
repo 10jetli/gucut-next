@@ -165,7 +165,7 @@ export default function BranchDetailPage() {
   const [ขายดีช่วง, setขายดีช่วง] = useState(7)
   /** ช่วงวันของตารางสินค้าเคลื่อนไหว (โหมด ZORT) — ตัวเลือกเดียวกับ ZORT: วันนี้/7 วัน/1 เดือน/3 เดือน */
   const [เคลื่อนวัน, setเคลื่อนวัน] = useState(7)
-  const [ขายดี, setขายดี] = useState<{ items: { sku: string; name: string; qty: number; amount: number | null }[]; totalSkus: number | null; offset: number; nextOffset: number | null; เรียง: string | null; from: string; to: string } | null>(null)
+  const [ขายดี, setขายดี] = useState<{ items: { sku: string; name: string; zortName?: string | null; qty: number; amount: number | null }[]; totalSkus: number | null; offset: number; nextOffset: number | null; เรียง: string | null; from: string; to: string } | null>(null)
   const [ขายดีล้ม, setขายดีล้ม] = useState('')
   const โหลดขายดี = useCallback(async (วัน: number, offset = 0) => {
     setขายดีล้ม('')
@@ -351,7 +351,7 @@ export default function BranchDetailPage() {
                         )}
                         {ขายดี.items.map((r) => (
                           <tr key={r.sku} className="border-b border-[#e8ecf8] last:border-0">
-                            <td className={TD}><Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{r.name || r.sku}</Link></td>
+                            <td className={TD}><Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{(เหมือนZORT && r.zortName) || r.name || r.sku}</Link>{/* โหมด ZORT: ชื่อตามทะเบียน ZORT ถ้าท่อส่ง zortName (ใบ 1207-174926) */}</td>
                             <td className={TDR}>{fmtNum(r.qty)}</td>
                             <td className={TDR}>{typeof r.amount === 'number' ? fmtMoney(r.amount) : <span className="text-gray-300" title="ท่อไม่ส่งยอดเงินของบรรทัดนี้">—</span>}</td>
                           </tr>
