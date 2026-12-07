@@ -225,7 +225,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             </div>
           </div>
         </section>
-        <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[426px] flex flex-col !pt-4">{/* ภาพ ZORT ปล่อย POST: การ์ดสูง 426 เท่าการ์ดกราฟ · หัวสูงกว่า 4 */}
+        <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[426px] flex flex-col !pt-4 xl:-mr-[15px]">{/* 7 ธ.ค. ภาพ ZORT: การ์ดขวาจบ x1409 (ของเรา 1394) — ขยายเฉพาะการ์ดนี้ ไม่แตะกราฟซ้าย */}{/* ภาพ ZORT ปล่อย POST: การ์ดสูง 426 เท่าการ์ดกราฟ · หัวสูงกว่า 4 */}
           <ZortCardTitle รูป="🛒">ยอดขาย</ZortCardTitle>
           {/* 7 ธ.ค. ภาพ ZORT ที่ปล่อย POST อ่านรายงาน (CEO ใบ 1207-060047): การ์ดนี้เป็นตาราง กลุ่ม · จำนวนรายการ · จำนวนรายการขาย · จำนวนรายการรับคืน · ยอดขาย(บาท)
                 จำนวนรายการ = ขาย − รับคืน (ZORT 1,845 − 90 = 1,755) · ไม่รู้รับคืน ⇒ ขีด ไม่ใช่ 0 · แถวเฉพาะกลุ่มที่มีรายการ */}
