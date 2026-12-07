@@ -286,8 +286,8 @@ export default function NewSalePage() {
       /* 📐 การ์ดสินค้าแบบ ZORT (5 ธ.ค. วัด DOM /Sell/Add 1440): ตาราง 1140 คอลัมน์ 24·79·180·257·112·133·144·166·45 หัว 36
             ใต้ตาราง: ซ้าย ป้าย 146 + ช่อง 409 (ช่องทางจัดส่ง 34 · หมายเหตุ 130) · ขวา ป้ายชิดขวา + ช่อง 251 + ภาษี + ยอดก่อนภาษี/ภาษี + แถบเทามูลค่ารวมสุทธิ
             ช่องที่ท่อยังไม่รับ (เลือกสินค้า · ส่วนลดต่อหน่วย · ช่องทางจัดส่ง · ภาษีมูลค่าเพิ่ม) = ปิด เหตุใน title · ยอดก่อนภาษี/ภาษี จอไม่รู้กติกาภาษีของใบ ⇒ '—' ไม่ใช่ 0 */
-      <div className={`${การ์ด} !px-[20px] !pb-[33px] xl:!pb-[24px] xl:!mt-[30px]`}>{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดสินค้า 670–1212 */}
-        <div className="flex items-center justify-between -mb-[6px]"><หัวมีไอคอน รูป="📦">สินค้า</หัวมีไอคอน>
+      <div className={`${การ์ด} !px-[20px] !pb-[33px] xl:!pb-[19px] xl:!mt-[30px]`}>{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดสินค้า 670–1212 */}
+        <div className="flex items-center justify-between mb-[1px]"><หัวมีไอคอน รูป="📦">สินค้า</หัวมีไอคอน>{/* ภาพ ZORT 8 ธ.ค. 05:13: หัวตาราง y745 ของเรา y738 */}
           <button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้ พิมพ์รหัส/ชื่อในตารางได้เลย"
             className="h-[34px] px-3 mb-4 border border-[#ced4da] rounded-[4px] bg-white text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</button></div>
         <div className="overflow-x-auto">
@@ -326,7 +326,7 @@ export default function NewSalePage() {
         </div>
         <button type="button" onClick={() => setLines((v) => [...v, { ...BLANK }])} className="mt-2 ml-1 text-[14px] text-[#868e96]">＋ เพิ่มสินค้า</button>
 
-        <div className="grid xl:grid-cols-[570px_1fr] gap-x-6 mt-[62px] text-[14px] text-[#3e3e3e]">
+        <div className="grid xl:grid-cols-[570px_1fr] gap-x-6 mt-[60px] text-[14px] text-[#3e3e3e]">
           <div className="xl:-ml-[15px]">
             <div className="grid grid-cols-1 sm:grid-cols-[146px_minmax(0,409px)] gap-x-[15px] items-start mb-[26px]">
               <span className="pt-1.5">ช่องทางจัดส่ง</span>
