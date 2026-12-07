@@ -20,6 +20,8 @@ import NavPrevNext from '@/components/zort/NavPrevNext'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 import { ลายในวง } from '@/components/zort/ZortCardTitle'
 import ZortChatCard from '@/components/zort/ZortChatCard'
+import PrintSheet from '@/components/zort/PrintSheet'
+import { fmtMoney2 } from '@/lib/format'
 import { QUOTATION_DETAIL_STATUS, zortWord } from '@/lib/zort-words'
 
 interface Line {
@@ -90,8 +92,20 @@ function Inner() {
   const wrongLevel = (d?.fields ?? []).some((f) => LINE_ONLY.includes(String(f).toLowerCase()))
   /** ท่อรุ่นที่ตั้งชื่อช่องให้แล้วหรือยัง — ดูจาก **การมีคีย์** ไม่ใช่ค่า (amount = 0 ถูกต้องได้) */
   const named = !!d && 'amount' in d
+  /* 🖨 ใบพิมพ์ (ซ่อนบนจอ) — บรรทัดแบบจอ ZORT ถ้ามี ไม่งั้นบรรทัดดิบ · ตัวเลขไม่รู้ = '—' */
+  const แถวพิมพ์ = !d ? [] : (Array.isArray(d.displayLines) ? d.displayLines : (d.lines ?? [])).map((l) => ({
+    sku: l.sku ?? null, name: l.name ?? null, unit: l.unit ?? null,
+    qty: typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH') : '—',
+    price: fmtMoney2(l.pricePerUnit ?? null), total: fmtMoney2(l.total ?? null),
+  }))
   return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? '' : 'max-w-[860px]'}`}>
+    <>
+    {d && !wrongLevel && (
+      <PrintSheet title="ใบเสนอราคา" number={d.number ?? ''} date={d.date ? thaiDate(d.date, 'เต็ม') : ''}
+        party={[['ลูกค้า', d.customer ?? '']]} rows={แถวพิมพ์} money
+        totals={named ? [['ส่วนลด', fmtMoney2(d.discountAmount ?? null)], ['ค่าส่ง', fmtMoney2(d.shippingAmount ?? null)], ['ภาษีมูลค่าเพิ่ม', fmtMoney2(d.vatAmount ?? null)], ['มูลค่ารวมสุทธิ', fmtMoney2(d.amount ?? null)]] : [['มูลค่ารวมสุทธิ', '—']]} />
+    )}
+    <div className={`p-4 md:p-6 print:hidden ${เหมือนZORT ? '' : 'max-w-[860px]'}`}>
       {/* 📐 โหมดเหมือน ZORT (วัด /Quotation/Details 19 ต.ค. 2569 · ใบ QT-202506001): ลิงก์กลับ Kanit 14 · จอกว้างเต็ม */}
       <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-[1px]" : 'text-[12.5px] mb-2'}><Link href="/core/quotations" className="text-[#337ab7] hover:underline">‹ ใบเสนอราคา</Link></p>
       {/* ⚠️ ห้ามเอา number ขึ้นหัวเรื่องตอนท่อส่งผิดชั้น — มันคือจำนวนสินค้า ไม่ใช่เลขที่ใบ */}
@@ -118,9 +132,10 @@ function Inner() {
             ['ซ่อน', 'ยังทำไม่ได้ — ซ่อนใบต้องเขียนกลับ ZORT'],
           ] as const).map(([label, disabled]) => ({ label, disabled }))} />
           <RowMenu label="🖨 พิมพ์เอกสาร" items={([
-            ['พิมพ์เอกสาร', 'ยังทำไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบเสนอราคา'],
-            ['พิมพ์เอกสาร + จัดเก็บ', 'ยังทำไม่ได้ — จัดเก็บไฟล์ไว้ในระบบไฟล์ของ ZORT = เขียนกลับ'],
-          ] as const).map(([label, disabled]) => ({ label, disabled }))} />
+            /* 🖨 CEO ใบ 1208-004802: พิมพ์จากข้อมูลที่จอโหลดแล้ว (PrintSheet) · ท่อส่งของผิดชั้น/ยังไม่ได้ใบ = ปิดพร้อมเหตุ */
+            ['พิมพ์เอกสาร', !d ? 'ยังอ่านใบไม่สำเร็จ — พิมพ์ไม่ได้' : wrongLevel ? 'ข้อมูลใบจากท่อผิดชั้น — พิมพ์ไม่ได้จนกว่าจะอ่านใหม่' : null, () => window.print()],
+            ['พิมพ์เอกสาร + จัดเก็บ', 'ยังทำไม่ได้ — จัดเก็บไฟล์ไว้ในระบบไฟล์ของ ZORT = เขียนกลับ', undefined],
+          ] as const).map(([label, disabled, onClick]) => ({ label, disabled: disabled ?? undefined, onClick }))} />
           <span title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
             className={DETAIL_BTN_OFF}>ดูกิจกรรมของรายการ</span>
           {!เหมือนZORT && <span title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
@@ -271,7 +286,7 @@ function Inner() {
             <b>ที่จอ ZORT มีแต่จอนี้ยังไม่มี</b> (เทียบของจริง 16 ก.ย. 2569) —
             {' '}คอมเมนต์ในใบ (ZORT API ไม่ส่งมา{เหมือนZORT ? ' — การ์ดพูดคุยมีให้เห็นแต่ปิดพร้อมเหตุ' : ''}) · <b>Tag ผู้ใช้งาน</b> ·
             {' '}<b>โอนสินค้าบางส่วน</b> (ระบุจำนวนที่โอนต่อรายการ) · ส่ง SMS ให้ลูกค้า · ช่อง <b>วันที่อนุมัติ</b>
-            {' '}· ส่วนปุ่มแถบบน (คำสั่ง · พิมพ์เอกสาร · ดูกิจกรรม · แนบไฟล์) <b>มีแล้วแต่เป็นสีเทา</b> — ชี้ค้างดูเหตุ
+            {' '}· <b>พิมพ์เอกสาร</b> ใช้ได้แล้ว (พิมพ์จากข้อมูลที่จออ่านมา · 8 ธ.ค. 2569) · ปุ่มอื่นในแถบบน (คำสั่ง · ดูกิจกรรม — กระจกไม่เก็บประวัติกิจกรรม · แนบไฟล์) <b>ยังเป็นสีเทา</b> — ชี้ค้างดูเหตุ
             <div className="mt-1 text-gray-500">
               ทั้งหมดเป็นการ<b>เขียนข้อมูลเข้า ZORT</b> ⇒ จอนี้เป็นจออ่านอย่างเดียวจนกว่าท่านประธานจะอนุมัติ ·
               ระหว่างนี้ทำได้ที่ ZORT ตามปกติ
@@ -452,6 +467,7 @@ function Inner() {
         </>
       )}
     </div>
+    </>
   )
 }
 
