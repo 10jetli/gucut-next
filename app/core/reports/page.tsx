@@ -839,7 +839,7 @@ export default function CoreProductReportPage() {
                 <div className="mr-auto"><ZortCardTitle รูป="▥">ล็อตใกล้หมดอายุ</ZortCardTitle></div>
                 <select disabled title="ระบบเรายังไม่เก็บล็อต — ตัวกรองคลังยังไม่มีผล" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px]">
                   <option>ทั้งหมด</option>
-                  {(whs ?? []).map((w) => <option key={w.code}>{w.name || w.code}</option>)}
+                  {(whs ?? []).map((w) => <option key={w.code}>{w.name || w.code}</option>) /* coerce-ok: select ปิดอยู่ · คลังยังไม่โหลด = มีแค่ ทั้งหมด ไม่ใช่การนับ */}
                 </select>
               </div>
               <TableWrap>
