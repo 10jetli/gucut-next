@@ -295,7 +295,7 @@ function Inner() {
           {/* ── ข้อมูลติดต่อ ── */}
           <section className={DL_CARD}>
             {เหมือนZORT ? (
-              <span aria-hidden className="block w-[80px] h-[80px] rounded-full bg-[#dee2e6] overflow-hidden mb-8">
+              <span aria-hidden className={`block ${เหมือนZORT ? 'w-[62px] h-[62px]' : 'w-[80px] h-[80px]'} rounded-full bg-[#dee2e6] overflow-hidden mb-8`}>{/* ภาพปล่อย POST 7 ธ.ค.: รูปโปรไฟล์ ZORT ~62 */}
                 <svg viewBox="0 0 80 80" width="80" height="80"><circle cx="40" cy="31" r="15" fill="#fff" /><path d="M14 72c3-15 13-23 26-23s23 8 26 23z" fill="#fff" /></svg>
               </span>
             ) : <h2 className="mb-2 font-['Boon',sans-serif] text-[14px] font-medium text-[#3e3e3e]">ข้อมูลติดต่อ</h2>}
