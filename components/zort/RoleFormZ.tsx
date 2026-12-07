@@ -60,7 +60,7 @@ function กล่องย่อย({ หัว: ชื่อหัว, แถ�
  *  ไม่เต็ม/ไม่รู้ = ไม่เลือกอะไรเลย (ไม่เดาว่าสิทธิ์เราเท่ากับช่องไหนของ ZORT) */
 export default function RoleFormZ({ หัวเรื่อง, ชื่อสิทธิ์ = '', เต็ม, เหตุ, ค่าตั้งต้นไม่มี, ดูปิด = true }: { หัวเรื่อง: string; ชื่อสิทธิ์?: string; เต็ม?: boolean; เหตุ: string; ค่าตั้งต้นไม่มี?: boolean; ดูปิด?: boolean }) {
   return (
-    <div className={`${ค่าตั้งต้นไม่มี ? 'pb-[33px]' : 'pb-10'} pt-[22px] pl-[24px]`} title={เหตุ}>{/* DOM ZORT: หัว x230 y83 · การ์ด x230 · เนื้อใน x266 */}
+    <div className={`${ค่าตั้งต้นไม่มี ? 'pb-[29px]' : 'pb-10'} pt-[22px] pl-[24px]`} title={เหตุ}>{/* DOM ZORT: หัว x230 y83 · การ์ด x230 · เนื้อใน x266 */}
       <Link href="/core/settings-roles" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ สิทธิ์การใช้งาน</Link>
       <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">{หัวเรื่อง}</h1>
       {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
@@ -73,7 +73,7 @@ export default function RoleFormZ({ หัวเรื่อง, ชื่อส
             <span className="w-[199px] pr-[15px] text-right text-[16px] font-semibold text-[#3e3e3e]">ชื่อสิทธิ์การใช้งาน<span className="text-red-500">*</span></span>
             <input disabled readOnly value={ชื่อสิทธิ์} title={เหตุ} className={`w-[330px] h-[40px] border border-[#ced4da] rounded-[4px] px-3 text-[14px] cursor-not-allowed ${ชื่อสิทธิ์ ? 'bg-[#e9ecef]' : 'bg-white'}`} />
           </div>
-          <div className={ชื่อสิทธิ์ || เต็ม ? 'mt-[31px]' : 'mt-[47px]'}><หัว รูป="👁">กำหนดสิทธิ์ต่างๆ</หัว></div>
+          <div className={ชื่อสิทธิ์ || เต็ม ? 'mt-[31px]' : ค่าตั้งต้นไม่มี ? 'mt-[51px]' : 'mt-[47px]'}>{/* ฟอร์มเพิ่ม: ภาพ ZORT 8 ธ.ค. 02:52 แถวแรก y376 ของเรา y372 */}<หัว รูป="👁">กำหนดสิทธิ์ต่างๆ</หัว></div>
           <div className="mt-0">
             {ผังสิทธิ์ZORT.map((หมวด, i) => {
               const ที่สาม = ตัวเลือกที่สาม[หมวด.ชื่อ]
