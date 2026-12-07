@@ -7,6 +7,7 @@
  *     โอน/ปรับ/ยอดยกมา มีแต่หัวใบ ⇒ sku/name/qty null ⇒ '—' (ไม่ใช่ 0)
  *  คลัง = (ร้าน, รหัส) — ไม่ส่ง store ให้ท่อเดาจากใบจริง แล้วอ่าน applied.store มาบอกบนจอ
  */
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { useEffect, useState } from 'react'
 import ZortCardTitle from './ZortCardTitle'
 import ZortPie from './ZortPie'
@@ -15,7 +16,9 @@ import { fmtMoney, fmtNum } from '@/lib/format'
 
 const สีหลัก = ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa', '#ef7d32', '#6b7280', '#5ec2e6', '#e57fb7']
 /** ตรวจ 21:38 P3: เกิน 10 หมวดไม่วนสีซ้ำ — สีที่ 11+ เดินวงล้อสีแบบมุมทอง (ไม่ชนกันในวงเดียว) */
-const สีวงที่ = (i: number) => (i < สีหลัก.length ? สีหลัก[i] : `hsl(${Math.round((i * 137.508) % 360)} 65% 62%)`)
+/* โหมด ZORT (ภาพ /Warehouse/Details 7 ธ.ค. รอ 30 วิ): ZORT วนสีชุดเดียวกัน 6 สี — ลอกลำดับจากจุดคำอธิบาย */
+const สีZORT = ['#97adfd', '#ff8373', '#2f8dde', '#ffda83', '#ffa3ca', '#9bd1ff']
+const สีวงที่ = (i: number) => (เหมือนZORT ? สีZORT[i % สีZORT.length] : i < สีหลัก.length ? สีหลัก[i] : `hsl(${Math.round((i * 137.508) % 360)} 65% 62%)`)
 const เวลาไทย = (utc?: string) => {
   if (!utc) return ''
   const d = new Date(utc.replace(' ', 'T') + (utc.endsWith('Z') ? '' : 'Z')); if (Number.isNaN(d.getTime())) return utc
@@ -57,7 +60,7 @@ export function WarehouseCatPieZ({ code }: { code: string }) {
           : <p className="mt-6 text-[12.5px] text-gray-500">ท่อตอบว่าคลังนี้ไม่มีมูลค่าคงเหลือในหมวดใด{ติดลบ ? ` (มี ${ติดลบ} หมวดติดลบ)` : ''}</p>)
         : (
           <div className="flex flex-wrap items-center gap-6 mt-[40px] ml-[40px]">
-            <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายหมวดหมู่" ขนาด={185} ชิ้น={แถว.map((r, i) => ({ ค่า: r.value as number, สี: สีวงที่(i) }))} />
+            <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายหมวดหมู่" ขนาด={185} รู={เหมือนZORT ? 0.38 : 0} ชิ้น={แถว.map((r, i) => ({ ค่า: r.value as number, สี: สีวงที่(i) }))} />
             <div className="font-['Arial',sans-serif] text-[12px] leading-[20px] text-[#3e3e3e] min-w-0">
               {แถว.slice(หน้า * ต่อหน้า, หน้า * ต่อหน้า + ต่อหน้า).map((r, k) => {
                 const i = หน้า * ต่อหน้า + k
