@@ -153,7 +153,7 @@ export default function Sidebar({
               const open = !!openGroups[item.label] && !collapsed
               return (
                 /* data-zone: กลุ่มที่ ZORT ไม่มี (เมนูเสริม GUCUT · JET) = โซนยกเว้นที่ CEO อนุมัติ 30 พ.ย. 10:54 */
-                <div key={item.label} data-zone={เหมือนZORT && !กลุ่มของZORT.has(item.label) ? `เมนูที่ท่านสั่งเพิ่ม: ${item.label}` : undefined}>
+                <div key={item.label} data-zone={!เหมือนZORT ? undefined : !กลุ่มของZORT.has(item.label) ? `เมนูที่ท่านสั่งเพิ่ม: ${item.label}` : item.label === 'วางแผนธุรกิจ' ? 'เมนูที่ ZORT สลับซ่อน/แสดงเอง (CEO ใบ 1207-014353)' : item.label === 'ตั้งค่า' ? 'แถวใต้กลุ่ม วางแผนธุรกิจ (เลื่อนตามเมนูที่ ZORT สลับซ่อน/แสดง · CEO ใบ 1207-014353)' : undefined}>{/* CEO ใบ 1207-014353: คงกลุ่มไว้ (ห้ามลบเมนู) + โซนจำกัดในแถบเมนูซ้าย */}
                   <button
                     onClick={() => toggleGroup(item.label)}
                     title={item.label}
