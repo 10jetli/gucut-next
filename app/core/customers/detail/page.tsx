@@ -361,7 +361,7 @@ function Inner() {
             const ไม่รู้ยอด = ดิบ.filter((r) => typeof r.amount !== 'number').length
             const ไม่บวก = ดิบ.filter((r) => typeof r.amount === 'number' && (r.amount as number) <= 0).length /* ตรวจ 23:03 P3: ยอด ≤ 0 (คืนของ) บอก ไม่หายเงียบ */
             const rows = ดิบ.filter((r) => typeof r.amount === 'number' && (r.amount as number) > 0).sort((a, b) => (b.amount as number) - (a.amount as number))
-            const สี = ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa', '#ef7d32', '#6b7280', '#5ec2e6']
+            const สี = เหมือนZORT ? ['#97adfd', '#ff8373', '#2f8dde', '#ffda83', '#ffa3ca', '#9bd1ff'] /* ZORT วน 6 สี (ภาพ 7 ธ.ค.) */ : ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa', '#ef7d32', '#6b7280', '#5ec2e6']
             const รวม = rows.reduce((a, r) => a + (r.amount as number), 0)
             const ชิ้น = rows.length > 10 ? [...rows.slice(0, 9), { key: '__อื่น', ป้าย: `อื่น ๆ (${rows.length - 9} รายการ)`, amount: rows.slice(9).reduce((a, r) => a + (r.amount as number), 0) }] : rows
             const สีที่ = (i: number, k: string) => (k === '__อื่น' ? '#ced4da' : สี[i % สี.length])
@@ -379,7 +379,7 @@ function Inner() {
                     ? <p className="mt-[110px] text-center text-[12.5px] text-gray-500">{/* ตรวจ 23:28 P3: กรณีผสมบอกครบทุกส่วน · ท่อตัด = พูดถึงเฉพาะที่ส่งมา · rows ว่างแต่ count>0 = ไม่ใช่ 'ยังไม่มียอด' */}{(() => { const ได้มา = d?.products?.rows?.length ?? 0; const ทั้งหมด = d?.products?.count ?? '—'; /* ตรวจ 00:08 P3: ไม่ใช้ ! (โหมดหมวดอาจไม่มี products) */ const ส่วน = [ไม่รู้ยอด ? `ไม่รู้ยอด ${ไม่รู้ยอด} รายการ` : '', ไม่บวก ? `ยอด 0/ติดลบ ${ไม่บวก} รายการ` : ''].filter(Boolean); if (ส่วน.length) return `${ส่วน.join(' · ')}${ตัด ? ` (จาก ${ได้มา} รายการที่ท่อส่งมา · ทั้งหมด ${ทั้งหมด})` : ''} — ไม่มีส่วนบวกให้วาดวงกลม (ไม่ใช่ว่าไม่มียอด)`; if (ตัด) return `ท่อส่งมา ${ได้มา} จาก ${ทั้งหมด} รายการ — ยังวาดวงกลมไม่ได้ (ไม่ใช่ว่าไม่มียอด)`; return 'ยังไม่มียอดขายของผู้ติดต่อนี้' })()}</p>
                     : (
                       <div className="flex flex-wrap items-center gap-6 mt-[40px] ml-[40px]">
-                        <ZortPie ป้าย={หมวด ? 'สัดส่วนยอดขายรายหมวดหมู่' : 'สัดส่วนยอดขายรายสินค้า'} ขนาด={185} ชิ้น={ชิ้น.map((r, i) => ({ ค่า: r.amount as number, สี: สีที่(i, r.key) }))} />
+                        <ZortPie ป้าย={หมวด ? 'สัดส่วนยอดขายรายหมวดหมู่' : 'สัดส่วนยอดขายรายสินค้า'} ขนาด={185} รู={เหมือนZORT ? 0.38 : 0} ชิ้น={ชิ้น.map((r, i) => ({ ค่า: r.amount as number, สี: สีที่(i, r.key) }))} />
                         <div className="font-['Arial',sans-serif] text-[12px] leading-[18px] text-[#3e3e3e] max-w-[170px]">
                           {ชิ้น.map((r, i) => <p key={r.key} className="truncate" title={`${r.ป้าย}: ${baht(r.amount)} บาท (${((r.amount as number) / รวม * 100).toFixed(1)}%)`}><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีที่(i, r.key) }} />{r.ป้าย}</p>)}
                         </div>
