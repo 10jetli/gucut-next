@@ -60,8 +60,8 @@ export default function MovementZ({ days, warehouse, perPage = ต่อหน�
       {warehouse ? (
       /* 7 ธ.ค. ภาพปล่อย POST /Warehouse/Details: ZORT ไม่มีบรรทัดนี้ ⇒ ย่อเหลือบรรทัดเดียว (คำเตือนยังเห็น) · ขอบเขตเต็มอยู่ใน title */
       <p className="text-[11.5px] text-amber-800 px-4 md:px-5 -mt-1 whitespace-nowrap overflow-hidden text-ellipsis"
-        title={Object.entries(ข้อมูล?.scope ?? {}).map(([k, v]) => `${k}: ${v}`).join(' · ') || undefined}>
-          ⚠️ {warehouse ? <><b>คลัง {warehouse}</b>{ข้อมูล?.scope['คลัง'] ? ` (${ข้อมูล.scope['คลัง']})` : ''} · </> : <><b>ร้าน z1 เท่านั้น</b> (ตารางสินค้า/ราคา/คงเหลือเป็นของร้าน z1 — ไม่รวมร้านอื่น) · </>}เข้า = {ข้อมูล?.scope['เข้า'] ?? 'ใบซื้อเท่านั้น'} · ออก = {ข้อมูล?.scope['ออก'] ?? 'ใบขายเท่านั้น'}
+        title={[...Object.entries(ข้อมูล?.scope ?? {}).map(([k, v]) => `${k}: ${v}`), ข้อมูล?.asOf ? `คงเหลือ ณ ${เวลาไทย(ข้อมูล.asOf)}` : '', ข้อมูล?.skuMissing ? `มี ${ข้อมูล.skuMissing} บรรทัดขายที่ไม่มีรหัสสินค้า ไม่อยู่ในตาราง` : ''].filter(Boolean).join(' · ') || undefined}>
+          ⚠️ ⓘ {warehouse ? <><b>คลัง {warehouse}</b>{ข้อมูล?.scope['คลัง'] ? ` (${ข้อมูล.scope['คลัง']})` : ''} · </> : <><b>ร้าน z1 เท่านั้น</b> (ตารางสินค้า/ราคา/คงเหลือเป็นของร้าน z1 — ไม่รวมร้านอื่น) · </>}เข้า = {ข้อมูล?.scope['เข้า'] ?? 'ใบซื้อเท่านั้น'} · ออก = {ข้อมูล?.scope['ออก'] ?? 'ใบขายเท่านั้น'}
           {ข้อมูล?.asOf ? <> · คงเหลือ ณ {เวลาไทย(ข้อมูล.asOf)}</> : null}
           {ข้อมูล?.skuMissing ? <> · มี {fmtNum(ข้อมูล.skuMissing)} บรรทัดขายที่ไม่มีรหัสสินค้า ไม่อยู่ในตาราง</> : null}
         </p>

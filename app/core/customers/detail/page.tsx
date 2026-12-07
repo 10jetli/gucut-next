@@ -111,7 +111,7 @@ function Inner() {
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState<'สินค้า' | 'หมวดหมู่'>('สินค้า')
   const [หน้าสินค้า, setหน้าสินค้า] = useState(0)
-  useEffect(() => { setหน้าสินค้า(0) }, [key]) /* ผู้ตรวจ 1600 #4: เปลี่ยนผู้ติดต่อ ⇒ กลับหน้าแรก */
+  useEffect(() => { setหน้าสินค้า(0) }, [key, tab]) /* ผู้ตรวจ 1600 #4 + 1630 #3: เปลี่ยนผู้ติดต่อ/แท็บ ⇒ กลับหน้าแรก */
   const [error, setError] = useState('')
 
   const masked = key.includes('*')
@@ -635,21 +635,23 @@ function Inner() {
           {เหมือนZORT && d?.products && (d.products.rows?.length ?? 0) > 0 && (() => {
             const แถวสินค้า = d.products.rows ?? [] // coerce-ok: เงื่อนไขด้านบนยืนยันแล้วว่ามีแถว
             /* แท็บรายหมวดหมู่ (ผู้ตรวจ 1600 #1): ชุดเดียวกัน แยกตามหมวด · หมวดว่าง = ยังไม่รู้หมวด */
-            const แถว = tab === 'หมวดหมู่' && Array.isArray(d.products.byCategory)
+            /* ผู้ตรวจ 1630 #1/#2: แท็บหมวด = คอลัมน์ 'จำนวน SKU' (ไม่ใช่ชิ้น) · ชื่อการ์ด/หัว/ไฟล์สลับตามแท็บ */
+            const รายหมวด = tab === 'หมวดหมู่' && Array.isArray(d.products.byCategory)
+            const แถว = รายหมวด && Array.isArray(d.products.byCategory)
               ? d.products.byCategory.map((c) => ({ sku: undefined, name: c.category ?? 'ยังไม่รู้หมวด (SKU ไม่อยู่ในคลัง)', qty: c.skus ?? undefined, amount: c.amount } as ProdRow))
               : แถวสินค้า
             const รวม = typeof d.products.amount === 'number' && d.products.amount > 0 ? d.products.amount : null
             return (
               <section className={`${DL_CARD} md:col-span-2 !p-0`}>
                 <div className="flex flex-wrap items-center gap-3 px-5 min-h-[80px]">
-                  <div className="mr-auto"><ZortCardTitle รูป="▤">ยอดขาย รายสินค้า</ZortCardTitle></div>
+                  <div className="mr-auto"><ZortCardTitle รูป="▤">{รายหมวด ? 'ยอดขาย รายหมวดหมู่' : 'ยอดขาย รายสินค้า'}</ZortCardTitle></div>
                   <select disabled title={`ช่วงตามที่ท่อส่งมา (ท่อยังไม่รับการเลือกช่วง)${d.products.scope ? ` · ${d.products.scope}` : ''}`} className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[150px] disabled:opacity-100 cursor-not-allowed"><option>{/ทุกช่วงเวลา/.test(d.products.scope ?? '') ? 'ทุกช่วงเวลา' : 'ตามที่ท่อส่งมา'}</option></select>{/* ผู้ตรวจ 1600 #2: เดิมเขียนตาย ย้อนหลัง 3 เดือน (แบบ ZORT) แต่ท่อนับทุกช่วงเวลา ⇒ เขียนตามจริง */}
                   <input disabled placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#ced4da] px-4 text-[13px] bg-white" />
                 </div>
                 <table className="w-full text-[14px] text-[#3e3e3e]">
                   <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#337ab7]">
-                    <th className="text-left pl-2 font-semibold w-[110px]">รหัสสินค้า</th><th className="text-left px-2 font-semibold">สินค้า</th>
-                    <th className="text-right px-2 font-semibold">จำนวน</th><th className="text-right px-2 font-semibold">ยอดขาย(บาท)</th>
+                    <th className="text-left pl-2 font-semibold w-[110px]">{รายหมวด ? '' : 'รหัสสินค้า'}</th><th className="text-left px-2 font-semibold">{รายหมวด ? 'หมวดหมู่' : 'สินค้า'}</th>
+                    <th className="text-right px-2 font-semibold">{รายหมวด ? 'จำนวน SKU' : 'จำนวน'}</th><th className="text-right px-2 font-semibold">ยอดขาย(บาท)</th>
                     <th className="text-left pl-2 pr-5 font-semibold w-[112px] text-[#3e3e3e]">ยอดขาย (%)</th>
                   </tr></thead>
                   <tbody>
@@ -678,18 +680,18 @@ function Inner() {
                   <div className="min-w-0 flex-1">
                     <PageNav ผังZORT ผังรายงาน offset={หน้าสินค้า} perPage={10} total={แถว.length} rowsOnPage={Math.min(10, แถว.length - หน้าสินค้า)} onGo={setหน้าสินค้า} />
                   </div>
-                  {typeof d.products.count === 'number' && d.products.count > แถว.length && (
+                  {!รายหมวด && typeof d.products.count === 'number' && d.products.count > แถว.length && (
                     <span className="text-[11.5px] text-amber-700 cursor-help" title={`ท่อส่งมา ${แถว.length} อันดับแรกตามมูลค่า จากทั้งหมด ${d.products.count} รายการ · รวม ${baht(d.products.amount)} บาท${d.products.scope ? ` · ${d.products.scope}` : ''}`}>⚠️ แสดงอันดับแรกเท่านั้น ⓘ</span>
                   )}
                   {typeof d.products.ordersAmount === 'number' && Math.round(d.products.ordersAmount) !== Math.round(d.products.amount ?? 0) && (
                     <span className="text-[11.5px] text-amber-700 cursor-help" title={`ผลรวมรายสินค้า ${baht(d.products.amount)} ไม่เท่ากับยอดรวมใบที่ชำระครบ ${baht(d.products.ordersAmount)}${d.products.diffNote ? ` — ${d.products.diffNote}` : ''}`}>⚠️ ยอดรายสินค้า ≠ ยอดใบ ⓘ</span>
                   )}
                   <ExportButton label="Download Excel" spec={{
-                    filename: `ยอดขายรายสินค้า-${d?.name ?? ''}`,
-                    title: `ยอดขายรายสินค้า ${d?.name ?? ''} (เฉพาะอันดับแรกที่ท่อส่งมา ${แถว.length} รายการ)`,
+                    filename: `${รายหมวด ? 'ยอดขายรายหมวดหมู่' : 'ยอดขายรายสินค้า'}-${d?.name ?? ''}`,
+                    title: รายหมวด ? `ยอดขายรายหมวดหมู่ ${d?.name ?? ''}` : `ยอดขายรายสินค้า ${d?.name ?? ''} (เฉพาะอันดับแรกที่ท่อส่งมา ${แถว.length} รายการ)`,
                     scope: d.products.scope ?? 'ตามที่ท่อส่งมา',
-                    fetchPage: async () => ({ rows: แถว, total: typeof d.products?.count === 'number' ? d.products.count : null, done: true }),
-                    header: ['รหัสสินค้า', 'สินค้า', 'จำนวน', 'ยอดขาย(บาท)'],
+                    fetchPage: async () => ({ rows: แถว, total: รายหมวด ? แถว.length : (typeof d.products?.count === 'number' ? d.products.count : null), done: true }),
+                    header: รายหมวด ? ['', 'หมวดหมู่', 'จำนวน SKU', 'ยอดขาย(บาท)'] : ['รหัสสินค้า', 'สินค้า', 'จำนวน', 'ยอดขาย(บาท)'],
                     toRow: (r) => [r.sku ?? null, r.name ?? null, typeof r.qty === 'number' ? r.qty : null, typeof r.amount === 'number' ? r.amount : null],
                   }} />
                 </div>
