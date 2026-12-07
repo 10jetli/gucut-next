@@ -544,8 +544,17 @@ export default function ProductDetailPage() {
                   src={pickImage(img, row, 640, true) as string}
                   alt=""
                   loading="lazy"
-                  className={เหมือนZORT ? 'w-[220px] h-[220px] object-cover bg-white' /* ZORT: กล่องจัตุรัส (รูปของ ZORT เป็นจัตุรัส) · รูปของเราบางตัวเป็นแนวตั้ง ⇒ ปล่อยสัดส่วนจริงแล้วสูงเกิน (วัด 29.1 · เห็นในภาพ 19 ต.ค.) */ : 'w-[220px] h-[160px] rounded border border-gray-200 object-cover bg-white'}
+                  data-zone={เหมือนZORT ? 'รูปสินค้า — ข้อมูลจริง (คลังรูปของเรา · CEO ใบ 1207-041648 · เฉพาะกรอบรูป)' : undefined}
+                  className={เหมือนZORT ? 'w-[260px] h-[173px] object-cover bg-white' /* CEO ใบ 1207-041648: กรอบเท่ากล่องเทา ZORT 260×173 */ /* ZORT: กล่องจัตุรัส (รูปของ ZORT เป็นจัตุรัส) · รูปของเราบางตัวเป็นแนวตั้ง ⇒ ปล่อยสัดส่วนจริงแล้วสูงเกิน (วัด 29.1 · เห็นในภาพ 19 ต.ค.) */ : 'w-[220px] h-[160px] rounded border border-gray-200 object-cover bg-white'}
                 />
+              )
+              : เหมือนZORT
+              ? (
+                /* CEO ใบ 1207-041648: ไม่มีรูป ⇒ กล่องเทาแบบ ZORT 260×173 (ไอคอนรูปวาดเอง) · เหตุอยู่ใน title */
+                <span title={noImageReason(row) === 'zort-none' ? 'ZORT ไม่มีรูปของรหัสนี้ — ต้องถ่ายรูปเพิ่ม' : 'ยังไม่รู้ว่ามีรูปไหม (รหัสนี้ไม่อยู่ในทะเบียนสินค้า หรือยังไม่ซิงก์)'}
+                  className="w-[260px] h-[173px] bg-[#e9e9e9] grid place-items-center shrink-0">
+                  <svg aria-hidden width="64" height="50" viewBox="0 0 64 50" fill="none" stroke="#a6a6a6" strokeWidth="3"><rect x="2" y="2" width="60" height="46" /><circle cx="20" cy="17" r="5" fill="#a6a6a6" stroke="none" /><path d="M6 44l18-18 10 10 8-8 16 16" strokeLinejoin="round" /></svg>
+                </span>
               )
               : (
                 <span className="w-[220px] h-[160px] rounded border border-gray-200 bg-gray-100 flex flex-col items-center justify-center gap-1 text-center px-3">
