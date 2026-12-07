@@ -60,7 +60,7 @@ const เดือนไทย = (ym: string) => `${['', 'ม.ค.', 'ก.พ.',
 const ย่อ = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(0)}K` : String(v))
 
 /* store ว่าง = ไม่ส่งพารามิเตอร์ (ทุกร้าน) — แท็บคลังใช้ขอบเขตเดียวกับตารางคลัง (orderfacets&warehouses=1 ไม่ส่ง store) */
-export default function ChannelSalesZ({ from, to, store, chans, กรอง, หัว, ตาราง, ส่งออก, แกน = 'channel', ชื่อ, เส้นครบ = ไม่มีรายชื่อ, ลำดับตาย = false }: {
+export default function ChannelSalesZ({ from, to, store, chans, กรอง, หัว, ตาราง, ส่งออก, ตัวเลือก, แทนรายงาน, แกน = 'channel', ชื่อ, เส้นครบ = ไม่มีรายชื่อ, ลำดับตาย = false }: {
   /** รหัสเส้นที่ต้องวาดเสมอ แม้ไม่มียอด (เป็น 0 ทุกเดือน แบบ ZORT) — แท็บคลังส่งรายชื่อคลังทั้งหมด · แท็บช่องทางส่งลำดับ 16 ช่องของ ZORT */
   เส้นครบ?: readonly string[]
   /** true = เรียงเส้นตามลำดับใน เส้นครบ (ZORT ช่องทาง: ลำดับตั้งค่า ไม่ใช่ตามยอด) · false = เรียงตามยอด */
@@ -74,12 +74,22 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
   /** ตารางเดิมของเรา (ย้ายเข้าการ์ด "รายงาน") · รับคำค้นไปกรองเอง */
   ตาราง: (คำค้น: string) => ReactNode
   ส่งออก?: ReactNode
+  /** ตัวเลือกบนหัวการ์ด "รายงาน" (แทน select ทั้งหมด ที่ยังไม่ทำงาน) — แท็บคลังส่ง select คลังจริง */
+  ตัวเลือก?: ReactNode
+  /** แทนการ์ด "รายงาน" + ปุ่ม Export ทั้งชุด (แท็บ Marketplace: ZORT ไม่มีการ์ดรายงาน — มีรอบบัญชี/โอนเงิน/ค่าส่งแทน) */
+  แทนรายงาน?: ReactNode
   /** แกนของเส้นกราฟ — 'warehouse' = แยกตามคลัง (byWarehouseMonthly) */
   แกน?: 'channel' | 'warehouse'
   /** ชื่อที่โชว์ของคีย์เส้น (เช่น รหัสคลัง → ชื่อคลัง) */
   ชื่อ?: (key: string) => string
 }) {
   const [แถว, setแถว] = useState<เดือนแถว[] | null>(null)
+  /* แท็บช่องทาง (ลำดับตาย): แถวที่ชื่อไม่อยู่ในรายชื่อช่องทางของ ZORT ไม่แสดงในตาราง (เช่น POS หน้าร้าน = ของเรา ไม่ถึง ZORT)
+     ⚠️ ผู้ตรวจ 0924 P2: ซ่อนเงียบ = แถวมียอดหายโดยไม่มีใครรู้ ⇒ ต้องบอกที่แถวเลขหน้าเสมอว่าซ่อนกี่ช่อง ชื่ออะไร ยอดเท่าไร */
+  const ปกติชื่อ = (t: string) => t.toLowerCase().replace(/\s+/g, ' ').trim()
+  const ซ่อนนอกZORT = ลำดับตาย && เส้นครบ.length
+    ? chans.filter((c) => c.orders > 0 && !เส้นครบ.some((n) => ปกติชื่อ(n) === ปกติชื่อ(c.name)))
+    : []
   const ชื่อแสดง = useMemo(() => (k: string) => (ชื่อ ? ชื่อ(k) : k) || 'ยังไม่รู้คลัง', [ชื่อ])
   const [เหตุ, setเหตุ] = useState('')
   const [หน้า, setหน้า] = useState(0)
@@ -229,7 +239,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
                 <th className="text-right font-semibold pr-2 text-[#337ab7] whitespace-nowrap">ยอดขาย(บาท)</th>
               </tr></thead>
               <tbody>
-                {chans.filter((c) => c.orders > 0 && (!กรอง || กรอง(c.name)) && (!ชื่อในร้าน || ชื่อในร้าน.has(c.name)) && (!ลำดับตาย || !เส้นครบ.length || เส้นครบ.some((n) => n.toLowerCase() === c.name.toLowerCase()))).map((c) => { /* แท็บช่องทาง: เฉพาะช่องที่มีใน ZORT (POS หน้าร้านเป็นของเรา บันทึกคลังเงา ไม่ถึง ZORT) */
+                {chans.filter((c) => c.orders > 0 && (!กรอง || กรอง(c.name)) && (!ชื่อในร้าน || ชื่อในร้าน.has(c.name)) && !ซ่อนนอกZORT.includes(c)).map((c) => { /* แท็บช่องทาง: เฉพาะช่องที่มีใน ZORT (POS หน้าร้านเป็นของเรา บันทึกคลังเงา ไม่ถึง ZORT) */
                   const คืน = typeof c.returns === 'number' ? c.returns : null
                   return (
                     <tr key={c.name} className="h-[36px] even:bg-[#f8f9fa]">{/* ค่าในเซลล์ = ข้อมูล (นับ/รวมคนละฐานกับ ZORT) ⇒ zone เฉพาะเซลล์ค่า ไม่ครอบหัว (แนวใบ 1206-215158) */}
@@ -244,24 +254,34 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
               </tbody>
             </table>
           </div>
-          <div className="mt-auto pt-4 flex items-center justify-between">
+          <div className="mt-auto pt-4 flex items-center justify-between gap-2">
             <span className="inline-grid place-items-center w-[24px] h-[26px] border border-[#ced4da] rounded-[3px] bg-[#e9ecef] text-[12px] text-[#3e3e3e]" aria-hidden>1</span>
+            {ซ่อนนอกZORT.length > 0 && (
+              <span data-zone="เส้นเตือนของเรา (ZORT ไม่มี) — ช่องทางที่ไม่อยู่ใน ZORT · 7 ธ.ค." className="mr-auto ml-2 text-[11.5px] text-amber-800 truncate"
+                title={`ไม่แสดงในตาราง เพราะไม่มีช่องทางชื่อนี้ใน ZORT: ${ซ่อนนอกZORT.map((c) => `${c.name} ${c.orders.toLocaleString('th-TH')} ใบ ${c.sales.toLocaleString('th-TH', { maximumFractionDigits: 2 })} บาท`).join(' · ')}`}>
+                ⚠️ ซ่อน {ซ่อนนอกZORT.length} ช่องทางที่ไม่มีใน ZORT ⓘ
+              </span>
+            )}
             <span className="inline-flex items-center gap-1 h-[30px] px-[10px] border border-[#adb5bd] rounded-[4px] text-[13px] font-medium text-[#3e3e3e] cursor-not-allowed" title="ส่งออกใช้ปุ่ม Export ด้านล่างของจอ"><svg aria-hidden width="11" height="13" viewBox="0 0 11 13" fill="none" stroke="#3e3e3e" strokeWidth="1.1"><path d="M1 1h6l3 3v8H1z" /><path d="M3.5 6l4 4M7.5 6l-4 4" /></svg>Download Excel</span>
           </div>
         </section>
       </div>
+      {แทนรายงาน ?? <>
       <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a]">
         <div className="flex flex-wrap items-center gap-3 mb-3">
           <div className="mr-auto"><ZortCardTitle รูป="▤">รายงาน</ZortCardTitle></div>
+          {ตัวเลือก ?? (
           <select className="text-[12px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[230px]" defaultValue="all" aria-label="กลุ่มรายงาน">
             <option value="all">ทั้งหมด</option>
           </select>
+          )}
           <input value={คำค้น} onChange={(e) => setคำค้น(e.target.value)} placeholder="พิมพ์คำค้นหา" aria-label="ค้นช่องทาง"
             className="h-10 w-[216px] rounded-full border border-[#ced4da] px-4 text-[13px]" />
         </div>
         {ตาราง(คำค้น.trim().toLowerCase())}
       </section>
       {ส่งออก}
+      </>}
     </div>
   )
 }
