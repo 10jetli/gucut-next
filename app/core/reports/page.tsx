@@ -346,7 +346,7 @@ export default function CoreProductReportPage() {
         <>
           {/* 📐 โหมดเหมือน ZORT: ตำแหน่งการ์ดคู่ตามภาพ ZORT (เริ่มต่ำกว่าหัวจอ 12 · สูงอย่างน้อย 396 · ห่างการ์ดถัดไป 30) */}
           {/* 📏 วัดซ้ำ 20 ต.ค. 2569 (ภาพ 1600): การ์ด ZORT เริ่ม y=175 ของเรา 160 — mt-3 ยุบรวมกับ mb-4 ของหัวจอ (margin collapse) ⇒ ใส่ 28 เต็ม */}
-          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] mt-[28px] [&>*]:min-h-[396px] [&>*]:!pt-[15px]' : 'grid grid-cols-1 lg:grid-cols-2 gap-4'}>
+          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] mt-[28px] [&>*]:min-h-[386px] [&>*]:!pt-[15px]' : 'grid grid-cols-1 lg:grid-cols-2 gap-4'}>
             <Card>
               {/* 📐 โหมดเหมือน ZORT (ภาพ /Dashboard/ProductReport 19 ต.ค. 2569): การ์ดมีแค่ยอดรวมตัวใหญ่ + ปุ่ม Download Excel
                    ⇒ ใช้เฉพาะตอนมียอดสดจาก ZORT (เลขที่ตรงกับ ZORT) · เนื้อหาเดิมทั้งก้อน (เลขวิธีคิดของเรา + กล่องเตือน) พับไว้ใต้บรรทัดสรุป ไม่ถอด */}
@@ -598,7 +598,7 @@ export default function CoreProductReportPage() {
             </Card>
           </div>
 
-          <Card padded={false} className={เหมือนZORT ? 'mt-[30px]' : 'mt-4'}>
+          <Card padded={false} className={เหมือนZORT ? 'mt-[40px]' : 'mt-4'}>{/* ภาพปล่อย POST 7 ธ.ค.: สองการ์ดบนสูง 386 · ห่างการ์ดสินค้าจม 40 */}
             <div className="flex flex-wrap items-center gap-3 px-4 md:px-5 pt-4 pb-2">
               {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="▥">สินค้าจม</ZortCardTitle></div> : <p className="text-[15px] font-semibold text-gray-900 mr-auto">สินค้าจม</p>}
               <select
