@@ -11,7 +11,7 @@ import { fmtMoney, fmtNum } from '@/lib/format'
 import ExportButton from './ExportButton'
 
 interface แถว { sku: string; name: string; inQty: number | null; inAmount: number | null; outQty: number | null; outAmount: number | null; change: number | null; balance: number | null }
-const ต่อหน้า = 10
+const ต่อหน้าปกติ = 10
 const เลข = (v: number | null | undefined) => (typeof v === 'number' ? fmtNum(v) : '—')
 const เงิน = (v: number | null | undefined) => (typeof v === 'number' ? fmtMoney(v) : '—')
 const เวลาไทย = (utc: string) => {
@@ -22,7 +22,8 @@ const เวลาไทย = (utc: string) => {
 const url = (days: number, limit: number, offset: number, warehouse?: string) => `/api/web/core?${new URLSearchParams({ list: 'stockmovement', days: String(days), ...(warehouse ? { warehouse } : { store: 'z1', sort: 'recent' }), limit: String(limit), offset: String(offset) })}`
 /* 6 ธ.ค. (CEO ใบ 1206-065234 ข): ภาพรวม (ไม่ระบุคลัง) เรียง sort=recent = "ใกล้เคียง" ลำดับจอ ZORT (ตรง 8/10 แถวแรก) — ไม่ใช่ลำดับ ZORT เป๊ะ กุญแจเรียงจริงยังไม่รู้ · ของในสินค้าชุด/โซ่ตัดแบ่งยังนับต่างจาก ZORT */
 
-export default function MovementZ({ days, warehouse }: { days: number; warehouse?: string }) {
+export default function MovementZ({ days, warehouse, perPage = ต่อหน้าปกติ }: { days: number; warehouse?: string; /** แถวต่อหน้า (ZORT /Warehouse/Details = 5 · ภาพปล่อย POST 7 ธ.ค.) */ perPage?: number }) {
+  const ต่อหน้า = perPage
   const [หน้า, setหน้า] = useState(0)
   const [ข้อมูล, setข้อมูล] = useState<{ rows: แถว[]; total: number | null; มีต่อ: boolean; asOf: string; scope: Record<string, string>; skuMissing: number | null; days: number } | null>(null)
   const [เหตุ, setเหตุ] = useState('')
@@ -41,7 +42,7 @@ export default function MovementZ({ days, warehouse }: { days: number; warehouse
       setข้อมูล({ rows: d.rows, total: typeof d.total === 'number' ? d.total : null, มีต่อ: typeof d.nextOffset === 'number', days, asOf: typeof d.balanceAsOfUtc === 'string' ? d.balanceAsOfUtc : '', scope: d.scope && typeof d.scope === 'object' ? d.scope : {}, skuMissing: typeof d.skuMissing === 'number' ? d.skuMissing : null })
     }).catch((e) => { if (!dead) { setข้อมูล(null); setเหตุ(String(e instanceof Error ? e.message : e)) } })
     return () => { dead = true }
-  }, [days, หน้า, warehouse])
+  }, [days, หน้า, warehouse, ต่อหน้า])
 
   /* ตรวจ 19:13 P3: ไม่มี total ⇒ ใช้ nextOffset บอกว่ามีหน้าถัดไป (ไม่ติดอยู่หน้าเดียว) */
   const รู้จำนวน = จำนวนเดิม?.days === days ? จำนวนเดิม : null

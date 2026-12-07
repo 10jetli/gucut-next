@@ -111,6 +111,7 @@ function Inner() {
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState<'สินค้า' | 'หมวดหมู่'>('สินค้า')
   const [หน้าสินค้า, setหน้าสินค้า] = useState(0)
+  useEffect(() => { setหน้าสินค้า(0) }, [key]) /* ผู้ตรวจ 1600 #4: เปลี่ยนผู้ติดต่อ ⇒ กลับหน้าแรก */
   const [error, setError] = useState('')
 
   const masked = key.includes('*')
@@ -628,16 +629,21 @@ function Inner() {
           </section>
 
           {/* 📐 การ์ด "ยอดขาย รายสินค้า" แยกใต้การ์ดรายการ แบบ ZORT /Contact/ContactDetail (ภาพปล่อย POST 7 ธ.ค.):
-                 รหัสสินค้า · สินค้า (หมวดใต้ชื่อ) · จำนวน · ยอดขาย(บาท) · ยอดขาย (%) แถบฟ้า · หน้าละสิบ · Download Excel
+                 รหัสสินค้า · สินค้า · จำนวน · ยอดขาย(บาท) · ยอดขาย (%) แถบฟ้า · หน้าละสิบ · Download Excel (ท่อยังไม่ส่งหมวดรายแถว)
+                 แท็บรายหมวดหมู่ (ตัวเลือกบนการ์ดวงกลม) ⇒ การ์ดนี้สลับเป็นตารางรายหมวด (ผู้ตรวจ 1600 #1 · ไม่ทิ้งมุมมองนี้)
                  ⚠️ ท่อส่งมาแค่ 20 อันดับแรก ⇒ เลขหน้าคิดจากแถวที่มี และบอกในธงเมื่อทั้งหมดมีมากกว่า */}
           {เหมือนZORT && d?.products && (d.products.rows?.length ?? 0) > 0 && (() => {
-            const แถว = d.products.rows ?? [] // coerce-ok: เงื่อนไขด้านบนยืนยันแล้วว่ามีแถว
+            const แถวสินค้า = d.products.rows ?? [] // coerce-ok: เงื่อนไขด้านบนยืนยันแล้วว่ามีแถว
+            /* แท็บรายหมวดหมู่ (ผู้ตรวจ 1600 #1): ชุดเดียวกัน แยกตามหมวด · หมวดว่าง = ยังไม่รู้หมวด */
+            const แถว = tab === 'หมวดหมู่' && Array.isArray(d.products.byCategory)
+              ? d.products.byCategory.map((c) => ({ sku: undefined, name: c.category ?? 'ยังไม่รู้หมวด (SKU ไม่อยู่ในคลัง)', qty: c.skus ?? undefined, amount: c.amount } as ProdRow))
+              : แถวสินค้า
             const รวม = typeof d.products.amount === 'number' && d.products.amount > 0 ? d.products.amount : null
             return (
               <section className={`${DL_CARD} md:col-span-2 !p-0`}>
                 <div className="flex flex-wrap items-center gap-3 px-5 min-h-[80px]">
                   <div className="mr-auto"><ZortCardTitle รูป="▤">ยอดขาย รายสินค้า</ZortCardTitle></div>
-                  <select disabled title="ช่วงเวลาตามที่ท่อส่งมา (ท่อยังไม่รับการเลือกช่วง)" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[150px] disabled:opacity-100 cursor-not-allowed"><option>ย้อนหลัง 3 เดือน</option></select>
+                  <select disabled title={`ช่วงตามที่ท่อส่งมา (ท่อยังไม่รับการเลือกช่วง)${d.products.scope ? ` · ${d.products.scope}` : ''}`} className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[150px] disabled:opacity-100 cursor-not-allowed"><option>{/ทุกช่วงเวลา/.test(d.products.scope ?? '') ? 'ทุกช่วงเวลา' : 'ตามที่ท่อส่งมา'}</option></select>{/* ผู้ตรวจ 1600 #2: เดิมเขียนตาย ย้อนหลัง 3 เดือน (แบบ ZORT) แต่ท่อนับทุกช่วงเวลา ⇒ เขียนตามจริง */}
                   <input disabled placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#ced4da] px-4 text-[13px] bg-white" />
                 </div>
                 <table className="w-full text-[14px] text-[#3e3e3e]">
@@ -680,7 +686,7 @@ function Inner() {
                   )}
                   <ExportButton label="Download Excel" spec={{
                     filename: `ยอดขายรายสินค้า-${d?.name ?? ''}`,
-                    title: `ยอดขายรายสินค้า ${d?.name ?? ''}`,
+                    title: `ยอดขายรายสินค้า ${d?.name ?? ''} (เฉพาะอันดับแรกที่ท่อส่งมา ${แถว.length} รายการ)`,
                     scope: d.products.scope ?? 'ตามที่ท่อส่งมา',
                     fetchPage: async () => ({ rows: แถว, total: typeof d.products?.count === 'number' ? d.products.count : null, done: true }),
                     header: ['รหัสสินค้า', 'สินค้า', 'จำนวน', 'ยอดขาย(บาท)'],

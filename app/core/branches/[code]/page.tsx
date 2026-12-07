@@ -42,6 +42,7 @@ import ZortLookFold from '@/components/zort/ZortLookFold'
 import ZortCardTitle from '@/components/zort/ZortCardTitle'
 import MovementZ from '@/components/zort/MovementZ'
 import { WarehouseCatPieZ, WarehouseMovesZ } from '@/components/zort/WarehouseDetailZ'
+import PageNav from '@/components/zort/PageNav'
 
 interface Warehouse {
   code: string; name: string; province?: string; isPos?: boolean
@@ -170,7 +171,7 @@ export default function BranchDetailPage() {
     setขายดีล้ม('')
     const from = thaiDay(Math.max(0, วัน - 1)), to = thaiDay(0)
     try {
-      const d = await fetch(`/api/web/core?list=topproducts&from=${from}&to=${to}&limit=20&offset=${offset}&warehouse=${encodeURIComponent(code)}&sort=amount`).then((r) => r.json())
+      const d = await fetch(`/api/web/core?list=topproducts&from=${from}&to=${to}&limit=${เหมือนZORT ? 6 : 20}&offset=${offset}&warehouse=${encodeURIComponent(code)}&sort=amount` /* ZORT: หน้าละหก (ภาพปล่อย POST 7 ธ.ค.) */).then((r) => r.json())
       if (d?.error) throw new Error(d.error)
       /* 🔴 ท่อต้องตอบกลับว่ากรองคลังนี้จริง — ไม่ตรง = ยอดทั้งร้านปลอมเป็นยอดคลัง (กติกาเดียวกับจอยอดขาย) */
       if (d?.applied?.warehouse !== code) throw new Error('ท่อไม่ได้ยืนยันว่ากรองคลังนี้ — ไม่แสดงตัวเลข เพราะอาจเป็นยอดทั้งร้าน')
@@ -311,7 +312,7 @@ export default function BranchDetailPage() {
                 </select>
               </div>
               {/* ท่อ list=stockmovement&warehouse= (CEO ใบ 1205-211736) — ตารางเดียวกับหน้าภาพรวม กรองคลังนี้ */}
-              <MovementZ days={เคลื่อนวัน} warehouse={wh.code} />
+              <MovementZ days={เคลื่อนวัน} warehouse={wh.code} perPage={5} />
             </div>
           )}
           <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] items-start' : ''}>
@@ -358,7 +359,12 @@ export default function BranchDetailPage() {
                       </tbody>
                     </table>
                   </TableWrap>
-                  {ขายดี.items.length > 0 && (
+                  {เหมือนZORT && ขายดี.items.length > 0 && (
+                    <div className="px-4 md:px-5 pt-3">
+                      <PageNav ผังZORT ผังรายงาน offset={ขายดี.offset} perPage={6} total={ขายดี.totalSkus} rowsOnPage={ขายดี.items.length} onGo={(off) => { void โหลดขายดี(ขายดีช่วง, off) }} />
+                    </div>
+                  )}
+                  {!เหมือนZORT && ขายดี.items.length > 0 && (
                     <div className="flex flex-wrap items-center justify-between gap-2 px-4 md:px-5 py-2.5 border-t border-gray-200 text-[12.5px] text-gray-500">
                       <span>แสดง {fmtNum(ขายดี.offset + 1)}–{fmtNum(ขายดี.offset + ขายดี.items.length)}{ขายดี.totalSkus !== null ? ` จาก ${fmtNum(ขายดี.totalSkus)} รายการ` : ''}</span>
                       <span className="flex items-center gap-2">
