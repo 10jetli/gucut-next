@@ -8,6 +8,7 @@
  *  ⚠️ การ์ด "ยอดขาย" ของ ZORT ในภาพโหลดไม่ขึ้น (zguard กัน POST) ⇒ ไม่รู้ว่าข้างในเป็นอะไร ⇒ ของเราใส่ยอดรวมของช่องทางที่แสดง (ตัวเลขจริง) + บอกใน ⓘ */
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import ZortCardTitle from './ZortCardTitle'
+import { ChannelTag } from './index'
 import { ขั้นแกน } from './ZortBarChart'
 
 import ไอคอนZ from './ZortIcon'
@@ -219,21 +220,20 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
           {/* 7 ธ.ค. ภาพ ZORT ที่ปล่อย POST อ่านรายงาน (CEO ใบ 1207-060047): การ์ดนี้เป็นตาราง กลุ่ม · จำนวนรายการ · จำนวนรายการขาย · จำนวนรายการรับคืน · ยอดขาย(บาท)
                 จำนวนรายการ = ขาย − รับคืน (ZORT 1,845 − 90 = 1,755) · ไม่รู้รับคืน ⇒ ขีด ไม่ใช่ 0 · แถวเฉพาะกลุ่มที่มีรายการ */}
           <div className="-mx-5 mt-[7px] overflow-x-auto">
-            <table className="w-full table-fixed text-[14px] text-[#3e3e3e] font-['Boon',sans-serif]">
-              <colgroup><col /><col className="w-[120px]" /><col className="w-[112px]" /><col className="w-[128px]" /><col className="w-[112px]" /></colgroup>{/* ภาพ ZORT: ขอบขวาคอลัมน์ห่างขอบการ์ด 352/240/112/0 */}
+            <table className="w-full text-[14px] text-[#3e3e3e] font-['Boon',sans-serif]">{/* ZORT จัดความกว้างคอลัมน์ตามเนื้อหา (แต่ละแท็บไม่เท่ากัน) ⇒ ใช้ตารางปกติ */}
               <thead className="bg-[#e8ecef]"><tr className="h-[64px] align-middle">
-                <th className="pl-2 text-left font-semibold text-[#337ab7]">{แกน === 'warehouse' ? 'คลัง/สาขา' : กรอง ? 'Marketplace' : 'ช่องทาง'}</th>
-                <th className="text-right font-semibold px-2 w-[120px]">จำนวนรายการ</th>
-                <th className="text-right font-semibold px-2 w-[112px]">จำนวนรายการ<br />ขาย</th>
-                <th className="text-right font-semibold px-2 w-[128px]">จำนวนรายการ<br />รายรับคืน</th>
-                <th className="text-right font-semibold pr-2 text-[#337ab7] w-[112px]">ยอดขาย(บาท)</th>
+                <th className="pl-2 text-left font-semibold text-[#337ab7]">{แกน === 'warehouse' ? 'คลัง/สาขา' : กรอง ? 'Marketplace' : 'ช่องทางการขาย'}</th>
+                <th className="text-right font-semibold px-2 whitespace-nowrap">จำนวนรายการ</th>
+                <th className="text-right font-semibold px-2">จำนวนรายการ<br />ขาย</th>
+                <th className="text-right font-semibold px-2">จำนวนรายการ<br />รายรับคืน</th>
+                <th className="text-right font-semibold pr-2 text-[#337ab7] whitespace-nowrap">ยอดขาย(บาท)</th>
               </tr></thead>
               <tbody>
-                {chans.filter((c) => c.orders > 0 && (!กรอง || กรอง(c.name)) && (!ชื่อในร้าน || ชื่อในร้าน.has(c.name))).map((c) => {
+                {chans.filter((c) => c.orders > 0 && (!กรอง || กรอง(c.name)) && (!ชื่อในร้าน || ชื่อในร้าน.has(c.name)) && (!ลำดับตาย || !เส้นครบ.length || เส้นครบ.some((n) => n.toLowerCase() === c.name.toLowerCase()))).map((c) => { /* แท็บช่องทาง: เฉพาะช่องที่มีใน ZORT (POS หน้าร้านเป็นของเรา บันทึกคลังเงา ไม่ถึง ZORT) */
                   const คืน = typeof c.returns === 'number' ? c.returns : null
                   return (
                     <tr key={c.name} className="h-[36px] even:bg-[#f8f9fa]">{/* ค่าในเซลล์ = ข้อมูล (นับ/รวมคนละฐานกับ ZORT) ⇒ zone เฉพาะเซลล์ค่า ไม่ครอบหัว (แนวใบ 1206-215158) */}
-                      <td className="pl-2 text-[#337ab7]">{ชื่อ ? ชื่อ(c.name) : c.name}</td>
+                      <td className="pl-2 text-[#3e3e3e] max-w-[150px]">{แกน === 'warehouse' ? <span className="text-[#337ab7]">{ชื่อ ? ชื่อ(c.name) : c.name}</span> : <ChannelTag name={c.name} ห่อ />}</td>{/* ภาพ ZORT: ช่องทาง = โลโก้ + ชื่อสีเข้ม · คลัง = ชื่อสีฟ้า */}
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{คืน === null ? '—' : (c.orders - คืน).toLocaleString('th-TH')}</td>
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{c.orders.toLocaleString('th-TH')}</td>
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{คืน === null ? '—' : คืน.toLocaleString('th-TH')}</td>
