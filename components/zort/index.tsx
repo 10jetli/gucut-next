@@ -558,14 +558,14 @@ export function ChannelTag({ name, ห่อ = false }: { name: string; /** true
     </span>
   )
   return (
-    <span className={`inline-flex ${ห่อ ? 'items-start' : 'items-center'} gap-1.5 min-w-0 max-w-full align-middle`}>
+    <span className="inline-flex items-center gap-1.5 min-w-0 max-w-full align-middle">
       {logo
         ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={logo} alt="" className={`${เหมือนZORT ? 'w-[15px] h-[15px]' : 'w-[18px] h-[18px]'} rounded-[3px] object-contain shrink-0 ${ห่อ ? 'mt-[3px]' : ''}`} />
+          <img src={logo} alt="" className={`${เหมือนZORT ? 'w-[15px] h-[15px]' : 'w-[18px] h-[18px]'} rounded-[3px] object-contain shrink-0`} />
         )
         : เหมือนZORT ? null : <span className={`w-2 h-2 rounded-full shrink-0 ${dot}`} />}
-      <span className={ห่อ ? 'text-[14px] leading-[21px]' : `truncate ${เหมือนZORT ? 'text-[12px]' : ''}`} title={name}>{name}</span>{/* ZORT: ชื่อช่องทาง 12px (computed style /Sell/list 1 ธ.ค.) */}
+      <span className={`truncate ${เหมือนZORT ? 'text-[12px]' : ''}`} title={name}>{name}</span>{/* ZORT: ชื่อช่องทาง 12px (computed style /Sell/list 1 ธ.ค.) */}
     </span>
   )
 }
