@@ -129,6 +129,36 @@ export default function CoreProductReportPage() {
    *  🔴 `low` = **เกณฑ์ของระบบเราเอง (คงเหลือ 1–3 ชิ้น)** ไม่ใช่จุดสั่งซื้อรายสินค้าแบบ ZORT
    *     ⇒ ต้องเขียนเกณฑ์ไว้ข้าง ๆ ทุกครั้ง (ฝั่งท่อกำชับ) */
   const [stockCounts, setStockCounts] = useState<{ outOfStock?: number; low?: number; negative?: number; total?: number } | null>(null)
+  /* 📉 การ์ด "สินค้าใกล้หมด" แบบ ZORT (CEO อนุมัติเกณฑ์ ใบ 1207-115051 · 7 ธ.ค.):
+        คงเหลือ (onhand ไม่ใช่พร้อมขาย) > 0 และ ≤ 10 · เรียงคงเหลือมาก→น้อย แล้ว zortId มาก→น้อย
+        เกณฑ์ **อนุมาน** จากการเทียบกับ ZORT (784 รหัส = 79 หน้า · เลขกลาง 39 · 10 แถวแรกตรงลำดับ) — ZORT ไม่เปิดช่องเกณฑ์ทาง API
+        ท่อ list=zortproducts เดิม (ไม่เพิ่มเส้น) ⇒ ดึงทุกหน้าแล้วกรองในจอ · null = ยังไม่โหลด/พลาด (ไม่ใช่ไม่มี) */
+  const [ใกล้หมด, setใกล้หมด] = useState<{ sku: string | null; name: string; category?: string | null; onhand: number; zortId: number }[] | null>(null)
+  const [ใกล้หมดพลาด, setใกล้หมดพลาด] = useState('')
+  const [ใกล้หมดหน้า, setใกล้หมดหน้า] = useState(0)
+  const [เปิดสต็อกต้องดู, setเปิดสต็อกต้องดู] = useState(false)
+  useEffect(() => {
+    if (!เหมือนZORT) return
+    let dead = false
+    ;(async () => {
+      try {
+        const ทั้งหมด: { sku: string | null; name: string; category?: string | null; onhand: unknown; zortId: unknown }[] = []
+        for (let off = 0, รอบ = 0; รอบ < 40; รอบ++) {
+          const d = await fetch(`/api/web/core?list=zortproducts&limit=200&offset=${off}`).then((r) => r.json())
+          if (!d || d.error || !Array.isArray(d.rows)) throw new Error(String(d?.error || 'ท่อไม่ส่งแถวมา'))
+          ทั้งหมด.push(...d.rows)
+          if (typeof d.nextOffset !== 'number' || d.rows.length === 0) break
+          off = d.nextOffset
+        }
+        const แถว = ทั้งหมด
+          .filter((r) => typeof r.onhand === 'number' && r.onhand > 0 && r.onhand <= 10 && typeof r.zortId === 'number')
+          .map((r) => ({ sku: r.sku, name: r.name, category: r.category, onhand: r.onhand as number, zortId: r.zortId as number }))
+          .sort((a, b) => b.onhand - a.onhand || b.zortId - a.zortId)
+        if (!dead) { setใกล้หมด(แถว); setใกล้หมดพลาด('') }
+      } catch (e) { if (!dead) { setใกล้หมด(null); setใกล้หมดพลาด(String(e instanceof Error ? e.message : e)) } }
+    })()
+    return () => { dead = true }
+  }, [])
   const [q, setQ] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -235,6 +265,44 @@ export default function CoreProductReportPage() {
 
   /* ค่าเซลล์ตารางสินค้าจม = ข้อมูล (ZORT โหลดด้วย POST · CEO ใบ 1206-152400 + 1207-060047) — โซนเฉพาะเซลล์ค่า ไม่ครอบหัวตาราง */
   const โซนค่าจม = เหมือนZORT ? 'ค่าตารางสินค้าจม — ข้อมูล (CEO ใบ 1206-152400 · 1207-060047)' : undefined
+  /* เนื้อการ์ด "สต็อกที่ต้องดู" ของเรา — โหมดปกติเป็นการ์ดแยก · โหมด ZORT พับเข้าปุ่มสลับในการ์ดสินค้าใกล้หมด */
+  const เนื้อสต็อกต้องดู = stockCounts ? (<>
+              <p className="text-[15px] font-semibold text-gray-900 mb-2">สต็อกที่ต้องดู</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="border border-gray-200 rounded-md px-3 py-2.5">
+                  <p className="text-[12.5px] text-gray-500">คงเหลือ 0 หรือติดลบ</p>
+                  <p className="text-[22px] font-semibold text-red-500 leading-tight">{fmtNum(stockCounts.outOfStock ?? 0)}</p>
+                  <p className="text-[11.5px] text-gray-400 leading-relaxed">
+                    รวมของที่<b>ติดลบ {fmtNum(stockCounts.negative ?? 0)} รหัส</b>ไว้ด้วย
+                    {' '}· ZORT นับ &ldquo;สินค้าหมด&rdquo; เฉพาะ 0 พอดี ⇒ เลขนี้จะมากกว่าของ ZORT
+                  </p>
+                </div>
+                <div className="border border-gray-200 rounded-md px-3 py-2.5">
+                  <p className="text-[12.5px] text-gray-500">คงเหลือ 1–3 ชิ้น</p>
+                  <p className="text-[22px] font-semibold text-amber-600 leading-tight">{fmtNum(stockCounts.low ?? 0)}</p>
+                  <p className="text-[11.5px] text-gray-400 leading-relaxed">
+                    <b>เกณฑ์ของระบบเราเอง</b> — ไม่ใช่ &ldquo;ใกล้หมด&rdquo; แบบ ZORT
+                  </p>
+                </div>
+                <div className="border border-gray-200 rounded-md px-3 py-2.5">
+                  <p className="text-[12.5px] text-gray-500">สินค้าทั้งหมดในทะเบียน</p>
+                  <p className="text-[22px] font-semibold text-gray-900 leading-tight">{fmtNum(stockCounts.total ?? 0)}</p>
+                  <p className="text-[11.5px] text-gray-400">ใช้เป็นตัวส่วนของสองช่องซ้าย</p>
+                </div>
+              </div>
+              <p className="text-[11.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2 mt-3 leading-relaxed">
+                ⚠️ <b>แก้ข้อเท็จจริง 7 ธ.ค. 2569:</b> เดิมเขียนว่าการ์ด &ldquo;สินค้าใกล้หมด&rdquo; ของ ZORT ว่างเพราะร้านยังไม่ตั้งกลุ่ม Lead Time — <b>ผิด</b>
+                {' '}(ภาพที่ปล่อยให้ ZORT โหลดตารางเห็น 79 หน้า) ⇒ ของจริงคือ <b>คงเหลือ 1–10</b> (อนุมานจากการเทียบ · CEO อนุมัติ)
+                {' '}· ตารางนั้นอยู่ในการ์ด &ldquo;สินค้าใกล้หมด&rdquo; โหมดหน้าตา ZORT · กล่องนี้คือเกณฑ์ของเราเอง (ช่องกลาง) คนละตัว
+              </p>
+              {/* 🔴 ที่ ZORT มีแต่กล่องนี้ยังไม่มี — เขียนไว้ เพราะช่องที่เว้นว่างจะถูกอ่านว่า "ไม่มีอะไรขาด"
+                  (กล่อง "ล็อตใกล้หมดอายุ" ย้ายไปเป็นการ์ดของตัวเองตามผัง ZORT แล้ว 16 ต.ค. 2569) */}
+              <p className="text-[11.5px] text-gray-500 mt-2 leading-relaxed">
+                ℹ️ <b>ที่กล่องนี้ยังไม่มีเทียบกับ ZORT</b> (วัด 4 ต.ค. 2569) —
+                {' '}<b>ตัวกรองคลัง</b> ของกล่องสินค้าใกล้หมด (ZORT เลือก ทั้งหมด / โกดัง / KLD / ANJ ได้ · ของเรารวมทุกคลัง)
+              </p>
+  </>) : null
+
   /* ปุ่มส่งออกสินค้าจมชุดเดียว ใช้ทั้งแถวเลขหน้าแบบ ZORT และแถวเดิม */
   const ส่งออกจม = dead && (dead.total ?? 0) > 0 ? (
                 <ExportButton
@@ -680,42 +748,73 @@ export default function CoreProductReportPage() {
                       ZORT คิด "ใกล้หมด" จาก **กลุ่ม Lead Time** (`/LeadTimeGroup`) ซึ่ง **ร้านยังไม่ได้ตั้งสักกลุ่ม**
                       ⇒ ตารางฝั่ง ZORT ว่างเพราะคำนวณไม่ได้ ไม่ใช่เพราะไม่มีของใกล้หมด (ฝั่งท่อไล่สเปกมาให้ 16 ก.ย. 2569)
                  ⇒ เขียนเกณฑ์ไว้ข้างตัวเลขทุกตัว ไม่ให้ใครอ่านว่าเท่ากับของ ZORT */}
-          {stockCounts && (
+          {!เหมือนZORT && stockCounts && (
             <Card className="mt-4">
-              <p className="text-[15px] font-semibold text-gray-900 mb-2">สต็อกที่ต้องดู</p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="border border-gray-200 rounded-md px-3 py-2.5">
-                  <p className="text-[12.5px] text-gray-500">คงเหลือ 0 หรือติดลบ</p>
-                  <p className="text-[22px] font-semibold text-red-500 leading-tight">{fmtNum(stockCounts.outOfStock ?? 0)}</p>
-                  <p className="text-[11.5px] text-gray-400 leading-relaxed">
-                    รวมของที่<b>ติดลบ {fmtNum(stockCounts.negative ?? 0)} รหัส</b>ไว้ด้วย
-                    {' '}· ZORT นับ &ldquo;สินค้าหมด&rdquo; เฉพาะ 0 พอดี ⇒ เลขนี้จะมากกว่าของ ZORT
-                  </p>
+              {เนื้อสต็อกต้องดู}
+            </Card>
+          )}
+
+          {/* 📉 การ์ด "สินค้าใกล้หมด" แบบ ZORT (/Dashboard/ProductReport ภาพปล่อย POST 7 ธ.ค. · CEO ใบ 1207-115051)
+                 การ์ด "สต็อกที่ต้องดู" ของเราพับเข้าปุ่มสลับที่หัวการ์ด (CEO ใบ 1207-114121 ข้อ 2 · ไม่ถอดความสามารถ) */}
+          {เหมือนZORT && (
+            <Card padded={false} className="mt-[30px]">
+              <div className="flex flex-wrap items-center gap-3 px-5 pt-5 pb-4">
+                <div className="mr-auto flex items-center gap-2">
+                  <ZortCardTitle รูป="▥">สินค้าใกล้หมด</ZortCardTitle>
+                  <span className="text-[13px] text-[#868e96] cursor-help" title="เกณฑ์: คงเหลือ (ไม่ใช่พร้อมขาย) มากกว่า 0 และไม่เกินสิบ เรียงคงเหลือมาก→น้อย แล้วสินค้าใหม่ก่อน — อนุมานจากการเทียบกับ ZORT 7 ธ.ค. 2569 (จำนวนรหัส/เลขหน้า/ลำดับแถวแรกตรงกัน) เพราะ ZORT ไม่เปิดช่องเกณฑ์ทาง API">ⓘ</span>
+                  {stockCounts && (
+                    <button type="button" onClick={() => setเปิดสต็อกต้องดู((v) => !v)} aria-expanded={เปิดสต็อกต้องดู}
+                      className="text-[12px] text-[#4165ed] hover:underline">{เปิดสต็อกต้องดู ? 'ซ่อนสต็อกที่ต้องดู' : 'สต็อกที่ต้องดู ▾'}</button>
+                  )}
                 </div>
-                <div className="border border-gray-200 rounded-md px-3 py-2.5">
-                  <p className="text-[12.5px] text-gray-500">คงเหลือ 1–3 ชิ้น</p>
-                  <p className="text-[22px] font-semibold text-amber-600 leading-tight">{fmtNum(stockCounts.low ?? 0)}</p>
-                  <p className="text-[11.5px] text-gray-400 leading-relaxed">
-                    <b>เกณฑ์ของระบบเราเอง</b> — ไม่ใช่ &ldquo;ใกล้หมด&rdquo; แบบ ZORT
-                  </p>
-                </div>
-                <div className="border border-gray-200 rounded-md px-3 py-2.5">
-                  <p className="text-[12.5px] text-gray-500">สินค้าทั้งหมดในทะเบียน</p>
-                  <p className="text-[22px] font-semibold text-gray-900 leading-tight">{fmtNum(stockCounts.total ?? 0)}</p>
-                  <p className="text-[11.5px] text-gray-400">ใช้เป็นตัวส่วนของสองช่องซ้าย</p>
-                </div>
+                <select disabled title="ZORT สลับ สินค้าใกล้หมด/สินค้าหมด ได้ — ของเรายังมีแบบเดียว" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[216px]">
+                  <option>สินค้าใกล้หมด</option>
+                </select>
+                <select disabled title="ตัวกรองคลังยังไม่ทำ — ตัวเลขเป็นรวมทุกคลัง" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[216px]">
+                  <option>ทั้งหมด</option>
+                </select>
               </div>
-              <p className="text-[11.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2 mt-3 leading-relaxed">
-                ⚠️ ZORT มีการ์ด &ldquo;สินค้าใกล้หมด&rdquo; ที่คิดจาก <b>กลุ่ม Lead Time</b> (ตั้งที่หน้า /LeadTimeGroup ของ ZORT)
-                {' '}ซึ่ง<b>ร้านยังไม่ได้ตั้งสักกลุ่ม</b> ⇒ ตารางฝั่ง ZORT ว่างเพราะคำนวณไม่ได้
-                {' '}· ของเรา<b>ยังไม่ทำแบบนั้น</b> และ<b>ไม่เดาเกณฑ์เอง</b>
-              </p>
-              {/* 🔴 ที่ ZORT มีแต่กล่องนี้ยังไม่มี — เขียนไว้ เพราะช่องที่เว้นว่างจะถูกอ่านว่า "ไม่มีอะไรขาด"
-                  (กล่อง "ล็อตใกล้หมดอายุ" ย้ายไปเป็นการ์ดของตัวเองตามผัง ZORT แล้ว 16 ต.ค. 2569) */}
-              <p className="text-[11.5px] text-gray-500 mt-2 leading-relaxed">
-                ℹ️ <b>ที่กล่องนี้ยังไม่มีเทียบกับ ZORT</b> (วัด 4 ต.ค. 2569) —
-                {' '}<b>ตัวกรองคลัง</b> ของกล่องสินค้าใกล้หมด (ZORT เลือก ทั้งหมด / โกดัง / KLD / ANJ ได้ · ของเรารวมทุกคลัง)
-              </p>
+              {เปิดสต็อกต้องดู && stockCounts && <div className="px-5 pb-4">{เนื้อสต็อกต้องดู}</div>}
+              <TableWrap>
+                <table className="w-full min-w-[560px] text-[14px] text-[#3e3e3e]">
+                  <thead className="bg-[#e8ecef]">
+                    <tr className="h-[44px] text-[#337ab7]">
+                      <th className="text-left pl-2 font-semibold">รหัสสินค้า</th>
+                      <th className="text-left px-2 font-semibold">สินค้า</th>
+                      <th className="text-right pr-5 font-semibold">จำนวนคงเหลือ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ใกล้หมด === null && <tr><td colSpan={3} className="py-6 text-center text-[12.5px] text-gray-500">{ใกล้หมดพลาด ? `ดึงรายการไม่สำเร็จ: ${ใกล้หมดพลาด} — ไม่ได้แปลว่าไม่มีสินค้าใกล้หมด` : 'กำลังโหลด…'}</td></tr>}
+                    {ใกล้หมด && ใกล้หมด.length === 0 && <tr><td colSpan={3} className="py-6 text-center text-[12.5px] text-gray-500">ไม่มีสินค้าที่คงเหลือหนึ่งถึงสิบชิ้น</td></tr>}
+                    {(ใกล้หมด ?? []).slice(ใกล้หมดหน้า, ใกล้หมดหน้า + 10).map((r) => ( /* coerce-ok: null = กำลังโหลด/พลาด มีแถวบอกเหตุแยกด้านบน */
+                      <tr key={r.zortId} className="border-b border-[#e8ecf8] last:border-0">
+                        <td data-zone={โซนค่าจม} className="pl-2 py-2 text-[#337ab7] whitespace-nowrap align-top">{r.sku ?? '—'}</td>
+                        <td data-zone={โซนค่าจม} className="px-2 py-2 align-top">
+                          {r.sku ? <Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{r.name}</Link> : r.name}
+                          {r.category && <span className="block text-[11.5px] text-gray-400">หมวดหมู่: {r.category}</span>}
+                        </td>
+                        <td data-zone={โซนค่าจม} className="pr-5 py-2 text-right align-top">{fmtNum(r.onhand)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </TableWrap>
+              {ใกล้หมด && ใกล้หมด.length > 0 && (
+                <div className="flex items-center gap-3 px-5 py-4">
+                  <div className="min-w-0 flex-1">
+                    <PageNav ผังZORT ผังรายงาน offset={ใกล้หมดหน้า} perPage={10} total={ใกล้หมด.length} rowsOnPage={Math.min(10, ใกล้หมด.length - ใกล้หมดหน้า)} onGo={setใกล้หมดหน้า} />
+                  </div>
+                  <ExportButton label="Download Excel" spec={{
+                    filename: 'สินค้าใกล้หมด',
+                    title: 'สินค้าใกล้หมด (คงเหลือ 1–10)',
+                    scope: 'คงเหลือมากกว่า 0 และไม่เกินสิบ · รวมทุกคลัง · เกณฑ์อนุมานจากการเทียบกับ ZORT 7 ธ.ค. 2569',
+                    fetchPage: async () => ({ rows: ใกล้หมด, total: ใกล้หมด.length, done: true }),
+                    header: ['รหัสสินค้า', 'สินค้า', 'หมวดหมู่', 'จำนวนคงเหลือ'],
+                    toRow: (r) => [r.sku, r.name, r.category ?? null, r.onhand],
+                  }} />
+                </div>
+              )}
             </Card>
           )}
 
