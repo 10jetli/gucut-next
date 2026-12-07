@@ -14,6 +14,7 @@ import { fmtMoney, fmtNum } from '@/lib/format'
 import Card from '@/components/ui/Card'
 import ExportButton, { ZORT_EXPORT_BTN, ไอคอนไฟล์ } from '@/components/zort/ExportButton'
 import ZortCardTitle from '@/components/zort/ZortCardTitle'
+import PageNav from '@/components/zort/PageNav'
 import ZortPie from '@/components/zort/ZortPie'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { คลาสตัวเลือก, คลาสช่องค้น, แว่นช่องค้น } from '@/components/zort/formCtl'
@@ -85,10 +86,11 @@ const DEAD_RANGES: { days: number; label: string; months?: number }[] = [
   { days: 365, label: 'สินค้าจมที่ขายไม่ได้มากกว่า 1 ปี', months: 12 },
 ]
 /** พารามิเตอร์ช่วงของเส้น deadstock — ที่เดียว ใช้ทั้งโหลดแรก · เปลี่ยนหน้า · ส่งออก (สามที่ต้องตรงกันเสมอ) */
-const deadQs = (days: number, เรียง: สถานะเรียง = null) => {
+const deadQs = (days: number, เรียง: สถานะเรียง = null, แถว?: number) => {
   const m = DEAD_RANGES.find((r) => r.days === days)?.months
   /* ไม่ได้กดหัวคอลัมน์ ⇒ ส่ง lastsold ไม่ส่ง dir = ความหมายเดิมของท่อ (ใหม่→เก่า แบบ ZORT) · กดแล้ว ⇒ ส่ง sort+dir ตามหัวที่กด */
-  return `${m ? `months=${m}` : `days=${days}`}&${เรียง ? `sort=${เรียง.sort}&dir=${เรียง.dir}` : 'sort=lastsold'}`
+  /* โหมด ZORT: หน้าละสิบแถวแบบ ZORT (/Dashboard/ProductReport ภาพปล่อย POST 7 ธ.ค.) · โหมดปกติ = ค่าปริยายของท่อ */
+  return `${m ? `months=${m}` : `days=${days}`}&${เรียง ? `sort=${เรียง.sort}&dir=${เรียง.dir}` : 'sort=lastsold'}${แถว ? `&limit=${แถว}` : เหมือนZORT ? '&limit=10' : ''}`
 }
 
 export default function CoreProductReportPage() {
@@ -230,6 +232,33 @@ export default function CoreProductReportPage() {
      ⚠️ ตัดออกจากภาพเท่านั้น · ตารางรายคลังในกล่องพับยังมีครบทุกคลัง · สีคงตามลำดับเดิมของคลัง (ไม่สลับสีเมื่อตัด) */
   const คลังในวง = (whs ?? []).map((w, i) => ({ w, สี: สีคลัง[i % สีคลัง.length] }))
     .filter(({ w }) => w.active !== false && w.active !== 0 && (w.stockValue as number) > 0) // ท่อส่ง active เป็น 1/0/null
+
+  /* ค่าเซลล์ตารางสินค้าจม = ข้อมูล (ZORT โหลดด้วย POST · CEO ใบ 1206-152400 + 1207-060047) — โซนเฉพาะเซลล์ค่า ไม่ครอบหัวตาราง */
+  const โซนค่าจม = เหมือนZORT ? 'ค่าตารางสินค้าจม — ข้อมูล (CEO ใบ 1206-152400 · 1207-060047)' : undefined
+  /* ปุ่มส่งออกสินค้าจมชุดเดียว ใช้ทั้งแถวเลขหน้าแบบ ZORT และแถวเดิม */
+  const ส่งออกจม = dead && (dead.total ?? 0) > 0 ? (
+                <ExportButton
+                  label="📗 Download Excel"
+                  spec={{
+                    filename: 'สินค้าจม',
+                    title: 'สินค้าจม',
+                    scope: DEAD_RANGES.find((r) => r.days === deadDays)?.label ?? `ไม่มีใบขาย ${deadDays} วัน`,
+                    note: dead.historyFrom ? `นับจากใบขายที่คลังเงามีตั้งแต่ ${thaiDate(dead.historyFrom)} เท่านั้น · มูลค่าคิดจากราคาขาย ไม่ใช่ต้นทุน` : 'มูลค่าคิดจากราคาขาย ไม่ใช่ต้นทุน',
+                    fetchPage: async (off) => {
+                      const r = await fetch(`/api/web/core?list=deadstock&${deadQs(deadDays, เรียงจมRef.current, 200)}&offset=${off}`).then((x) => x.json())
+                      if (!r || !Array.isArray(r.rows)) throw new Error(r?.error || 'ท่อไม่ส่งแถวมา')
+                      return { rows: r.rows as DeadRow[], total: typeof r.total === 'number' ? r.total : null, done: typeof r.nextOffset !== 'number' }
+                    },
+                    header: ['รหัสสินค้า', 'สินค้า', 'หมวดหมู่', 'วันที่ขายล่าสุด', 'จำนวนคงเหลือ', 'มูลค่าสินค้าคงเหลือ (บาท)'],
+                    toRow: (r: DeadRow) => [
+                      r.sku, r.name || null, r.category || null,
+                      r.lastSoldAt ? thaiDate(r.lastSoldAt) : null,
+                      typeof r.onhand === 'number' ? r.onhand : null,
+                      typeof r.value === 'number' ? r.value : null,
+                    ],
+                  }}
+                />
+  ) : null
 
   return (
     <div className="p-4 md:p-6">
@@ -515,7 +544,7 @@ export default function CoreProductReportPage() {
               />
             </div>
 
-            <div data-zone={เหมือนZORT ? "ตารางสินค้าจม — ZORT โหลดด้วย POST (แท็บดูอย่างเดียวกัน POST ⇒ ตารางว่าง) · ข้อมูลวัดไม่ได้ (ใบ 1206-152400)" : undefined}>
+            <div>{/* 7 ธ.ค. ถอดโซน POST: ภาพ ZORT ปล่อย POST (CEO ใบ 1207-060047) มีข้อมูลตารางแล้ว */}
             <TableWrap>
               <table className="w-full min-w-[760px]">
                 <thead className="bg-white border-b border-gray-200">
@@ -559,8 +588,8 @@ export default function CoreProductReportPage() {
                   )}
                   {deadRows.map((r) => (
                     <tr key={r.sku} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
-                      <td className={`${TD} text-blue-600 whitespace-nowrap`}>{r.sku}</td>
-                      <td className={TD}>
+                      <td data-zone={โซนค่าจม} className={`${TD} text-blue-600 whitespace-nowrap`}>{r.sku}</td>
+                      <td data-zone={โซนค่าจม} className={TD}>
                         <Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">
                           {r.name || '—'}
                         </Link>
@@ -570,7 +599,7 @@ export default function CoreProductReportPage() {
                           ⚠️ และคำว่า "ไม่เคยขาย" แรงเกินกว่าที่เรารู้จริง — เรารู้แค่ว่า
                              **ไม่มีใบขายในประวัติที่คลังเงาเก็บไว้** (ย้อนถึง historyFrom เท่านั้น)
                              ของที่ขายไปก่อนหน้านั้นเราไม่มีทางเห็น ⇒ ต้องเขียนขอบเขตกำกับเสมอ */}
-                      <td className={`${TD} text-gray-600 whitespace-nowrap`}>
+                      <td data-zone={โซนค่าจม} className={`${TD} text-gray-600 whitespace-nowrap`}>
                         {r.lastSoldAt
                           ? thaiDate(r.lastSoldAt)
                           : (
@@ -581,8 +610,8 @@ export default function CoreProductReportPage() {
                       </td>
                       {/* 🔴 คงเหลือที่ "ไม่รู้" ห้ามโชว์ 0 — 0 แปลว่าของหมด ซึ่งพาไปสั่งของผิด
                           (ช่องนี้เป็น optional ในชนิดข้อมูล · ช่องมูลค่าข้าง ๆ ทำถูกอยู่แล้ว ⇒ ทำให้เหมือนกัน) */}
-                      <td className={TDR}>{typeof r.onhand === 'number' ? fmtNum(r.onhand) : <span className="text-gray-300">—</span>}</td>
-                      <td className={TDR}>{typeof r.value === 'number' ? fmtMoney(r.value) : <span className="text-gray-300">—</span>}</td>
+                      <td data-zone={โซนค่าจม} className={TDR}>{typeof r.onhand === 'number' ? fmtNum(r.onhand) : <span className="text-gray-300">—</span>}</td>
+                      <td data-zone={โซนค่าจม} className={TDR}>{typeof r.value === 'number' ? fmtMoney(r.value) : <span className="text-gray-300">—</span>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -591,7 +620,19 @@ export default function CoreProductReportPage() {
             </div>
             {/* 🔴 ตัวนับ (total) กับแถว (ครั้งละ 50) มาคนละขนาด ⇒ ต้องบอกว่าเห็นแถวไหนถึงแถวไหน (CLAUDE.md กฎแท็บข้อ 4)
                 ZORT ก็แบ่งหน้าตารางนี้ (1 2 3 … 194) · เดิมจอเราแสดง 50 แถวแรกเฉย ๆ ไม่มีทางไปหน้าถัดไป */}
-            {dead && typeof dead.total === 'number' && dead.total > 0 && (
+            {เหมือนZORT && dead && typeof dead.total === 'number' && dead.total > 0 && (
+              /* 📐 แถวใต้ตารางแบบ ZORT: เลขหน้า (ซ้าย) + Download Excel (ขวา) · คำเตือนของเราขึ้นเฉพาะตอนเกิดจริง (ไม่ซ่อน) */
+              <div className="flex items-center gap-3 px-5 py-4">
+                <div className="min-w-0 flex-1">
+                  <PageNav ผังZORT offset={dead.offset ?? 0} perPage={dead.limit ?? 10} total={dead.total}
+                    rowsOnPage={dead.rows?.length ?? 0} disabled={deadBusy} onGo={(off) => { void loadDeadPage(off) }} />
+                </div>
+                {!เรียงจม && dead.sortApplied !== 'lastsold' && <span className="text-[11.5px] text-amber-700">⚠️ ลำดับไม่ใช่วันที่ขายล่าสุด</span>}
+                {q.trim() && <span className="text-[11.5px] text-amber-700">⚠️ ค้นหากรองเฉพาะแถวในหน้านี้</span>}
+                {ส่งออกจม}
+              </div>
+            )}
+            {!เหมือนZORT && dead && typeof dead.total === 'number' && dead.total > 0 && (
               <div className="flex flex-wrap items-center justify-between gap-2 px-4 md:px-5 py-2.5 border-t border-gray-200 text-[12.5px] text-gray-500">
                 <span>
                   แสดง {fmtNum((dead.offset ?? 0) + 1)}–{fmtNum((dead.offset ?? 0) + (dead.rows?.length ?? 0))} จาก {fmtNum(dead.total)} รหัส
@@ -610,29 +651,9 @@ export default function CoreProductReportPage() {
             )}
             {/* 📗 "Download Excel" ใต้ตารางสินค้าจม — ZORT มีปุ่มนี้ใต้ตัวแบ่งหน้า (อ่านจอจริง 16 ต.ค. 2569)
                 ไล่ทุกหน้าด้วย offset ของท่อ · ไม่ส่ง limit เอง (ท่อให้หน้าละ 50) · จบเมื่อท่อไม่ส่ง nextOffset */}
-            {dead && (dead.total ?? 0) > 0 && (
+            {!เหมือนZORT && ส่งออกจม && (
               <div className="flex justify-end px-4 md:px-5 py-2.5 border-t border-gray-200">
-                <ExportButton
-                  label="📗 Download Excel"
-                  spec={{
-                    filename: 'สินค้าจม',
-                    title: 'สินค้าจม',
-                    scope: DEAD_RANGES.find((r) => r.days === deadDays)?.label ?? `ไม่มีใบขาย ${deadDays} วัน`,
-                    note: dead.historyFrom ? `นับจากใบขายที่คลังเงามีตั้งแต่ ${thaiDate(dead.historyFrom)} เท่านั้น · มูลค่าคิดจากราคาขาย ไม่ใช่ต้นทุน` : 'มูลค่าคิดจากราคาขาย ไม่ใช่ต้นทุน',
-                    fetchPage: async (off) => {
-                      const r = await fetch(`/api/web/core?list=deadstock&${deadQs(deadDays, เรียงจมRef.current)}&offset=${off}`).then((x) => x.json())
-                      if (!r || !Array.isArray(r.rows)) throw new Error(r?.error || 'ท่อไม่ส่งแถวมา')
-                      return { rows: r.rows as DeadRow[], total: typeof r.total === 'number' ? r.total : null, done: typeof r.nextOffset !== 'number' }
-                    },
-                    header: ['รหัสสินค้า', 'สินค้า', 'หมวดหมู่', 'วันที่ขายล่าสุด', 'จำนวนคงเหลือ', 'มูลค่าสินค้าคงเหลือ (บาท)'],
-                    toRow: (r: DeadRow) => [
-                      r.sku, r.name || null, r.category || null,
-                      r.lastSoldAt ? thaiDate(r.lastSoldAt) : null,
-                      typeof r.onhand === 'number' ? r.onhand : null,
-                      typeof r.value === 'number' ? r.value : null,
-                    ],
-                  }}
-                />
+                {ส่งออกจม}
               </div>
             )}
           </Card>

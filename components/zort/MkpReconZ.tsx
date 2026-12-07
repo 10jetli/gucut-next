@@ -66,6 +66,8 @@ export default function MkpReconZ() {
     const [ชื่อ, ชุด] = Array.from(กอง.entries()).sort((a, b) => เวลา(b[0]) - เวลา(a[0]))[0] ?? [] // coerce-ok: ไม่มีรอบ ⇒ ชื่อ undefined ⇒ คืน null (การ์ดขึ้นเหตุว่าง ไม่ใช่ 0)
     return ชื่อ ? { ชื่อ, เลข: Array.from(ชุด ?? []) } : null // coerce-ok: มีชื่อ = มีชุดเสมอ (สร้างคู่กันใน Map)
   }, [ผล, เลือก])
+  /* แถวในตาราง = รอบในช่วงที่เลือก (ZORT เปิดมาที่รอบล่าสุด) ⇒ หัวการ์ดนับจากแถวที่แสดงจริง (ผู้ตรวจ 1105 #1) */
+  const แถวรอบ = รอบ ? [รอบ] : []
   const เหตุว่าง = พลาด ? `อ่านข้อมูลไม่สำเร็จ: ${พลาด} — ไม่ได้แปลว่าไม่มี`
     : ผล === null ? 'กำลังโหลด…'
     : เลือก !== 'lazada' ? `${ร้านนี้.name}: ยังไม่ได้จับคู่ข้อมูลการเงินกับคอลัมน์ของ ZORT (ห้ามแต่งตัวเลข)`
@@ -102,7 +104,7 @@ export default function MkpReconZ() {
       </section>
 
       <section className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
-        {หัวการ์ด('รายงานการโอนเงิน', รอบ ? `จำนวน ${[รอบ].length.toLocaleString('th-TH')} รายการ, มูลค่าทั้งหมด — บาท` : 'จำนวน — รายการ, มูลค่าทั้งหมด — บาท')}
+        {หัวการ์ด('รายงานการโอนเงิน', `จำนวน ${ผล === null || พลาด ? '—' : แถวรอบ.length.toLocaleString('th-TH')} รายการ, มูลค่าทั้งหมด — บาท`)}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
             <thead className="bg-[#e8ecef]"><tr className="h-[44px]">
@@ -110,8 +112,8 @@ export default function MkpReconZ() {
               <th className={TH}>รายการ</th><th className={TH}>จำนวนเงิน</th><th className="w-[120px]" />
             </tr></thead>
             <tbody>
-              {รอบ ? (
-                <tr className="align-top text-center">
+              {แถวรอบ.length ? แถวรอบ.map((รอบ) => (
+                <tr key={รอบ.ชื่อ} className="align-top text-center">
                   <td className="py-2 px-2" data-zone={โซน}>{รอบ.ชื่อ}</td>
                   <td className="py-2 px-2 text-gray-400" data-zone={โซน} title="ท่อยังไม่มีหมายเลขธุรกรรมการโอน">—</td>
                   <td className="py-2 px-2" data-zone={โซน}>{รอบ.เลข.length.toLocaleString('th-TH')}</td>
@@ -119,7 +121,7 @@ export default function MkpReconZ() {
                   <td className="py-2 px-2 text-gray-400" data-zone={โซน} title="ยอดโอนของ Lazada ยังไม่มีสูตรที่พิสูจน์แล้ว — ไม่แต่งตัวเลข">—</td>
                   <td className="py-2 px-2"><span className={ปุ่มปิด} title="ZORT ดาวน์โหลดไฟล์ของรอบจาก Lazada — ของเรายังไม่มีไฟล์นี้"><ไอคอนไฟล์ />Download</span></td>
                 </tr>
-              ) : (
+              )) : (
                 <tr><td colSpan={6} className="py-6 text-center text-[12.5px] text-gray-500" data-zone={โซน}>{เหตุว่าง}</td></tr>
               )}
             </tbody>
@@ -138,8 +140,8 @@ export default function MkpReconZ() {
               <th className={TH}>ค่าจัดส่งตามจริง</th><th className={TH}>ส่วนต่าง</th><th className="w-[100px]" />
             </tr></thead>
             <tbody>
-              {รอบ ? (
-                <tr className="align-top text-center">
+              {แถวรอบ.length ? แถวรอบ.map((รอบ) => (
+                <tr key={รอบ.ชื่อ} className="align-top text-center">
                   <td className="py-2 px-2" data-zone={โซน}>{รอบ.ชื่อ}</td>
                   <td className="py-2 px-2 text-gray-400" data-zone={โซน}>—</td>
                   <td className="py-2 px-2" data-zone={โซน}><เลขเรียง เลข={รอบ.เลข} /></td>
@@ -148,7 +150,7 @@ export default function MkpReconZ() {
                   ))}
                   <td className="py-2 px-2"><span className={ปุ่มปิด} title="ZORT ดาวน์โหลดไฟล์ของรอบจาก Lazada — ของเรายังไม่มีไฟล์นี้"><ไอคอนไฟล์ />Download</span></td>
                 </tr>
-              ) : (
+              )) : (
                 <tr><td colSpan={8} className="py-6 text-center text-[12.5px] text-gray-500" data-zone={โซน}>{เหตุว่าง}</td></tr>
               )}
             </tbody>
