@@ -599,7 +599,7 @@ export default function CoreProductReportPage() {
           </div>
 
           <Card padded={false} className={เหมือนZORT ? 'mt-[40px]' : 'mt-4'}>{/* ภาพปล่อย POST 7 ธ.ค.: สองการ์ดบนสูง 386 · ห่างการ์ดสินค้าจม 40 */}
-            <div className="flex flex-wrap items-center gap-3 px-4 md:px-5 pt-4 pb-2">
+            <div className={`flex flex-wrap items-center gap-3 px-4 md:px-5 ${เหมือนZORT ? 'min-h-[80px]' : 'pt-4 pb-2'}`}>{/* ภาพ 7 ธ.ค.: หัวการ์ดสินค้าจม 80 */}
               {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="▥">สินค้าจม</ZortCardTitle></div> : <p className="text-[15px] font-semibold text-gray-900 mr-auto">สินค้าจม</p>}
               <select
                 value={deadDays}
@@ -694,7 +694,7 @@ export default function CoreProductReportPage() {
                 ZORT ก็แบ่งหน้าตารางนี้ (1 2 3 … 194) · เดิมจอเราแสดง 50 แถวแรกเฉย ๆ ไม่มีทางไปหน้าถัดไป */}
             {เหมือนZORT && dead && typeof dead.total === 'number' && dead.total > 0 && (
               /* 📐 แถวใต้ตารางแบบ ZORT: เลขหน้า (ซ้าย) + Download Excel (ขวา) · คำเตือนของเราขึ้นเฉพาะตอนเกิดจริง (ไม่ซ่อน) */
-              <div className="flex items-center gap-3 px-5 pt-4 pb-[22px]">{/* ภาพ 7 ธ.ค.: การ์ดสินค้าจมจบต่ำกว่าเรา 6 */}
+              <div className="flex items-center gap-3 px-5 pt-[8px] pb-[14px]">{/* ภาพ 7 ธ.ค.: หัวการ์ด 80 แล้ว ⇒ แถวเลขหน้าเหลือ 50 ให้การ์ดจบที่เดียวกับ ZORT */}
                 <div className="min-w-0 flex-1">
                   <PageNav ผังZORT ผังรายงาน offset={dead.offset ?? 0} perPage={dead.limit ?? 10} total={dead.total}
                     rowsOnPage={dead.rows?.length ?? 0} disabled={deadBusy} onGo={(off) => { void loadDeadPage(off) }} />
