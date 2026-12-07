@@ -29,7 +29,7 @@ export default function SalePageCreate() {
           {/* data-zone: บรรทัดเตือน "สร้างจากจอนี้ไม่ได้" ZORT ไม่มี — ยกเว้นตอนเทียบภาพเฉพาะกล่องนี้ (CEO 1206-044137 · รายงานทั้งก่อน/หลังโซน) · ถอดเมื่อจอนี้สร้างเซลเพจได้จริง */}
           <p data-zone="บรรทัดเตือนแก้จากจอนี้ไม่ได้ (CEO 1206-044137)" className="text-[12px] text-amber-800 pb-1.5">⚠️ {เหตุ}</p>
         </div>
-        <div className="mt-[16px] bg-white rounded-[6px] shadow-[0_1px_3px_#0000001a]">
+        <div className="mt-[16px] mb-[7px] bg-white rounded-[6px] shadow-[0_1px_3px_#0000001a]">
           <div className="flex bg-[#e8ecef] rounded-t-[6px]">
             {แท็บ.map((t) => (
               <button key={t} type="button" onClick={() => setแท็บ(t)}
@@ -39,7 +39,7 @@ export default function SalePageCreate() {
           {แท็บที่เปิด !== 'สินค้า' ? (
             <p className="px-4 py-10 text-[14px] text-[#868e96]">แท็บ{แท็บที่เปิด}ของ ZORT — {เหตุ}</p>
           ) : (
-          <div className="px-4 pt-4 pb-6">
+          <div className="px-4 pt-4 pb-[17px]">
             <label className={ป้าย}>คลังสินค้า <span className="text-red-500">*</span></label>
             <select disabled title={เหตุ} className={`${ช่อง} appearance-auto`}><option>เลือกคลังสินค้า</option></select>
             <p className={ป้าย} style={{ marginTop: 16 }}>สินค้าคงเหลือ</p>
@@ -127,7 +127,7 @@ export default function SalePageCreate() {
                 ))}
               </div>
             </div>
-            <button type="button" disabled title={เหตุ} style={{ marginTop: 56 }} className="w-full h-[40px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
+            {/* 📏 ภาพ ZORT 6 ธ.ค.: เส้นคั่นเต็มกว้างการ์ด 16px เหนือปุ่ม · ใต้ปุ่ม 16 · ตัวหนา */}<div style={{ marginTop: 40 }} className="-mx-4 px-4 pt-[15px] border-t border-[#ececec]"><button type="button" disabled title={เหตุ} className="w-full h-[40px] rounded-full bg-[#4165ed] text-white text-[16px] font-semibold cursor-not-allowed">บันทึก</button></div>
           </div>
           )}
         </div>
@@ -144,7 +144,7 @@ export default function SalePageCreate() {
         {/* CEO ใบ 1207-055216: โลโก้ร้าน = ข้อมูลบัญชีร้าน (แบบชื่อบริษัทแถบบน) ⇒ data-zone เฉพาะกรอบโลโก้ · กรอบ 60×60 ตำแหน่งตรงภาพ ZORT (x1020 · ชื่อบริษัท x1100) */}
         <div className="flex items-start gap-5 mt-[29px]">
           <span data-zone="โลโก้ร้าน — ข้อมูลบัญชีร้าน (CEO ใบ 1207-055216)" className="w-[60px] h-[60px] shrink-0 rounded bg-[#e9ecef] grid place-items-center text-[16px] font-bold text-[#4165ed]">ST</span>
-          <span className="text-[14px] text-[#4165ed] mt-[10px]">{บริษัท ? ย่อนิติบุคคล(บริษัท) : ''}</span>
+          <span className="text-[16px] leading-[24px] font-medium text-[#3b4fc4] mt-0">{บริษัท ? ย่อนิติบุคคล(บริษัท) : ''}</span>
         </div>
         <div className="mt-[35px] h-[48px] rounded-[6px] bg-[#3821C6] text-white text-[18px] font-semibold grid place-items-center">Buy Now</div>
       </aside>
