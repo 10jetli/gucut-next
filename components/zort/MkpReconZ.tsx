@@ -15,7 +15,7 @@ import ZortCardTitle from './ZortCardTitle'
 import { ไอคอนไฟล์ } from './ExportButton'
 
 type แถวLazada = { statement?: string | null; orderRef?: string | null }
-type ผลเจ้า = { platform: string; ok?: boolean; grain?: string; rows?: unknown[]; skip?: string; error?: string }
+type ผลเจ้า = { platform: string; ok?: boolean; grain?: string; rows?: unknown[]; skip?: string; error?: string; truncated?: boolean }
 
 const ร้าน = [
   { key: 'lazada', name: 'Lazada-gucut', logo: '/logos/lazada.png' },
@@ -50,6 +50,8 @@ export default function MkpReconZ() {
     return () => { dead = true }
   }, [])
   const ร้านนี้ = ร้าน.find((r) => r.key === เลือก)!
+  /* ท่อตัดหน้าแรก (truncated) ⇒ รอบ/เลขออเดอร์อาจไม่ครบ ต้องบอกบนจอ ไม่ใช่เงียบ (7 ธ.ค. · ท่อ mkpfinance หน้าละ 20 บรรทัดค่าธรรมเนียม) */
+  const ตัดหน้า = เลือก === 'lazada' && !!ผล?.find((r) => r.platform === 'lazada')?.truncated
   /* รอบล่าสุดของ Lazada: จัดกองตาม statement แล้วเอารอบที่ใหม่สุด (ZORT เปิดมาที่รอบล่าสุดเหมือนกัน) */
   const รอบ = useMemo(() => {
     if (เลือก !== 'lazada' || !ผล) return null
@@ -80,6 +82,7 @@ export default function MkpReconZ() {
         <div>
           <p className="text-[18px] font-semibold text-[#3e3e3e] font-['Kanit',sans-serif] leading-tight">{ชื่อการ์ด}</p>
           {รอง !== undefined && <p className="text-[15px] text-[#3e3e3e]" data-zone={โซน}>{รอง}</p>}
+          {ตัดหน้า && <p className="text-[11.5px] text-amber-700" title="ท่อการเงิน Lazada ส่งมาเฉพาะหน้าแรกของบรรทัดค่าธรรมเนียม (truncated) ⇒ รอบที่แสดงและเลขออเดอร์อาจยังไม่ครบ">⚠️ ข้อมูลหน้าแรกเท่านั้น อาจไม่ครบ ⓘ</p>}
         </div>
       </div>
       <select className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[216px]" aria-label="รอบบัญชี" value={รอบ?.ชื่อ ?? ''} onChange={() => {}}>
