@@ -79,11 +79,11 @@ function เนื้อ() {
       <div className="mt-[28px] bg-white rounded-[6px] pl-[50px] pr-[30px] pt-[22px] pb-[11px] grid xl:grid-cols-[585px_1fr] gap-y-6">{/* ภาพ ZORT 22:5x: ป้ายซ้ายเริ่ม x281 (ของเรา 266) ⇒ เยื้อง 50 · คอลัมน์ขวาคงที่ */}
         <div>
           <หัว รูป="▤">ข้อมูล</หัว>
-          <แถว กว้างป้าย={183} ป้าย="ประเภท" สูง={40}><p className="pt-[9px] text-[13px] text-[#3e3e3e]">ซื้อสินค้าเข้า</p></แถว>
-          <แถว กว้างป้าย={183} ป้าย="รายการ" ต้องมี><input disabled readOnly value={s(d?.number)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
-          <แถว กว้างป้าย={183} ป้าย="วันที่" ต้องมี สูง={54}>{ช่องวันที่(วันที่ZORT(d?.poDate), เหตุ)}</แถว>
-          <แถว กว้างป้าย={183} ป้าย="อ้างอิง"><input disabled readOnly value="" title="ท่อไม่ส่งเลขอ้างอิงของใบ" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
-          <แถว กว้างป้าย={183} ป้าย="ประเภทภาษี"><select disabled title="ท่อไม่ส่งประเภทภาษีของใบ" className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>—</option></select></แถว>
+          <div className="-mt-[8px]" />{/* ภาพ ZORT 8 ธ.ค. 04:27: แถวประเภทสูงกว่าเรา 8 · ช่องรายการต่ำกว่า 7 */}<แถว กว้างป้าย={175} ป้าย="ประเภท" สูง={55}><p className="pt-[9px] text-[13px] text-[#3e3e3e]">ซื้อสินค้าเข้า</p></แถว>
+          <แถว กว้างป้าย={175} ป้าย="รายการ" ต้องมี><input disabled readOnly value={s(d?.number)} title={เหตุ} className={`${ช่อง} w-full max-w-[320px]`} /></แถว>
+          <แถว กว้างป้าย={175} ป้าย="วันที่" ต้องมี สูง={54}>{ช่องวันที่(วันที่ZORT(d?.poDate), เหตุ)}</แถว>
+          <แถว กว้างป้าย={175} ป้าย="อ้างอิง"><input disabled readOnly value="" title="ท่อไม่ส่งเลขอ้างอิงของใบ" className={`${ช่อง} w-full max-w-[320px]`} /></แถว>
+          <แถว กว้างป้าย={175} ป้าย="ประเภทภาษี"><select disabled title="ท่อไม่ส่งประเภทภาษีของใบ" className={`${ช่อง} w-full max-w-[320px] appearance-auto`}><option>—</option></select></แถว>
         </div>
         <div>
           <หัว รูป="👤">ผู้ติดต่อ</หัว>
@@ -92,11 +92,11 @@ function เนื้อ() {
               {['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'].map((t) => <label key={t} className="inline-flex items-center gap-1 cursor-not-allowed"><input type="radio" disabled className="w-[13px] h-[13px]" />{t}</label>)}
             </span>
           </แถว>
-          <แถว กว้างป้าย={174} ป้าย="ชื่อผู้ติดต่อ"><input disabled readOnly value={s(d?.vendor)} placeholder="—" title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+          <แถว กว้างป้าย={174} ป้าย="ชื่อผู้ติดต่อ"><input disabled readOnly value={s(d?.vendor)} placeholder="—" title={เหตุ} className={`${ช่อง} w-full max-w-[320px]`} /></แถว>
           {['รหัสผู้ติดต่อ', 'เบอร์โทรศัพท์ผู้ติดต่อ', 'เบอร์มือถือผู้ติดต่อ', 'เบอร์โทรสารผู้ติดต่อ', 'อีเมลผู้ติดต่อ'].map((t) => (
-            <แถว key={t} ป้าย={t}><input disabled readOnly value="" title="ท่อรายใบยังไม่ส่งช่องนี้" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+            <แถว key={t} ป้าย={t} กว้างป้าย={174}><input disabled readOnly value="" title="ท่อรายใบยังไม่ส่งช่องนี้" className={`${ช่อง} w-full max-w-[320px]`} /></แถว>
           ))}
-          <แถว กว้างป้าย={174} ป้าย="ที่อยู่ผู้ติดต่อ" สูง={100}><textarea disabled readOnly value="" title="ท่อรายใบยังไม่ส่งที่อยู่ผู้ติดต่อ" className="w-full max-w-[315px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
+          <แถว กว้างป้าย={174} ป้าย="ที่อยู่ผู้ติดต่อ" สูง={100}><textarea disabled readOnly value="" title="ท่อรายใบยังไม่ส่งที่อยู่ผู้ติดต่อ" className="w-full max-w-[320px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
         </div>
       </div>
       <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[18px] pb-[14px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · การ์ดสินค้า 790–1351 · การ์ดจัดส่ง 1381–1565 */}
@@ -155,9 +155,9 @@ function เนื้อ() {
       <div className="mt-[30px] bg-white rounded-[6px] pl-[35px] pr-[50px] pt-[19px] pb-[23px]">{/* 6 ธ.ค. ภาพ ZORT /Buy/Edit: การ์ดสูง 184 · ป้าย 'วันที่ส่งสินค้า' (เดิมเขียน 'วันที่จัดส่ง' ไม่ตรง ZORT) */}
         <หัว รูป="🚚">ข้อมูลการจัดส่งสินค้า</หัว>
         <แถว ป้าย="วันที่ส่งสินค้า" กว้างป้าย={190} สูง={54}>{ช่องวันที่('', 'ท่อไม่ส่งวันที่จัดส่งของใบซื้อ')}</แถว>
-        <แถว ป้าย="Tracking No." กว้างป้าย={190} สูง={40}><input disabled readOnly value="" title="ท่อไม่ส่งเลขพัสดุของใบซื้อ" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+        <แถว ป้าย="Tracking No." กว้างป้าย={190} สูง={40}><input disabled readOnly value="" title="ท่อไม่ส่งเลขพัสดุของใบซื้อ" className={`${ช่อง} w-full max-w-[320px]`} /></แถว>
       </div>
-      <div className="mt-[30px] mb-[16px] flex justify-between items-center">
+      <div className="mt-[30px] mb-[13px] flex justify-between items-center">
         <Link href={กลับ} className="pl-[30px] text-[14px] text-[#868e96] hover:underline">กลับ</Link>
         <button type="button" disabled title={เหตุ} className="w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
       </div>
