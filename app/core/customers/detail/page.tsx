@@ -49,7 +49,7 @@ interface Money {
 }
 /* 🧺 กล่อง "ยอดขาย · รายสินค้า" แบบ ZORT — ท่อตัดมา 20 อันดับ แต่ส่ง count/amount ของทั้งชุดมาด้วย
    ⇒ จอต้องเขียนว่า "มีทั้งหมด N แสดง M" ห้ามวางแถวที่ถูกตัดคู่กับยอดรวมเฉย ๆ */
-interface ProdRow { sku?: string | null; name?: string | null; qty?: number; amount?: number }
+interface ProdRow { sku?: string | null; name?: string | null; qty?: number; amount?: number; category?: string | null; zortName?: string | null }
 interface CatRow { category?: string | null; amount?: number; skus?: number }
 interface Products {
   rows?: ProdRow[]; count?: number; amount?: number; scope?: string
@@ -716,7 +716,7 @@ function Inner() {
                       return (
                         <tr key={`${r.sku ?? i}`} className="h-[56px] even:bg-[#f8f9fa]">
                           <td className="pl-2 text-[#337ab7] align-top pt-2" data-zone="ค่าตารางยอดขายรายสินค้า — ข้อมูล (POST · CEO 1206-152400)">{r.sku ?? '—'}</td>
-                          <td className="px-2 align-top pt-2" data-zone="ค่าตารางยอดขายรายสินค้า — ข้อมูล (POST · CEO 1206-152400)"><span className="text-[#337ab7]">{r.name ?? '—'}</span>{/* ชื่อจากท่อมีรหัสนำหน้าอยู่แล้ว (แบบ ZORT) */}</td>
+                          <td className="px-2 align-top pt-2" data-zone="ค่าตารางยอดขายรายสินค้า — ข้อมูล (POST · CEO 1206-152400)"><span className="text-[#337ab7]">{r.zortName || r.name || '—'}</span>{r.category && <span className="block text-[11.5px] font-semibold text-[#3e3e3e]">หมวดหมู่: {r.category}</span>}{/* ชื่อ/หมวดตามทะเบียน ZORT ถ้าท่อส่ง (ใบ 1207-211043) */}</td>
                           <td className="px-2 text-right align-top pt-2" data-zone="ค่าตารางยอดขายรายสินค้า — ข้อมูล (POST · CEO 1206-152400)">{baht(r.qty)}</td>
                           <td className="px-2 text-right align-top pt-2" data-zone="ค่าตารางยอดขายรายสินค้า — ข้อมูล (POST · CEO 1206-152400)">{baht(r.amount)}</td>
                           <td className="pl-2 pr-5 align-top pt-2" data-zone="ค่าตารางยอดขายรายสินค้า — ข้อมูล (POST · CEO 1206-152400)">
