@@ -881,19 +881,20 @@ export default function SalesReportPage() {
      ⚠️ **ยอดตรงนี้คิดจากบรรทัดสินค้า** ส่วนยอดในตารางคลังคิดจากหัวใบ (รวมส่วนลดท้ายบิล/ค่าส่ง)
         ⇒ สองตัวไม่เท่ากันเป็นเรื่องปกติ **ห้ามเอามาเทียบกันเป็นด่าน** (ฝั่งท่อกำชับ) */
   useEffect(() => {
-    if (tab !== 'branch' || !report) return
+    if (!(tab === 'branch' || (เหมือนZORT && tab === 'chan')) || !report) return
     let dead = false
     setWhItemsErr('')
+    const คลัง = tab === 'branch' ? whPick : '' /* แท็บช่องทางไม่มีตัวกรองคลัง */
     const { from, to } = report.range
     const q = เหมือนZORT
-      ? `/api/web/core?list=topproducts&from=${from}&to=${to}&limit=10&offset=${whOff}&sort=amount&store=z1${whPick ? `&warehouse=${encodeURIComponent(whPick)}` : ''}`
-      : `/api/web/core?list=topproducts&from=${from}&to=${to}&limit=20${whPick ? `&warehouse=${encodeURIComponent(whPick)}` : ''}`
+      ? `/api/web/core?list=topproducts&from=${from}&to=${to}&limit=10&offset=${whOff}&sort=amount&store=z1${คลัง ? `&warehouse=${encodeURIComponent(คลัง)}` : ''}`
+      : `/api/web/core?list=topproducts&from=${from}&to=${to}&limit=20${คลัง ? `&warehouse=${encodeURIComponent(คลัง)}` : ''}`
     if (เหมือนZORT) setWhItems(null)
     fetch(q).then((r) => r.json()).then((d) => {
       if (dead) return
       if (d?.error) throw new Error(String(d.error))
       /* ด่าน: ถ้าเลือกคลังแล้วท่อไม่ได้ใช้ ต้องไม่โชว์เป็นของคลังนั้น */
-      if (whPick && d?.applied?.warehouse !== whPick) {
+      if (คลัง && d?.applied?.warehouse !== คลัง) {
         throw new Error('ท่อไม่ได้กรองตามคลังที่เลือก (applied.warehouse ไม่ตรง)')
       }
       setWhItems(Array.isArray(d?.items) ? d.items : [])
@@ -901,7 +902,7 @@ export default function SalesReportPage() {
     }).catch((e) => { if (!dead) { setWhItems(null); setWhItemsErr(String(e instanceof Error ? e.message : e)) } })
     return () => { dead = true }
   }, [tab, report, whPick, whOff])
-  useEffect(() => { setWhOff(0) }, [report, whPick])
+  useEffect(() => { setWhOff(0) }, [report, whPick, tab])
 
 
   const grouped = report ? groupDaily(report.daily, bucket) : []
@@ -959,6 +960,82 @@ export default function SalesReportPage() {
               </TableWrap>
             </>
   )
+
+  /* 📐 การ์ด "รายงาน" แบบ ZORT = ตารางสินค้า (แท็บคลัง + แท็บช่องทาง ใช้ร่วม) */
+            const ยอดฐาน = (() => {
+              /* แท็บช่องทาง (ZORT /Dashboard/SaleschannelReport การ์ดรายงาน = ตารางสินค้าชุดเดียวกัน · 7 ธ.ค.): ฐาน % = ยอดรวมของรายงานร้านนี้ */
+              if (tab === 'chan') return report && typeof report.totals.sales === 'number' && report.totals.sales > 0 ? report.totals.sales : null
+              const แถว = (whSales ?? []).filter((w) => !whPick || w.code === whPick) // coerce-ok: whSales null ⇒ บรรทัดถัดไปคืน null (ยอดฐานไม่รู้ ⇒ % ขึ้น —)
+              const รวม = แถว.reduce((a, w) => a + w.sales, 0)
+              return whSales && รวม > 0 ? รวม : null
+            })()
+            const ตารางสินค้าZ = (คำค้น: string) => (<>
+              {whItemsErr && <p className="text-[12.5px] text-red-700 py-2">⚠️ ดึงยอดรายสินค้าไม่สำเร็จ: {whItemsErr} — <b>ไม่ได้แปลว่าไม่มียอด</b></p>}
+              <div className="-mx-5 overflow-x-auto">
+                <table className="w-full min-w-[720px] text-[14px] text-[#3e3e3e]">
+                  <thead className="bg-[#e8ecef]">
+                    <tr className="h-[44px] text-[#337ab7] font-semibold">
+                      <th className="text-left pl-2 font-semibold">รหัสสินค้า</th>
+                      <th className="text-left px-2 font-semibold">สินค้า</th>
+                      <th className="text-right px-2 font-semibold">จำนวน</th>
+                      <th className="text-right px-2 font-semibold whitespace-nowrap">ยอดขาย(บาท)</th>
+                      <th className="text-left pl-2 pr-5 font-semibold w-[112px] whitespace-nowrap text-[#3e3e3e]">ยอดขาย (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {whItems === null && !whItemsErr && <tr><td colSpan={5} className="py-6 text-center text-[12.5px] text-gray-400">กำลังโหลด…</td></tr>}
+                    {whItems && whItems.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มียอดขายรายสินค้า{tab === 'branch' && whPick ? 'ของคลังที่เลือก' : ''}</td></tr>}
+                    {(whItems ?? []).filter((it) => !คำค้น || `${it.sku} ${it.name}`.toLowerCase().includes(คำค้น)).map((it) => { /* coerce-ok: whItems null = กำลังโหลด/พลาด ⇒ มีแถว กำลังโหลด…/ข้อความพลาดแยกอยู่แล้ว */
+                      const ส่วน = ยอดฐาน !== null && typeof it.amount === 'number' ? (it.amount / ยอดฐาน) * 100 : null
+                      return (
+                        <tr key={it.sku} className="h-[41px] even:bg-[#f7f8fa]">
+                          <td className="pl-2 text-[#337ab7] whitespace-nowrap" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">
+                            <Link href={`/core/stock/${encodeURIComponent(it.sku)}`} className="hover:underline">{it.sku}</Link>
+                          </td>
+                          <td className="px-2 text-[#337ab7]" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">{it.name}</td>
+                          <td className="px-2 text-right" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">{fmtNum(it.qty)}</td>
+                          <td className="px-2 text-right text-[#337ab7]" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">{typeof it.amount === 'number' ? it.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</td>
+                          <td className="pl-2 pr-5" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">
+                            {ส่วน === null ? <span className="text-gray-300">—</span> : (
+                              <span className="relative inline-flex items-center h-[24px] text-[11.5px] text-[#3e3e3e]">
+                                <span aria-hidden className="absolute left-0 top-0 h-full rounded-[3px] bg-[#9ccaf5]" style={{ width: `${Math.max(4, Math.min(100, ส่วน * 2))}px` }} />
+                                <span className="relative pl-[3px]">{+ส่วน.toFixed(2)}%</span>
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div className="pt-[23px] flex items-center gap-3">{/* ภาพ 7 ธ.ค.: แถวเลขหน้าถึงขอบการ์ด 72 */}
+                <div className="min-w-0">
+                  <PageNav ผังZORT ผังรายงาน offset={whOff} perPage={10} total={whTotal} rowsOnPage={whItems?.length ?? 0}
+                    disabled={whItems === null} onGo={(off) => setWhOff(off)} />
+                </div>
+                {/* คำเตือนที่ ZORT ไม่มี — คงไว้ให้เห็น (โซนเส้นเตือน ท่านอนุมัติล่วงหน้า · 7 ธ.ค.) */}
+                <span data-zone="เส้นเตือนของเรา (ZORT ไม่มี) — สองยอดคนละชั้น · 7 ธ.ค." className="ml-auto text-[11.5px] text-amber-800 truncate"
+                  title={`ยอดในตารางสินค้าคิดจากบรรทัดสินค้า ส่วนยอดการ์ดยอดขายคิดจากหัวใบ (รวมส่วนลดท้ายบิลกับค่าส่ง) ⇒ ไม่เท่ากันเป็นเรื่องปกติ · % หารยอดหัวใบของคลังที่เลือก${whScope ? ` · ขอบเขตคลัง: ${whScope} · ใบที่ยังไม่รู้คลังไม่เข้าคลังไหนเลย` : ''}`}>
+                  ⚠️ {whScope ? 'ขอบเขตคลัง · ' : ''}ยอดรายสินค้า ≠ ยอดหัวใบ (ปกติ) ⓘ
+                </span>
+                <ExportButton label="Download Excel" spec={{
+                  filename: 'ยอดขายรายสินค้าตามคลัง',
+                  title: 'ยอดขายรายสินค้าตามคลัง/สาขา',
+                  scope: `ช่วง ${report?.range.from} – ${report?.range.to} · ร้าน z1${tab === 'branch' && whPick ? ` · คลัง ${whPick}` : ''}`,
+                  limit: 100,
+                  fetchPage: async (off: number, lim: number) => {
+                    const r = await fetch(`/api/web/core?list=topproducts&from=${report?.range.from}&to=${report?.range.to}&limit=${lim}&offset=${off}&sort=amount&store=z1${tab === 'branch' && whPick ? `&warehouse=${encodeURIComponent(whPick)}` : ''}`)
+                    const d = await r.json()
+                    if (d?.error) throw new Error(String(d.error))
+                    const rows: { sku: string; name: string; qty: number; amount: number }[] = Array.isArray(d?.items) ? d.items : []
+                    return { rows, total: typeof d?.totalSkus === 'number' ? d.totalSkus : null, done: rows.length < lim }
+                  },
+                  header: ['รหัสสินค้า', 'สินค้า', 'จำนวน', 'ยอดขาย(บาท)'],
+                  toRow: (it) => [it.sku, it.name, it.qty, typeof it.amount === 'number' ? it.amount : null],
+                }} />
+              </div>
+            </>)
 
   return (
     <div className={`p-4 md:p-6 ${เหมือนZORT ? 'lg:!pr-[39px]' : ''}`}>{/* DOM ZORT 6 ธ.ค.: เนื้อหาจบขวา x1395 (ของเรา 1410) ⇒ เว้นขวาเพิ่ม 15 */}
@@ -1759,78 +1836,6 @@ export default function SalesReportPage() {
             /* 📐 การ์ด "รายงาน" แบบ ZORT /Dashboard/BranchReport (ภาพปล่อย POST 7 ธ.ค. · CEO ใบ 1207-060047):
                   รหัสสินค้า · สินค้า · จำนวน · ยอดขาย(บาท) · ยอดขาย (%) แถบฟ้า · สิบแถวต่อหน้า · เลขหน้า + Download Excel
                   ตารางคลังเดิม (คำเตือนขอบเขต/ใบไม่รู้คลัง) ย้ายไปการ์ด "ยอดขาย" ด้านบนแล้ว · คำเตือนสองยอดคนละชั้นคงไว้ที่แถวเลขหน้า (โซน) */
-            const ยอดฐาน = (() => {
-              const แถว = (whSales ?? []).filter((w) => !whPick || w.code === whPick) // coerce-ok: whSales null ⇒ บรรทัดถัดไปคืน null (ยอดฐานไม่รู้ ⇒ % ขึ้น —)
-              const รวม = แถว.reduce((a, w) => a + w.sales, 0)
-              return whSales && รวม > 0 ? รวม : null
-            })()
-            const ตารางสินค้าZ = (คำค้น: string) => (<>
-              {whItemsErr && <p className="text-[12.5px] text-red-700 py-2">⚠️ ดึงยอดรายสินค้าไม่สำเร็จ: {whItemsErr} — <b>ไม่ได้แปลว่าไม่มียอด</b></p>}
-              <div className="-mx-5 overflow-x-auto">
-                <table className="w-full min-w-[720px] text-[14px] text-[#3e3e3e]">
-                  <thead className="bg-[#e8ecef]">
-                    <tr className="h-[44px] text-[#337ab7] font-semibold">
-                      <th className="text-left pl-2 font-semibold">รหัสสินค้า</th>
-                      <th className="text-left px-2 font-semibold">สินค้า</th>
-                      <th className="text-right px-2 font-semibold">จำนวน</th>
-                      <th className="text-right px-2 font-semibold whitespace-nowrap">ยอดขาย(บาท)</th>
-                      <th className="text-left pl-2 pr-5 font-semibold w-[112px] whitespace-nowrap text-[#3e3e3e]">ยอดขาย (%)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {whItems === null && !whItemsErr && <tr><td colSpan={5} className="py-6 text-center text-[12.5px] text-gray-400">กำลังโหลด…</td></tr>}
-                    {whItems && whItems.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มียอดขายรายสินค้า{whPick ? 'ของคลังที่เลือก' : ''}</td></tr>}
-                    {(whItems ?? []).filter((it) => !คำค้น || `${it.sku} ${it.name}`.toLowerCase().includes(คำค้น)).map((it) => { /* coerce-ok: whItems null = กำลังโหลด/พลาด ⇒ มีแถว กำลังโหลด…/ข้อความพลาดแยกอยู่แล้ว */
-                      const ส่วน = ยอดฐาน !== null && typeof it.amount === 'number' ? (it.amount / ยอดฐาน) * 100 : null
-                      return (
-                        <tr key={it.sku} className="h-[41px] even:bg-[#f7f8fa]">
-                          <td className="pl-2 text-[#337ab7] whitespace-nowrap" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">
-                            <Link href={`/core/stock/${encodeURIComponent(it.sku)}`} className="hover:underline">{it.sku}</Link>
-                          </td>
-                          <td className="px-2 text-[#337ab7]" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">{it.name}</td>
-                          <td className="px-2 text-right" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">{fmtNum(it.qty)}</td>
-                          <td className="px-2 text-right text-[#337ab7]" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">{typeof it.amount === 'number' ? it.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</td>
-                          <td className="pl-2 pr-5" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">
-                            {ส่วน === null ? <span className="text-gray-300">—</span> : (
-                              <span className="relative inline-flex items-center h-[24px] text-[11.5px] text-[#3e3e3e]">
-                                <span aria-hidden className="absolute left-0 top-0 h-full rounded-[3px] bg-[#9ccaf5]" style={{ width: `${Math.max(4, Math.min(100, ส่วน * 2))}px` }} />
-                                <span className="relative pl-[3px]">{+ส่วน.toFixed(2)}%</span>
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              <div className="pt-4 flex items-center gap-3">
-                <div className="min-w-0">
-                  <PageNav ผังZORT ผังรายงาน offset={whOff} perPage={10} total={whTotal} rowsOnPage={whItems?.length ?? 0}
-                    disabled={whItems === null} onGo={(off) => setWhOff(off)} />
-                </div>
-                {/* คำเตือนที่ ZORT ไม่มี — คงไว้ให้เห็น (โซนเส้นเตือน ท่านอนุมัติล่วงหน้า · 7 ธ.ค.) */}
-                <span data-zone="เส้นเตือนของเรา (ZORT ไม่มี) — สองยอดคนละชั้น · 7 ธ.ค." className="ml-auto text-[11.5px] text-amber-800 truncate"
-                  title={`ยอดในตารางสินค้าคิดจากบรรทัดสินค้า ส่วนยอดการ์ดยอดขายคิดจากหัวใบ (รวมส่วนลดท้ายบิลกับค่าส่ง) ⇒ ไม่เท่ากันเป็นเรื่องปกติ · % หารยอดหัวใบของคลังที่เลือก${whScope ? ` · ขอบเขตคลัง: ${whScope} · ใบที่ยังไม่รู้คลังไม่เข้าคลังไหนเลย` : ''}`}>
-                  ⚠️ {whScope ? 'ขอบเขตคลัง · ' : ''}ยอดรายสินค้า ≠ ยอดหัวใบ (ปกติ) ⓘ
-                </span>
-                <ExportButton label="Download Excel" spec={{
-                  filename: 'ยอดขายรายสินค้าตามคลัง',
-                  title: 'ยอดขายรายสินค้าตามคลัง/สาขา',
-                  scope: `ช่วง ${report?.range.from} – ${report?.range.to} · ร้าน z1${whPick ? ` · คลัง ${whPick}` : ''}`,
-                  limit: 100,
-                  fetchPage: async (off: number, lim: number) => {
-                    const r = await fetch(`/api/web/core?list=topproducts&from=${report?.range.from}&to=${report?.range.to}&limit=${lim}&offset=${off}&sort=amount&store=z1${whPick ? `&warehouse=${encodeURIComponent(whPick)}` : ''}`)
-                    const d = await r.json()
-                    if (d?.error) throw new Error(String(d.error))
-                    const rows: { sku: string; name: string; qty: number; amount: number }[] = Array.isArray(d?.items) ? d.items : []
-                    return { rows, total: typeof d?.totalSkus === 'number' ? d.totalSkus : null, done: rows.length < lim }
-                  },
-                  header: ['รหัสสินค้า', 'สินค้า', 'จำนวน', 'ยอดขาย(บาท)'],
-                  toRow: (it) => [it.sku, it.name, it.qty, typeof it.amount === 'number' ? it.amount : null],
-                }} />
-              </div>
-            </>)
             return เหมือนZORT && report ? (
               <ChannelSalesZ แกน="warehouse" from={report.range.from} to={report.range.to}
                 ตัวเลือก={<select value={whPick} onChange={(e) => setWhPick(e.target.value)} aria-label="เลือกคลัง"
@@ -1863,7 +1868,7 @@ export default function SalesReportPage() {
               /* CEO ใบ 1206-155551: แท็บช่องทางเรียงตามลำดับ 16 ช่องของ ZORT (รวมช่องยอด 0) · แท็บ Marketplace ZORT เรียงตามยอด */
               เส้นครบ={tab === 'chan' ? ลำดับช่องทางZORT : undefined} ลำดับตาย={tab === 'chan'}
               หัว={tab === 'mkt' ? 'ยอดขายตาม Marketplace' : 'ยอดขายตามช่องทางการขาย'}
-              ตาราง={(คำค้น) => ตารางช่องทาง(คำค้น ? shown.filter((c) => c.name.toLowerCase().includes(คำค้น)) : shown)}
+              ตาราง={tab === 'chan' ? ตารางสินค้าZ : (คำค้น) => ตารางช่องทาง(คำค้น ? shown.filter((c) => c.name.toLowerCase().includes(คำค้น)) : shown) /* ZORT SaleschannelReport การ์ดรายงาน = ตารางสินค้า (ภาพปล่อย POST 7 ธ.ค.) */}
               ส่งออก={<ExportButton เมนูZORT label={tab === 'mkt' ? 'Export สรุปยอดขายตาม Marketplace ไฟล์ Excel' : 'Export สรุปยอดขายตามช่องทางการขาย ไฟล์ Excel'} spec={{
                 filename: tab === 'mkt' ? 'ยอดขายตามMarketplace' : 'ยอดขายตามช่องทาง',
                 title: tab === 'mkt' ? 'ยอดขายตาม Marketplace' : 'ยอดขายตามช่องทางการขาย',
