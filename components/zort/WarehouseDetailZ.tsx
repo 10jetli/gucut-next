@@ -88,6 +88,8 @@ const ชนิด: Record<string, string> = { sale: 'ขาย', purchase: 'ซ
 const สถานะ: Record<string, string> = { Success: 'สำเร็จ', Pending: 'รอดำเนินการ', Voided: 'ยกเลิก', Void: 'ยกเลิก', Cancelled: 'ยกเลิก' }
 interface แถวเคลื่อน { day: string; type: string; sku: string | null; name: string | null; qty: number | null; ref: string | null; party: string | null; status: string | null; from: string | null; to: string | null }
 const ต่อหน้า = 20
+/** ประเภทที่ชื่อบอกทิศเอง (ขาย = ออก · ซื้อ = เข้า) — เอาเครื่องหมายออกได้แบบ ZORT */
+const ทิศตายตัว = new Set(['sale', 'purchase'])
 
 export function WarehouseMovesZ({ code }: { code: string }) {
   const [ประเภท, setประเภท] = useState('')
@@ -144,7 +146,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
                     <td className="px-2 py-[9px]">{ชนิด[r.type] ?? r.type}</td>
                     <td className="px-2 py-[9px] text-[#4165ed]">{ขีด(r.sku)}</td>
                     <td className="px-2 py-[9px] max-w-[260px] text-[#337ab7]">{ขีด(r.name)}</td>
-                    <td className="px-2 py-[9px] text-right tabular-nums" title={typeof r.qty === 'number' ? `ค่าที่ท่อส่ง (มีเครื่องหมาย): ${r.qty}` : undefined}>{typeof r.qty === 'number' ? fmtNum(เหมือนZORT ? Math.abs(r.qty) : r.qty) : '—'}</td>{/* ZORT: จำนวนไม่มีเครื่องหมาย — ทิศดูจากช่องประเภท (ภาพ 7 ธ.ค.) */}
+                    <td className="px-2 py-[9px] text-right tabular-nums" title={typeof r.qty === 'number' && เหมือนZORT && ทิศตายตัว.has(r.type) ? `${r.type === 'sale' ? 'ออก' : 'เข้า'} ${fmtNum(Math.abs(r.qty))}` : undefined}>{typeof r.qty === 'number' ? fmtNum(เหมือนZORT && ทิศตายตัว.has(r.type) ? Math.abs(r.qty) : r.qty) : '—'}</td>{/* ZORT: แถวขาย/ซื้อไม่มีเครื่องหมาย (ทิศอยู่ในช่องประเภท) · ปรับ/โอน/ยอดยกมา คงเครื่องหมาย — ทิศอ่านจากชื่อไม่ได้ (ผู้ตรวจ 1731) */}
                     <td className="px-2 py-[9px]"><span className="text-[#4165ed]">{ขีด(r.ref)}</span>{r.party && <span className="block text-[11.5px] text-[#868e96]">{r.party}</span>}</td>
                     <td className="px-2 py-[9px]">{r.status ? <span className={`inline-block px-2 rounded-full text-[12px] ${/void|cancel/i.test(r.status) ? 'bg-red-50 text-red-700' : r.status === 'Success' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{สถานะ[r.status] ?? r.status}</span> : '—'}</td>
                     <td className="px-2 pr-5 py-[9px] whitespace-nowrap">{r.from && r.to ? `${r.from} → ${r.to}` : r.to ? `→ ${r.to}` : r.from && r.type === 'transfer' ? `${r.from} →` : '-'}</td>
