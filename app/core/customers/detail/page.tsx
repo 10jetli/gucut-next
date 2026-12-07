@@ -397,14 +397,14 @@ function Inner() {
               ...(o?.recent ?? []).map((r) => ({ ชนิด: 'ขายออก', เลข: r.number ?? null, ลิงก์: r.number ? ลิงก์ใบขาย(r.number, r.order_date) : null, วัน: r.order_date ?? null, มูลค่า: r.amount, สถานะ: r.status ? zortWord(SALE_STATUS, r.status).text : null, จ่าย: r.pay_status ? zortWord(PAY_STATUS, r.pay_status).text : null })), // coerce-ok: ไม่มีใบขาย = แถวว่างพร้อมข้อความ · จำนวนจริงอยู่ที่ 'จำนวน N รายการ'
               ...buys.map((r) => ({ ชนิด: 'ซื้อเข้า', เลข: r.number ?? null, ลิงก์: null as string | null, วัน: r.date ?? null, มูลค่า: r.amount, สถานะ: r.status ? zortWord(PURCHASE_STATUS, r.status).text : null, จ่าย: r.payStatus ? zortWord(PAY_STATUS, r.payStatus).text : null })),
             ] // coerce-ok: ไม่มีใบ = แถวว่างพร้อมข้อความ · purchases null แจ้งในท้ายการ์ด
-            const ทั้งหมด = typeof o?.count === 'number' && (d?.purchases === null || typeof d?.purchases?.count === 'number') ? o.count + (d?.purchases?.count ?? 0) : null // coerce-ok: purchases null = อ่านไม่ได้ ⇒ นับเฉพาะใบขายและบอกใน title
+            const ทั้งหมด = typeof o?.count === 'number' && typeof d?.purchases?.count === 'number' ? o.count + d.purchases.count : null /* ผู้ตรวจ 1938 #1: ใบซื้ออ่านไม่ได้/ไม่รู้จำนวน ⇒ — (ไม่นับเป็น 0) */ // coerce-ok: purchases null = อ่านไม่ได้ ⇒ นับเฉพาะใบขายและบอกใน title
             const ป้าย = (t: string | null, ok: boolean) => t ? <span className={`inline-block px-2.5 rounded-full text-[12px] leading-[22px] ${ok ? 'bg-[#e6f7ee] text-[#28a745]' : 'bg-gray-100 text-gray-600'}`}>{t}</span> : <span className="text-gray-300">—</span>
             return (
               <section className={`${DL_CARD} md:col-span-2 !p-0`}>
                 <div className="flex flex-wrap items-center gap-3 px-5 min-h-[80px]">
                   <div className="mr-auto"><ZortCardTitle รูป="▤">รายการ</ZortCardTitle></div>
                   <select disabled title="ยังกรองชนิดรายการไม่ได้ — ตารางแสดงใบขายและใบซื้อที่ท่อส่งมา" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px] disabled:opacity-100 cursor-not-allowed"><option>รายการซื้อขายทั้งหมด</option></select>
-                  <input disabled placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#ced4da] px-4 text-[13px] bg-white" />
+                  <input disabled title="ยังค้นในตารางนี้ไม่ได้" placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#ced4da] px-4 text-[13px] bg-white" />
                 </div>
                 <table className="w-full text-[14px] text-[#3e3e3e]">
                   <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#337ab7] text-left">
@@ -412,7 +412,7 @@ function Inner() {
                     <th className="px-2 font-semibold">วันที่</th><th className="px-2 font-semibold text-right">มูลค่า</th><th className="px-2 font-semibold text-center">สถานะ</th><th className="px-2 pr-5 font-semibold text-center">การชำระเงิน</th>
                   </tr></thead>
                   <tbody>
-                    {แถว.length === 0 && <tr><td colSpan={7} className="py-6 text-center text-[12.5px] text-gray-500">{masked ? 'ดูประวัติไม่ได้เพราะชื่อถูกปิดบัง' : 'ยังไม่มีรายการที่จับคู่กับผู้ติดต่อนี้'}</td></tr>}
+                    {แถว.length === 0 && <tr><td colSpan={7} className="py-6 text-center text-[12.5px] text-gray-500">{masked ? 'ดูประวัติไม่ได้เพราะชื่อถูกปิดบัง' : !o || d?.purchases === null || (typeof o.count === 'number' && o.count > 0) ? 'ยังอ่านรายการไม่ครบ — ไม่ได้แปลว่าไม่มีรายการ' : 'ยังไม่มีรายการที่จับคู่กับผู้ติดต่อนี้'}</td></tr>}{/* ผู้ตรวจ 1938 #2: ไม่รู้ ≠ ไม่มี */}
                     {แถว.map((r, i) => (
                       <tr key={`${r.ชนิด}-${r.เลข ?? i}`} className="h-[44px] even:bg-[#f8f9fa]">
                         <td className="pl-5 text-[12px]">{i + 1}</td>
@@ -432,6 +432,7 @@ function Inner() {
                     <Link href={ลิงก์ใบของลูกค้า(d?.name ?? '', o.firstDay, o.lastDay)} className="text-[12px] text-[#337ab7] hover:underline" title="ตารางนี้แสดงใบล่าสุดที่ท่อส่งมา — ดูครบที่จอรายการขาย">ดูครบทุกใบ</Link>
                   )}
                   {d?.purchases === null && <span className="text-[11.5px] text-amber-700" title="อ่านตารางใบซื้อไม่ได้รอบนี้ — ยังไม่รู้ว่ามีใบซื้อไหม">⚠️ ใบซื้อยังไม่รู้ ⓘ</span>}
+                  {typeof d?.purchases?.count === 'number' && d.purchases.count > buys.length && <span className="text-[11.5px] text-amber-700" title={`ตารางแสดงใบซื้อ ${buys.length} ใบล่าสุด จากทั้งหมด ${d.purchases.count} ใบ`}>⚠️ ใบซื้อแสดงไม่ครบ ⓘ</span>}{/* ผู้ตรวจ 1938 #3 */}
                   <span className="text-[13px] text-[#868e96]" title={`ใบขาย ${o?.count ?? '—'} ใบ · ยอดรวม ${baht(o?.total)} บาท${o?.firstDay ? ` · ซื้อครั้งแรก ${thaiDate(o.firstDay)}` : ''}${o?.lastDay ? ` · ล่าสุด ${thaiDate(o.lastDay)}` : ''}`}>จำนวน {ทั้งหมด === null ? '—' : ทั้งหมด.toLocaleString('th-TH')} รายการ</span>
                   {ส่งออกรายการ}
                 </div>
