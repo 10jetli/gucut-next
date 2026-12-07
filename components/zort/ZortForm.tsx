@@ -43,7 +43,7 @@ function รูปช่องปิด({ label, ชนิด }: { label: string
   return <input disabled title={t} aria-label={al} className={`${กรอบZ} w-full h-[40px] px-3 text-[14px]`} />
 }
 
-export function ยังส่งไม่ได้({ label, ชนิด = 'ช่อง', ...ผัง }: { label: string; ชนิด?: ชนิดช่องZ; ป้ายกว้าง?: number; ช่องกว้าง?: number; ห่างล่าง?: number; ป้ายลง?: number }) {
+export function ยังส่งไม่ได้({ label, ชนิด = 'ช่อง', ...ผัง }: { label: string; ชนิด?: ชนิดช่องZ; ป้ายกว้าง?: number; ช่องกว้าง?: number; ห่างล่าง?: number; ป้ายลง?: number; /** ZORT ติด * ที่ป้าย */ required?: boolean }) {
   /* 📐 โหมดเหมือน ZORT (คำสั่งท่านประธาน 30 พ.ย. 2569 'หน้าตาเหมือนก่อน'): ช่องหน้าตาเหมือนช่องกรอกของ ZORT (พื้นขาว ไม่มีคำในช่อง)
      แต่ยังกรอกไม่ได้ — ท่อยังไม่รับช่องนี้ เหตุอยู่ใน title (ชี้ค้าง) · ห้ามเปิดให้กรอกแล้วทิ้งค่าเงียบ ๆ */
   if (เหมือนZORT) return <แถวZ label={label} {...ผัง}><รูปช่องปิด label={label} ชนิด={ชนิด} /></แถวZ>
