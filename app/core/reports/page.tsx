@@ -625,7 +625,7 @@ export default function CoreProductReportPage() {
                       /* ↕️ กดได้เฉพาะช่องที่ท่อประกาศใน sortsSupported (ท่อรุ่นเก่าไม่ประกาศ ⇒ ตัวหนังสือทั้งหมด ไม่ทำปุ่มหลอก)
                          ยังไม่กด ⇒ ลูกศรอยู่ที่ วันที่ขายล่าสุด ใหม่→เก่า (ลำดับตั้งต้นที่ท่อใช้จริง) */
                       const ได้ = (f: string) => Array.isArray(dead?.sortsSupported) && dead!.sortsSupported!.includes(f)
-                      const ตอนนี้: สถานะเรียง = เรียงจม ?? (ได้('lastsold') ? { sort: 'lastsold', dir: 'desc' } : null)
+                      const ตอนนี้: สถานะเรียง = เรียงจม ?? (!เหมือนZORT && ได้('lastsold') ? { sort: 'lastsold', dir: 'desc' } : null) /* โหมด ZORT: ยังไม่กด = ไม่มีลูกศร (ภาพ ZORT 7 ธ.ค. · ลำดับตั้งต้นยังเป็นวันที่ขายล่าสุด ใหม่→เก่า) */
                       const กด = (n: { sort: string; dir: 'asc' | 'desc' }) => { เรียงจมRef.current = n; setเรียงจม(n); loadDeadPage(0) }
                       const เหตุ = 'ท่อรุ่นที่ขึ้นอยู่ยังเรียงช่องนี้ไม่ได้ (เรียงได้แค่ตามวันที่ขายล่าสุด) · ขอฝั่งท่อแล้ว'
                       const หัว = (label: string, field: string, cls: string, first: 'asc' | 'desc') => (
