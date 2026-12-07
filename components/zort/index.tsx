@@ -547,6 +547,16 @@ export function ChannelTag({ name, ห่อ = false }: { name: string; /** true
         (เซลล์ที่เนื้อล้นกรอบในหน้าเดียว 7 จุด)
      🔑 แก้ที่คอมโพเนนต์ ไม่ใช่ที่หน้าใดหน้าหนึ่ง — ตัวนี้ถูกใช้ 7 ที่ และหน้าอื่นก็มีโอกาสล้นเหมือนกัน
      🔑 `title` จำเป็น: ตัดท้ายด้วย … แล้วชื่อเต็มต้องยังเข้าถึงได้ ไม่ใช่หายไปเฉย ๆ */
+  /* ห่อ (การ์ดตาราง ZORT · ภาพ 7 ธ.ค.): โลโก้อยู่ในบรรทัดเดียวกับตัวอักษร บรรทัดที่สองเริ่มใต้โลโก้ (ไม่เยื้อง) */
+  if (ห่อ) return (
+    <span className="text-[14px] leading-[21px]" title={name}>
+      {logo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={logo} alt="" className="inline-block w-[15px] h-[15px] rounded-[3px] object-contain align-[-2px] mr-[3px]" />
+      )}
+      {name}
+    </span>
+  )
   return (
     <span className={`inline-flex ${ห่อ ? 'items-start' : 'items-center'} gap-1.5 min-w-0 max-w-full align-middle`}>
       {logo

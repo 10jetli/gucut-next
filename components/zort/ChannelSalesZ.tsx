@@ -243,7 +243,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
                   const คืน = typeof c.returns === 'number' ? c.returns : null
                   return (
                     <tr key={c.name} className="h-[36px] even:bg-[#f8f9fa]">{/* ค่าในเซลล์ = ข้อมูล (นับ/รวมคนละฐานกับ ZORT) ⇒ zone เฉพาะเซลล์ค่า ไม่ครอบหัว (แนวใบ 1206-215158) */}
-                      <td className="pl-2 text-[#3e3e3e] max-w-[150px]">{แกน === 'warehouse' ? <span className="text-[#337ab7]">{ชื่อ ? ชื่อ(c.name) : c.name}</span> : <ChannelTag name={c.name} ห่อ />}</td>{/* ภาพ ZORT: ช่องทาง = โลโก้ + ชื่อสีเข้ม · คลัง = ชื่อสีฟ้า */}
+                      <td className="pl-2 text-[#3e3e3e]">{แกน === 'warehouse' ? <span className="text-[#337ab7]">{ชื่อ ? ชื่อ(c.name) : c.name}</span> : <ChannelTag name={c.name} ห่อ />}</td>{/* ภาพ ZORT: ช่องทาง = โลโก้ + ชื่อสีเข้ม · คลัง = ชื่อสีฟ้า */}
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{คืน === null ? '—' : (c.orders - คืน).toLocaleString('th-TH')}</td>
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{c.orders.toLocaleString('th-TH')}</td>
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{คืน === null ? '—' : คืน.toLocaleString('th-TH')}</td>
