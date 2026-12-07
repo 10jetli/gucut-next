@@ -8,6 +8,8 @@
 // ⚠️ ห้าม log/ส่งต่อเนื้อหาใบ — มีชื่อลูกค้าจริง
 import AttachLinkOff from '@/components/zort/AttachLinkOff'
 import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
+import PrintSheet, { PrintBlocked } from '@/components/zort/PrintSheet'
+import { fmtMoney2 } from '@/lib/format'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -91,8 +93,21 @@ function Inner() {
   const wrongLevel = (d?.fields ?? []).some((f) => LINE_ONLY.includes(String(f).toLowerCase()))
   const money = d?.['เงินที่ ZORT เก็บไว้']
 
+  /* 🖨 ยอดรวมบนใบพิมพ์ = ผลรวมยอดบรรทัด เฉพาะเมื่อรู้ทุกบรรทัด (บรรทัดไหน null = ไม่รู้ ⇒ '—') */
+  const บรรทัดคืน = d && Array.isArray(d.lines) ? d.lines : null
+  const รวมคืน = บรรทัดคืน && บรรทัดคืน.length > 0 && บรรทัดคืน.every((l) => typeof l.amount === 'number') ? บรรทัดคืน.reduce((a, l) => a + (l.amount as number), 0) : null
   return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? '' : 'max-w-[860px]'}`}>
+    <>
+    {!(d && !wrongLevel && บรรทัดคืน) && <PrintBlocked เหตุ={loading ? 'กำลังอ่านใบ' : !d ? 'อ่านใบไม่สำเร็จ' : wrongLevel ? 'ข้อมูลใบจากท่อผิดชั้น' : 'ท่อไม่ส่งบรรทัดสินค้ามา (ไม่รู้ ≠ ไม่มีสินค้า)'} />}
+    {d && !wrongLevel && บรรทัดคืน && (
+      <PrintSheet title="ใบรับคืนสินค้า" number={d.number ?? ''} date={d.date ? thaiDate(d.date, 'เต็ม') : ''}
+        สถานะ={d.status ? zortWord(RETURN_ORDER_STATUS, d.status).text || d.status : ''} ยกเลิก={String(d.status ?? '').trim().toLowerCase() === 'voided'}
+        party={[['ลูกค้า', d.customer ?? ''], ['อ้างอิง', d.reference ?? '']]} money ราคาต่อหน่วย={false}
+        rows={บรรทัดคืน.map((l) => ({ sku: l.sku ?? null, name: l.name ?? null, unit: l.unit ?? null,
+          qty: typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH') : '—', total: fmtMoney2(typeof l.amount === 'number' ? l.amount : null) }))}
+        totals={[['รวมยอดบรรทัด', fmtMoney2(รวมคืน)]]} />
+    )}
+    <div className={`p-4 md:p-6 print:hidden ${เหมือนZORT ? '' : 'max-w-[860px]'}`}>
       {/* 📐 โหมดเหมือน ZORT (วัดเทียบ /Buy/Details ใบรับคืน 19 ต.ค. 2569 · CN-261017TR3HPQHV): ลิงก์กลับ Kanit 14 · จอกว้างเต็ม · ข้อความหัวจอคงเดิม (กติกาข้อ 6) */}
       <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-1" : 'text-[12.5px] mb-2'}><Link href="/core/return-orders" className="text-[#337ab7] hover:underline">{เหมือนZORT ? '‹ รายการรับคืนสินค้าเข้า' : '‹ รับคืนสินค้า'}</Link></p>
       {/* 📐 โหมดเหมือน ZORT: หัวจอ/ลิงก์กลับใช้คำของ ZORT /Buy/Details?sttype=1 (ภาพ 20 ต.ค. 2569) · เลขที่ใบอยู่ในช่อง รายการ ข้างล่าง */}
@@ -111,7 +126,8 @@ function Inner() {
             { label: 'คำสั่งของใบรับคืน', disabled: 'ยังทำไม่ได้ — ทุกคำสั่งของใบรับคืนต้องเขียนกลับ ZORT (รายการในเมนูของ ZORT ยังไม่ได้อ่าน เพราะต้องกดเปิด)' },
           ]} />
           <RowMenu label="🖨 พิมพ์เอกสาร" items={[
-            { label: 'พิมพ์เอกสาร', disabled: 'ยังทำไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบรับคืน' },
+            /* 🖨 8 ธ.ค. (CEO ใบ 1208-004802 · แบบเดียวกับใบเสนอราคา/ใบโอน/ใบสั่งซื้อ) */
+            Array.isArray(d.lines) ? { label: 'พิมพ์เอกสาร', onClick: () => window.print() } : { label: 'พิมพ์เอกสาร', disabled: 'ท่อไม่ส่งบรรทัดสินค้ามา — พิมพ์ไม่ได้ (ไม่รู้ ≠ ไม่มีสินค้า)' },
           ]} />
           <span title="ยังทำไม่ได้ — ส่งเอกสารเข้า PEAK รายใบ ของเรายังไม่มีทาง (รอตัดสินคู่กับแผนเลิกใช้ ZORT)"
             className={DETAIL_BTN_OFF}>Accounting</span>
@@ -356,6 +372,7 @@ function Inner() {
         </>
       )}
     </div>
+    </>
   )
 }
 

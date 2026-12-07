@@ -9,7 +9,9 @@ import { useCompanyName } from '@/components/layout/TopBar'
 
 export interface PrintRow { sku?: string | null; name?: string | null; qty?: string; unit?: string | null; price?: string; total?: string }
 
-export default function PrintSheet({ title, number, date, party, rows, money, totals, note, สถานะ, ยกเลิก }: {
+export default function PrintSheet({ title, number, date, party, rows, money, totals, note, สถานะ, ยกเลิก, ราคาต่อหน่วย = true }: {
+  /** false = ไม่มีคอลัมน์ราคาต่อหน่วย (ใบรับคืน: ท่อส่งแค่ยอดบรรทัด ห้ามหารเอง) */
+  ราคาต่อหน่วย?: boolean
   title: string
   /** สถานะเอกสารตามคำ ZORT ('' = ไม่รู้ → '—') — ตรวจ 01:01 P2: ใบยกเลิกต้องไม่ดูเหมือนใบใช้ได้ */
   สถานะ: string
@@ -48,16 +50,16 @@ export default function PrintSheet({ title, number, date, party, rows, money, to
         <thead><tr className="bg-[#eee]">
           <th className={`${td} w-[28px]`}>#</th><th className={`${td} text-left`}>รหัสสินค้า</th><th className={`${td} text-left`}>ชื่อสินค้า</th>
           <th className={`${td} text-right`}>จำนวน</th>
-          {money && <><th className={`${td} text-right`}>ราคาต่อหน่วย</th><th className={`${td} text-right`}>รวม</th></>}
+          {money && <>{ราคาต่อหน่วย && <th className={`${td} text-right`}>ราคาต่อหน่วย</th>}<th className={`${td} text-right`}>รวม</th></>}
         </tr></thead>
         <tbody>
           {rows.length === 0
-            ? <tr><td colSpan={money ? 6 : 4} className={`${td} text-center`}>— ไม่มีบรรทัดสินค้าในข้อมูลที่อ่านได้ —</td></tr>
+            ? <tr><td colSpan={money ? (ราคาต่อหน่วย ? 6 : 5) : 4} className={`${td} text-center`}>— ไม่มีบรรทัดสินค้าในข้อมูลที่อ่านได้ —</td></tr>
             : rows.map((r, i) => (
               <tr key={i}>
                 <td className={`${td} text-center`}>{i + 1}</td><td className={td}>{r.sku || '—'}</td><td className={td}>{r.name || '—'}</td>
                 <td className={`${td} text-right`}>{r.qty || '—'}{r.unit ? ` ${r.unit}` : ''}</td>
-                {money && <><td className={`${td} text-right`}>{r.price || '—'}</td><td className={`${td} text-right`}>{r.total || '—'}</td></>}
+                {money && <>{ราคาต่อหน่วย && <td className={`${td} text-right`}>{r.price || '—'}</td>}<td className={`${td} text-right`}>{r.total || '—'}</td></>}
               </tr>
             ))}
         </tbody>
