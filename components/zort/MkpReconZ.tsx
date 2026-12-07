@@ -38,17 +38,22 @@ export default function MkpReconZ() {
   const [เลือก, setเลือก] = useState<(typeof ร้าน)[number]['key']>('lazada')
   /* 7 ธ.ค. 14:06 ท่อกระจกรอบ Lazada (CEO ใบ 1207-134837 · หลัก 37a790af): GET list=mkplazadarounds — อ่านกระจก ไม่ยิง Lazada สด
         ⚠️ ความครบของกระจกดูที่ mirrorTruncated (ไม่ใช่ truncated ของตัวห่อ) · ยอดโอนพิสูจน์แล้วแค่ 1 รอบ ⇒ ยังไม่แสดง (—) จนท่านอนุมัติ */
-  type รอบLz = { statement: string; orders: string[]; orderCount: number; paidStatus?: string[]; transferAmount?: number | null }
+  type รอบLz = { statement: string; orders: string[]; orderCount?: number | null; paidStatus?: string[]; transferAmount?: number | null; firstDay?: string | null }
   const [รอบทั้งหมด, setรอบทั้งหมด] = useState<รอบLz[] | null>(null)
   const [กระจกไม่ครบ, setกระจกไม่ครบ] = useState<boolean | null>(null)
   const [พลาด, setพลาด] = useState('')
   const [ช่วง, setช่วง] = useState('')
+  const [แถวเสีย, setแถวเสีย] = useState(0)
   useEffect(() => {
     let dead = false
     fetch('/api/web/core?list=mkplazadarounds&days=14').then((r) => r.json()).then((d) => {
       if (dead) return
       if (!d || d.error || !Array.isArray(d.rows)) throw new Error(String(d?.error || 'ท่อไม่ส่งรอบมา'))
-      const rows = (d.rows as รอบLz[]).filter((r) => r && typeof r.statement === 'string' && Array.isArray(r.orders))
+      /* ผู้ตรวจ 1445: แถวรูปแบบผิดนับแล้วบอกบนจอ (ไม่ทิ้งเงียบ) · เรียงใหม่→เก่าเองตาม firstDay (ไม่พึ่งลำดับท่อ) */
+      const ดิบ = d.rows as รอบLz[]
+      const rows = ดิบ.filter((r) => r && typeof r.statement === 'string' && Array.isArray(r.orders))
+        .sort((a, b) => String(b.firstDay ?? '').localeCompare(String(a.firstDay ?? '')))
+      setแถวเสีย(ดิบ.length - rows.length)
       setรอบทั้งหมด(rows)
       setกระจกไม่ครบ(typeof d.mirrorTruncated === 'boolean' ? d.mirrorTruncated : null)
       if (rows[0]) setช่วง(rows[0].statement)
@@ -63,7 +68,7 @@ export default function MkpReconZ() {
   const รอบ = useMemo(() => {
     if (เลือก !== 'lazada' || !รอบทั้งหมด) return null
     const r = รอบทั้งหมด.find((x) => x.statement === ช่วง) ?? รอบทั้งหมด[0]
-    return r ? { ชื่อ: r.statement, เลข: r.orders, จำนวน: r.orderCount, ยอด: typeof r.transferAmount === 'number' ? r.transferAmount : null } : null
+    return r ? { ชื่อ: r.statement, เลข: r.orders, จำนวน: typeof r.orderCount === 'number' ? r.orderCount : null, ยอด: typeof r.transferAmount === 'number' ? r.transferAmount : null, ยังไม่จ่าย: Array.isArray(r.paidStatus) && r.paidStatus.some((x) => /not\s*paid/i.test(x)) } : null
   }, [รอบทั้งหมด, เลือก, ช่วง])
   const แถวรอบ = รอบ ? [รอบ] : []
   const เหตุว่าง = พลาด ? `อ่านข้อมูลไม่สำเร็จ: ${พลาด} — ไม่ได้แปลว่าไม่มี`
@@ -78,6 +83,7 @@ export default function MkpReconZ() {
         <div>
           <p className="text-[18px] font-semibold text-[#3e3e3e] font-['Kanit',sans-serif] leading-tight">{ชื่อการ์ด}</p>
           {รอง !== undefined && <p className="text-[15px] text-[#3e3e3e]" data-zone={โซน}>{รอง}</p>}
+          {แถวเสีย > 0 && <p className="text-[11.5px] text-amber-700">⚠️ ข้ามรอบรูปแบบผิด {แถวเสีย.toLocaleString('th-TH')} รอบ</p>}
           {ตัดหน้า && <p className="text-[11.5px] text-amber-700" title="กระจกการเงิน Lazada: ซิงก์ล่าสุดไม่ครบช่วง หรือยังไม่รู้ (mirrorTruncated) ⇒ รอบ/เลขออเดอร์อาจยังไม่ครบ">⚠️ กระจกอาจยังไม่ครบ ⓘ</p>}
         </div>
       </div>
@@ -115,9 +121,9 @@ export default function MkpReconZ() {
                 <tr key={รอบ.ชื่อ} className="align-top text-center">
                   <td className="py-2 px-2" data-zone={โซน}>{รอบ.ชื่อ}</td>
                   <td className="py-2 px-2 text-gray-400" data-zone={โซน} title="ท่อยังไม่มีหมายเลขธุรกรรมการโอน">—</td>
-                  <td className="py-2 px-2" data-zone={โซน}>{รอบ.จำนวน.toLocaleString('th-TH')}</td>
+                  <td className="py-2 px-2" data-zone={โซน}>{รอบ.จำนวน === null ? '—' : รอบ.จำนวน.toLocaleString('th-TH')}</td>
                   <td className="py-2 px-2" data-zone={โซน}><เลขเรียง เลข={รอบ.เลข} /></td>
-                  <td className="py-2 px-2" data-zone={โซน}>{รอบ.ยอด !== null ? รอบ.ยอด.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>{/* CEO ใบ 1207-142223: ถ่ายคู่รอบ 05 Dec + 04 Dec ยอดตรง ZORT ⇒ แสดงได้ ไม่ติด ⓘ */}
+                  <td className="py-2 px-2" data-zone={โซน}>{รอบ.ยอด !== null ? รอบ.ยอด.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}{รอบ.ยังไม่จ่าย && <span className="block text-[11.5px] text-amber-700" title="สถานะต้นทาง Lazada: Not Paid — ยอดยังไม่นิ่ง/ยังไม่โอน">ยังไม่จ่าย ⓘ</span>}</td>{/* CEO ใบ 1207-142223: ถ่ายคู่รอบ 05 Dec + 04 Dec ยอดตรง ZORT ⇒ แสดงได้ ไม่ติด ⓘ */}
                   <td className="py-2 px-2"><span className={ปุ่มปิด} title="ZORT ดาวน์โหลดไฟล์ของรอบจาก Lazada — ของเรายังไม่มีไฟล์นี้"><ไอคอนไฟล์ />Download</span></td>
                 </tr>
               )) : (
