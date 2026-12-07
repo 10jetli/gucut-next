@@ -196,7 +196,7 @@ function Inner() {
       <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-1" : 'text-[12.5px] mb-2'}><Link href="/core/categories" className="text-[#337ab7] hover:underline">‹ หมวดหมู่</Link></p>
       <PageHead
         title={เหมือนZORT ? (catName ? <Link href={`/core/stock?category=${encodeURIComponent(catName)}`} title="เปิดสินค้าในหมวดนี้ที่จอสินค้า" className="text-[#337ab7] hover:underline">{catName}</Link> : <span className="text-[#337ab7]">—</span>) : (catName || '—')} /* 📐 ZORT: ชื่อหมวดเป็นลิงก์สีน้ำเงิน 30/500 #337ab7 (วัด DOM 19 ต.ค. 2569) */
-        summary={<span className="text-gray-500">รายละเอียดหมวดหมู่</span>}
+        summary={<span className={เหมือนZORT ? "font-[Kanit,sans-serif] font-medium text-[#3e3e3e]" : "text-gray-500"}>รายละเอียดหมวดหมู่</span>}
         actions={เหมือนZORT ? undefined :
           <div className="flex items-center gap-2">
             <Link href={`/core/stock?category=${encodeURIComponent(catName)}`}
