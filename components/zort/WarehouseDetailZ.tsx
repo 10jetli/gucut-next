@@ -144,7 +144,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
                     <td className="px-2 py-[9px]">{ชนิด[r.type] ?? r.type}</td>
                     <td className="px-2 py-[9px] text-[#4165ed]">{ขีด(r.sku)}</td>
                     <td className="px-2 py-[9px] max-w-[260px] text-[#337ab7]">{ขีด(r.name)}</td>
-                    <td className="px-2 py-[9px] text-right tabular-nums">{typeof r.qty === 'number' ? fmtNum(r.qty) : '—'}</td>
+                    <td className="px-2 py-[9px] text-right tabular-nums" title={typeof r.qty === 'number' ? `ค่าที่ท่อส่ง (มีเครื่องหมาย): ${r.qty}` : undefined}>{typeof r.qty === 'number' ? fmtNum(เหมือนZORT ? Math.abs(r.qty) : r.qty) : '—'}</td>{/* ZORT: จำนวนไม่มีเครื่องหมาย — ทิศดูจากช่องประเภท (ภาพ 7 ธ.ค.) */}
                     <td className="px-2 py-[9px]"><span className="text-[#4165ed]">{ขีด(r.ref)}</span>{r.party && <span className="block text-[11.5px] text-[#868e96]">{r.party}</span>}</td>
                     <td className="px-2 py-[9px]">{r.status ? <span className={`inline-block px-2 rounded-full text-[12px] ${/void|cancel/i.test(r.status) ? 'bg-red-50 text-red-700' : r.status === 'Success' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{สถานะ[r.status] ?? r.status}</span> : '—'}</td>
                     <td className="px-2 pr-5 py-[9px] whitespace-nowrap">{r.from && r.to ? `${r.from} → ${r.to}` : r.to ? `→ ${r.to}` : r.from && r.type === 'transfer' ? `${r.from} →` : '-'}</td>
