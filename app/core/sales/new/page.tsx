@@ -248,7 +248,7 @@ export default function NewSalePage() {
 
       {/* 🔴 บอกตั้งแต่บนสุดว่าคนละเส้นกับ POS — ไม่งั้นคนนึกว่าขายหน้าร้านก็เข้า ZORT อยู่แล้ว
           📐 โหมด ZORT (ภาพ 29 พ.ย.): หัวจอ ZORT ไม่มีกล่องใต้ชื่อ ⇒ ย่อเป็นบรรทัดเดียวชิดขวาใต้แถวหัวจอ ยังเห็นบนจอ (ไม่ซ่อน) */}
-      <div data-zone-ink={เหมือนZORT ? 'คำเตือนส่งจริงของเรา' : undefined} className={เหมือนZORT ? 'text-[12px] text-amber-800 xl:text-right mt-2 xl:-mt-[42px] mb-[22px] xl:ml-auto xl:max-w-[760px] leading-snug' : 'text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-3.5 py-2.5 mt-3 leading-relaxed'}>
+      <div data-zone={เหมือนZORT ? 'คำเตือนส่งจริงของเรา — คนละเส้นกับ POS (ZORT ไม่มี · ชั้นคำเตือนอนุมัติล่วงหน้า CEO · 7 ธ.ค. · เดิมโซนหมึก)' : undefined} className={เหมือนZORT ? 'text-[12px] text-amber-800 xl:text-right mt-2 xl:-mt-[42px] mb-[22px] xl:ml-auto xl:max-w-[760px] leading-snug' : 'text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-3.5 py-2.5 mt-3 leading-relaxed'}>
         ⚠️ จอนี้เขียนเข้า <b>ZORT</b> โดยตรง — <b>คนละเส้นกับ POS</b>
         {' '}(<Link href="/core/pos" className="underline">จอ POS</Link> บันทึกลงคลังเงาของเราเอง ยังไม่ถึง ZORT)
         {' '}· ZORT <b>ลบใบผ่าน API ไม่ได้</b> ใบที่ส่งผิดจะค้างถาวร ⇒ ต้องทดลองส่งก่อนทุกครั้ง
