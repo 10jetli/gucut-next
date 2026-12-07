@@ -8,6 +8,7 @@ import ZortCardTitle, { ลายในวง } from '@/components/zort/ZortCard
 import { useSkuImages, pickImage } from '@/lib/sku-images'
 import AttachLinkOff from '@/components/zort/AttachLinkOff'
 import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
+import PrintSheet from '@/components/zort/PrintSheet'
 import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { TRANSFER_STATUS, zortWord } from '@/lib/zort-words'
@@ -16,7 +17,7 @@ import Link from 'next/link'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
 import { docErrorView, isDocFail, type DocFail, type DocErrorView } from '@/lib/doc-error'
-import { PageHead, Pill, TableWrap, TH, TD, TH_NO, TD_NO, thaiDate, RowMenu, PILL_ZORT_CLASS , ZORT_ICON_BG, ZORT_BLUE } from '@/components/zort'
+import { PageHead, Pill, TableWrap, TH, TD, TH_NO, TD_NO, thaiDate, RowMenu, PILL_ZORT_CLASS , ZORT_ICON_BG, ZORT_BLUE, DETAIL_BTN } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 
@@ -87,7 +88,13 @@ function Inner() {
   const wrongLevel = (d?.fields ?? []).some((f) => LINE_ONLY.includes(String(f).toLowerCase()))
 
   return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? '' : 'max-w-[860px]'}`}>
+    <>
+    {d && !wrongLevel && Array.isArray(d.lines) && (
+      <PrintSheet title="ใบโอนสินค้า" number={d.number ?? ''} date={d.date ? thaiDate(d.date, 'เต็ม') : ''}
+        party={([['จาก', d.from], ['ไป', d.to]] as const).map(([k, c]) => { const r = String(c ?? '').trim(); return [k, r ? (names[r] ? `${names[r]} (${r})` : r) : ''] as [string, string] })} money={false} note={d.note ?? null}
+        rows={d.lines.map((l) => ({ sku: l.sku ?? null, name: l.name ?? null, unit: l.unit ?? null, qty: typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH') : '—' }))} />
+    )}
+    <div className={`p-4 md:p-6 print:hidden ${เหมือนZORT ? '' : 'max-w-[860px]'}`}>
       {/* 📐 โหมดเหมือน ZORT (วัดเทียบ /Warehouse/TransferDetails 19 ต.ค. 2569 · TF-202610025): ลิงก์กลับ Kanit 14 · จอกว้างเต็ม */}
       <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-1" : 'text-[12.5px] mb-2'}><Link href="/core/transfers" className="text-[#337ab7] hover:underline">‹ รายการโอนสินค้า</Link></p>
       {/* หัวจอตาม ZORT: "รายละเอียดรายการโอนสินค้า" · เลขที่ใบอยู่ในช่อง "รายการ" ข้างล่าง (อ่านจอจริง 16 ต.ค. 2569) */}
@@ -115,8 +122,10 @@ function Inner() {
             ? { label, onClick: () => { window.location.href = `/core/transfers/edit?id=${encodeURIComponent(id)}` } }
             : { label, disabled })} />
           {/* 📏 โหมดเหมือน ZORT: ปุ่มขนาดเดียวกับ คำสั่ง (DOM 20 ต.ค. 2569: สูง 39 Kanit 14 ช่องใน 8/12 ขอบ 0.8 #adb5bd) แต่ตัวจาง = กดไม่ได้ */}
-          <span title="ยังทำไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบโอนสินค้า"
-            className={DETAIL_BTN_OFF}>🖨 พิมพ์เอกสาร</span>
+          {/* 🖨 CEO ใบ 1208-004802: พิมพ์ใบโอนจากข้อมูลที่จออ่านแล้ว (PrintSheet · ไม่มีราคา) */}
+          {d && !wrongLevel && Array.isArray(d.lines)
+            ? <button type="button" onClick={() => window.print()} title="พิมพ์ใบโอนสินค้าจากข้อมูลที่จออ่านมา" className={DETAIL_BTN}>🖨 พิมพ์เอกสาร</button>
+            : <span title="พิมพ์ไม่ได้ — ยังอ่านใบ/บรรทัดสินค้าไม่สำเร็จ (ไม่รู้ ≠ ไม่มีสินค้า)" className={DETAIL_BTN_OFF}>🖨 พิมพ์เอกสาร</span>}
           <span title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
             className={DETAIL_BTN_OFF}>ดูกิจกรรมของรายการ</span>
           {!เหมือนZORT && <span title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
@@ -334,6 +343,7 @@ function Inner() {
         </>
       )}
     </div>
+    </>
   )
 }
 

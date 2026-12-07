@@ -93,14 +93,16 @@ function Inner() {
   /** ท่อรุ่นที่ตั้งชื่อช่องให้แล้วหรือยัง — ดูจาก **การมีคีย์** ไม่ใช่ค่า (amount = 0 ถูกต้องได้) */
   const named = !!d && 'amount' in d
   /* 🖨 ใบพิมพ์ (ซ่อนบนจอ) — บรรทัดแบบจอ ZORT ถ้ามี ไม่งั้นบรรทัดดิบ · ตัวเลขไม่รู้ = '—' */
-  const แถวพิมพ์ = !d ? [] : (Array.isArray(d.displayLines) ? d.displayLines : (d.lines ?? [])).map((l) => ({
+  /* ท่อไม่ส่งบรรทัดเลย (null) = ไม่รู้ ⇒ ปิดปุ่มพิมพ์ ไม่พิมพ์ใบเปล่าที่อ่านว่า "ไม่มีสินค้า" */
+  const บรรทัดพิมพ์ = !d ? null : Array.isArray(d.displayLines) ? d.displayLines : Array.isArray(d.lines) ? d.lines : null
+  const แถวพิมพ์ = (บรรทัดพิมพ์ ?? []).map((l) => ({ // coerce-ok: null แล้วไม่ได้พิมพ์ (PrintSheet ไม่ถูกวาด + ปุ่มปิดพร้อมเหตุ)
     sku: l.sku ?? null, name: l.name ?? null, unit: l.unit ?? null,
     qty: typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH') : '—',
     price: fmtMoney2(l.pricePerUnit ?? null), total: fmtMoney2(l.total ?? null),
   }))
   return (
     <>
-    {d && !wrongLevel && (
+    {d && !wrongLevel && บรรทัดพิมพ์ !== null && (
       <PrintSheet title="ใบเสนอราคา" number={d.number ?? ''} date={d.date ? thaiDate(d.date, 'เต็ม') : ''}
         party={[['ลูกค้า', d.customer ?? '']]} rows={แถวพิมพ์} money
         totals={named ? [['ส่วนลด', fmtMoney2(d.discountAmount ?? null)], ['ค่าส่ง', fmtMoney2(d.shippingAmount ?? null)], ['ภาษีมูลค่าเพิ่ม', fmtMoney2(d.vatAmount ?? null)], ['มูลค่ารวมสุทธิ', fmtMoney2(d.amount ?? null)]] : [['มูลค่ารวมสุทธิ', '—']]} />
@@ -133,7 +135,7 @@ function Inner() {
           ] as const).map(([label, disabled]) => ({ label, disabled }))} />
           <RowMenu label="🖨 พิมพ์เอกสาร" items={([
             /* 🖨 CEO ใบ 1208-004802: พิมพ์จากข้อมูลที่จอโหลดแล้ว (PrintSheet) · ท่อส่งของผิดชั้น/ยังไม่ได้ใบ = ปิดพร้อมเหตุ */
-            ['พิมพ์เอกสาร', !d ? 'ยังอ่านใบไม่สำเร็จ — พิมพ์ไม่ได้' : wrongLevel ? 'ข้อมูลใบจากท่อผิดชั้น — พิมพ์ไม่ได้จนกว่าจะอ่านใหม่' : null, () => window.print()],
+            ['พิมพ์เอกสาร', !d ? 'ยังอ่านใบไม่สำเร็จ — พิมพ์ไม่ได้' : wrongLevel ? 'ข้อมูลใบจากท่อผิดชั้น — พิมพ์ไม่ได้จนกว่าจะอ่านใหม่' : บรรทัดพิมพ์ === null ? 'ท่อไม่ส่งบรรทัดสินค้ามา — พิมพ์ไม่ได้ (ไม่รู้ ≠ ไม่มีสินค้า)' : null, () => window.print()],
             ['พิมพ์เอกสาร + จัดเก็บ', 'ยังทำไม่ได้ — จัดเก็บไฟล์ไว้ในระบบไฟล์ของ ZORT = เขียนกลับ', undefined],
           ] as const).map(([label, disabled, onClick]) => ({ label, disabled: disabled ?? undefined, onClick }))} />
           <span title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
