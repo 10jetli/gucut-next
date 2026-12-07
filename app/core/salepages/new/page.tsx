@@ -118,10 +118,10 @@ export default function SalePageCreate() {
               <div className="p-4 space-y-2">
                 {[['อักษร', 'Buy Now', ''], ['Link', '', 'https://'], ['Background', '#3821C6', 'สี'], ['สีตัวอักษร', '#FFFFFF', 'สี']].map(([t, v, ph]) => (
                   <div key={t} className="flex relative">
-                    <span className="w-[146px] shrink-0 h-[40px] px-3 whitespace-nowrap flex items-center bg-[#edf2f7] border border-[#ced4da] rounded-l-[6px] text-[14px] text-[#3e3e3e]">{t}</span>
-                    {ph === 'สี' && <span className="absolute left-[146px] top-0 w-[40px] h-[40px] grid place-items-center" aria-hidden><span className="w-[16px] h-[16px] border border-[#ced4da]" style={{ background: v }} /></span>}
+                    <span className="w-[146px] shrink-0 h-[40px] px-4 whitespace-nowrap flex items-center bg-[#edf2f7] border border-[#ced4da] rounded-l-[6px] text-[15px] text-[#3e3e3e]">{t}</span>
+                    {ph === 'สี' && <span className="absolute left-[146px] top-0 w-[40px] h-[40px] grid place-items-center" aria-hidden><span className="w-[20px] h-[20px] border border-[#ced4da]" style={{ background: v }} /></span>}
                     <input disabled readOnly title={เหตุ} aria-label={t} value={v} placeholder={ph === 'สี' ? '' : ph}
-                      className={`${ช่อง} !rounded-l-none -ml-px !text-[#3e3e3e] ${ph === 'สี' ? '!pl-[44px]' : ''}`} />
+                      className={`${ช่อง} !rounded-l-none -ml-px !text-[#3e3e3e] ${ph === 'สี' ? '!pl-[41px]' : ''}`} />
                     {v && <span className="absolute right-[10px] top-[10px] w-[20px] h-[20px] rounded-full bg-[#adb5bd] text-white text-[12px] grid place-items-center" aria-hidden>×</span>}
                   </div>
                 ))}
