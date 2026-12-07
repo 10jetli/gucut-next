@@ -287,8 +287,8 @@ function Inner() {
           </p>}
 
           {/* 📈 ยอดขาย — การ์ดกราฟรายเดือนตามผัง ZORT (ตัวเลือก salesoption: ยอดขาย · กำไรจากการขาย) */}
-          <div className={เหมือนZORT ? 'bg-white rounded-[6px] mb-4' : 'bg-white border border-gray-200 rounded-md mb-4'}>
-            <div className={เหมือนZORT ? 'flex flex-wrap items-center gap-3 px-5 pt-[32px] pb-2' : 'flex flex-wrap items-center gap-3 px-4 pt-3 pb-2'}>{/* 7 ธ.ค. ภาพคู่: แถวหัวการ์ดกราฟ ZORT ต่ำกว่า 12 */}
+          <div className={เหมือนZORT ? 'bg-white rounded-[6px] mb-4 mt-[31px]' : 'bg-white border border-gray-200 rounded-md mb-4'}>
+            <div className={เหมือนZORT ? 'flex flex-wrap items-center gap-3 px-5 pt-[20px] pb-2' : 'flex flex-wrap items-center gap-3 px-4 pt-3 pb-2'}>{/* 7 ธ.ค. ภาพคู่: แถวหัวการ์ดกราฟ ZORT ต่ำกว่า 12 */}
               {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="▥">ยอดขาย</ZortCardTitle></div> : <p className="text-[14px] font-semibold text-gray-900 mr-auto">ยอดขาย</p>}
               {/* 📏 ZORT ตัวเลือกนี้ Boon 14 สูง 40 กว้าง 130 (DOM 20 ต.ค. 2569) */}
               <select value="sales" onChange={() => { /* มีค่าเดียวที่ทำได้จริง */ }}
@@ -313,7 +313,7 @@ function Inner() {
                   {/* 📏 วัดซ้ำ 21 ต.ค. 2569 (การ์ดกราฟทั้งสองฝั่งเริ่ม y370–374 หัว y396 ตรงกัน): ZORT เส้น 150K y494 ของเรา y457 ⇒ เว้นบน 37
                       · ซ้าย ZORT ป้ายแกน x377 ของเรา x361 ⇒ +16 · ขวา ZORT จบแท่ง ~1118 ของเรา ~1140 ⇒ +22
                       · ระยะข้างเฉพาะจอ md ขึ้นไป — จอมือถือ 375 ระยะข้างตายตัวบีบกราฟเหลือ 73 (วัด 21 ต.ค. 2569) */}
-                  <div className={เหมือนZORT ? 'md:pl-[124px] md:pr-[118px] pt-[33px]' : ''}>{/* 7 ธ.ค. ภาพคู่: แท่ง/แกนของเราซ้าย 12 สูง 8 */}
+                  <div className={เหมือนZORT ? 'md:pl-[124px] md:pr-[118px] pt-[27px]' : ''}>{/* 7 ธ.ค. ภาพคู่: แท่ง/แกนของเราซ้าย 12 สูง 8 */}
                   <ZortBarChart legend={catName || '—'} สูง={เหมือนZORT ? 165 : 240}
                     points={รายเดือน.map((m) => ({ label: `${TH_M[Number(m.month.slice(5, 7)) - 1]}/${Number(m.month.slice(0, 4)) + 543}`, value: m.amount }))} />
                   </div>
