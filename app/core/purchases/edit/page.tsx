@@ -72,7 +72,7 @@ function เนื้อ() {
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">แก้ไขรายการซื้อ</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
-        <p className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">“—”/ว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี)</span></p>
+        <p data-zone="บรรทัดเตือนแก้จากจอนี้ไม่ได้ (คลาสคำเตือนอนุมัติล่วงหน้า CEO · 7 ธ.ค.)" className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">“—”/ว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี)</span></p>
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านรายการซื้อไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
       {d === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบรายการซื้อ “{no || '—'}”</p>}
