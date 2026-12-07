@@ -15,10 +15,10 @@ const เหตุ = 'ผู้ติดต่อเป็นของ ZORT — 
 const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[14px] text-[#3e3e3e] disabled:text-[#3e3e3e] disabled:opacity-100 placeholder:text-[#adb5bd] cursor-not-allowed' /* 6 ธ.ค. ภาพ ZORT: ตัวหนังสือในช่อง 14 เข้ม */
 const แท็บ = ['ข้อมูล', 'การติดต่อ', 'ข้อมูลที่อยู่ผู้รับ', 'ธนาคาร', 'สื่อออนไลน์'] as const
 
-function แถว({ ป้าย, ต้องมี, children, สูง = 60 }: { ป้าย: string; ต้องมี?: boolean; children: ReactNode; สูง?: number }) {
+function แถว({ ป้าย, ต้องมี, children, สูง = 60, ป้ายบน = 5 }: { ป้าย: string; ต้องมี?: boolean; children: ReactNode; สูง?: number; ป้ายบน?: number }) {
   return (
     <div className="flex items-start" style={{ minHeight: สูง }}>
-      <span className="w-[154px] shrink-0 pl-[15px] pr-3 pt-[5px] text-[16px] font-medium text-[#3e3e3e] leading-[23px]">{ป้าย}{ต้องมี && <span className="text-red-500"> *</span>}</span>
+      <span className="w-[154px] shrink-0 pl-[15px] pr-3 text-[16px] font-medium text-[#3e3e3e] leading-[23px]" style={{ paddingTop: ป้ายบน }}>{ป้าย}{ต้องมี && <span className="text-red-500"> *</span>}</span>
       <div className="flex-1 min-w-0">{children}</div>
     </div>
   )
@@ -48,7 +48,7 @@ function เนื้อ() {
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">แก้ไขผู้ติดต่อ</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
-        <p className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">“—”/ว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี)</span></p>
+        <p data-zone="บรรทัดเตือนแก้จากจอนี้ไม่ได้ (คลาสคำเตือนอนุมัติล่วงหน้า CEO · 7 ธ.ค.)" className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">“—”/ว่าง = ท่อยังไม่ส่งค่านั้น (ไม่ใช่ว่าไม่มี)</span></p>
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านข้อมูลผู้ติดต่อไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
       {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบผู้ติดต่อ “{key || '—'}” — ช่องว่างทั้งหมดไม่ได้แปลว่าค่าว่าง</p>}
@@ -68,8 +68,8 @@ function เนื้อ() {
             <p className="flex items-center gap-[10px] ml-[18px] mt-[9px] text-[20px] font-semibold text-[#3e3e3e] mb-[5px]">{/* 6 ธ.ค. ภาพ ZORT: หัวการ์ดขวา 18 ลง 9 · ไอคอนอาคาร */}
               <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] flex items-center justify-center"><ไอคอนZ k="🏢" size={17} color="#4165ed" /></span>ข้อมูล
             </p>
-            <แถว ป้าย="รูปภาพ" สูง={137}><span aria-label="ไม่มีรูป" className="block w-[100px] h-[100px] mt-[16px] -ml-[15px] rounded-full bg-[#dee2e6] overflow-hidden relative"><span aria-hidden className="absolute left-1/2 -translate-x-1/2 top-[18px] w-[36px] h-[36px] rounded-full bg-white" /><span aria-hidden className="absolute left-1/2 -translate-x-1/2 top-[60px] w-[66px] h-[60px] rounded-t-full bg-white" /></span></แถว>
-            <แถว ป้าย="กลุ่มลูกค้า"><select disabled title="ท่อไม่ส่งกลุ่มลูกค้า" className={`${ช่อง} w-[200px] appearance-auto`}><option>—</option></select></แถว>
+            <แถว ป้าย="รูปภาพ" สูง={137} ป้ายบน={18}>{/* ภาพคู่ 07:19: ป้ายรูปภาพ ZORT ต่ำกว่า 13 · ป้ายกลุ่มลูกค้าสูงกว่า 7 */}<span aria-label="ไม่มีรูป" className="block w-[100px] h-[100px] mt-[16px] -ml-[15px] rounded-full bg-[#dee2e6] overflow-hidden relative"><span aria-hidden className="absolute left-1/2 -translate-x-1/2 top-[18px] w-[36px] h-[36px] rounded-full bg-white" /><span aria-hidden className="absolute left-1/2 -translate-x-1/2 top-[60px] w-[66px] h-[60px] rounded-t-full bg-white" /></span></แถว>
+            <แถว ป้าย="กลุ่มลูกค้า" ป้ายบน={-2}><select disabled title="ท่อไม่ส่งกลุ่มลูกค้า" className={`${ช่อง} w-[200px] appearance-auto`}><option>—</option></select></แถว>
             <แถว ป้าย="ประเภท"><select disabled title={เหตุ} className={`${ช่อง} w-[200px] appearance-auto`}><option>{c === undefined ? 'กำลังโหลด…' : v('type') === 'Undefined' ? 'ไม่ระบุ' : v('type') || '—'}</option>{/* ZORT แสดงค่า Undefined เป็น ไม่ระบุ (ภาพ ced.png) — แปลงเฉพาะค่านี้ */}</select></แถว>
             <แถว ป้าย="รหัส" ต้องมี><input disabled readOnly value={v('code')} title={เหตุ} className={`${ช่อง} w-[200px]`} /></แถว>
             <แถว ป้าย="ชื่อ" ต้องมี><input disabled readOnly value={v('name') || (c ? sp.get('name') ?? '' : '')} /* ตรวจ 00:43 P3: ไม่เอา id มาโชว์เป็นชื่อ */ title={เหตุ} className={`${ช่อง} w-[200px]`} /></แถว>
