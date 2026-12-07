@@ -18,6 +18,7 @@ import ZortLookFold from '@/components/zort/ZortLookFold'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import NavPrevNext from '@/components/zort/NavPrevNext'
 import ไอคอนZ from '@/components/zort/ZortIcon'
+import { ลายในวง } from '@/components/zort/ZortCardTitle'
 import ZortChatCard from '@/components/zort/ZortChatCard'
 import { QUOTATION_DETAIL_STATUS, zortWord } from '@/lib/zort-words'
 
@@ -177,7 +178,7 @@ function Inner() {
               {/* 📏 การ์ดสถานะต่ำกว่าแถวปุ่ม 30 แบบ ZORT (ของเรา 20) ⇒ padding บน 8 · ป้าย Boon 14 (h2 รับ Kanit จากหัวเรื่องร่วม) */}
               <div className="mb-[30px] pt-2 grid gap-[30px] md:grid-cols-2">
                 <div className="bg-white rounded-[6px] p-5 flex items-center justify-between">
-                  <span aria-hidden className="w-12 h-12 rounded-full grid place-items-center text-[22px] font-semibold" style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}><ไอคอนZ k="📦" size={26} /></span>{/* ภาพ ZORT: ไอคอนกล่องพัสดุ */}
+                  <span aria-hidden className="w-12 h-12 rounded-full grid place-items-center text-[22px] font-semibold" style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}><ลายในวง><ไอคอนZ k="📦" size={26} /></ลายในวง></span>{/* ภาพ ZORT: ไอคอนกล่องพัสดุ */}
                   <div className="text-right">
                     <h2 className="font-['Boon',sans-serif] text-[14px] leading-[18px] font-medium text-[#868e96] m-0">สถานะรายการ</h2>
                     <div className="mt-[6px]">
@@ -205,7 +206,7 @@ function Inner() {
                 ] as const).map(([หัว, รูป, แถว]) => (
                   <section key={หัว} className={`mt-4 md:mt-0 ${เหมือนZORT && หัว === 'ลูกค้า' ? 'md:ml-[15px]' : ''}`}>{/* 6 ธ.ค. DOM ZORT: คอลัมน์ลูกค้าขวา 15 */}
                     <div className={`flex items-center gap-3 pl-[30px] ${เหมือนZORT ? 'mt-[10px] mb-[16px]' : 'mb-4'}`}>{/* 6 ธ.ค. ภาพ ZORT (การ์ดสถานะ 95 แล้ว): หัวห่างขอบการ์ด 45 · หัว→แถวแรก 45 */}
-                      <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
+                      <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ลายในวง><ไอคอนZ k={รูป} size={17} color="#4165ed" /></ลายในวง></span>
                       <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{หัว}</h2>
                     </div>
                     {(แถว as ReadonlyArray<readonly [string, string | null | undefined]>).filter(([k, v]) => !(เหมือนZORT && v === '' && k !== 'ผู้สร้างรายการ')).map(([k, v]) => (/* ZORT ซ่อนแถวลูกค้าที่ว่าง (REA ev_1ac55508) · ไม่รู้ (undefined) ยังขึ้นขีด+เหตุ */
@@ -292,7 +293,7 @@ function Inner() {
                 /* 📐 โหมด ZORT (REA ev_1ac55508 · /Quotation/Details 1 ธ.ค.): การ์ด 'สินค้า' หัวมีไอคอน · ตาราง · ใต้ตาราง หมายเหตุ (ซ้าย) + จำนวนทั้งหมด/ส่วนลด/มูลค่ารวมสุทธิ (ขวา) */
                 <div className="mb-[30px] bg-white rounded-[6px] p-5 pb-6">
                   <div className="flex items-center gap-3 mb-3">
-                    <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="📦" size={17} color="#4165ed" /></span>
+                    <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ลายในวง><ไอคอนZ k="📦" size={17} color="#4165ed" /></ลายในวง></span>
                     <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">สินค้า</h2>
                   </div>
                   <div className="overflow-x-auto">{/* ตรวจ 13:32 P3: จอแคบเลื่อนในการ์ด ไม่ดันทั้งหน้า */}
