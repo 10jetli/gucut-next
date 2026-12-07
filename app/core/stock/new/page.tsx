@@ -238,7 +238,7 @@ export default function NewProductPage() {
         title={เหมือนZORT ? 'เพิ่มสินค้าใหม่' : 'เพิ่มสินค้า'}
         /* 📐 โหมด ZORT: หัวจอ ZORT ไม่มีบรรทัดสรุป ⇒ ย้ายเลขอ้างอิง (กันส่งซ้ำ — ค่าเดิม ไม่เปลี่ยน) ไปท้ายแถวหัวจอ ยังเห็นบนจอ */
         summary={เหมือนZORT ? undefined : <>สร้างสินค้าใน ZORT โดยตรง{' | '}<span className="text-gray-400">เลขอ้างอิง: <b>{ref}</b> (กันการส่งซ้ำ)</span></>}
-        actions={เหมือนZORT ? <span data-zone-ink="เลขอ้างอิงกันส่งซ้ำ + คำเตือนส่งจริงของเรา" className="block text-right text-[12.5px] text-gray-400 max-w-[560px]">สร้างใน ZORT โดยตรง · เลขอ้างอิง <b>{ref}</b> (กันส่งซ้ำ){คำเตือนส่งจริง}</span> : <Link href="/core/stock" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับรายการสินค้า</Link>}
+        actions={เหมือนZORT ? <span data-zone="เลขอ้างอิงกันส่งซ้ำ + คำเตือนส่งจริงของเรา (ZORT ไม่มี · ชั้นคำเตือนอนุมัติล่วงหน้า · 7 ธ.ค. · เดิมโซนหมึก)" className="block text-right text-[12.5px] text-gray-400 max-w-[560px]">สร้างใน ZORT โดยตรง · เลขอ้างอิง <b>{ref}</b> (กันส่งซ้ำ){คำเตือนส่งจริง}</span> : <Link href="/core/stock" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับรายการสินค้า</Link>}
       />
 
       {/* 🔴 คำเตือนที่ต่างจากจออื่น — จอนี้มีทางที่ของหลุดออกไปถึงลูกค้า */}

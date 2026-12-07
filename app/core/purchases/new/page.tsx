@@ -149,7 +149,7 @@ function NewPurchaseOrderInner() {
         title={quick ? (เหมือนZORT ? 'สร้างรายการซื้ออย่างง่าย' : 'สร้างใบสั่งซื้ออย่างง่าย') : (เหมือนZORT ? 'สร้างรายการซื้อ' : 'สร้างใบสั่งซื้อ')}
         summary={เหมือนZORT ? undefined : <>สร้างใบใน ZORT โดยตรง{' | '}<span className="text-gray-400">เลขอ้างอิงใบนี้: <b>{ref}</b> (กันการส่งซ้ำ)</span></>}
         actions={เหมือนZORT ? (
-          <span data-zone-ink="เลขอ้างอิงกันส่งซ้ำ + คำเตือนส่งจริง + ทางลัดแบบง่ายของเรา" className="block text-right text-[12.5px] text-gray-400 max-w-[620px]">
+          <span data-zone="เลขอ้างอิงกันส่งซ้ำ + คำเตือนส่งจริง + ทางลัดแบบง่ายของเรา (ZORT ไม่มี · ชั้นคำเตือนอนุมัติล่วงหน้า · 7 ธ.ค. · เดิมโซนหมึก)" className="block text-right text-[12.5px] text-gray-400 max-w-[620px]">
             สร้างใบใน ZORT โดยตรง · เลขอ้างอิง <b>{ref}</b> (กันส่งซ้ำ)
             {!quick && <> · <Link href="/core/purchases/new?quick=1" className="text-[#337ab7] hover:underline">สร้างอย่างง่าย</Link></>}
             {คำเตือนใบซื้อ}
