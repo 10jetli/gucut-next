@@ -104,7 +104,7 @@ function เนื้อ() {
           <แถว กว้างป้าย={174} ป้าย="ที่อยู่ลูกค้า" สูง={100}><textarea disabled readOnly value={s(d?.customerAddress)} title={เหตุ} className="w-full max-w-[315px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
         </div>
       </div>
-      <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[23px] pb-[14px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · ห่าง 30 · การ์ดสินค้า 790–1312 */}
+      <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[23px] pb-[17px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · ห่าง 30 · การ์ดสินค้า 790–1312 */}
         <div className="pl-[16px]"><หัว รูป="▤" ขวา={<span title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
         <div className="overflow-x-auto mt-[12px]">{/* ภาพ ZORT 22:47: ตารางต่ำกว่าเดิม 8 */}
           <table className="w-full min-w-[1124px] text-[13px] text-[#3e3e3e]">
@@ -141,14 +141,14 @@ function เนื้อ() {
           </div>
           <div>
             <div className="flex items-start justify-end gap-[30px] h-[60px]"><span className="font-semibold leading-[23px]">ส่วนลด</span><input disabled readOnly value={เงิน(d?.discountAmount)} title={เหตุ} className={`${ช่อง} w-[259px] text-right`} /></div>
-            <div className="flex items-start justify-end gap-[30px] h-[54px]">
+            <div className="flex items-start justify-end gap-[30px] h-[48px]">
               <span className="text-right leading-[23px]"><b>ค่าส่ง</b> <span className="text-[14px] text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span><br /><label className="inline-flex items-center gap-1 text-[14px] cursor-not-allowed"><input type="checkbox" disabled className="w-[12px] h-[12px]" />ภาษีมูลค่าเพิ่ม <span className="text-[#868e96]" title="ท่อไม่ส่งว่าค่าส่งคิด VAT ไหม — ช่องไม่ติ๊กไม่ได้แปลว่าไม่มี">(ไม่รู้)</span></label></span>
               <input disabled readOnly value={เงิน(d?.shippingAmount)} title={เหตุ} className={`${ช่อง} w-[259px] text-right`} />
             </div>
-            <div className="flex justify-end gap-[30px] h-[34px] items-center"><span className="font-semibold">มูลค่ารวมก่อนภาษี</span><span className="w-[259px] text-right pr-3" title="คิดจาก มูลค่ารวมสุทธิ − ภาษี">{เงิน(ก่อนภาษี)}</span></div>
-            <div className="flex justify-end gap-[30px] h-[34px] items-center"><span className="font-semibold">ภาษีมูลค่าเพิ่ม (7%)</span><span className="w-[259px] text-right pr-3">{เงิน(d?.vatAmount)}</span></div>
-            <div className="mt-[10px] ml-auto max-w-[572px] h-[56px] bg-[#e9ecef] flex items-center justify-end gap-[30px] pr-3">
-              <span className="font-semibold">มูลค่ารวมสุทธิ</span><span className="w-[247px] text-right text-[24px] font-semibold">{เงิน(d?.amount)}</span>
+            <div className="flex justify-end gap-[30px] h-[34px] items-center"><span>มูลค่ารวมก่อนภาษี</span><span className="w-[259px] text-right pr-3" title="คิดจาก มูลค่ารวมสุทธิ − ภาษี">{เงิน(ก่อนภาษี)}</span></div>
+            <div className="flex justify-end gap-[30px] h-[34px] items-center"><span>ภาษีมูลค่าเพิ่ม (7%)</span><span className="w-[259px] text-right pr-3">{เงิน(d?.vatAmount)}</span></div>
+            <div className="mt-[13px] ml-auto max-w-[572px] h-[56px] bg-[#e9ecef] flex items-center justify-end gap-[30px] pr-3">
+              <span className="font-semibold text-[18px]">มูลค่ารวมสุทธิ</span><span className="w-[247px] text-right text-[24px] font-semibold">{เงิน(d?.amount)}</span>
             </div>
           </div>
         </div>
