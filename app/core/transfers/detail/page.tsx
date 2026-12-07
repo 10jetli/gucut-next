@@ -8,7 +8,7 @@ import ZortCardTitle, { ลายในวง } from '@/components/zort/ZortCard
 import { useSkuImages, pickImage } from '@/lib/sku-images'
 import AttachLinkOff from '@/components/zort/AttachLinkOff'
 import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
-import PrintSheet from '@/components/zort/PrintSheet'
+import PrintSheet, { PrintBlocked } from '@/components/zort/PrintSheet'
 import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { TRANSFER_STATUS, zortWord } from '@/lib/zort-words'
@@ -89,8 +89,9 @@ function Inner() {
 
   return (
     <>
+    {!(d && !wrongLevel && Array.isArray(d.lines)) && <PrintBlocked เหตุ={loading ? 'กำลังอ่านใบ' : !d ? 'อ่านใบไม่สำเร็จ' : wrongLevel ? 'ข้อมูลใบจากท่อผิดชั้น' : 'ท่อไม่ส่งบรรทัดสินค้ามา (ไม่รู้ ≠ ไม่มีสินค้า)'} />}
     {d && !wrongLevel && Array.isArray(d.lines) && (
-      <PrintSheet title="ใบโอนสินค้า" number={d.number ?? ''} date={d.date ? thaiDate(d.date, 'เต็ม') : ''}
+      <PrintSheet สถานะ={d.status ? zortWord(TRANSFER_STATUS, d.status).text || d.status : ''} ยกเลิก={d.status === 'Voided'} title="ใบโอนสินค้า" number={d.number ?? ''} date={d.date ? thaiDate(d.date, 'เต็ม') : ''}
         party={([['จาก', d.from], ['ไป', d.to]] as const).map(([k, c]) => { const r = String(c ?? '').trim(); return [k, r ? (names[r] ? `${names[r]} (${r})` : r) : ''] as [string, string] })} money={false} note={d.note ?? null}
         rows={d.lines.map((l) => ({ sku: l.sku ?? null, name: l.name ?? null, unit: l.unit ?? null, qty: typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH') : '—' }))} />
     )}

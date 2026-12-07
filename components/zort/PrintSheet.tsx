@@ -9,8 +9,11 @@ import { useCompanyName } from '@/components/layout/TopBar'
 
 export interface PrintRow { sku?: string | null; name?: string | null; qty?: string; unit?: string | null; price?: string; total?: string }
 
-export default function PrintSheet({ title, number, date, party, rows, money, totals, note }: {
+export default function PrintSheet({ title, number, date, party, rows, money, totals, note, สถานะ, ยกเลิก }: {
   title: string
+  /** สถานะเอกสารตามคำ ZORT ('' = ไม่รู้ → '—') — ตรวจ 01:01 P2: ใบยกเลิกต้องไม่ดูเหมือนใบใช้ได้ */
+  สถานะ: string
+  ยกเลิก: boolean
   number: string
   date: string
   /** [ป้าย, ค่า] เช่น ['ลูกค้า', 'ชื่อ'] หรือ ['ไป', 'คลัง'] */
@@ -25,7 +28,8 @@ export default function PrintSheet({ title, number, date, party, rows, money, to
   /* ชื่อผู้ออกใบ = ชื่อนิติบุคคลจาก ?shopinfo=1 (แหล่งเดียวกับแถบบน · ห้าม hardcode) · โหลดไม่ได้ = '—' */
   const บริษัท = useCompanyName()
   return (
-    <div className="hidden print:block text-[12px] text-black leading-[1.5]">
+    <div className="print-sheet hidden print:block text-[12px] text-black leading-[1.5]">
+      {ยกเลิก && <p className="border-2 border-black text-[16px] font-bold text-center py-1 mb-3">ใบนี้ถูกยกเลิกแล้ว — ไม่ใช่เอกสารที่ใช้ได้</p>}
       <div className="flex justify-between items-start mb-3">
         <div>
           <p className="text-[18px] font-bold m-0">{title}</p>
@@ -34,6 +38,7 @@ export default function PrintSheet({ title, number, date, party, rows, money, to
         <table className="text-[12px]"><tbody>
           <tr><td className="pr-3">เลขที่</td><td className="font-semibold">{number || '—'}</td></tr>
           <tr><td className="pr-3">วันที่</td><td>{date || '—'}</td></tr>
+          <tr><td className="pr-3">สถานะ</td><td className="font-semibold">{สถานะ || '—'}</td></tr>
         </tbody></table>
       </div>
       <table className="mb-3"><tbody>
@@ -65,4 +70,9 @@ export default function PrintSheet({ title, number, date, party, rows, money, to
       {note ? <p className="m-0"><span className="text-[#444]">หมายเหตุ </span>{note}</p> : null}
     </div>
   )
+}
+
+/** 🖨 ตรวจ 01:01 P3: กด Ctrl+P ตอนยังพิมพ์ไม่ได้ (โหลดอยู่ · อ่านไม่สำเร็จ · ท่อผิดชั้น · ไม่มีบรรทัด) ต้องได้กระดาษที่บอกเหตุ ไม่ใช่กระดาษว่าง */
+export function PrintBlocked({ เหตุ }: { เหตุ: string }) {
+  return <p className="print-sheet hidden print:block text-[14px] text-black">พิมพ์เอกสารไม่ได้ตอนนี้ — {เหตุ}</p>
 }

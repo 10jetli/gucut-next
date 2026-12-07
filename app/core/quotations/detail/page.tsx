@@ -20,7 +20,7 @@ import NavPrevNext from '@/components/zort/NavPrevNext'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 import { ลายในวง } from '@/components/zort/ZortCardTitle'
 import ZortChatCard from '@/components/zort/ZortChatCard'
-import PrintSheet from '@/components/zort/PrintSheet'
+import PrintSheet, { PrintBlocked } from '@/components/zort/PrintSheet'
 import { fmtMoney2 } from '@/lib/format'
 import { QUOTATION_DETAIL_STATUS, zortWord } from '@/lib/zort-words'
 
@@ -94,7 +94,8 @@ function Inner() {
   const named = !!d && 'amount' in d
   /* 🖨 ใบพิมพ์ (ซ่อนบนจอ) — บรรทัดแบบจอ ZORT ถ้ามี ไม่งั้นบรรทัดดิบ · ตัวเลขไม่รู้ = '—' */
   /* ท่อไม่ส่งบรรทัดเลย (null) = ไม่รู้ ⇒ ปิดปุ่มพิมพ์ ไม่พิมพ์ใบเปล่าที่อ่านว่า "ไม่มีสินค้า" */
-  const บรรทัดพิมพ์ = !d ? null : Array.isArray(d.displayLines) ? d.displayLines : Array.isArray(d.lines) ? d.lines : null
+  /* ตรวจ 01:01 P3: เลือกแหล่งบรรทัดเงื่อนไขเดียวกับตารางบนจอ (โหมด ZORT + displayLines เป็นอาร์เรย์ → displayLines ไม่งั้น lines) */
+  const บรรทัดพิมพ์ = !d ? null : เหมือนZORT && Array.isArray(d.displayLines) ? d.displayLines : Array.isArray(d.lines) ? d.lines : null
   const แถวพิมพ์ = (บรรทัดพิมพ์ ?? []).map((l) => ({ // coerce-ok: null แล้วไม่ได้พิมพ์ (PrintSheet ไม่ถูกวาด + ปุ่มปิดพร้อมเหตุ)
     sku: l.sku ?? null, name: l.name ?? null, unit: l.unit ?? null,
     qty: typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH') : '—',
@@ -102,8 +103,9 @@ function Inner() {
   }))
   return (
     <>
+    {!(d && !wrongLevel && บรรทัดพิมพ์ !== null) && <PrintBlocked เหตุ={loading ? 'กำลังอ่านใบ' : !d ? 'อ่านใบไม่สำเร็จ' : wrongLevel ? 'ข้อมูลใบจากท่อผิดชั้น' : 'ท่อไม่ส่งบรรทัดสินค้ามา (ไม่รู้ ≠ ไม่มีสินค้า)'} />}
     {d && !wrongLevel && บรรทัดพิมพ์ !== null && (
-      <PrintSheet title="ใบเสนอราคา" number={d.number ?? ''} date={d.date ? thaiDate(d.date, 'เต็ม') : ''}
+      <PrintSheet สถานะ={d.status ? zortWord(QUOTATION_DETAIL_STATUS, d.status).text || d.status : ''} ยกเลิก={d.status === 'Voided'} title="ใบเสนอราคา" number={d.number ?? ''} date={d.date ? thaiDate(d.date, 'เต็ม') : ''}
         party={[['ลูกค้า', d.customer ?? '']]} rows={แถวพิมพ์} money
         totals={named ? [['ส่วนลด', fmtMoney2(d.discountAmount ?? null)], ['ค่าส่ง', fmtMoney2(d.shippingAmount ?? null)], ['ภาษีมูลค่าเพิ่ม', fmtMoney2(d.vatAmount ?? null)], ['มูลค่ารวมสุทธิ', fmtMoney2(d.amount ?? null)]] : [['มูลค่ารวมสุทธิ', '—']]} />
     )}

@@ -89,14 +89,17 @@ thead th {
   header,
   nav,
   aside,
-  footer,
-  .fixed,
   .no-print {
     display: none !important;
   }
   /* 🖨 8 ธ.ค. 2569 (PrintSheet ใบเสนอราคา/ใบโอน): ท้ายเว็บ · ปุ่มลอย (แชท/ⓘ/Task Manager = .fixed) ไม่ควรกินกระดาษ
-     และพื้นที่เว้นให้เมนูซ้าย (ml ของ main) ซ่อนเมนูแล้วต้องคืน ไม่งั้นใบพิมพ์เบียดขวา 200px */
-  main {
+     และพื้นที่เว้นให้เมนูซ้าย (ml ของ main) ซ่อนเมนูแล้วต้องคืน ไม่งั้นใบพิมพ์เบียดขวา 200px
+     ⚠️ ตรวจ 01:01 P2: จำกัดเฉพาะหน้าที่มี .print-sheet — หน้าพิมพ์อื่น (modal fixed · <footer> ท้ายใบ · padding ของ main) ไม่โดนด้วย */
+  body:has(.print-sheet) footer,
+  body:has(.print-sheet) .fixed {
+    display: none !important;
+  }
+  body:has(.print-sheet) main {
     margin-left: 0 !important;
     padding: 0 !important;
   }
