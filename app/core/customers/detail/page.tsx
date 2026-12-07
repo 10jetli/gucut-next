@@ -295,8 +295,8 @@ function Inner() {
           {/* ── ข้อมูลติดต่อ ── */}
           <section className={DL_CARD}>
             {เหมือนZORT ? (
-              <span aria-hidden className={`block ${เหมือนZORT ? 'w-[62px] h-[62px]' : 'w-[80px] h-[80px]'} rounded-full bg-[#dee2e6] overflow-hidden mb-8`}>{/* ภาพปล่อย POST 7 ธ.ค.: รูปโปรไฟล์ ZORT ~62 */}
-                <svg viewBox="0 0 80 80" width="80" height="80"><circle cx="40" cy="31" r="15" fill="#fff" /><path d="M14 72c3-15 13-23 26-23s23 8 26 23z" fill="#fff" /></svg>
+              <span aria-hidden className={`block w-[62px] h-[62px] rounded-full bg-[#dee2e6] overflow-hidden mb-8`}>{/* ภาพปล่อย POST 7 ธ.ค.: รูปโปรไฟล์ ZORT ~62 */}
+                <svg viewBox="0 0 80 80" width="100%" height="100%">{/* ผู้ตรวจ 2038 #1: ย่อตามกรอบ ไม่ถูกตัด */}<circle cx="40" cy="31" r="15" fill="#fff" /><path d="M14 72c3-15 13-23 26-23s23 8 26 23z" fill="#fff" /></svg>
               </span>
             ) : <h2 className="mb-2 font-['Boon',sans-serif] text-[14px] font-medium text-[#3e3e3e]">ข้อมูลติดต่อ</h2>}
             {c && เหมือนZORT ? (
@@ -357,7 +357,7 @@ function Inner() {
             const หมวด = tab === 'หมวดหมู่'
             const ดิบ: { key: string; ป้าย: string; amount: number | undefined }[] = หมวด
               ? (d?.products?.byCategory ?? []).map((r, i) => ({ key: `${r.category ?? i}`, ป้าย: r.category || 'ไม่มีหมวดหมู่', amount: r.amount }))
-              : (d?.products?.rows ?? []).map((r, i) => ({ key: `${r.sku ?? i}`, ป้าย: (r.name && r.sku && r.name.startsWith(r.sku) ? r.name : `${r.sku ?? ''} ${r.name ?? ''}`.trim()) || '—', amount: r.amount })) /* ชื่อจากท่อมีรหัสนำหน้าอยู่แล้ว ⇒ ไม่ต่อซ้ำ */
+              : (d?.products?.rows ?? []).map((r, i) => ({ key: `${r.sku ?? i}`, ป้าย: (r.name && r.sku && (r.name === r.sku || r.name.startsWith(`${r.sku} `)) ? r.name : `${r.sku ?? ''} ${r.name ?? ''}`.trim()) || '—', amount: r.amount })) // coerce-ok: ท่อไม่ส่งแถว = วงไม่วาด มีข้อความแยก · ชื่อมีรหัส+เว้นวรรคนำหน้าแล้ว ⇒ ไม่ต่อซ้ำ (ผู้ตรวจ 2038 #3)
             const ไม่รู้ยอด = ดิบ.filter((r) => typeof r.amount !== 'number').length
             const ไม่บวก = ดิบ.filter((r) => typeof r.amount === 'number' && (r.amount as number) <= 0).length /* ตรวจ 23:03 P3: ยอด ≤ 0 (คืนของ) บอก ไม่หายเงียบ */
             const rows = ดิบ.filter((r) => typeof r.amount === 'number' && (r.amount as number) > 0).sort((a, b) => (b.amount as number) - (a.amount as number))
@@ -412,7 +412,7 @@ function Inner() {
                     <th className="px-2 font-semibold">วันที่</th><th className="px-2 font-semibold text-right">มูลค่า</th><th className="px-2 font-semibold text-center">สถานะ</th><th className="px-2 pr-5 font-semibold text-center">การชำระเงิน</th>
                   </tr></thead>
                   <tbody>
-                    {แถว.length === 0 && <tr><td colSpan={7} className="py-6 text-center text-[12.5px] text-gray-500">{masked ? 'ดูประวัติไม่ได้เพราะชื่อถูกปิดบัง' : !o || d?.purchases === null || (typeof o.count === 'number' && o.count > 0) ? 'ยังอ่านรายการไม่ครบ — ไม่ได้แปลว่าไม่มีรายการ' : 'ยังไม่มีรายการที่จับคู่กับผู้ติดต่อนี้'}</td></tr>}{/* ผู้ตรวจ 1938 #2: ไม่รู้ ≠ ไม่มี */}
+                    {แถว.length === 0 && <tr><td colSpan={7} className="py-6 text-center text-[12.5px] text-gray-500">{masked ? 'ดูประวัติไม่ได้เพราะชื่อถูกปิดบัง' : o?.count === 0 && d?.purchases?.count === 0 ? 'ยังไม่มีรายการที่จับคู่กับผู้ติดต่อนี้' : 'ยังอ่านรายการไม่ครบ — ไม่ได้แปลว่าไม่มีรายการ'}</td></tr>}{/* ผู้ตรวจ 1938 #2: ไม่รู้ ≠ ไม่มี */}
                     {แถว.map((r, i) => (
                       <tr key={`${r.ชนิด}-${r.เลข ?? i}`} className="h-[44px] even:bg-[#f8f9fa]">
                         <td className="pl-5 text-[12px]">{i + 1}</td>
