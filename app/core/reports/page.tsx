@@ -778,10 +778,10 @@ export default function CoreProductReportPage() {
                       className="text-[12px] text-[#4165ed] hover:underline">{เปิดสต็อกต้องดู ? 'ซ่อนสต็อกที่ต้องดู' : 'สต็อกที่ต้องดู ▾'}</button>
                   )}
                 </div>
-                <select disabled title="ZORT สลับ สินค้าใกล้หมด/สินค้าหมด ได้ — ของเรายังมีแบบเดียว" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[216px]">
+                <select disabled title="ZORT สลับ สินค้าใกล้หมด/สินค้าหมด ได้ — ของเรายังมีแบบเดียว" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px] disabled:opacity-100 disabled:text-[#3e3e3e] cursor-not-allowed">
                   <option>สินค้าใกล้หมด</option>
                 </select>
-                <select disabled title="ตัวกรองคลังยังไม่ทำ — ตัวเลขเป็นรวมทุกคลัง" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[216px]">
+                <select disabled title="ตัวกรองคลังยังไม่ทำ — ตัวเลขเป็นรวมทุกคลัง" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px] disabled:opacity-100 disabled:text-[#3e3e3e] cursor-not-allowed">
                   <option>ทั้งหมด</option>
                 </select>
               </div>
@@ -792,7 +792,7 @@ export default function CoreProductReportPage() {
                     <tr className="h-[44px] text-[#337ab7]">
                       <th className="text-left pl-2 font-semibold w-[185px]">รหัสสินค้า</th>
                       <th className="text-left px-2 font-semibold">สินค้า</th>
-                      <th className="text-right pr-5 font-semibold">จำนวนคงเหลือ</th>
+                      <th className="text-right pr-2 font-semibold">จำนวนคงเหลือ</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -805,7 +805,7 @@ export default function CoreProductReportPage() {
                           {r.sku ? <Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{r.name}</Link> : r.name}
                           {r.category && <span className="block text-[11.5px] font-semibold text-[#3e3e3e]">หมวดหมู่: {r.category}</span>}
                         </td>
-                        <td className="pr-5 py-2 text-right align-top">{fmtNum(r.onhand)}</td>
+                        <td className="pr-2 py-2 text-right align-top">{fmtNum(r.onhand)}</td>
                       </tr>
                     ))}
                   </tbody>

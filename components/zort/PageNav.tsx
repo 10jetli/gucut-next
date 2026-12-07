@@ -105,7 +105,8 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
 
   if (เหมือนZORT && ผังZORT) return (
     <div className="flex w-full items-center justify-between gap-3">
-      <div className="flex flex-wrap items-center gap-1">
+      {/* ผังรายงาน (ภาพ ZORT 7 ธ.ค.): ปุ่มห่าง 9 · ... ห่างข้างละ 11 · ปุ่มกว้าง 25 สูง 29 */}
+      <div className={`flex flex-wrap items-center ${ผังรายงาน ? 'gap-[7px] [&>button]:!px-[8.5px] [&>button]:!py-[8px] [&>span]:px-[3px] [&>span]:!text-[13px] [&>span]:font-semibold' : 'gap-1'}`}>
         {/* ZORT: 0 รายการ = ไม่มีปุ่มเลขหน้าเลย (จอ /ZDocument/list · /MarketplaceProduct ว่าง 1 ธ.ค.) */}
         {last !== null && total !== 0 && (ผังรายงาน ? pagesรายงาน(cur, last, total as number, perPage) : pagesZORT(cur, last)).map((p, i) => (
           p === '…'
