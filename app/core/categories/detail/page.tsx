@@ -195,7 +195,7 @@ function Inner() {
     <div className="p-4 md:p-6">
       <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-1" : 'text-[12.5px] mb-2'}><Link href="/core/categories" className="text-[#337ab7] hover:underline">‹ หมวดหมู่</Link></p>
       <PageHead
-        title={เหมือนZORT ? <span className="text-[#337ab7]">{catName || '—'}</span> : (catName || '—')} /* 📐 ZORT: ชื่อหมวดเป็นลิงก์สีน้ำเงิน 30/500 #337ab7 (วัด DOM 19 ต.ค. 2569) */
+        title={เหมือนZORT ? (catName ? <Link href={`/core/stock?category=${encodeURIComponent(catName)}`} title="เปิดสินค้าในหมวดนี้ที่จอสินค้า" className="text-[#337ab7] hover:underline">{catName}</Link> : <span className="text-[#337ab7]">—</span>) : (catName || '—')} /* 📐 ZORT: ชื่อหมวดเป็นลิงก์สีน้ำเงิน 30/500 #337ab7 (วัด DOM 19 ต.ค. 2569) */
         summary={<span className="text-gray-500">รายละเอียดหมวดหมู่</span>}
         actions={เหมือนZORT ? undefined :
           <div className="flex items-center gap-2">
@@ -221,7 +221,7 @@ function Inner() {
           <span title="ยังทำไม่ได้ — ลบหมวดต้องทำใน ZORT" className={`${DETAIL_BTN_OFF} inline-flex items-center gap-1`}>
             <IconTrash />ลบ
           </span>
-          <Link href={`/core/stock?category=${encodeURIComponent(catName)}`} className={`${DETAIL_BTN} font-['Kanit',sans-serif]`}>เปิดในจอสินค้า</Link>
+          {!เหมือนZORT && <Link href={`/core/stock?category=${encodeURIComponent(catName)}`} className={`${DETAIL_BTN} font-['Kanit',sans-serif]`}>เปิดในจอสินค้า</Link>}{/* CEO ใบ 1207-041648: โหมด ZORT ย้ายเข้าลิงก์ที่ชื่อหมวด (หัวจอ) แทนปุ่มแยก — ความสามารถยังอยู่ */}
         </div>
       )}
       {error && <ErrorBox title={isSkip(error) ? 'ยังทำงานส่วนนี้ต่อไม่ได้' : 'เปิดหมวดนี้ไม่ได้'}>{error}</ErrorBox>}
