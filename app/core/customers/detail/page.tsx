@@ -357,7 +357,7 @@ function Inner() {
             const หมวด = tab === 'หมวดหมู่'
             const ดิบ: { key: string; ป้าย: string; amount: number | undefined }[] = หมวด
               ? (d?.products?.byCategory ?? []).map((r, i) => ({ key: `${r.category ?? i}`, ป้าย: r.category || 'ไม่มีหมวดหมู่', amount: r.amount }))
-              : (d?.products?.rows ?? []).map((r, i) => ({ key: `${r.sku ?? i}`, ป้าย: `${r.sku ?? ''} ${r.name ?? ''}`.trim() || '—', amount: r.amount }))
+              : (d?.products?.rows ?? []).map((r, i) => ({ key: `${r.sku ?? i}`, ป้าย: (r.name && r.sku && r.name.startsWith(r.sku) ? r.name : `${r.sku ?? ''} ${r.name ?? ''}`.trim()) || '—', amount: r.amount })) /* ชื่อจากท่อมีรหัสนำหน้าอยู่แล้ว ⇒ ไม่ต่อซ้ำ */
             const ไม่รู้ยอด = ดิบ.filter((r) => typeof r.amount !== 'number').length
             const ไม่บวก = ดิบ.filter((r) => typeof r.amount === 'number' && (r.amount as number) <= 0).length /* ตรวจ 23:03 P3: ยอด ≤ 0 (คืนของ) บอก ไม่หายเงียบ */
             const rows = ดิบ.filter((r) => typeof r.amount === 'number' && (r.amount as number) > 0).sort((a, b) => (b.amount as number) - (a.amount as number))
