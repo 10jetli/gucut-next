@@ -33,6 +33,7 @@ import ZortPie from '@/components/zort/ZortPie'
 import { IconEdit, IconTrash } from '@/components/zort/ButtonIcons'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortKpiCards from '@/components/zort/ZortKpiCards'
+import PageNav from '@/components/zort/PageNav'
 import { ลิงก์ใบขาย, ลิงก์ใบของลูกค้า } from '@/lib/sale-link'
 
 interface Order {
@@ -109,6 +110,7 @@ function Inner() {
   const [d, setD] = useState<Resp | null>(null)
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState<'สินค้า' | 'หมวดหมู่'>('สินค้า')
+  const [หน้าสินค้า, setหน้าสินค้า] = useState(0)
   const [error, setError] = useState('')
 
   const masked = key.includes('*')
@@ -380,7 +382,7 @@ function Inner() {
 
             {/* 🧺 ยอดขายรายสินค้า — กล่องเดียวกับ "ยอดขาย · รายสินค้า" ของ ZORT
                 ⚠️ ท่อส่งมา 20 อันดับแรก ⇒ ต้องเขียนกำกับว่าทั้งหมดมีกี่รายการ ไม่งั้นคนอ่านนึกว่าเท่านี้ */}
-            {d?.products && (d.products.rows?.length ?? 0) > 0 && (
+            {!เหมือนZORT && d?.products && (d.products.rows?.length ?? 0) > 0 && (
               <div className={`mb-3 rounded-md bg-white p-5 ${เหมือนZORT ? 'order-3 mt-6 border-t border-[#e9ecef] pt-6' : ''}`}>{/* โหมด ZORT: ตาราง "ยอดขาย รายสินค้า" อยู่ใต้ตารางรายการแบบ ZORT */}
                 <div className="mb-1.5 flex flex-wrap items-baseline gap-2">
                   {/* แท็บเดียวกับ ZORT (รายสินค้า · รายหมวดหมู่) — ทั้งสองแท็บมาจากชุดข้อมูลเดียวกัน
@@ -624,6 +626,70 @@ function Inner() {
             )}
 
           </section>
+
+          {/* 📐 การ์ด "ยอดขาย รายสินค้า" แยกใต้การ์ดรายการ แบบ ZORT /Contact/ContactDetail (ภาพปล่อย POST 7 ธ.ค.):
+                 รหัสสินค้า · สินค้า (หมวดใต้ชื่อ) · จำนวน · ยอดขาย(บาท) · ยอดขาย (%) แถบฟ้า · หน้าละสิบ · Download Excel
+                 ⚠️ ท่อส่งมาแค่ 20 อันดับแรก ⇒ เลขหน้าคิดจากแถวที่มี และบอกในธงเมื่อทั้งหมดมีมากกว่า */}
+          {เหมือนZORT && d?.products && (d.products.rows?.length ?? 0) > 0 && (() => {
+            const แถว = d.products.rows ?? [] // coerce-ok: เงื่อนไขด้านบนยืนยันแล้วว่ามีแถว
+            const รวม = typeof d.products.amount === 'number' && d.products.amount > 0 ? d.products.amount : null
+            return (
+              <section className={`${DL_CARD} md:col-span-2 !p-0`}>
+                <div className="flex flex-wrap items-center gap-3 px-5 min-h-[80px]">
+                  <div className="mr-auto"><ZortCardTitle รูป="▤">ยอดขาย รายสินค้า</ZortCardTitle></div>
+                  <select disabled title="ช่วงเวลาตามที่ท่อส่งมา (ท่อยังไม่รับการเลือกช่วง)" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[150px] disabled:opacity-100 cursor-not-allowed"><option>ย้อนหลัง 3 เดือน</option></select>
+                  <input disabled placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#ced4da] px-4 text-[13px] bg-white" />
+                </div>
+                <table className="w-full text-[14px] text-[#3e3e3e]">
+                  <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#337ab7]">
+                    <th className="text-left pl-2 font-semibold w-[110px]">รหัสสินค้า</th><th className="text-left px-2 font-semibold">สินค้า</th>
+                    <th className="text-right px-2 font-semibold">จำนวน</th><th className="text-right px-2 font-semibold">ยอดขาย(บาท)</th>
+                    <th className="text-left pl-2 pr-5 font-semibold w-[112px] text-[#3e3e3e]">ยอดขาย (%)</th>
+                  </tr></thead>
+                  <tbody>
+                    {แถว.slice(หน้าสินค้า, หน้าสินค้า + 10).map((r, i) => {
+                      const ส่วน = รวม !== null && typeof r.amount === 'number' ? (r.amount / รวม) * 100 : null
+                      return (
+                        <tr key={`${r.sku ?? i}`} className="h-[56px] even:bg-[#f8f9fa]">
+                          <td className="pl-2 text-[#337ab7] align-top pt-2" data-zone="ค่าตารางยอดขายรายสินค้า — ข้อมูล (POST · CEO 1206-152400)">{r.sku ?? '—'}</td>
+                          <td className="px-2 align-top pt-2" data-zone="ค่าตารางยอดขายรายสินค้า — ข้อมูล (POST · CEO 1206-152400)"><span className="text-[#337ab7]">{r.name ?? '—'}</span>{/* ชื่อจากท่อมีรหัสนำหน้าอยู่แล้ว (แบบ ZORT) */}</td>
+                          <td className="px-2 text-right align-top pt-2" data-zone="ค่าตารางยอดขายรายสินค้า — ข้อมูล (POST · CEO 1206-152400)">{baht(r.qty)}</td>
+                          <td className="px-2 text-right align-top pt-2" data-zone="ค่าตารางยอดขายรายสินค้า — ข้อมูล (POST · CEO 1206-152400)">{baht(r.amount)}</td>
+                          <td className="pl-2 pr-5 align-top pt-2" data-zone="ค่าตารางยอดขายรายสินค้า — ข้อมูล (POST · CEO 1206-152400)">
+                            {ส่วน === null ? <span className="text-gray-300">—</span> : (
+                              <span className="relative inline-flex items-center h-[24px] text-[11.5px]">
+                                <span aria-hidden className="absolute left-0 top-0 h-full rounded-[3px] bg-[#9ccaf5]" style={{ width: `${Math.max(4, Math.min(100, ส่วน))}px` }} />
+                                <span className="relative pl-[3px]">{+ส่วน.toFixed(2)}%</span>
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+                <div className="flex items-center gap-3 px-5 py-[22px]">
+                  <div className="min-w-0 flex-1">
+                    <PageNav ผังZORT ผังรายงาน offset={หน้าสินค้า} perPage={10} total={แถว.length} rowsOnPage={Math.min(10, แถว.length - หน้าสินค้า)} onGo={setหน้าสินค้า} />
+                  </div>
+                  {typeof d.products.count === 'number' && d.products.count > แถว.length && (
+                    <span className="text-[11.5px] text-amber-700 cursor-help" title={`ท่อส่งมา ${แถว.length} อันดับแรกตามมูลค่า จากทั้งหมด ${d.products.count} รายการ · รวม ${baht(d.products.amount)} บาท${d.products.scope ? ` · ${d.products.scope}` : ''}`}>⚠️ แสดงอันดับแรกเท่านั้น ⓘ</span>
+                  )}
+                  {typeof d.products.ordersAmount === 'number' && Math.round(d.products.ordersAmount) !== Math.round(d.products.amount ?? 0) && (
+                    <span className="text-[11.5px] text-amber-700 cursor-help" title={`ผลรวมรายสินค้า ${baht(d.products.amount)} ไม่เท่ากับยอดรวมใบที่ชำระครบ ${baht(d.products.ordersAmount)}${d.products.diffNote ? ` — ${d.products.diffNote}` : ''}`}>⚠️ ยอดรายสินค้า ≠ ยอดใบ ⓘ</span>
+                  )}
+                  <ExportButton label="Download Excel" spec={{
+                    filename: `ยอดขายรายสินค้า-${d?.name ?? ''}`,
+                    title: `ยอดขายรายสินค้า ${d?.name ?? ''}`,
+                    scope: d.products.scope ?? 'ตามที่ท่อส่งมา',
+                    fetchPage: async () => ({ rows: แถว, total: typeof d.products?.count === 'number' ? d.products.count : null, done: true }),
+                    header: ['รหัสสินค้า', 'สินค้า', 'จำนวน', 'ยอดขาย(บาท)'],
+                    toRow: (r) => [r.sku ?? null, r.name ?? null, typeof r.qty === 'number' ? r.qty : null, typeof r.amount === 'number' ? r.amount : null],
+                  }} />
+                </div>
+              </section>
+            )
+          })()}
         </div>
         {/* โหมดเหมือน ZORT: กล่องพับที่ย้ายลงมาจากใต้การ์ดเงิน (เนื้อเดิมครบ ไม่ลบ) */}
         {เหมือนZORT && (
