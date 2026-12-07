@@ -60,7 +60,7 @@ function กล่องย่อย({ หัว: ชื่อหัว, แถ�
  *  ไม่เต็ม/ไม่รู้ = ไม่เลือกอะไรเลย (ไม่เดาว่าสิทธิ์เราเท่ากับช่องไหนของ ZORT) */
 export default function RoleFormZ({ หัวเรื่อง, ชื่อสิทธิ์ = '', เต็ม, เหตุ, ค่าตั้งต้นไม่มี, ดูปิด = true }: { หัวเรื่อง: string; ชื่อสิทธิ์?: string; เต็ม?: boolean; เหตุ: string; ค่าตั้งต้นไม่มี?: boolean; ดูปิด?: boolean }) {
   return (
-    <div className="pb-10 pt-[22px] pl-[24px]" title={เหตุ}>{/* DOM ZORT: หัว x230 y83 · การ์ด x230 · เนื้อใน x266 */}
+    <div className={`${ค่าตั้งต้นไม่มี ? 'pb-[33px]' : 'pb-10'} pt-[22px] pl-[24px]`} title={เหตุ}>{/* DOM ZORT: หัว x230 y83 · การ์ด x230 · เนื้อใน x266 */}
       <Link href="/core/settings-roles" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ สิทธิ์การใช้งาน</Link>
       <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">{หัวเรื่อง}</h1>
       {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
@@ -95,7 +95,7 @@ export default function RoleFormZ({ หัวเรื่อง, ชื่อส
             })}
           </div>
           <button type="button" disabled title={เหตุ}
-            className={`ml-[207px] mt-[10px] w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed ${ดูปิด ? 'opacity-60' : ''}`}>บันทึก</button>
+            className={`ml-[207px] ${ค่าตั้งต้นไม่มี ? 'mt-[20px]' : 'mt-[10px]'} w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed ${ดูปิด ? 'opacity-60' : ''}`}>บันทึก</button>
         </div>
       </div>
     </div>
