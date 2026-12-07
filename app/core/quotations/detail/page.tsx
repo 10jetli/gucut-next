@@ -105,7 +105,7 @@ function Inner() {
     <>
     {!(d && !wrongLevel && บรรทัดพิมพ์ !== null) && <PrintBlocked เหตุ={loading ? 'กำลังอ่านใบ' : !d ? 'อ่านใบไม่สำเร็จ' : wrongLevel ? 'ข้อมูลใบจากท่อผิดชั้น' : 'ท่อไม่ส่งบรรทัดสินค้ามา (ไม่รู้ ≠ ไม่มีสินค้า)'} />}
     {d && !wrongLevel && บรรทัดพิมพ์ !== null && (
-      <PrintSheet สถานะ={d.status ? zortWord(QUOTATION_DETAIL_STATUS, d.status).text || d.status : ''} ยกเลิก={d.status === 'Voided'} title="ใบเสนอราคา" number={d.number ?? ''} date={d.date ? thaiDate(d.date, 'เต็ม') : ''}
+      <PrintSheet สถานะ={d.status ? zortWord(QUOTATION_DETAIL_STATUS, d.status).text || d.status : ''} ยกเลิก={String(d.status ?? '').trim().toLowerCase() === 'voided'} title="ใบเสนอราคา" number={d.number ?? ''} date={d.date ? thaiDate(d.date, 'เต็ม') : ''}
         party={[['ลูกค้า', d.customer ?? '']]} rows={แถวพิมพ์} money
         totals={named ? [['ส่วนลด', fmtMoney2(d.discountAmount ?? null)], ['ค่าส่ง', fmtMoney2(d.shippingAmount ?? null)], ['ภาษีมูลค่าเพิ่ม', fmtMoney2(d.vatAmount ?? null)], ['มูลค่ารวมสุทธิ', fmtMoney2(d.amount ?? null)]] : [['มูลค่ารวมสุทธิ', '—']]} />
     )}
