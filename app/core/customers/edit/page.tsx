@@ -43,7 +43,7 @@ function เนื้อ() {
   const v = (k: string) => (c && c[k] != null ? String(c[k]) : '')
   const กลับ = `/core/customers/detail?${sp.get('id') ? `id=${encodeURIComponent(sp.get('id')!)}` : `name=${encodeURIComponent(key)}`}`
   return (
-    <div className="pt-[22px] pl-[24px] pr-[30px] pb-[28px]" title={เหตุ}>{/* ภาพ ZORT: การ์ด→ท้ายเว็บ 64 */}
+    <div className="pt-[22px] pl-[24px] pr-[24px] pb-[28px]" title={เหตุ}>{/* ภาพ ZORT: การ์ด→ท้ายเว็บ 64 */}
       <Link href={กลับ} className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ ผู้ติดต่อ</Link>
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">แก้ไขผู้ติดต่อ</h1>
@@ -73,19 +73,19 @@ function เนื้อ() {
             <แถว ป้าย="ประเภท"><select disabled title={เหตุ} className={`${ช่อง} w-[200px] appearance-auto`}><option>{c === undefined ? 'กำลังโหลด…' : v('type') === 'Undefined' ? 'ไม่ระบุ' : v('type') || '—'}</option>{/* ZORT แสดงค่า Undefined เป็น ไม่ระบุ (ภาพ ced.png) — แปลงเฉพาะค่านี้ */}</select></แถว>
             <แถว ป้าย="รหัส" ต้องมี><input disabled readOnly value={v('code')} title={เหตุ} className={`${ช่อง} w-[200px]`} /></แถว>
             <แถว ป้าย="ชื่อ" ต้องมี><input disabled readOnly value={v('name') || (c ? sp.get('name') ?? '' : '')} /* ตรวจ 00:43 P3: ไม่เอา id มาโชว์เป็นชื่อ */ title={เหตุ} className={`${ช่อง} w-[200px]`} /></แถว>
-            <แถว ป้าย="เลขประจำตัวผู้เสียภาษี" สูง={77}><input disabled readOnly value={v('tax_id')} title={เหตุ} className={`${ช่อง} w-full max-w-[379px]`} /></แถว>
-            <แถว ป้าย="ชื่อสาขา"><input disabled readOnly value={v('branch_name')} title={เหตุ} className={`${ช่อง} w-full max-w-[379px]`} /></แถว>
-            <แถว ป้าย="เลขที่สาขา"><input disabled readOnly value={v('branch_no')} title={เหตุ} className={`${ช่อง} w-full max-w-[379px]`} /></แถว>
-            <แถว ป้าย="คำอธิบาย" สูง={110}><textarea disabled readOnly value="" title="ท่อไม่ส่งคำอธิบาย" className="w-full max-w-[379px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 pt-[14px] pb-2 text-[13px] cursor-not-allowed" /></แถว>
+            <แถว ป้าย="เลขประจำตัวผู้เสียภาษี" สูง={77}><input disabled readOnly value={v('tax_id')} title={เหตุ} className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
+            <แถว ป้าย="ชื่อสาขา"><input disabled readOnly value={v('branch_name')} title={เหตุ} className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
+            <แถว ป้าย="เลขที่สาขา"><input disabled readOnly value={v('branch_no')} title={เหตุ} className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
+            <แถว ป้าย="คำอธิบาย" สูง={110}><textarea disabled readOnly value="" title="ท่อไม่ส่งคำอธิบาย" className="w-full max-w-[385px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 pt-[14px] pb-2 text-[13px] cursor-not-allowed" /></แถว>
             <แถว ป้าย="Tag ผู้ติดต่อ" สูง={88}>
               <input disabled readOnly value="" title="ท่อไม่ส่ง Tag" className={`${ช่อง} w-full max-w-[312px]`} />
               <p className="mt-[6px] text-[12px] text-[#868e96]">ใช้แบ่งประเภทของผู้ติดต่อ เพื่อเพิ่มประสิทธิภาพในการค้นหาอย่างรวดเร็ว</p>
             </แถว>
-            <แถว ป้าย="เบอร์โทรศัพท์"><input disabled readOnly value={v('phone')} title={เหตุ} className={`${ช่อง} w-full max-w-[379px]`} /></แถว>
-            <แถว ป้าย="เบอร์โทรศัพท์มือถือ" สูง={70}><input disabled readOnly value="" placeholder="—" title="ท่อไม่ส่งเบอร์มือถือแยก" className={`${ช่อง} w-full max-w-[379px]`} /></แถว>
-            <แถว ป้าย="เบอร์โทรสาร"><input disabled readOnly value="" placeholder="—" title="ท่อไม่ส่งเบอร์โทรสาร" className={`${ช่อง} w-full max-w-[379px]`} /></แถว>
-            <แถว ป้าย="อีเมล"><input disabled readOnly value={v('email')} placeholder="you@email.com" title={เหตุ} className={`${ช่อง} w-full max-w-[379px]`} /></แถว>
-            <แถว ป้าย="ที่อยู่" สูง={110}><textarea disabled readOnly value={v('address')} title={เหตุ} className="w-full max-w-[379px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 pt-[14px] pb-2 text-[13px] cursor-not-allowed" /></แถว>
+            <แถว ป้าย="เบอร์โทรศัพท์"><input disabled readOnly value={v('phone')} title={เหตุ} className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
+            <แถว ป้าย="เบอร์โทรศัพท์มือถือ" สูง={70}><input disabled readOnly value="" placeholder="—" title="ท่อไม่ส่งเบอร์มือถือแยก" className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
+            <แถว ป้าย="เบอร์โทรสาร"><input disabled readOnly value="" placeholder="—" title="ท่อไม่ส่งเบอร์โทรสาร" className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
+            <แถว ป้าย="อีเมล"><input disabled readOnly value={v('email')} placeholder="you@email.com" title={เหตุ} className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
+            <แถว ป้าย="ที่อยู่" สูง={110}><textarea disabled readOnly value={v('address')} title={เหตุ} className="w-full max-w-[385px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 pt-[14px] pb-2 text-[13px] cursor-not-allowed" /></แถว>
             <แถว ป้าย="เพศ"><select disabled title="ท่อไม่ส่งเพศ" className={`${ช่อง} w-[200px] appearance-auto`}><option>—</option></select></แถว>
             <แถว ป้าย="วันเกิด">
               <span className="inline-flex">
