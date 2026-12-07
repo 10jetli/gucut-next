@@ -68,12 +68,12 @@ export default function RoleFormZ({ หัวเรื่อง, ชื่อส
       <p data-zone="บรรทัดเตือนแก้จากจอนี้ไม่ได้ (CEO 1206-080900 · 6 ธ.ค.)" className="text-[12px] text-amber-800 mt-1 w-fit">⚠️ {เหตุ}</p>
       <div className="mt-[8px] w-full max-w-[900px] bg-white rounded-[6px] pl-[36px] pr-[25px] pt-[18px] pb-[24px] overflow-x-auto">
         <div className="min-w-[640px]">
-          <หัว รูป="ⓘ">ข้อมูลรายละเอียด</หัว>
+          <div className={ค่าตั้งต้นไม่มี ? '-ml-[13px]' : ''}><หัว รูป="ⓘ">ข้อมูลรายละเอียด</หัว></div>{/* ฟอร์มเพิ่ม: ภาพ ZORT 8 ธ.ค. หัวการ์ดชิดซ้ายกว่าเรา 13 */}
           <div className="flex items-center mt-[17px] h-[40px]">
             <span className="w-[199px] pr-[15px] text-right text-[16px] font-semibold text-[#3e3e3e]">ชื่อสิทธิ์การใช้งาน<span className="text-red-500">*</span></span>
             <input disabled readOnly value={ชื่อสิทธิ์} title={เหตุ} className={`w-[330px] h-[40px] border border-[#ced4da] rounded-[4px] px-3 text-[14px] cursor-not-allowed ${ชื่อสิทธิ์ ? 'bg-[#e9ecef]' : 'bg-white'}`} />
           </div>
-          <div className={ชื่อสิทธิ์ || เต็ม ? 'mt-[31px]' : ค่าตั้งต้นไม่มี ? 'mt-[51px]' : 'mt-[47px]'}>{/* ฟอร์มเพิ่ม: ภาพ ZORT 8 ธ.ค. 02:52 แถวแรก y376 ของเรา y372 */}<หัว รูป="👁">กำหนดสิทธิ์ต่างๆ</หัว></div>
+          <div className={ชื่อสิทธิ์ || เต็ม ? 'mt-[31px]' : ค่าตั้งต้นไม่มี ? 'mt-[51px]' : 'mt-[47px]'}>{/* ฟอร์มเพิ่ม: ภาพ ZORT 8 ธ.ค. 02:52 แถวแรก y376 ของเรา y372 */}<div className={ค่าตั้งต้นไม่มี ? '-ml-[13px]' : ''}><หัว รูป="👁">กำหนดสิทธิ์ต่างๆ</หัว></div></div>
           <div className="mt-0">
             {ผังสิทธิ์ZORT.map((หมวด, i) => {
               const ที่สาม = ตัวเลือกที่สาม[หมวด.ชื่อ]
