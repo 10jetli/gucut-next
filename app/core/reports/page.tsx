@@ -701,6 +701,13 @@ export default function CoreProductReportPage() {
                 </div>
                 {!เรียงจม && dead.sortApplied !== 'lastsold' && <span className="text-[11.5px] text-amber-700">⚠️ ลำดับไม่ใช่วันที่ขายล่าสุด</span>}
                 {q.trim() && <span className="text-[11.5px] text-amber-700">⚠️ ค้นหากรองเฉพาะแถวในหน้านี้</span>}
+                {/* โหมด ZORT: กล่องสรุปใต้การ์ด (ZORT ไม่มี) ย่อเป็นธงในแถวเลขหน้า · คำเตือนขอบเขตประวัติยังเห็น · ตัวเลขสรุปอยู่ใน title */}
+                {dead.historyFrom && (
+                  <span className="text-[11.5px] text-amber-700 cursor-help truncate"
+                    title={`สินค้าจมในช่วงที่เลือก ${fmtNum(dead.total ?? 0)} รหัส${typeof dead.value === 'number' ? ` · มูลค่ารวม ${fmtMoney(dead.value)} บาท (คิดจากราคาขาย ไม่ใช่ต้นทุน)` : ''} · นับจากใบขายที่คลังเงามีตั้งแต่ ${thaiDate(dead.historyFrom)} เท่านั้น — ของที่ขายไปก่อนหน้านั้นระบบมองไม่เห็น จึงอาจมีบางรหัสที่จริง ๆ เคยขายแล้ว`}>
+                    ⚠️ นับจากใบขายตั้งแต่ {thaiDate(dead.historyFrom)} ⓘ
+                  </span>
+                )}
                 {ส่งออกจม}
               </div>
             )}
@@ -730,7 +737,7 @@ export default function CoreProductReportPage() {
             )}
           </Card>
 
-          {dead && (dead.total ?? 0) > 0 && (
+          {!เหมือนZORT && dead && (dead.total ?? 0) > 0 && (
             <div className="text-[12.5px] text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-3.5 py-2.5 mt-2 leading-relaxed">
               สินค้าจมในช่วงที่เลือก <b>{fmtNum(dead.total ?? 0)}</b> รหัส
               {typeof dead.value === 'number' && <> · มูลค่ารวม <b>{fmtMoney(dead.value)}</b> บาท</>}
