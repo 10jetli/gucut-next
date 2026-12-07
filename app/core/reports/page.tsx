@@ -659,13 +659,13 @@ export default function CoreProductReportPage() {
                     />
                   )}
                   {deadRows.map((r) => (
-                    <tr key={r.sku} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
+                    <tr key={r.sku} className={เหมือนZORT ? 'h-[56px] even:bg-[#f8f9fa] hover:bg-[#eef1fa]' : 'border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]'}>
                       <td data-zone={โซนค่าจม} className={`${TD} text-blue-600 whitespace-nowrap`}>{r.sku}</td>
                       <td data-zone={โซนค่าจม} className={TD}>
                         <Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">
                           {r.name || '—'}
                         </Link>
-                        {r.category && <span className="block text-[11.5px] text-gray-400">หมวดหมู่: {r.category}</span>}
+                        {r.category && <span className={`block text-[11.5px] ${เหมือนZORT ? 'font-semibold text-[#3e3e3e]' : 'text-gray-400'}`}>หมวดหมู่: {r.category}</span>}
                       </td>
                       {/* ⚠️ ไม่เคยขายเลย ≠ ขายล่าสุดนานแล้ว — ต้องเขียนต่างกัน
                           ⚠️ และคำว่า "ไม่เคยขาย" แรงเกินกว่าที่เรารู้จริง — เรารู้แค่ว่า
@@ -790,7 +790,7 @@ export default function CoreProductReportPage() {
                 <table className="w-full min-w-[560px] text-[14px] text-[#3e3e3e]">
                   <thead className="bg-[#e8ecef]">
                     <tr className="h-[44px] text-[#337ab7]">
-                      <th className="text-left pl-2 font-semibold">รหัสสินค้า</th>
+                      <th className="text-left pl-2 font-semibold w-[185px]">รหัสสินค้า</th>
                       <th className="text-left px-2 font-semibold">สินค้า</th>
                       <th className="text-right pr-5 font-semibold">จำนวนคงเหลือ</th>
                     </tr>
@@ -799,13 +799,13 @@ export default function CoreProductReportPage() {
                     {ใกล้หมด === null && <tr><td colSpan={3} className="py-6 text-center text-[12.5px] text-gray-500">{ใกล้หมดพลาด ? `ดึงรายการไม่สำเร็จ: ${ใกล้หมดพลาด} — ไม่ได้แปลว่าไม่มีสินค้าใกล้หมด` : 'กำลังโหลด…'}</td></tr>}
                     {ใกล้หมด && ใกล้หมด.length === 0 && <tr><td colSpan={3} className="py-6 text-center text-[12.5px] text-gray-500">ไม่มีสินค้าที่คงเหลือหนึ่งถึงสิบชิ้น</td></tr>}
                     {(ใกล้หมด ?? []).slice(ใกล้หมดหน้า, ใกล้หมดหน้า + 10).map((r) => ( /* coerce-ok: null = กำลังโหลด/พลาด มีแถวบอกเหตุแยกด้านบน */
-                      <tr key={r.zortId} className="h-[56px] border-b border-[#e8ecf8] last:border-0">
-                        <td data-zone={โซนค่าจม} className="pl-2 py-2 h-[56px] text-[#337ab7] whitespace-nowrap align-top">{r.sku ?? '—'}</td>
-                        <td data-zone={โซนค่าจม} className="px-2 py-2 align-top">
+                      <tr key={r.zortId} className="h-[56px] even:bg-[#f8f9fa]">{/* ภาพ 7 ธ.ค.: แถวสลับสี ไม่มีเส้นคั่น */}
+                        <td className="pl-2 py-2 h-[56px] text-[#337ab7] whitespace-nowrap align-top">{r.sku ?? '—'}</td>
+                        <td className="px-2 py-2 align-top">
                           {r.sku ? <Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{r.name}</Link> : r.name}
-                          {r.category && <span className="block text-[11.5px] text-gray-400">หมวดหมู่: {r.category}</span>}
+                          {r.category && <span className="block text-[11.5px] font-semibold text-[#3e3e3e]">หมวดหมู่: {r.category}</span>}
                         </td>
-                        <td data-zone={โซนค่าจม} className="pr-5 py-2 text-right align-top">{fmtNum(r.onhand)}</td>
+                        <td className="pr-5 py-2 text-right align-top">{fmtNum(r.onhand)}</td>
                       </tr>
                     ))}
                   </tbody>
