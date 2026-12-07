@@ -706,9 +706,9 @@ function Inner() {
                 </div>
                 <table className="w-full text-[14px] text-[#3e3e3e]">
                   <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#337ab7]">
-                    <th className="text-left pl-2 font-semibold w-[110px]">{รายหมวด ? '' : 'รหัสสินค้า'}</th><th className="text-left px-2 font-semibold">{รายหมวด ? 'หมวดหมู่' : 'สินค้า'}</th>
+                    <th className="text-left pl-2 font-semibold w-[140px]">{รายหมวด ? '' : 'รหัสสินค้า'}</th><th className="text-left px-2 font-semibold">{รายหมวด ? 'หมวดหมู่' : 'สินค้า'}</th>
                     <th className="text-right px-2 font-semibold">{รายหมวด ? 'จำนวน SKU' : 'จำนวน'}</th><th className="text-right px-2 font-semibold">ยอดขาย(บาท)</th>
-                    <th className="text-left pl-2 pr-5 font-semibold w-[112px] text-[#3e3e3e]">ยอดขาย (%)</th>
+                    <th className="text-left pl-2 pr-5 font-semibold w-[200px] text-[#3e3e3e]">ยอดขาย (%)</th>{/* ภาพ ZORT 7 ธ.ค.: รหัส ~140 · % ~200 */}
                   </tr></thead>
                   <tbody>
                     {แถว.slice(หน้าสินค้า, หน้าสินค้า + 10).map((r, i) => {
