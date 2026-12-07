@@ -1760,7 +1760,7 @@ export default function SalesReportPage() {
                   รหัสสินค้า · สินค้า · จำนวน · ยอดขาย(บาท) · ยอดขาย (%) แถบฟ้า · สิบแถวต่อหน้า · เลขหน้า + Download Excel
                   ตารางคลังเดิม (คำเตือนขอบเขต/ใบไม่รู้คลัง) ย้ายไปการ์ด "ยอดขาย" ด้านบนแล้ว · คำเตือนสองยอดคนละชั้นคงไว้ที่แถวเลขหน้า (โซน) */
             const ยอดฐาน = (() => {
-              const แถว = (whSales ?? []).filter((w) => !whPick || w.code === whPick)
+              const แถว = (whSales ?? []).filter((w) => !whPick || w.code === whPick) // coerce-ok: whSales null ⇒ บรรทัดถัดไปคืน null (ยอดฐานไม่รู้ ⇒ % ขึ้น —)
               const รวม = แถว.reduce((a, w) => a + w.sales, 0)
               return whSales && รวม > 0 ? รวม : null
             })()
@@ -1780,7 +1780,7 @@ export default function SalesReportPage() {
                   <tbody>
                     {whItems === null && !whItemsErr && <tr><td colSpan={5} className="py-6 text-center text-[12.5px] text-gray-400">กำลังโหลด…</td></tr>}
                     {whItems && whItems.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มียอดขายรายสินค้า{whPick ? 'ของคลังที่เลือก' : ''}</td></tr>}
-                    {(whItems ?? []).filter((it) => !คำค้น || `${it.sku} ${it.name}`.toLowerCase().includes(คำค้น)).map((it) => {
+                    {(whItems ?? []).filter((it) => !คำค้น || `${it.sku} ${it.name}`.toLowerCase().includes(คำค้น)).map((it) => { /* coerce-ok: whItems null = กำลังโหลด/พลาด ⇒ มีแถว กำลังโหลด…/ข้อความพลาดแยกอยู่แล้ว */
                       const ส่วน = ยอดฐาน !== null && typeof it.amount === 'number' ? (it.amount / ยอดฐาน) * 100 : null
                       return (
                         <tr key={it.sku} className="h-[41px] even:bg-[#f7f8fa]">

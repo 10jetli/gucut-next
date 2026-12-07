@@ -63,8 +63,8 @@ export default function MkpReconZ() {
       กอง.set(r.statement, s)
     }
     const เวลา = (t: string) => Date.parse(t.split(' - ')[0] ?? '') || 0
-    const [ชื่อ, ชุด] = Array.from(กอง.entries()).sort((a, b) => เวลา(b[0]) - เวลา(a[0]))[0] ?? []
-    return ชื่อ ? { ชื่อ, เลข: Array.from(ชุด ?? []) } : null
+    const [ชื่อ, ชุด] = Array.from(กอง.entries()).sort((a, b) => เวลา(b[0]) - เวลา(a[0]))[0] ?? [] // coerce-ok: ไม่มีรอบ ⇒ ชื่อ undefined ⇒ คืน null (การ์ดขึ้นเหตุว่าง ไม่ใช่ 0)
+    return ชื่อ ? { ชื่อ, เลข: Array.from(ชุด ?? []) } : null // coerce-ok: มีชื่อ = มีชุดเสมอ (สร้างคู่กันใน Map)
   }, [ผล, เลือก])
   const เหตุว่าง = พลาด ? `อ่านข้อมูลไม่สำเร็จ: ${พลาด} — ไม่ได้แปลว่าไม่มี`
     : ผล === null ? 'กำลังโหลด…'
