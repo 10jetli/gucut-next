@@ -230,7 +230,8 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
           {/* 7 ธ.ค. ภาพ ZORT ที่ปล่อย POST อ่านรายงาน (CEO ใบ 1207-060047): การ์ดนี้เป็นตาราง กลุ่ม · จำนวนรายการ · จำนวนรายการขาย · จำนวนรายการรับคืน · ยอดขาย(บาท)
                 จำนวนรายการ = ขาย − รับคืน (ZORT 1,845 − 90 = 1,755) · ไม่รู้รับคืน ⇒ ขีด ไม่ใช่ 0 · แถวเฉพาะกลุ่มที่มีรายการ */}
           <div className="-mx-5 mt-[7px] overflow-x-auto">
-            <table className="w-full text-[14px] text-[#3e3e3e] font-['Boon',sans-serif]">{/* ZORT จัดความกว้างคอลัมน์ตามเนื้อหา (แต่ละแท็บไม่เท่ากัน) ⇒ ใช้ตารางปกติ */}
+            <table className={`w-full text-[14px] text-[#3e3e3e] font-['Boon',sans-serif] ${แกน !== 'warehouse' ? 'table-fixed' : ''}`}>{/* ZORT จัดความกว้างคอลัมน์ตามเนื้อหา (แต่ละแท็บไม่เท่ากัน) ⇒ ใช้ตารางปกติ */}
+              {แกน !== 'warehouse' && <colgroup><col style={{ width: 155 }} /><col style={{ width: 103 }} /><col style={{ width: 107 }} /><col style={{ width: 112 }} /><col /></colgroup>}{/* ภาพ ZORT ช่องทาง 7 ธ.ค.: ขอบขวาค่า 258/365/477/582 */}
               <thead className="bg-[#e8ecef]"><tr className="h-[64px] align-middle">
                 <th className="pl-2 text-left font-semibold text-[#337ab7]">{แกน === 'warehouse' ? 'คลัง/สาขา' : กรอง ? 'Marketplace' : 'ช่องทางการขาย'}</th>
                 <th className="text-right font-semibold px-2 whitespace-nowrap">จำนวนรายการ</th>
