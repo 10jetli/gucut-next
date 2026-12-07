@@ -271,7 +271,7 @@ export default function NewProductPage() {
                 <span className="text-[11px] leading-[13px] text-gray-500 whitespace-nowrap">≤20 แท็ก</span></span></แถวZ>
           </div>
           <div>
-            <div className="grid grid-cols-4 w-[412px] max-w-full gap-[4px] xl:mt-[50px]" aria-label="รูปสินค้า (อัปตอนสร้างยังไม่ได้)">{/* 5 ธ.ค. DOM ZORT: ช่อง 100×100 + ป้าย 17 · ห่างแถว 121 */}{/* ภาพ 29 พ.ย.: ช่องรูป 100×114 · ห่าง 4 */}
+            <div className="grid grid-cols-4 w-[412px] max-w-full gap-[4px] xl:mt-[43px]" aria-label="รูปสินค้า (อัปตอนสร้างยังไม่ได้)">{/* 5 ธ.ค. DOM ZORT: ช่อง 100×100 + ป้าย 17 · ห่างแถว 121 */}{/* ภาพ 29 พ.ย.: ช่องรูป 100×114 · ห่าง 4 */}
               {['รูปสินค้าหลัก', 'รูปภาพ 1', 'รูปภาพ 2', 'รูปภาพ 3', 'รูปภาพ 4', 'รูปภาพ 5', 'รูปภาพ 6', 'รูปภาพ 7', 'รูปภาพ 8'].map((t) => (
                 <div key={t} title="อัปรูปตอนสร้างยังไม่ได้ — ใส่ทีหลังที่จอแก้สินค้า" className="h-[117px] flex flex-col border border-[#dee2e6] bg-[#f8f9fa] text-center cursor-not-allowed">
                   <div className="flex-1 grid place-items-center text-[#868e96] text-[26px]">⊕</div>
