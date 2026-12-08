@@ -42,6 +42,9 @@ interface Row {
   zortId?: string | null
   /** false = แถวที่ไม่อยู่บนจอ ZORT (ถังรวม) */
   onZortScreen?: boolean
+  /** ดาว/ลำดับจากจอ ZORT (ท่อ 3d8e956a ใบ 1208-181054 · อ่านจากภาพถ่ายคู่) — null = ไม่รู้ ห้ามวาดดาว/ห้ามเดาลำดับ */
+  favorite?: boolean | null
+  zortOrder?: number | null
 
   name: string
   skus: number
@@ -150,6 +153,9 @@ export default function CoreCategoriesPage() {
     const บนจอ = ลำดับ.filter((r) => r.onZortScreen !== false && !(r.onZortScreen === undefined && r.name?.includes('ยังไม่ได้จัดหมวด')))
     if (เรียง?.sort === 'name') return บนจอ
     return [...บนจอ].sort((a, b) => {
+      /* ใบ 1208-181054: มีลำดับจากจอ ZORT (zortOrder) ⇒ ใช้ก่อน · ไม่มี = ต่อท้ายตาม zortId เดิม */
+      const oa = typeof a.zortOrder === 'number' ? a.zortOrder : null, ob = typeof b.zortOrder === 'number' ? b.zortOrder : null
+      if (oa !== null || ob !== null) { if (oa === null) return 1; if (ob === null) return -1; if (oa !== ob) return oa - ob }
       const x = Number(a.zortId), y = Number(b.zortId)
       if (Number.isFinite(x) && Number.isFinite(y)) return x - y
       return Number.isFinite(x) ? -1 : Number.isFinite(y) ? 1 : 0
@@ -413,6 +419,7 @@ export default function CoreCategoriesPage() {
                       {/* กดชื่อหมวด → จอสินค้ากรองหมวดนั้น (ZORT กดได้ ของเราต้องกดได้ —
                           เจ้าของร้านจับได้ 8 ก.ย. 2569 · ท่อรับ &category= จับคู่ตรงตัวแล้ว 66d2c0f
                           รวมแถวพิเศษ '(ยังไม่ได้จัดหมวดใน ZORT)' ด้วย — ท่อรู้จักค่านี้) */}
+                      {เหมือนZORT && r.favorite === true && <span className="text-[#ffc107] text-[15px] mr-1 align-[-1px]" title="หมวดโปรด (อ่านจากจอ ZORT)" aria-label="หมวดโปรด">★</span>}
                       <Link href={`/core/stock?category=${encodeURIComponent(r.name ?? '')}`}
                         className={ROW_LINK}>{r.name}</Link>
                       {/* ⚠️ หมวดที่ยัง "เดาจากชื่อสินค้า" ต้องดูออก — ไม่งั้นเข้าใจว่าทุกหมวดมาจาก ZORT */}
