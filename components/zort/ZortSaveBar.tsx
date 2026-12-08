@@ -37,9 +37,11 @@ export interface ZortSaveBarProps {
   ล็อก?: boolean
   /** ระยะการ์ด→แถวปุ่ม (ค่าตั้งต้น 33 ตาม ZORT) — จอที่มีบรรทัดเตือนอยู่เหนือปุ่ม (ในลำดับปกติ) ลดลงเท่าความสูงบรรทัดนั้น */
   ห่างบน?: number
+  /** ภาพ ZORT /Sell/Add: มีปุ่ม "บันทึก + คัดลอกลิงก์" ซ้ายสุดของกลุ่มปุ่ม — เราไม่มีลิงก์ให้ลูกค้าของใบ ⇒ ปุ่มเทาปิด (นับแบบ ZORT) */
+  ปุ่มคัดลอกลิงก์?: boolean
 }
 
-export default function ZortSaveBar({ backHref, busy, runDry, sendReal, dryOk, realBlocked, summary, ล็อก = false, err = '', ห่างบน = 33 }: ZortSaveBarProps) {
+export default function ZortSaveBar({ backHref, busy, runDry, sendReal, dryOk, realBlocked, summary, ล็อก = false, err = '', ห่างบน = 33, ปุ่มคัดลอกลิงก์ = false }: ZortSaveBarProps) {
   const [เปิด, setเปิด] = useState<null | 'save' | 'new'>(null)
   const [กำลังส่งจริง, setกำลังส่งจริง] = useState(false)
   /** สถานะกล่อง: ยืนยัน → (ส่งจริง) → สำเร็จ | ไม่แน่ชัด · สองสถานะหลังไม่มีปุ่มส่งจริง */
@@ -75,6 +77,8 @@ export default function ZortSaveBar({ backHref, busy, runDry, sendReal, dryOk, r
       <div className="flex items-center justify-between mb-[27px]" style={{ marginTop: ห่างบน }}>{/* ภาพ ZORT: ปุ่ม→ท้ายเว็บ 89 (วัด 12 + ใบเสนอราคา ⇒ +27 ตรงสุด) */}
         <Link href={backHref} className={`${ปุ่ม} w-[91px] grid place-items-center text-[#868e96] hover:underline`}>กลับ</Link>
         <div className="flex items-center gap-[10px]">
+          {ปุ่มคัดลอกลิงก์ && <button type="button" disabled title="ZORT สร้างลิงก์ของใบให้ลูกค้า — จอนี้ทำไม่ได้"
+            className={`${ปุ่ม} w-[194px] bg-white text-[#3e3e3e] border border-[#adb5bd] cursor-not-allowed`}>บันทึก + คัดลอกลิงก์</button>}
           <button type="button" onClick={() => กดบันทึก('new')} disabled={busy || ล็อก}
             className={`${ปุ่ม} w-[173px] bg-white text-[#3e3e3e] border border-[#adb5bd] hover:bg-gray-50`}>
             {busy && !เปิด ? 'กำลังทดลอง…' : 'บันทึก + สร้างใหม่'}

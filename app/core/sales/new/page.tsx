@@ -265,7 +265,7 @@ export default function NewSalePage() {
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รายการ" required จาง="ZORT ออกเลขให้อัตโนมัติ" />
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={21} ช่องกว้าง={320} label="วันที่" required ชนิด="วันที่" วันนี้ />
           <แถวZ ป้ายกว้าง={174} ห่างล่าง={20} ช่องกว้าง={320} label="อ้างอิง"><input className={`${ปิด} !h-[40px]`} value={ref} readOnly title="ระบบออกให้ ใช้กันการส่งซ้ำ" /></แถวZ>
-          <แถวZ ป้ายกว้าง={174} ห่างล่าง={26} ช่องกว้าง={320} label="ช่องทางการขาย"><input className={`${inp} !h-[34px]`} value={channel} onChange={(e) => setChannel(e.target.value)} placeholder="เช่น หน้าร้าน" /></แถวZ>
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={26} ช่องกว้าง={320} label="ช่องทางการขาย"><span className="relative block">{/* ภาพ ZORT 9 ธ.ค.: ช่องนี้เป็นกล่องเลือก "กรุณาเลือก" + ลูกศร · ของเราพิมพ์ชื่อช่องทางได้ (ไม่มีรายการช่องทางจากท่อ) */}<input className={`${inp} !h-[34px] pr-7`} value={channel} onChange={(e) => setChannel(e.target.value)} placeholder="กรุณาเลือก" title="พิมพ์ชื่อช่องทางการขาย เช่น หน้าร้าน" /><svg aria-hidden className="pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2 text-[#adb5bd]" width="9" height="6" viewBox="0 0 9 6" fill="currentColor"><path d="M0 0h9L4.5 6z" /></svg></span></แถวZ>
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภทภาษี" ชนิด="select" />
           {/* ZORT มีแถว ตัวแทนจำหน่าย: 'ไม่มี' + ลิงก์ เลือกตัวแทน — ท่อยังไม่รับ ⇒ ลิงก์ปิด (เหตุใน title) */}
           <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} label="ตัวแทนจำหน่าย"><span className="block pt-2 text-[14px] text-[#3e3e3e]">ไม่มี <span className="text-[#4165ed] opacity-60 cursor-not-allowed" title="ระบบยังส่งตัวแทนจำหน่ายเข้า ZORT ไม่ได้ — เลือกที่ ZORT">เลือกตัวแทน</span></span></แถวZ>
@@ -474,7 +474,7 @@ export default function NewSalePage() {
             <span className="text-[14px] pt-0.5">การโอนสินค้า</span>
             <div>
               <label className="flex items-center gap-2 font-medium"><input type="radio" name="โอน" checked={status === 'Pending'} onChange={() => setStatus('Pending')} className="w-[13px] h-[13px]" />{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Pending').text}</label>
-              <input className={`${inp} !w-[200px] !h-[34px] mt-[7px] mb-[26px] ml-[25px]`} value={warehouse} onChange={(e) => setWarehouse(e.target.value)} placeholder="คลัง เช่น KLD" aria-label="คลัง" />
+              <input className={`${inp} !w-[200px] !h-[34px] mt-[7px] mb-[26px] ml-[25px]`} value={warehouse} onChange={(e) => setWarehouse(e.target.value)} placeholder="ไม่ระบุ" title="พิมพ์รหัสคลัง เช่น KLD (ไม่ระบุ = ว่าง แบบ ZORT)" aria-label="คลัง" />
               <label className="flex items-center gap-2 font-medium"><input type="radio" name="โอน" checked={status === 'Success'} onChange={() => setStatus('Success')} className="w-[13px] h-[13px]" />{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Success').text}</label>
             </div>
           </div>
@@ -595,7 +595,7 @@ export default function NewSalePage() {
       {เหมือนZORT ? (<>
         {/* CEO 1206-082600 ทาง 2 (ลอกจากหน้า 12 หลังผู้ตรวจผ่าน · CEO 1206-083800): ท้ายฟอร์มแบบ ZORT — ทดลองก่อนเสมอ แล้วยืนยันในกล่อง
             ref สร้างครั้งเดียวตอนเปิดจอ (useEffect deps ว่าง) · ล็อกหลังส่งจริงทุกผลคงเดิม */}
-        <ZortSaveBar ห่างบน={30} backHref="/core/sales" busy={busy || !ref} dryOk={dryOk} ล็อก={locked}
+        <ZortSaveBar ปุ่มคัดลอกลิงก์ ห่างบน={30} backHref="/core/sales" busy={busy || !ref} dryOk={dryOk} ล็อก={locked}
           runDry={() => send(false)} sendReal={() => send(true)} err={err}
           realBlocked={!REAL_SEND_ENABLED ? <><b>ยังไม่เปิดให้ส่งจริง</b></> : undefined}
           summary={<>
