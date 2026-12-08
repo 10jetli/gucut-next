@@ -16,7 +16,7 @@ const ตัวเลือกที่สาม: Record<string, string> = {
 
 function หัว({ รูป, children }: { รูป: string; children: string }) {
   return (
-    <p className="flex items-center gap-[10px] h-[30px] text-[16px] font-semibold text-[#3e3e3e]">
+    <p className="flex items-center gap-[10px] h-[30px] text-[17px] font-semibold text-[#3e3e3e]">
       <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">{รูป}</span>
       {children}
     </p>
@@ -60,7 +60,7 @@ function กล่องย่อย({ หัว: ชื่อหัว, แถ�
  *  ไม่เต็ม/ไม่รู้ = ไม่เลือกอะไรเลย (ไม่เดาว่าสิทธิ์เราเท่ากับช่องไหนของ ZORT) */
 export default function RoleFormZ({ หัวเรื่อง, ชื่อสิทธิ์ = '', เต็ม, เหตุ, ค่าตั้งต้นไม่มี, ดูปิด = true }: { หัวเรื่อง: string; ชื่อสิทธิ์?: string; เต็ม?: boolean; เหตุ: string; ค่าตั้งต้นไม่มี?: boolean; ดูปิด?: boolean }) {
   return (
-    <div className={`${ค่าตั้งต้นไม่มี ? 'pb-[29px]' : 'pb-10'} pt-[22px] pl-[24px]`} title={เหตุ}>{/* DOM ZORT: หัว x230 y83 · การ์ด x230 · เนื้อใน x266 */}
+    <div className={`pb-[29px] pt-[22px] pl-[24px]`} title={เหตุ}>{/* DOM ZORT: หัว x230 y83 · การ์ด x230 · เนื้อใน x266 */}
       <Link href="/core/settings-roles" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ สิทธิ์การใช้งาน</Link>
       <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">{หัวเรื่อง}</h1>
       {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
@@ -68,12 +68,12 @@ export default function RoleFormZ({ หัวเรื่อง, ชื่อส
       <p data-zone="บรรทัดเตือนแก้จากจอนี้ไม่ได้ (CEO 1206-080900 · 6 ธ.ค.)" className="text-[12px] text-amber-800 mt-1 w-fit">⚠️ {เหตุ}</p>
       <div className="mt-[8px] w-full max-w-[900px] bg-white rounded-[6px] pl-[36px] pr-[25px] pt-[18px] pb-[24px] overflow-x-auto">
         <div className="min-w-[640px]">
-          <div className={ค่าตั้งต้นไม่มี ? '-ml-[13px]' : ''}><หัว รูป="ⓘ">ข้อมูลรายละเอียด</หัว></div>{/* ฟอร์มเพิ่ม: ภาพ ZORT 8 ธ.ค. หัวการ์ดชิดซ้ายกว่าเรา 13 */}
+          <div className="-ml-[13px]"><หัว รูป="ⓘ">ข้อมูลรายละเอียด</หัว></div>{/* ฟอร์มเพิ่ม: ภาพ ZORT 8 ธ.ค. หัวการ์ดชิดซ้ายกว่าเรา 13 */}
           <div className="flex items-center mt-[17px] h-[40px]">
-            <span className="w-[199px] pr-[15px] text-right text-[16px] font-semibold text-[#3e3e3e]">ชื่อสิทธิ์การใช้งาน<span className="text-red-500">*</span></span>
-            <input disabled readOnly value={ชื่อสิทธิ์} title={เหตุ} className={`w-[330px] h-[40px] border border-[#ced4da] rounded-[4px] px-3 text-[14px] cursor-not-allowed ${ชื่อสิทธิ์ ? 'bg-[#e9ecef]' : 'bg-white'}`} />
+            <span className={`w-[199px] ${ค่าตั้งต้นไม่มี ? 'pr-[28px]' : 'pr-[19px]'} text-right text-[16px] font-medium text-[#3e3e3e]`}>ชื่อสิทธิ์การใช้งาน<span className="text-red-500">*</span></span>
+            <input disabled readOnly value={ชื่อสิทธิ์} title={เหตุ} className={`${ค่าตั้งต้นไม่มี ? 'w-[330px]' : 'w-[318px] ml-[8px]'} h-[40px] border border-[#adb5bd] rounded-[4px] px-3 text-[14px] cursor-not-allowed ${ชื่อสิทธิ์ ? 'bg-[#e9ecef]' : 'bg-white'}`} />
           </div>
-          <div className={ชื่อสิทธิ์ || เต็ม ? 'mt-[31px]' : ค่าตั้งต้นไม่มี ? 'mt-[51px]' : 'mt-[47px]'}>{/* ฟอร์มเพิ่ม: ภาพ ZORT 8 ธ.ค. 02:52 แถวแรก y376 ของเรา y372 */}<div className={ค่าตั้งต้นไม่มี ? '-ml-[13px]' : ''}><หัว รูป="👁">กำหนดสิทธิ์ต่างๆ</หัว></div></div>
+          <div className={ชื่อสิทธิ์ || เต็ม ? 'mt-[31px]' : ค่าตั้งต้นไม่มี ? 'mt-[51px]' : 'mt-[47px]'}>{/* ฟอร์มเพิ่ม: ภาพ ZORT 8 ธ.ค. 02:52 แถวแรก y376 ของเรา y372 */}<div className="-ml-[13px]"><หัว รูป="👁">กำหนดสิทธิ์ต่างๆ</หัว></div></div>
           <div className="mt-0">
             {ผังสิทธิ์ZORT.map((หมวด, i) => {
               const ที่สาม = ตัวเลือกที่สาม[หมวด.ชื่อ]
@@ -97,7 +97,7 @@ export default function RoleFormZ({ หัวเรื่อง, ชื่อส
             })}
           </div>
           <button type="button" disabled title={เหตุ}
-            className={`ml-[207px] ${ค่าตั้งต้นไม่มี ? 'mt-[20px]' : 'mt-[10px]'} w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed ${ดูปิด ? 'opacity-60' : ''}`}>บันทึก</button>
+            className={`ml-[207px] ${ค่าตั้งต้นไม่มี ? 'mt-[20px]' : 'mt-[21px]'} w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed ${ดูปิด ? 'opacity-50' : ''}`}>บันทึก</button>
         </div>
       </div>
     </div>
