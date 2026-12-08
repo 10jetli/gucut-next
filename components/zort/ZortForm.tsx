@@ -35,7 +35,7 @@ function รูปช่องปิด({ label, ชนิด, วันนี�
       {ชนิด.วิทยุ.map((o, i) => <span key={o} className="inline-flex items-center gap-1 text-[16px] text-[#3e3e3e]"><input type="radio" disabled defaultChecked={i === 0} className="w-[13px] h-[13px]" />{o}</span>)}
     </span>)
   if (ชนิด === 'วันที่') return (
-    <span className="flex" title={วันนี้ ? `${label}: ZORT บันทึกเป็นวันที่สร้างใบ (วันนี้) — ระบบยังเลือกวันอื่นไม่ได้` : t}><input disabled readOnly value={วันนี้ ? ค่าวันนี้ : ''} aria-label={al} className={`${กรอบZ} w-[241px] h-[34px] px-3 text-[14px] !bg-[#e9ecef] rounded-r-none`} />
+    <span className="flex" title={วันนี้ ? `${label}: ZORT บันทึกเป็นวันที่สร้างใบ (วันนี้) — ระบบยังเลือกวันอื่นไม่ได้` : t}><input disabled readOnly value={วันนี้ ? ค่าวันนี้ : ''} aria-label={al} className={`${กรอบZ} w-[241px] h-[34px] px-3 text-[14px] !bg-[#eeeeee] rounded-r-none`} />
       <span className={`${กรอบZ} w-[40px] h-[34px] grid place-items-center -ml-px rounded-none text-[14px] text-[#3e3e3e]`} aria-hidden>✖</span>
       <span className={`${กรอบZ} w-[40px] h-[34px] grid place-items-center -ml-px rounded-l-none text-[13px] text-[#3e3e3e]`} aria-hidden>▦</span></span>)
   if (ชนิด === 'เลือก') return (

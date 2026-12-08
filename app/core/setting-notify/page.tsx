@@ -246,7 +246,7 @@ export default function SettingNotifyPage() {
           {[['ทั้งหมด'], ['ตามสิทธิ์การใช้งาน', 'select'], ['กำหนดเอง'], ['ค่าเริ่มต้น (Admin)', 'on'], ['ปิดการแจ้งเตือน']].map(([ป้าย, แบบ]) => (
             <div key={ป้าย} className={แบบ === 'select' ? 'mb-[12px]' : 'mb-[16px]'}>
               <label className="flex items-center gap-[12px] text-[16px] font-medium leading-[23px]"><input type="radio" name="zort-noti-preview" checked={เลือกดู === ป้าย} onChange={() => setเลือกดู(ป้าย)} className="w-[13px] h-[13px]" />{ป้าย}</label>
-              {แบบ === 'select' && <select aria-label="สิทธิ์ (ดูตัวอย่าง ไม่บันทึก)" className="ml-[25px] mt-[4px] h-[40px] w-[107px] border border-[#ced4da] rounded px-2 text-[14px] bg-[#e9ecef]"><option>Admin</option><option>พนักงาน</option><option>บัญชี</option></select>}
+              {แบบ === 'select' && <select aria-label="สิทธิ์ (ดูตัวอย่าง ไม่บันทึก)" className="ml-[25px] mt-[4px] h-[40px] w-[107px] border border-[#ced4da] rounded px-2 text-[14px] bg-[#eeeeee]"><option>Admin</option><option>พนักงาน</option><option>บัญชี</option></select>}
             </div>
           ))}
           <div className="flex items-center gap-3 mt-[33px]">

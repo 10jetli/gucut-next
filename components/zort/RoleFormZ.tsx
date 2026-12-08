@@ -71,7 +71,7 @@ export default function RoleFormZ({ หัวเรื่อง, ชื่อส
           <div className="-ml-[13px]"><หัว รูป="ⓘ">ข้อมูลรายละเอียด</หัว></div>{/* ฟอร์มเพิ่ม: ภาพ ZORT 8 ธ.ค. หัวการ์ดชิดซ้ายกว่าเรา 13 */}
           <div className="flex items-center mt-[17px] h-[40px]">
             <span className={`w-[199px] ${ค่าตั้งต้นไม่มี ? 'pr-[28px]' : 'pr-[19px]'} text-right text-[16px] font-medium text-[#3e3e3e]`}>ชื่อสิทธิ์การใช้งาน<span className="text-red-500">*</span></span>
-            <input disabled readOnly value={ชื่อสิทธิ์} title={เหตุ} className={`${ค่าตั้งต้นไม่มี ? 'w-[330px]' : 'w-[318px] ml-[8px]'} h-[40px] border border-[#adb5bd] rounded-[4px] px-3 text-[14px] cursor-not-allowed ${ชื่อสิทธิ์ ? 'bg-[#e9ecef]' : 'bg-white'}`} />
+            <input disabled readOnly value={ชื่อสิทธิ์} title={เหตุ} className={`${ค่าตั้งต้นไม่มี ? 'w-[330px]' : 'w-[318px] ml-[8px]'} h-[40px] border border-[#adb5bd] rounded-[4px] px-3 text-[14px] cursor-not-allowed ${ชื่อสิทธิ์ ? 'bg-[#eeeeee]' : 'bg-white'}`} />
           </div>
           <div className={ชื่อสิทธิ์ || เต็ม ? 'mt-[31px]' : ค่าตั้งต้นไม่มี ? 'mt-[51px]' : 'mt-[47px]'}>{/* ฟอร์มเพิ่ม: ภาพ ZORT 8 ธ.ค. 02:52 แถวแรก y376 ของเรา y372 */}<div className="-ml-[13px]"><หัว รูป="👁">กำหนดสิทธิ์ต่างๆ</หัว></div></div>
           <div className="mt-0">
@@ -80,7 +80,7 @@ export default function RoleFormZ({ หัวเรื่อง, ชื่อส
               /* 📏 ภาพ ZORT /Setting/AddUserRole 8 ธ.ค. 02:52: ฟอร์มเพิ่ม แถว 'หน้าโอนสินค้า' ปุ่มเลือกเป็นสีเทา (ZORT ปิดจนกว่าจะให้สิทธิ์หน้าคลังสินค้า) — ป้ายยังเข้มเหมือนเดิม */
               const โอนปิด = !!ค่าตั้งต้นไม่มี && หมวด.ชื่อ === 'หน้าโอนสินค้า'
               return (
-                <div key={หมวด.ชื่อ} className={`relative pt-[20px] ${เต็ม && หมวด.กล่อง.length ? 'pb-[19px]' : 'pb-[24px]'} ${i < ผังสิทธิ์ZORT.length - 1 ? 'border-b border-[#e9ecef]' : ''}`}>
+                <div key={หมวด.ชื่อ} className={`relative pt-[20px] ${เต็ม && หมวด.กล่อง.length ? 'pb-[19px]' : 'pb-[24px]'} ${i < ผังสิทธิ์ZORT.length - 1 ? 'border-b border-[#eeeeee]' : ''}`}>
                   <span className="absolute -left-[31px] top-[20px] w-[223px] pr-[15px] text-right text-[16px] font-medium text-[#3e3e3e] leading-[23px]">{หมวด.ชื่อ}</span>
                   <div className="flex gap-[30px] pl-[207px] h-[23px]">
                     <ตัวเลือก ป้าย="ไม่มี" เลือก={!เต็ม && !!ค่าตั้งต้นไม่มี} เหตุ={เหตุ} ดูปิด={ดูปิด || โอนปิด} />
