@@ -12,6 +12,7 @@
 //         ถ้าท่อไม่ส่งช่องนี้ ⇒ ขึ้นว่า **"ท่อไม่ได้บอก"** ไม่ใช่เดาว่าป้องกันอยู่
 // ⚠️ เอกสาร V4 ของ UpdateBundle มีแค่ name · sellprice · sell_vat_status ไม่มี list
 //    จอนี้จึงไม่สร้างช่องแก้ส่วนประกอบที่ API ไม่รองรับ
+import { เลขหรือไม่รู้ } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -240,7 +241,7 @@ export default function EditBundlePage() {
           <div className="px-0 pt-[31px] pb-[31px]">{/* ภาพ ZORT 21:54: แท็บสูงกว่าเดิม 6 · แถวแรกขึ้นอีก 6 · ท้ายการ์ดคงที่ */}
             {แถว('รหัสสินค้า', <input value={sku} disabled title="รหัสสินค้าแก้จากจอนี้ไม่ได้" className={`${ช่อง} disabled:!bg-white`} />)}
             {แถว(<>ชื่อสินค้า <span className="text-red-500">*</span></>, <input value={fields.name} disabled={!แก้ได้} maxLength={200} onChange={(e) => setFields((v) => ({ ...v, name: e.target.value }))} className={ช่อง} />)}
-            {แถว('ราคาขาย', <input value={เหมือนZORT && fields.price === orig.price && /^\d+(\.\d+)?$/.test(fields.price) ? Number(fields.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) : fields.price} disabled={!แก้ได้} inputMode="decimal" onChange={(e) => setFields((v) => ({ ...v, price: e.target.value.replace(/,/g, '') }))} className={`${ช่อง} !max-w-[195px]`} />)}
+            {แถว('ราคาขาย', <input value={เหมือนZORT && fields.price === orig.price && /^\d+(\.\d+)?$/.test(fields.price) ? (เลขหรือไม่รู้(fields.price) ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) : fields.price} disabled={!แก้ได้} inputMode="decimal" onChange={(e) => setFields((v) => ({ ...v, price: e.target.value.replace(/,/g, '') }))} className={`${ช่อง} !max-w-[195px]`} />)}
             {แถว('หน่วย', <input disabled title="API ไม่ส่งหน่วยของชุด — แก้จากจอนี้ไม่ได้" className={ช่อง} />)}
             {แถว('รหัสคิวอาร์โค้ดและบาร์โค้ด', <><input disabled title="API ไม่ส่งรหัสบาร์โค้ดของชุด — แก้จากจอนี้ไม่ได้" className={ช่อง} /><span className="block text-[12px] text-gray-400 mt-1">คัดลอกจากรหัสสินค้า</span></>)}
             {แถว('กำหนดวันหมดอายุ', <span className="flex" title="API ไม่ให้แก้วันหมดอายุของชุด">{/* ZORT: ช่องวันที่ + ปุ่ม ✖ + ปฏิทิน */}<input disabled className={`${ช่อง} !max-w-[346px] !rounded-r-none`} /><button type="button" disabled aria-label="ล้างวันหมดอายุ" className="w-[38px] h-[40px] border border-l-0 border-[#ced4da] bg-[#e9ecef] text-[#3e3e3e] text-[13px] cursor-not-allowed">✖</button><button type="button" disabled aria-label="เลือกวัน" className="w-[42px] h-[40px] border border-l-0 border-[#ced4da] rounded-r-[4px] bg-[#e9ecef] grid place-items-center cursor-not-allowed"><ไอคอนZ k="📅" size={14} color="#3e3e3e" /></button></span>, 'pt-[15px] pb-[10px]')}

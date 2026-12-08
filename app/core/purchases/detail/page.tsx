@@ -457,19 +457,15 @@ function Inner() {
             ['ยกเลิกรายการ', 'ยังทำไม่ได้ — ยกเลิกใบต้องทำใน ZORT (ย้อนไม่ได้)'],
           ] as const).map(([label, disabled]) => ({ label, disabled }))
             /* 6 ธ.ค.: แก้ไข (ลำดับตาม ZORT ต่อจาก คัดลอก) → หน้าแก้ไขแบบ ZORT · ช่องปิด+เตือน */
-            .flatMap((it) => it.label === 'คัดลอก' ? [it, { label: 'แก้ไข', onClick: () => { window.location.href = `/core/purchases/edit?no=${encodeURIComponent(no)}${store ? `&store=${store}` : ''}` } }] : [it])} />
+            .flatMap((it) => it.label === 'คัดลอก' ? [it, { label: 'แก้ไข', onClick: () => { window.location.href = `/core/purchases/edit?no=${encodeURIComponent(no)}${store ? `&store=${store}` : ''}` } }] : [it])
+            /* 8 ธ.ค. 22:5x: ปุ่ม 📦 รับสินค้า (ของเสริมเรา) พับเข้าเมนูคำสั่งแบบ ZORT — แถบปุ่ม ZORT ไม่มีปุ่มนี้ (กติกา CEO: ของเสริมพับเข้าองค์ประกอบ ZORT) */
+            .concat(เหมือนZORT && (d.number || no) ? [{ label: '📦 รับสินค้า', onClick: () => { setเปิดรับ(true); setเคยเปิดรับ(true) } }] : [])} />
           <RowMenu label="🖨 พิมพ์เอกสาร" items={([
             /* 🖨 8 ธ.ค. (แบบเดียวกับใบเสนอราคา/ใบโอน · CEO ใบ 1208-004802): พิมพ์จากข้อมูลที่จออ่านแล้ว */
             ['พิมพ์เอกสาร', !d ? 'ยังอ่านใบไม่สำเร็จ — พิมพ์ไม่ได้' : !Array.isArray(d.lines) ? 'ท่อไม่ส่งบรรทัดสินค้ามา — พิมพ์ไม่ได้ (ไม่รู้ ≠ ไม่มีสินค้า)' : null, () => window.print()],
             ['พิมพ์ใบแปะจดหมาย/กล่อง', 'ยังทำไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบสั่งซื้อ', undefined],
             ['พิมพ์เอกสาร + จัดเก็บ', 'ยังทำไม่ได้ — จัดเก็บไฟล์ไว้ในระบบไฟล์ของ ZORT = เขียนกลับ', undefined],
           ] as const).map(([label, disabled, onClick]) => ({ label, disabled: disabled ?? undefined, onClick }))} />
-          {เหมือนZORT && (d.number || no) && (
-            <button type="button" onClick={() => { setเปิดรับ(true); setเคยเปิดรับ(true) }}
-              className="font-['Kanit',sans-serif] text-[14px] h-[34px] px-3 rounded-[4px] border border-[#4165ed] text-[#4165ed] bg-white hover:bg-[#f0f4ff]">
-              📦 รับสินค้า
-            </button>
-          )}
           <span title="ยังทำไม่ได้ — ส่งเอกสารเข้า PEAK รายใบ ของเรายังไม่มีทาง (รอตัดสินคู่กับแผนเลิกใช้ ZORT)"
             className={DETAIL_BTN_OFF}>Accounting<ลูกศรลง /></span>
           {!เหมือนZORT && <span title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
@@ -591,8 +587,8 @@ function Inner() {
               <div className="overflow-x-auto">
                 <table className="w-full text-[14px] text-[#3e3e3e]">
                   <thead>
-                    <tr className="border-b border-gray-200 text-left text-gray-500">
-                      <th className={TH}>#</th>
+                    <tr className={เหมือนZORT ? 'bg-[#e9ecef] text-left text-[#3e3e3e]' : 'border-b border-gray-200 text-left text-gray-500'}>
+                      <th className={TH} style={เหมือนZORT ? { width: 38 } : undefined}>#</th>
                       <th className={TH}>รหัส</th>
                       <th className={TH}>ชื่อสินค้า</th>
                       <th className={THR}>จำนวน</th>
@@ -605,13 +601,13 @@ function Inner() {
                     {d.lines.map((l, i) => (
                       <tr key={`${l.sku ?? i}-${l.line ?? i}`} className={`border-b border-gray-100 last:border-0 ${เหมือนZORT ? '[&>td]:py-[10px]' : ''}`}>
                         <td className={TD_NO}>{l.line ?? i + 1}</td>
-                        <td className="py-1 pr-2 font-mono text-[12.5px]">
+                        <td className={เหมือนZORT ? 'py-1 pr-2 text-[14px]' : 'py-1 pr-2 font-mono text-[12.5px]'}>
                           {/* เลขรหัสสินค้าเข้าจอสินค้าได้ — แบบแผน "ทุกตัวระบุตัวตนต้องกดได้" */}
                           {l.sku
                             ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.sku}</Link>
                             : '—'}
                         </td>
-                        <td className="py-1 pr-2">{l.name || '—'}</td>
+                        <td className="py-1 pr-2">{เหมือนZORT && l.sku && l.name ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.name}</Link> : (l.name || '—')}</td>
                         {/* หน่วยจากท่อ lines[].unit — ไม่ใช่สตริงหรือว่าง = ไม่รู้ ⇒ ไม่เดาหน่วย · ZORT ขึ้น '1 PCS' */}
                         <td className="py-1 pr-2 text-right tabular-nums">{baht(l.qty)}{typeof l.unit === 'string' && l.unit.trim() ? ` ${l.unit.trim()}` : ''}</td>
                         <td className="py-1 pr-2 text-right tabular-nums">{baht(l.price)}</td>
@@ -650,7 +646,7 @@ function Inner() {
             <>
               <section className={`${DL_CARD} mt-[30px] pb-[24px] md:grid md:grid-cols-2 gap-6`}>{/* 6 ธ.ค.: สูง 169 ตาม ZORT */}{/* ZORT เว้นระหว่างการ์ด 30 */}
                 {[['การชำระเงิน', '฿'], ['ค่าใช้จ่ายอื่น', '🧾']].map(([หัว, รูป]) => (
-                  <div key={หัว}>
+                  <div key={หัว} className={หัว === 'การชำระเงิน' ? 'pl-[15px]' : ''}>{/* ภาพ ZORT 8 ธ.ค. 22:51: หัวการชำระเงิน/การโอนสินค้า เยื้องขวา 15 */}
                     <div className="flex items-center gap-3 mb-3">
                       <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
                       <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{หัว}</h2>
@@ -664,7 +660,7 @@ function Inner() {
                   </div>
                 ))}
               </section>
-              <section className={`${DL_CARD} mt-[30px] pb-[39px]`}>{/* 6 ธ.ค.: สูง 132 ตาม ZORT */}
+              <section className={`${DL_CARD} mt-[30px] pb-[39px] pl-[35px]`}>{/* 6 ธ.ค.: สูง 132 ตาม ZORT */}
                 <div className="flex items-center gap-3 mb-3">
                   <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="⇄" size={17} color="#4165ed" /></span>
                   <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">การโอนสินค้า</h2>
