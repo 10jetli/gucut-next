@@ -554,7 +554,7 @@ function Inner() {
           )}
           {!เหมือนZORT && พับข้อมูลเพิ่ม(d)}
 
-          <section className={`${DL_CARD} ${เหมือนZORT ? 'pb-[35px]' : ''}`}>{/* ZORT: การ์ดสินค้าเว้นท้ายมากกว่า · 6 ธ.ค. สูง 314 */}
+          <section className={`${DL_CARD} ${เหมือนZORT ? 'pb-[26px]' : ''}`}>{/* ZORT: การ์ดสินค้าเว้นท้ายมากกว่า · 6 ธ.ค. สูง 314 */}
             {/* 📐 โหมดเหมือน ZORT: หัว "สินค้า" Kanit 20 มีวงไอคอน (ภาพ /Buy/Details 20 ต.ค. 2569) · จำนวนบรรทัดอยู่ใน title */}
             {เหมือนZORT ? (
               <div className="flex items-center gap-3 mb-3" title={d.lines?.length ? `${d.lines.length} บรรทัด` : undefined}>
@@ -629,7 +629,7 @@ function Inner() {
             {/* 📐 โหมด ZORT (REA ev_b5fc89a6 · /Buy/Details 1 ธ.ค.): ใต้ตาราง หมายเหตุ (ซ้าย) + จำนวนทั้งหมด/มูลค่ารวมสุทธิ (ขวา แถบเทา) */}
             {เหมือนZORT && !!d.lines?.length && (
               <div className="mt-5 grid md:grid-cols-2 gap-4 font-['Boon',sans-serif]">
-                <div>
+                <div className="pt-[14px]">{/* ภาพ ZORT 8 ธ.ค. 07:27: หมายเหตุ/กล่องสุทธิต่ำกว่าเรา 14 */}
                   <p className="text-[14px] text-[#868e96]">หมายเหตุ</p>
                   {d.note === undefined
                     ? <p className="text-[14px] text-gray-300 cursor-help" title="ท่อไม่ส่งหมายเหตุของใบมา — ไม่ใช่ว่าไม่มี">—</p>
@@ -639,7 +639,7 @@ function Inner() {
                   <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[250px] text-right">{d.lines.some((l) => !Number.isFinite(แปลงเลข(l.qty)))
                     ? <span className="text-gray-300 cursor-help" title="มีบรรทัดที่ท่อไม่ส่งจำนวนมา — รวมไม่ได้">—</span>
                     : d.lines.reduce((a, l) => a + แปลงเลข(l.qty), 0).toLocaleString('th-TH')}</span></div>
-                  <div className="flex justify-end gap-10 py-3 px-4 mt-1 bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[250px] text-right">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
+                  <div className="flex justify-end gap-10 py-[11px] px-4 mt-[15px] bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[250px] text-right">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
                 </div>
               </div>
             )}
