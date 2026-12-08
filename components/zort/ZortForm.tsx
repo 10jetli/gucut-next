@@ -36,7 +36,7 @@ function รูปช่องปิด({ label, ชนิด, วันนี�
     </span>)
   if (ชนิด === 'วันที่') return (
     <span className="flex" title={วันนี้ ? `${label}: ZORT บันทึกเป็นวันที่สร้างใบ (วันนี้) — ระบบยังเลือกวันอื่นไม่ได้` : t}><input disabled readOnly value={วันนี้ ? ค่าวันนี้ : ''} aria-label={al} className={`${กรอบZ} w-[241px] h-[34px] px-3 text-[14px] !bg-[#e9ecef] rounded-r-none`} />
-      <span className={`${กรอบZ} w-[40px] h-[34px] grid place-items-center -ml-px rounded-none text-[13px] text-[#3e3e3e]`} aria-hidden>✕</span>
+      <span className={`${กรอบZ} w-[40px] h-[34px] grid place-items-center -ml-px rounded-none text-[14px] text-[#3e3e3e]`} aria-hidden>✖</span>
       <span className={`${กรอบZ} w-[40px] h-[34px] grid place-items-center -ml-px rounded-l-none text-[13px] text-[#3e3e3e]`} aria-hidden>▦</span></span>)
   if (ชนิด === 'เลือก') return (
     <span className={`${กรอบZ} flex items-center justify-between w-full h-[34px] px-3 text-[14px] text-[#999]`} title={t} aria-label={al}>กรุณาเลือก<span className="text-[9px] text-[#3e3e3e]">▼</span></span>)
