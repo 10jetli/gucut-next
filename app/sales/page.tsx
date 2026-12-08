@@ -616,6 +616,7 @@ export default function SalesReportPage() {
     /** 🔴 ใบคืนรายคลัง (ท่อ gucut-web 26cbd2e) — `null` = **อ่านใบคืนไม่ได้ ⇒ ยังไม่รู้** · `0` = อ่านได้และไม่มีใบคืนจริง
      *  ไม่มีคีย์เลย = ท่อรุ่นเก่า ⇒ คงขีดไว้เหมือนเดิม (สามอย่างนี้คนละความหมาย) */
     returns?: number | null; returnsAmount?: number | null
+    salesZortStyle?: number | null; returnedOrders?: number | null
   }[] | null>(null)
   const [whSalesErr, setWhSalesErr] = useState('')
   const [whLoading, setWhLoading] = useState(false)
@@ -848,7 +849,8 @@ export default function SalesReportPage() {
     setWhLoading(true); setWhSalesErr('')
     const { from, to } = report.range
     Promise.all([
-      fetch(`/api/web/core?list=orderfacets&from=${from}&to=${to}&warehouses=1`).then((r) => r.json()),
+      /* ใบ 1208-090347 (ท่อ c17fabf3): โหมด ZORT ขอ zortstyle=1 + store=z1 ⇒ byWarehouse[].salesZortStyle/returnedOrders แบบเดียวกับแท็บช่องทาง */
+      fetch(`/api/web/core?list=orderfacets&from=${from}&to=${to}&warehouses=1${เหมือนZORT ? '&zortstyle=1&store=z1' : ''}`).then((r) => r.json()),
       /* ชื่อคลังที่คนอ่านรู้เรื่อง ("โกดัง" ไม่ใช่ "NEW") — **ถามท่ออีกเส้น ไม่ใช่รายชื่อตายตัวในจอ**
          คลังที่ไม่อยู่ในรายชื่อ (เช่นคลังใหม่ที่เพิ่งเปิด) จะโชว์ด้วยรหัสไปก่อน ไม่หายไปไหน */
       fetch('/api/web/core?list=warehouses').then((r) => r.json()).catch(() => null),
@@ -866,12 +868,16 @@ export default function SalesReportPage() {
         setWhList(Array.from(nameOf.entries()).filter(([c]) => c).map(([code, name]) => ({ code, name: name || code })))
         setWhSales((d.byWarehouse as {
           code: string; orders: number; amount: number; returns?: number | null; returnsAmount?: number | null
+          salesZortStyle?: number | null; returnedOrders?: number | null
         }[]).map((x) => ({
           code: x.code, name: x.code ? (nameOf.get(x.code) || x.code) : 'ยังไม่รู้คลัง',
           orders: Number(x.orders) || 0, sales: Number(x.amount) || 0,
           /* ⚠️ แปลงเลขแบบไม่กลืน null — `Number(null)` เป็น 0 ซึ่งจะกลายเป็นคำโกหกว่า "ไม่มีใบคืน" */
           returns: 'returns' in x ? (typeof x.returns === 'number' ? x.returns : null) : undefined,
           returnsAmount: 'returnsAmount' in x ? (typeof x.returnsAmount === 'number' ? x.returnsAmount : null) : undefined,
+          /* ยอด/ใบคืนแบบ ZORT (zortstyle=1) — ไม่มีคีย์ = ท่อเก่า/โหมดปกติ (undefined) · null = อ่านไม่ได้ ห้ามเป็น 0 */
+          salesZortStyle: 'salesZortStyle' in x ? (typeof x.salesZortStyle === 'number' ? x.salesZortStyle : null) : undefined,
+          returnedOrders: 'returnedOrders' in x ? (typeof x.returnedOrders === 'number' ? x.returnedOrders : null) : undefined,
         })))
         setWhScope(typeof d.warehouseScope === 'string' ? d.warehouseScope : '')
         setWhSalesErr('')
@@ -1849,7 +1855,7 @@ export default function SalesReportPage() {
                 </select>}
                 /* CEO ใบ 1206-152701: ZORT /Dashboard/BranchReport = บัญชี z1 ร้านเดียว (KLD/ANJ อยู่ z2) ⇒ โหมด ZORT ส่ง store=z1 · โหมดปกติรวมทุกร้าน (ต่างโดยตั้งใจ) */
                 store={เหมือนZORT ? 'z1' : ''} เส้นครบ={เหมือนZORT ? รหัสคลังทั้งหมด : undefined}
-                chans={(whSales ?? []).map((w) => ({ name: w.code ? w.name : 'ยังไม่รู้คลัง', sales: w.sales, orders: w.orders, returns: typeof w.returns === 'number' ? w.returns : null })) /* coerce-ok: whSales null = กำลังโหลด ⇒ การ์ดยังไม่มีแถว (ไม่ขึ้น 0 · ตารางว่างระหว่างโหลด) */}
+                chans={(whSales ?? []).map((w) => ({ name: w.code ? w.name : 'ยังไม่รู้คลัง', sales: typeof w.salesZortStyle === 'number' ? w.salesZortStyle : w.sales, orders: w.orders, returns: w.returnedOrders !== undefined ? (typeof w.returnedOrders === 'number' ? w.returnedOrders : null) : (typeof w.returns === 'number' ? w.returns : null) })) /* coerce-ok: whSales null = กำลังโหลด ⇒ การ์ดยังไม่มีแถว (ไม่ขึ้น 0 · ตารางว่างระหว่างโหลด) */}
                 ชื่อ={ชื่อคลังจากรหัส}
                 หัว="ยอดขายตามคลัง/สาขา"
                 ตาราง={ตารางสินค้าZ}
