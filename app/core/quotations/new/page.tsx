@@ -264,7 +264,7 @@ export default function NewQuotationPage() {
                 const รวมบรรทัด = l.qty.trim() && l.price.trim() && Number.isFinite(q) && Number.isFinite(pr) ? q * pr : null
                 return (
                   <tr key={i} className="h-[58px]">
-                    <td className="px-1">{i + 1}</td>
+                    <td className="px-1 text-center text-[12px] text-[#337ab7]">{i + 1}</td>
                     <td className="px-1"><button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้" className="h-[30px] px-2.5 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">เลือก</button></td>
                     <td className="px-1"><input value={l.sku} onChange={(e) => setLines((v) => v.map((x, j) => j === i ? { ...x, sku: e.target.value } : x))} className={`${FORM_INPUT} !h-[40px]`} aria-label="รหัสสินค้า" /></td>
                     <td className="px-1"><input disabled title={`ชื่อสินค้า — ${เหตุช่องที่ท่อยังไม่รับ} (ZORT ใช้ชื่อตามรหัส)`} aria-label="ชื่อสินค้า (ยังส่งไม่ได้)" className="w-full h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 cursor-not-allowed" /></td>

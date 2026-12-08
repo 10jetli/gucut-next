@@ -306,7 +306,7 @@ export default function NewSalePage() {
                 const lineTotal = Number.isFinite(q) && Number.isFinite(pr) && l.qty.trim() !== '' && l.price.trim() !== '' ? q * pr : null
                 return (
                   <tr key={i} className="h-[58px]">
-                    <td className="px-1">{i + 1}</td>
+                    <td className="px-1 text-center text-[12px] text-[#337ab7]">{i + 1}</td>
                     <td className="px-1"><button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้" className="h-[30px] px-2.5 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">เลือก</button></td>
                     <td className="px-1"><input className={`${inp} !h-[40px]`} value={l.sku} onChange={(e) => setLine(i, 'sku', e.target.value)} aria-label="รหัสสินค้า" /></td>
                     <td className="px-1"><input className={`${inp} !h-[40px]`} value={l.name} onChange={(e) => setLine(i, 'name', e.target.value)} aria-label="ชื่อสินค้า" /></td>
