@@ -341,7 +341,7 @@ function Inner() {
           </div>
 
           {/* 📐 โหมด ZORT (REA ev_1d6f042b · /Product/CategoryDetail 1 ธ.ค.): การ์ดขายดี กับ มูลค่าคงเหลือรายคลัง วางคู่ครึ่งต่อครึ่ง */}
-          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-stretch [&>*]:min-w-0 lg:[&>*]:min-h-[546px] mb-[30px]' : ''}>{/* ภาพ ZORT /Product/CategoryDetail 5 ธ.ค.: การ์ดคู่สูง ~546 ห่าง 30 */}
+          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-stretch [&>*]:min-w-0 lg:[&>*]:min-h-[492px] mt-[26px] mb-[28px]' : ''}>{/* ภาพ ZORT /Product/CategoryDetail 9 ธ.ค.: การ์ดคู่สูง 489 (5 ธ.ค. 546 — ตามจำนวนแถวขายดี) ห่างการ์ดกราฟ 33 */}
           {/* 🏆 สินค้าขายดีย้อนหลัง — ผังเดียวกับ ZORT (ชื่อสินค้า · จำนวนที่ขายได้ · ยอดขาย · เรียงจำนวนที่ขายได้) */}
           <div className={เหมือนZORT ? 'bg-white rounded-[6px] mb-4 lg:mb-0' : 'bg-white border border-gray-200 rounded-md mb-4'}>{/* ตรวจ 23:03 P3: จอเล็กมีระยะ */}
             <div className="flex flex-wrap items-center gap-3 px-4 pt-3 pb-2">
@@ -361,10 +361,13 @@ function Inner() {
               <p className="px-4 pb-3 text-[12.5px] text-gray-400">กำลังถาม…</p>
             ) : (
               <>
+                {/* วัดภาพ ZORT 9 ธ.ค.: ตารางขายดีมีขอบข้าง 20 · คอลัมน์จำนวน 95 ยอดขาย 78 (หัวจำนวนตัดสองบรรทัด) · ยอดขายสีลิงก์ · ท้าย: ปุ่มหน้า 1 ซ้าย + Download Excel ขวา */}
+                <div className={เหมือนZORT ? 'px-[20px] mt-[16px]' : ''}>
                 <TableWrap>
-                  <table className="w-full">
+                  <table className={เหมือนZORT ? 'w-full table-fixed' : 'w-full'}>
+                    {เหมือนZORT && <colgroup><col /><col style={{ width: 93 }} /><col style={{ width: 77 }} /></colgroup>}
                     <thead className="bg-white border-b border-gray-200">
-                      <tr><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right`}>จำนวนที่ขายได้</th><th className={`${TH} text-right`}>ยอดขาย</th></tr>
+                      <tr><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right ${เหมือนZORT ? '!whitespace-normal' : ''}`}>จำนวนที่ขายได้</th><th className={`${TH} text-right`}>ยอดขาย</th></tr>
                     </thead>
                     <tbody>
                       {ขายดี.rows.length === 0 && (
@@ -372,21 +375,20 @@ function Inner() {
                       )}
                       {ขายดี.rows.map((r) => (
                         <tr key={r.sku} className="border-b border-gray-100 last:border-0">
-                          <td className={TD}><Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{r.name || r.sku}</Link></td>
+                          <td className={`${TD} ${เหมือนZORT ? 'break-all' : ''}`}><Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{r.name || r.sku}</Link></td>
                           <td className={`${TD} text-right tabular-nums`}>{NUM(r.qty) === null ? '—' : fmtNum(r.qty!)}</td>
-                          <td className={`${TD} text-right tabular-nums`}>{NUM(r.amount) === null ? '—' : fmtMoney(r.amount!)}</td>
+                          <td className={`${TD} text-right tabular-nums ${เหมือนZORT ? '!text-[#337ab7]' : ''}`}>{NUM(r.amount) === null ? '—' : fmtMoney(r.amount!)}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </TableWrap>
-                <p className="px-4 py-2 text-[11px] text-gray-400">
-                  ช่วง {ขายดี.from} ถึง {ขายดี.to} · ร้าน z1 · ยอดบรรทัดสินค้า ยังไม่หักใบคืน
-                  {ขายดี.more && ' · แสดงกลุ่มแรกที่ท่อส่งมา ยังมีรายการถัดไป'}
-                </p>
+                </div>
+                
                 {/* 📤 Download Excel ใต้ตารางสินค้าขายดีแบบ ZORT (REA อ่าน /Product/CategoryDetail 20 ต.ค. 2569)
                     ยิงคำขอเองครบทุกหน้า (offset ต่อจาก nextOffset) ด้วยหมวด/ช่วง/ร้านเดียวกับตาราง — ไม่ใช่เอาแค่กลุ่มแรกบนจอ */}
-                <div className="px-4 pb-3">
+                <div className={เหมือนZORT ? 'px-[20px] pt-[18px] pb-[2px] flex items-center justify-between' : 'px-4 pb-3'}>
+                  {เหมือนZORT && <span title="หน้าเดียว — ท่อส่งกลุ่มแรกมาให้" className="inline-grid place-items-center w-[25px] h-[25px] rounded-[3px] border border-[#adb5bd] bg-[#e9ecef] text-[12px] text-[#3e3e3e]">1</span>}
                   <ExportButton
                     label="Download Excel"
                     spec={{
@@ -406,6 +408,10 @@ function Inner() {
                     }}
                   />
                 </div>
+                <p className={`text-[11px] text-gray-400 ${เหมือนZORT ? 'px-[20px] leading-[14px]' : 'px-4 py-2'}`}>
+                  ช่วง {ขายดี.from} ถึง {ขายดี.to} · ร้าน z1 · ยอดบรรทัดสินค้า ยังไม่หักใบคืน
+                  {ขายดี.more && ' · แสดงกลุ่มแรกที่ท่อส่งมา ยังมีรายการถัดไป'}
+                </p>
               </>
             )}
           </div>
@@ -437,24 +443,26 @@ function Inner() {
           {/* 📐 โหมด ZORT: การ์ด "สินค้าเคลื่อนไหวทั้งหมด" ตามผังจอ ZORT /Product/CategoryDetail (ประเภท · รหัสสินค้า · ชื่อสินค้า · สถานะ · รายการ · จำนวน · จาก · ไป · วันที่)
               ท่อเรายังไม่มีเส้นรายการเคลื่อนไหวรายเอกสารของหมวด ⇒ ไม่รู้ = แสดง — (ไม่เขียน "ไม่มีข้อมูล" เพราะเราไม่รู้ว่าไม่มีจริง) · ตารางสินค้าในหมวดของเราพับไว้ใต้การ์ด */}
           {เหมือนZORT && (
-            <div className="bg-white rounded-[6px] mb-[30px]">
-              <div className="flex flex-wrap items-center gap-3 px-4 pt-3 pb-2">
+            <div className="bg-white rounded-[6px] mb-[1px]">{/* mb 1: บรรทัดพับ ⓘ ของเรา (~29) นั่งในช่องว่างใต้การ์ด ท้ายเว็บจึงตรง ZORT · วัดภาพ ZORT 9 ธ.ค.: หัวการ์ด 80 · หัวตาราง 44 · แถวว่าง 63 พื้น #eff2f9 · ท้ายการ์ด 72 */}
+              <div className="flex flex-wrap items-center gap-3 px-4 pt-[22px] pb-[20px]">
                 <div className="mr-auto"><ZortCardTitle รูป="▥">สินค้าเคลื่อนไหวทั้งหมด</ZortCardTitle></div>
                 <select disabled title="ยังเลือกชนิดการเคลื่อนไหวไม่ได้ — ท่อไม่ส่งรายการเคลื่อนไหวรายเอกสาร" className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-[38px] border border-[#ccc] rounded px-2 py-1 bg-white cursor-not-allowed", 'max-w-full')}>
                   <option>สินค้าเคลื่อนไหวทั้งหมด</option>
                 </select>
               </div>
-              <TableWrap>
-                <table className="w-full min-w-[620px]">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[620px] table-fixed">
+                  {/* วัดภาพ ZORT 9 ธ.ค.: คอลัมน์กว้าง 71·79·315·71·220·54·133·99·ที่เหลือ (ชิดซ้าย ไม่กระจายเต็มการ์ด) */}
+                  <colgroup>{[71, 79, 315, 71, 220, 54, 133, 99].map((w, i) => <col key={i} style={{ width: w }} />)}<col /></colgroup>
                   <thead className="bg-[#e9ecef]">
-                    <tr>{['ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า', 'สถานะ', 'รายการ', 'จำนวน', 'จาก', 'ไป', 'วันที่'].map((h) => <th key={h} className={TH}>{h}</th>)}</tr>
+                    <tr>{['ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า', 'สถานะ', 'รายการ', 'จำนวน', 'จาก', 'ไป', 'วันที่'].map((h) => <th key={h} className={`${TH} !px-[9px] text-left`}>{h}</th>)}</tr>
                   </thead>
                   <tbody>
-                    <tr><td colSpan={9} className="py-3 text-center text-[14px] text-[#3e3e3e]" title="ท่อยังไม่ส่งรายการเคลื่อนไหวรายเอกสารของหมวด — ไม่รู้ ≠ ไม่มี">—</td></tr>
+                    <tr><td colSpan={9} className="h-[63px] bg-[#eff2f9] text-center text-[14px] text-[#3e3e3e]" title="ท่อยังไม่ส่งรายการเคลื่อนไหวรายเอกสารของหมวด — ไม่รู้ ≠ ไม่มี">—</td></tr>
                   </tbody>
                 </table>
-              </TableWrap>
-              <div className="flex justify-end px-4 py-3">
+              </div>
+              <div className="flex justify-end px-4 pt-[22px] pb-[23px]">
                 <span title="ยังไม่มีข้อมูลให้ส่งออก" className="inline-flex items-center gap-1 text-[12px] text-[#868e96] border border-[#ccc] rounded px-2 py-1 cursor-not-allowed">Download Excel</span>
               </div>
             </div>
@@ -524,7 +532,7 @@ function Inner() {
           </ZortLookFold>
           {/* 📐 โหมดเหมือน ZORT: กล่องพับที่มาของเลขบนการ์ด (เดิมอยู่ใต้การ์ด) */}
           {เหมือนZORT && (
-                <div className="mt-4">
+                <div className="mt-[8px]">{/* 9 ธ.ค.: ใต้การ์ดเคลื่อนไหว — ท้ายเว็บตรง ZORT */}
                   <ZortLookFold tone="gray" สรุป="ที่มาของเลข · ยอดขายของเราสูงกว่า ZORT ได้ (ยังไม่หักใบคืน)">
                     <p className="mt-1">สองใบแรกคัดจากจอ ZORT (เก่าได้ ซื้อของเข้าแล้วต้องคัดใหม่) · ยอดขาย: ร้าน z1 · ตัดใบค้างจ่ายแล้ว · ยังไม่หักใบคืน ⇒ ZORT ต่ำกว่าได้</p>
                     <p className="mt-1">
