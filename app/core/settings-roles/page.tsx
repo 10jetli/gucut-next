@@ -47,10 +47,10 @@ export default function SettingsRolesPage() {
       {/* 📐 โหมดเหมือน ZORT: กล่องตารางค่าเดียวกับ TableWrap ร่วม (หัวเทา #e8ecef · ไม่มีขอบ · เงาน้ำเงินจาง · แถวสูง 41.3) */}
       {/* 📏 21 ต.ค. 2569 ภาพ ZORT /Setting/UserRolelist (1600 = 1280×1.25): กล่องเริ่ม y165 · แถวสูง 36 (ไม่ใช่ 41.3 ของจอรายการทั่วไป) · ของเรา 160 / 41
           ⇒ จอนี้ใช้แถว 36 (= TD ช่องใน 8+8 + บรรทัด 20 พอดี) และเลื่อนลง 5 */}
-      <div className={เหมือนZORT ? 'zort-table bg-white overflow-hidden [&_tbody_tr]:h-[36px] mt-[9px]' : 'border rounded-md overflow-hidden'}
+      <div className={เหมือนZORT ? 'zort-table bg-white overflow-hidden [&_tbody_tr]:h-[36px] mt-[20px]' : 'border rounded-md overflow-hidden'}
         style={เหมือนZORT ? { boxShadow: ZORT_TABLE_SHADOW } : { background: '#f8f9fa', borderColor: '#e3e8f4' }}>
         <table className="w-full min-w-[640px]">
-          <thead className="bg-white border-b border-gray-200">
+          <thead className={เหมือนZORT ? 'bg-white' : 'bg-white border-b border-gray-200'}>
             <tr>
               <th className={TH}>ชื่อสิทธิ์การใช้งาน</th>
               {/* 📐 โหมดเหมือน ZORT (ภาพ /Setting/UserRolelist 20 ต.ค. 2569): ตารางคอลัมน์เดียว · สองคอลัมน์ของเราย้ายไปพับใต้ตาราง + title ของชื่อ (ไม่ลบ) */}
