@@ -715,20 +715,29 @@ function DetailInner() {
                 ข้อมูลการจัดส่งสินค้า (ช่องทางจัดส่ง · Tracking No.) → [การชำระเงิน | ค่าใช้จ่ายอื่น · รายได้อื่น] → การโอนสินค้า → พูดคุย
                 ของที่ท่อยังไม่ส่ง (รายการค่าใช้จ่าย/รายได้อื่น · คอมเมนต์) = ขีด + เหตุใน title ไม่ใช่ "ไม่มี" · ปุ่มที่เขียนเข้า ZORT ปิด */}
           {เหมือนZORT && (<>
-            <Card title="ข้อมูลการจัดส่งสินค้า" icon="🚚" className="min-h-[150px]">
-              <div className="px-5 py-[10px] max-w-[560px]">
-                <Field label="ช่องทางจัดส่ง" value={order.ship_channel || 'ยังไม่ระบุขนส่ง'} muted={!order.ship_channel} />
-                <Field label="Tracking No." value={order.tracking_no || 'ใบนี้ยังไม่มีเลขพัสดุ'} muted={!order.tracking_no} />
-                {/* ของเรา (ZORT ไม่แสดงในการ์ดนี้): ชื่อผู้รับ · วันส่ง → หลัง ⓘ */}
-                <div className="zort-note">
+            {/* 📐 ภาพ ZORT /Sell/Details 9 ธ.ค.: การ์ดเดียวสองคอลัมน์ — ข้อมูลที่อยู่ผู้รับ (ชื่อ · เบอร์ · ที่อยู่) | ข้อมูลการจัดส่งสินค้า (วันส่ง · ช่องทาง · Tracking · ขนาด · น้ำหนัก)
+                ผังเดียวกับการ์ด ข้อมูล/ลูกค้า ด้านบน · ช่องที่คลังเงาไม่เก็บ = ขึ้นว่าไม่ได้เก็บ (ไม่เดา) · คำเตือนที่อยู่/เบอร์ยังโชว์ */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-[6px] py-2 min-h-[220px]">
+              <Card title="ข้อมูลที่อยู่ผู้รับ" icon="📄" หัวเยื้อง={54}>
+                <div className="px-5 py-3">
                   <Field label="ชื่อผู้รับ" value={order.ship_name || 'ใบนี้ไม่มีชื่อผู้รับในคลังเงา'} muted={!order.ship_name} />
-                  <Field label="วันส่งสินค้า" value={order.ship_date ? thaiDate(order.ship_date) : 'ใบนี้ยังไม่มีวันส่ง'} muted={!order.ship_date} />
-                  {/* ตรวจ 22:04 P2: ข้อความเดิมของการ์ดผู้รับ (ที่อยู่/เบอร์ผู้รับคลังเงาไม่เก็บ) ย้ายมาด้วย ไม่หาย */}
+                  <Field label="เบอร์โทรศัพท์ผู้รับ" value="คลังเงาไม่ได้เก็บไว้" muted />
+                  <Field label="ที่อยู่จัดส่ง" value="คลังเงาไม่ได้เก็บไว้" muted />
                 </div>
-                {/* ตรวจ 22:33 P3: บอกตั้งแต่แรก (ไม่ซ่อนหลัง ⓘ) ว่าที่อยู่/เบอร์ผู้รับต้องดูที่ ZORT */}
+              </Card>
+              <Card title="ข้อมูลการจัดส่งสินค้า" icon="🚚" หัวเยื้อง={40}>
+                <div className="pl-[5px] pr-5 py-3">
+                  <Field label="วันส่งสินค้า" value={order.ship_date ? thaiDate(order.ship_date, 'เต็ม') : 'ใบนี้ยังไม่มีวันส่ง'} muted={!order.ship_date} />
+                  <Field label="ช่องทางจัดส่ง" value={order.ship_channel || 'ยังไม่ระบุขนส่ง'} muted={!order.ship_channel} />
+                  <Field label="Tracking No." value={order.tracking_no ? <span className="text-[#337ab7]">{order.tracking_no}</span> : 'ใบนี้ยังไม่มีเลขพัสดุ'} muted={!order.tracking_no} />
+                  <Field label="ขนาดพัสดุ" value="คลังเงาไม่ได้เก็บไว้" muted />
+                  <Field label="น้ำหนักพัสดุ" value="คลังเงาไม่ได้เก็บไว้" muted />
+                </div>
+              </Card>
+              <div className="md:col-span-2 px-5 pb-2">
                 <p className="text-[12.5px] text-gray-400 italic mt-2">⚠️ <b>ที่อยู่และเบอร์ผู้รับ</b> คลังเงาไม่ได้เก็บไว้โดยตั้งใจ — ดูที่อยู่เต็มได้ที่ ZORT</p>
               </div>
-            </Card>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-[6px] min-h-[328px]">
               <div className="px-5 py-4">
                 <ZortCardTitle รูป="฿">การชำระเงิน</ZortCardTitle>
