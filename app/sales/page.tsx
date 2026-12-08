@@ -756,7 +756,7 @@ export default function SalesReportPage() {
           /* ใบคืนต่อช่องทาง (zortstyle=1) · ไม่มีคีย์/ไม่ใช่เลข = ไม่รู้ (null) ห้ามเป็น 0 */
           returns: typeof c.returnedOrders === 'number' ? c.returnedOrders : null,
           /* จำนวนรายการขายแบบ ZORT = ใบทั้งหมด − ใบค้างจ่าย · ไม่รู้ใบค้างจ่าย = null (จอใช้จำนวนเดิม) */
-          ordersZortStyle: typeof c.unpaidOrders === 'number' ? c.orders - c.unpaidOrders : null,
+          ordersZortStyle: 'unpaidOrders' in c ? (typeof c.unpaidOrders === 'number' ? c.orders - c.unpaidOrders : null) : undefined,
         })),
         topError,
         returns: ret,
@@ -1860,7 +1860,7 @@ export default function SalesReportPage() {
                 </select>}
                 /* CEO ใบ 1206-152701: ZORT /Dashboard/BranchReport = บัญชี z1 ร้านเดียว (KLD/ANJ อยู่ z2) ⇒ โหมด ZORT ส่ง store=z1 · โหมดปกติรวมทุกร้าน (ต่างโดยตั้งใจ) */
                 store={เหมือนZORT ? 'z1' : ''} เส้นครบ={เหมือนZORT ? รหัสคลังทั้งหมด : undefined}
-                chans={(whSales ?? []).map((w) => ({ name: w.code ? w.name : 'ยังไม่รู้คลัง', sales: typeof w.salesZortStyle === 'number' ? w.salesZortStyle : w.sales, orders: typeof w.unpaidOrders === 'number' ? w.orders - w.unpaidOrders : w.orders, returns: w.returnedOrders !== undefined ? (typeof w.returnedOrders === 'number' ? w.returnedOrders : null) : (typeof w.returns === 'number' ? w.returns : null) })) /* coerce-ok: whSales null = กำลังโหลด ⇒ การ์ดยังไม่มีแถว (ไม่ขึ้น 0 · ตารางว่างระหว่างโหลด) */}
+                chans={(whSales ?? []).map((w) => ({ name: w.code ? w.name : 'ยังไม่รู้คลัง', sales: typeof w.salesZortStyle === 'number' ? w.salesZortStyle : w.sales, orders: typeof w.unpaidOrders === 'number' ? w.orders - w.unpaidOrders : w.orders, ไม่รู้แบบZORT: w.salesZortStyle === null || w.unpaidOrders === null, returns: w.returnedOrders !== undefined ? (typeof w.returnedOrders === 'number' ? w.returnedOrders : null) : (typeof w.returns === 'number' ? w.returns : null) })) /* coerce-ok: whSales null = กำลังโหลด ⇒ การ์ดยังไม่มีแถว (ไม่ขึ้น 0 · ตารางว่างระหว่างโหลด) */}
                 ชื่อ={ชื่อคลังจากรหัส}
                 หัว="ยอดขายตามคลัง/สาขา"
                 ตาราง={ตารางสินค้าZ}
@@ -1878,7 +1878,9 @@ export default function SalesReportPage() {
           {/* 📐 โหมด ZORT: ผัง 3 การ์ด + กราฟเส้นรายเดือนแยกช่องทาง (ท่อ orderfacets&bymonth=1 · 01e94373) — ตารางเดิมย้ายเข้าการ์ด 'รายงาน' */}
           {เหมือนZORT && tab !== 'all' && tab !== 'branch' && report && (
             <ChannelSalesZ from={report.range.from} to={report.range.to} store={ร้านรายงาน}
-              chans={shown.map((c) => ({ ...c, sales: typeof c.salesZortStyle === 'number' ? c.salesZortStyle : c.sales, orders: typeof c.ordersZortStyle === 'number' ? c.ordersZortStyle : c.orders }))} กรอง={tab === 'mkt' ? กรองMarketplace : undefined} /* ยอดแบบ ZORT (หักค้างจ่าย/คืน) เมื่อท่อส่ง · ใบคืนต่อช่องทางจาก zortstyle=1 */
+              chans={shown.map((c) => ({ ...c, sales: typeof c.salesZortStyle === 'number' ? c.salesZortStyle : c.sales, orders: typeof c.ordersZortStyle === 'number' ? c.ordersZortStyle : c.orders,
+                /* ตรวจ 10:02 P2: ท่อส่งคีย์มาแต่เป็น null = อ่านไม่ได้ ⇒ ขีดทั้งแถว · ไม่มีคีย์ (ท่อเก่า) = ใช้ค่าเดิมได้ */
+                ไม่รู้แบบZORT: c.salesZortStyle === null || c.ordersZortStyle === null }))} กรอง={tab === 'mkt' ? กรองMarketplace : undefined} /* ยอดแบบ ZORT (หักค้างจ่าย/คืน) เมื่อท่อส่ง · ใบคืนต่อช่องทางจาก zortstyle=1 */
               แทนรายงาน={tab === 'mkt' ? <MkpReconZ /> : undefined}
               /* CEO ใบ 1206-155551: แท็บช่องทางเรียงตามลำดับ 16 ช่องของ ZORT (รวมช่องยอด 0) · แท็บ Marketplace ZORT เรียงตามยอด */
               เส้นครบ={tab === 'chan' ? ลำดับช่องทางZORT : undefined} ลำดับตาย={tab === 'chan'}

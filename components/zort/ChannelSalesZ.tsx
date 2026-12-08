@@ -51,7 +51,9 @@ const กว้างป้าย = (t: string) => {
   return 53 + Array.from(t).reduce((a, c) => a + (/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(c) ? 0 : /[\u0E00-\u0E7F]/.test(c) ? 6.0 : /[A-Z]/.test(c) ? 7.3 : 5.3), 0)
 }
 
-export interface ChanRow { name: string; sales: number; orders: number; /** ใบรับคืน · null/ไม่ส่ง = ไม่รู้ (ขึ้นขีด ไม่ใช่ 0) */ returns?: number | null }
+export interface ChanRow { name: string; sales: number; orders: number; /** ใบรับคืน · null/ไม่ส่ง = ไม่รู้ (ขึ้นขีด ไม่ใช่ 0) */ returns?: number | null
+  /** ตรวจ 10:02 P2: ขอค่าแบบ ZORT แล้วท่อตอบ null (อ่านไม่ได้) ⇒ แถวนี้ไม่รู้ยอด/จำนวนแบบ ZORT — ขึ้นขีดทั้งแถว ห้ามโชว์ค่าดิบปน */
+  ไม่รู้แบบZORT?: boolean }
 type เดือนแถว = { month: string; channel: string; orders: number; amount: number }
 
 /* 6 ธ.ค. อ่านสีเส้นจาก DOM ZORT /Dashboard/SaleschannelReport (ดูอย่างเดียว): วนรอบ 7 สี (ตัวที่ 6–7 ซ้ำกันจริงใน ZORT) */
@@ -225,7 +227,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             </div>
           </div>
         </section>
-        <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[426px] flex flex-col !pt-4 xl:-mr-[15px]">{/* 7 ธ.ค. ภาพ ZORT: การ์ดขวาจบ x1409 (ของเรา 1394) — ขยายเฉพาะการ์ดนี้ ไม่แตะกราฟซ้าย */}{/* ภาพ ZORT ปล่อย POST: การ์ดสูง 426 เท่าการ์ดกราฟ · หัวสูงกว่า 4 */}
+        <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[426px] flex flex-col !pt-4 xl:-mr-[15px] xl:ml-[7px]">{/* 7 ธ.ค. ภาพ ZORT: การ์ดขวาจบ x1409 (ของเรา 1394) — ขยายเฉพาะการ์ดนี้ ไม่แตะกราฟซ้าย */}{/* ภาพ ZORT ปล่อย POST: การ์ดสูง 426 เท่าการ์ดกราฟ · หัวสูงกว่า 4 */}
           <ZortCardTitle รูป="🛒">ยอดขาย</ZortCardTitle>
           {/* 7 ธ.ค. ภาพ ZORT ที่ปล่อย POST อ่านรายงาน (CEO ใบ 1207-060047): การ์ดนี้เป็นตาราง กลุ่ม · จำนวนรายการ · จำนวนรายการขาย · จำนวนรายการรับคืน · ยอดขาย(บาท)
                 จำนวนรายการ = ขาย − รับคืน (ZORT 1,845 − 90 = 1,755) · ไม่รู้รับคืน ⇒ ขีด ไม่ใช่ 0 · แถวเฉพาะกลุ่มที่มีรายการ */}
@@ -245,10 +247,10 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
                   return (
                     <tr key={c.name} className="h-[36px] even:bg-[#f8f9fa]">{/* ค่าในเซลล์ = ข้อมูล (นับ/รวมคนละฐานกับ ZORT) ⇒ zone เฉพาะเซลล์ค่า ไม่ครอบหัว (แนวใบ 1206-215158) */}
                       <td className="pl-2 text-[#3e3e3e]">{แกน === 'warehouse' ? <span className="text-[#337ab7]">{ชื่อ ? ชื่อ(c.name) : c.name}</span> : <ChannelTag name={c.name} ห่อ />}</td>{/* ภาพ ZORT: ช่องทาง = โลโก้ + ชื่อสีเข้ม · คลัง = ชื่อสีฟ้า */}
-                      <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{คืน === null ? '—' : (c.orders - คืน).toLocaleString('th-TH')}</td>
-                      <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{c.orders.toLocaleString('th-TH')}</td>
+                      <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{c.ไม่รู้แบบZORT || คืน === null ? '—' : (c.orders - คืน).toLocaleString('th-TH')}</td>
+                      <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{c.ไม่รู้แบบZORT ? '—' : c.orders.toLocaleString('th-TH')}</td>
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{คืน === null ? '—' : คืน.toLocaleString('th-TH')}</td>
-                      <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right pr-2 text-[#337ab7]">{c.sales.toLocaleString('th-TH', { maximumFractionDigits: 0 })}</td>
+                      <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right pr-2 text-[#337ab7]" title={c.ไม่รู้แบบZORT ? 'ท่ออ่านยอด/ใบค้างจ่ายแบบ ZORT ของแถวนี้ไม่ได้ — ไม่โชว์ค่าดิบแทน' : undefined}>{c.ไม่รู้แบบZORT ? '—' : c.sales.toLocaleString('th-TH', { maximumFractionDigits: 0 })}</td>
                     </tr>
                   )
                 })}
