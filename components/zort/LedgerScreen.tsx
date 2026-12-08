@@ -735,10 +735,10 @@ export default function LedgerScreen({
       )}
 
       {/* 📏 กรอบแคบ (เซลเพจ): ZORT ตารางห่างบรรทัดจำนวน 9px มากกว่าของเรา · แถวว่างสูง 28 (ภาพ 29 พ.ย.) */}
-      {กรอบแคบ && <div aria-hidden className="h-[9px]" />}
+      {กรอบแคบ && <div aria-hidden className="h-[7px]" />}
       <TableWrap>
         <table className="w-full min-w-[720px]">
-          <thead className={`bg-white ${เหมือนZORT && !กรอบแคบ ? '' : 'border-b border-gray-200'} ${กรอบแคบ ? '[&_th]:!font-bold [&_th]:!text-[#222] [&_th]:!py-[14px] [&_th]:!text-[14px]' : ''}`}>
+          <thead className={`bg-white ${เหมือนZORT && !กรอบแคบ ? '' : 'border-b border-gray-200'} ${กรอบแคบ ? '[&_th]:!font-bold [&_th]:!text-[#222] [&_th]:!py-[13.5px] [&_th]:!text-[14px]' : ''}`}>
             <tr>
               {/* เซลเพจของ ZORT ขึ้นต้นด้วยช่องติ๊ก ไม่มีเลขลำดับ (ภาพ /SalePage/List) */}
               {เหมือนZORT && ไม่มีเลขลำดับZORT ? null : กรอบแคบ && เหมือนZORT
