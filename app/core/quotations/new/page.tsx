@@ -275,9 +275,9 @@ export default function NewQuotationPage() {
                     <td className="px-1"><input value={l.qty} inputMode="numeric" onChange={(e) => setLines((v) => v.map((x, j) => j === i ? { ...x, qty: e.target.value } : x))} className={`${FORM_INPUT} !h-[40px] text-right`} placeholder="0.00" aria-label="จำนวน" /></td>
                     <td className="px-1"><input value={l.price} inputMode="decimal" onChange={(e) => setLines((v) => v.map((x, j) => j === i ? { ...x, price: e.target.value } : x))} className={`${FORM_INPUT} !h-[40px] text-right`} placeholder="0.00" aria-label="มูลค่าต่อหน่วย" /></td>
                     <td className="px-1"><input disabled title={`ส่วนลดต่อหน่วย — ${เหตุช่องที่ท่อยังไม่รับ}`} aria-label="ส่วนลดต่อหน่วย (ยังส่งไม่ได้)" placeholder="จำนวนเงิน หรือ %" className="w-full h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 cursor-not-allowed" /></td>
-                    <td className="px-1 text-right tabular-nums">{รวมบรรทัด === null ? <span title="ใส่ทั้งจำนวนและมูลค่าต่อหน่วยก่อน">—</span> : fmtMoney(รวมบรรทัด)}</td>
-                    <td className="px-1 text-center"><button type="button" disabled={lines.length <= 1} onClick={() => setLines((v) => v.filter((_, j) => j !== i))}
-                      className="text-[16px] text-[#4165ed] disabled:opacity-30" aria-label="ลบบรรทัด" title={lines.length <= 1 ? 'ต้องมีอย่างน้อย 1 บรรทัด' : 'ลบบรรทัด'}>✕</button></td>
+                    <td className="px-1 text-right tabular-nums">{รวมบรรทัด === null ? (Object.values(l).every((v) => typeof v !== 'string' || !v.trim()) ? <span title="บรรทัดว่าง = 0 แบบ ZORT">0.00</span> : <span title="ใส่ทั้งจำนวนและมูลค่าต่อหน่วยก่อน">—</span>) : fmtMoney(รวมบรรทัด)}</td>
+                    <td className="px-1 text-center"><button type="button" onClick={() => setLines((v) => v.length <= 1 ? [{ ...BLANK }] : v.filter((_, j) => j !== i))}
+                      className="text-[16px] text-[#4165ed] disabled:opacity-30" aria-label="ลบบรรทัด" title={lines.length <= 1 ? 'ล้างบรรทัดนี้ (ต้องมีอย่างน้อย 1 บรรทัด)' : 'ลบบรรทัด'}>✕</button></td>
                   </tr>
                 )
               })}
