@@ -3,6 +3,7 @@ import { เหมือนZORT } from '@/lib/โหมดเหมือนzort
  * ใช้ร่วม: สร้างรายการขาย · เพิ่มสินค้า · ประกาศระดับโมดูลเสมอ (ประกาศในคอมโพเนนต์จะทำให้ช่องพิมพ์หลุดโฟกัส) */
 import type { ReactNode } from 'react'
 import ZortCardTitle from './ZortCardTitle'
+import { useวันนี้ไทย } from './useวันนี้ไทย'
 
 export const การ์ด = 'bg-white rounded-md p-6 mt-4 shadow-[0_3px_6px_#4165ed1a]'
 export const หัวการ์ด = 'text-[16px] font-medium text-[#3e3e3e] mb-4'
@@ -26,27 +27,29 @@ export function แถวZ({ label, required, hint, children, ป้ายกว
  *  ข้อความยาว = กล่อง 90 · วิทยุ = ตัวเลือกวิทยุ (ตัวแรกถูกเลือก = ค่าตั้งต้นของ ZORT ซึ่งเป็นค่าที่เราส่งจริงเมื่อไม่ส่งช่องนี้) */
 export type ชนิดช่องZ = 'ช่อง' | 'วันที่' | 'เลือก' | 'select' | 'ข้อความยาว' | { วิทยุ: string[] }
 const กรอบZ = 'border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed'
-function รูปช่องปิด({ label, ชนิด }: { label: string; ชนิด: ชนิดช่องZ }) {
+function รูปช่องปิด({ label, ชนิด, วันนี้ = false, จาง }: { label: string; ชนิด: ชนิดช่องZ; วันนี้?: boolean; จาง?: string }) {
   const t = `${label}: ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ — กรอกที่ ZORT`, al = `${label} (ยังส่งไม่ได้)`
+  const ค่าวันนี้ = useวันนี้ไทย()
   if (typeof ชนิด === 'object') return (
     <span className="flex flex-wrap items-center gap-x-5 h-[37px]" title={t} aria-label={al}>
       {ชนิด.วิทยุ.map((o, i) => <span key={o} className="inline-flex items-center gap-1 text-[16px] text-[#3e3e3e]"><input type="radio" disabled defaultChecked={i === 0} className="w-[13px] h-[13px]" />{o}</span>)}
     </span>)
   if (ชนิด === 'วันที่') return (
-    <span className="flex" title={t}><input disabled aria-label={al} className={`${กรอบZ} w-[241px] h-[34px] px-3 text-[14px] !bg-[#e9ecef] rounded-r-none`} />
+    <span className="flex" title={วันนี้ ? `${label}: ZORT บันทึกเป็นวันที่สร้างใบ (วันนี้) — ระบบยังเลือกวันอื่นไม่ได้` : t}><input disabled readOnly value={วันนี้ ? ค่าวันนี้ : ''} aria-label={al} className={`${กรอบZ} w-[241px] h-[34px] px-3 text-[14px] !bg-[#e9ecef] rounded-r-none`} />
       <span className={`${กรอบZ} w-[40px] h-[34px] grid place-items-center -ml-px rounded-none text-[13px] text-[#3e3e3e]`} aria-hidden>✕</span>
       <span className={`${กรอบZ} w-[40px] h-[34px] grid place-items-center -ml-px rounded-l-none text-[13px] text-[#3e3e3e]`} aria-hidden>▦</span></span>)
   if (ชนิด === 'เลือก') return (
     <span className={`${กรอบZ} flex items-center justify-between w-full h-[34px] px-3 text-[14px] text-[#999]`} title={t} aria-label={al}>กรุณาเลือก<span className="text-[9px] text-[#3e3e3e]">▼</span></span>)
   if (ชนิด === 'select') return <select disabled title={t} aria-label={al} className={`${กรอบZ} w-full h-[40px] px-3 text-[14px]`}><option /></select>
   if (ชนิด === 'ข้อความยาว') return <textarea disabled title={t} aria-label={al} className={`${กรอบZ} block w-full h-[90px] px-3 text-[14px] resize-none`} />
-  return <input disabled title={t} aria-label={al} className={`${กรอบZ} w-full h-[40px] px-3 text-[14px]`} />
+  return <input disabled title={จาง ? `${label}: ${จาง}` : t} placeholder={จาง} aria-label={al} className={`${กรอบZ} w-full h-[40px] px-3 text-[14px] placeholder:text-[#adb5bd]`} />
 }
 
-export function ยังส่งไม่ได้({ label, ชนิด = 'ช่อง', ...ผัง }: { label: string; ชนิด?: ชนิดช่องZ; ป้ายกว้าง?: number; ช่องกว้าง?: number; ห่างล่าง?: number; ป้ายลง?: number; /** ZORT ติด * ที่ป้าย */ required?: boolean }) {
+/** `วันนี้` = ช่องวันที่โชว์วันนี้ (ZORT บันทึกวันนี้เมื่อไม่ส่ง · CEO ใบ 1208-145743) · `จาง` = ข้อความจางแทนค่า (เช่นเลขเอกสารที่ ZORT ออกให้) */
+export function ยังส่งไม่ได้({ label, ชนิด = 'ช่อง', วันนี้, จาง, ...ผัง }: { label: string; ชนิด?: ชนิดช่องZ; วันนี้?: boolean; จาง?: string; ป้ายกว้าง?: number; ช่องกว้าง?: number; ห่างล่าง?: number; ป้ายลง?: number; /** ZORT ติด * ที่ป้าย */ required?: boolean }) {
   /* 📐 โหมดเหมือน ZORT (คำสั่งท่านประธาน 30 พ.ย. 2569 'หน้าตาเหมือนก่อน'): ช่องหน้าตาเหมือนช่องกรอกของ ZORT (พื้นขาว ไม่มีคำในช่อง)
      แต่ยังกรอกไม่ได้ — ท่อยังไม่รับช่องนี้ เหตุอยู่ใน title (ชี้ค้าง) · ห้ามเปิดให้กรอกแล้วทิ้งค่าเงียบ ๆ */
-  if (เหมือนZORT) return <แถวZ label={label} {...ผัง}><รูปช่องปิด label={label} ชนิด={ชนิด} /></แถวZ>
+  if (เหมือนZORT) return <แถวZ label={label} {...ผัง}><รูปช่องปิด label={label} ชนิด={ชนิด} วันนี้={วันนี้} จาง={จาง} /></แถวZ>
   return <แถวZ label={label}><input className={ปิด} disabled placeholder="ยังส่งไม่ได้" aria-label={`${label} (ยังส่งไม่ได้)`} /></แถวZ>
 }
 
