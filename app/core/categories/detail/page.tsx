@@ -434,6 +434,32 @@ function Inner() {
             </p>
           )}
 
+          {/* 📐 โหมด ZORT: การ์ด "สินค้าเคลื่อนไหวทั้งหมด" ตามผังจอ ZORT /Product/CategoryDetail (ประเภท · รหัสสินค้า · ชื่อสินค้า · สถานะ · รายการ · จำนวน · จาก · ไป · วันที่)
+              ท่อเรายังไม่มีเส้นรายการเคลื่อนไหวรายเอกสารของหมวด ⇒ ไม่รู้ = แสดง — (ไม่เขียน "ไม่มีข้อมูล" เพราะเราไม่รู้ว่าไม่มีจริง) · ตารางสินค้าในหมวดของเราพับไว้ใต้การ์ด */}
+          {เหมือนZORT && (
+            <div className="bg-white rounded-[6px] mb-[30px]">
+              <div className="flex flex-wrap items-center gap-3 px-4 pt-3 pb-2">
+                <div className="mr-auto"><ZortCardTitle รูป="▥">สินค้าเคลื่อนไหวทั้งหมด</ZortCardTitle></div>
+                <select disabled title="ยังเลือกชนิดการเคลื่อนไหวไม่ได้ — ท่อไม่ส่งรายการเคลื่อนไหวรายเอกสาร" className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-[38px] border border-[#ccc] rounded px-2 py-1 bg-white cursor-not-allowed", 'max-w-full')}>
+                  <option>สินค้าเคลื่อนไหวทั้งหมด</option>
+                </select>
+              </div>
+              <TableWrap>
+                <table className="w-full min-w-[620px]">
+                  <thead className="bg-[#e9ecef]">
+                    <tr>{['ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า', 'สถานะ', 'รายการ', 'จำนวน', 'จาก', 'ไป', 'วันที่'].map((h) => <th key={h} className={TH}>{h}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    <tr><td colSpan={9} className="py-3 text-center text-[14px] text-[#3e3e3e]" title="ท่อยังไม่ส่งรายการเคลื่อนไหวรายเอกสารของหมวด — ไม่รู้ ≠ ไม่มี">—</td></tr>
+                  </tbody>
+                </table>
+              </TableWrap>
+              <div className="flex justify-end px-4 py-3">
+                <span title="ยังไม่มีข้อมูลให้ส่งออก" className="inline-flex items-center gap-1 text-[12px] text-[#868e96] border border-[#ccc] rounded px-2 py-1 cursor-not-allowed">Download Excel</span>
+              </div>
+            </div>
+          )}
+          <ZortLookFold tone="gray" ซ่อนได้ สรุป="ⓘ สินค้าในหมวดนี้ (ตารางของเรา · จอ ZORT ไม่มีตารางนี้)">
           {/* หัวตาราง: บอก "ช่วงที่กำลังดู จากทั้งหมด" ไม่ใช่แค่จำนวนแถวในหน้านี้
               (แถวที่ 1–200 จาก 218 อ่านรู้เรื่องกว่า "200 จาก 218" เมื่อมีหลายหน้า) */}
           <p className="text-[12.5px] font-semibold text-gray-700 mb-1.5">
@@ -495,6 +521,7 @@ function Inner() {
               </div>
             </div>
           )}
+          </ZortLookFold>
           {/* 📐 โหมดเหมือน ZORT: กล่องพับที่มาของเลขบนการ์ด (เดิมอยู่ใต้การ์ด) */}
           {เหมือนZORT && (
                 <div className="mt-4">

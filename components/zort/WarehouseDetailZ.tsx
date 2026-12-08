@@ -222,15 +222,15 @@ export function CategoryWarehousePieZ({ category }: { category: string }) {
   const รวม = รู้.reduce((a, r) => a + (r.value as number), 0)
   return (
     <div className="bg-white rounded-[6px] px-5 pt-4 pb-5 h-full">
-      <ZortCardTitle รูป="▦">มูลค่าสินค้าคงเหลือ รายคลัง</ZortCardTitle>
+      <ZortCardTitle รูป="🛒">มูลค่าสินค้าคงเหลือ รายคลัง</ZortCardTitle>{/* ภาพ ZORT 9 ธ.ค.: การ์ดนี้ใช้ไอคอนรถเข็น */}
       {เหตุ ? <p className="mt-[100px] text-center text-[12.5px] text-amber-800">⚠️ ยังวาดวงกลมไม่ได้ — {เหตุ} · ไม่ใช่ว่ามูลค่าเป็นศูนย์</p>
         : !ผล ? <p className="mt-6 text-[12.5px] text-gray-400">กำลังโหลด…</p>
         : รู้.length === 0 ? (ไม่รู้.length
           ? <p className="mt-[100px] text-center text-[12.5px] text-amber-800">⚠️ ยังไม่รู้มูลค่าของหมวดนี้รายคลัง ({ไม่รู้.map((r) => r.name).join(' · ')}) — ไม่ใช่ว่ามูลค่าเป็นศูนย์{ศูนย์.length ? ` · เป็น 0 ที่ ${ศูนย์.map((r) => r.name).join(' · ')}` : ''}{ติดลบ.length ? ` · ติดลบ: ${ติดลบ.map((r) => `${r.name} ${fmtMoney(r.value as number)}`).join(' · ')}` : ''}</p>
           : <p className="mt-[100px] text-center text-[12.5px] text-gray-600">มูลค่าคงเหลือของหมวดนี้{ศูนย์.length ? ` เป็น 0 ที่ ${ศูนย์.map((r) => r.name).join(' · ')}` : ''}{ติดลบ.length ? ` · ติดลบที่ ${ติดลบ.map((r) => `${r.name} ${fmtMoney(r.value as number)}`).join(' · ')}` : ''} — ไม่มีส่วนบวกให้วาดวงกลม</p>)
         : (
-          <div className="flex flex-wrap items-center gap-6 mt-[40px] ml-[60px]">
-            <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือของหมวดรายคลัง" ขนาด={185} ชิ้น={รู้.map((r, i) => ({ ค่า: r.value as number, สี: สีวงที่(i) }))} />
+          <div className="flex flex-wrap items-start gap-[45px] mt-[68px] ml-[115px]">{/* ภาพ ZORT /Product/CategoryDetail 9 ธ.ค.: วงโดนัท นอก 158 รู 40% ไม่เขียน % · ป้ายคลังชิดบนขวาของวง */}
+            <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือของหมวดรายคลัง" ขนาด={165} รู={0.4} ไม่เขียนเปอร์เซ็นต์ ชิ้น={รู้.map((r, i) => ({ ค่า: r.value as number, สี: สีวงที่(i) }))} />
             <div className="font-['Arial',sans-serif] text-[12px] leading-[20px] text-[#3e3e3e]">
               {รู้.map((r, i) => <p key={r.code} title={`${r.name}: ${fmtMoney(r.value as number)} บาท (${((r.value as number) / รวม * 100).toFixed(1)}%)`}><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีวงที่(i) }} />{r.name}</p>)}
             </div>

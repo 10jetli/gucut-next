@@ -2,7 +2,7 @@
  *  ใช้ร่วม: รายงานลูกค้า · รายงานสินค้า
  *  ⚠️ วาดจากเลขชุดเดียวกับบรรทัดคำอธิบายข้าง ๆ เท่านั้น — ไม่มีเลขใหม่ · ชิ้นที่ศูนย์ไม่วาด
  *  ⚠️ % คิดจากผลรวมของชิ้นที่ส่งมา (ถ้ามีก้อน "นอก 500 รายแรก" ก็รวมด้วย) */
-export default function ZortPie({ ชิ้น, ป้าย, ขนาด = 260, รู = 0 }: { ชิ้น: { ค่า: number; สี: string }[]; ป้าย: string; ขนาด?: number; /** วงโดนัท: รัศมีรูเทียบรัศมีวง (0 = วงเต็ม) · ZORT /Warehouse/Details = 0.38 (ภาพ 7 ธ.ค.) */ รู?: number }) {
+export default function ZortPie({ ชิ้น, ป้าย, ขนาด = 260, รู = 0, ไม่เขียนเปอร์เซ็นต์ = false }: { ชิ้น: { ค่า: number; สี: string }[]; ป้าย: string; ขนาด?: number; /** จอ ZORT บางจอ (วงมูลค่ารายคลังของหมวด) ไม่เขียน % บนวง */ ไม่เขียนเปอร์เซ็นต์?: boolean; /** วงโดนัท: รัศมีรูเทียบรัศมีวง (0 = วงเต็ม) · ZORT /Warehouse/Details = 0.38 (ภาพ 7 ธ.ค.) */ รู?: number }) {
   const รวม = ชิ้น.reduce((n, x) => n + Math.max(0, x.ค่า), 0)
   if (!รวม) return null
   let มุม = -Math.PI / 2
@@ -20,7 +20,7 @@ export default function ZortPie({ ชิ้น, ป้าย, ขนาด = 260
         return (
           <g key={i}>
             <path d={d} fill={x.สี} stroke="#fff" strokeWidth="0.6" />
-            {ส่วน >= 0.05 && (
+            {!ไม่เขียนเปอร์เซ็นต์ && ส่วน >= 0.05 && (
               <text x={cx + R * (รู ? (1 + รู) / 2 : 0.62) * Math.cos(กลาง)} y={cy + R * (รู ? (1 + รู) / 2 : 0.62) * Math.sin(กลาง)} fill="#fff" fontSize="5.2" fontWeight="600"
                 textAnchor="middle" dominantBaseline="middle">{รู ? `${Math.round(ส่วน * 1000) / 10}` : (Math.round(ส่วน * 1000) / 10).toFixed(1)}%</text>
             )}
