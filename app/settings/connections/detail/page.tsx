@@ -49,6 +49,61 @@ function เนื้อ() {
     return () => { dead = true }
   }, [ชื่อ, กลุ่ม])
   const ป้ายชื่อ = (c?.zortName && c.zortName.trim()) || ชื่อ || '—'
+  /* 9 ธ.ค.: การเชื่อมต่อบัญชี (PEAK) ZORT ใช้อีกหน้า — /Integration/DetailAccounting (ภาพ 20261206/ida.png)
+     ผัง: ‹ กลับ · "ตั้งค่า PEAK" (+โลโก้ — เราไม่ใช้รูปโลโก้ ตาม CEO) · ปุ่ม ส่งข้อมูลรายการขาย▾ · ส่งข้อมูลรายการซื้อ▾ · แก้ไข · ลบ
+     · แท็บ 5 แท็บ (ทั่วไป · ใบเสร็จรับเงินและรายจ่าย · ใบแจ้งหนี้และบันทึกรายจ่าย · รายการถูก Masking ข้อมูล · การส่งข้อมูล)
+     · แท็บทั่วไป: การอัพเดทข้อมูลเอกสารอัตโนมัติ (4 ตัวเลือก) · กำหนดหมายเลขรายการโดย (ZORT/PEAK)
+     ZORT ไม่เปิดค่าตั้งเหล่านี้ทาง API ⇒ **ไม่ติ๊กตัวเลือกไหน** (ไม่รู้ ≠ เลือก) + คำเตือนเห็นเสมอ · ปุ่มเขียนเข้า ZORT = เทาปิด */
+  if (กลุ่ม === 'accounting' || (!กลุ่ม && ชื่อ === 'PEAK')) {
+    const ปุ่ม = "h-[38px] px-[12px] inline-flex items-center gap-[6px] border border-[#adb5bd] rounded-[4px] bg-white font-['Kanit',sans-serif] text-[15px] text-[#3e3e3e]"
+    const กลุ่มตัวเลือก = (หัวข้อ: string, ตัวเลือก: string[]) => (
+      <fieldset disabled title={เหตุ}>
+        <legend className="text-[20px] font-semibold text-[#3e3e3e] mb-[14px]">{หัวข้อ}</legend>
+        {ตัวเลือก.map((t) => (
+          <label key={t} className="flex items-center gap-[12px] h-[28px] text-[14px] font-medium text-[#3e3e3e]">
+            <input type="radio" name={หัวข้อ} className="w-[13px] h-[13px]" />{t}
+          </label>
+        ))}
+      </fieldset>
+    )
+    return (
+      <div className="pt-[22px] pl-[24px] pr-[30px] pb-[58px]">
+        <Link href="/settings/connections" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
+        <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
+          <h1 className="text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">ตั้งค่า {ชื่อ || 'PEAK'}</h1>
+          {/* เห็นเสมอ: เหตุที่ไม่มีตัวเลือกไหนถูกติ๊ก */}
+          <p className="text-[12px] text-amber-800">⚠️ {เหตุ} — ตัวเลือกด้านล่างจึงไม่ติ๊ก (ไม่รู้ ≠ เลือก)</p>
+        </div>
+        <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
+          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการขาย ▾</span>
+          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการซื้อ ▾</span>
+          <Link href="/settings/connections/peak" className={`${ปุ่ม} hover:bg-gray-50`}>✎ แก้ไข</Link>
+          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}>🗑 ลบ</span>
+        </div>
+        <div className="mt-[25px] bg-white rounded-[6px]">
+          <div className="flex gap-[35px] px-[20px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">
+            <span className="pb-[10px] border-b-[3px] border-[#4165ed] text-[#4165ed] -mb-px">ทั่วไป</span>
+            {['ใบเสร็จรับเงินและรายจ่าย', 'ใบแจ้งหนี้และบันทึกรายจ่าย', 'รายการถูก Masking ข้อมูล', 'การส่งข้อมูล'].map((t) => (
+              <span key={t} title={เหตุ} className="pb-[12px] text-[#adb5bd] cursor-not-allowed">{t}</span>
+            ))}
+          </div>
+          <div className="px-[20px] pt-[16px] pb-[22px] space-y-[29px]">
+            {กลุ่มตัวเลือก('การอัพเดทข้อมูลเอกสารอัตโนมัติ', ['ไม่มีการอัพเดท', `อัพเดทข้อมูลรายวันไป ${ชื่อ || 'PEAK'}`, `อัพเดทข้อมูลรายเดือนไป ${ชื่อ || 'PEAK'}`, `อัพเดทข้อมูลรายชั่วโมงไป ${ชื่อ || 'PEAK'}`])}
+            {กลุ่มตัวเลือก('กำหนดหมายเลขรายการโดย', ['ZORT', ชื่อ || 'PEAK'])}
+          </div>
+        </div>
+        {c && (
+          <div className="zort-note mt-[20px] bg-white rounded-[6px] px-[20px] py-[14px] text-[13px] text-[#3e3e3e]">
+            <p className="font-semibold">ⓘ สถานะการเชื่อมต่อของระบบเรา ไม่ใช่ของ ZORT (ยิงตรวจสดจากท่อ connections=1)</p>
+            <p className="mt-1">เชื่อมต่อ: {c.retired ? 'เลิกใช้แล้ว' : c.connected === true ? 'ใช้ได้' : c.connected === false ? 'ใช้ไม่ได้' : 'ยังไม่รู้'}{c.lastChecked ? ` · ตรวจล่าสุด ${c.lastChecked}` : ''}</p>
+            {c.detail && <p className="mt-1 text-[#868e96]">{c.detail}</p>}
+          </div>
+        )}
+        {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
+        {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}
+      </div>
+    )
+  }
   return (
     <div className="pt-[22px] pl-[24px] pr-[30px] pb-10" title={เหตุ}>
       <Link href="/settings/connections" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ การเชื่อมต่อ</Link>
