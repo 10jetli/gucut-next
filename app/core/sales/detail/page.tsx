@@ -742,7 +742,8 @@ function DetailInner() {
               <div className="px-5 py-4">
                 <ZortCardTitle รูป="฿">การชำระเงิน</ZortCardTitle>
                 <span className={`inline-block mt-4 px-3 py-0.5 rounded-full text-[13px] ${order.pay_status === 'Paid' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{payTh(order.pay_status)}</span>
-                <div className="flex justify-between mt-4 text-[14px] text-[#3e3e3e]"><span>มูลค่ารวมสุทธิ</span><span className="tabular-nums">{fmtMoney(order.amount)}</span></div>
+                {/* ภาพ ZORT 9 ธ.ค.: ป้าย "จำนวนเงินที่ชำระ" — รู้แน่เฉพาะใบที่ชำระครบ (= ยอดสุทธิ) · ใบอื่นท่อไม่ส่งยอดที่ชำระแล้ว ⇒ "—" (ไม่รู้ ≠ 0) */}
+                <div className="flex justify-between mt-4 text-[14px] text-[#3e3e3e]"><span>จำนวนเงินที่ชำระ</span><span className="tabular-nums" title={order.pay_status === 'Paid' ? 'ชำระครบ = ยอดสุทธิของใบ' : 'ท่อไม่ส่งยอดที่ชำระแล้วของใบที่ยังชำระไม่ครบ'}>{order.pay_status === 'Paid' ? fmtMoney(order.amount) : '—'}</span></div>
                 {/* สลิปที่เราเก็บไว้ = ข้อมูลการชำระที่เรามี (ZORT โชว์รายการชำระในกรอบเขียว) */}
                 <div className="mt-3 border border-[#13af82] rounded-[6px] p-3"><SlipBox docno={order.number} /></div>
               </div>
@@ -763,17 +764,24 @@ function DetailInner() {
               <div className="flex flex-wrap items-center gap-4 px-5 py-3 text-[14px] text-[#3e3e3e]">
                 <span className={`px-3 py-0.5 rounded-full text-[13px] ${order.status === 'Success' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{transferTh(order.status)}</span>
                 <span>คลัง/สาขา <span className="text-[#337ab7]" title={order.warehouse_code ? undefined : 'ท่อไม่ส่งคลังของใบนี้ — ไม่รู้ ไม่ใช่ไม่มีคลัง'}>{order.warehouse_code || '—'}</span></span>
-                <span className="ml-auto flex gap-2">
+                {order.status !== 'Success' && <span className="ml-auto flex gap-2">
                   {['⇄ โอนสินค้าบางส่วน', '⇄ โอนสินค้าออกจากคลัง'].map((t, i) => (
                     <button key={t} type="button" disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" className={`h-[28px] px-3 rounded-[4px] text-[12px] cursor-not-allowed ${i ? 'bg-[#4165ed] text-white' : 'border border-[#3e3e3e] bg-white'}`}>{t}</button>
                   ))}
-                </span>
+                </span>}{/* ภาพ ZORT 9 ธ.ค.: ใบที่โอนสำเร็จแล้วไม่มีปุ่มโอน */}
               </div>
             </Card>
-            <Card title="พูดคุย" icon="💬" className="min-h-[239px] !mt-[90px]">{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 สูง 239 */}
-              <div className="px-5 py-3">
-                <p className="text-[13px] text-gray-400" title="API ของ ZORT ไม่ส่งคอมเมนต์ของใบ">— (คอมเมนต์ของใบอยู่ที่ ZORT · API ไม่ส่งมา)</p>
-                <input disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" className="mt-3 w-full max-w-[600px] h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 cursor-not-allowed" />
+            <Card title="พูดคุย" icon="💬" หัวเยื้อง={293} className="min-h-[239px] !mt-[90px]">{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 สูง 239 · 9 ธ.ค.: เนื้อเยื้องเข้า 290 (ปุ่มเพิ่มคน · เส้นคั่น 600 · รูปผู้ใช้ + กล่องข้อความ 538×52) */}
+              <div className="pl-[290px] pr-5 pb-5 -mt-[4px]">
+                <button type="button" disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" aria-label="เพิ่มผู้ร่วมพูดคุย (ทำที่ ZORT)" className="w-[41px] h-[27px] grid place-items-center border border-[#adb5bd] rounded-[4px] bg-white text-[#6c757d] cursor-not-allowed">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden><circle cx="6" cy="5" r="3" /><path d="M1 14c0-3 2.2-5 5-5s5 2 5 5" /><path d="M13 9v4M11 11h4" /></svg>
+                </button>
+                <div className="w-[600px] max-w-full border-b border-[#e9ecef] mt-[24px] mb-[20px]" />
+                <div className="flex items-start gap-[13px]">
+                  <span aria-hidden className="w-[49px] h-[30px] mt-[10px] grid place-items-center text-[#4165ed]"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><circle cx="8" cy="5" r="3" /><path d="M2 15c0-3.3 2.7-6 6-6s6 2.7 6 6" /></svg></span>
+                  <textarea disabled placeholder="เขียนข้อความที่นี่...." title="คอมเมนต์ของใบอยู่ที่ ZORT — API ไม่ส่งมา · เขียนเข้า ZORT จอนี้ทำไม่ได้" className="w-[538px] max-w-full h-[52px] border border-[#767676] rounded-[2px] bg-white px-[3px] py-[2px] text-[14px] resize-none cursor-not-allowed" />
+                </div>
+                <p className="zort-note text-[13px] text-gray-400 mt-2">— (คอมเมนต์ของใบอยู่ที่ ZORT · API ไม่ส่งมา)</p>
               </div>
             </Card>
           </>)}
