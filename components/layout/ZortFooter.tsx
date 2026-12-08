@@ -20,10 +20,10 @@ export default function ZortFooter({ กลางจอเต็ม = false, แ
         <Link href="/core/soon/zort-accounting-log" className={L}>Accounting Log</Link>
       </span></p>
       {/* ZORT วัด DOM 30 พ.ย.: บรรทัด Copyright → Privacy ห่าง 39px (บรรทัด 20 + เว้น 19) · ตัว 14 บาง */}
-      <p className={แอปแยก ? 'mt-[22px]' : 'mt-[19px]'}>
+      <p className={แอปแยก ? 'mt-[22px]' : 'mt-[17px]'}>{/* 9 ธ.ค. ภาพคู่ 7 จอ: บรรทัด1→2 ของเรา 42 ZORT 40 */}
         <a href="https://gucut.com/policy/privacy/" className={L}>Privacy Policy</a> | <a href="https://gucut.com/policy/terms/" className={L}>Terms and Conditions</a>
       </p>
-      <p><span data-zone="เว็บของเราท้ายหน้า" className="inline-block px-[6px]"><a href="https://gucut.com" className={`${L} underline`}>www.gucut.com</a></span></p>
+      <p className={แอปแยก ? undefined : 'pb-[2px]'}>{/* คืน 2px ที่ลดจากบรรทัด 1→2 ให้สูงหน้าเท่าเดิม */}<span data-zone="เว็บของเราท้ายหน้า" className="inline-block px-[6px]"><a href="https://gucut.com" className={`${L} underline`}>www.gucut.com</a></span></p>
     </footer>
   )
 }
