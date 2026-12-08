@@ -1196,7 +1196,7 @@ export default function CoreSalesPage() {
       )}
 
       {data && (
-        <div className={เหมือนZORT ? 'text-[12.5px] text-gray-500 mb-0 leading-[22px]' : 'text-[12.5px] text-gray-500 mb-3'}>
+        <div className={เหมือนZORT ? 'text-[12.5px] text-gray-500 mb-0 leading-[22px] h-[32px]' : 'text-[12.5px] text-gray-500 mb-3'}>
           {/* ZORT เขียนวันแบบ 1/6/2569–2/9/2569 ไม่ใช่ ISO — ตรงนี้คือบรรทัดเดียวกันของเขา
               📐 โหมดเหมือน ZORT (ภาพ /Sell/list 19 ต.ค. 2569): Kanit 18 สีเข้ม "ค้นหา: วันที่:…" · นิยามวันย้ายเข้า ⓘ */}
           {/* 📏 วัด DOM ZORT 20 ต.ค. 2569: span.font-kanit 16px #3e3e3e · แว่นเส้นสีเทา · ข้อความ "ค้นหา:  วันที่:1/7/2569-20/10/2569" (ไม่มีช่องรอบขีด) */}
