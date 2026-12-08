@@ -293,7 +293,7 @@ export default function NewSalePage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1000px] table-fixed text-[14px] text-[#3e3e3e]">
             <colgroup>{[24, 79, 180, 257, 112, 133, 144, 166, 45].map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
-            <thead className="bg-[#e8ecef]">
+            <thead className="bg-[#e8ecef] text-[15px] [&_th]:!font-medium">
               <tr className="h-[36px] text-left font-normal">
                 <th className="px-1 text-[12px] font-normal">#</th><th /><th className="px-1 font-semibold">รหัส</th><th className="px-1 font-semibold">ชื่อสินค้า<span className="text-red-500">*</span></th>
                 <th className="px-1 font-semibold text-right">จำนวน<span className="text-red-500">*</span></th><th className="px-1 font-semibold text-right">มูลค่าต่อหน่วย<span className="text-red-500">*</span></th>
