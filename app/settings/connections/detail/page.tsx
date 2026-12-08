@@ -54,6 +54,40 @@ function เนื้อ() {
      · แท็บ 5 แท็บ (ทั่วไป · ใบเสร็จรับเงินและรายจ่าย · ใบแจ้งหนี้และบันทึกรายจ่าย · รายการถูก Masking ข้อมูล · การส่งข้อมูล)
      · แท็บทั่วไป: การอัพเดทข้อมูลเอกสารอัตโนมัติ (4 ตัวเลือก) · กำหนดหมายเลขรายการโดย (ZORT/PEAK)
      ZORT ไม่เปิดค่าตั้งเหล่านี้ทาง API ⇒ **ไม่ติ๊กตัวเลือกไหน** (ไม่รู้ ≠ เลือก) + คำเตือนเห็นเสมอ · ปุ่มเขียนเข้า ZORT = เทาปิด */
+  /* 9 ธ.ค.: กลุ่ม Social (LINE OA / เพจ Facebook) ZORT ใช้ /Integration/DetailPermissionMessenger (ภาพ 20261206/idm.png)
+     ผัง: ‹ กลับ · ชื่อ (+โลโก้ — ไม่ใช้รูป) · ปุ่ม แก้ไข · ลบ · การ์ด: ตั้งค่าคลังสินค้า/สาขา (• ค่า) · กำหนดผู้ใช้งาน (ช่องติ๊กรายผู้ใช้)
+     ZORT ไม่เปิดค่าทั้งสองทาง API ⇒ "—" + คำเตือนเห็นเสมอ · ปุ่มเขียนเข้า ZORT = เทาปิด */
+  if (กลุ่ม === 'social') {
+    const ปุ่ม = "h-[38px] px-[12px] inline-flex items-center gap-[6px] border border-[#adb5bd] rounded-[4px] bg-white font-['Kanit',sans-serif] text-[15px] text-[#3e3e3e] cursor-not-allowed"
+    return (
+      <div className="pt-[22px] pl-[24px] pr-[30px] pb-[58px]">
+        <Link href="/settings/connections" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
+        <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
+          <h1 className="text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">{ป้ายชื่อ}</h1>
+          <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
+        </div>
+        <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
+          <span title="แก้การตั้งค่าต้องทำที่ ZORT" className={ปุ่ม}>✎ แก้ไข</span>
+          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={ปุ่ม}>🗑 ลบ</span>
+        </div>
+        <div className="mt-[25px] bg-white rounded-[6px] px-[40px] pt-[38px] pb-[44px] min-h-[319px]">{/* ภาพ ZORT: การ์ดสูง 319 (รายชื่อผู้ใช้ 3 แถว) · เราไม่รู้ว่าติ๊กใคร ⇒ "—" แต่คงความสูงเท่า ZORT */}
+          <p className="text-[20px] font-semibold text-[#3e3e3e]">ตั้งค่าคลังสินค้า/สาขา</p>
+          <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>• —</p>
+          <p className="mt-[50px] text-[20px] font-semibold text-[#3e3e3e]">กำหนดผู้ใช้งาน</p>
+          <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>—</p>
+        </div>
+        {c && (
+          <div className="zort-note mt-[20px] bg-white rounded-[6px] px-[20px] py-[14px] text-[13px] text-[#3e3e3e]">
+            <p className="font-semibold">ⓘ สถานะการเชื่อมต่อของระบบเรา ไม่ใช่ของ ZORT (ยิงตรวจสดจากท่อ connections=1)</p>
+            <p className="mt-1">เชื่อมต่อ: {c.retired ? 'เลิกใช้แล้ว' : c.connected === true ? 'ใช้ได้' : c.connected === false ? 'ใช้ไม่ได้' : 'ยังไม่รู้'}{c.lastChecked ? ` · ตรวจล่าสุด ${c.lastChecked}` : ''}</p>
+            {c.detail && <p className="mt-1 text-[#868e96]">{c.detail}</p>}
+          </div>
+        )}
+        {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
+        {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}
+      </div>
+    )
+  }
   if (กลุ่ม === 'accounting' || (!กลุ่ม && ชื่อ === 'PEAK')) {
     const ปุ่ม = "h-[38px] px-[12px] inline-flex items-center gap-[6px] border border-[#adb5bd] rounded-[4px] bg-white font-['Kanit',sans-serif] text-[15px] text-[#3e3e3e]"
     const กลุ่มตัวเลือก = (หัวข้อ: string, ตัวเลือก: string[]) => (
