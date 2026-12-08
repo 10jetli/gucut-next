@@ -554,7 +554,7 @@ function Inner() {
           )}
           {!เหมือนZORT && พับข้อมูลเพิ่ม(d)}
 
-          <section className={`${DL_CARD} ${เหมือนZORT ? 'pb-[26px]' : ''}`}>{/* ZORT: การ์ดสินค้าเว้นท้ายมากกว่า · 6 ธ.ค. สูง 314 */}
+          <section className={`${DL_CARD} ${เหมือนZORT ? (d.lines?.length ? 'pb-[26px]' : 'pb-[35px]') : ''}`}>{/* ตรวจ 07:35 P3: pb 26 ชดเชยช่องหมายเหตุ/กล่องสุทธิ ซึ่งมีเฉพาะใบที่มีบรรทัด — ใบไม่มีบรรทัดคง 35 เดิม */}{/* ZORT: การ์ดสินค้าเว้นท้ายมากกว่า · 6 ธ.ค. สูง 314 */}
             {/* 📐 โหมดเหมือน ZORT: หัว "สินค้า" Kanit 20 มีวงไอคอน (ภาพ /Buy/Details 20 ต.ค. 2569) · จำนวนบรรทัดอยู่ใน title */}
             {เหมือนZORT ? (
               <div className="flex items-center gap-3 mb-3" title={d.lines?.length ? `${d.lines.length} บรรทัด` : undefined}>
