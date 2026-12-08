@@ -52,7 +52,8 @@ const กว้างป้าย = (t: string) => {
 }
 
 export interface ChanRow { name: string; sales: number; orders: number; /** ใบรับคืน · null/ไม่ส่ง = ไม่รู้ (ขึ้นขีด ไม่ใช่ 0) */ returns?: number | null
-  /** ตรวจ 10:02 P2: ขอค่าแบบ ZORT แล้วท่อตอบ null (อ่านไม่ได้) ⇒ แถวนี้ไม่รู้ยอด/จำนวนแบบ ZORT — ขึ้นขีดทั้งแถว ห้ามโชว์ค่าดิบปน */
+  /** ตรวจ 10:02 P2: ขอค่าแบบ ZORT แล้วท่อตอบ null (อ่านไม่ได้) ⇒ แถวนี้ไม่รู้ยอด/จำนวนแบบ ZORT — ขีดช่องจำนวนรายการ · รายการขาย · ยอดขาย ห้ามโชว์ค่าดิบปน
+   *  (ช่องรับคืนคงตามสถานะของ returns เอง — มาจากคีย์คนละตัว อ่านได้แยกกัน · ตรวจ 10:38 P3) */
   ไม่รู้แบบZORT?: boolean }
 type เดือนแถว = { month: string; channel: string; orders: number; amount: number }
 
