@@ -377,7 +377,7 @@ function Inner() {
                       {/* ตรวจ 13:32 P2: ภาษี/ค่าส่ง — ZORT โชว์เมื่อมีค่า · 0 = ไม่โชว์แบบ ZORT · ท่อไม่ส่ง = ขีดพร้อมเหตุ (ไม่ทำให้หายเงียบ) */}
                       {!(typeof d.vatAmount === 'number' && d.vatAmount === 0) && <div className="flex justify-end gap-10 py-[15px]"><span>ภาษีมูลค่าเพิ่ม</span><span className="w-[250px] text-right pr-3">{เงินหรือขีด(d.vatAmount)}</span></div>}
                       {!(typeof d.shippingAmount === 'number' && d.shippingAmount === 0) && <div className="flex justify-end gap-10 py-[15px]"><span>ค่าขนส่ง</span><span className="w-[250px] text-right pr-3">{เงินหรือขีด(d.shippingAmount)}</span></div>}
-                      <div className="flex justify-end gap-[29px] py-3 pl-4 pr-3 ml-1 -mr-[2px] bg-[#e9ecef] font-semibold text-[18px]">{/* ภาพคู่ 06:11 (2 เท่า): กล่อง 832–1392 · ป้ายจบ x1097 · เลขจบ x1377 */}<span>มูลค่ารวมสุทธิ</span><span className="w-[250px] text-right text-[22px] leading-[27px]">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
+                      <div className="flex justify-end gap-[29px] pt-[14px] pb-[11px] mt-[2px] -mb-[3px] pl-4 pr-3 ml-1 -mr-[2px] bg-[#e9ecef] font-semibold text-[18px]">{/* ภาพคู่ 06:11 (2 เท่า): กล่อง 832–1392 · ป้ายจบ x1097 · เลขจบ x1377 */}<span>มูลค่ารวมสุทธิ</span><span className="w-[250px] text-right text-[22px] leading-[27px]">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
                     </div>
                   </div>
                 </div>
