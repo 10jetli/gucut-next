@@ -60,6 +60,8 @@ interface Contact {
   /** ปิดบางส่วนมาจากเซิร์ฟเวอร์แล้ว — ฝั่งจอไม่เคยเห็นเลขเต็ม */
   taxId?: string
   address?: string
+  /** รายการโปรดแบบ ZORT (ท่อ 5dd46a1a · อนุมานตอนซิงก์) — true/false · null = ยังไม่รู้ ห้ามวาดดาว */
+  favorite?: boolean | null
 }
 interface Resp {
   skip?: string
@@ -129,7 +131,8 @@ export default function CoreContactsPage() {
   /* 📐 โหมดเหมือน ZORT: ลำดับตั้งต้นของ ZORT = ผู้ติดต่อใหม่สุดก่อน (ยิงเทียบ 20 ต.ค. 2569: sort=id desc ได้แถว 2–6 ตรงจอ ZORT เป๊ะ
        Aoy Kesara · Mi Kham · เอก เรือซิ่ง · นาย ชูเกียรติ · ฉันทัช) · แถวแรกของ ZORT (C20892 มีดาว) คือรายการโปรดที่ปักไว้ — ข้อมูลนี้ท่อไม่มี
      ⚠️ ไม่ผูกกับหัวคอลัมน์ใด (ZORT ไม่ได้ไฮไลต์หัวไหน) ⇒ หัว "ชื่อ" ไม่ขึ้นลูกศรจนกว่าคนจะกดเอง */
-  const ตั้งต้นZ: สถานะเรียง = เหมือนZORT ? { sort: 'id', dir: 'desc' } : null
+  /* ใบ 1208-172259 (ท่อ 5dd46a1a): ZORT เรียง = รายการโปรดก่อน แล้ว id มากไปน้อย ⇒ sort=zort */
+  const ตั้งต้นZ: สถานะเรียง = เหมือนZORT ? { sort: 'zort', dir: 'desc' } : null
   const [เรียง, setเรียง] = useState<สถานะเรียง>(ตั้งต้นZ)
   const เรียงRef = useRef<สถานะเรียง>(ตั้งต้นZ)
   const load = useCallback(async (
@@ -565,6 +568,7 @@ export default function CoreContactsPage() {
                       <td className={TD}>
                         {/* ✅ 8 ก.ย. 2569: มีหน้าปลายทางแล้ว (/core/customers/detail + เส้น ?customer=)
                             ⇒ ทำเป็นลิงก์ตาม ZORT (ชื่อ → ContactDetail) · สีฟ้า = สัญญาว่ากดได้ ตอนนี้จริงแล้ว */}
+                        {เหมือนZORT && r.favorite === true && <span className="text-[#ffc107] mr-1" title="รายการโปรด (ZORT)" aria-label="รายการโปรด">★</span>}
                         {r.name ? (
                           <Link href={`/core/customers/detail?name=${encodeURIComponent(r.name)}`}
                             className={ROW_LINK}>{r.name}</Link>
