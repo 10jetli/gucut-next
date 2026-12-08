@@ -77,9 +77,9 @@ export default function SettingsProfilePage() {
       {!loading && !error && เหมือนZORT && (
         /* 📐 ผังตาม DOM ZORT /User/Profile (วัด 30 พ.ย. 2569 ที่ 1440): ป้าย x498 กว้าง 158 · ช่อง x670 กว้าง 443 ·
            แถว y301/361/408/455 · หัวตอน y253/537 · ปุ่มบันทึกกลาง y702 · ค่าในช่องเป็นบัญชีหลังร้านเรา (data-zone — ต่างโดยตั้งใจ) */
-        <div className={`${การ์ด} !mt-0 font-['Kanit','Boon',sans-serif]`}>
+        <div className="pt-[12px] pb-[2px]">{/* ถ่ายคู่ 8 ธ.ค. 16:11: การ์ด ZORT เริ่ม y140 ของเรา y128 · เนื้อในตรงแล้ว ⇒ เลื่อนขอบการ์ด ไม่เลื่อนเนื้อ */}<div className={`${การ์ด} !mt-0 font-['Kanit','Boon',sans-serif]`}>
           {/* 📐 พิกัดของ ZORT ใช้เฉพาะจอกว้าง (xl) — จอแคบหดตามจอ ไม่ล้นการ์ด (ผู้ตรวจ 20:07 ข้อ 2) */}
-          <div className="relative pl-4 xl:pl-[244px] pr-4 xl:pr-6 pt-[34px] pb-[11px] text-[#3e3e3e]">{/* 📏 ZORT ปัจจุบัน (DOM 1 ธ.ค.): ป้าย x498 กว้าง 172 · ช่อง x670 · ลบรูป y201 · หัวตอน y251 */}
+          <div className="relative pl-4 xl:pl-[244px] pr-4 xl:pr-6 pt-[22px] pb-[9px] text-[#3e3e3e]">{/* 📏 ZORT ปัจจุบัน (DOM 1 ธ.ค.): ป้าย x498 กว้าง 172 · ช่อง x670 · ลบรูป y201 · หัวตอน y251 */}
             <div className="w-full xl:w-[615px] xl:ml-[8px] text-center">
               {/* ZORT ปัจจุบัน (REA ev_7b7ec09e 1 ธ.ค.): ไม่มีรูปโปรไฟล์ ⇒ ไม่มีกล่องรูป เหลือลิงก์ 'ลบรูปภาพ' · โซนกรอบรูปเดิมถอดแล้ว (CEO 08:36) */}
               <span className="inline-flex items-center gap-1 mt-[15px] text-[14px] text-[#337ab7] cursor-not-allowed" aria-disabled="true" title="ระบบเรายังไม่เก็บรูปบัญชี">🗑 ลบรูปภาพ</span>
@@ -96,7 +96,7 @@ export default function SettingsProfilePage() {
               <button type="button" disabled title="จอนี้อ่านอย่างเดียว — บัญชีหลังร้านเรา ไม่ใช่บัญชี ZORT" className="rounded-full w-[101px] h-[42px] ml-[7px] text-[16px] text-white bg-[#4165ed] cursor-not-allowed" aria-disabled="true">บันทึก</button>
             </div>
           </div>
-        </div>
+        </div></div>
       )}
 
       {!loading && !error && (
