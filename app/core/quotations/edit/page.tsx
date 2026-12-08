@@ -29,14 +29,14 @@ const เงิน = (n?: number | null) => (typeof n === 'number' ? n.toLocaleS
 function แถว({ ป้าย, ต้องมี, children, กว้างป้าย = 188, สูง = 60 }: { ป้าย: ReactNode; ต้องมี?: boolean; children: ReactNode; กว้างป้าย?: number; สูง?: number }) {
   return (
     <div className="flex items-start" style={{ minHeight: สูง }}>
-      <span className="shrink-0 pr-2 pt-[5px] text-[16px] leading-[23px] font-medium text-[#3e3e3e]" style={{ width: กว้างป้าย }}>{ป้าย}{ต้องมี && <span className="text-red-500"> *</span>}</span>
+      <span className="shrink-0 pr-2 pt-0 text-[16px] leading-[23px] font-medium text-[#3e3e3e]" style={{ width: กว้างป้าย }}>{ป้าย}{ต้องมี && <span className="text-[#ff7f7f] ml-[10px]">*</span>}</span>{/* ภาพ ZORT 23:36: ป้ายสูงกว่าเรา 5 · ดอกจันชมพูห่าง 10 */}
       <div className="flex-1 min-w-0">{children}</div>
     </div>
   )
 }
 function หัว({ รูป, children, ขวา }: { รูป: string; children: string; ขวา?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between mb-[13px]">
+    <div className="flex items-center justify-between -mt-[7px] mb-[20px]">
       <p className="flex items-center gap-[10px] text-[20px] font-semibold text-[#3e3e3e]">
         <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">{รูป}</span>{children}
       </p>{ขวา}
@@ -79,7 +79,7 @@ function เนื้อ() {
           <แถว กว้างป้าย={183} ป้าย="รายการ" ต้องมี><input disabled readOnly value={s(d?.number)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
           <แถว กว้างป้าย={183} ป้าย="วันที่" ต้องมี สูง={54}>
             <span className="inline-flex">
-              <input disabled readOnly value={วันที่ZORT(d?.date)} title={เหตุ} className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none bg-[#e9ecef]`} />
+              <input disabled readOnly value={วันที่ZORT(d?.date)} title={เหตุ} className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none !bg-[#e9ecef]`} />
               <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] flex items-center justify-center text-[#868e96]" aria-hidden>✖</span>
               <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] rounded-r-[4px] flex items-center justify-center text-[#868e96]" aria-hidden>▦</span>
             </span>
@@ -107,23 +107,23 @@ function เนื้อ() {
       <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[23px] pb-[17px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · ห่าง 30 · การ์ดสินค้า 790–1312 */}
         <div className="pl-[3px]"><หัว รูป="▤" ขวา={<span title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
         <div className="overflow-x-auto mt-[12px]">{/* ภาพ ZORT 22:47: ตารางต่ำกว่าเดิม 8 */}
-          <table className="w-full min-w-[1124px] text-[13px] text-[#3e3e3e]">
-            <thead><tr className="bg-[#e9ecef] h-[36px] text-left font-semibold">{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 */}
-              <th className="w-[24px] text-center">#</th><th className="w-[78px]" aria-hidden /><th className="w-[177px] px-1">รหัส</th><th className="w-[253px] px-1">ชื่อสินค้า <span className="text-red-500">*</span></th>
-              <th className="w-[111px] px-1 text-right">จำนวน <span className="text-red-500">*</span></th><th className="w-[131px] px-1 text-right">มูลค่าต่อหน่วย <span className="text-red-500">*</span></th>
+          <table className="w-full min-w-[1124px] text-[14px] text-[#3e3e3e]">
+            <thead><tr className="bg-[#e9ecef] h-[36px] text-left [&>th]:font-medium [&>th]:text-[14px]">{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 */}
+              <th className="w-[24px] text-center !text-[11px] text-[#868e96] !font-normal">#</th><th className="w-[78px]" aria-hidden /><th className="w-[177px] px-1">รหัส</th><th className="w-[253px] px-1">ชื่อสินค้า <span className="text-[#ff7f7f]">*</span></th>
+              <th className="w-[111px] px-1 text-right">จำนวน <span className="text-[#ff7f7f]">*</span></th><th className="w-[131px] px-1 text-right">มูลค่าต่อหน่วย <span className="text-[#ff7f7f]">*</span></th>
               <th className="w-[142px] px-1 text-right">ส่วนลดต่อหน่วย</th><th className="w-[163px] px-1 text-right">รวม</th><th className="w-[45px]" aria-hidden />
             </tr></thead>
             <tbody>
               {บรรทัด.map((l, i) => (
                 <tr key={i} className="align-middle h-[56px]">
-                  <td className="text-center">{i + 1}</td>
+                  <td className="text-center text-[11px] text-[#4165ed]">{i + 1}</td>
                   <td className="pl-[17px]"><span className="h-[28px] px-2 inline-flex items-center border border-[#adb5bd] rounded-[3px] text-[12px] cursor-not-allowed" title={เหตุ}>เลือก</span></td>
-                  <td className="px-1"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full bg-[#f8f9fa]`} /></td>
-                  <td className="px-1"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full bg-[#f8f9fa]`} /></td>
+                  <td className="px-1"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full !bg-white !text-[#868e96] !border-[#dee2e6] !text-[14px]`} /></td>
+                  <td className="px-1"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full !bg-white !text-[#868e96] !border-[#dee2e6] !text-[14px]`} /></td>
                   <td className="px-1"><input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toFixed(2) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right`} /></td>
                   <td className="px-1"><input disabled readOnly value={เงิน(l.pricePerUnit)} title={l.kind === 'bundle' ? 'ราคาต่อชุด = รวมชิ้นส่วน ÷ จำนวนชุด (ZORT ไม่ส่งราคาชุด · อาจต่าง 0.01)' : เหตุ} className={`${ช่อง} w-full text-right`} /></td>
-                  <td className="px-1"><input disabled readOnly value={l.discountAmount == null ? '—' : l.discountAmount === 0 ? '-' : เงิน(l.discountAmount)} title={l.discountAmount == null ? 'ท่อไม่ส่งส่วนลด — ไม่ใช่ 0' : l.discountAmount === 0 ? 'ไม่มีส่วนลด (0)' : เหตุ} /* ตรวจ 02:44 P2: 0 = '-' · null = '—' แบบหน้ารายละเอียด */ className={`${ช่อง} w-full text-right`} /></td>
-                  <td className="px-1 text-right pr-[8px]">{เงิน(l.total)}</td>
+                  <td className="px-1"><input disabled readOnly value={l.discountAmount == null ? '—' : l.discountAmount === 0 ? '' : เงิน(l.discountAmount)} title={l.discountAmount == null ? 'ท่อไม่ส่งส่วนลด — ไม่ใช่ 0' : l.discountAmount === 0 ? 'ไม่มีส่วนลด (0)' : เหตุ} /* ตรวจ 02:44 P2: 0 = '-' · null = '—' แบบหน้ารายละเอียด */ className={`${ช่อง} w-full text-right`} /></td>
+                  <td className="px-1 text-right pr-[2px]">{เงิน(l.total)}</td>
                   <td className="text-center text-[#4165ed]" aria-hidden>✕</td>
                 </tr>
               ))}
