@@ -280,7 +280,7 @@ export default function NewQuotationPage() {
             </tbody>
           </table>
         </div>
-        <button type="button" onClick={() => setLines((v) => [...v, { ...BLANK }])} className="mt-[14px] ml-1 text-[15px] text-[#868e96]">＋ เพิ่มสินค้า</button>{/* ภาพ ZORT 8 ธ.ค.: ลง 6 ตัว 15 */}
+        <button type="button" onClick={() => setLines((v) => [...v, { ...BLANK }])} className="mt-[14px] ml-1 text-[15px] text-[#868e96]">＋ เพิ่มสินค้า</button>{/* ภาพ ZORT 8 ธ.ค.: ปุ่มต่ำลงและตัวใหญ่ขึ้นตาม ZORT (ค่าอยู่ในคลาส) */}
         <div className="grid xl:grid-cols-[570px_1fr] gap-x-6 mt-[55px] text-[14px] text-[#3e3e3e]">
           <div className="xl:-ml-[15px]">
             <div className="grid grid-cols-1 sm:grid-cols-[146px_minmax(0,409px)] gap-x-[15px] items-start mb-[26px]">
@@ -307,7 +307,7 @@ export default function NewQuotationPage() {
               <span className="sm:text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-3">—</span>
             </div>
             <div className="flex justify-between items-center bg-[#e8ecef] h-[50px] px-4 mt-[14px] sm:-ml-[61px] sm:-mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ผลรวม จำนวน × มูลค่าต่อหน่วย · ใบจริงเชื่อเลขของ ZORT">
-              <span className="ml-auto mr-[160px] font-semibold">มูลค่ารวมสุทธิ</span>{/* ภาพ ZORT 8 ธ.ค. 00:30: ป้ายห่างค่า ~165 ตัวหนา */}
+              <span className="ml-auto mr-[40px] sm:mr-[160px] font-semibold">มูลค่ารวมสุทธิ</span>{/* ภาพ ZORT 8 ธ.ค. 00:30: ป้ายห่างค่า ~165 ตัวหนา */}
               <span className="tabular-nums text-[18px] w-[120px] text-right">{clean.length && priced === clean.length ? fmtMoney(total) : '—'}</span>
             </div>
           </div>
