@@ -7,6 +7,7 @@
 // 🔴 CEO ใบ 1206-010625 (กวาด API ทางการแล้ว Integration/Channel/SalesChannel/Marketplace = 404 ทุกเส้น):
 //    ZORT ไม่เปิดข้อมูลการ์ดสถานะ/การตั้งค่าทาง API ⇒ **ขึ้น "—" ทั้งหมด** · ห้ามเอาข้อมูลตัวซิงก์ของเราใส่แทน (ความหมายคนละอย่าง)
 //    ของเราที่มีจริง (?connections=1 ยิงตรวจสด) วางหลัง ⓘ พร้อมป้าย "สถานะการเชื่อมต่อของระบบเรา ไม่ใช่ของ ZORT"
+import ไอคอนZ from '@/components/zort/ZortIcon'
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -18,7 +19,7 @@ const การ์ด = ['นำเข้าข้อมูลสินค้า
 function หัว({ รูป, children }: { รูป: string; children: string }) {
   return (
     <p className="flex items-center gap-[10px] text-[20px] font-semibold text-[#3e3e3e]">
-      <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">{รูป}</span>{children}
+      <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center"><ไอคอนZ k={รูป} size={15} color="#4165ed" /></span>{children}{/* 9 ธ.ค.: อีโมจิดิบ ⇒ ไอคอนเส้นแบบ ZORT (ไม่มีลายตรง = ตัวอักษรเดิม) */}
     </p>
   )
 }
@@ -64,7 +65,7 @@ function เนื้อ() {
         {การ์ด.map((t) => (
           <div key={t} className="bg-white rounded-[6px] px-[20px] pt-[18px] pb-[22px]">
             <div className="flex items-center justify-between mb-[14px]">
-              <หัว รูป="⇅">{t}</หัว>
+              <หัว รูป="⇄">{t}</หัว>
               <span title="ซิงค์ต้องสั่งที่ ZORT" className="h-[30px] px-3 inline-flex items-center gap-1 border border-[#adb5bd] rounded-[4px] text-[13px] text-[#3e3e3e] cursor-not-allowed">⟳ ซิงค์</span>
             </div>
             {['วันที่ดึงข้อมูล', 'ตั้งค่าตามเวลาที่กำหนดไว้', 'หมายเหตุ'].map((r) => (

@@ -7,6 +7,7 @@
 //   ท้าย: กลับ (ซ้าย) · บันทึก (ขวา)
 // ค่า: /api/web/core?quotation= (ชุดเดียวกับหน้ารายละเอียด) — ช่องที่ท่อไม่ส่ง = ว่าง/“—” ไม่เดา
 // 🔴 ใบเสนอราคาเป็นของ ZORT — แก้ต้องเขียนกลับ ZORT (EditQuotation ตอบ Invalid ID ทุกแบบ · ดูหัวไฟล์ /new) ⇒ ทุกช่องปิด + เตือนเห็นเสมอ
+import ไอคอนZ from '@/components/zort/ZortIcon'
 import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import { วันที่ZORT } from '@/lib/zort-date'
 import Link from 'next/link'
@@ -38,7 +39,7 @@ function หัว({ รูป, children, ขวา }: { รูป: string; chil
   return (
     <div className="flex items-center justify-between -mt-[7px] mb-[20px]">
       <p className="flex items-center gap-[10px] text-[20px] font-semibold text-[#3e3e3e]">
-        <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">{รูป}</span>{children}
+        <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center"><ไอคอนZ k={รูป} size={15} color="#4165ed" /></span>{children}{/* 9 ธ.ค.: เดิมพิมพ์อีโมจิดิบ (ขึ้นสีเข้มทึบ) ⇒ ไอคอนเส้นแบบ ZORT */}
       </p>{ขวา}
     </div>
   )
@@ -75,7 +76,7 @@ function เนื้อ() {
       {d === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบใบเสนอราคา “{id || '—'}”</p>}
       <div className="mt-[28px] bg-white rounded-[6px] pl-[50px] pr-[30px] pt-[27px] pb-[10px] grid xl:grid-cols-[585px_1fr] gap-y-6">{/* ภาพ ZORT 22:5x: ป้ายซ้ายเริ่ม x281 (ของเรา 266) ⇒ เยื้อง 50 · คอลัมน์ขวาคงที่ */}
         <div>
-          <หัว รูป="▤">ข้อมูล</หัว>
+          <หัว รูป="📄">ข้อมูล</หัว>
           <แถว กว้างป้าย={183} ป้าย="รายการ" ต้องมี><input disabled readOnly value={s(d?.number)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
           <แถว กว้างป้าย={183} ป้าย="วันที่" ต้องมี สูง={54}>
             <span className="inline-flex">
@@ -105,7 +106,7 @@ function เนื้อ() {
         </div>
       </div>
       <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[23px] pb-[17px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · ห่าง 30 · การ์ดสินค้า 790–1312 */}
-        <div className="pl-[3px]"><หัว รูป="▤" ขวา={<span title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
+        <div className="pl-[3px]"><หัว รูป="📦" ขวา={<span title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
         <div className="overflow-x-auto mt-[12px]">{/* ภาพ ZORT 22:47: ตารางต่ำกว่าเดิม 8 */}
           <table className="w-full min-w-[1124px] text-[14px] text-[#3e3e3e]">
             <thead><tr className="bg-[#e9ecef] h-[36px] text-left [&>th]:font-medium [&>th]:text-[14px]">{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 */}
