@@ -78,6 +78,8 @@ function NewPurchaseOrderInner() {
   const clean = useMemo(() => lines
     .map((l) => ({ sku: l.sku.trim(), name: l.name.trim(), qty: Number(l.qty), price: l.price.trim() === '' ? null : Number(l.price) }))
     .filter((l) => l.sku && Number.isFinite(l.qty) && l.qty > 0), [lines])
+  /** ใบเปล่าจริง (ไม่มีช่องสินค้าที่พิมพ์ค้างแม้แต่ตัวเดียว) — ใช้ตัดสินโชว์ 0.00 แบบ ZORT · วงจรตรวจ 19b67cc: clean ตัดบรรทัดกรอกค้างทิ้ง จึงใช้แทนไม่ได้ */
+  const ใบเปล่า = lines.every((l) => Object.values(l).every((v) => typeof v !== 'string' || !v.trim()))
   const sig = useMemo(
     () => JSON.stringify({ vendor: vendor.trim(), note: note.trim(), clean, quick, paid: paid.trim(), paymentMethod: paymentMethod.trim() }),
     [vendor, note, clean, quick, paid, paymentMethod])
@@ -298,13 +300,13 @@ function NewPurchaseOrderInner() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_251px] gap-x-[30px] mt-[24px] leading-[34px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
               {/* ไม่มีบรรทัดสินค้า = ยอดเป็นศูนย์แน่นอนทุกประเภทภาษี (ไม่ใช่ "ไม่รู้") ⇒ 0.00 แบบ ZORT · มีบรรทัดแล้วประเภทภาษีส่งไม่ได้ ⇒ — */}
-              <span className="sm:text-right">มูลค่ารวมก่อนภาษี</span><span className="text-right pr-3">{clean.length ? '—' : '0.00'}</span>
-              <span className="sm:text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-3">{clean.length ? '—' : '0.00'}</span>
+              <span className="sm:text-right">มูลค่ารวมก่อนภาษี</span><span className="text-right pr-3">{ใบเปล่า ? '0.00' : '—'}</span>
+              <span className="sm:text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-3">{ใบเปล่า ? '0.00' : '—'}</span>
             </div>
             {/* รวมสุทธิ: เฉพาะเมื่อทุกบรรทัดใส่ราคา — ไม่ครบ = '—' (บรรทัดไม่มีราคา ZORT ไม่คิดให้ จะเป็น 0 ในใบจริง ดูคำเตือนด้านล่าง) */}
             <div className="flex justify-between items-center bg-[#e8ecef] h-[50px] px-4 mt-[14px] sm:-ml-[61px] sm:-mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ผลรวม จำนวน × มูลค่าต่อหน่วย · ใบจริงเชื่อเลขของ ZORT">
               <span className="ml-auto mr-[40px]">มูลค่ารวมสุทธิ</span>
-              <span className="tabular-nums text-[18px] w-[120px] text-right">{!clean.length ? '0.00' : priced === clean.length ? fmtMoney(total) : '—'}</span>
+              <span className="tabular-nums text-[18px] w-[120px] text-right">{ใบเปล่า ? '0.00' : clean.length && priced === clean.length ? fmtMoney(total) : '—'}</span>
             </div>
           </div>
         </div>

@@ -149,6 +149,8 @@ export default function NewSalePage() {
   const ready = useMemo(() => clean.filter((l) =>
     l.sku && l.name && Number.isFinite(l.qty) && l.qty > 0 && Number.isFinite(l.price) && l.price >= 0), [clean])
   const incomplete = clean.length - ready.length
+  /** ใบเปล่าจริง (ไม่มีช่องสินค้าที่พิมพ์ค้างแม้แต่ตัวเดียว + ส่วนลด/ค่าส่งว่าง) — ใช้ตัดสินโชว์ 0.00 แบบ ZORT · วงจรตรวจ 19b67cc: clean ตัดบรรทัดกรอกค้างทิ้ง จึงใช้แทนไม่ได้ */
+  const ใบเปล่า = lines.every((l) => Object.values(l).every((v) => typeof v !== 'string' || !v.trim())) && !discount.trim() && !shipping.trim()
 
   const sig = useMemo(() => JSON.stringify({
     customer: customer.trim(), phone: phone.trim(), address: address.trim(), channel: channel.trim(),
@@ -348,14 +350,14 @@ export default function NewSalePage() {
               <input className={`${inp} !h-[40px] text-right`} value={shipping} onChange={(e) => setShipping(e.target.value)} inputMode="decimal" placeholder="0.00" />
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_251px] gap-x-[30px] mt-[24px] leading-[34px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
-              {/* ไม่มีบรรทัด + ยอดสุทธิ 0 = ศูนย์แน่นอนทุกประเภทภาษี ⇒ 0.00 แบบ ZORT · นอกนั้นประเภทภาษีส่งไม่ได้ ⇒ — */}
-              <span className="sm:text-right">มูลค่ารวมก่อนภาษี</span><span className="text-right pr-3">{!clean.length && ourNet === 0 ? '0.00' : '—'}</span>
-              <span className="sm:text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-3">{!clean.length && ourNet === 0 ? '0.00' : '—'}</span>
+              {/* ใบเปล่าจริง (ไม่มีบรรทัด ไม่มีส่วนลด/ค่าส่ง) = ศูนย์แน่นอนทุกประเภทภาษี ⇒ 0.00 แบบ ZORT · นอกนั้นประเภทภาษีส่งไม่ได้ ⇒ — */}
+              <span className="sm:text-right">มูลค่ารวมก่อนภาษี</span><span className="text-right pr-3">{ใบเปล่า ? '0.00' : '—'}</span>
+              <span className="sm:text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-3">{ใบเปล่า ? '0.00' : '—'}</span>
             </div>
             <div className="flex justify-between items-center bg-[#e8ecef] h-[50px] px-4 mt-[14px] sm:-ml-[61px] sm:-mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ยอดสินค้า − ส่วนลด + ค่าส่ง · ใบจริงเชื่อเลขของ ZORT">
               <span className="ml-auto mr-[40px]">มูลค่ารวมสุทธิ</span>
               {/* ตรวจ 18:37: มีบรรทัดไม่ครบ (ไม่อยู่ใน ready) ⇒ '—' ไม่ใช่ยอดที่ขาดบางบรรทัด (คำเตือนจำนวนบรรทัดอยู่ใต้ฟอร์ม) */}
-              <span className="tabular-nums text-[18px] w-[120px] text-right" title={incomplete > 0 ? `มี ${incomplete} บรรทัดกรอกไม่ครบ — ยังคิดยอดรวมไม่ได้` : undefined}>{!clean.length && ourNet === 0 ? '0.00' : ready.length && incomplete === 0 ? fmtMoney(ourNet) : '—'}</span>
+              <span className="tabular-nums text-[18px] w-[120px] text-right" title={incomplete > 0 ? `มี ${incomplete} บรรทัดกรอกไม่ครบ — ยังคิดยอดรวมไม่ได้` : undefined}>{ใบเปล่า ? '0.00' : ready.length && incomplete === 0 ? fmtMoney(ourNet) : '—'}</span>
             </div>
           </div>
         </div>
