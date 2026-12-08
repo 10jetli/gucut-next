@@ -80,19 +80,19 @@ export default function SettingsProfilePage() {
         <div className="pt-[12px] pb-[2px]">{/* ถ่ายคู่ 8 ธ.ค. 16:11: การ์ด ZORT เริ่ม y140 ของเรา y128 · เนื้อในตรงแล้ว ⇒ เลื่อนขอบการ์ด ไม่เลื่อนเนื้อ */}<div className={`${การ์ด} !mt-0 font-['Kanit','Boon',sans-serif]`}>
           {/* 📐 พิกัดของ ZORT ใช้เฉพาะจอกว้าง (xl) — จอแคบหดตามจอ ไม่ล้นการ์ด (ผู้ตรวจ 20:07 ข้อ 2) */}
           <div className="relative pl-4 xl:pl-[244px] pr-4 xl:pr-6 pt-[22px] pb-[9px] text-[#3e3e3e]">{/* 📏 ZORT ปัจจุบัน (DOM 1 ธ.ค.): ป้าย x498 กว้าง 172 · ช่อง x670 · ลบรูป y201 · หัวตอน y251 */}
-            <div className="w-full xl:w-[615px] xl:ml-[8px] text-center">
+            <div className="w-full xl:w-[615px] xl:ml-[16px] text-center">
               {/* ZORT ปัจจุบัน (REA ev_7b7ec09e 1 ธ.ค.): ไม่มีรูปโปรไฟล์ ⇒ ไม่มีกล่องรูป เหลือลิงก์ 'ลบรูปภาพ' · โซนกรอบรูปเดิมถอดแล้ว (CEO 08:36) */}
               <span className="inline-flex items-center gap-1 mt-[15px] text-[14px] text-[#337ab7] cursor-not-allowed" aria-disabled="true" title="ระบบเรายังไม่เก็บรูปบัญชี">🗑 ลบรูปภาพ</span>
             </div>
             <หัวZ>ข้อมูลส่วนตัว</หัวZ>
-            <แถวZORT ป้าย="ชื่อผู้ใช้งาน" สูง={60}><input data-zone="ค่าในช่อง (บัญชีหลังร้านเรา — กติกาหน้า 42 · CEO 10:45 · ตรวจสไตล์ช่องแทน)" data-zone-content="1" data-zone-ink="1" className="w-full max-w-[443px] xl:w-[443px] h-[40px] border border-[#ced4da] rounded px-3 text-[14px] bg-white" readOnly value={role === 'admin' ? 'แอดมิน (เจ้าของร้าน)' : w?.name || (role === 'staff' ? 'พนักงาน' : role === 'account' ? 'ฝ่ายบัญชี' : '-')} /></แถวZORT>
+            <แถวZORT ป้าย="ชื่อผู้ใช้งาน" สูง={60}><input data-zone="ค่าในช่อง (บัญชีหลังร้านเรา — กติกาหน้า 42 · CEO 10:45 · ตรวจสไตล์ช่องแทน)" data-zone-content="1" data-zone-ink="1" className="w-full max-w-[443px] xl:w-[443px] h-[40px] border border-[#adb5bd] rounded px-3 text-[14px] bg-white" readOnly value={role === 'admin' ? 'แอดมิน (เจ้าของร้าน)' : w?.name || (role === 'staff' ? 'พนักงาน' : role === 'account' ? 'ฝ่ายบัญชี' : '-')} /></แถวZORT>
             <แถวZORT ป้าย="อีเมล"><span className="flex w-full max-w-[443px] xl:w-[443px] justify-between pt-[2px] text-[14px]"><span data-zone="ค่าอีเมล (บัญชีหลังร้านเรา — กติกาหน้า 42 · CEO 10:45)" data-zone-ink="1" className="text-gray-400">ไม่มีในระบบเรา</span><span className="text-[#337ab7] opacity-50 cursor-not-allowed" aria-disabled="true" title="ยังไม่มีอีเมลให้ยืนยัน — บัญชีระบบเราผูกกับรหัสผ่าน ไม่ใช่อีเมล">ยืนยันอีเมล</span></span></แถวZORT>
             <แถวZORT ป้าย="รหัสผ่าน"><span className="flex w-full max-w-[443px] xl:w-[443px] justify-between pt-[2px] text-[14px]"><span>******</span>{role === 'admin' ? <Link href="/core/settings-users" className="text-[#337ab7] hover:underline" title="เปลี่ยนรหัสที่หน้าผู้ใช้งาน (เจ้าของร้าน)">✎ เปลี่ยนรหัสผ่าน</Link> : <span className="text-[#337ab7] opacity-50 cursor-not-allowed" aria-disabled="true" title="เปลี่ยนรหัสได้เฉพาะเจ้าของร้าน (หน้าผู้ใช้งาน)">✎ เปลี่ยนรหัสผ่าน</span>}</span></แถวZORT>
             <แถวZORT ป้าย="รหัสยืนยันสองขั้นตอน"><span role="switch" aria-checked="false" aria-disabled="true" aria-label="รหัสยืนยันสองขั้นตอน (ไม่มีในระบบเรา)" className="inline-block w-[60px] h-[34px] rounded-full bg-[#ccc] relative cursor-not-allowed" title="ไม่มีในระบบเรา"><span className="absolute left-[4px] top-[4px] w-[26px] h-[26px] rounded-full bg-white" /></span></แถวZORT>
             <หัวZ ห่างบน>ตั้งค่าอื่นๆ</หัวZ>
             <แถวZORT ป้าย="ลายเซ็นอิเล็กทรอนิกส์"><span className="text-[15px] font-light text-[#337ab7] cursor-not-allowed" aria-disabled="true" title="ไม่มีในระบบเรา">เพิ่มรูปภาพ</span></แถวZORT>
-            <แถวZORT ป้าย="ภาษา" สูง={73}><select disabled className="w-[200px] h-[40px] border border-[#ced4da] rounded px-3 text-[14px] bg-white"><option>ภาษาไทย</option></select></แถวZORT>
-            <div className="w-full xl:w-[601px] xl:ml-[14px] text-center">
+            <แถวZORT ป้าย="ภาษา" สูง={73}><select disabled className="w-[200px] h-[40px] border border-[#adb5bd] rounded px-3 text-[14px] bg-white"><option>ภาษาไทย</option></select></แถวZORT>
+            <div className="w-full xl:w-[601px] xl:ml-[17px] text-center">
               <button type="button" disabled title="จอนี้อ่านอย่างเดียว — บัญชีหลังร้านเรา ไม่ใช่บัญชี ZORT" className="rounded-full w-[101px] h-[42px] ml-[7px] text-[16px] text-white bg-[#4165ed] cursor-not-allowed" aria-disabled="true">บันทึก</button>
             </div>
           </div>
@@ -265,7 +265,7 @@ function หัวZ({ children, ห่างบน }: { children: React.ReactNod
 function แถวZORT({ ป้าย, children, สูง = 47 }: { ป้าย: string; children: React.ReactNode; สูง?: number }) {
   return (
     <div className="flex items-start gap-0" style={{ height: สูง }}>
-      <span className="w-[158px] xl:w-[172px] xl:pl-[20px] shrink-0 font-['Boon',sans-serif] text-[16px] font-medium leading-[23px]">{ป้าย}</span>
+      <span className="w-[158px] xl:w-[180px] xl:pl-[22px] shrink-0 font-['Boon',sans-serif] text-[16px] font-medium leading-[23px]">{ป้าย}</span>
       <div>{children}</div>
     </div>
   )
