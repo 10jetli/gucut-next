@@ -20,17 +20,17 @@ const เงิน = (n?: number | null) => (typeof n === 'number' ? n.toLocaleS
 const s = (v?: string | null) => (v == null ? '' : String(v))
 
 /** DOM ZORT 6 ธ.ค. (ผังเดียวกับแก้ไขใบเสนอราคา): ป้าย 16px x265/x843 · ช่อง x453/x1030 กว้าง 315 สูง 40 · แถวห่าง 60 */
-function แถว({ ป้าย, ต้องมี, children, กว้างป้าย = 188, สูง = 60 }: { ป้าย: ReactNode; ต้องมี?: boolean; children: ReactNode; กว้างป้าย?: number; สูง?: number }) {
+function แถว({ ป้าย, ต้องมี, children, กว้างป้าย = 188, สูง = 60, ป้ายบน = 0 }: { ป้ายบน?: number; ป้าย: ReactNode; ต้องมี?: boolean; children: ReactNode; กว้างป้าย?: number; สูง?: number }) {
   return (
     <div className="flex items-start" style={{ minHeight: สูง }}>
-      <span className="shrink-0 pr-2 pt-[7px] text-[16px] leading-[23px] font-medium text-[#3e3e3e]" style={{ width: กว้างป้าย }}>{ป้าย}{ต้องมี && <span className="text-red-500"> *</span>}</span>
+      <span className="shrink-0 pr-2 text-[16px] leading-[23px] font-medium text-[#3e3e3e]" style={{ width: กว้างป้าย, paddingTop: ป้ายบน }}>{ป้าย}{ต้องมี && <span className="text-[#ff7f7f] ml-[10px]">*</span>}</span>
       <div className="flex-1 min-w-0">{children}</div>
     </div>
   )
 }
 function หัว({ รูป, children, ขวา }: { รูป: string; children: string; ขวา?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between mb-[18px]">
+    <div className="flex items-center justify-between -mt-[3px] mb-[21px]">
       <p className="flex items-center gap-[10px] text-[20px] font-semibold text-[#3e3e3e]">
         <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">{รูป}</span>{children}
       </p>{ขวา}
@@ -39,7 +39,7 @@ function หัว({ รูป, children, ขวา }: { รูป: string; chil
 }
 const ช่องวันที่ = (v: string, title: string) => (
   <span className="inline-flex">
-    <input disabled readOnly value={v} title={title} className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none bg-[#e9ecef]`} />
+    <input disabled readOnly value={v} title={title} className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none !bg-[#e9ecef]`} />
     <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] flex items-center justify-center text-[#868e96]" aria-hidden>✖</span>
     <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] rounded-r-[4px] flex items-center justify-center text-[#868e96]" aria-hidden>▦</span>
   </span>
@@ -79,7 +79,7 @@ function เนื้อ() {
       <div className="mt-[28px] bg-white rounded-[6px] pl-[50px] pr-[30px] pt-[22px] pb-[11px] grid xl:grid-cols-[585px_1fr] gap-y-6">{/* ภาพ ZORT 22:5x: ป้ายซ้ายเริ่ม x281 (ของเรา 266) ⇒ เยื้อง 50 · คอลัมน์ขวาคงที่ */}
         <div>
           <หัว รูป="▤">ข้อมูล</หัว>
-          <div className="-mt-[8px]" />{/* ภาพ ZORT 8 ธ.ค. 04:27: แถวประเภทสูงกว่าเรา 8 · ช่องรายการต่ำกว่า 7 */}<แถว กว้างป้าย={175} ป้าย="ประเภท" สูง={55}><p className="pt-[9px] text-[13px] text-[#3e3e3e]">ซื้อสินค้าเข้า</p></แถว>
+          <div className="-mt-[8px]" />{/* ภาพ ZORT 8 ธ.ค. 04:27: แถวประเภทสูงกว่าเรา 8 · ช่องรายการต่ำกว่า 7 */}<แถว กว้างป้าย={175} ป้าย="ประเภท" สูง={55} ป้ายบน={7}><p className="pt-[7px] text-[16px] leading-[23px] text-[#3e3e3e]">ซื้อสินค้าเข้า</p></แถว>
           <แถว กว้างป้าย={175} ป้าย="รายการ" ต้องมี><input disabled readOnly value={s(d?.number)} title={เหตุ} className={`${ช่อง} w-full max-w-[320px]`} /></แถว>
           <แถว กว้างป้าย={175} ป้าย="วันที่" ต้องมี สูง={54}>{ช่องวันที่(วันที่ZORT(d?.poDate), เหตุ)}</แถว>
           <แถว กว้างป้าย={175} ป้าย="อ้างอิง"><input disabled readOnly value="" title="ท่อไม่ส่งเลขอ้างอิงของใบ" className={`${ช่อง} w-full max-w-[320px]`} /></แถว>
@@ -104,8 +104,8 @@ function เนื้อ() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1124px] text-[13px] text-[#3e3e3e]">
             <thead><tr className="bg-[#e9ecef] h-[36px] text-left font-semibold">{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 (เหมือนแก้ไขใบเสนอราคา) */}
-              <th className="w-[24px] text-center">#</th><th className="w-[78px]" aria-hidden /><th className="w-[177px] px-1">รหัส</th><th className="w-[253px] px-1">ชื่อสินค้า <span className="text-red-500">*</span></th>
-              <th className="w-[111px] px-1 text-right">จำนวน <span className="text-red-500">*</span></th><th className="w-[131px] px-1 text-right">มูลค่าต่อหน่วย <span className="text-red-500">*</span></th>
+              <th className="w-[24px] text-center">#</th><th className="w-[78px]" aria-hidden /><th className="w-[177px] px-1">รหัส</th><th className="w-[253px] px-1">ชื่อสินค้า <span className="text-[#ff7f7f]">*</span></th>
+              <th className="w-[111px] px-1 text-right">จำนวน <span className="text-[#ff7f7f]">*</span></th><th className="w-[131px] px-1 text-right">มูลค่าต่อหน่วย <span className="text-[#ff7f7f]">*</span></th>
               <th className="w-[142px] px-1 text-right">ส่วนลดต่อหน่วย</th><th className="w-[163px] px-1 text-right">รวม</th><th className="w-[45px]" aria-hidden />
             </tr></thead>
             <tbody>
@@ -154,8 +154,9 @@ function เนื้อ() {
       </div>
       <div className="mt-[30px] bg-white rounded-[6px] pl-[35px] pr-[50px] pt-[19px] pb-[23px]">{/* 6 ธ.ค. ภาพ ZORT /Buy/Edit: การ์ดสูง 184 · ป้าย 'วันที่ส่งสินค้า' (เดิมเขียน 'วันที่จัดส่ง' ไม่ตรง ZORT) */}
         <div className="pl-[19px]"><หัว รูป="🚚">ข้อมูลการจัดส่งสินค้า</หัว></div>{/* ภาพ ZORT 8 ธ.ค. 04:27: หัวการ์ดนี้เริ่ม x284 ของเรา x265 */}
-        <แถว ป้าย="วันที่ส่งสินค้า" กว้างป้าย={190} สูง={54}>{ช่องวันที่('', 'ท่อไม่ส่งวันที่จัดส่งของใบซื้อ')}</แถว>
-        <แถว ป้าย="Tracking No." กว้างป้าย={190} สูง={40}><input disabled readOnly value="" title="ท่อไม่ส่งเลขพัสดุของใบซื้อ" className={`${ช่อง} w-full max-w-[320px]`} /></แถว>
+        <div className="pl-[16px]">{/* ภาพ ZORT 23:44: ป้ายการ์ดนี้อยู่ขวากว่าเรา 16 · ช่องตรงแล้ว */}
+        <แถว ป้าย="วันที่ส่งสินค้า" กว้างป้าย={174} สูง={54} ป้ายบน={3}>{ช่องวันที่('', 'ท่อไม่ส่งวันที่จัดส่งของใบซื้อ')}</แถว>
+        <แถว ป้าย="Tracking No." กว้างป้าย={174} สูง={40} ป้ายบน={3}><input disabled readOnly value="" title="ท่อไม่ส่งเลขพัสดุของใบซื้อ" className={`${ช่อง} w-full max-w-[320px]`} /></แถว></div>
       </div>
       <div className="mt-[30px] mb-[13px] flex justify-between items-center">
         <Link href={กลับ} className="pl-[30px] text-[14px] text-[#868e96] hover:underline">กลับ</Link>
