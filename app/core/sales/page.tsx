@@ -40,6 +40,8 @@ interface Row {
   payCount?: number | null; hasLink?: number | null
   /** 'RC,TIV,DO' หรือ null (เฉพาะร้าน z1) */
   docKinds?: string | null
+  /** Tag ของใบจาก ZORT (ท่อส่งสตริง · '' = ไม่มีแท็ก) — ZORT วางบรรทัดแท็กใต้ป้ายเอกสาร */
+  tag?: string | null
   id: string; source: string; number: string; channel: string
   status: string; amount: number; customer: string; order_date: string
   // ── สามช่องที่ ZORT มีแต่จอเรายังไม่มี (ภาพ 01-รายการขาย.jpg) ──
@@ -1552,6 +1554,13 @@ export default function CoreSalesPage() {
                                 className={`text-[8px] leading-[8px] px-[7px] py-[3px] rounded-[10px] bg-white ${มี ? 'text-[#868e96]' : 'text-[#ced4da]'}`}>{k === 'DO' ? 'D/O' : k}</span>
                             )
                           })}
+                        </span>
+                      )}
+                      {/* 🏷 แท็กของใบใต้ป้ายเอกสาร แบบ ZORT (ภาพ /Sell/list 8 ธ.ค. 16:19 แถว Taxinvoice / Social Commerce) · ไม่มีแท็ก = ไม่วาด */}
+                      {เหมือนZORT && typeof r.tag === 'string' && r.tag.trim() && (
+                        <span className="flex items-center gap-1 mt-[18px] text-[12px] leading-[16px] text-[#868e96]">
+                          <svg aria-hidden width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M2 2h6l6 6-6 6-6-6z" /><circle cx="5.5" cy="5.5" r="1.2" /></svg>
+                          {r.tag.trim()}
                         </span>
                       )}
                       {/* 🔴 **เลขที่ใบซ้ำกันข้ามร้านจริง** (ฝั่งท่อจับได้ 15 ก.ย. 2569)
