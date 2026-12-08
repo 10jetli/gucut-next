@@ -12,13 +12,13 @@ import { useSearchParams } from 'next/navigation'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 
 const เหตุ = 'ผู้ติดต่อเป็นของ ZORT — แก้จากจอนี้ไม่ได้ (ต้องแก้ที่ ZORT) · จอนี้ไม่ส่งอะไรเข้า ZORT'
-const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[14px] text-[#3e3e3e] disabled:text-[#3e3e3e] disabled:opacity-100 placeholder:text-[#adb5bd] cursor-not-allowed' /* 6 ธ.ค. ภาพ ZORT: ตัวหนังสือในช่อง 14 เข้ม */
+const ช่อง = 'h-[40px] border border-[#adb5bd] rounded-[4px] bg-white px-3 text-[14px] text-[#3e3e3e] disabled:text-[#3e3e3e] disabled:opacity-100 placeholder:text-[#adb5bd] cursor-not-allowed' /* 6 ธ.ค. ภาพ ZORT: ตัวหนังสือในช่อง 14 เข้ม */
 const แท็บ = ['ข้อมูล', 'การติดต่อ', 'ข้อมูลที่อยู่ผู้รับ', 'ธนาคาร', 'สื่อออนไลน์'] as const
 
-function แถว({ ป้าย, ต้องมี, children, สูง = 60, ป้ายบน = 5 }: { ป้าย: string; ต้องมี?: boolean; children: ReactNode; สูง?: number; ป้ายบน?: number }) {
+function แถว({ ป้าย, ต้องมี, children, สูง = 60, ป้ายบน = 8 }: { ป้าย: string; ต้องมี?: boolean; children: ReactNode; สูง?: number; ป้ายบน?: number }) {
   return (
     <div className="flex items-start" style={{ minHeight: สูง }}>
-      <span className="w-[154px] shrink-0 pl-[15px] pr-3 text-[16px] font-medium text-[#3e3e3e] leading-[23px]" style={{ paddingTop: ป้ายบน }}>{ป้าย}{ต้องมี && <span className="text-red-500"> *</span>}</span>
+      <span className="w-[154px] shrink-0 pl-[15px] pr-[30px] text-[16px] font-medium text-[#3e3e3e] leading-[23px]" style={{ paddingTop: ป้ายบน }}>{ป้าย}{ต้องมี && <span className="text-red-500"> *</span>}</span>
       <div className="flex-1 min-w-0">{children}</div>
     </div>
   )
@@ -43,7 +43,7 @@ function เนื้อ() {
   const v = (k: string) => (c && c[k] != null ? String(c[k]) : '')
   const กลับ = `/core/customers/detail?${sp.get('id') ? `id=${encodeURIComponent(sp.get('id')!)}` : `name=${encodeURIComponent(key)}`}`
   return (
-    <div className="pt-[22px] pl-[24px] pr-[24px] pb-[28px]" title={เหตุ}>{/* ภาพ ZORT: การ์ด→ท้ายเว็บ 64 */}
+    <div className="pt-[22px] pl-[24px] pr-[24px] pb-[29px]" title={เหตุ}>{/* ภาพ ZORT: การ์ด→ท้ายเว็บ 64 */}
       <Link href={กลับ} className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ ผู้ติดต่อ</Link>
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">แก้ไขผู้ติดต่อ</h1>
@@ -52,7 +52,7 @@ function เนื้อ() {
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านข้อมูลผู้ติดต่อไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
       {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบผู้ติดต่อ “{key || '—'}” — ช่องว่างทั้งหมดไม่ได้แปลว่าค่าว่าง</p>}
-      <div className="mt-[24px] flex flex-wrap lg:flex-nowrap items-stretch bg-white rounded-[6px]">{/* DOM ZORT 6 ธ.ค.: แท็บ y163 · ป้าย x445 16px · ช่อง x596 (200/379 สูง 40) · แถวห่าง 60 */}
+      <div className="mt-[24px] flex flex-wrap lg:flex-nowrap items-stretch bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">{/* DOM ZORT 6 ธ.ค.: แท็บ y163 · ป้าย x445 16px · ช่อง x596 (200/379 สูง 40) · แถวห่าง 60 */}
         <nav className="w-full lg:w-[200px] shrink-0 bg-white rounded-l-[6px] pt-[4px] border-r border-[#e9ecef]">
           {แท็บ.map((t) => (
             <button key={t} type="button" onClick={() => setแท็บ(t)}
@@ -76,22 +76,22 @@ function เนื้อ() {
             <แถว ป้าย="เลขประจำตัวผู้เสียภาษี" สูง={77}><input disabled readOnly value={v('tax_id')} title={เหตุ} className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
             <แถว ป้าย="ชื่อสาขา"><input disabled readOnly value={v('branch_name')} title={เหตุ} className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
             <แถว ป้าย="เลขที่สาขา"><input disabled readOnly value={v('branch_no')} title={เหตุ} className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
-            <แถว ป้าย="คำอธิบาย" สูง={110}><textarea disabled readOnly value="" title="ท่อไม่ส่งคำอธิบาย" className="w-full max-w-[385px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 pt-[14px] pb-2 text-[13px] cursor-not-allowed" /></แถว>
-            <แถว ป้าย="Tag ผู้ติดต่อ" สูง={88}>
+            <แถว ป้าย="คำอธิบาย" ป้ายบน={0} สูง={110}><textarea disabled readOnly value="" title="ท่อไม่ส่งคำอธิบาย" className="w-full max-w-[385px] h-[90px] border border-[#adb5bd] rounded-[4px] bg-white px-3 pt-[14px] pb-2 text-[13px] cursor-not-allowed" /></แถว>
+            <แถว ป้าย="Tag ผู้ติดต่อ" ป้ายบน={0} สูง={88}>
               <input disabled readOnly value="" title="ท่อไม่ส่ง Tag" className={`${ช่อง} w-full max-w-[312px]`} />
-              <p className="mt-[6px] text-[12px] text-[#868e96]">ใช้แบ่งประเภทของผู้ติดต่อ เพื่อเพิ่มประสิทธิภาพในการค้นหาอย่างรวดเร็ว</p>
+              <p className="mt-[6px] text-[13px] text-[#868e96]">ใช้แบ่งประเภทของผู้ติดต่อ เพื่อเพิ่มประสิทธิภาพในการค้นหาอย่างรวดเร็ว</p>
             </แถว>
             <แถว ป้าย="เบอร์โทรศัพท์"><input disabled readOnly value={v('phone')} title={เหตุ} className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
-            <แถว ป้าย="เบอร์โทรศัพท์มือถือ" สูง={70}><input disabled readOnly value="" placeholder="—" title="ท่อไม่ส่งเบอร์มือถือแยก" className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
-            <แถว ป้าย="เบอร์โทรสาร"><input disabled readOnly value="" placeholder="—" title="ท่อไม่ส่งเบอร์โทรสาร" className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
+            <แถว ป้าย="เบอร์โทรศัพท์มือถือ" ป้ายบน={0} สูง={70}><input disabled readOnly value="" placeholder="0819213443" title="ท่อไม่ส่งเบอร์มือถือแยก" className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
+            <แถว ป้าย="เบอร์โทรสาร"><input disabled readOnly value="" placeholder="025451133" title="ท่อไม่ส่งเบอร์โทรสาร" className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
             <แถว ป้าย="อีเมล"><input disabled readOnly value={v('email')} placeholder="you@email.com" title={เหตุ} className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
-            <แถว ป้าย="ที่อยู่" สูง={110}><textarea disabled readOnly value={v('address')} title={เหตุ} className="w-full max-w-[385px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 pt-[14px] pb-2 text-[13px] cursor-not-allowed" /></แถว>
+            <แถว ป้าย="ที่อยู่" ป้ายบน={0} สูง={110}><textarea disabled readOnly value={v('address')} title={เหตุ} className="w-full max-w-[385px] h-[90px] border border-[#adb5bd] rounded-[4px] bg-white px-3 pt-[14px] pb-2 text-[14px] cursor-not-allowed" /></แถว>
             <แถว ป้าย="เพศ"><select disabled title="ท่อไม่ส่งเพศ" className={`${ช่อง} w-[200px] appearance-auto`}><option>—</option></select></แถว>
             <แถว ป้าย="วันเกิด">
               <span className="inline-flex">
                 <input disabled readOnly value="" title="ท่อไม่ส่งวันเกิด" className={`${ช่อง} w-[120px] !rounded-r-none !bg-[#e9ecef]`} />
-                <span className="w-[40px] h-[40px] border border-l-0 border-[#ced4da] flex items-center justify-center text-[#868e96]" aria-hidden>✖</span>
-                <span className="w-[40px] h-[40px] border border-l-0 border-[#ced4da] rounded-r-[4px] flex items-center justify-center text-[#868e96]" aria-hidden>▦</span>
+                <span className="w-[40px] h-[40px] border border-l-0 border-[#adb5bd] flex items-center justify-center text-[#3e3e3e] text-[15px] font-bold" aria-hidden>✖</span>
+                <span className="w-[40px] h-[40px] border border-l-0 border-[#adb5bd] rounded-r-[4px] flex items-center justify-center text-[#3e3e3e]" aria-hidden><svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor"><rect x="0" y="1.5" width="13" height="3" rx="1"/><rect x="3" y="0" width="1.6" height="3" /><rect x="8.4" y="0" width="1.6" height="3" /><path d="M0 5.5h13V13a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zM2 7v2h2V7zm3.5 0v2h2V7zM9 7v2h2V7zM2 10.5v2h2v-2zm3.5 0v2h2v-2zm3.5 0v2h2v-2z" fillRule="evenodd"/></svg></span>
               </span>
             </แถว>
             <button type="button" disabled title={เหตุ} className="mt-[25px] ml-[15px] w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
