@@ -182,12 +182,12 @@ function Inner() {
               {/* 📏 ZORT การ์ดสถานะต่ำกว่าแถวปุ่ม 30 · ของเรา 20 (ภาพ 20 ต.ค. 2569) ⇒ เติมช่องบน 8 CSS — ใช้ padding เพราะ margin ยุบรวมกับแถวปุ่ม */}
               <div className="mb-[30px] pt-2 grid gap-[30px] md:grid-cols-2">
                 <div className="bg-white rounded-[6px] p-5 flex items-center justify-between">
-                  <span aria-hidden className="w-12 h-12 rounded-full grid place-items-center text-[22px] font-semibold" style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}>{/* ZORT ใช้ไอคอนเหรียญในการ์ดนี้ (ภาพ TF-202610025 21 ต.ค. 2569) */}<ลายในวง><ไอคอนZ k={เหมือนZORT ? '฿' : '⇄'} size={24} /></ลายในวง></span>
+                  <span aria-hidden className="w-[47px] h-[47px] ml-[7px] rounded-full grid place-items-center text-[22px] font-semibold" style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}>{/* ZORT ใช้ไอคอนเหรียญในการ์ดนี้ (ภาพ TF-202610025 21 ต.ค. 2569) */}<ลายในวง><ไอคอนZ k={เหมือนZORT ? '฿' : '⇄'} size={24} /></ลายในวง></span>
                   <div className="text-right">
-                    <h2 className="font-['Boon',sans-serif] text-[14px] font-medium text-[#868e96] m-0">การโอนสินค้า</h2>
-                    {/* 📏 DOM ZORT 20 ต.ค. 2569: การ์ดสูง 88 · ป้ายสถานะสูง 24 (ช่องใน 4/12 · 16px · lh 16) */}
-                    <div className="mt-1">
-                      <span className={`inline-block rounded-[24px] px-3 py-1 text-[16px] leading-4 ${PILL_ZORT_CLASS(d.status === 'Success' ? 'green' : 'orange')}`}>
+                    <h2 className="font-['Boon',sans-serif] text-[14px] font-medium text-[#868e96] m-0 -mt-[2px]">การโอนสินค้า</h2>
+                    {/* 📏 DOM ZORT 20 ต.ค. 2569: การ์ดสูง 88 · ป้ายสถานะสูง 24 · ภาพ 9 ธ.ค.: ตัวป้าย 18 หนากลาง ช่องข้าง 13 · หัวสูงกว่า 2 · วงไอคอน 47 เยื้องขวา 7 */}
+                    <div className="mt-[6px]">
+                      <span className={`inline-block rounded-[24px] px-[13px] py-1 text-[18px] font-medium leading-4 ${PILL_ZORT_CLASS(d.status === 'Success' ? 'green' : 'orange')}`}>
                         {zortWord(TRANSFER_STATUS, d.status).text || '—'}
                       </span>
                     </div>
@@ -202,8 +202,8 @@ function Inner() {
                 {/* 📐 ZORT แบ่งกล่องสองคอลัมน์: ข้อมูล | ผู้ติดต่อ (ผู้สร้างรายการ) — ภาพ TF-202610025 20 ต.ค. 2569 */}
                 <div className="md:grid md:grid-cols-2">
                 <div>
-                <div className="flex items-center gap-3 mb-4 pl-[30px]">
-                  <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ลายในวง><ไอคอนZ k="📄" size={17} color="#4165ed" /></ลายในวง></span>
+                <div className="flex items-center gap-3 mb-4 pl-[30px] min-h-[32px]">
+                  <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[6px] relative top-[2.5px] rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ลายในวง><ไอคอนZ k="📄" size={15} color="#4165ed" /></ลายในวง></span>
                   <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">ข้อมูล</h2>
                 </div>
                 {([
@@ -223,8 +223,8 @@ function Inner() {
                 ))}
                 </div>
                 <div className="mt-4 md:mt-0 md:ml-[12px]">{/* 7 ธ.ค. ภาพคู่ 03:37: คอลัมน์ผู้ติดต่อ ZORT เริ่มขวากว่า 12 */}
-                  <div className="flex items-center gap-3 mb-4 pl-[30px]">
-                    <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ลายในวง><ไอคอนZ k="👤" size={17} color="#4165ed" /></ลายในวง></span>
+                  <div className="flex items-center gap-3 mb-4 pl-[30px] min-h-[32px]">
+                    <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[6px] relative top-[2.5px] rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ลายในวง><ไอคอนZ k="👤" size={15} color="#4165ed" /></ลายในวง></span>
                     <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">ผู้ติดต่อ</h2>
                   </div>
                   {/* ⚠️ ZORT API ไม่ส่งผู้สร้างรายการของใบโอน (ช่องที่ส่งมา: fields ในคำตอบ · ยิงดู 20 ต.ค. 2569) ⇒ ขีด + เหตุ ห้ามเดาชื่อ */}
