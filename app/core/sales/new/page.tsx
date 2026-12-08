@@ -307,7 +307,7 @@ export default function NewSalePage() {
                 return (
                   <tr key={i} className="h-[58px]">
                     <td className="px-1">{i + 1}</td>
-                    <td className="px-1"><button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้" className="h-[30px] px-2.5 border border-[#3e3e3e] rounded-[4px] bg-white text-[12px] cursor-not-allowed">เลือก</button></td>
+                    <td className="px-1"><button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้" className="h-[30px] px-2.5 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">เลือก</button></td>
                     <td className="px-1"><input className={`${inp} !h-[40px]`} value={l.sku} onChange={(e) => setLine(i, 'sku', e.target.value)} aria-label="รหัสสินค้า" /></td>
                     <td className="px-1"><input className={`${inp} !h-[40px]`} value={l.name} onChange={(e) => setLine(i, 'name', e.target.value)} aria-label="ชื่อสินค้า" /></td>
                     <td className="px-1"><input className={`${inp} !h-[40px] text-right`} value={l.qty} onChange={(e) => setLine(i, 'qty', e.target.value)} inputMode="decimal" placeholder="0.00" aria-label="จำนวน" /></td>
