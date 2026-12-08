@@ -99,6 +99,8 @@ export default function NewQuotationPage() {
     .filter((l) => l.sku && Number.isFinite(l.qty) && l.qty > 0), [lines])
   /** ใบเปล่าจริง (ไม่มีช่องสินค้าที่พิมพ์ค้างแม้แต่ตัวเดียว) — ใช้ตัดสินโชว์ 0.00 แบบ ZORT · วงจรตรวจ 19b67cc: clean ตัดบรรทัดกรอกค้างทิ้ง จึงใช้แทนไม่ได้ */
   const ใบเปล่า = lines.every((l) => Object.values(l).every((v) => typeof v !== 'string' || !v.trim()))
+  /** บรรทัดที่พิมพ์อะไรไว้แต่ไม่ผ่าน clean (ไม่มีรหัส/จำนวน ≤ 0) — มี = ยอดสุทธิยังไม่ครบ ⇒ — (วงจรตรวจ 6a6586e · เกณฑ์เดียวกับ incomplete ของจอขาย) */
+  const บรรทัดค้าง = lines.filter((l) => Object.values(l).some((v) => typeof v === 'string' && v.trim())).length - clean.length
 
   /** ลายเซ็นของเนื้อหา — ใช้ตัดสินว่า "ซ้อมผ่านแล้ว" ยังใช้กับของที่เห็นตรงหน้าอยู่ไหม */
   const sig = useMemo(
@@ -311,7 +313,7 @@ export default function NewQuotationPage() {
             </div>
             <div className="flex justify-between items-center bg-[#e8ecef] h-[50px] px-4 mt-[14px] sm:-ml-[61px] sm:-mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ผลรวม จำนวน × มูลค่าต่อหน่วย · ใบจริงเชื่อเลขของ ZORT">
               <span className="ml-auto mr-[40px] sm:mr-[160px] font-semibold">มูลค่ารวมสุทธิ</span>{/* ภาพ ZORT 8 ธ.ค. 00:30: ป้ายห่างค่า ~165 ตัวหนา */}
-              <span className="tabular-nums text-[18px] w-[120px] text-right">{ใบเปล่า ? '0.00' : clean.length && priced === clean.length ? fmtMoney(total) : '—'}</span>
+              <span className="tabular-nums text-[18px] w-[120px] text-right">{ใบเปล่า ? '0.00' : clean.length && priced === clean.length && บรรทัดค้าง === 0 ? fmtMoney(total) : '—'}</span>
             </div>
           </div>
         </div>
