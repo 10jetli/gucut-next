@@ -49,7 +49,7 @@ interface Report {
   /** คำอธิบายขอบเขตจากท่อ — เอาขึ้นจอตรง ๆ ไม่เขียนเอง */
   returnsScope?: string | null
   daily: { date: string; sales: number; orders: number }[]
-  channels: { label: string; name: string; store: string; sales: number; orders: number; prevSales: number; salesZortStyle?: number | null; returns?: number | null }[]
+  channels: { label: string; name: string; store: string; sales: number; orders: number; prevSales: number; salesZortStyle?: number | null; returns?: number | null; ordersZortStyle?: number | null }[]
   // ยอดเงินรายสินค้ามาจาก /api/core?list=topproducts (รวมจาก order_items จริง)
   // ยังเป็น optional ไว้ เผื่อท่อนั้นล่ม — โชว์ขีดดีกว่าโชว์เลขที่เดาเอง
   /** ⑦ `category` มากับทุกแถวแล้ว (ท่อ gucut-web b0a4aa3 · 15 ก.ย. 2569)
@@ -80,6 +80,8 @@ interface CoreChan {
   salesZortStyle?: number | null; unpaidAmount?: number | null; returnedAmount?: number | null
   /** จำนวนใบคืนต่อช่องทาง (zortstyle=1) */
   returnedOrders?: number | null
+  /** จำนวนใบค้างจ่ายต่อช่องทาง (ท่อ fe1aee1a ใบ 1208-094710) — orders − unpaidOrders = จำนวนรายการขายแบบ ZORT */
+  unpaidOrders?: number | null
 }
 
 const thaiDay = (back = 0, ฐานMs = Date.now()) =>
@@ -616,7 +618,7 @@ export default function SalesReportPage() {
     /** 🔴 ใบคืนรายคลัง (ท่อ gucut-web 26cbd2e) — `null` = **อ่านใบคืนไม่ได้ ⇒ ยังไม่รู้** · `0` = อ่านได้และไม่มีใบคืนจริง
      *  ไม่มีคีย์เลย = ท่อรุ่นเก่า ⇒ คงขีดไว้เหมือนเดิม (สามอย่างนี้คนละความหมาย) */
     returns?: number | null; returnsAmount?: number | null
-    salesZortStyle?: number | null; returnedOrders?: number | null
+    salesZortStyle?: number | null; returnedOrders?: number | null; unpaidOrders?: number | null
   }[] | null>(null)
   const [whSalesErr, setWhSalesErr] = useState('')
   const [whLoading, setWhLoading] = useState(false)
@@ -753,6 +755,8 @@ export default function SalesReportPage() {
           salesZortStyle: 'salesZortStyle' in c ? (typeof c.salesZortStyle === 'number' ? c.salesZortStyle : null) : undefined,
           /* ใบคืนต่อช่องทาง (zortstyle=1) · ไม่มีคีย์/ไม่ใช่เลข = ไม่รู้ (null) ห้ามเป็น 0 */
           returns: typeof c.returnedOrders === 'number' ? c.returnedOrders : null,
+          /* จำนวนรายการขายแบบ ZORT = ใบทั้งหมด − ใบค้างจ่าย · ไม่รู้ใบค้างจ่าย = null (จอใช้จำนวนเดิม) */
+          ordersZortStyle: typeof c.unpaidOrders === 'number' ? c.orders - c.unpaidOrders : null,
         })),
         topError,
         returns: ret,
@@ -868,7 +872,7 @@ export default function SalesReportPage() {
         setWhList(Array.from(nameOf.entries()).filter(([c]) => c).map(([code, name]) => ({ code, name: name || code })))
         setWhSales((d.byWarehouse as {
           code: string; orders: number; amount: number; returns?: number | null; returnsAmount?: number | null
-          salesZortStyle?: number | null; returnedOrders?: number | null
+          salesZortStyle?: number | null; returnedOrders?: number | null; unpaidOrders?: number | null
         }[]).map((x) => ({
           code: x.code, name: x.code ? (nameOf.get(x.code) || x.code) : 'ยังไม่รู้คลัง',
           orders: Number(x.orders) || 0, sales: Number(x.amount) || 0,
@@ -878,6 +882,7 @@ export default function SalesReportPage() {
           /* ยอด/ใบคืนแบบ ZORT (zortstyle=1) — ไม่มีคีย์ = ท่อเก่า/โหมดปกติ (undefined) · null = อ่านไม่ได้ ห้ามเป็น 0 */
           salesZortStyle: 'salesZortStyle' in x ? (typeof x.salesZortStyle === 'number' ? x.salesZortStyle : null) : undefined,
           returnedOrders: 'returnedOrders' in x ? (typeof x.returnedOrders === 'number' ? x.returnedOrders : null) : undefined,
+          unpaidOrders: 'unpaidOrders' in x ? (typeof x.unpaidOrders === 'number' ? x.unpaidOrders : null) : undefined,
         })))
         setWhScope(typeof d.warehouseScope === 'string' ? d.warehouseScope : '')
         setWhSalesErr('')
@@ -1855,7 +1860,7 @@ export default function SalesReportPage() {
                 </select>}
                 /* CEO ใบ 1206-152701: ZORT /Dashboard/BranchReport = บัญชี z1 ร้านเดียว (KLD/ANJ อยู่ z2) ⇒ โหมด ZORT ส่ง store=z1 · โหมดปกติรวมทุกร้าน (ต่างโดยตั้งใจ) */
                 store={เหมือนZORT ? 'z1' : ''} เส้นครบ={เหมือนZORT ? รหัสคลังทั้งหมด : undefined}
-                chans={(whSales ?? []).map((w) => ({ name: w.code ? w.name : 'ยังไม่รู้คลัง', sales: typeof w.salesZortStyle === 'number' ? w.salesZortStyle : w.sales, orders: w.orders, returns: w.returnedOrders !== undefined ? (typeof w.returnedOrders === 'number' ? w.returnedOrders : null) : (typeof w.returns === 'number' ? w.returns : null) })) /* coerce-ok: whSales null = กำลังโหลด ⇒ การ์ดยังไม่มีแถว (ไม่ขึ้น 0 · ตารางว่างระหว่างโหลด) */}
+                chans={(whSales ?? []).map((w) => ({ name: w.code ? w.name : 'ยังไม่รู้คลัง', sales: typeof w.salesZortStyle === 'number' ? w.salesZortStyle : w.sales, orders: typeof w.unpaidOrders === 'number' ? w.orders - w.unpaidOrders : w.orders, returns: w.returnedOrders !== undefined ? (typeof w.returnedOrders === 'number' ? w.returnedOrders : null) : (typeof w.returns === 'number' ? w.returns : null) })) /* coerce-ok: whSales null = กำลังโหลด ⇒ การ์ดยังไม่มีแถว (ไม่ขึ้น 0 · ตารางว่างระหว่างโหลด) */}
                 ชื่อ={ชื่อคลังจากรหัส}
                 หัว="ยอดขายตามคลัง/สาขา"
                 ตาราง={ตารางสินค้าZ}
@@ -1873,7 +1878,7 @@ export default function SalesReportPage() {
           {/* 📐 โหมด ZORT: ผัง 3 การ์ด + กราฟเส้นรายเดือนแยกช่องทาง (ท่อ orderfacets&bymonth=1 · 01e94373) — ตารางเดิมย้ายเข้าการ์ด 'รายงาน' */}
           {เหมือนZORT && tab !== 'all' && tab !== 'branch' && report && (
             <ChannelSalesZ from={report.range.from} to={report.range.to} store={ร้านรายงาน}
-              chans={shown.map((c) => ({ ...c, sales: typeof c.salesZortStyle === 'number' ? c.salesZortStyle : c.sales }))} กรอง={tab === 'mkt' ? กรองMarketplace : undefined} /* ยอดแบบ ZORT (หักค้างจ่าย/คืน) เมื่อท่อส่ง · ใบคืนต่อช่องทางจาก zortstyle=1 */
+              chans={shown.map((c) => ({ ...c, sales: typeof c.salesZortStyle === 'number' ? c.salesZortStyle : c.sales, orders: typeof c.ordersZortStyle === 'number' ? c.ordersZortStyle : c.orders }))} กรอง={tab === 'mkt' ? กรองMarketplace : undefined} /* ยอดแบบ ZORT (หักค้างจ่าย/คืน) เมื่อท่อส่ง · ใบคืนต่อช่องทางจาก zortstyle=1 */
               แทนรายงาน={tab === 'mkt' ? <MkpReconZ /> : undefined}
               /* CEO ใบ 1206-155551: แท็บช่องทางเรียงตามลำดับ 16 ช่องของ ZORT (รวมช่องยอด 0) · แท็บ Marketplace ZORT เรียงตามยอด */
               เส้นครบ={tab === 'chan' ? ลำดับช่องทางZORT : undefined} ลำดับตาย={tab === 'chan'}
