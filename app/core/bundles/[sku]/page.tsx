@@ -325,9 +325,12 @@ export default function BundleDetailPage() {
 
   /** กล่องพับที่มาของตัวเลขบนการ์ด (โหมดเหมือน ZORT) — ตัวเดียว วางได้สองที่:
    *  พร้อมขาย 0 (มีคำเตือน ⚠️ อาจติดลบ) ⇒ ใต้การ์ด ให้คำเตือนอยู่ติดเลข · ปกติ ⇒ ท้ายจอ (ใต้การ์ดดันกล่องข้อมูลชุดลง ~20 จาก ZORT · 21 ต.ค. 2569) */
+  /** คำอธิบายตารางรายการขายว่าง — โหมด ZORT ย้ายเข้า ⓘ (CEO 1208-225130) */
+  const ขายชุดว่างเพราะ = `ZORT ส่งการขายของชุดเป็นรหัสลูกผ่าน API — บัตรสต็อกของรหัสชุดจึงไม่มีแถวขาย (จอ ZORT เห็นว่ามีขาย · ฝั่งท่อตรวจ 30 พ.ย. 2569) ⇒ ห้ามอ่านว่าไม่เคยขาย`
   const พับที่มาการ์ด = (b: BundleRow) => (
-              <ZortLookFold tone="gray" สรุป={<>ที่มาของตัวเลขบนการ์ด{b.available === 0 ? ' · ⚠️ พร้อมขาย 0 อาจหมายถึงติดลบ' : ''}{monthSum.amount === 0 && sales && sales.length === 0 ? ' · ไม่มีข้อมูลรายการขายของชุดจาก ZORT API' : ''}</>}>
+              <ZortLookFold tone="gray" ซ่อนได้ สรุป={<>ⓘ ที่มาของตัวเลขบนการ์ด{b.available === 0 ? ' · ⚠️ พร้อมขาย 0 อาจหมายถึงติดลบ' : ''}{monthSum.amount === 0 && sales && sales.length === 0 ? ' · ไม่มีข้อมูลรายการขายของชุดจาก ZORT API' : ''}</>}>
                 <ul className="text-[12px] text-gray-600 list-disc pl-5 mt-1 space-y-0.5">
+                  <li>จอ ZORT ขึ้น N/A ให้สินค้าเป็นชุด · ค่าที่เราคำนวณจาก API: คงเหลือ <b>{typeof b.onhand === 'number' ? `${fmtNum(b.onhand)} ${unit}` : '—'}</b> · พร้อมขาย <b>{typeof b.available === 'number' ? `${fmtNum(b.available)} ${unit}` : '—'}</b></li>
                   {stock.state === 'ok' && <li>คงเหลือ: ซิงก์จาก ZORT {agoText(stock.ageMinutes)}</li>}
                   <li>พร้อมขาย: {b.available === 0
                     ? '0 อาจหมายถึงติดลบ — เทียบทั้ง 360 ชุดกับจอ ZORT แล้ว (15 ก.ย. 2569) ส่วนใหญ่ของชุดที่ขึ้น 0 ตรงนี้ จอ ZORT แสดงค่าติดลบ'
@@ -335,6 +338,7 @@ export default function BundleDetailPage() {
                   <li>ยอดขายเดือนนี้ ({monthLabel(now.getFullYear(), now.getMonth(), false)}): {monthSum.amount !== null
                     ? `${monthSum.qty ? `ขายได้ ${fmtNum(monthSum.qty)} ${unit} · ` : ''}จากบัตรสต็อกของรหัสชุด${monthSum.voided ? ` · ไม่นับใบยกเลิก ${fmtNum(monthSum.voided)} ใบ` : ''}`
                     : (salesUnknownWhy || 'ยังไม่รู้')}</li>
+                  {sales && sales.length === 0 && !salesErr && <li>รายการขาย (จอ ZORT ขึ้น ไม่มีข้อมูล): {ขายชุดว่างเพราะ}</li>}
                 </ul>
               </ZortLookFold>
   )
@@ -423,14 +427,18 @@ export default function BundleDetailPage() {
               {/* 🧩 ใช้การ์ดร่วม ZortKpiCards (เดิมเขียนซ้ำในจอนี้ — กฎข้อ 5) ⇒ ได้ไอคอนเส้นวาดเองชุดเดียวกับจอสินค้า/หมวด/คลัง */}
               <div className="mt-3">
                 <ZortKpiCards items={([
-                  ['สินค้าคงเหลือ', '#ebf6ff', '#2f8dde', '▦', typeof bundle.onhand === 'number' ? `${fmtNum(bundle.onhand)} ${unit}` : '—'],
-                  ['สินค้าพร้อมขาย', '#cefff1', '#13af82', '✓', typeof bundle.available === 'number' ? `${fmtNum(bundle.available)} ${unit}` : '—'],
+                  /* ⚖️ CEO ใบ 1208-225130 (เอา ข): จอ ZORT ขึ้น N/A ให้สินค้าเป็นชุด ⇒ การ์ดโชว์ N/A ตาม ZORT
+                     ค่าที่เราคำนวณจาก API ไม่ลบ — ย้ายไป ⓘ ท้ายจอ (พับที่มาการ์ด) + ชี้เมาส์ที่การ์ด */
+                  ['สินค้าคงเหลือ', '#ebf6ff', '#2f8dde', '▦', 'N/A'],
+                  ['สินค้าพร้อมขาย', '#cefff1', '#13af82', '✓', 'N/A'],
                   ['ยอดขายเดือนนี้ (บาท)', '#d0daff', '#4165ed', '฿', monthSum.amount !== null ? (monthSum.amount === 0 ? '-' : fmtMoney(monthSum.amount)) : (salesUnknownWhy ? 'ยังไม่รู้' : '—')], /* ZORT: ยอด 0 ขึ้น '-' (ภาพปล่อย POST 7 ธ.ค.) · ไม่รู้ยังเป็น ยังไม่รู้/— */
                 ] as const).map(([ป้าย, วง, สี, รูป, ค่า]) => ({ ป้าย, วง, สี, รูป, ว่าง: ค่า === '—',
+                  เหตุ: ป้าย === 'สินค้าคงเหลือ' ? `ค่าที่เราคำนวณจาก API: ${typeof bundle.onhand === 'number' ? `${fmtNum(bundle.onhand)} ${unit}` : '—'} (จอ ZORT ขึ้น N/A)`
+                    : ป้าย === 'สินค้าพร้อมขาย' ? `ค่าที่เราคำนวณจาก API: ${typeof bundle.available === 'number' ? `${fmtNum(bundle.available)} ${unit}` : '—'} (จอ ZORT ขึ้น N/A)` : undefined,
                   /* 7 ธ.ค.: ภาพ ZORT ที่ปล่อย POST อ่านรายงาน (CEO ใบ 1207-060047) มีค่าการ์ดแล้ว ⇒ ถอดโซน POST */
                   ค่า }))} />
               </div>
-              {bundle.available === 0 && พับที่มาการ์ด(bundle)}
+              {/* CEO 1208-225130: ที่มาการ์ด (รวมคำเตือนพร้อมขาย 0) ไปอยู่ ⓘ ท้ายจอเสมอ */}<div aria-hidden className="h-[13px]" />{/* ภาพ ZORT 8 ธ.ค. 23:28: การ์ด→กล่องข้อมูลชุด ห่าง 30 (เดิมบรรทัดพับกินที่นี้) */}
             </>
           )}
           {!เหมือนZORT && <div className="flex flex-wrap gap-3 mt-3">
@@ -642,6 +650,9 @@ export default function BundleDetailPage() {
               ? <button type="button" onClick={loadWarehouses} disabled={wh === null && !whErr} title="ถาม ZORT รายคลังอีกครั้ง" className="text-[12px] border border-[#adb5bd] rounded-[4px] px-2 h-[28px] bg-white text-[#3e3e3e] hover:bg-gray-50 disabled:opacity-50">รายละเอียด</button>
               : <BtnGhost onClick={loadWarehouses} disabled={wh === null && !whErr}>ถาม ZORT อีกครั้ง</BtnGhost>}
           </div>
+          {/* ⚖️ CEO 1208-225130: จอ ZORT ขึ้น 'ไม่มีข้อมูล' ⇒ โชว์ตาม ZORT · ตาราง+คำเตือนเดิมทั้งก้อนย้ายเข้า ⓘ (ไม่ลบ) */}
+          {เหมือนZORT && <p className="text-center font-['Boon',sans-serif] text-[14px] text-[#3e3e3e] mt-[14px] mb-0">ไม่มีข้อมูล</p>}
+          <ZortLookFold tone="gray" ซ่อนได้ สรุป="ⓘ คงเหลือรายคลังจาก ZORT API (จอ ZORT ขึ้น ไม่มีข้อมูล)">
           {whErr && <ErrorBox title="ถามคงเหลือรายคลังไม่ได้">{whErr}</ErrorBox>}
           <TableWrap>
             <table className="w-full min-w-[520px]">
@@ -723,6 +734,7 @@ export default function BundleDetailPage() {
             📏 <b>ตรวจซ้ำ 15 ก.ย. 2569</b>: ยิงชุดที่มีของในคลังหลายสิบตัว — NEW เท่ากับยอดไม่ระบุคลัง<b>ทุกตัว</b>
             {' '}⇒ <b>ยังไม่มีตัวอย่างไหนที่แยกสองอย่างนี้ออกจากกันได้</b> จึงยังสรุปไม่ได้ (ไม่ใช่ว่าเลิกตรวจ)
           </p>
+          </ZortLookFold>
 
           {/* ── (6) ตารางรายการขายของชุดนี้ ────────────────────────────────── */}
           </div>
@@ -730,10 +742,10 @@ export default function BundleDetailPage() {
           {/* 📐 ภาพ ZORT 6 ธ.ค.: หัว + ตารางรายการขายอยู่ในการ์ดขาวใบเดียว */}
           <div className={เหมือนZORT ? 'bg-white rounded-[6px] shadow-sm pt-5 mt-[30px] overflow-hidden' : undefined}>{/* ZORT: ตารางชิดขอบการ์ด หัวมีช่องใน 20 */}
           {เหมือนZORT ? (
-            <div className="flex items-center justify-between gap-3 mb-3 px-5">
+            <div className="flex items-center justify-between gap-3 mb-[23px] px-5">{/* ภาพ ZORT 23:28: ขอบการ์ด→หัวตาราง 80 */}
               <ZortCardTitle รูป="▤">รายงาน: รายการขายเท่านั้น</ZortCardTitle>
               <span className="flex items-center gap-2 text-[13px] text-[#3e3e3e]">คลังสินค้า/สาขา
-                <select disabled title="ยังกรองรายการขายของชุดตามคลังไม่ได้ — แสดงทุกคลัง" className="text-[12px] border border-[#ced4da] rounded px-3 h-9 bg-white w-[150px]"><option>ทั้งหมด</option></select></span>
+                <select disabled title="ยังกรองรายการขายของชุดตามคลังไม่ได้ — แสดงทุกคลัง" className="text-[13px] border border-[#adb5bd] rounded px-3 h-[40px] bg-white w-[150px]"><option>ทั้งหมด</option></select></span>
             </div>
           ) : <p className="text-[15px] font-semibold text-gray-900 mt-5 mb-2">รายการขายของชุดนี้</p>}
           <TableWrap>
@@ -780,8 +792,10 @@ export default function BundleDetailPage() {
                     /* ✅ ว่างแบบนี้ **ตรวจแล้วจริง** — พูดได้ว่ายังไม่เคยขาย
                        ⚠️ ไม่ฝังตัวเลข "กี่ชุดจากกี่ชุด" ลงจอ เพราะจะเก่าเงียบทันทีที่ชุดขายเพิ่ม
                           (ฝั่งท่อชี้ 15 ก.ย. 2569) ⇒ เขียนเป็นเหตุการณ์+วันที่แทน */
-                    : <EmptyState cols={เหมือนZORT ? 8 : 9} icon={เหมือนZORT ? '' : '🧾'} title="ไม่มีข้อมูลรายการขายของชุดจาก ZORT API"
-                        detail="ZORT ส่งการขายของชุดเป็นรหัสลูกผ่าน API — บัตรสต็อกของรหัสชุดจึงไม่มีแถวขาย (จอ ZORT เห็นว่ามีขาย · ฝั่งท่อตรวจ 30 พ.ย. 2569) ⇒ ห้ามอ่านว่าไม่เคยขาย" />
+                    : เหมือนZORT
+                    ? <tr><td colSpan={8} className="text-center pt-[30px] pb-[72px] font-['Boon',sans-serif] text-[14px] leading-[20px] text-[#3e3e3e]">ไม่มีข้อมูล</td></tr>
+                    : <EmptyState cols={เหมือนZORT ? 8 : 9} icon={เหมือนZORT ? '' : '🧾'} title={เหมือนZORT ? 'ไม่มีข้อมูล' : 'ไม่มีข้อมูลรายการขายของชุดจาก ZORT API'}
+                        detail={เหมือนZORT ? undefined : ขายชุดว่างเพราะ} />
                 )}
                 {!salesErr && (sales ?? []).map((r, i) => (
                   <tr key={`${r.ref ?? i}-${i}`} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
@@ -867,7 +881,7 @@ export default function BundleDetailPage() {
               <>⚠️ ยังไม่รู้ว่าตัวเลข<b>คงเหลือ / พร้อมขาย</b> ซิงก์ล่าสุดเมื่อไหร่ (ท่อไม่ได้ส่งเวลามา) — ไม่ได้แปลว่าซิงก์หยุด</>
             )}
           </p>
-          {เหมือนZORT && bundle.available !== 0 && <div className="mt-4">{พับที่มาการ์ด(bundle)}</div>}
+          {เหมือนZORT && <div className="mt-[31px]">{พับที่มาการ์ด(bundle)}</div>}
         </>
       )}
     </div>
