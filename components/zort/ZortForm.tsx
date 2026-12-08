@@ -26,7 +26,7 @@ export function แถวZ({ label, required, hint, children, ป้ายกว
 /** รูปช่องแบบ ZORT (5 ธ.ค. วัด DOM /Sell/Add): วันที่ = ช่อง 241×34 + ปุ่ม ✕/ปฏิทิน · เลือก = ปุ่มดรอปดาวน์ 34 · select = กล่องเลือก 40
  *  ข้อความยาว = กล่อง 90 · วิทยุ = ตัวเลือกวิทยุ (ตัวแรกถูกเลือก = ค่าตั้งต้นของ ZORT ซึ่งเป็นค่าที่เราส่งจริงเมื่อไม่ส่งช่องนี้) */
 export type ชนิดช่องZ = 'ช่อง' | 'วันที่' | 'เลือก' | 'select' | 'ข้อความยาว' | { วิทยุ: string[] }
-const กรอบZ = 'border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed'
+const กรอบZ = 'border border-[#adb5bd] rounded-[4px] bg-white cursor-not-allowed'
 function รูปช่องปิด({ label, ชนิด, วันนี้ = false, จาง }: { label: string; ชนิด: ชนิดช่องZ; วันนี้?: boolean; จาง?: string }) {
   const t = `${label}: ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ — กรอกที่ ZORT`, al = `${label} (ยังส่งไม่ได้)`
   const ค่าวันนี้ = useวันนี้ไทย()
