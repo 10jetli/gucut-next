@@ -8,14 +8,14 @@ import { StMark } from '@/components/layout/TopBarActions'
 
 /** ห่างใต้แถวคอมเมนต์: ใบซื้อ/ใบเสนอราคา 15 (การ์ดสูง 240) · ใบโอน 24 (ผู้ตรวจ 1209 · 6 ธ.ค. วัดแยกหน้า ไม่ใช้ค่าเดียวทุกหน้า) */
 /** แบบใบ = DOM ZORT ใบเสนอราคา 6 ธ.ค.: หัว→เส้นคั่น 100 · เส้น→ช่องพิมพ์ 21 · ช่องพิมพ์ชิดท้ายการ์ด (สูงรวมเท่าเดิม) */
-export default function ZortChatCard({ ห่างบน = 45, ห่างล่าง: ห่างล่างที่ส่ง, แบบใบ = false }: { ห่างบน?: number; ห่างล่าง?: number; แบบใบ?: boolean }) {
+export default function ZortChatCard({ ห่างบน = 45, ห่างล่าง: ห่างล่างที่ส่ง, แบบใบ = false, หัวลง = 0, เส้นถึงช่อง }: { /** เลื่อนหัว+ปุ่มลงในการ์ด (px) */ หัวลง?: number; /** ระยะเส้นคั่น→ช่องพิมพ์ (ไม่ส่ง = ค่าเดิมตามแบบ) */ เส้นถึงช่อง?: number; ห่างบน?: number; ห่างล่าง?: number; แบบใบ?: boolean }) {
   /* ผู้ตรวจ 1234: แบบใบผูกระยะชุดเดียว (28 + pt20/pb27 = สูงเท่าแบบเดิม 24 + pt28/pb32) — ไม่ต้องส่งคู่เอง */
   const ห่างล่าง = ห่างล่างที่ส่ง ?? (แบบใบ ? 28 : 24)
   if (!เหมือนZORT) return null
   return (
     <section style={{ marginTop: ห่างบน }} className="mb-4 bg-white rounded-[6px] px-5 pt-5 pb-[18px]">{/* ZORT: การ์ดพูดคุยห่างการ์ดก่อนหน้า ~90 (มีบรรทัดพับของเราคั่นอยู่แล้ว) */}
       <div className="max-w-[600px] mx-auto">
-        <div className="flex items-center gap-3 -mt-1 mb-[20px]">{/* ภาพ ZORT 22:00 (ใบโอน): หัวสูงกว่าเดิม 4 · ปุ่มแท็กต่ำกว่าเดิม 4 */}
+        <div className="flex items-center gap-3 -mt-1 mb-[20px]" style={หัวลง ? { marginTop: หัวลง - 4 } : undefined}>{/* ภาพ ZORT 22:00 (ใบโอน): หัวสูงกว่าเดิม 4 · ปุ่มแท็กต่ำกว่าเดิม 4 */}
           <span aria-hidden className="w-7 h-7 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}>{/* ไอคอนกล่องข้อความสองใบ เส้นวาดเอง (ไม่ลอกไฟล์ ZORT) */}
             <svg width="16" height="15" viewBox="0 0 16 15" fill="none" stroke="#4165ed" strokeWidth="1.3" strokeLinejoin="round"><path d="M1.5 2.2a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4.6a1 1 0 0 1-1 1H5.2L3 9.6V7.8h-.5a1 1 0 0 1-1-1z" /><path d="M10.5 5h3a1 1 0 0 1 1 1v4.6a1 1 0 0 1-1 1H13v1.8l-2.2-1.8H7.5a1 1 0 0 1-1-1V7.8" /></svg>
           </span>
@@ -29,7 +29,7 @@ export default function ZortChatCard({ ห่างบน = 45, ห่างล�
           </button>
           <p data-zone="เส้นเตือนของเรา (ZORT ไม่มี) — บอกเหตุการ์ดพูดคุย (CEO 13:17 · ชั้นคำเตือนอนุมัติล่วงหน้า · 7 ธ.ค. เดิมโซนหมึก)" className="font-['Boon',sans-serif] text-[13px] text-[#868e96] m-0">คอมเมนต์ในใบอยู่ใน ZORT — ZORT API ไม่ส่งมา (ใบนี้อาจมีคอมเมนต์อยู่ที่ ZORT)</p>
         </div>
-        <div className={`border-t border-[#e9ecef] flex items-start gap-3 ${แบบใบ ? 'pt-[20px] pb-[27px]' : 'pt-[28px] pb-[32px]'}`}>
+        <div className={`border-t border-[#e9ecef] flex items-start gap-3 ${แบบใบ ? 'pt-[20px] pb-[27px]' : 'pt-[28px] pb-[32px]'}`} style={เส้นถึงช่อง !== undefined ? { paddingTop: เส้นถึงช่อง } : undefined}>
           <span className="w-[50px] pt-[8px] grid place-items-center" aria-hidden data-zone="โลโก้ร้าน — ข้อมูลบัญชีร้าน (CEO ใบ 1207-055216)"><StMark size={38} /></span>
           <textarea disabled rows={2} aria-label="เขียนข้อความ (ปิดไว้)" title="ปิดไว้ — การพิมพ์คอมเมนต์คือการเขียนเข้า ZORT ซึ่ง ZORT API ไม่เปิดให้ · พิมพ์ได้ที่ ZORT"
             placeholder="เขียนข้อความที่นี่...." className="flex-1 h-[52px] border border-[#767676] rounded-[2px] px-[2px] py-[2px] text-[14px] bg-white cursor-not-allowed" />

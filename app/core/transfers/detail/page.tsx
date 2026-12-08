@@ -338,7 +338,7 @@ function Inner() {
                   <button type="button" disabled title="พิมพ์ใบโอนรายครั้ง — ยังไม่มีในจอนี้" className="h-[26px] px-[10px] border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">พิมพ์</button>
                 </div>
               </section>
-              <ZortChatCard ห่างบน={90} ห่างล่าง={15} /><div className="h-[19px]" aria-hidden />{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดพูดคุยสูง 240 · ท้ายเว็บห่าง 163 */}{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 */}
+              <ZortChatCard ห่างบน={90} ห่างล่าง={22} หัวลง={3} เส้นถึงช่อง={21} /><div className="h-[16px]" aria-hidden />{/* ภาพ ZORT 9 ธ.ค. 01:4x: หัวลง 3 · เส้นคั่นลง 10 · ช่องพิมพ์ลง 3 */}{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดพูดคุยสูง 240 · ท้ายเว็บห่าง 163 */}{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 */}
             </>
           )}
         </>
