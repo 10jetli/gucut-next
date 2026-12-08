@@ -57,8 +57,76 @@ function เนื้อ() {
   /* 9 ธ.ค.: กลุ่ม Social (LINE OA / เพจ Facebook) ZORT ใช้ /Integration/DetailPermissionMessenger (ภาพ 20261206/idm.png)
      ผัง: ‹ กลับ · ชื่อ (+โลโก้ — ไม่ใช้รูป) · ปุ่ม แก้ไข · ลบ · การ์ด: ตั้งค่าคลังสินค้า/สาขา (• ค่า) · กำหนดผู้ใช้งาน (ช่องติ๊กรายผู้ใช้)
      ZORT ไม่เปิดค่าทั้งสองทาง API ⇒ "—" + คำเตือนเห็นเสมอ · ปุ่มเขียนเข้า ZORT = เทาปิด */
+  /* 9 ธ.ค.: /Integration/Edit (ภาพ 20261206/ie.png · TIKTOK cid=34241) — หน้าแก้ไขการเชื่อมต่อมาร์เก็ตเพลส/เว็บไซต์
+     ผัง: ชื่อแพลตฟอร์ม · แถบ (ชื่อใน ZORT) · แถบหมายเหตุ · "รายละเอียดการตั้งค่า" · การ์ด รายการสินค้าอัตโนมัติ · การ์ด รายการขายอัตโนมัติ (ยาว) · แถบว่าง · บันทึก
+     ZORT ไม่เปิดค่าตั้งเหล่านี้ทาง API ⇒ **ไม่ติ๊ก/ไม่เลือกอะไรเลย** (ไม่รู้ ≠ ไม่ได้ตั้ง) · กล่องเลือก "—" · ปุ่มบันทึกเทาปิด · คำเตือนเห็นเสมอ
+     ⚠️ ข้อความตัวเลือกคัดจากจอ TIKTOK — ข้อ "ตัวแทนขอสินค้าตัวอย่าง" เห็นเฉพาะ TikTok (แพลตฟอร์มอื่นยังไม่ได้ถ่ายจอเทียบ) */
+  if ((กลุ่ม === 'marketplace' || กลุ่ม === 'website') && sp.get('edit') === '1') {
+    const แพลต = ชื่อ === 'TikTok Shop' ? 'Tiktok Shop' : ชื่อ || '—'
+    const Zn = ป้ายชื่อ
+    type แถว = [ชนิด: 'ck' | 'rd' | 'sel' | 'in' | 'h' | 'txt' | 'sub', ระดับ: number, ข้อความ?: string, ป้ายขวา?: string]
+    const ป้ายอ้างอิง = `อ้างอิงสถานะรายการจาก ${Zn}`
+    const การ์ดสินค้า: แถว[] = [
+      ['ck', 0, `อัพเดทข้อมูลสินค้าไปยัง (${Zn})`], ['ck', 0, `อัพเดทจำนวนสินค้าไปยัง (${Zn})`],
+      ['txt', 1, `คลังสินค้า/สาขา (${แพลต})`, 'แรก'], ['txt', 1, '• —'],
+      ['sub', 1, 'เลือกประเภทจำนวนที่ต้องการอัพเดท'], ['sel', 1],
+      ['sub', 1, 'เลือกคลัง/สาขาที่ต้องการอัพเดทจำนวนสินค้าคงเหลือ'], ['sel', 1],
+    ]
+    const การ์ดขาย: แถว[] = [
+      ['ck', 0, `นำเข้ารายการขายจาก ${Zn} ไป ZORT`], ['rd', 1, 'นำเข้ารายการทั้งหมด'], ['rd', 1, 'นำเข้ารายการที่ชำระเงินและรายการ COD'],
+      ['h', 1, 'ประเภทภาษี'], ['sel', 1], ['ck', 1, 'ค่าส่งรวมภาษีมูลค่าเพิ่ม'], ['h', 1, 'ชื่อสินค้า'], ['sel', 1],
+      ['h', 0, 'ตั้งค่าสถานะรายการทั่วไป (รายการขายที่ร้านค้าจัดส่งสินค้าเอง)', ป้ายอ้างอิง],
+      ['rd', 0, 'ตั้งค่าเป็น รอโอนสินค้า'], ['rd', 0, 'ตั้งค่าเป็น โอนสินค้าออกจากคลังสินค้า'], ['rd', 0, 'ตั้งค่าเป็น อัตโนมัติ'], ['sel', 1],
+      ['h', 1, 'ตั้งค่าคลัง/สาขาของรายการถูกยกเลิก'], ['txt', 1, '(เฉพาะรายการที่ตั้งค่าสถานะอัตโนมัติเท่านั้น)'],
+      ['rd', 1, 'ตั้งค่าเป็น ยกเลิกรายการ'], ['rd', 1, 'ตั้งค่าให้ สร้างรายการรับคืนสินค้า'],
+      ['rd', 2, 'กำหนดให้สถานะหลังจากสร้างรายการ “รอโอนสินค้า”'], ['rd', 2, 'กำหนดให้สถานะหลังจากสร้างรายการ “สำเร็จ” (โอนสินค้าเข้าคลังทันที)'], ['sel', 2],
+      ['h', 0, 'ตั้งค่าสถานะการชำระเงิน', ป้ายอ้างอิง],
+      ['rd', 0, 'ตั้งค่าเป็น รอชำระ'], ['rd', 0, 'ตั้งค่าเป็น ชำระครบ'], ['rd', 0, 'ตั้งค่าเป็น อัตโนมัติ'],
+      ['rd', 1, `ดึงข้อมูลช่องทางการชำระเงินจาก ${แพลต}`], ['rd', 1, 'กำหนดช่องทางการชำระเงิน'], ['in', 1],
+      ['h', 0, 'ตั้งค่าสถานะการเงิน'], ['ck', 0, 'อัพเดทคอมมิชชั่น และค่าใช้จ่ายต่างๆ'],
+      ['h', 0, 'ตั้งค่าข้อมูลการโอนเงินจาก Marketplace'], ['ck', 0, 'นำเข้าข้อมูลการโอนเงินอัตโนมัติ'],
+      ['h', 0, 'ตั้งค่าข้อมูลลูกค้า'], ['rd', 0, `ดึงข้อมูลลูกค้าจาก ${แพลต}`], ['rd', 0, 'กำหนดข้อมูลลูกค้าเอง'],
+      ...(ชื่อ === 'TikTok Shop' ? [['h', 0, 'ตั้งค่าการนำเข้ารายการขาย'], ['ck', 0, 'อนุญาตให้นำเข้ารายการขายจากตัวแทนที่ทำการขอสินค้าตัวอย่าง']] as แถว[] : []),
+    ]
+    const วาด = (rows: แถว[], key: string) => rows.map(([ชนิด, ระดับ, ข้อความ, ขวา], i) => {
+      const pl = { paddingLeft: ระดับ * 30 }
+      if (ชนิด === 'h') return (
+        <div key={`${key}${i}`} style={pl} className={`relative flex items-center ${ระดับ ? 'mt-[12px]' : 'mt-[27px]'} min-h-[27px] font-['Kanit',sans-serif] text-[15px] font-medium text-[#3e3e3e]`}>
+          <span>{ข้อความ}</span>{ขวา && <span className="absolute left-[572px] top-[30px] px-[10px] h-[34px] inline-flex items-center rounded-[6px] bg-[#e0e7fd] text-[#4165ed] text-[15px] font-normal">{ขวา}</span>}
+        </div>)
+      if (ชนิด === 'sel') return <div key={`${key}${i}`} style={pl} className="py-[6px]"><select disabled title={เหตุ} className="w-[200px] h-[34px] px-[10px] border border-[#ced4da] rounded-[4px] bg-white text-[13px] text-[#868e96] cursor-not-allowed"><option>—</option></select></div>
+      if (ชนิด === 'in') return <div key={`${key}${i}`} style={pl} className="py-[6px]"><input disabled title={เหตุ} value="—" readOnly className="w-[185px] h-[38px] px-[10px] border border-[#ced4da] rounded-[4px] bg-white text-[13px] text-[#868e96] cursor-not-allowed" /></div>
+      if (ชนิด === 'txt' || ชนิด === 'sub') return <p key={`${key}${i}`} style={pl} className={`min-h-[24px] font-['Kanit',sans-serif] ${ชนิด === 'sub' ? 'mt-[17px] text-[14px] text-[#3e3e3e]' : `text-[14px] text-[#868e96] ${ขวา === 'แรก' ? 'mt-[9px]' : ''}`}`}>{ข้อความ}</p>
+      return (
+        <label key={`${key}${i}`} style={pl} className="flex items-center gap-[10px] h-[27px] font-['Kanit',sans-serif] text-[15px] text-[#3e3e3e] cursor-not-allowed" title={เหตุ}>
+          <input type={ชนิด === 'ck' ? 'checkbox' : 'radio'} disabled className="w-[13px] h-[13px]" />{ข้อความ}
+        </label>)
+    })
+    const หัวการ์ด = (t: string) => (
+      <div className="flex items-center gap-[10px] mb-[18px]">
+        <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] grid place-items-center"><ไอคอนZ k="▤" size={15} color="#4165ed" /></span>
+        <span className="text-[20px] font-semibold text-[#3e3e3e]">{t}</span>
+      </div>)
+    return (
+      <div className="pt-[22px] pl-[24px] pr-[30px] pb-[26px]">
+        <div className="flex flex-wrap items-center gap-x-4 min-h-[36px]">
+          <Link href={`/settings/connections/detail?group=${encodeURIComponent(กลุ่ม)}&name=${encodeURIComponent(ชื่อ)}`} className="text-[16px] font-semibold text-[#3e3e3e] hover:underline">‹ {แพลต}</Link>
+          <p className="text-[12px] text-amber-800">⚠️ {เหตุ} — ตัวเลือกทั้งหน้าจึงไม่ติ๊ก (ไม่รู้ ≠ ไม่ได้ตั้ง) · แก้ที่ ZORT</p>
+        </div>
+        <div className="mt-[11px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center text-[16px] font-semibold text-[#3e3e3e]">({Zn})</div>
+        <p className="mt-[22px] rounded-[6px] bg-[#fff4e5] px-[20px] py-[14px] text-[14px] text-[#e8590c]">หมายเหตุ : —</p>
+        <p className="mt-[24px] text-[24px] font-semibold text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
+        <div className="mt-[22px] bg-white rounded-[6px] px-[31px] pt-[22px] pb-[24px] min-h-[370px]">{หัวการ์ด('รายการสินค้าอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดสินค้า, 'p')}</div></div>
+        <div className="mt-[20px] bg-white rounded-[6px] px-[31px] pt-[22px] pb-[34px] min-h-[1441px]">{หัวการ์ด('รายการขายอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดขาย, 's')}</div></div>
+        <div className="mt-[20px] bg-white rounded-[6px] h-[41px]" />
+        <button type="button" disabled title={เหตุ} className="mt-[20px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
+        {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
+        {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}
+      </div>
+    )
+  }
   /* 9 ธ.ค.: /Integration/EditPermissionMessenger (ภาพ 20261206/iem.png) — "ตั้งค่า <ชื่อ>" · การ์ด: ตั้งค่าคลังสินค้า/สาขา (กล่องเลือก) · กำหนดผู้ใช้งาน (ช่องติ๊ก) · ปุ่มบันทึกนอกการ์ด
-     ไม่รู้ค่าเดิม (ZORT ไม่เปิด API) ⇒ กล่องเลือก "—" ปิด · รายชื่อ "—" · บันทึกเทาปิด (เขียนเข้า ZORT ไม่ได้) */
+     ไม่รู้ค่าเดิม (ZORT ไม่เปิด API) ⇒ กล่องเลือก "—" ปิด · รายชื่อ "—" · บันทึก = ปุ่ม disabled สีเดิมแบบ ZORT (ลองหรี่แล้วต่างจาก ZORT +3 จุด — ตรวจ 06:34 P3 ข้อ 4: ปุ่มลบ/ส่งข้อมูลใช้ตัวอักษรเทาแทน) */
   if (กลุ่ม === 'social' && sp.get('edit') === '1') {
     return (
       <div className="pt-[22px] pl-[24px] pr-[30px] pb-[32px]">
@@ -74,6 +142,8 @@ function เนื้อ() {
           <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>—</p>
         </div>
         <button type="button" disabled title={เหตุ} className="mt-[20px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
+        {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
+        {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}
       </div>
     )
   }
@@ -88,7 +158,7 @@ function เนื้อ() {
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
           <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}&edit=1`} className={ปุ่ม.replace('cursor-not-allowed', 'hover:bg-gray-50')}>✎ แก้ไข</Link>
-          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={ปุ่ม}>🗑 ลบ</span>
+          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={`${ปุ่ม} text-[#868e96]`}>🗑 ลบ</span>
         </div>
         <div className="mt-[25px] bg-white rounded-[6px] px-[40px] pt-[38px] pb-[44px] min-h-[319px]">{/* ภาพ ZORT: การ์ดสูง 319 (รายชื่อผู้ใช้ 3 แถว) · เราไม่รู้ว่าติ๊กใคร ⇒ "—" แต่คงความสูงเท่า ZORT */}
           <p className="text-[20px] font-semibold text-[#3e3e3e]">ตั้งค่าคลังสินค้า/สาขา</p>
@@ -124,15 +194,18 @@ function เนื้อ() {
       <div className="pt-[22px] pl-[24px] pr-[30px] pb-[58px]">
         <Link href="/settings/connections" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
         <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
-          <h1 className="text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">ตั้งค่า {ชื่อ || 'PEAK'}</h1>
+          <h1 className="text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">ตั้งค่า {ป้ายชื่อ}</h1>
           {/* เห็นเสมอ: เหตุที่ไม่มีตัวเลือกไหนถูกติ๊ก */}
           <p className="text-[12px] text-amber-800">⚠️ {เหตุ} — ตัวเลือกด้านล่างจึงไม่ติ๊ก (ไม่รู้ ≠ เลือก)</p>
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
-          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการขาย ▾</span>
-          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการซื้อ ▾</span>
-          <Link href="/settings/connections/peak" className={`${ปุ่ม} hover:bg-gray-50`}>✎ แก้ไข</Link>
-          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}>🗑 ลบ</span>
+          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการขาย ▾</span>
+          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการซื้อ ▾</span>
+          {/* ตรวจ 06:34 P2: หน้าแก้ไขมีเฉพาะ PEAK (หน้านั้นเขียน PEAK ตายตัว) ⇒ บัญชีอื่นกดไม่ได้ */}
+          {ชื่อ === 'PEAK'
+            ? <Link href="/settings/connections/peak" className={`${ปุ่ม} hover:bg-gray-50`}>✎ แก้ไข</Link>
+            : <span title="หน้าแก้ไขของการเชื่อมต่อนี้ยังไม่มี — แก้ที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}>✎ แก้ไข</span>}
+          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}>🗑 ลบ</span>
         </div>
         <div className="mt-[25px] bg-white rounded-[6px]">
           <div className="flex gap-[35px] px-[20px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">
@@ -142,8 +215,8 @@ function เนื้อ() {
             ))}
           </div>
           <div className="px-[20px] pt-[16px] pb-[22px] space-y-[29px]">
-            {กลุ่มตัวเลือก('การอัพเดทข้อมูลเอกสารอัตโนมัติ', ['ไม่มีการอัพเดท', `อัพเดทข้อมูลรายวันไป ${ชื่อ || 'PEAK'}`, `อัพเดทข้อมูลรายเดือนไป ${ชื่อ || 'PEAK'}`, `อัพเดทข้อมูลรายชั่วโมงไป ${ชื่อ || 'PEAK'}`])}
-            {กลุ่มตัวเลือก('กำหนดหมายเลขรายการโดย', ['ZORT', ชื่อ || 'PEAK'])}
+            {กลุ่มตัวเลือก('การอัพเดทข้อมูลเอกสารอัตโนมัติ', ['ไม่มีการอัพเดท', `อัพเดทข้อมูลรายวันไป ${ป้ายชื่อ}`, `อัพเดทข้อมูลรายเดือนไป ${ป้ายชื่อ}`, `อัพเดทข้อมูลรายชั่วโมงไป ${ป้ายชื่อ}`])}
+            {กลุ่มตัวเลือก('กำหนดหมายเลขรายการโดย', ['ZORT', ป้ายชื่อ])}
           </div>
         </div>
         {c && (
@@ -190,7 +263,9 @@ function เนื้อ() {
         {ชื่อ === 'PEAK'
           /* 6 ธ.ค.: PEAK มีหน้าตั้งค่าแบบ ZORT /Integration/EditAccounting (ทุกช่องไม่เลือก — ZORT ไม่เปิด API) */
           ? <Link href="/settings/connections/peak" className="inline-flex items-center gap-1 text-[14px] text-[#3e3e3e] hover:underline">✎ แก้ไข</Link>
-          : <span title="แก้การตั้งค่าต้องทำที่ ZORT" className="inline-flex items-center gap-1 text-[14px] text-[#868e96] cursor-not-allowed">✎ แก้ไข</span>}
+          : (กลุ่ม === 'marketplace' || กลุ่ม === 'website')
+            ? <Link href={`/settings/connections/detail?group=${encodeURIComponent(กลุ่ม)}&name=${encodeURIComponent(ชื่อ)}&edit=1`} className="inline-flex items-center gap-1 text-[14px] text-[#3e3e3e] hover:underline">✎ แก้ไข</Link>
+            : <span title="แก้การตั้งค่าต้องทำที่ ZORT" className="inline-flex items-center gap-1 text-[14px] text-[#868e96] cursor-not-allowed">✎ แก้ไข</span>}
       </div>
       <div className="mt-[14px] bg-white rounded-[6px] px-[20px] pt-[20px] pb-[26px] space-y-[26px]">
         {['รายการสินค้าอัตโนมัติ', 'รายการขายอัตโนมัติ'].map((t) => (
