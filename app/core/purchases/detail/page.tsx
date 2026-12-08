@@ -504,13 +504,13 @@ function Inner() {
                 ['สถานะการโอนสินค้า', d.status ? zortWord(PURCHASE_DETAIL_TRANSFER_STATUS, d.status).text : null, '▤'],
               ] as const).map(([หัว, ค่า, รูป]) => (
                 <div key={หัว} className="bg-white rounded-[6px] px-5 py-[17px] flex items-center justify-between">{/* 6 ธ.ค. วัดภาพ ZORT: การ์ดสถานะสูง 95 */}
-                  <span aria-hidden className="w-12 h-12 rounded-full grid place-items-center text-[22px] font-semibold" style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}><ไอคอนZ k={รูป} size={24} /></span>
+                  <span aria-hidden className="w-[47px] h-[47px] ml-[7px] rounded-full grid place-items-center text-[22px] font-semibold" style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}><ไอคอนZ k={รูป} size={24} /></span>
                   <div className="text-right">
                     {/* ⚠️ ต้องระบุ Boon เอง — h2 รับ Kanit จากหัวเรื่องร่วม (ป้ายของ ZORT คือ Boon 14 #868e96) */}
                     <h2 className="font-['Boon',sans-serif] text-[14px] font-medium text-[#868e96] m-0">{หัว}</h2>
                     <div className="mt-2">
                       {ค่า
-                        ? <span className={`inline-block rounded-[24px] px-3 py-1 text-[16px] leading-6 ${PILL_ZORT_CLASS(toneOfStatus(ค่า))}`}>{ค่า}</span>
+                        ? <span className={`inline-block rounded-[24px] px-[13px] py-1 text-[18px] font-medium leading-6 ${PILL_ZORT_CLASS(toneOfStatus(ค่า))}`}>{ค่า}</span>
                         : <span className="text-gray-300" title="ท่อไม่ได้ส่งสถานะนี้มา">—</span>}
                     </div>
                   </div>
@@ -534,8 +534,8 @@ function Inner() {
               ] as const).map(([รูป, หัว, แถว], ลำดับ) => (
                 /* 📏 คอลัมน์ขวา: ZORT ป้ายเริ่มที่กึ่งกลางการ์ดพอดี (x499/998 · DOM /Buy/Details 21 ต.ค. 2569) ของเรา x528 ⇒ ตัดช่องในซ้าย 30 ของคอลัมน์ขวา */
                 <div key={หัว} className="mt-4 md:mt-0">
-                  <div className={`flex items-center gap-3 mb-4 ${ลำดับ === 1 ? '' : 'pl-[30px]'}`}>
-                    <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
+                  <div className={`flex items-center gap-3 mb-4 min-h-[32px] ${ลำดับ === 1 ? '' : 'pl-[30px]'}`}>
+                    <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[6px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
                     <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{หัว}</h2>
                   </div>
                   {(แถว as ReadonlyArray<readonly [string, React.ReactNode]>).map(([k, v]) => (
@@ -553,8 +553,8 @@ function Inner() {
           <section className={`${DL_CARD} ${เหมือนZORT ? (d.lines?.length ? 'pb-[26px]' : 'pb-[35px]') : ''}`}>{/* ตรวจ 07:35 P3: pb 26 ชดเชยช่องหมายเหตุ/กล่องสุทธิ ซึ่งมีเฉพาะใบที่มีบรรทัด — ใบไม่มีบรรทัดคง 35 เดิม */}{/* ZORT: การ์ดสินค้าเว้นท้ายมากกว่า · 6 ธ.ค. สูง 314 */}
             {/* 📐 โหมดเหมือน ZORT: หัว "สินค้า" Kanit 20 มีวงไอคอน (ภาพ /Buy/Details 20 ต.ค. 2569) · จำนวนบรรทัดอยู่ใน title */}
             {เหมือนZORT ? (
-              <div className="flex items-center gap-3 mb-3" title={d.lines?.length ? `${d.lines.length} บรรทัด` : undefined}>
-                <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="📦" size={17} color="#4165ed" /></span>
+              <div className="flex items-center gap-3 mb-3 min-h-[32px]" title={d.lines?.length ? `${d.lines.length} บรรทัด` : undefined}>
+                <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[6px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="📦" size={17} color="#4165ed" /></span>
                 <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">สินค้า</h2>
               </div>
             ) : (
@@ -647,8 +647,8 @@ function Inner() {
               <section className={`${DL_CARD} mt-[30px] pb-[24px] md:grid md:grid-cols-2 gap-6`}>{/* 6 ธ.ค.: สูง 169 ตาม ZORT */}{/* ZORT เว้นระหว่างการ์ด 30 */}
                 {[['การชำระเงิน', '฿'], ['ค่าใช้จ่ายอื่น', '🧾']].map(([หัว, รูป]) => (
                   <div key={หัว} className={หัว === 'การชำระเงิน' ? 'pl-[15px]' : ''}>{/* ภาพ ZORT 8 ธ.ค. 22:51: หัวการชำระเงิน/การโอนสินค้า เยื้องขวา 15 */}
-                    <div className="flex items-center gap-3 mb-3">
-                      <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
+                    <div className="flex items-center gap-3 mb-3 min-h-[32px]">
+                      <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[6px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
                       <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{หัว}</h2>
                     </div>
                     {หัว === 'การชำระเงิน'
@@ -661,8 +661,8 @@ function Inner() {
                 ))}
               </section>
               <section className={`${DL_CARD} mt-[30px] pb-[39px] pl-[35px]`}>{/* 6 ธ.ค.: สูง 132 ตาม ZORT */}
-                <div className="flex items-center gap-3 mb-3">
-                  <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="⇄" size={17} color="#4165ed" /></span>
+                <div className="flex items-center gap-3 mb-3 min-h-[32px]">
+                  <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[6px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="⇄" size={17} color="#4165ed" /></span>
                   <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">การโอนสินค้า</h2>
                 </div>
                 <div className="flex items-center gap-3 font-['Boon',sans-serif] text-[14px]">
