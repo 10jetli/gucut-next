@@ -57,6 +57,26 @@ function เนื้อ() {
   /* 9 ธ.ค.: กลุ่ม Social (LINE OA / เพจ Facebook) ZORT ใช้ /Integration/DetailPermissionMessenger (ภาพ 20261206/idm.png)
      ผัง: ‹ กลับ · ชื่อ (+โลโก้ — ไม่ใช้รูป) · ปุ่ม แก้ไข · ลบ · การ์ด: ตั้งค่าคลังสินค้า/สาขา (• ค่า) · กำหนดผู้ใช้งาน (ช่องติ๊กรายผู้ใช้)
      ZORT ไม่เปิดค่าทั้งสองทาง API ⇒ "—" + คำเตือนเห็นเสมอ · ปุ่มเขียนเข้า ZORT = เทาปิด */
+  /* 9 ธ.ค.: /Integration/EditPermissionMessenger (ภาพ 20261206/iem.png) — "ตั้งค่า <ชื่อ>" · การ์ด: ตั้งค่าคลังสินค้า/สาขา (กล่องเลือก) · กำหนดผู้ใช้งาน (ช่องติ๊ก) · ปุ่มบันทึกนอกการ์ด
+     ไม่รู้ค่าเดิม (ZORT ไม่เปิด API) ⇒ กล่องเลือก "—" ปิด · รายชื่อ "—" · บันทึกเทาปิด (เขียนเข้า ZORT ไม่ได้) */
+  if (กลุ่ม === 'social' && sp.get('edit') === '1') {
+    return (
+      <div className="pt-[22px] pl-[24px] pr-[30px] pb-[32px]">
+        <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}`} className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
+        <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
+          <h1 className="text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">ตั้งค่า {ป้ายชื่อ}</h1>
+          <p className="text-[12px] text-amber-800">⚠️ {เหตุ} — แก้ที่ ZORT</p>
+        </div>
+        <div className="mt-[25px] bg-white rounded-[6px] px-[40px] pt-[36px] pb-[44px] min-h-[317px]">
+          <p className="text-[20px] font-semibold text-[#3e3e3e]">ตั้งค่าคลังสินค้า/สาขา</p>
+          <select disabled title={เหตุ} className="mt-[17px] w-[200px] h-[40px] px-[12px] border border-[#ced4da] rounded-[4px] bg-white text-[14px] text-[#868e96] cursor-not-allowed"><option>—</option></select>
+          <p className="mt-[25px] text-[20px] font-semibold text-[#3e3e3e]">กำหนดผู้ใช้งาน</p>
+          <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>—</p>
+        </div>
+        <button type="button" disabled title={เหตุ} className="mt-[20px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
+      </div>
+    )
+  }
   if (กลุ่ม === 'social') {
     const ปุ่ม = "h-[38px] px-[12px] inline-flex items-center gap-[6px] border border-[#adb5bd] rounded-[4px] bg-white font-['Kanit',sans-serif] text-[15px] text-[#3e3e3e] cursor-not-allowed"
     return (
@@ -67,7 +87,7 @@ function เนื้อ() {
           <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
-          <span title="แก้การตั้งค่าต้องทำที่ ZORT" className={ปุ่ม}>✎ แก้ไข</span>
+          <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}&edit=1`} className={ปุ่ม.replace('cursor-not-allowed', 'hover:bg-gray-50')}>✎ แก้ไข</Link>
           <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={ปุ่ม}>🗑 ลบ</span>
         </div>
         <div className="mt-[25px] bg-white rounded-[6px] px-[40px] pt-[38px] pb-[44px] min-h-[319px]">{/* ภาพ ZORT: การ์ดสูง 319 (รายชื่อผู้ใช้ 3 แถว) · เราไม่รู้ว่าติ๊กใคร ⇒ "—" แต่คงความสูงเท่า ZORT */}
