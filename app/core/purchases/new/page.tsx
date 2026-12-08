@@ -198,8 +198,8 @@ function NewPurchaseOrderInner() {
           <div>
             <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
             <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภท"><span className="block pt-0 text-[16px] leading-[22px]">ซื้อสินค้าเข้า</span></แถวZ>
-            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รายการ" จาง="ZORT ออกเลขให้อัตโนมัติ" />
-            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={21} ช่องกว้าง={320} label="วันที่" ชนิด="วันที่" วันนี้ />
+            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รายการ" required จาง="ZORT ออกเลขให้อัตโนมัติ" />
+            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={21} ช่องกว้าง={320} label="วันที่" required ชนิด="วันที่" วันนี้ />
             <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={20} ช่องกว้าง={320} label="อ้างอิง" />
             <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภทภาษี" ชนิด="select" />
             {/* หมายเหตุย้ายไปใต้ตารางสินค้า ตำแหน่งเดียวกับ ZORT (5 ธ.ค.) */}
@@ -297,13 +297,14 @@ function NewPurchaseOrderInner() {
               <input disabled aria-label="ค่าส่ง (ยังส่งไม่ได้)" placeholder="0.00" className="h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-right cursor-not-allowed" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_251px] gap-x-[30px] mt-[24px] leading-[34px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
-              <span className="sm:text-right">มูลค่ารวมก่อนภาษี</span><span className="text-right pr-3">—</span>
-              <span className="sm:text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-3">—</span>
+              {/* ไม่มีบรรทัดสินค้า = ยอดเป็นศูนย์แน่นอนทุกประเภทภาษี (ไม่ใช่ "ไม่รู้") ⇒ 0.00 แบบ ZORT · มีบรรทัดแล้วประเภทภาษีส่งไม่ได้ ⇒ — */}
+              <span className="sm:text-right">มูลค่ารวมก่อนภาษี</span><span className="text-right pr-3">{clean.length ? '—' : '0.00'}</span>
+              <span className="sm:text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-3">{clean.length ? '—' : '0.00'}</span>
             </div>
             {/* รวมสุทธิ: เฉพาะเมื่อทุกบรรทัดใส่ราคา — ไม่ครบ = '—' (บรรทัดไม่มีราคา ZORT ไม่คิดให้ จะเป็น 0 ในใบจริง ดูคำเตือนด้านล่าง) */}
             <div className="flex justify-between items-center bg-[#e8ecef] h-[50px] px-4 mt-[14px] sm:-ml-[61px] sm:-mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ผลรวม จำนวน × มูลค่าต่อหน่วย · ใบจริงเชื่อเลขของ ZORT">
               <span className="ml-auto mr-[40px]">มูลค่ารวมสุทธิ</span>
-              <span className="tabular-nums text-[18px] w-[120px] text-right">{clean.length && priced === clean.length ? fmtMoney(total) : '—'}</span>
+              <span className="tabular-nums text-[18px] w-[120px] text-right">{!clean.length ? '0.00' : priced === clean.length ? fmtMoney(total) : '—'}</span>
             </div>
           </div>
         </div>
