@@ -237,8 +237,8 @@ function NewPurchaseOrderInner() {
       {เหมือนZORT ? (<>
       {/* 📐 การ์ดสินค้าแบบ ZORT /Buy/Add (5 ธ.ค. ภาพ ZORT ถ่ายใหม่ · ผังเดียวกับ /Sell/Add): ตาราง 9 คอลัมน์ + ผังซ้าย/ขวาใต้ตาราง
             ท่อ addpo รับแค่ ผู้ขาย · หมายเหตุ · บรรทัด (รหัส ชื่อ จำนวน ราคา) ⇒ ช่องอื่นปิด เหตุใน title · ยอดก่อนภาษี/ภาษี '—' (ไม่รู้ประเภทภาษี) */}
-      <div className="bg-white rounded-[6px] p-6 !px-[20px] !pb-[17px] xl:!pb-[23px] shadow-[0_3px_6px_#4165ed1a]">
-        <div className="flex items-center justify-between -mb-[6px]"><หัวมีไอคอน รูป="📦">สินค้า</หัวมีไอคอน>
+      <div className="bg-white rounded-[6px] p-6 !px-[20px] !pb-[17px] xl:!pb-[18px] shadow-[0_3px_6px_#4165ed1a]">
+        <div className="flex items-center justify-between mb-[1px]"><หัวมีไอคอน รูป="📦">สินค้า</หัวมีไอคอน>
           <button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้ พิมพ์รหัส/ชื่อในตารางได้เลย"
             className="h-[34px] px-3 mb-4 border border-[#ced4da] rounded-[4px] bg-white text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</button></div>
         <div className="overflow-x-auto">
@@ -275,7 +275,7 @@ function NewPurchaseOrderInner() {
           </table>
         </div>
         <button type="button" onClick={() => setLines((v) => [...v, { ...BLANK }])} className="mt-2 ml-1 text-[14px] text-[#868e96]">＋ เพิ่มสินค้า</button>
-        <div className="grid xl:grid-cols-[570px_1fr] gap-x-6 mt-[62px] text-[14px] text-[#3e3e3e]">
+        <div className="grid xl:grid-cols-[570px_1fr] gap-x-6 mt-[60px] text-[14px] text-[#3e3e3e]">
           <div className="xl:-ml-[15px]">
             <div className="grid grid-cols-1 sm:grid-cols-[146px_minmax(0,409px)] gap-x-[15px] items-start mb-[26px]">
               <span className="pt-1.5">ช่องทางจัดส่ง</span>
