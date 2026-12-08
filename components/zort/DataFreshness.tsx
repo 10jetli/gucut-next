@@ -162,11 +162,13 @@ export function MarketStaleBar({ stale, staleMs, at }: {
 
   /* 📐 โหมดเหมือน ZORT: แถบนี้โผล่เป็นช่วง ๆ (ตอนกวาดคอลัมน์ Marketplace ค้าง) แล้วดันตารางลง ~70px ⇒ จอสินค้า/ชุดเลขกระโดด (เจอ 19 ต.ค. 2569)
      ⇒ บรรทัดเดียว: คำเตือนหลัก (ภาพเก่า + อายุ + กำลังกวาด) อยู่บนจอ · ประโยคผลกระทบอยู่ใน title */
+  /* 📐 8 ธ.ค. ถ่ายคู่ /Product/list 17:03: แถบนี้ดันตารางลง ~30px ทั้งที่ ZORT ไม่มี ⇒ ยกขึ้นไปวางในแถวแท็บฝั่งขวา (ที่ว่างของ ZORT)
+        ยังเห็นเต็มบนจอ ไม่พับ · ไม่ดันตาราง · กล่อง = ตัวบรรทัด (โซนคำเตือนคลาสอนุมัติล่วงหน้า CEO 1206-080900) */
   if (เหมือนZORT) return (
-    <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-1 mb-2 truncate"
+    <div className="relative h-0"><p data-zone="แถบคอลัมน์ Marketplace ภาพเก่า (ZORT ไม่มี · คลาสอนุมัติล่วงหน้า CEO 1206-080900)" className="absolute right-[52px] -top-[44px] max-w-[52%] text-[12.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-1 truncate"
       title={`สินค้าที่เพิ่งลง/เพิ่งถอดจากมาร์เก็ตเพลสในช่วงนี้ อาจยังไม่สะท้อนในโลโก้ที่เห็น${atDate ? ` · กวาดจริงล่าสุด ${thaiDayTime(atDate)} เวลาไทย` : ''}`}>
       🕰 <b>คอลัมน์ Marketplace เป็นภาพเก่า{age ? ` ${age}` : ' (ไม่รู้ว่าเก่าแค่ไหน)'}</b> — ระบบกำลังกวาดรอบใหม่ รีเฟรชอีกครั้งในสักครู่จะได้ของสด
-    </p>
+    </p></div>
   )
   return (
     <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-2 mb-2 leading-relaxed">
