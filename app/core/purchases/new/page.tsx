@@ -327,7 +327,7 @@ function NewPurchaseOrderInner() {
             <div>
               <p>{quick && paid.trim() ? <>จ่ายแล้ว {paid} ({paymentMethod || 'ยังไม่ระบุวิธี'}) — กรอกในกล่องสีเหลืองด้านบน</> : 'ไม่มี'}</p>
               <button type="button" disabled title="เพิ่มการชำระเงิน — ใบปกติยังส่งการจ่ายไม่ได้ · ใช้ สร้างอย่างง่าย (กล่องสีเหลือง) ถ้าจ่ายแล้ว"
-                className="mt-[10px] h-[28px] w-[150px] border border-[#3e3e3e] rounded-[4px] bg-white text-[12px] cursor-not-allowed">เพิ่มการชำระเงิน</button>
+                className="mt-[10px] h-[28px] w-[150px] border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">เพิ่มการชำระเงิน</button>
               <p className="mt-[10px] text-[14px] leading-[20px] text-[#868e96] max-w-[315px]">ใช้สำหรับบันทึกการชำระเงิน เพื่อแสดงสถานะการชำระเงินของรายการซื้อ</p>
             </div>
           </div>
