@@ -156,6 +156,11 @@ body.show-notes .zort-note-inline { display: inline; }
 .zort-note-cols8 tr > :nth-child(n+8) { display: none; }
 body.show-notes .zort-note-cols8 tr > :nth-child(n+8) { display: table-cell; }
 /* กล่องยอดรวมใบขายแบบ ZORT (/Sell/Details 5 ธ.ค.): แถวสูง ~26 ตัว 14 · แถบเทามูลค่ารวมสุทธิสูง 50 ตัว 16 */
-.zort-totals > .flex { font-size: 14px !important; padding-top: 9px !important; padding-bottom: 9px !important; }
-.zort-totals > .bg-gray-100 { padding: 14px 16px !important; margin-top: 12px !important; }
-.zort-totals > .bg-gray-100 span { font-size: 16px !important; }
+/* 9 ธ.ค. ภาพคู่ 11:29: ป้ายชิดขวาจบที่ 268px ของกล่อง 560 · ค่าชิดขวา · ตัว 15 สีเข้ม · แถบเทา e9ecef สูง 52
+   คงเป็น flex (ห้ามเปลี่ยน display — แถว .zort-note ต้องซ่อนต่อ) */
+.zort-totals > .flex { font-size: 15px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+.zort-totals > .flex > span:first-child { flex: 0 0 268px; text-align: right; color: #3e3e3e; }
+.zort-totals > .flex > span:last-child { flex: 1 1 auto; text-align: right; padding-right: 14px; color: #3e3e3e; }
+.zort-totals > .bg-gray-100 { height: 52px; align-items: center; padding: 0 !important; margin-top: 12px !important; background: #e9ecef !important; border-radius: 0 !important; }
+.zort-totals > .bg-gray-100 > span:first-child { flex: 0 0 268px; text-align: right; font-size: 16px !important; color: #3e3e3e; }
+.zort-totals > .bg-gray-100 > span:last-child { flex: 1 1 auto; text-align: right; padding-right: 14px; font-size: 21px !important; font-weight: 600 !important; color: #3e3e3e; }

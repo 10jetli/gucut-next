@@ -594,7 +594,7 @@ function DetailInner() {
                 {/* ท่อยังไม่ส่งหมายเหตุของใบ (ZORT มี) ⇒ ขีด = ไม่รู้ ไม่ใช่ไม่มี */}
                 <p className="text-[12.5px] text-gray-400" title="คลังเงายังไม่ส่งหมายเหตุของใบ — ดูที่ ZORT">—</p>
               </div>
-              <div className={`w-full ml-auto ${เหมือนZORT ? 'md:w-[570px] zort-totals' : 'md:w-[380px]'}`}>
+              <div className={`w-full ml-auto ${เหมือนZORT ? 'md:w-[560px] zort-totals' : 'md:w-[380px]'}`}>
                 <div className="flex justify-between py-1.5 text-[12.5px]">
                   <span className="text-gray-500">จำนวนทั้งหมด</span>
                   <span className="text-gray-800">{qty.toLocaleString('th-TH')}</span>
@@ -627,7 +627,7 @@ function DetailInner() {
                   <div className="flex justify-between py-1.5 text-[12.5px]">
                     <span className="text-gray-500">ส่วนลด</span>
                     {typeof billDiscount === 'number' && typeof order?.voucher_amount === 'number'
-                      ? <span className="text-gray-800" title={`ส่วนลดท้ายบิล ${fmtMoney(billDiscount)} + รายได้จาก Platform ${fmtMoney(order.voucher_amount)} (ตามจอ ZORT · ไม่ใช้กระทบยอด)`}>{billDiscount + order.voucher_amount === 0 ? '' : fmtMoney(billDiscount + order.voucher_amount)}</span>
+                      ? <span className="text-gray-800" title={`ส่วนลดท้ายบิล ${fmtMoney(billDiscount)} + รายได้จาก Platform ${fmtMoney(order.voucher_amount)} (ตามจอ ZORT · ไม่ใช้กระทบยอด)`}>{billDiscount + order.voucher_amount === 0 ? '-' : fmtMoney(billDiscount + order.voucher_amount)}{/* 9 ธ.ค. ภาพคู่ 11:29: ZORT ขึ้น - เมื่อไม่มีส่วนลด */}</span>
                       : <span className="text-gray-400" title="ท่อยังไม่ส่งส่วนลดท้ายบิลหรือรายได้จาก Platform ของใบนี้ (ใบเก่ากว่า 60 วันยังไม่มี) — ไม่ใช่ 0">—</span>}
                   </div>
                 )}
@@ -647,10 +647,11 @@ function DetailInner() {
                     ? <span className="text-gray-300">คลังเงายังไม่ส่งช่องนี้มา</span>
                     : shipAmount === null
                       ? <span className="text-gray-400">ไม่รู้ (ใบนี้ซิงก์ก่อนมีช่องนี้)</span>
-                      : <span className="text-gray-800">{shipAmount === 0 ? fmtMoney(0) : `+${fmtMoney(shipAmount)}`}</span>}
+                      : <span className="text-gray-800">{shipAmount === 0 ? fmtMoney(0) : เหมือนZORT ? fmtMoney(shipAmount) : `+${fmtMoney(shipAmount)}`}</span>}{/* ZORT ไม่มีเครื่องหมาย + (ภาพคู่ 9 ธ.ค. 11:29) */}
                 </div>
-                {/* 📐 โหมด ZORT: "รายได้จาก Platform" = voucher_amount ค่าดิบ (ไม่เข้าสูตรยอดสุทธิ) */}
-                {เหมือนZORT && (
+                {/* 📐 โหมด ZORT: "รายได้จาก Platform" = voucher_amount ค่าดิบ (ไม่เข้าสูตรยอดสุทธิ)
+                    9 ธ.ค. ภาพคู่ 11:29 ใบ GUCUT.COM: ZORT ไม่ขึ้นแถวนี้เมื่อค่า = 0 ⇒ ซ่อนเฉพาะ 0 จริง (ไม่รู้ = ยังขึ้น —) */}
+                {เหมือนZORT && order?.voucher_amount !== 0 && (
                   <div className="flex justify-between py-1.5 text-[12.5px]">
                     <span className="text-gray-500">รายได้จาก Platform</span>
                     {typeof order?.voucher_amount === 'number'
