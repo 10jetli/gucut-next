@@ -14,7 +14,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 
 const เหตุ = 'ใบเสนอราคาเป็นของ ZORT — แก้จากจอนี้ไม่ได้ (ต้องแก้ที่ ZORT) · จอนี้ไม่ส่งอะไรเข้า ZORT'
-const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[13px] text-[#3e3e3e] placeholder:text-[#adb5bd] cursor-not-allowed'
+const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[14px] text-[#3e3e3e] placeholder:text-[#adb5bd] cursor-not-allowed'
 interface Line { sku?: string; name?: string; qty?: number; unit?: string; pricePerUnit?: number; total?: number }
 interface Resp {
   number?: string; status?: string; date?: string; customer?: string
@@ -132,10 +132,10 @@ function เนื้อ() {
             </tbody>
           </table>
         </div>
-        <p className="mt-[19px] pl-[14px] text-[13px] text-[#868e96] cursor-not-allowed" title={เหตุ}>+ เพิ่มสินค้า</p>{/* ภาพ ZORT 22:47: ห่างแถวสินค้าอีก 16 */}
+        <p className="mt-[19px] pl-[14px] text-[14px] text-[#868e96] cursor-not-allowed" title={เหตุ}>+ เพิ่มสินค้า</p>{/* ภาพ ZORT 22:47: ห่างแถวสินค้าอีก 16 */}
         {/* DOM ZORT 6 ธ.ค. ส่วนล่าง: ช่องทางจัดส่ง x235 (select x394 กว้าง 403 สูง 34) · หมายเหตุ y+60 ·
             ขวา: ส่วนลด/ค่าส่ง ห่าง 60 (ช่อง x1116 กว้าง 259 สูง 40) · ก่อนภาษี/ภาษี ห่าง 34 · แถบ มูลค่ารวมสุทธิ */}
-        <div className="mt-[32px] -ml-[15px] border-t border-[#e9ecef] pt-[20px] grid xl:grid-cols-[578px_1fr] gap-y-4 text-[16px] text-[#3e3e3e]">
+        <div className="mt-[32px] border-t border-[#e9ecef] pt-[20px] grid xl:grid-cols-[578px_1fr] gap-y-4 text-[16px] text-[#3e3e3e]">
           <div>
             <div className="flex items-start h-[60px]"><span className="w-[159px] shrink-0 font-medium leading-[23px]">ช่องทางจัดส่ง</span><select disabled title="ท่อไม่ส่งช่องทางจัดส่งของใบ" className={`${ช่อง} !h-[34px] w-full max-w-[403px] appearance-auto`}><option>—</option></select></div>
             <div className="flex items-start"><span className="w-[159px] shrink-0 font-medium leading-[23px]">หมายเหตุ</span><textarea disabled readOnly value="" title="ท่อไม่ส่งหมายเหตุของใบ" className="w-full max-w-[403px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></div>
