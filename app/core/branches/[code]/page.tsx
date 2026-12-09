@@ -379,7 +379,7 @@ export default function BranchDetailPage() {
                   )}
                   {/* 📤 Download Excel ใต้ตารางสินค้าขายดีแบบ ZORT (REA อ่าน /Warehouse/Details 20 ต.ค. 2569)
                       ยิงเองครบทุกหน้าด้วยคลัง/ช่วง/การเรียงเดียวกับตาราง · ท่อต้องยืนยันคลังทุกหน้า ไม่งั้นหยุด (กันยอดทั้งร้านปนเป็นยอดคลัง) */}
-                  <div className="px-4 md:px-5 pb-3 pt-1">
+                  <div className={เหมือนZORT && ขายดี.items.length > 0 ? 'px-4 md:px-5 pb-3 pt-1 md:-mt-[33px] md:flex md:justify-end' : 'px-4 md:px-5 pb-3 pt-1'}>{/* 9 ธ.ค. ภาพคู่ 12:05: ZORT ปุ่มอยู่บรรทัดเดียวกับเลขหน้า ชิดขวา */}
                     <ExportButton
                       label="Download Excel"
                       disabled={ขายดี.items.length === 0}

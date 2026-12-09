@@ -60,7 +60,7 @@ export function WarehouseCatPieZ({ code }: { code: string }) {
           ? <p className="mt-[110px] mx-auto max-w-[320px] text-center text-[12.5px] text-amber-800">⚠️ ยังไม่รู้มูลค่าของ {fmtNum(ไม่รู้)} หมวด — วาดวงกลมไม่ได้ · <b>ไม่ใช่ว่ามูลค่าเป็นศูนย์</b></p>
           : <p className="mt-6 text-[12.5px] text-gray-500">ท่อตอบว่าคลังนี้ไม่มีมูลค่าคงเหลือในหมวดใด{ติดลบ ? ` (มี ${ติดลบ} หมวดติดลบ)` : ''}</p>)
         : (
-          <div className="flex flex-wrap items-center gap-6 mt-[40px] ml-[40px]">
+          <div className="flex flex-wrap items-center gap-6 mt-[88px] ml-[114px]">{/* 9 ธ.ค. ภาพคู่ 12:05: จุดกลางวง ZORT ขวากว่า 74 ต่ำกว่า 48 */}
             <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายหมวดหมู่" ขนาด={185} รู={เหมือนZORT ? 0.38 : 0} ชิ้น={แถว.map((r, i) => ({ ค่า: r.value as number, สี: สีวงที่(i) }))} />
             <div className="font-['Arial',sans-serif] text-[12px] leading-[20px] text-[#3e3e3e] min-w-0">
               {แถว.slice(หน้า * ต่อหน้า, หน้า * ต่อหน้า + ต่อหน้า).map((r, k) => {
