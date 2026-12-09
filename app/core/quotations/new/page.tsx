@@ -150,7 +150,7 @@ export default function NewQuotationPage() {
   return (
     <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px]' : 'max-w-[900px]'}`}>
       {/* โหมด ZORT (ภาพ /Quotation/Add 5 ธ.ค.): ลิงก์ย้อนกลับเหนือหัวจอ · หัวจอไม่มีบรรทัดสรุป */}
-      {เหมือนZORT && <Link href="/core/quotations" className="text-[12.5px] text-[#337ab7] hover:underline">‹ ใบเสนอราคา</Link>}
+      {เหมือนZORT && <Link href="/core/quotations" className="text-[14px] text-[#337ab7] hover:underline">‹ ใบเสนอราคา</Link>}
       <PageHead
         title="สร้างใบเสนอราคา"
         summary={เหมือนZORT ? undefined :
@@ -285,35 +285,35 @@ export default function NewQuotationPage() {
           </table>
         </div>
         <button type="button" onClick={() => setLines((v) => [...v, { ...BLANK }])} className="mt-[14px] ml-1 text-[15px] text-[#868e96]">＋ เพิ่มสินค้า</button>{/* ภาพ ZORT 8 ธ.ค.: ปุ่มต่ำลงและตัวใหญ่ขึ้นตาม ZORT (ค่าอยู่ในคลาส) */}
-        <div className="grid xl:grid-cols-[570px_1fr] gap-x-6 mt-[55px] text-[14px] text-[#3e3e3e]">
-          <div className="xl:-ml-[15px]">
-            <div className="grid grid-cols-1 sm:grid-cols-[146px_minmax(0,409px)] gap-x-[15px] items-start mb-[26px]">
-              <span className="pt-1.5">ช่องทางจัดส่ง</span>
+        <div className="grid xl:grid-cols-[570px_1fr] gap-x-6 mt-[34px] border-t border-[#e9ecef] pt-[20px] text-[16px] text-[#3e3e3e]">{/* ภาพ ZORT 9 ธ.ค. 09:07: เส้นคั่น · ป้าย 16px ตัวหนา x30 (ไม่เยื้องซ้าย) */}
+          <div>
+            <div className="grid grid-cols-1 sm:grid-cols-[131px_minmax(0,409px)] gap-x-[15px] items-start mb-[26px]">
+              <span className="pt-1 font-semibold">ช่องทางจัดส่ง</span>
               <span className="flex items-center justify-between h-[34px] px-3 border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed" title={`ช่องทางจัดส่ง — ${เหตุช่องที่ท่อยังไม่รับ}`}>ไม่ระบุ<span className="text-[9px]">▼</span></span>
             </div>
-            <label className="grid grid-cols-1 sm:grid-cols-[146px_minmax(0,409px)] gap-x-[15px] items-start">
-              <span className="pt-1.5">หมายเหตุ</span>
+            <label className="grid grid-cols-1 sm:grid-cols-[131px_minmax(0,409px)] gap-x-[15px] items-start">
+              <span className="pt-1 font-semibold">หมายเหตุ</span>
               <textarea value={note} onChange={(e) => setNote(e.target.value)} className={`${FORM_INPUT} !h-[130px] resize-y`} />
             </label>
           </div>
           <div className="xl:pl-[49px] xl:pr-[11px]" title={เหตุช่องที่ท่อยังไม่รับ}>
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_251px] gap-x-[30px] items-center mb-[20px]">
-              <span className="sm:text-right">ส่วนลด</span>
+              <span className="sm:text-right font-semibold">ส่วนลด</span>
               <input disabled aria-label="ส่วนลด (ยังส่งไม่ได้)" placeholder="จำนวนเงิน หรือ %" className="h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-right cursor-not-allowed" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_251px] gap-x-[30px] items-start">
-              <span className="sm:text-right pt-0.5">ค่าส่ง <span className="text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span>
-                <span className="flex items-center justify-end gap-1 mt-1 cursor-not-allowed"><input type="checkbox" disabled className="w-[13px] h-[13px]" />ภาษีมูลค่าเพิ่ม</span></span>
+              <span className="sm:text-right pt-0.5"><b>ค่าส่ง</b> <span className="text-[14px] text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span>
+                <span className="flex items-center justify-end gap-1 mt-1 text-[14px] cursor-not-allowed"><input type="checkbox" disabled className="w-[13px] h-[13px]" />ภาษีมูลค่าเพิ่ม</span></span>
               <input disabled aria-label="ค่าส่ง (ยังส่งไม่ได้)" placeholder="0.00" className="h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-right cursor-not-allowed" />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[1fr_251px] gap-x-[30px] mt-[24px] leading-[34px] text-[15px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_251px] gap-x-[30px] mt-[18px] leading-[34px] text-[16px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
               {/* ไม่มีบรรทัดสินค้า = ยอดศูนย์แน่นอนทุกประเภทภาษี ⇒ 0.00 แบบ ZORT · มีบรรทัดแล้วประเภทภาษีส่งไม่ได้ ⇒ — */}
               <span className="sm:text-right">มูลค่ารวมก่อนภาษี</span><span className="text-right pr-3">{ใบเปล่า ? '0.00' : '—'}</span>
               <span className="sm:text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-3">{ใบเปล่า ? '0.00' : '—'}</span>
             </div>
-            <div className="flex justify-between items-center bg-[#e8ecef] h-[50px] px-4 mt-[14px] sm:-ml-[61px] sm:-mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ผลรวม จำนวน × มูลค่าต่อหน่วย · ใบจริงเชื่อเลขของ ZORT">
-              <span className="ml-auto mr-[40px] sm:mr-[160px] font-semibold">มูลค่ารวมสุทธิ</span>{/* ภาพ ZORT 8 ธ.ค. 00:30: ป้ายห่างค่า ~165 ตัวหนา */}
-              <span className="tabular-nums text-[18px] w-[120px] text-right">{ใบเปล่า ? '0.00' : clean.length && priced === clean.length && บรรทัดค้าง === 0 ? fmtMoney(total) : '—'}</span>
+            <div className="flex justify-between items-center bg-[#e8ecef] h-[52px] px-4 mt-[12px] mb-[3px] sm:-ml-[61px] sm:-mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ผลรวม จำนวน × มูลค่าต่อหน่วย · ใบจริงเชื่อเลขของ ZORT">
+              <span className="ml-auto mr-[40px] sm:mr-[160px] font-semibold text-[18px]">มูลค่ารวมสุทธิ</span>{/* ภาพ ZORT 8 ธ.ค. 00:30: ป้ายห่างค่า ~165 ตัวหนา */}
+              <span className="tabular-nums text-[21px] font-semibold w-[120px] text-right">{ใบเปล่า ? '0.00' : clean.length && priced === clean.length && บรรทัดค้าง === 0 ? fmtMoney(total) : '—'}</span>
             </div>
           </div>
         </div>
