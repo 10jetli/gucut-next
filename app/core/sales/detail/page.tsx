@@ -113,7 +113,7 @@ function Card({ title, icon, children, className = '', หัวเยื้อ�
           ⇒ ค่าเดิมข้างบนผิด/เก่า · โหมดเหมือน ZORT ใช้ค่าที่วัดซ้ำ (นอกโหมดคงเดิม) */
     <div className={`bg-white rounded-md ${className}`}>
       {title && (เหมือนZORT ? (
-        <div className="flex items-center gap-3 px-5 pt-5 mb-4" style={หัวเยื้อง ? { paddingLeft: หัวเยื้อง } : undefined}>
+        <div className="flex items-center gap-3 px-5 pt-5 mb-1" style={หัวเยื้อง ? { paddingLeft: หัวเยื้อง } : undefined}>{/* 9 ธ.ค. ภาพคู่ 11:29: หัว→แถวแรก ZORT ชิดกว่า 12px */}
           {icon && <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={icon} size={17} color="#4165ed" /></span>}
           <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{title}</h2>
         </div>
@@ -718,15 +718,15 @@ function DetailInner() {
           {เหมือนZORT && (<>
             {/* 📐 ภาพ ZORT /Sell/Details 9 ธ.ค.: การ์ดเดียวสองคอลัมน์ — ข้อมูลที่อยู่ผู้รับ (ชื่อ · เบอร์ · ที่อยู่) | ข้อมูลการจัดส่งสินค้า (วันส่ง · ช่องทาง · Tracking · ขนาด · น้ำหนัก)
                 ผังเดียวกับการ์ด ข้อมูล/ลูกค้า ด้านบน · ช่องที่คลังเงาไม่เก็บ = ขึ้นว่าไม่ได้เก็บ (ไม่เดา) · คำเตือนที่อยู่/เบอร์ยังโชว์ */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-[6px] py-2 min-h-[220px]">
-              <Card title="ข้อมูลที่อยู่ผู้รับ" icon="📄" หัวเยื้อง={54}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-[6px] pb-2 min-h-[220px]">{/* 9 ธ.ค. ภาพคู่ 11:29: หัวการ์ดนี้ ZORT ห่างขอบบน 17 (ของเรา 29) ⇒ ไม่มี pt + การ์ดซ้าย/ขวาขึ้น 4 */}
+              <Card title="ข้อมูลที่อยู่ผู้รับ" icon="📄" หัวเยื้อง={54} className="-mt-1">
                 <div className="px-5 py-3">
                   <Field label="ชื่อผู้รับ" value={order.ship_name || 'ใบนี้ไม่มีชื่อผู้รับในคลังเงา'} muted={!order.ship_name} />
                   <Field label="เบอร์โทรศัพท์ผู้รับ" value="คลังเงาไม่ได้เก็บไว้" muted />
                   <Field label="ที่อยู่จัดส่ง" value="คลังเงาไม่ได้เก็บไว้" muted />
                 </div>
               </Card>
-              <Card title="ข้อมูลการจัดส่งสินค้า" icon="🚚" หัวเยื้อง={40}>
+              <Card title="ข้อมูลการจัดส่งสินค้า" icon="🚚" หัวเยื้อง={40} className="-mt-1">
                 <div className="pl-[5px] pr-5 py-3">
                   <Field label="วันส่งสินค้า" value={order.ship_date ? thaiDate(order.ship_date, 'เต็ม') : 'ใบนี้ยังไม่มีวันส่ง'} muted={!order.ship_date} />
                   <Field label="ช่องทางจัดส่ง" value={order.ship_channel || 'ยังไม่ระบุขนส่ง'} muted={!order.ship_channel} />
