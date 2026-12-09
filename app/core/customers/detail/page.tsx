@@ -21,6 +21,13 @@ import Link from 'next/link'
 import { ป้ายชื่อซ้ำจาก } from '@/lib/ชื่อซ้ำ'
 import { SALE_STATUS, PAY_STATUS, PURCHASE_STATUS, CONTACT_TYPE, zortWord } from '@/lib/zort-words'
 import { thaiDate } from '@/lib/format'
+/** วันตามปฏิทินไทย (UTC+7) — 'YYYY-MM-DD' ล้วนใช้ตรง ๆ · มีเวลา (ISO) แปลงเป็นเวลาไทยก่อนตัด
+ *  (ตรวจ 12:18 P2: ตัด ISO UTC ตรง ๆ ช่วง 00:00–07:00 ไทยจะได้วันก่อนหน้า) · อ่านไม่ได้ = ค่าเดิม 10 ตัวแรก */
+function วันไทยของ(s: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s
+  const t = Date.parse(s)
+  return Number.isNaN(t) ? s.slice(0, 10) : new Date(t + 7 * 3600e3).toISOString().slice(0, 10)
+}
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
 /* หัวการ์ดจอผู้ติดต่อของ ZORT = Boon 14/500 #3e3e3e (ไม่ใช่เทาแบบจอใบขาย · วัด 17 ต.ค. 2569) */
@@ -420,7 +427,7 @@ function Inner() {
                         <td className="pl-5 text-[12px]">{i + 1}</td>
                         <td className="px-2">{r.ชนิด}</td>
                         <td className="px-2">{r.ลิงก์ ? <Link href={r.ลิงก์} className="text-[#337ab7] hover:underline">{r.เลข}</Link> : (r.เลข ?? '—')}</td>
-                        <td className="px-2 whitespace-nowrap" title={r.วัน ?? undefined}>{r.วัน ? (r.วัน.slice(0, 10) === new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) ? 'วันนี้' : thaiDate(r.วัน)) : '—'}</td>{/* 9 ธ.ค. ภาพคู่ 12:02: ZORT ขึ้น 'วันนี้' แทนวันที่ของวันนี้ (เทียบวันไทย UTC+7) */}
+                        <td className="px-2 whitespace-nowrap" title={r.วัน ?? undefined}>{r.วัน ? (วันไทยของ(r.วัน) === วันไทยของ(new Date().toISOString()) ? 'วันนี้' : thaiDate(r.วัน)) : '—'}</td>{/* 9 ธ.ค. ภาพคู่ 12:02: ZORT ขึ้น 'วันนี้' แทนวันที่ของวันนี้ (เทียบวันไทย UTC+7) */}
                         <td className="px-2 text-right tabular-nums">{baht(r.มูลค่า)}</td>
                         <td className="px-2 text-center">{ป้าย(r.สถานะ, r.สถานะ === 'สำเร็จ')}</td>
                         <td className="px-2 pr-5 text-center">{ป้าย(r.จ่าย, r.จ่าย === 'ชำระครบ')}</td>
