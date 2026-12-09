@@ -271,7 +271,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
         </section>
       </div>
       {แทนรายงาน ?? <>
-      <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a]">
+      <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] xl:-mr-[15px]">{/* 9 ธ.ค. ภาพคู่ SaleschannelReport: การ์ดรายงานขวาสุด x1409 เท่าการ์ดยอดขาย (ของเรา 1394) */}
         <div className="flex flex-wrap items-center gap-3 mb-[20px]">{/* ภาพปล่อย POST 7 ธ.ค.: หัวการ์ดรายงานถึงหัวตาราง 80 */}
           <div className="mr-auto"><ZortCardTitle รูป="▤">รายงาน</ZortCardTitle></div>
           {ตัวเลือก ?? (
@@ -279,8 +279,11 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             <option value="all">ทั้งหมด</option>
           </select>
           )}
+          <span className="relative inline-flex">{/* ZORT มีแว่นขยายในช่องค้น (วาดเองแบบเส้นเรียบ ไม่ลอกไอคอน) */}
+          <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" className="absolute left-[14px] top-1/2 -translate-y-1/2 text-[#868e96]"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M9.5 9.5 13 13" stroke="currentColor" strokeWidth="1.4" /></svg>
           <input value={คำค้น} onChange={(e) => setคำค้น(e.target.value)} placeholder="พิมพ์คำค้นหา" aria-label="ค้นช่องทาง"
-            className="h-10 w-[216px] rounded-full border border-[#ced4da] px-4 text-[13px]" />
+            className="h-10 w-[216px] rounded-full border border-[#ced4da] pl-[36px] pr-4 text-[13px]" />
+          </span>
         </div>
         {ตาราง(คำค้น.trim().toLowerCase())}
       </section>
