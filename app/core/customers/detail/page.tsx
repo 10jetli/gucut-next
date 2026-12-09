@@ -24,9 +24,16 @@ import { thaiDate } from '@/lib/format'
 /** วันตามปฏิทินไทย (UTC+7) — 'YYYY-MM-DD' ล้วนใช้ตรง ๆ · มีเวลา (ISO) แปลงเป็นเวลาไทยก่อนตัด
  *  (ตรวจ 12:18 P2: ตัด ISO UTC ตรง ๆ ช่วง 00:00–07:00 ไทยจะได้วันก่อนหน้า) · อ่านไม่ได้ = ค่าเดิม 10 ตัวแรก */
 function วันไทยของ(s: string): string {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s
-  const t = Date.parse(s)
-  return Number.isNaN(t) ? s.slice(0, 10) : new Date(t + 7 * 3600e3).toISOString().slice(0, 10)
+  // ตรวจ 12:43 P2: แปลงเฉพาะค่าที่บอกเขตเวลา (Z / ±hh:mm) — ไม่มีเขตเวลา Date.parse อ่านเป็นเวลาเครื่องแล้ว +7 ซ้ำ
+  //   ⇒ ไม่มีเขตเวลา = ถือว่าเป็นวันตามที่เขียน (ตัด 10 ตัวแรก) · P3: ผลต้องเป็น YYYY-MM-DD เท่านั้น
+  if (/(Z|[+-]\d{2}:?\d{2})$/i.test(s)) {
+    const t = Date.parse(s)
+    if (!Number.isNaN(t)) {
+      const d = new Date(t + 7 * 3600e3).toISOString().slice(0, 10)
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d
+    }
+  }
+  return s.slice(0, 10)
 }
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
