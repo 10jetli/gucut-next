@@ -251,7 +251,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{c.ไม่รู้แบบZORT || คืน === null ? '—' : (c.orders - คืน).toLocaleString('th-TH')}</td>
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{c.ไม่รู้แบบZORT ? '—' : c.orders.toLocaleString('th-TH')}</td>
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{คืน === null ? '—' : คืน.toLocaleString('th-TH')}</td>
-                      <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right pr-2 text-[#337ab7]" title={c.ไม่รู้แบบZORT ? 'ท่ออ่านยอด/ใบค้างจ่ายแบบ ZORT ของแถวนี้ไม่ได้ — ไม่โชว์ค่าดิบแทน' : undefined}>{c.ไม่รู้แบบZORT ? '—' : c.sales.toLocaleString('th-TH', { maximumFractionDigits: 4 })}</td>{/* 9 ธ.ค. ภาพคู่ BranchReport: ZORT โชว์ทศนิยมดิบ 1,920,466.5 (ไม่ปัด ไม่เติม 0) */}
+                      <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right pr-2 text-[#337ab7]" title={c.ไม่รู้แบบZORT ? 'ท่ออ่านยอด/ใบค้างจ่ายแบบ ZORT ของแถวนี้ไม่ได้ — ไม่โชว์ค่าดิบแทน' : undefined}>{c.ไม่รู้แบบZORT ? '—' : c.sales.toLocaleString('th-TH', { maximumFractionDigits: 4 })}</td>{/* 9 ธ.ค. ภาพคู่ BranchReport: ZORT โชว์ทศนิยมดิบตามจริง (ไม่ปัด ไม่เติมศูนย์) */}
                     </tr>
                   )
                 })}
