@@ -12,7 +12,7 @@ const แท็บ = ['ทั่วไป', 'ใบเสร็จรับเ�
 
 function วิทยุ({ ป้าย }: { ป้าย: string }) {
   return (
-    <label className="flex items-center gap-[12px] h-[28px] text-[14px] font-medium text-[#3e3e3e] cursor-not-allowed" title={เหตุ}>
+    <label className="flex items-center gap-[12px] h-[28px] text-[15px] font-medium text-[#3e3e3e] cursor-not-allowed" title={เหตุ}>{/* 9 ธ.ค. ภาพคู่ 11:21: ป้ายตัวเลือก ZORT ใหญ่กว่า */}
       <input type="radio" disabled className="w-[13px] h-[13px]" />{ป้าย}
     </label>
   )

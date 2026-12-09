@@ -184,9 +184,9 @@ function เนื้อ() {
     const ปุ่ม = "h-[38px] px-[12px] inline-flex items-center gap-[6px] border border-[#adb5bd] rounded-[4px] bg-white font-['Kanit',sans-serif] text-[15px] text-[#3e3e3e]"
     const กลุ่มตัวเลือก = (หัวข้อ: string, ตัวเลือก: string[]) => (
       <fieldset disabled title={เหตุ}>
-        <legend className="text-[20px] font-semibold text-[#3e3e3e] mb-[14px]">{หัวข้อ}</legend>
+        <legend className="text-[22px] font-semibold !text-[#3e3e3e] mb-[12px]">{หัวข้อ}</legend>
         {ตัวเลือก.map((t) => (
-          <label key={t} className="flex items-center gap-[12px] h-[28px] text-[14px] font-medium text-[#3e3e3e]">
+          <label key={t} className="flex items-center gap-[12px] h-[28px] text-[15px] font-medium !text-[#3e3e3e] !opacity-100">{/* 9 ธ.ค. ภาพคู่ 11:19: ป้ายตัวเลือก ZORT ใหญ่/เข้มกว่า */}
             <input type="radio" name={หัวข้อ} className="w-[13px] h-[13px]" />{t}
           </label>
         ))}
