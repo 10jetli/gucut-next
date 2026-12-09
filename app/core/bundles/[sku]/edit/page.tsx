@@ -223,7 +223,7 @@ export default function EditBundlePage() {
     const แก้ได้ = !!bundle
     const ช่อง = 'w-full max-w-[425px] h-[40px] border border-[#adb5bd] rounded-[4px] px-3 text-[14px] font-light text-[#3e3e3e] bg-white disabled:bg-[#e9ecef] disabled:cursor-not-allowed'
     const แถว = (ป้าย: React.ReactNode, ช่องนี้: React.ReactNode, ระยะ = 'py-[10px]') => (
-      <div className={`flex items-start ${ระยะ}`}><span className="w-[242px] shrink-0 pl-[15px] pt-0 font-['Boon',sans-serif] text-[16px] font-medium text-[#3e3e3e]">{ป้าย}</span><div className="flex-1">{ช่องนี้}</div></div>
+      <div className={`flex items-start ${ระยะ}`}><span className="w-[248px] shrink-0 pl-[15px] pt-0 font-['Boon',sans-serif] text-[16px] font-medium text-[#3e3e3e]">{ป้าย}</span><div className="flex-1">{ช่องนี้}</div></div>
     )
     return (
       <div className="px-[24px] pt-5 pb-[49px] font-['Kanit','Boon',sans-serif]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ด 140–712 · ท้ายเว็บห่าง 153 */}
