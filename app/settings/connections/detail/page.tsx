@@ -2,7 +2,7 @@
 // ตั้งค่า → เชื่อมต่อบริการอื่น → รายละเอียดการเชื่อมต่อ — ผังจาก ZORT `/Integration/Detail` (ภาพอ่านอย่างเดียว 6 ธ.ค. 2569 · zort-ui/20261205/intd.png)
 // ผัง ZORT: ‹ การเชื่อมต่อ · โลโก้แพลตฟอร์ม · ปุ่ม "ลบการเชื่อมต่อ" ขวา · แถบชื่อ (ชื่อร้าน) · แถบหมายเหตุสีส้ม
 //   การ์ด 2×2: นำเข้าข้อมูลสินค้า · อัพเดทรูปภาพสินค้า · เชื่อมต่อข้อมูลสินค้า · นำเข้าข้อมูลรายการขายย้อนหลัง
-//     (แต่ละใบ: ปุ่ม ซิงค์ · วันที่ดึงข้อมูล · ตั้งค่าตามเวลาที่กำหนดไว้ · หมายเหตุ)
+//     (แต่ละใบ: ปุ่ม อัพเดท · วันที่ดึงข้อมูล · ตั้งค่าสถานะรายการทั่วไป · หมายเหตุ)
 //   "รายละเอียดการตั้งค่า" + แก้ไข · การ์ด: รายการสินค้าอัตโนมัติ · รายการขายอัตโนมัติ
 // 🔴 CEO ใบ 1206-010625 (กวาด API ทางการแล้ว Integration/Channel/SalesChannel/Marketplace = 404 ทุกเส้น):
 //    ZORT ไม่เปิดข้อมูลการ์ดสถานะ/การตั้งค่าทาง API ⇒ **ขึ้น "—" ทั้งหมด** · ห้ามเอาข้อมูลตัวซิงก์ของเราใส่แทน (ความหมายคนละอย่าง)
@@ -243,17 +243,18 @@ function เนื้อ() {
         <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className="ml-auto inline-flex items-center gap-1 text-[14px] text-[#868e96] cursor-not-allowed">🗑 ลบการเชื่อมต่อ</span>
       </div>
       {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
-      <div className="mt-[14px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center text-[16px] font-semibold text-[#3e3e3e]">({ป้ายชื่อ})</div>
-      <p className="mt-[14px] rounded-[6px] bg-[#fff4e5] px-[20px] py-[12px] text-[14px] text-[#e8590c]">หมายเหตุ : —</p>
-      <div className="mt-[14px] grid lg:grid-cols-2 gap-[20px]">
+      {/* 9 ธ.ค. ภาพคู่ 12:42: แถบชื่อ ZORT ลงกว่า 11 ตัว 18 · แถบหมายเหตุสูง 54 ตัว 15 · ระยะห่างการ์ด 21 */}
+      <div className="mt-[25px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center text-[18px] font-semibold text-[#3e3e3e]">({ป้ายชื่อ})</div>
+      <p className="mt-[21px] rounded-[6px] bg-[#fff4e5] px-[20px] py-[16px] text-[15px] text-[#e8590c]">หมายเหตุ : —</p>
+      <div className="mt-[21px] grid lg:grid-cols-2 gap-x-[20px] gap-y-[30px]">
         {การ์ด.map((t) => (
-          <div key={t} className="bg-white rounded-[6px] px-[20px] pt-[18px] pb-[22px]">
-            <div className="flex items-center justify-between mb-[14px]">
+          <div key={t} className="bg-white rounded-[6px] px-[20px] pt-[18px] pb-[50px]">{/* ZORT การ์ดสูง 210 (ของเรา 180) */}
+            <div className="flex items-center justify-between mb-[17px]">
               <หัว รูป="⇄">{t}</หัว>
-              <span title="ซิงค์ต้องสั่งที่ ZORT" className="h-[30px] px-3 inline-flex items-center gap-1 border border-[#adb5bd] rounded-[4px] text-[13px] text-[#3e3e3e] cursor-not-allowed">⟳ ซิงค์</span>
+              <span title="ซิงค์ต้องสั่งที่ ZORT" className="h-[30px] px-3 inline-flex items-center gap-1 border border-[#adb5bd] rounded-[4px] text-[13px] text-[#3e3e3e] cursor-not-allowed">⟳ อัพเดท</span>{/* ป้ายปุ่มตาม ZORT (ภาพ 9 ธ.ค.) */}
             </div>
-            {['วันที่ดึงข้อมูล', 'ตั้งค่าตามเวลาที่กำหนดไว้', 'หมายเหตุ'].map((r) => (
-              <div key={r} className="flex items-center min-h-[30px] text-[14px] text-[#3e3e3e]">
+            {['วันที่ดึงข้อมูล', 'ตั้งค่าสถานะรายการทั่วไป', 'หมายเหตุ'].map((r) => ( // ป้ายแถวที่ 2 ตาม ZORT ภาพ 9 ธ.ค. (เดิมเขียน ตั้งค่าตามเวลาที่กำหนดไว้)
+              <div key={r} className="flex items-center min-h-[32px] text-[15px] text-[#3e3e3e]">
                 <span className="w-[190px] shrink-0">{r}</span><span className="text-[#868e96]" title={เหตุ}>—</span>
               </div>
             ))}
