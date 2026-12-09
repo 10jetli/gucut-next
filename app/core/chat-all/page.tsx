@@ -75,7 +75,7 @@ export default function หน้ารวมแชท() {
 
   useEffect(() => {
     โหลดรายการ()
-    const t = setInterval(โหลดรายการ, 15_000)
+    const t = setInterval(โหลดรายการ, 4_000)   // 9 ธ.ค. ท่าน "มันต้อง online ไม่มีปุ่มรีเฟรช" ⇒ สดเอง
     return () => clearInterval(t)
   }, [โหลดรายการ])
 
@@ -93,6 +93,25 @@ export default function หน้ารวมแชท() {
     }
   }, [])
 
+  /* ห้องที่เปิดอยู่: ดึงซ้ำเงียบ ๆ ทุก 4 วิ — ไม่ล้างจอ ไม่ขึ้นตัวหมุน · เปลี่ยนจริงเท่านั้นถึงอัปเดต */
+  const ลายเซ็น = useRef('')
+  useEffect(() => {
+    if (!เลือก) return
+    let หยุด = false
+    const ดึง = async () => {
+      if (document.hidden || กำลังส่ง) return
+      try {
+        const r = await fetch(`/api/chathub/thread?p=${encodeURIComponent(เลือก.p)}&id=${encodeURIComponent(เลือก.id)}`, { cache: 'no-store' })
+        const j = await r.json()
+        if (หยุด || !Array.isArray(j.messages) || !j.messages.length) return
+        const sig = JSON.stringify(j.messages.map((m: ข้อความ) => [m.who, m.text]))
+        if (sig !== ลายเซ็น.current) { ลายเซ็น.current = sig; ตั้งบทสนทนา(j.messages) }
+      } catch { /* เน็ตสะดุดชั่วคราว — รอบหน้าลองใหม่ */ }
+    }
+    const t = setInterval(ดึง, 4_000)
+    return () => { หยุด = true; clearInterval(t) }
+  }, [เลือก, กำลังส่ง])
+
   useEffect(() => { ท้าย.current?.scrollIntoView({ block: 'end' }) }, [บทสนทนา])
 
   const ส่ง = useCallback(async () => {
@@ -109,7 +128,6 @@ export default function หน้ารวมแชท() {
       if (!j.ok) throw new Error(j.error || 'ส่งไม่สำเร็จ')
       ตั้งพิมพ์('')
       ตั้งบทสนทนา(b => [...b, { who: 'shop', text, time: Date.now() }])
-      setTimeout(() => เปิดห้อง(เลือก), 2500)
     } catch (e) {
       ตั้งแจ้ง(`❌ ส่งไม่สำเร็จ — ลูกค้ายังไม่ได้รับ: ${String((e as Error)?.message ?? e)}`)
     } finally {
@@ -205,7 +223,7 @@ export default function หน้ารวมแชท() {
                   <div className="truncate font-semibold">{เลือก.name || '(ไม่มีชื่อ)'}</div>
                   <div className="text-xs text-gray-500">{ช่องทาง[เลือก.p]?.ชื่อ}</div>
                 </div>
-                <button onClick={() => เปิดห้อง(เลือก)} className="ml-auto rounded-lg border px-2 py-1 text-xs">รีเฟรช</button>
+                <span className="ml-auto flex items-center gap-1 text-xs text-emerald-700"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />สด</span>
               </div>
               <div className="flex-1 space-y-2 overflow-y-auto bg-gray-50 p-3">
                 {โหลดห้อง && <div className="text-center text-xs text-gray-400">กำลังเปิดห้องบนเครื่อง g1…</div>}
