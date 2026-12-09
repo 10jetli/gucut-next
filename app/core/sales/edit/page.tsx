@@ -114,7 +114,7 @@ function เนื้อ() {
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านรายการขายไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
       {o === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบรายการขาย “{id || '—'}”</p>}
-      <div className="mt-[28px] bg-white rounded-[6px] pl-[35px] pr-[30px] pt-[22px] pb-[22px] grid xl:grid-cols-[578px_1fr] gap-y-6">
+      <div className="mt-[28px] bg-white rounded-[6px] pl-[35px] pr-[30px] pt-[22px] pb-[10px] grid xl:grid-cols-[578px_1fr] gap-y-6">
         <div>
           <หัว รูป="📄">ข้อมูล</หัว>
           <แถว ป้าย="ประเภท" สูง={40}><p className="pt-[9px] text-[13px] text-[#3e3e3e]">ขายสินค้าออก</p></แถว>
@@ -174,26 +174,27 @@ function เนื้อ() {
           </table>
         </div>
         <p className="mt-[8px] pl-[14px] text-[14px] text-[#868e96] cursor-not-allowed" title={เหตุ}>+ เพิ่มสินค้า</p>
-        <div className="mt-[40px] -ml-[15px] border-t border-[#e9ecef] pt-[20px] grid xl:grid-cols-[578px_1fr] gap-y-4">{/* DOM ZORT /Sell/Edit 6 ธ.ค.: ผังส่วนล่างเดียวกับแก้ไขใบเสนอราคา */}
+        <div className="mt-[31px] border-t border-[#e9ecef] pt-[20px] grid xl:grid-cols-[578px_1fr] gap-y-4">{/* 9 ธ.ค. ภาพคู่: เส้นคั่นสูงกว่าของเรา 9 · ค่าส่ง→ก่อนภาษี 55 · ป้ายยอดไม่หนา · แถบ 52 */}{/* DOM ZORT /Sell/Edit 6 ธ.ค.: ผังส่วนล่างเดียวกับแก้ไขใบเสนอราคา */}
           <div>
             <แถว ป้าย="ช่องทางจัดส่ง" กว้างป้าย={159}><select disabled title={เหตุ} className={`${ช่อง} !h-[34px] w-full max-w-[403px] appearance-auto`}><option>{s(o?.ship_channel) || s(o?.ship_name) || '—'}</option></select></แถว>
             <แถว ป้าย="หมายเหตุ" กว้างป้าย={159} สูง={140}><textarea disabled readOnly value={ค(ct?.description)} title={เหตุค} className="w-full max-w-[403px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
           </div>
           <div className="text-[16px] text-[#3e3e3e]">
             <div className="flex items-start justify-end gap-[30px] h-[60px]"><span className="font-semibold leading-[23px]">ส่วนลด</span><input disabled readOnly value={ส่วนลดจอ === null ? '—' : เงิน(ส่วนลดจอ)} /* ตรวจ 01:08 P2: 0 รู้จริง ⇒ 0.00 (ZORT เว้นว่าง แต่จอเราใช้ว่าง = ไม่รู้) */ placeholder="จำนวนเงิน หรือ %" title={ส่วนลดจอ === null ? 'ไม่รู้ (ท่อยังไม่ส่งส่วนลดหรือรายได้จาก Platform ของใบนี้ — ไม่ใช่ 0)' : `ส่วนลดท้ายบิล ${เงิน(o?.bill_discount)} + รายได้จาก Platform ${เงิน(o?.voucher_amount)} (สูตรตามจอ ZORT)`} className={`${ช่อง} w-[259px] text-right`} /></div>
-            <div className="flex items-start justify-end gap-[30px] h-[74px]"><span className="text-right leading-[23px]"><b>ค่าส่ง</b> <span className="text-[14px] text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span><br /><label className="inline-flex items-center gap-1 text-[14px] cursor-not-allowed"><input type="checkbox" disabled className="w-[12px] h-[12px]" />ภาษีมูลค่าเพิ่ม <span className="text-[#868e96]" title="ท่อไม่ส่งว่าค่าส่งคิด VAT ไหม — ช่องไม่ติ๊กไม่ได้แปลว่าไม่มี">(ไม่รู้)</span></label></span><input disabled readOnly value={o?.ship_amount == null ? '—' : เงิน(o.ship_amount)} title={o?.ship_amount == null ? 'ไม่รู้ค่าส่ง (ไม่ใช่ 0)' : เหตุ} className={`${ช่อง} w-[259px] text-right`} /></div>
+            <div className="flex items-start justify-end gap-[30px] h-[55px]"><span className="text-right leading-[23px]"><b>ค่าส่ง</b> <span className="text-[14px] text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span><br /><label className="inline-flex items-center gap-1 text-[14px] cursor-not-allowed"><input type="checkbox" disabled className="w-[12px] h-[12px]" />ภาษีมูลค่าเพิ่ม <span className="text-[#868e96]" title="ท่อไม่ส่งว่าค่าส่งคิด VAT ไหม — ช่องไม่ติ๊กไม่ได้แปลว่าไม่มี">(ไม่รู้)</span></label></span><input disabled readOnly value={o?.ship_amount == null ? '—' : เงิน(o.ship_amount)} title={o?.ship_amount == null ? 'ไม่รู้ค่าส่ง (ไม่ใช่ 0)' : เหตุ} className={`${ช่อง} w-[259px] text-right`} /></div>
+            {/* 9 ธ.ค. ภาพคู่ 09:49: ZORT ไม่โชว์แถว รายได้จาก Platform เมื่อค่า = 0 · ไม่รู้ (null) ยังโชว์ — ตามกติกา ไม่รู้ ≠ 0 */}
             {([
-              ['รายได้จาก Platform', typeof o?.voucher_amount === 'number' ? o.voucher_amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—', o?.voucher_amount == null ? 'ไม่รู้ (ใบที่ซิงก์ก่อน 5 ธ.ค. ยังไม่มีค่านี้ — ไม่ใช่ 0)' : 'voucheramount ของ ZORT'],
+              ...(o?.voucher_amount === 0 ? [] : [['รายได้จาก Platform', typeof o?.voucher_amount === 'number' ? o.voucher_amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—', o?.voucher_amount == null ? 'ไม่รู้ (ใบที่ซิงก์ก่อน 5 ธ.ค. ยังไม่มีค่านี้ — ไม่ใช่ 0)' : 'voucheramount ของ ZORT'] as const]),
               ['มูลค่ารวมก่อนภาษี*', เงิน(ก่อนภาษี), 'คิดจาก มูลค่ารวมสุทธิ ÷ 1.07 (ราคารวมภาษีแล้ว)'],
               ['ภาษีมูลค่าเพิ่ม (7%)*', เงิน(ภาษี), 'คิดจาก มูลค่ารวมสุทธิ − มูลค่าก่อนภาษี'],
             ] as const).map(([t, v, h]) => (
-              <div key={t} className="flex justify-end gap-[30px] h-[34px] items-center"><span className="font-semibold">{t}</span><span className="w-[259px] text-right pr-3" title={h}>{v}</span></div>
+              <div key={t} className="flex justify-end gap-[30px] h-[34px] items-center"><span>{t}</span><span className="w-[259px] text-right pr-3" title={h}>{v}</span></div>
             ))}
-            <div className="mt-[10px] ml-auto max-w-[572px] h-[56px] bg-[#e9ecef] flex items-center justify-end gap-[30px] pr-3">
+            <div className="mt-[14px] ml-auto max-w-[572px] h-[52px] bg-[#e9ecef] flex items-center justify-end gap-[30px] pr-3">
               <span className="font-semibold">มูลค่ารวมสุทธิ</span><span className="w-[259px] text-right text-[24px] font-semibold">{เงิน(o?.amount)}</span>
             </div>
             {/* ตรวจ 01:08 P3: ประเภทภาษีไม่รู้ ⇒ บอกบนจอว่าตัวเลข * คิดเอง (ไม่ใช่แค่ tooltip) */}
-            <p className="mt-1 text-right text-[11.5px] text-[#868e96]">* คิดแบบราคารวมภาษีแล้ว (สุทธิ ÷ 1.07) — ยังไม่ได้ยืนยันว่าเลขประเภทภาษีของใบหมายถึงอะไร ถ้าใบไม่มีภาษี/แยกภาษี ตัวเลขนี้จะไม่ตรง</p>
+            <p className="mt-1 text-right text-[11.5px] text-[#868e96] whitespace-nowrap overflow-hidden text-ellipsis" title="* คิดแบบราคารวมภาษีแล้ว (สุทธิ ÷ 1.07) — ยังไม่ได้ยืนยันว่าเลขประเภทภาษีของใบหมายถึงอะไร ถ้าใบไม่มีภาษี/แยกภาษี ตัวเลขนี้จะไม่ตรง">* คิดเองแบบราคารวมภาษี (สุทธิ ÷ 1.07) — ยังไม่ยืนยันประเภทภาษีของใบ (ชี้ดูเหตุ)</p>
           </div>
         </div>
       </div>
