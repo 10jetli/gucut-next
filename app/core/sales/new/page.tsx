@@ -328,36 +328,36 @@ export default function NewSalePage() {
         </div>
         <button type="button" onClick={() => setLines((v) => [...v, { ...BLANK }])} className="mt-[14px] ml-1 text-[15px] text-[#868e96]">＋ เพิ่มสินค้า</button>
 
-        <div className="grid xl:grid-cols-[570px_1fr] gap-x-6 mt-[53px] text-[14px] text-[#3e3e3e]">
-          <div className="xl:-ml-[15px]">
-            <div className="grid grid-cols-1 sm:grid-cols-[146px_minmax(0,409px)] gap-x-[15px] items-start mb-[26px]">
-              <span className="pt-1.5">ช่องทางจัดส่ง</span>
+        <div className="grid xl:grid-cols-[570px_1fr] gap-x-6 mt-[32px] border-t border-[#e9ecef] pt-[20px] text-[16px] text-[#3e3e3e]">{/* ภาพ ZORT 9 ธ.ค. 08:27: เส้นคั่น · ป้าย 16px ตัวหนา ไม่เยื้องซ้าย (สูตรเดียวกับสร้างใบเสนอราคา) */}
+          <div>
+            <div className="grid grid-cols-1 sm:grid-cols-[131px_minmax(0,409px)] gap-x-[15px] items-start mb-[26px]">
+              <span className="pt-1 font-semibold">ช่องทางจัดส่ง</span>
               <span className="flex items-center justify-between h-[34px] px-3 border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed" title="ช่องทางจัดส่ง — ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ (ZORT ตั้งต้น 'ไม่ระบุ')">ไม่ระบุ<span className="text-[9px]">▼</span></span>
             </div>
-            <label className="grid grid-cols-1 sm:grid-cols-[146px_minmax(0,409px)] gap-x-[15px] items-start">
-              <span className="pt-1.5">หมายเหตุ</span>
+            <label className="grid grid-cols-1 sm:grid-cols-[131px_minmax(0,409px)] gap-x-[15px] items-start">
+              <span className="pt-1 font-semibold">หมายเหตุ</span>
               <textarea className={`${inp} !h-[130px] resize-y`} value={note} onChange={(e) => setNote(e.target.value)} />
             </label>
           </div>
           <div className="xl:pl-[49px] xl:pr-[11px]">
             <label className="grid grid-cols-1 sm:grid-cols-[1fr_251px] gap-x-[30px] items-center mb-[20px]">
-              <span className="sm:text-right">ส่วนลด</span>
+              <span className="sm:text-right font-semibold">ส่วนลด</span>
               <input className={`${inp} !h-[40px] text-right`} value={discount} onChange={(e) => setDiscount(e.target.value)} inputMode="decimal" placeholder="จำนวนเงิน (บาท)" />
             </label>
             <label className="grid grid-cols-1 sm:grid-cols-[1fr_251px] gap-x-[30px] items-start">
-              <span className="sm:text-right pt-0.5">ค่าส่ง <span className="text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span>
+              <span className="sm:text-right pt-0.5"><b>ค่าส่ง</b> <span className="text-[14px] text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span>
                 <span className="flex items-center justify-end gap-1 mt-1 text-[14px] cursor-not-allowed" title="ภาษีมูลค่าเพิ่มของค่าส่ง — ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้"><input type="checkbox" disabled className="w-[13px] h-[13px]" />ภาษีมูลค่าเพิ่ม</span></span>
               <input className={`${inp} !h-[40px] text-right`} value={shipping} onChange={(e) => setShipping(e.target.value)} inputMode="decimal" placeholder="0.00" />
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-[1fr_251px] gap-x-[30px] mt-[24px] leading-[34px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_251px] gap-x-[30px] mt-[18px] leading-[34px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
               {/* ใบเปล่าจริง (ไม่มีบรรทัด ไม่มีส่วนลด/ค่าส่ง) = ศูนย์แน่นอนทุกประเภทภาษี ⇒ 0.00 แบบ ZORT · นอกนั้นประเภทภาษีส่งไม่ได้ ⇒ — */}
               <span className="sm:text-right">มูลค่ารวมก่อนภาษี</span><span className="text-right pr-3">{ใบเปล่า ? '0.00' : '—'}</span>
               <span className="sm:text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-3">{ใบเปล่า ? '0.00' : '—'}</span>
             </div>
-            <div className="flex justify-between items-center bg-[#e8ecef] h-[50px] px-4 mt-[14px] sm:-ml-[61px] sm:-mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ยอดสินค้า − ส่วนลด + ค่าส่ง · ใบจริงเชื่อเลขของ ZORT">
-              <span className="ml-auto mr-[40px]">มูลค่ารวมสุทธิ</span>
+            <div className="flex justify-between items-center bg-[#e8ecef] h-[52px] px-4 mt-[12px] mb-[3px] sm:-ml-[61px] sm:-mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ยอดสินค้า − ส่วนลด + ค่าส่ง · ใบจริงเชื่อเลขของ ZORT">
+              <span className="ml-auto mr-[40px] sm:mr-[160px] font-semibold text-[18px]">มูลค่ารวมสุทธิ</span>
               {/* ตรวจ 18:37: มีบรรทัดไม่ครบ (ไม่อยู่ใน ready) ⇒ '—' ไม่ใช่ยอดที่ขาดบางบรรทัด (คำเตือนจำนวนบรรทัดอยู่ใต้ฟอร์ม) */}
-              <span className="tabular-nums text-[18px] w-[120px] text-right" title={incomplete > 0 ? `มี ${incomplete} บรรทัดกรอกไม่ครบ — ยังคิดยอดรวมไม่ได้` : undefined}>{ใบเปล่า ? '0.00' : ready.length && incomplete === 0 ? fmtMoney(ourNet) : '—'}</span>
+              <span className="tabular-nums text-[21px] font-semibold w-[120px] text-right" title={incomplete > 0 ? `มี ${incomplete} บรรทัดกรอกไม่ครบ — ยังคิดยอดรวมไม่ได้` : undefined}>{ใบเปล่า ? '0.00' : ready.length && incomplete === 0 ? fmtMoney(ourNet) : '—'}</span>
             </div>
           </div>
         </div>
