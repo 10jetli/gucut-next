@@ -252,7 +252,7 @@ export default function NewProductPage() {
         <div className="grid lg:grid-cols-2 xl:grid-cols-[514px_1fr] gap-x-[30px] xl:pl-[62px]">
           <div>
             <หัวมีไอคอน รูป="📄">รายละเอียดสินค้า</หัวมีไอคอน>
-            <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="คุณสมบัติ" ชนิด="select" />
+            <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="คุณสมบัติ" ชนิด="select" จาง="ไม่มีคุณสมบัติ" />
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={26} label="ประเภท">
               <span className="block pt-2 text-[13px] space-y-1">
                 <span className="block"><input type="radio" name="ptype" className="mr-2" checked={f.productType !== '1'} onChange={() => setF((v) => ({ ...v, productType: '0' }))} />สินค้า</span>
@@ -326,7 +326,7 @@ export default function NewProductPage() {
         <div className="xl:pl-[62px]">{/* ภาพ 29 พ.ย.: เนื้อในเริ่ม 86 จากขอบการ์ด เหมือนการ์ดบน */}
           <หัวมีไอคอน รูป="▦">คลังสินค้า</หัวมีไอคอน>
           <div className="xl:mt-[5px]" />
-          <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ยอดยกมา" />
+          <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ยอดยกมา" จาง="0" />
           <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={0} ช่องกว้าง={360} label="สินค้าเข้าที่" ชนิด="select" />
         </div>
       </div>

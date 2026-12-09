@@ -40,7 +40,7 @@ function รูปช่องปิด({ label, ชนิด, วันนี�
       <span className={`${กรอบZ} w-[40px] h-[34px] grid place-items-center -ml-px rounded-l-none text-[13px] text-[#3e3e3e]`} aria-hidden>▦</span></span>)
   if (ชนิด === 'เลือก') return (
     <span className={`${กรอบZ} flex items-center justify-between w-full h-[34px] px-3 text-[14px] text-[#999]`} title={t} aria-label={al}>กรุณาเลือก<span className="text-[9px] text-[#3e3e3e]">▼</span></span>)
-  if (ชนิด === 'select') return <select disabled title={t} aria-label={al} className={`${กรอบZ} w-full h-[40px] px-3 text-[14px]`}><option /></select>
+  if (ชนิด === 'select') return <select disabled title={จาง ? `${label}: ${จาง}` : t} aria-label={al} className={`${กรอบZ} w-full h-[40px] px-3 text-[14px] ${จาง ? 'text-[#adb5bd]' : ''}`}><option>{จาง ?? ''}</option></select> // จาง = ค่าตั้งต้นของ ZORT แบบจาง (ยังไม่ใช่ค่าที่ส่ง)
   if (ชนิด === 'ข้อความยาว') return <textarea disabled title={t} aria-label={al} className={`${กรอบZ} block w-full h-[90px] px-3 text-[14px] resize-none`} />
   return <input disabled title={จาง ? `${label}: ${จาง}` : t} placeholder={จาง} aria-label={al} className={`${กรอบZ} w-full h-[40px] px-3 text-[14px] placeholder:text-[#adb5bd]`} />
 }
