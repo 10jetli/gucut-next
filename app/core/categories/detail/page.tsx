@@ -315,7 +315,9 @@ function Inner() {
                   {/* 📏 วัดซ้ำ 21 ต.ค. 2569 (การ์ดกราฟทั้งสองฝั่งเริ่ม y370–374 หัว y396 ตรงกัน): ZORT เส้น 150K y494 ของเรา y457 ⇒ เว้นบน 37
                       · ซ้าย ZORT ป้ายแกน x377 ของเรา x361 ⇒ +16 · ขวา ZORT จบแท่ง ~1118 ของเรา ~1140 ⇒ +22
                       · ระยะข้างเฉพาะจอ md ขึ้นไป — จอมือถือ 375 ระยะข้างตายตัวบีบกราฟเหลือ 73 (วัด 21 ต.ค. 2569) */}
-                  <div className={เหมือนZORT ? 'md:pl-[124px] md:pr-[118px] pt-[27px]' : ''}>{/* 7 ธ.ค. ภาพคู่: แท่ง/แกนของเราซ้าย 12 สูง 8 */}
+                  <div className={เหมือนZORT ? 'relative md:pl-[124px] md:pr-[118px] pt-[27px]' : ''}>{/* 7 ธ.ค. ภาพคู่: แท่ง/แกนของเราซ้าย 12 สูง 8 */}
+                  {/* ‹ เลื่อนเดือนของ ZORT — ท่อยังไม่มีชุดเดือนก่อนหน้า ⇒ ปุ่มเทาที่กดไม่ได้ (กติกา CEO: ปุ่มเทานับว่ามี · 9 ธ.ค. ภาพคู่ 09:10 ลูกศร x~273 กลางกราฟ) */}
+                  <button type="button" disabled aria-label="เดือนก่อนหน้า (ยังไม่มีข้อมูลเดือนก่อนหน้า)" title="ยังเลื่อนดูเดือนก่อนหน้าไม่ได้ — ท่อส่งมาแค่ 4 เดือนล่าสุด" className="hidden md:block absolute left-[20px] top-[128px] text-[#8fb0f5] cursor-not-allowed"><svg width="14" height="24" viewBox="0 0 14 24" aria-hidden><path d="M12 2 2 12l10 10" fill="none" stroke="currentColor" strokeWidth="2" /></svg></button>
                   <ZortBarChart legend={catName || '—'} สูง={เหมือนZORT ? 165 : 240}
                     points={รายเดือน.map((m) => ({ label: `${TH_M[Number(m.month.slice(5, 7)) - 1]}/${Number(m.month.slice(0, 4)) + 543}`, value: m.amount }))} />
                   </div>
@@ -346,7 +348,7 @@ function Inner() {
           <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-stretch [&>*]:min-w-0 lg:[&>*]:min-h-[492px] mt-[26px] mb-[28px]' : ''}>{/* ภาพ ZORT /Product/CategoryDetail 9 ธ.ค.: การ์ดคู่สูง 489 (5 ธ.ค. 546 — ตามจำนวนแถวขายดี) ห่างการ์ดกราฟ 33 */}
           {/* 🏆 สินค้าขายดีย้อนหลัง — ผังเดียวกับ ZORT (ชื่อสินค้า · จำนวนที่ขายได้ · ยอดขาย · เรียงจำนวนที่ขายได้) */}
           <div className={เหมือนZORT ? 'bg-white rounded-[6px] mb-4 lg:mb-0' : 'bg-white border border-gray-200 rounded-md mb-4'}>{/* ตรวจ 23:03 P3: จอเล็กมีระยะ */}
-            <div className="flex flex-wrap items-center gap-3 px-4 pt-3 pb-2">
+            <div className={`flex flex-wrap items-center gap-3 pt-3 pb-2 ${เหมือนZORT ? 'pl-[23px] pr-[20px]' : 'px-4'}`}>{/* ภาพคู่ 9 ธ.ค. 09:10: ไอคอนหัวการ์ด ZORT x33 ของเรา x26 · ช่องเลือกเกินขวา 4 */}
               {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="🛒">{`สินค้าขายดีย้อนหลัง ${ขายดีวัน === 1 ? 'วันนี้' : ขายดีวัน === 7 ? '7 วัน' : ขายดีวัน === 30 ? '1 เดือน' : '3 เดือน'}`}<button type="button" title="ถามยอดขายดีใหม่" onClick={() => setรอบขายดี((n) => n + 1)} className="inline-grid place-items-center ml-[4px] align-middle"><svg aria-hidden width="17" height="14" viewBox="0 0 17 14" fill="none" stroke="#868e96" strokeWidth="1.3" strokeLinecap="round"><path d="M14.5 5.5A6 6 0 0 0 3.3 4M2.5 8.5A6 6 0 0 0 13.7 10" /><path d="M14.8 1.8v3.9h-3.9M2.2 12.2V8.3h3.9" /></svg></button></ZortCardTitle></div> : (
               <p className="mr-auto text-[14px] font-semibold text-gray-900">สินค้าขายดีย้อนหลัง {ขายดีวัน === 1 ? 'วันนี้' : ขายดีวัน === 7 ? '7 วัน' : ขายดีวัน === 30 ? '1 เดือน' : '3 เดือน'}</p>)}
               <select value={ขายดีวัน} onChange={(e) => setขายดีวัน(Number(e.target.value))}
