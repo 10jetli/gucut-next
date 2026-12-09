@@ -277,7 +277,7 @@ export default function BundleDetailPage() {
   /* ตารางสินค้าในชุด — โหมดเหมือน ZORT วางไว้ในการ์ดข้อมูล · โหมดปกติวางใต้การ์ด (ตัวเดียวกัน ไม่มีสำเนา) */
   const ตารางในชุด = (
     <>
-      <p className={เหมือนZORT ? "font-['Boon',sans-serif] text-[16px] text-[#3e3e3e] mt-6 mb-0" : 'text-[15px] font-semibold text-gray-900 mt-5 mb-2'}>สินค้าใน สินค้าเป็นชุด</p>
+      <p className={เหมือนZORT ? "font-['Boon',sans-serif] text-[16px] text-[#3e3e3e] mt-[28px] mb-0" : 'text-[15px] font-semibold text-gray-900 mt-5 mb-2'}>สินค้าใน สินค้าเป็นชุด</p>
       {/* 6 ธ.ค. ภาพ ZORT /Bundle/Details: ตารางในกล่องเลื่อนสูง 178 · หัวพื้นเทา #e8ecef 44 · แถว 36 สลับขาว/เทา (เฉพาะโหมด ZORT) */}
       <div className={เหมือนZORT ? 'max-h-[178px] overflow-y-auto' : ''}>
       <TableWrap>
