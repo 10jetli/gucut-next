@@ -380,7 +380,7 @@ function Inner() {
                   : rows.length === 0
                     ? <p className="mt-[110px] text-center text-[12.5px] text-gray-500">{/* ตรวจ 23:28 P3: กรณีผสมบอกครบทุกส่วน · ท่อตัด = พูดถึงเฉพาะที่ส่งมา · rows ว่างแต่ count>0 = ไม่ใช่ 'ยังไม่มียอด' */}{(() => { const ได้มา = d?.products?.rows?.length ?? 0; const ทั้งหมด = d?.products?.count ?? '—'; /* ตรวจ 00:08 P3: ไม่ใช้ ! (โหมดหมวดอาจไม่มี products) */ const ส่วน = [ไม่รู้ยอด ? `ไม่รู้ยอด ${ไม่รู้ยอด} รายการ` : '', ไม่บวก ? `ยอด 0/ติดลบ ${ไม่บวก} รายการ` : ''].filter(Boolean); if (ส่วน.length) return `${ส่วน.join(' · ')}${ตัด ? ` (จาก ${ได้มา} รายการที่ท่อส่งมา · ทั้งหมด ${ทั้งหมด})` : ''} — ไม่มีส่วนบวกให้วาดวงกลม (ไม่ใช่ว่าไม่มียอด)`; if (ตัด) return `ท่อส่งมา ${ได้มา} จาก ${ทั้งหมด} รายการ — ยังวาดวงกลมไม่ได้ (ไม่ใช่ว่าไม่มียอด)`; return 'ยังไม่มียอดขายของผู้ติดต่อนี้' })()}</p>
                     : (
-                      <div className="flex flex-wrap items-center gap-6 mt-[40px] ml-[40px]">
+                      <div className="flex flex-wrap items-center gap-[40px] mt-[74px] ml-[106px]">{/* 9 ธ.ค. ภาพคู่ 12:02: จุดกลางวงกลม ZORT ขวากว่า 66 ต่ำกว่า 34 · คำอธิบายห่างวง 40 */}
                         <ZortPie ป้าย={หมวด ? 'สัดส่วนยอดขายรายหมวดหมู่' : 'สัดส่วนยอดขายรายสินค้า'} ขนาด={185} รู={เหมือนZORT ? 0.38 : 0} ชิ้น={ชิ้น.map((r, i) => ({ ค่า: r.amount as number, สี: สีที่(i, r.key) }))} />
                         <div className="font-['Arial',sans-serif] text-[12px] leading-[18px] text-[#3e3e3e] max-w-[170px]">
                           {ชิ้น.map((r, i) => <p key={r.key} className="truncate" title={`${r.ป้าย}: ${baht(r.amount)} บาท (${((r.amount as number) / รวม * 100).toFixed(1)}%)`}><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีที่(i, r.key) }} />{r.ป้าย}</p>)}
@@ -416,11 +416,11 @@ function Inner() {
                   <tbody>
                     {แถว.length === 0 && <tr><td colSpan={7} className="py-6 text-center text-[12.5px] text-gray-500">{masked ? 'ดูประวัติไม่ได้เพราะชื่อถูกปิดบัง' : o?.count === 0 && d?.purchases?.count === 0 ? 'ยังไม่มีรายการที่จับคู่กับผู้ติดต่อนี้' : 'ยังอ่านรายการไม่ครบ — ไม่ได้แปลว่าไม่มีรายการ'}</td></tr>}{/* ผู้ตรวจ 1938 #2: ไม่รู้ ≠ ไม่มี */}
                     {แถว.map((r, i) => (
-                      <tr key={`${r.ชนิด}-${r.เลข ?? i}`} className="h-[44px] even:bg-[#f8f9fa]">
+                      <tr key={`${r.ชนิด}-${r.เลข ?? i}`} className="h-[38px] even:bg-[#f8f9fa]">{/* 9 ธ.ค. ภาพคู่ 12:02: แถว ZORT 38 (ของเรา 44) */}
                         <td className="pl-5 text-[12px]">{i + 1}</td>
                         <td className="px-2">{r.ชนิด}</td>
                         <td className="px-2">{r.ลิงก์ ? <Link href={r.ลิงก์} className="text-[#337ab7] hover:underline">{r.เลข}</Link> : (r.เลข ?? '—')}</td>
-                        <td className="px-2 whitespace-nowrap" title={r.วัน ?? undefined}>{r.วัน ? thaiDate(r.วัน) : '—'}</td>
+                        <td className="px-2 whitespace-nowrap" title={r.วัน ?? undefined}>{r.วัน ? (r.วัน.slice(0, 10) === new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) ? 'วันนี้' : thaiDate(r.วัน)) : '—'}</td>{/* 9 ธ.ค. ภาพคู่ 12:02: ZORT ขึ้น 'วันนี้' แทนวันที่ของวันนี้ (เทียบวันไทย UTC+7) */}
                         <td className="px-2 text-right tabular-nums">{baht(r.มูลค่า)}</td>
                         <td className="px-2 text-center">{ป้าย(r.สถานะ, r.สถานะ === 'สำเร็จ')}</td>
                         <td className="px-2 pr-5 text-center">{ป้าย(r.จ่าย, r.จ่าย === 'ชำระครบ')}</td>
@@ -428,7 +428,7 @@ function Inner() {
                     ))}
                   </tbody>
                 </table>
-                <div className="flex items-center gap-3 px-5 py-[16px]">
+                <div className="flex items-center gap-3 px-5 pt-[23px] pb-[22px]">{/* ท้ายตาราง ZORT สูง 72 (ของเรา 59) */}
                   <span className="inline-grid place-items-center w-[24px] h-[26px] border border-[#ced4da] rounded-[3px] bg-[#e9ecef] text-[12px] text-[#3e3e3e] mr-auto" aria-hidden>1</span>
                   {typeof o?.count === 'number' && o.count > (o.recent?.length ?? 0) && (
                     <Link href={ลิงก์ใบของลูกค้า(d?.name ?? '', o.firstDay, o.lastDay)} className="text-[12px] text-[#337ab7] hover:underline" title="ตารางนี้แสดงใบล่าสุดที่ท่อส่งมา — ดูครบที่จอรายการขาย">ดูครบทุกใบ</Link>
