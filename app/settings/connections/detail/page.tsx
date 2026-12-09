@@ -84,7 +84,8 @@ function เนื้อ() {
       ['rd', 0, 'ตั้งค่าเป็น รอชำระ'], ['rd', 0, 'ตั้งค่าเป็น ชำระครบ'], ['rd', 0, 'ตั้งค่าเป็น อัตโนมัติ'],
       ['rd', 1, `ดึงข้อมูลช่องทางการชำระเงินจาก ${แพลต}`], ['rd', 1, 'กำหนดช่องทางการชำระเงิน'], ['in', 1],
       ['h', 0, 'ตั้งค่าสถานะการเงิน'], ['ck', 0, 'อัพเดทคอมมิชชั่น และค่าใช้จ่ายต่างๆ'],
-      ['h', 0, 'ตั้งค่าข้อมูลการโอนเงินจาก Marketplace'], ['ck', 0, 'นำเข้าข้อมูลการโอนเงินอัตโนมัติ'],
+      /* ตรวจ 07:06 P3: หัวข้อโอนเงินจาก Marketplace ไม่ขึ้นกับเว็บไซต์ (จอ ZORT ของกลุ่มเว็บไซต์ยังไม่ได้ถ่ายเทียบ) */
+      ...(กลุ่ม === 'marketplace' ? [['h', 0, 'ตั้งค่าข้อมูลการโอนเงินจาก Marketplace'], ['ck', 0, 'นำเข้าข้อมูลการโอนเงินอัตโนมัติ']] as แถว[] : []),
       ['h', 0, 'ตั้งค่าข้อมูลลูกค้า'], ['rd', 0, `ดึงข้อมูลลูกค้าจาก ${แพลต}`], ['rd', 0, 'กำหนดข้อมูลลูกค้าเอง'],
       ...(ชื่อ === 'TikTok Shop' ? [['h', 0, 'ตั้งค่าการนำเข้ารายการขาย'], ['ck', 0, 'อนุญาตให้นำเข้ารายการขายจากตัวแทนที่ทำการขอสินค้าตัวอย่าง']] as แถว[] : []),
     ]
@@ -113,6 +114,9 @@ function เนื้อ() {
           <Link href={`/settings/connections/detail?group=${encodeURIComponent(กลุ่ม)}&name=${encodeURIComponent(ชื่อ)}`} className="text-[16px] font-semibold text-[#3e3e3e] hover:underline">‹ {แพลต}</Link>
           <p className="text-[12px] text-amber-800">⚠️ {เหตุ} — ตัวเลือกทั้งหน้าจึงไม่ติ๊ก (ไม่รู้ ≠ ไม่ได้ตั้ง) · แก้ที่ ZORT</p>
         </div>
+        {/* ตรวจ 07:06 P3: คำเตือนไม่พบ/อ่านไม่ได้อยู่บนสุด (หน้ายาวเกือบ 2,500px ใต้ปุ่มบันทึกไม่มีใครเห็น) */}
+        {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
+        {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}
         <div className="mt-[11px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center text-[16px] font-semibold text-[#3e3e3e]">({Zn})</div>
         <p className="mt-[22px] rounded-[6px] bg-[#fff4e5] px-[20px] py-[14px] text-[14px] text-[#e8590c]">หมายเหตุ : —</p>
         <p className="mt-[24px] text-[24px] font-semibold text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
@@ -120,8 +124,6 @@ function เนื้อ() {
         <div className="mt-[20px] bg-white rounded-[6px] px-[31px] pt-[22px] pb-[34px] min-h-[1441px]">{หัวการ์ด('รายการขายอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดขาย, 's')}</div></div>
         <div className="mt-[20px] bg-white rounded-[6px] h-[41px]" />
         <button type="button" disabled title={เหตุ} className="mt-[20px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
-        {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
-        {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}
       </div>
     )
   }
@@ -202,7 +204,7 @@ function เนื้อ() {
           <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการขาย ▾</span>
           <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการซื้อ ▾</span>
           {/* ตรวจ 06:34 P2: หน้าแก้ไขมีเฉพาะ PEAK (หน้านั้นเขียน PEAK ตายตัว) ⇒ บัญชีอื่นกดไม่ได้ */}
-          {ชื่อ === 'PEAK'
+          {(ชื่อ || 'PEAK') === 'PEAK'
             ? <Link href="/settings/connections/peak" className={`${ปุ่ม} hover:bg-gray-50`}>✎ แก้ไข</Link>
             : <span title="หน้าแก้ไขของการเชื่อมต่อนี้ยังไม่มี — แก้ที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}>✎ แก้ไข</span>}
           <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}>🗑 ลบ</span>
