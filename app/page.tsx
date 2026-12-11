@@ -302,7 +302,7 @@ function MonthTrend({ data, kind }: { data: { ym: string; sales: number }[]; kin
  *  ชื่อเดือนแบบ ก.ค./2569 · สีเส้น #97aefc · ไม่มีเลขบนจุด (ดูภาพ /Dashboard 19 ต.ค. 2569) — เลขยังอ่านได้จาก title ของจุด
  *  ขั้นแกนใช้ตัวเดียวกับ ZortBarChart (ไม่คัดลอก) */
 function MonthTrendZ({ data }: { data: { ym: string; sales: number }[] }) {
-  const W = 560, H = 300, L = 50, R = 20, T = 40, B = 52 /* ZORT /Dashboard/Main (ภาพ 29 พ.ย.): พื้นที่กราฟสูงกว่า + ชื่อแกน 'เดือน' ใต้ป้ายเดือน */
+  const W = 560, H = 325, L = 50, R = 20, T = 83, B = 50 /* 11 ธ.ค. ภาพคู่ (ส้ม-ZORT/OpenBot): วัดจากหัวการ์ด ZORT — คำอธิบายเส้น +76 · เส้นบนสุด +102 · เส้น 0 +286 · 'เดือน' +326 ⇒ T/H/B ชุดนี้ ·  ZORT /Dashboard/Main (ภาพ 29 พ.ย.): พื้นที่กราฟสูงกว่า + ชื่อแกน 'เดือน' ใต้ป้ายเดือน */
   const max = Math.max(...data.map((d) => d.sales), 1)
   const ขั้น = ขั้นแกน(max)
   const ยอด = Math.ceil(max / ขั้น) * ขั้น
@@ -313,13 +313,14 @@ function MonthTrendZ({ data }: { data: { ym: string; sales: number }[] }) {
   const thai = (ym: string) => `${['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][Number(String(ym).slice(5, 7))] ?? ym}/${Number(String(ym).slice(0, 4)) + 543}`
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto font-['Lato','Boon',sans-serif]" role="img" aria-label="กราฟยอดขายรายเดือน">
-      <line x1={L + 40} x2={L + 64} y1={14} y2={14} stroke="#97aefc" strokeWidth={2} />
-      <circle cx={L + 52} cy={14} r={3.5} fill="#97aefc" />
-      <text x={L + 70} y={18} className="fill-[#3e3e3e] text-[11px]">ยอดขายรวม</text>
+      <line x1={L + 40} x2={L + 64} y1={50} y2={50} stroke="#97aefc" strokeWidth={2} />
+      <circle cx={L + 52} cy={50} r={3.5} fill="#97aefc" />
+      <text x={L + 70} y={54} className="fill-[#3e3e3e] text-[11px]">ยอดขายรวม</text>
       {เส้น.map((v, i) => (
         <g key={v}>
           <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={i === 0 ? '#666' : i % 2 === 0 ? '#d4d4d4' : '#ececec'} />
-          {i % 2 === 0 && <text x={L - 8} y={y(v) + 4} textAnchor="end" className="fill-[#3e3e3e] text-[11px]">{ย่อเลข(v)}</text>}
+          {/* ZORT ติดเลขทุกเส้น (0 · 250K · 500K · 750K · 1M) */}
+          <text x={L - 8} y={y(v) + 4} textAnchor="end" className="fill-[#3e3e3e] text-[11px]">{ย่อเลข(v)}</text>
         </g>
       ))}
       <path d={data.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(d.sales).toFixed(1)}`).join(' ')}
@@ -327,7 +328,7 @@ function MonthTrendZ({ data }: { data: { ym: string; sales: number }[] }) {
       {data.map((d, i) => (
         <g key={d.ym}>
           <circle cx={x(i)} cy={y(d.sales)} r={4} fill="#97aefc"><title>{fmtMoney(d.sales)}</title></circle>
-          <text x={x(i)} y={H - B + 18} textAnchor="middle" className="fill-[#3e3e3e] text-[11.5px]">{thai(d.ym)}</text>
+          <text x={x(i)} y={H - B + 15} textAnchor="middle" className="fill-[#3e3e3e] text-[11.5px]">{thai(d.ym)}</text>
         </g>
       ))}
       <text x={(L + W - R) / 2} y={H - 8} textAnchor="middle" className="fill-[#3e3e3e] text-[11.5px] italic">เดือน</text>

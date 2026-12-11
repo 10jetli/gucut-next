@@ -80,7 +80,7 @@ export default function MovementZ({ days, warehouse, perPage = ต่อหน�
         <p className="px-4 md:px-5 py-4 text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มีสินค้าเคลื่อนไหว (ตามขอบเขตด้านบน)</p>
       ) : (
         <div className="overflow-x-auto mt-3">
-          <table className={`w-full ${warehouse ? 'min-w-[600px]' : 'min-w-[900px]'} text-[14px] text-[#3e3e3e]`}>
+          <table className={`w-full ${warehouse ? 'min-w-[600px]' : 'min-w-[900px] table-fixed'} text-[14px] text-[#3e3e3e]`}>
             {warehouse ? (<>
             {/* 📐 แบบคลัง (ZORT /Warehouse/Details): # · ชื่อสินค้า · เข้า · ออก · เปลี่ยน · คงเหลือ (ไม่มีคอลัมน์เงิน) */}
             <thead>
@@ -103,19 +103,22 @@ export default function MovementZ({ days, warehouse, perPage = ต่อหน�
               ))}
             </tbody>
             </>) : (<>
+            {/* 📐 11 ธ.ค. zrows ZORT /Dashboard/Main: คอลัมน์กว้าง 117 · 350 · 116 · 117 · 116 · 117 · 117 · ที่เหลือ (รหัสยาวขึ้นบรรทัดใหม่)
+                  หัว Kanit 14/400 พื้น #e8ecef · เข้า/ออก/เปลี่ยนแปลง เป็นลิงก์สี #337ab7 · รหัส/ชื่อ #337ab7 */}
+            <colgroup><col className="w-[117px]" /><col className="w-[350px]" /><col className="w-[116px]" /><col className="w-[117px]" /><col className="w-[116px]" /><col className="w-[117px]" /><col className="w-[117px]" /><col /></colgroup>
             <thead>
-              <tr className="bg-[#eef0f4] [&>th]:h-[44px] [&>th]:font-medium [&>th]:text-[#3e3e3e]">
+              <tr className="bg-[#e8ecef] [&>th]:h-[44px] [&>th]:font-['Kanit',sans-serif] [&>th]:font-normal">
                 <th className={`${TH} text-left pl-2`}>รหัสสินค้า</th><th className={`${TH} text-left`}>ชื่อสินค้า</th>
-                <th className={`${TH} text-right text-[#4165ed]`}>เข้า</th><th className={`${TH} text-right`}>ราคาซื้อรวม</th>
-                <th className={`${TH} text-right text-[#4165ed]`}>ออก</th><th className={`${TH} text-right`}>ราคาขายรวม</th>
-                <th className={`${TH} text-right text-[#4165ed]`}>เปลี่ยนแปลง</th><th className={`${TH} text-right pr-5`}>คงเหลือ</th>
+                <th className={`${TH} text-right text-[#337ab7]`}>เข้า</th><th className={`${TH} text-right`}>ราคาซื้อรวม</th>
+                <th className={`${TH} text-right text-[#337ab7]`}>ออก</th><th className={`${TH} text-right`}>ราคาขายรวม</th>
+                <th className={`${TH} text-right text-[#337ab7]`}>เปลี่ยนแปลง</th><th className={`${TH} text-right pr-5`}>คงเหลือ</th>
               </tr>
             </thead>
             <tbody>
               {ข้อมูล.rows.map((r, k) => (
                 <tr key={r.sku} className={`align-top [&>td]:!py-[8px] ${k % 2 ? 'bg-[#f7f8fa]' : ''}`}>
-                  <td className="py-[9px] px-2 text-[#4165ed] whitespace-nowrap">{r.sku}</td>
-                  <td className="py-[9px] px-2 w-[340px] max-w-[340px] text-[#4165ed]">{r.name}</td>
+                  <td className="py-[9px] px-2 text-[#337ab7] break-words">{r.sku}</td>
+                  <td className="py-[9px] px-2 text-[#337ab7]">{r.name}</td>
                   <td className="py-[9px] px-2 text-right">{เลข(r.inQty)}</td>
                   <td className="py-[9px] px-2 text-right">{เงิน(r.inAmount)}</td>
                   <td className="py-[9px] px-2 text-right">{เลข(r.outQty)}</td>
