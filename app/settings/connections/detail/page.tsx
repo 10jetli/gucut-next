@@ -18,7 +18,7 @@ const การ์ด = ['นำเข้าข้อมูลสินค้า
 
 function หัว({ รูป, children }: { รูป: string; children: string }) {
   return (
-    <p className="flex items-center gap-[10px] text-[20px] font-semibold text-[#3e3e3e]">
+    <p className="flex items-center gap-[13px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">{/* 11 ธ.ค. สไตล์สด ZORT /Integration/Detail: หัวการ์ด Kanit 20/500 */}
       <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center"><ไอคอนZ k={รูป} size={15} color="#4165ed" /></span>{children}{/* 9 ธ.ค.: อีโมจิดิบ ⇒ ไอคอนเส้นแบบ ZORT (ไม่มีลายตรง = ตัวอักษรเดิม) */}
     </p>
   )
@@ -238,7 +238,7 @@ function เนื้อ() {
     )
   }
   return (
-    <div className="pt-[22px] pl-[24px] pr-[30px] pb-10" title={เหตุ}>
+    <div className="pt-[22px] pl-[24px] pr-[30px] pb-[29px]" title={เหตุ}>
       <Link href="/settings/connections" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ การเชื่อมต่อ</Link>
       <div className="flex flex-wrap items-center gap-x-4 mt-[4px]">
         <h1 className="text-[24px] leading-[36px] font-semibold text-[#3e3e3e]">{ชื่อ || '—'}</h1>
@@ -248,40 +248,41 @@ function เนื้อ() {
       </div>
       {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
       {/* 9 ธ.ค. ภาพคู่ 12:42: แถบชื่อ ZORT ลงกว่า 11 ตัว 18 · แถบหมายเหตุสูง 54 ตัว 15 · ระยะห่างการ์ด 21 */}
-      <div className="mt-[25px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center text-[18px] font-semibold text-[#3e3e3e]">({ป้ายชื่อ})</div>
-      <p className="mt-[21px] rounded-[6px] bg-[#fff4e5] px-[20px] py-[16px] text-[15px] text-[#e8590c]">หมายเหตุ : —</p>
+      <div className="mt-[27px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center text-[18px] font-semibold text-[#3e3e3e]">({ป้ายชื่อ})</div>
+      <p className="mt-[19px] rounded-[6px] bg-[#fff4e5] px-[20px] py-[16px] text-[15px] text-[#e8590c]">หมายเหตุ : —</p>
       <div className="mt-[21px] grid lg:grid-cols-2 gap-x-[20px] gap-y-[30px]">
         {การ์ด.map((t) => (
-          <div key={t} className="bg-white rounded-[6px] px-[20px] pt-[18px] pb-[50px]">{/* ZORT การ์ดสูง 210 (ของเรา 180) */}
+          <div key={t} className="bg-white rounded-[6px] px-[20px] pt-[18px] pb-[52px]">{/* ZORT การ์ดสูง 210 */}
             <div className="flex items-center justify-between mb-[17px]">
               <หัว รูป="⇄">{t}</หัว>
               <span title="ซิงค์ต้องสั่งที่ ZORT" className="h-[30px] px-3 inline-flex items-center gap-1 border border-[#adb5bd] rounded-[4px] text-[13px] text-[#3e3e3e] cursor-not-allowed">⟳ อัพเดท</span>{/* ป้ายปุ่มตาม ZORT (ภาพ 9 ธ.ค.) */}
             </div>
             {['วันที่ดึงข้อมูล', 'ตั้งค่าสถานะรายการทั่วไป', 'หมายเหตุ'].map((r) => ( // ป้ายแถวที่ 2 ตาม ZORT ภาพ 9 ธ.ค. (เดิมเขียน ตั้งค่าตามเวลาที่กำหนดไว้)
-              <div key={r} className="flex items-center min-h-[32px] text-[15px] text-[#3e3e3e]">
-                <span className="w-[190px] shrink-0">{r}</span><span className="text-[#868e96]" title={เหตุ}>—</span>
+              <div key={r} className="flex items-center min-h-[31px] text-[16px] text-[#3e3e3e]">
+                <span className="w-[201px] shrink-0">{r}</span><span className="text-[#868e96]" title={เหตุ}>—</span>
               </div>
             ))}
           </div>
         ))}
       </div>
-      <div className="mt-[34px] flex items-center justify-between">
-        <p className="text-[20px] font-semibold text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
+      <div className="mt-[56px] h-[22px] flex items-center justify-between">{/* ZORT: หัวข้อ y820 (ใต้การ์ด 58) · การ์ดตั้งค่าเริ่ม 875 สูง 556 · แถบว่าง 41 */}
+        <p className="font-['Kanit',sans-serif] text-[20px] leading-[22px] font-medium text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
         {ชื่อ === 'PEAK'
           /* 6 ธ.ค.: PEAK มีหน้าตั้งค่าแบบ ZORT /Integration/EditAccounting (ทุกช่องไม่เลือก — ZORT ไม่เปิด API) */
-          ? <Link href="/settings/connections/peak" className="inline-flex items-center gap-1 text-[14px] text-[#3e3e3e] hover:underline">✎ แก้ไข</Link>
+          ? <Link href="/settings/connections/peak" className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] text-[#868e96] hover:underline">✎ แก้ไข</Link>
           : (กลุ่ม === 'marketplace' || กลุ่ม === 'website')
-            ? <Link href={`/settings/connections/detail?group=${encodeURIComponent(กลุ่ม)}&name=${encodeURIComponent(ชื่อ)}&edit=1`} className="inline-flex items-center gap-1 text-[14px] text-[#3e3e3e] hover:underline">✎ แก้ไข</Link>
+            ? <Link href={`/settings/connections/detail?group=${encodeURIComponent(กลุ่ม)}&name=${encodeURIComponent(ชื่อ)}&edit=1`} className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] text-[#868e96] hover:underline">✎ แก้ไข</Link>
             : <span title="แก้การตั้งค่าต้องทำที่ ZORT" className="inline-flex items-center gap-1 text-[14px] text-[#868e96] cursor-not-allowed">✎ แก้ไข</span>}
       </div>
-      <div className="mt-[14px] bg-white rounded-[6px] px-[20px] pt-[20px] pb-[26px] space-y-[26px]">
-        {['รายการสินค้าอัตโนมัติ', 'รายการขายอัตโนมัติ'].map((t) => (
-          <div key={t}>
+      <div className="mt-[35px] bg-white rounded-[6px] px-[20px] pt-[40px] pb-[26px] min-h-[556px]">
+        {['รายการสินค้าอัตโนมัติ', 'รายการขายอัตโนมัติ'].map((t, i) => (
+          <div key={t} className={i === 0 ? 'min-h-[164px]' : ''}>
             <หัว รูป="▤">{t}</หัว>
             <p className="mt-[10px] pl-[40px] text-[14px] text-[#868e96]" title={เหตุ}>—</p>
           </div>
         ))}
       </div>
+      <div aria-hidden className="mt-[30px] bg-white rounded-[6px] h-[41px]" />{/* แถบว่างท้ายการ์ดแบบ ZORT */}
       {/* ⓘ ของเราเอง — คนละความหมายกับการ์ดของ ZORT ข้างบน */}
       {c && (
         <div className="zort-note mt-[20px] bg-white rounded-[6px] px-[20px] py-[14px] text-[13px] text-[#3e3e3e]">
