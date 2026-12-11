@@ -65,7 +65,7 @@ export default function FinOverviewZ() {
   const เหตุ = ชุด.map((s) => (s.ผล && 'เหตุ' in s.ผล ? `${s.n}: ${s.ผล.เหตุ}` : '')).filter(Boolean)
   const พร้อม = รับ && จ่าย && เหตุ.length === 0
   const ค่า = ชุด.map((s) => เดือน.map((m) => (s.ผล && 'ค่า' in s.ผล ? s.ผล.ค่า[m] ?? 0 : 0)))
-  const W = 560, H = 300, L = 46, R = 20, T = 40, B = 46
+  const W = 560, H = 300, L = 46, R = 20, T = 44, B = 63 /* ภาพ ZORT: พื้นกราฟ y267→451 */
   const max = Math.max(1, ...ค่า.flat())
   const ขั้น = max <= 40 ? 10 : ขั้นแกน(max)
   const ยอด = Math.max(40, Math.ceil(max / ขั้น) * ขั้น)
@@ -76,7 +76,7 @@ export default function FinOverviewZ() {
   const ย่อ = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(2)}K` : v.toLocaleString('th-TH'))
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-[30px] mt-2">{/* ภาพ ZORT: การ์ดเริ่ม y140 สูง 426 */}
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-[30px] mt-[16px]">{/* ภาพ ZORT: การ์ดเริ่ม y140 สูง 426 */}
       <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[426px]">
         <ZortCardTitle รูป="฿">จำนวนเงินคงเหลือ</ZortCardTitle>
         <div className="mt-[90px] mx-auto max-w-[360px] text-center text-[12.5px] text-amber-800 leading-relaxed">
@@ -87,7 +87,7 @@ export default function FinOverviewZ() {
       <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[426px]">
         <div className="flex items-center justify-between">
           <ZortCardTitle รูป="↗">รายได้อื่น รายจ่ายอื่น</ZortCardTitle>
-          <select className="text-[12px] border border-[#ced4da] rounded px-3 h-[34px] bg-white text-[#3e3e3e] w-[190px]" defaultValue="all" aria-label="ชุดกราฟ">
+          <select className="text-[14px] border border-[#adb5bd] rounded px-3 h-[40px] bg-white text-[#3e3e3e] w-[188px]" defaultValue="all" aria-label="ชุดกราฟ">
             <option value="all">รายได้อื่น รายจ่ายอื่น</option>
           </select>
         </div>
