@@ -718,12 +718,14 @@ function DetailInner() {
           {เหมือนZORT && (<>
             {/* 📐 ภาพ ZORT /Sell/Details 9 ธ.ค.: การ์ดเดียวสองคอลัมน์ — ข้อมูลที่อยู่ผู้รับ (ชื่อ · เบอร์ · ที่อยู่) | ข้อมูลการจัดส่งสินค้า (วันส่ง · ช่องทาง · Tracking · ขนาด · น้ำหนัก)
                 ผังเดียวกับการ์ด ข้อมูล/ลูกค้า ด้านบน · ช่องที่คลังเงาไม่เก็บ = ขึ้นว่าไม่ได้เก็บ (ไม่เดา) · คำเตือนที่อยู่/เบอร์ยังโชว์ */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-[6px] pb-2 min-h-[220px]">{/* 9 ธ.ค. ภาพคู่ 11:29: หัวการ์ดนี้ ZORT ห่างขอบบน 17 (ของเรา 29) ⇒ ไม่มี pt + การ์ดซ้าย/ขวาขึ้น 4 */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-[6px] pb-2 min-h-[242px] overflow-hidden">{/* 9 ธ.ค. ภาพคู่ 11:29: หัวการ์ดนี้ ZORT ห่างขอบบน 17 (ของเรา 29) ⇒ ไม่มี pt + การ์ดซ้าย/ขวาขึ้น 4 */}
               <Card title="ข้อมูลที่อยู่ผู้รับ" icon="📄" หัวเยื้อง={54} className="-mt-1">
                 <div className="px-5 py-3">
                   <Field label="ชื่อผู้รับ" value={order.ship_name || 'ใบนี้ไม่มีชื่อผู้รับในคลังเงา'} muted={!order.ship_name} />
                   <Field label="เบอร์โทรศัพท์ผู้รับ" value="คลังเงาไม่ได้เก็บไว้" muted />
                   <Field label="ที่อยู่จัดส่ง" value="คลังเงาไม่ได้เก็บไว้" muted />
+                  {/* 11 ธ.ค. ภาพคู่: คำเตือนนี้เคยเป็นแถวเต็มกว้างใต้สองคอลัมน์ ⇒ การ์ดสูง 278 (ZORT 242) · ย้ายมาใต้คอลัมน์ซ้ายที่สั้นกว่า — ยังโชว์ครบ */}
+                  <p className="text-[12.5px] text-gray-400 italic mt-2">⚠️ <b>ที่อยู่และเบอร์ผู้รับ</b> คลังเงาไม่ได้เก็บไว้โดยตั้งใจ — ดูที่อยู่เต็มได้ที่ ZORT</p>
                 </div>
               </Card>
               <Card title="ข้อมูลการจัดส่งสินค้า" icon="🚚" หัวเยื้อง={40} className="-mt-1">
@@ -735,42 +737,51 @@ function DetailInner() {
                   <Field label="น้ำหนักพัสดุ" value="คลังเงาไม่ได้เก็บไว้" muted />
                 </div>
               </Card>
-              <div className="md:col-span-2 px-5 pb-2">
-                <p className="text-[12.5px] text-gray-400 italic mt-2">⚠️ <b>ที่อยู่และเบอร์ผู้รับ</b> คลังเงาไม่ได้เก็บไว้โดยตั้งใจ — ดูที่อยู่เต็มได้ที่ ZORT</p>
-              </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-[6px] min-h-[328px]">
-              <div className="px-5 py-4">
+              {/* 11 ธ.ค. zrows ZORT: เนื้อคอลัมน์ซ้าย x280–768 (เยื้อง 50) · ขวา x858–1346 · ป้าย 16px สูง 32 · แถว/กล่องห่างกัน 20 */}
+              <div className="pl-[50px] pr-[45px] py-4">
                 <ZortCardTitle รูป="฿">การชำระเงิน</ZortCardTitle>
-                <span className={`inline-block mt-4 px-3 py-0.5 rounded-full text-[13px] ${order.pay_status === 'Paid' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{payTh(order.pay_status)}</span>
+                <span className={`inline-block mt-[18px] h-[32px] leading-[32px] px-[8px] rounded-full text-[16px] ${order.pay_status === 'Paid' ? 'bg-[#cefff1] text-[#1f9070]' : 'bg-amber-50 text-amber-800'}`}>{payTh(order.pay_status)}</span>
                 {/* ภาพ ZORT 9 ธ.ค.: ป้าย "จำนวนเงินที่ชำระ" — รู้แน่เฉพาะใบที่ชำระครบ (= ยอดสุทธิ) · ใบอื่นท่อไม่ส่งยอดที่ชำระแล้ว ⇒ "—" (ไม่รู้ ≠ 0) */}
-                <div className="flex justify-between mt-4 text-[14px] text-[#3e3e3e]"><span>จำนวนเงินที่ชำระ</span><span className="tabular-nums" title={order.pay_status === 'Paid' ? 'ชำระครบ = ยอดสุทธิของใบ' : 'ท่อไม่ส่งยอดที่ชำระแล้วของใบที่ยังชำระไม่ครบ'}>{order.pay_status === 'Paid' ? fmtMoney(order.amount) : '—'}</span></div>
+                <div className="flex justify-between mt-[20px] leading-[23px] text-[16px] text-[#3e3e3e]"><span>จำนวนเงินที่ชำระ</span><span className="tabular-nums" title={order.pay_status === 'Paid' ? 'ชำระครบ = ยอดสุทธิของใบ' : 'ท่อไม่ส่งยอดที่ชำระแล้วของใบที่ยังชำระไม่ครบ'}>{order.pay_status === 'Paid' ? fmtMoney(order.amount) : '—'}</span></div>
                 {/* สลิปที่เราเก็บไว้ = ข้อมูลการชำระที่เรามี (ZORT โชว์รายการชำระในกรอบเขียว) */}
-                <div className="mt-3 border border-[#13af82] rounded-[6px] p-3"><SlipBox docno={order.number} /></div>
+                <div className="mt-[13px] border border-[#21dea8] border-l-[4px] rounded-[4px] px-3 py-[6px]"><SlipBox docno={order.number} /></div>
               </div>
-              <div className="px-5 py-4 space-y-6">
+              <div className="pl-[45px] pr-[50px] py-4 space-y-[20px]">
                 {[['ค่าใช้จ่ายอื่น', 'รายการค่าใช้จ่าย', '+ เพิ่มค่าใช้จ่ายอื่น'], ['รายได้อื่น', 'รายการรายได้', '+ เพิ่มรายได้อื่น']].map(([หัว, ป้าย, ปุ่ม]) => (
                   <div key={หัว}>
                     <ZortCardTitle รูป="▤">{หัว}</ZortCardTitle>
-                    <div className="flex items-center justify-between mt-3 text-[14px] text-[#3e3e3e]">
+                    <div className="flex items-center justify-between mt-[16px] text-[16px] text-[#3e3e3e]">
                       <span>{ป้าย}</span>
-                      <button type="button" disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" className="h-[28px] px-3 border border-[#3e3e3e] rounded-[4px] bg-white text-[12px] cursor-not-allowed">{ปุ่ม}</button>
+                      <button type="button" disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" className="h-[28px] w-[150px] border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed">{ปุ่ม}</button>
                     </div>
-                    <p className="mt-2 h-[34px] grid place-items-center bg-[#f8f9fa] border border-[#e9ecef] rounded text-[13px] text-gray-400" title={`ท่อยังไม่ส่ง${หัว}ของใบ — ขีด = ไม่รู้ ไม่ใช่ไม่มี (ดูที่ ZORT)`}>—</p>
+                    <p className="mt-[18px] h-[38px] grid place-items-center bg-white border border-[#dee2e6] rounded text-[14px] text-[#868e96]" title={`ท่อยังไม่ส่ง${หัว}ของใบ — ขีด = ไม่รู้ ไม่ใช่ไม่มี (ดูที่ ZORT)`}>—</p>
                   </div>
                 ))}
               </div>
             </div>
-            <Card title="การโอนสินค้า" icon="⇄" className="min-h-[132px]">
-              <div className="flex flex-wrap items-center gap-4 px-5 py-3 text-[14px] text-[#3e3e3e]">
-                <span className={`px-3 py-0.5 rounded-full text-[13px] ${order.status === 'Success' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{transferTh(order.status)}</span>
-                <span>คลัง/สาขา <span className="text-[#337ab7]" title={order.warehouse_code ? undefined : 'ท่อไม่ส่งคลังของใบนี้ — ไม่รู้ ไม่ใช่ไม่มีคลัง'}>{order.warehouse_code || '—'}</span></span>
+            <Card title="การโอนสินค้า" icon="⇄" หัวเยื้อง={50} className="min-h-[132px] pb-[19px]">{/* 11 ธ.ค. ภาพคู่: เนื้อการ์ดโอน ZORT เยื้อง 50 ทั้งซ้ายขวา · ป้ายสถานะสูง 30 */}
+              <div className="flex flex-wrap items-center gap-4 px-[50px] pt-[13px] pb-[11px] text-[14px] text-[#3e3e3e]">
+                <span className={`h-[30px] leading-[30px] px-[10px] rounded-full text-[14px] ${order.status === 'Success' ? 'bg-[#cefff1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{transferTh(order.status)}</span>
+                <span>{order.status === 'Success' ? 'โอนออกจาก' : 'คลัง/สาขา'} <span className="text-[#337ab7]" title={order.warehouse_code ? undefined : 'ท่อไม่ส่งคลังของใบนี้ — ไม่รู้ ไม่ใช่ไม่มีคลัง'}>{order.warehouse_code || '—'}</span></span>
                 {order.status !== 'Success' && <span className="ml-auto flex gap-2">
                   {['⇄ โอนสินค้าบางส่วน', '⇄ โอนสินค้าออกจากคลัง'].map((t, i) => (
                     <button key={t} type="button" disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" className={`h-[28px] px-3 rounded-[4px] text-[12px] cursor-not-allowed ${i ? 'bg-[#4165ed] text-white' : 'border border-[#3e3e3e] bg-white'}`}>{t}</button>
                   ))}
                 </span>}{/* ภาพ ZORT 9 ธ.ค.: ใบที่โอนสำเร็จแล้วไม่มีปุ่มโอน */}
               </div>
+              {/* 📐 ภาพ ZORT 11 ธ.ค.: ใบที่โอนสำเร็จมีกรอบเขียว "โอนสินค้าแล้ว" สูง 106 (ขอบซ้ายหนา) + แถบเทา 52 "โอนออกจาก : คลัง (วันที่)" + ปุ่มพิมพ์
+                    วันที่โอนท่อไม่ส่ง ⇒ ไม่ใส่ (ไม่เดา) · ปุ่มพิมพ์เป็นของ ZORT ⇒ ปิด */}
+              {order.status === 'Success' && (
+                <div className="mx-[50px] mt-[3px] h-[106px] border border-[#21dea8] border-l-[4px] rounded-[4px] px-[13px] pt-[11px]">
+                  <h3 className="text-[14px] font-medium text-[#3e3e3e] leading-[17px]">โอนสินค้าแล้ว</h3>
+                  <div className="mt-[12px] h-[52px] bg-[#e8ecef] flex items-center justify-between pl-[8px] pr-[8px] text-[14px] font-medium text-[#3e3e3e]">
+                    <span title="วันที่โอนท่อไม่ส่งมา — ดูที่ ZORT">โอนออกจาก : {order.warehouse_code || '—'}</span>
+                    <button type="button" disabled title="ใบโอนพิมพ์ที่ ZORT — จอนี้ทำไม่ได้" className="h-[28px] px-[10px] border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">🖨 พิมพ์</button>
+                  </div>
+                </div>
+              )}
             </Card>
             <Card title="พูดคุย" icon="💬" หัวเยื้อง={293} className="min-h-[239px] !mt-[90px]">{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 สูง 239 · 9 ธ.ค.: เนื้อเยื้องเข้า 290 (ปุ่มเพิ่มคน · เส้นคั่น 600 · รูปผู้ใช้ + กล่องข้อความ 538×52) */}
               <div className="pl-[290px] pr-5 pb-5 -mt-[4px]">
@@ -865,7 +876,8 @@ function DetailInner() {
             </span>
           </p>
 
-          <div className="pt-1">
+          {/* 11 ธ.ค. ภาพคู่: ZORT ไม่มีแถวปุ่มใต้การ์ดพูดคุย (ใต้การ์ดว่าง 220 ถึงท้ายจอ) ⇒ โหมด ZORT ให้ปุ่มกลับลอยในช่องว่างนั้น ไม่ดันจอให้ยาวขึ้น */}
+          <div className={เหมือนZORT ? 'h-0 !mt-[33px]' : 'pt-1'}>
             <Link
               href={backHref}
               className="inline-block text-[12.5px] font-semibold text-white rounded-full px-5 py-2"
