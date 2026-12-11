@@ -64,49 +64,53 @@ function เนื้อ() {
   if ((กลุ่ม === 'marketplace' || กลุ่ม === 'website') && sp.get('edit') === '1') {
     const แพลต = ชื่อ === 'TikTok Shop' ? 'Tiktok Shop' : ชื่อ || '—'
     const Zn = ป้ายชื่อ
-    type แถว = [ชนิด: 'ck' | 'rd' | 'sel' | 'in' | 'h' | 'txt' | 'sub', ระดับ: number, ข้อความ?: string, ป้ายขวา?: string]
+    /* 11 ธ.ค. (ส้ม-ZORT/OpenBot): ระยะ/เยื้องวัดจากจอ ZORT สด (ตำแหน่งบนของแต่ละแถว) · [ชนิด, เยื้องpx, ข้อความ, ป้ายขวา, ระยะบนpx]
+       ความสูงแถว: ป้าย 23 · หัวข้อ h3 18 · กล่องเลือก 40 · ข้อความเล็ก 20 */
+    type แถว = [ชนิด: 'ck' | 'rd' | 'sel' | 'in' | 'h' | 'txt' | 'sub' | 'note', เยื้อง: number, ข้อความ?: string, ป้ายขวา?: string, บน?: number]
     const ป้ายอ้างอิง = `อ้างอิงสถานะรายการจาก ${Zn}`
     const การ์ดสินค้า: แถว[] = [
-      ['ck', 0, `อัพเดทข้อมูลสินค้าไปยัง (${Zn})`], ['ck', 0, `อัพเดทจำนวนสินค้าไปยัง (${Zn})`],
-      ['txt', 1, `คลังสินค้า/สาขา (${แพลต})`, 'แรก'], ['txt', 1, '• —'],
-      ['sub', 1, 'เลือกประเภทจำนวนที่ต้องการอัพเดท'], ['sel', 1],
-      ['sub', 1, 'เลือกคลัง/สาขาที่ต้องการอัพเดทจำนวนสินค้าคงเหลือ'], ['sel', 1],
+      ['ck', 0, `อัพเดทข้อมูลสินค้าไปยัง (${Zn})`, '', 20], ['ck', 0, `อัพเดทจำนวนสินค้าไปยัง (${Zn})`, '', 4],
+      ['txt', 30, `คลังสินค้า/สาขา (${แพลต})`, '', 12], ['txt', 30, '• —', '', 0],
+      ['sub', 30, 'เลือกประเภทจำนวนที่ต้องการอัพเดท', '', 19], ['sel', 30, '', '', 4],
+      ['sub', 30, 'เลือกคลัง/สาขาที่ต้องการอัพเดทจำนวนสินค้าคงเหลือ', '', 20], ['sel', 30, '', '', 0],
     ]
     const การ์ดขาย: แถว[] = [
-      ['ck', 0, `นำเข้ารายการขายจาก ${Zn} ไป ZORT`], ['rd', 1, 'นำเข้ารายการทั้งหมด'], ['rd', 1, 'นำเข้ารายการที่ชำระเงินและรายการ COD'],
-      ['h', 1, 'ประเภทภาษี'], ['sel', 1], ['ck', 1, 'ค่าส่งรวมภาษีมูลค่าเพิ่ม'], ['h', 1, 'ชื่อสินค้า'], ['sel', 1],
-      ['h', 0, 'ตั้งค่าสถานะรายการทั่วไป (รายการขายที่ร้านค้าจัดส่งสินค้าเอง)', ป้ายอ้างอิง],
-      ['rd', 0, 'ตั้งค่าเป็น รอโอนสินค้า'], ['rd', 0, 'ตั้งค่าเป็น โอนสินค้าออกจากคลังสินค้า'], ['rd', 0, 'ตั้งค่าเป็น อัตโนมัติ'], ['sel', 1],
-      ['h', 1, 'ตั้งค่าคลัง/สาขาของรายการถูกยกเลิก'], ['txt', 1, '(เฉพาะรายการที่ตั้งค่าสถานะอัตโนมัติเท่านั้น)'],
-      ['rd', 1, 'ตั้งค่าเป็น ยกเลิกรายการ'], ['rd', 1, 'ตั้งค่าให้ สร้างรายการรับคืนสินค้า'],
-      ['rd', 2, 'กำหนดให้สถานะหลังจากสร้างรายการ “รอโอนสินค้า”'], ['rd', 2, 'กำหนดให้สถานะหลังจากสร้างรายการ “สำเร็จ” (โอนสินค้าเข้าคลังทันที)'], ['sel', 2],
-      ['h', 0, 'ตั้งค่าสถานะการชำระเงิน', ป้ายอ้างอิง],
-      ['rd', 0, 'ตั้งค่าเป็น รอชำระ'], ['rd', 0, 'ตั้งค่าเป็น ชำระครบ'], ['rd', 0, 'ตั้งค่าเป็น อัตโนมัติ'],
-      ['rd', 1, `ดึงข้อมูลช่องทางการชำระเงินจาก ${แพลต}`], ['rd', 1, 'กำหนดช่องทางการชำระเงิน'], ['in', 1],
-      ['h', 0, 'ตั้งค่าสถานะการเงิน'], ['ck', 0, 'อัพเดทคอมมิชชั่น และค่าใช้จ่ายต่างๆ'],
+      ['ck', 0, `นำเข้ารายการขายจาก ${Zn} ไป ZORT`, '', 20], ['rd', 30, 'นำเข้ารายการทั้งหมด', '', 4], ['rd', 30, 'นำเข้ารายการที่ชำระเงินและรายการ COD', '', 4],
+      ['h', 30, 'ประเภทภาษี', '', 12], ['sel', 30, '', '', 12], ['ck', 30, 'ค่าส่งรวมภาษีมูลค่าเพิ่ม', 'เฉพาะรายการที่มีภาษีมูลค่าเพิ่ม', 8],
+      ['h', 30, 'ชื่อสินค้า', '', 23], ['sel', 30, '', '', 12],
+      ['h', 0, 'ตั้งค่าสถานะรายการทั่วไป (รายการขายที่ร้านค้าจัดส่งสินค้าเอง)', ป้ายอ้างอิง, 30],
+      ['rd', 0, 'ตั้งค่าเป็น รอโอนสินค้า', '', 12], ['rd', 0, 'ตั้งค่าเป็น โอนทันทีจากคลังสินค้า', '', 3], ['rd', 0, 'ตั้งค่าเป็น อัตโนมัติ', '', 4], ['sel', 25, '', '', 4],
+      ['h', 25, 'ตั้งค่าคลัง/สาขาของรายการถูกยกเลิก', '', 20], ['note', 25, '(เฉพาะรายการที่ตั้งค่าสถานะอัตโนมัติเท่านั้น)', '', 5],
+      ['rd', 25, 'ตั้งค่าเป็น ยกเลิกรายการ', '', 10], ['rd', 25, 'ตั้งค่าให้ สร้างรายการรับคืนสินค้า', '', 4],
+      ['rd', 50, 'กำหนดให้สถานะหลังจากสร้างรายการ “รอโอนสินค้า”', '', 4], ['rd', 50, 'กำหนดให้สถานะหลังจากสร้างรายการ “สำเร็จ” (โอนสินค้าเข้าคลังทันที)', '', 5], ['sel', 50, '', '', 4],
+      ['h', 0, 'ตั้งค่าสถานะการชำระเงิน', ป้ายอ้างอิง, 50],
+      ['rd', 0, 'ตั้งค่าเป็น รอชำระ', '', 10], ['rd', 0, 'ตั้งค่าเป็น ชำระครบ', '', 3], ['rd', 0, 'ตั้งค่าเป็น อัตโนมัติ', '', 4],
+      ['rd', 25, `ดึงข้อมูลช่องทางการชำระเงินจาก ${แพลต}`, '', 4], ['rd', 25, 'กำหนดช่องทางการชำระเงิน', '', 4], ['in', 50, '', '', 4],
+      ['h', 0, 'ตั้งค่าสถานะการเงิน', '', 42], ['ck', 0, 'อัพเดทคอมมิชชั่น และค่าใช้จ่ายต่างๆ', '', 11],
       /* ตรวจ 07:06 P3: หัวข้อโอนเงินจาก Marketplace ไม่ขึ้นกับเว็บไซต์ (จอ ZORT ของกลุ่มเว็บไซต์ยังไม่ได้ถ่ายเทียบ) */
-      ...(กลุ่ม === 'marketplace' ? [['h', 0, 'ตั้งค่าข้อมูลการโอนเงินจาก Marketplace'], ['ck', 0, 'นำเข้าข้อมูลการโอนเงินอัตโนมัติ']] as แถว[] : []),
-      ['h', 0, 'ตั้งค่าข้อมูลลูกค้า'], ['rd', 0, `ดึงข้อมูลลูกค้าจาก ${แพลต}`], ['rd', 0, 'กำหนดข้อมูลลูกค้าเอง'],
-      ...(ชื่อ === 'TikTok Shop' ? [['h', 0, 'ตั้งค่าการนำเข้ารายการขาย'], ['ck', 0, 'อนุญาตให้นำเข้ารายการขายจากตัวแทนที่ทำการขอสินค้าตัวอย่าง']] as แถว[] : []),
+      ...(กลุ่ม === 'marketplace' ? [['h', 0, 'ตั้งค่าข้อมูลการโอนเงินจาก Marketplace', '', 34], ['ck', 0, 'นำเข้าข้อมูลการโอนเงินอัตโนมัติ', '', 12]] as แถว[] : []),
+      ['h', 0, 'ตั้งค่าข้อมูลลูกค้า', '', 34], ['rd', 0, `ดึงข้อมูลลูกค้าจาก ${แพลต}`, '', 11], ['rd', 0, 'กำหนดข้อมูลลูกค้าเอง', '', 4],
+      ...(ชื่อ === 'TikTok Shop' ? [['h', 0, 'ตั้งค่าการนำเข้ารายการขาย', '', 34], ['ck', 0, 'อนุญาตให้นำเข้ารายการขายจากตัวแทนที่ทำการขอสินค้าตัวอย่าง', '', 12]] as แถว[] : []),
     ]
-    const วาด = (rows: แถว[], key: string) => rows.map(([ชนิด, ระดับ, ข้อความ, ขวา], i) => {
-      const pl = { paddingLeft: ระดับ * 30 }
+    const วาด = (rows: แถว[], key: string) => rows.map(([ชนิด, เยื้อง, ข้อความ, ขวา, บน = 0], i) => {
+      const st = { paddingLeft: เยื้อง, marginTop: บน }
       if (ชนิด === 'h') return (
-        <div key={`${key}${i}`} style={pl} className={`relative flex items-center ${ระดับ ? 'mt-[12px]' : 'mt-[27px]'} min-h-[27px] font-['Kanit',sans-serif] text-[15px] font-medium text-[#3e3e3e]`}>
-          <span>{ข้อความ}</span>{ขวา && <span className="absolute left-[572px] top-[30px] px-[10px] h-[34px] inline-flex items-center rounded-[6px] bg-[#e0e7fd] text-[#4165ed] text-[15px] font-normal">{ขวา}</span>}
+        <div key={`${key}${i}`} style={st} className="relative h-[18px] leading-[18px] text-[16px] font-semibold text-[#3e3e3e]">{/* 11 ธ.ค. สไตล์สด ZORT: h3 Boon 16/600 สูง 18 */}
+          <span>{ข้อความ}</span>{ขวา && <span className="absolute left-[563px] top-[30px] px-[12px] h-[39px] inline-flex items-center rounded-[6px] bg-[#ecebff] text-[#6561e2] text-[16px] font-normal">{ขวา}</span>}
         </div>)
-      if (ชนิด === 'sel') return <div key={`${key}${i}`} style={pl} className="py-[6px]"><select disabled title={เหตุ} className="w-[200px] h-[34px] px-[10px] border border-[#ced4da] rounded-[4px] bg-white text-[13px] text-[#868e96] cursor-not-allowed"><option>—</option></select></div>
-      if (ชนิด === 'in') return <div key={`${key}${i}`} style={pl} className="py-[6px]"><input disabled title={เหตุ} value="—" readOnly className="w-[185px] h-[38px] px-[10px] border border-[#ced4da] rounded-[4px] bg-white text-[13px] text-[#868e96] cursor-not-allowed" /></div>
-      if (ชนิด === 'txt' || ชนิด === 'sub') return <p key={`${key}${i}`} style={pl} className={`min-h-[24px] font-['Kanit',sans-serif] ${ชนิด === 'sub' ? 'mt-[17px] text-[14px] text-[#3e3e3e]' : `text-[14px] text-[#868e96] ${ขวา === 'แรก' ? 'mt-[9px]' : ''}`}`}>{ข้อความ}</p>
+      if (ชนิด === 'sel') return <div key={`${key}${i}`} style={st} className="h-[40px]"><select disabled title={เหตุ} className="w-[200px] h-[40px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#868e96] cursor-not-allowed"><option>—</option></select></div>
+      if (ชนิด === 'in') return <div key={`${key}${i}`} style={st} className="h-[40px]"><input disabled title={เหตุ} value="—" readOnly className="w-[186px] h-[40px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#868e96] cursor-not-allowed" /></div>
+      if (ชนิด === 'note') return <p key={`${key}${i}`} style={st} className="h-[20px] leading-[20px] text-[14px] text-[#737373]">{ข้อความ}</p>
+      if (ชนิด === 'txt' || ชนิด === 'sub') return <p key={`${key}${i}`} style={st} className={`h-[23px] leading-[23px] text-[16px] text-[#3e3e3e] ${ชนิด === 'sub' ? 'font-medium' : ''}`}>{ข้อความ}</p>
       return (
-        <label key={`${key}${i}`} style={pl} className="flex items-center gap-[10px] h-[27px] font-['Kanit',sans-serif] text-[15px] text-[#3e3e3e] cursor-not-allowed" title={เหตุ}>
-          <input type={ชนิด === 'ck' ? 'checkbox' : 'radio'} disabled className="w-[13px] h-[13px]" />{ข้อความ}
+        <label key={`${key}${i}`} style={st} className={`flex items-center ${เยื้อง === 50 ? 'gap-[4px]' : 'gap-[12px]'} h-[23px] leading-[23px] text-[16px] font-medium text-[#3e3e3e] cursor-not-allowed`} title={เหตุ}>{/* ZORT: วิทยุชั้นที่ 2 ป้ายห่างวง 4px */}
+          <input type={ชนิด === 'ck' ? 'checkbox' : 'radio'} disabled className="w-[13px] h-[13px] shrink-0" /><span>{ข้อความ}{ขวา && <span className="ml-[5px] text-[14px] font-medium text-[#868e96]">{ขวา}</span>}</span>
         </label>)
     })
     const หัวการ์ด = (t: string) => (
-      <div className="flex items-center gap-[10px] mb-[18px]">
+      <div className="flex items-center gap-[10px] h-[30px]">
         <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] grid place-items-center"><ไอคอนZ k="▤" size={15} color="#4165ed" /></span>
-        <span className="text-[20px] font-semibold text-[#3e3e3e]">{t}</span>
+        <span className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#333]">{t}</span>
       </div>)
     return (
       <div className="pt-[22px] pl-[24px] pr-[30px] pb-[26px]">
@@ -117,11 +121,11 @@ function เนื้อ() {
         {/* ตรวจ 07:06 P3: คำเตือนไม่พบ/อ่านไม่ได้อยู่บนสุด (หน้ายาวเกือบ 2,500px ใต้ปุ่มบันทึกไม่มีใครเห็น) */}
         {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
         {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}
-        <div className="mt-[11px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center text-[16px] font-semibold text-[#3e3e3e]">({Zn})</div>
-        <p className="mt-[22px] rounded-[6px] bg-[#fff4e5] px-[20px] py-[14px] text-[14px] text-[#e8590c]">หมายเหตุ : —</p>
-        <p className="mt-[24px] text-[24px] font-semibold text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
-        <div className="mt-[22px] bg-white rounded-[6px] px-[31px] pt-[22px] pb-[24px] min-h-[370px]">{หัวการ์ด('รายการสินค้าอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดสินค้า, 'p')}</div></div>
-        <div className="mt-[20px] bg-white rounded-[6px] px-[31px] pt-[22px] pb-[34px] min-h-[1441px]">{หัวการ์ด('รายการขายอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดขาย, 's')}</div></div>
+        <div className="mt-[11px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">({Zn})</div>{/* 11 ธ.ค. สไตล์สด ZORT /Integration/Edit: แถบชื่อ Kanit 20/500 · หมายเหตุ Boon 16/400 #ff8181 · หัวข้อ Kanit 30/500 */}
+        <p className="mt-[22px] rounded-[6px] bg-[#fff4e5] px-[20px] py-[16px] text-[16px] text-[#ff8181]">หมายเหตุ : —</p>
+        <p className="mt-[19px] font-['Kanit',sans-serif] text-[30px] leading-[30px] font-medium text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
+        <div className="relative mt-[27px] bg-white rounded-[6px] px-[31px] pt-[21px] pb-[24px] min-h-[363px]">{/* ช่องภาพประกอบด้านขวาแบบ ZORT (400×250 ฟ้าอ่อน · ไม่ใช้ภาพของ ZORT) */}<div aria-hidden className="hidden xl:block absolute left-[598px] top-[21px] w-[400px] h-[250px] bg-[#ebf6ff]" />{หัวการ์ด('รายการสินค้าอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดสินค้า, 'p')}</div></div>
+        <div className="mt-[20px] bg-white rounded-[6px] px-[31px] pt-[22px] pb-[34px] min-h-[1447px]">{หัวการ์ด('รายการขายอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดขาย, 's')}</div></div>
         <div className="mt-[20px] bg-white rounded-[6px] h-[41px]" />
         <button type="button" disabled title={เหตุ} className="mt-[20px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
       </div>
