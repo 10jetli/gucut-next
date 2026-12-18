@@ -33,17 +33,18 @@ export interface ZortKpi {
 const COLS: Record<number, string> = { 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-2 lg:grid-cols-4' }
 
 /** `ขนาดเลข` — ZORT ใช้ไม่เท่ากันต่อจอ: รายละเอียดสินค้า/คลัง 30 · รายละเอียดหมวด 20 (วัด DOM 19 ต.ค. 2569) */
-export default function ZortKpiCards({ items, ขนาดเลข = 30 }: { items: ZortKpi[]; ขนาดเลข?: 20 | 24 | 30 }) {
+/** `ชิดเลข` — จอรายละเอียดสินค้าเป็นชุด ZORT: การ์ดเตี้ยกว่า 5px (เลขชิดป้าย · ภาพ bdt 19 ธ.ค.) · ไม่ใส่ = เท่าเดิม */
+export default function ZortKpiCards({ items, ขนาดเลข = 30, ชิดเลข = false }: { items: ZortKpi[]; ขนาดเลข?: 20 | 24 | 30; ชิดเลข?: boolean }) {
   const เลข = ขนาดเลข === 20 ? 'text-[20px] leading-[20px]' : ขนาดเลข === 24 ? 'text-[24px] leading-[24px]' : 'text-[30px] leading-[30px]'
   return (
     <div className={`grid grid-cols-1 ${COLS[items.length] ?? 'sm:grid-cols-3'} gap-[30px]`}>
       {items.map(({ ป้าย, วง, สี, รูป, ค่า, ว่าง, เหตุ, ค่าเป็นข้อความ, ใต้, ขนาดรูป }) => (
-        <div key={ป้าย} className="relative bg-white rounded-[6px] p-5 flex items-center justify-between gap-3" title={เหตุ || undefined}>
+        <div key={ป้าย} className={`relative bg-white rounded-[6px] ${ชิดเลข ? 'px-5 pt-[18px] pb-5' : 'p-5'} flex items-center justify-between gap-3`} title={เหตุ || undefined}>
           {/* 📏 ภาพ ZORT /Product/CategoryDetail 7 ธ.ค. 23:34: จอเลข 20 วงเล็กกว่า (46) และเว้นซ้าย 27 */}<span aria-hidden className={`${ขนาดเลข === 20 ? 'w-[46px] h-[46px] ml-[7px] my-px' : 'w-12 h-12'} rounded-full grid place-items-center text-[22px] font-semibold shrink-0`} style={{ background: วง, color: สี }}><ไอคอนZ k={รูป} size={ขนาดรูป} /></span>
           <div className="text-right min-w-0">
             {/* ป้าย Boon 14/500 — วัด DOM 19 ต.ค. 2569 ทั้ง /Product/Details กับ /Warehouse/Details (เดิม h2 รับ Kanit มาจากหัวเรื่อง) */}
             <h2 className="font-['Boon',sans-serif] text-[14px] font-medium text-[#3e3e3e] m-0">{ป้าย}</h2>
-            <p className={`${ค่าเป็นข้อความ ? "font-['Kanit',sans-serif] font-normal" : "font-['Lato',sans-serif] font-semibold"} ${เลข} mt-1 m-0 break-words`} style={{ color: ว่าง ? '#ced4da' : สี }}>{ค่า}</p>
+            <p className={`${ค่าเป็นข้อความ ? "font-['Kanit',sans-serif] font-normal" : "font-['Lato',sans-serif] font-semibold"} ${เลข} ${ชิดเลข ? 'mt-0' : 'mt-1'} m-0 break-words`} style={{ color: ว่าง ? '#ced4da' : สี }}>{ค่า}</p>
             {/* วางในช่องในล่าง 20 ของการ์ด (absolute) — การ์ดสามใบอยู่แถวเดียวกัน ถ้าดันความสูงใบหนึ่ง ทั้งแถวสูงตาม
                 (preview fba4a278: ป้ายสามบรรทัดดันจอลง ~60 · พิกเซล 22.7 → 32.9) ⇒ ต้องสั้นบรรทัดเดียว */}
             {ใต้ && <p className="absolute right-5 bottom-[3px] text-[11.5px] leading-[15px] text-[#868e96] m-0 whitespace-nowrap">{ใต้}</p>}

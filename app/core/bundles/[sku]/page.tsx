@@ -29,7 +29,7 @@
 //    (รอบมาจากท่อ `stockExpectedEveryHours` — แยกเป็นงาน bundle-stock-sync แล้ว 19 ก.ย. 2569)
 //    ⇒ ตรรกะอยู่ที่ lib/recipe-fresh.ts ที่เดียว มีเทสคุมการสลับสามค่านี้
 import { SHARE_LINK_Z } from '@/components/zort/headBtn'
-import { IconEdit, IconTrash, IconPrint, IconShare } from '@/components/zort/ButtonIcons'
+import { IconEditBox, IconTrash, IconPrint, IconShare } from '@/components/zort/ButtonIcons'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { SALE_STATUS, zortWord } from '@/lib/zort-words'
 import { monthlySeries, sumMonth, salesComplete, monthLabel, lastSaleDate } from '@/lib/bundle-sales'
@@ -381,7 +381,7 @@ export default function BundleDetailPage() {
                 บน production แล้ว ยืนยันด้วยตัวควบคุมลบ `updatebundlezzz=1` ที่ตอบ fallthrough
                 ⚠️ ปุ่มลบยังชี้ `/core/soon/` อยู่โดยตั้งใจ — จอลบยังไม่ได้ทำ (คนละใบ) */}
             {/* โหมดเหมือน ZORT: ไอคอนหน้าคำแบบ ZORT (ดินสอ · ถังขยะ · เครื่องพิมพ์) */}
-            <Link href={`/core/bundles/${encodeURIComponent(sku)}/edit`} className={`${ปุ่มZ} inline-flex items-center gap-1 ${เหมือนZORT ? 'w-[71px] justify-center whitespace-nowrap !px-0' : ''}`}>{เหมือนZORT && <IconEdit />}แก้ไข</Link>
+            <Link href={`/core/bundles/${encodeURIComponent(sku)}/edit`} className={`${ปุ่มZ} inline-flex items-center gap-1 ${เหมือนZORT ? 'w-[71px] justify-center whitespace-nowrap !px-0' : ''}`}>{เหมือนZORT && <IconEditBox />}แก้ไข</Link>
             <Link href="/core/soon/bundle-delete" className={`${ปุ่มลบZ} inline-flex items-center gap-1 ${เหมือนZORT ? 'w-[67px] justify-center whitespace-nowrap !px-0' : ''}`}>{เหมือนZORT && <IconTrash />}ลบ</Link>
 
             <span className="relative">
@@ -426,7 +426,7 @@ export default function BundleDetailPage() {
             <>
               {/* 🧩 ใช้การ์ดร่วม ZortKpiCards (เดิมเขียนซ้ำในจอนี้ — กฎข้อ 5) ⇒ ได้ไอคอนเส้นวาดเองชุดเดียวกับจอสินค้า/หมวด/คลัง */}
               <div className="mt-3">
-                <ZortKpiCards items={([
+                <ZortKpiCards ชิดเลข items={([
                   /* ⚖️ CEO ใบ 1208-225130 (เอา ข): จอ ZORT ขึ้น N/A ให้สินค้าเป็นชุด ⇒ การ์ดโชว์ N/A ตาม ZORT
                      ค่าที่เราคำนวณจาก API ไม่ลบ — ย้ายไป ⓘ ท้ายจอ (พับที่มาการ์ด) + ชี้เมาส์ที่การ์ด */
                   ['สินค้าคงเหลือ', '#ebf6ff', '#2f8dde', '▦', 'N/A'],
@@ -438,7 +438,7 @@ export default function BundleDetailPage() {
                   /* 7 ธ.ค.: ภาพ ZORT ที่ปล่อย POST อ่านรายงาน (CEO ใบ 1207-060047) มีค่าการ์ดแล้ว ⇒ ถอดโซน POST */
                   ค่า }))} />
               </div>
-              {/* CEO 1208-225130: ที่มาการ์ด (รวมคำเตือนพร้อมขาย 0) ไปอยู่ ⓘ ท้ายจอเสมอ */}<div aria-hidden className="h-[13px]" />{/* ภาพ ZORT 8 ธ.ค. 23:28: การ์ด→กล่องข้อมูลชุด ห่าง 30 (เดิมบรรทัดพับกินที่นี้) */}
+              {/* CEO 1208-225130: ที่มาการ์ด (รวมคำเตือนพร้อมขาย 0) ไปอยู่ ⓘ ท้ายจอเสมอ */}<div aria-hidden className="h-[19px]" />{/* 19 ธ.ค. การ์ด ชิดเลข เตี้ยลง 6 ⇒ เว้นเพิ่ม 6 กล่องข้อมูลอยู่ที่เดิม */}{/* ภาพ ZORT 8 ธ.ค. 23:28: การ์ด→กล่องข้อมูลชุด ห่าง 30 (เดิมบรรทัดพับกินที่นี้) */}
             </>
           )}
           {!เหมือนZORT && <div className="flex flex-wrap gap-3 mt-3">
@@ -511,7 +511,7 @@ export default function BundleDetailPage() {
               <div className="min-w-0">
                 <div className="flex gap-4">
                   <div className="min-w-0 flex-1">
-                    <h1 className={`${ZORT_INFO_NAME} -mt-[5px] mb-[28px] pl-[3px] flex flex-wrap items-center gap-0`}>
+                    <h1 className={`${ZORT_INFO_NAME} mt-0 mb-[25px] pl-[3px] flex flex-wrap items-center gap-0`}>
                       {bundle.name || sku}
                       <span className={`font-['Kanit',sans-serif] text-[16px] font-medium rounded-[24px] px-3 leading-[24px] relative top-[3px] ${
                         bundle.active === false ? 'text-gray-600 bg-gray-100' : 'text-[#1f9070] bg-[#ceFFF1]'
@@ -651,7 +651,7 @@ export default function BundleDetailPage() {
               : <BtnGhost onClick={loadWarehouses} disabled={wh === null && !whErr}>ถาม ZORT อีกครั้ง</BtnGhost>}
           </div>
           {/* ⚖️ CEO 1208-225130: จอ ZORT ขึ้น 'ไม่มีข้อมูล' ⇒ โชว์ตาม ZORT · ตาราง+คำเตือนเดิมทั้งก้อนย้ายเข้า ⓘ (ไม่ลบ) */}
-          {เหมือนZORT && <p className="text-center font-['Boon',sans-serif] text-[14px] text-[#3e3e3e] mt-[14px] mb-0">ไม่มีข้อมูล</p>}
+          {เหมือนZORT && <p className="text-center font-['Kanit',sans-serif] font-medium text-[15px] text-[#3e3e3e] mt-[15px] mb-0">ไม่มีข้อมูล</p>}{/* 19 ธ.ค. ภาพ bdt: ZORT ตัวหนากว่า Kanit ~15 */}
           <ZortLookFold tone="gray" ซ่อนได้ สรุป="ⓘ คงเหลือรายคลังจาก ZORT API (จอ ZORT ขึ้น ไม่มีข้อมูล)">
           {whErr && <ErrorBox title="ถามคงเหลือรายคลังไม่ได้">{whErr}</ErrorBox>}
           <TableWrap>
