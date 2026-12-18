@@ -568,14 +568,14 @@ export default function CoreContactsPage() {
                       <td className={TD}>
                         {/* ✅ 8 ก.ย. 2569: มีหน้าปลายทางแล้ว (/core/customers/detail + เส้น ?customer=)
                             ⇒ ทำเป็นลิงก์ตาม ZORT (ชื่อ → ContactDetail) · สีฟ้า = สัญญาว่ากดได้ ตอนนี้จริงแล้ว */}
-                        {เหมือนZORT && r.favorite === true && <span className="text-[#ffc107] mr-1" title="รายการโปรด (ZORT)" aria-label="รายการโปรด">★</span>}
+                        {เหมือนZORT && r.favorite === true && <svg width="16" height="16" viewBox="0 0 16 16" className="inline-block align-[-2px] mr-[3px]" role="img" aria-label="รายการโปรด"><title>รายการโปรด (ZORT)</title><polygon points="8,0.8 10.1,5.6 15.2,5.9 11.3,9.3 12.5,14.6 8,11.8 3.5,14.6 4.7,9.3 0.8,5.9 5.9,5.6" fill="#fefe00" stroke="#363613" strokeWidth="1" strokeLinejoin="round" /></svg>}{/* 19 ธ.ค. 05:00 ภาพคู่ /Contact/list: ZORT ดาวเหลือง #fefe00 ขอบเข้ม 15px (เดิม ★ ตัวอักษรเล็ก #ffc107) */}
                         {r.name ? (
                           <Link href={`/core/customers/detail?name=${encodeURIComponent(r.name)}`}
                             className={ROW_LINK}>{r.name}</Link>
                         ) : <span className="text-gray-800">{DASH}</span>}
                         {/* ZORT ต่อท้ายชื่อสาขาในวงเล็บ — ค่าที่ได้มาบางแถวเป็นรหัสดิบ ("1")
                             แสดงตามที่ต้นทางให้มา ไม่แต่งเอง แล้วอธิบายไว้ท้ายตาราง */}
-                        {r.branchName && <span className="text-gray-400"> ({r.branchName})</span>}
+                        {r.branchName && <span className={เหมือนZORT ? 'text-[12px] text-[#3e3e3e]' /* 19 ธ.ค. ภาพคู่: ZORT วงเล็บสาขา 12px สีเข้ม */ : 'text-gray-400'}> ({r.branchName})</span>}
                         {/* 📐 โหมด ZORT (ภาพ /Contact/list 6 ธ.ค.): ใต้ชื่อมีไอคอนช่องทางโซเชียล + ชื่อ (เทาเล็ก)
                             ท่อส่งแค่ true/false ไม่ส่งชื่อบัญชี ⇒ แสดงไอคอน + ชื่อผู้ติดต่อ · null = ไม่แสดง (ยังไม่ซิงก์ ไม่ใช่ไม่มี) */}
                         {เหมือนZORT && r.social && (r.social.line || r.social.facebook || r.social.instagram) && (
