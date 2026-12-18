@@ -29,6 +29,9 @@ interface ZortBundle {
   sellprice: string | number | null
   sell_vat_status: string | number | null
   active: boolean | null
+  /** ท่อขึ้น 18 ธ.ค. (b28ac8c7) ส่งที่ระดับบน · `null` = ZORT ว่างจริง · `undefined` = ท่อเก่า (ไม่รู้) — ดูอย่างเดียว */
+  unittext?: string | null
+  barcode?: string | null
 }
 /** คำตอบของ `?zortbundle=` — **วัดจากของจริงแล้ว ไม่ใช่เดาจากจดหมาย** (12 ต.ค. 2569)
  *  วัดซ้ำ: `python3 -c` ยิง `gucut.com/api/core?zortbundle=00023-24NW` พร้อมหัว `x-admin-key`
@@ -142,6 +145,8 @@ export default function EditBundlePage() {
         sellprice: b.sellprice ?? null,
         sell_vat_status: b.sell_vat_status ?? null,
         active: b.active ?? null,
+        unittext: b.unittext === undefined ? undefined : (b.unittext ?? null),
+        barcode: b.barcode === undefined ? undefined : (b.barcode ?? null),
       })
       setOrig(f); setFields(f)
     } catch (e) {
@@ -251,8 +256,8 @@ export default function EditBundlePage() {
             {แถว('รหัสสินค้า', <input value={sku} disabled title="รหัสสินค้าแก้จากจอนี้ไม่ได้" className={`${ช่อง} disabled:!bg-white`} />)}
             {แถว(<>ชื่อสินค้า <span className="text-red-500">*</span></>, <input value={fields.name} disabled={!แก้ได้} maxLength={200} onChange={(e) => setFields((v) => ({ ...v, name: e.target.value }))} className={ช่อง} />)}
             {แถว('ราคาขาย', <input value={เหมือนZORT && fields.price === orig.price && /^\d+(\.\d+)?$/.test(fields.price) ? (เลขหรือไม่รู้(fields.price) ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) : fields.price} disabled={!แก้ได้} inputMode="decimal" onChange={(e) => setFields((v) => ({ ...v, price: e.target.value.replace(/,/g, '') }))} className={`${ช่อง} !max-w-[152px]`} />)}
-            {แถว('หน่วย', <input disabled title="API ไม่ส่งหน่วยของชุด — แก้จากจอนี้ไม่ได้" className={ช่อง} />)}
-            {แถว('รหัสคิวอาร์โค้ดและบาร์โค้ด', <><input disabled title="API ไม่ส่งรหัสบาร์โค้ดของชุด — แก้จากจอนี้ไม่ได้" className={ช่อง} /><span className="block text-[16px] leading-[23px] mt-[4px] text-[#337ab7] cursor-not-allowed" title="API ไม่ให้แก้รหัสบาร์โค้ดของชุด">คัดลอกจากรหัสสินค้า</span></>)}
+            {แถว('หน่วย', <input disabled readOnly value={bundle?.unittext ?? ''} title={bundle?.unittext === undefined ? 'ท่อไม่ส่งหน่วยของชุด — แก้จากจอนี้ไม่ได้' : 'หน่วยจาก ZORT (ดูอย่างเดียว · API ไม่ให้แก้)'} className={`${ช่อง} disabled:!bg-white`} />)}
+            {แถว('รหัสคิวอาร์โค้ดและบาร์โค้ด', <><input disabled readOnly value={bundle?.barcode ?? ''} title={bundle?.barcode === undefined ? 'ท่อไม่ส่งรหัสบาร์โค้ดของชุด — แก้จากจอนี้ไม่ได้' : 'บาร์โค้ดจาก ZORT (ดูอย่างเดียว · ว่าง = ZORT ไม่มี)'} className={`${ช่อง} disabled:!bg-white`} /><span className="block text-[14px] font-normal leading-[23px] mt-[4px] text-[#337ab7] cursor-not-allowed" title="API ไม่ให้แก้รหัสบาร์โค้ดของชุด">คัดลอกจากรหัสสินค้า</span></>)}
             {แถว('กำหนดวันหมดอายุ', <span className="flex" title="API ไม่ให้แก้วันหมดอายุของชุด">{/* ZORT: ช่องวันที่ + ปุ่ม ✖ + ปฏิทิน */}<input disabled className={`${ช่อง} !max-w-[260px] !h-[34px] !rounded-r-none`} /><button type="button" disabled aria-label="ล้างวันหมดอายุ" className="w-[40px] h-[34px] border border-l-0 border-[#adb5bd] bg-white bg-[#e9ecef] text-[#3e3e3e] text-[13px] cursor-not-allowed">✖</button><button type="button" disabled aria-label="เลือกวัน" className="w-[40px] h-[34px] border border-l-0 border-[#adb5bd] rounded-r-[4px] bg-white grid place-items-center cursor-not-allowed"><ไอคอนZ k="📅" size={14} color="#3e3e3e" /></button></span>, 'pt-[15px] pb-[10px]')}
             {แถว('เปิดการใช้งาน', <span className={`inline-block h-[24px] leading-[24px] text-[16px] rounded-full px-[10px] ${bundle?.active === false ? 'bg-gray-100 text-gray-500' : bundle?.active ? 'bg-[#cefff1] text-[#1f9070]' : 'bg-gray-50 text-gray-400'}`}>{bundle?.active === false ? 'ปิดการใช้งาน' : bundle?.active ? 'เปิดการใช้งาน' : '—'}</span>, 'pt-[4px] pb-[10px]')}
             {error && <p className="text-[12.5px] text-red-800 mt-2">⚠️ {error}</p>}
