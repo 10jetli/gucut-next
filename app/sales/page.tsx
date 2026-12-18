@@ -663,6 +663,11 @@ export default function SalesReportPage() {
   const [error, setError] = useState('')
   const [refreshed, setRefreshed] = useState(new Date())
   const [tab, setTab] = useState<'all' | 'branch' | 'chan' | 'mkt'>('all')
+  /* 18 ธ.ค. 2569: เปิดแท็บจากลิงก์ได้ (?tab=mkt ฯลฯ) — ZORT แยกหน้า /Dashboard/MKPReport เป็นลิงก์ของตัวเอง ⇒ ลิงก์ตรงมาแท็บ Marketplace ได้ */
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tab')
+    if (t === 'branch' || t === 'chan' || t === 'mkt') setTab(t)
+  }, [])
   /* CEO ใบ 1206-154824 ข้อ 2: ZORT /Dashboard/MKPReport ไม่ไฮไลต์เมนูลูก 'ยอดขาย' ⇒ แท็บ Marketplace โหมด ZORT ปิดไฮไลต์ (ถอดเมื่อเปลี่ยนแท็บ/ออกจากหน้า) */
   useEffect(() => {
     if (!(เหมือนZORT && tab === 'mkt')) return
