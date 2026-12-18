@@ -198,9 +198,9 @@ function NewPurchaseOrderInner() {
            ช่องที่ใช้ได้เป็น state ตัวเดิม (vendor · note) — body ที่ส่ง addpo ไม่เปลี่ยน · ช่องที่ยังส่งไม่ได้วาดไว้แต่ปิด */
         <div className="mb-[15px] xl:mb-[30px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดข้อมูล 163–640 · ห่าง 30 · การ์ดสินค้า 670–1211 */}
           {/* 📐 ภาพ 29 พ.ย.: ZORT /Buy/Add วาง ข้อมูล | ผู้ติดต่อ ในการ์ดเดียวสองคอลัมน์ (ผังเดียวกับ /Sell/Add) · ป้ายเริ่ม 50 · ขวาเริ่ม ~634 */}
-          <section className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[22px] xl:!pb-[2px] xl:!-mt-[3px] shadow-[0_3px_6px_#4165ed1a] grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6">
+          <section className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[17px] xl:!pb-[2px] xl:!-mt-[3px] shadow-[0_3px_6px_#4165ed1a] grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6">
           <div>
-            <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
+            <div className="pb-[5px]"><หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน></div>{/* 19 ธ.ค. ภาพ ZORT: หัวขึ้น 5 แถวที่เดิม */}
             <แถวZ ป้ายกว้าง={174} ห่างล่าง={22} ช่องกว้าง={320} label="ประเภท"><span className="block pt-0 text-[16px] leading-[22px]">ซื้อสินค้าเข้า</span></แถวZ>
             <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={20} ช่องกว้าง={320} label="รายการ" required จาง="ZORT ออกเลขให้อัตโนมัติ" />
             <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={20} ช่องกว้าง={320} label="วันที่" required ชนิด="วันที่" วันนี้ />
@@ -209,7 +209,7 @@ function NewPurchaseOrderInner() {
             {/* หมายเหตุย้ายไปใต้ตารางสินค้า ตำแหน่งเดียวกับ ZORT (5 ธ.ค.) */}
           </div>
           <div>
-            <หัวมีไอคอน รูป="👤">ผู้ติดต่อ</หัวมีไอคอน>
+            <div className="pb-[5px]"><หัวมีไอคอน รูป="👤">ผู้ติดต่อ</หัวมีไอคอน></div>
             <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภทผู้เสียภาษี" ชนิด={{ วิทยุ: ['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'] }} />
             <แถวZ ป้ายกว้าง={174} ห่างล่าง={20} ช่องกว้าง={320} label="ชื่อผู้ติดต่อ">{/* ZORT: ช่องค้น 228 + ปุ่มค้น/เพิ่มผู้ติดต่อ — ของเราพิมพ์ชื่อตรง ๆ ⇒ สองปุ่มปิด */}
               <span className="flex gap-[5px]"><input value={vendor} onChange={(e) => setVendor(e.target.value)} className={`${FORM_INPUT} !w-[228px]`} />
@@ -241,7 +241,7 @@ function NewPurchaseOrderInner() {
       {เหมือนZORT ? (<>
       {/* 📐 การ์ดสินค้าแบบ ZORT /Buy/Add (5 ธ.ค. ภาพ ZORT ถ่ายใหม่ · ผังเดียวกับ /Sell/Add): ตาราง 9 คอลัมน์ + ผังซ้าย/ขวาใต้ตาราง
             ท่อ addpo รับแค่ ผู้ขาย · หมายเหตุ · บรรทัด (รหัส ชื่อ จำนวน ราคา) ⇒ ช่องอื่นปิด เหตุใน title · ยอดก่อนภาษี/ภาษี '—' (ไม่รู้ประเภทภาษี) */}
-      <div className="bg-white rounded-[6px] p-6 !px-[20px] !pb-[17px] xl:!pb-[18px] shadow-[0_3px_6px_#4165ed1a]">
+      <div className="bg-white rounded-[6px] p-6 !px-[20px] !pb-[17px] xl:!pb-[23px] shadow-[0_3px_6px_#4165ed1a]">
         <div className="flex items-center justify-between mb-[1px]"><หัวมีไอคอน รูป="📦">สินค้า</หัวมีไอคอน>
           <button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้ พิมพ์รหัส/ชื่อในตารางได้เลย"
             className="h-[34px] px-3 mb-4 border border-[#ced4da] rounded-[4px] bg-white text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</button></div>
@@ -279,7 +279,7 @@ function NewPurchaseOrderInner() {
           </table>
         </div>
         <button type="button" onClick={() => setLines((v) => [...v, { ...BLANK }])} className="mt-[14px] ml-1 text-[15px] text-[#868e96]">＋ เพิ่มสินค้า</button>
-        <div className="grid xl:grid-cols-[570px_1fr] gap-x-6 mt-[32px] border-t border-[#e9ecef] pt-[20px] text-[16px] text-[#3e3e3e]">{/* ภาพ ZORT 9 ธ.ค. 08:28: เส้นคั่น · ป้าย 16px ตัวหนา ไม่เยื้องซ้าย (สูตรเดียวกับสร้างใบเสนอราคา) */}
+        <div className="grid xl:grid-cols-[570px_1fr] gap-x-6 mt-[27px] border-t border-[#e9ecef] pt-[20px] text-[16px] text-[#3e3e3e]">{/* ภาพ ZORT 9 ธ.ค. 08:28: เส้นคั่น · ป้าย 16px ตัวหนา ไม่เยื้องซ้าย (สูตรเดียวกับสร้างใบเสนอราคา) */}
           <div>
             <div className="grid grid-cols-1 sm:grid-cols-[131px_minmax(0,409px)] gap-x-[15px] items-start mb-[26px]">
               <span className="pt-1 font-semibold">ช่องทางจัดส่ง</span>
@@ -315,8 +315,8 @@ function NewPurchaseOrderInner() {
       </div>
 
       {/* การ์ดข้อมูลการจัดส่งสินค้า (ZORT ใบซื้อมีแค่ วันที่ส่งสินค้า · Tracking No.) — ท่อยังไม่รับ ⇒ ปิด */}
-      <div className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[19px] xl:!pb-[21px] mt-[30px] shadow-[0_3px_6px_#4165ed1a]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดนี้สูง 184 */}
-        <หัวมีไอคอน รูป="🚚">ข้อมูลการจัดส่งสินค้า</หัวมีไอคอน>
+      <div className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[16px] xl:!pb-[21px] mt-[30px] shadow-[0_3px_6px_#4165ed1a]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดนี้สูง 184 */}
+        <div className="pb-[3px]"><หัวมีไอคอน รูป="🚚">ข้อมูลการจัดส่งสินค้า</หัวมีไอคอน></div>
         <div className="max-w-[560px]">
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={20} ช่องกว้าง={320} label="วันที่ส่งสินค้า" ชนิด="วันที่" />
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={0} ช่องกว้าง={320} label="Tracking No." />
