@@ -19,13 +19,15 @@ export function ขั้นแกน(max: number, n = 3): number {
 }
 export const ย่อเลข = (v: number) => v >= 1e6 ? `${+(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(1)}K` : String(v)
 
-export default function ZortBarChart({ points, legend, xTitle = 'เดือน', สูง = 240 }: {
+export default function ZortBarChart({ points, legend, xTitle = 'เดือน', สูง = 240, เลขทุกเส้น = false }: {
   points: BarPoint[]
   /** คำอธิบายสีเหนือกราฟ (เช่น ชื่อหมวด) */
   legend?: ReactNode
   xTitle?: string
   /** ความสูงพื้นที่แท่ง (px) */
   สูง?: number
+  /** ใส่เลขทุกเส้น (รวมครึ่งขั้น) — ZORT /Product/Details แสดง 0·250·500·750·1K (ภาพโหลดครบ 18 ธ.ค.) · ค่าเดิม = เฉพาะขั้นเต็ม */
+  เลขทุกเส้น?: boolean
 }) {
   const รู้ = points.map((p) => p.value ?? 0)
   const max = Math.max(1, ...รู้)
@@ -42,7 +44,7 @@ export default function ZortBarChart({ points, legend, xTitle = 'เดือน
       <div className="flex">
         {/* แกนตั้ง — เลขเฉพาะขั้นเต็ม · เส้นจางครึ่งขั้นไม่มีเลข (แบบ ZORT) */}
         <div className="relative w-[60px] shrink-0" style={{ height: สูง }}>
-          {เส้น.filter((_, i) => i % 2 === 0).map((v) => (
+          {เส้น.filter((_, i) => เลขทุกเส้น || i % 2 === 0).map((v) => (
             <span key={v} className="absolute right-3 text-[13px] -translate-y-1/2" style={{ top: สูง - (v / ยอด) * สูง }}>{ย่อเลข(v)}</span>
           ))}
         </div>

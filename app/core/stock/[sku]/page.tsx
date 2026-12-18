@@ -35,6 +35,7 @@ import {
   PageHead, BtnGhost, TableWrap, TH, TD, TDR, EmptyState, thaiDate, MarketGuessNote, MarketLogos, RowMenu, DETAIL_BTN, TH_KANIT, THR_KANIT, ZORT_BACK_LINK, ZORT_INFO_LABEL, ZORT_INFO_VALUE, ZORT_INFO_NAME
 } from '@/components/zort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
+import { downloadCsv, exportFilename } from '@/lib/csv-export'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { สภาพแถวชุด } from '@/lib/bundleitems'
 import ZortKpiCards from '@/components/zort/ZortKpiCards'
@@ -97,9 +98,11 @@ interface StockCardResp {
 }
 /** เพดานแถวที่ขอจากท่อ — **ต้องบอกบนจอเมื่อชนเพดาน** ห้ามตัดเงียบ */
 /** ป้าย/ค่าในกล่องข้อมูล — โหมดเหมือน ZORT ใช้ค่ากลางที่วัดจาก DOM · โหมดปกติคงของเดิม */
-const ป้าย = เหมือนZORT ? ZORT_INFO_LABEL : 'text-[12.5px] text-gray-500'
+const ป้าย = เหมือนZORT ? `${ZORT_INFO_LABEL} !mb-[2px]` /* 18 ธ.ค. ภาพ ZORT โหลดครบ: ป้าย→ค่า 23 · แถวห่าง 59 · การ์ดสูง 276 */ : 'text-[12.5px] text-gray-500'
 const ค่า = เหมือนZORT ? ZORT_INFO_VALUE : 'text-[15px] text-gray-900'
 const CARD_LIMIT = 100
+/** ป้ายตัวกรองการ์ดรายงาน — ZORT Boon 16/500 #3e3e3e (วัด 18 ธ.ค.) */
+const ป้ายกรอง = เหมือนZORT ? "font-['Boon',sans-serif] text-[16px] font-medium text-[#3e3e3e]" : 'text-[12.5px] text-gray-500'
 /** ชุดที่มีรหัสนี้เป็นส่วนประกอบ — ถามด้วย `bundleitems&member=<รหัส>` */
 interface InBundle { bundleSku: string; bundleName?: string; qty?: number }
 /** ⚠️ `collectedAt` เป็น **UTC** (MAX ของ `bundle_items.at` ที่เขียนด้วย `datetime('now')`) — ชื่อช่องไม่ได้บอกไว้
@@ -199,6 +202,8 @@ export default function ProductDetailPage() {
         แต่ถ้าวันหนึ่งท่อลดเพดานลงต่ำกว่านี้ จอจะบอกทันที ไม่ใช่โชว์แถวน้อยลงเงียบ ๆ */
   const [คำตอบสต็อก, setคำตอบสต็อก] = useState<คำตอบที่อาจถูกบีบ | null>(null)
   const [showAllBundles, setShowAllBundles] = useState(false)
+  /** โหมด ZORT: บัตรสต็อกเปิดจากปุ่ม Export Stock Card (ZORT เป็นหน้าต่างเลือกช่วงวัน) */
+  const [เปิดบัตรสต็อก, setเปิดบัตรสต็อก] = useState(false)
   const imgOf = useSkuImages(640)
 
   const load = useCallback(async () => {
@@ -533,7 +538,7 @@ export default function ProductDetailPage() {
 
           {/* กล่องข้อมูล — รูปซ้าย ขวาสองคอลัมน์ ตามผัง ZORT */}
           {/* 📏 DOM /Product/Details 21 ต.ค. 2569: การ์ด KPI → กล่องรายละเอียด ZORT ห่าง 31 ของเรา 24 ⇒ mt 31 (รอบแรกใส่ 51 ผิด: ตัววัดฝั่ง ZORT หยิบกล่องในที่เยื้องช่องใน 20 ไม่ใช่ขอบการ์ด — ภาพยืนยัน 31) */}
-          <div className={`bg-white p-5 flex flex-wrap gap-6 ${เหมือนZORT ? 'rounded-[6px] mt-[31px]' : 'border border-gray-200 rounded-md mt-4'}`}>
+          <div className={`bg-white p-5 flex flex-wrap gap-6 ${เหมือนZORT ? 'rounded-[6px] mt-[32px] min-h-[276px] !gap-x-[33px]' : 'border border-gray-200 rounded-md mt-4'}`}>
             {/* 🖼️ ลำดับรูปตามที่ฝั่งท่อกำหนด (fc52832):
                    ① แผนที่รูปย่อของเรา (128px · เบา) ② ไม่มีค่อยใช้ `imagePath` ของ ZORT (ไฟล์ดิบ)
                    ③ ไม่มีทั้งคู่ ⇒ **แยกให้ออกว่า "ZORT ไม่มีรูป" กับ "ยังไม่รู้"**
@@ -582,12 +587,12 @@ export default function ProductDetailPage() {
 
             {/* 📱 จอเล็กกว่า md: คอลัมน์รายละเอียดขึ้นบรรทัดใหม่เต็มกว้างใต้รูป — เดิมถูกบีบเหลือ 59 ข้างรูป ⇒ QR ล้นจอ (หน้า 438 · 21 ต.ค. 2569) */}
             <div className="min-w-0 flex-1 basis-full md:basis-0">
-              <p className={เหมือนZORT ? `${ZORT_INFO_NAME} mb-2` : 'text-[15px] font-semibold text-gray-900'}>{row.name || sku}{เหมือนZORT && typeof row.category === 'string' && row.category.trim() ? ` (${row.category.trim()})` : ''}</p>
+              <p className={เหมือนZORT ? `${ZORT_INFO_NAME} mb-2 -mt-[3px]` : 'text-[15px] font-semibold text-gray-900'}>{row.name || sku}{เหมือนZORT && typeof row.category === 'string' && row.category.trim() ? ` (${row.category.trim()})` : ''}</p>
               {/* โหมดเหมือน ZORT: ชื่อเต็มบรรทัดอยู่เหนือ [ข้อมูล | QR] — แบบ ZORT (QR เริ่มใต้ชื่อ ชื่อไม่ถูกบีบจนตกสองบรรทัด) */}
               <div className={เหมือนZORT ? 'flex flex-wrap md:flex-nowrap items-start gap-6' : ''}>
               {/* 🧭 โหมดเหมือน ZORT: ลำดับช่องตาม /Product/Details (รหัส · ราคาขาย · น้ำหนัก · ราคาซื้อ · ต้นทุนเฉลี่ย · ชุด) ด้วย order
                      ไม่ย้ายโค้ด ⇒ โหมดปกติเรียงเดิม · คอลัมน์ละ 250 ตาม ZORT · ป้าย/ค่าใช้ค่ากลาง ZORT_INFO_* */}
-              <div className={เหมือนZORT ? 'grid grid-cols-[286px_220px] gap-y-[18px] mt-4' : 'grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-4 mt-4 max-w-[640px]'}>{/* 7 ธ.ค. ภาพคู่: คอลัมน์ที่สองเริ่ม +286 (เดิมกล่องหดตามเนื้อหา ป้ายชนกัน) */}
+              <div className={เหมือนZORT ? 'grid grid-cols-[292px_220px] gap-y-[13px] mt-4' : 'grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-4 mt-4 max-w-[640px]'}>{/* 7 ธ.ค. ภาพคู่: คอลัมน์ที่สองเริ่ม +286 (เดิมกล่องหดตามเนื้อหา ป้ายชนกัน) */}
                 <div className={`${เหมือนZORT ? 'order-1' : ''}`}>
                   <p className={ป้าย}>รหัสสินค้า</p>
                   <p className={ค่า}>{row.sku}</p>
@@ -616,7 +621,7 @@ export default function ProductDetailPage() {
                   </p>
                 </div>
                 {/* 📐 5 ธ.ค. ภาพ ZORT /Product/Details (ใหม่ + REA 1 ธ.ค.): ZORT มีแค่ รหัส · ราคาขาย · ต้นทุนคงเหลือเฉลี่ย · ราคาซื้อ ⇒ ช่องของเรา (ชุด · น้ำหนัก · ลงขายที่ · QR) หลัง ⓘ */}
-                <div className={`sm:col-span-2 ${เหมือนZORT ? 'order-6 zort-note' : ''}`}>
+                <div className={`sm:col-span-2 ${เหมือนZORT ? 'order-6' : ''}`}>{/* 18 ธ.ค. ภาพ ZORT โหลดครบ (POST): แถวนี้แสดงจริงใต้ต้นทุน ค่าตัวหนา 18 */}
                   <p className={ป้าย}>สินค้าในสินค้าเป็นชุด</p>
                   {(() => {
                     const list = inBundles?.rows ?? []
@@ -627,7 +632,7 @@ export default function ProductDetailPage() {
                     if (list.length === 0) {
                       const สภาพ = สภาพแถวชุด(inBundles)
                       if (สภาพ.ชนิด === 'ไม่รู้จักรหัส') return <p className="text-[12.5px] text-amber-800">ทะเบียนสินค้าไม่รู้จักรหัส {สภาพ.รหัส || sku} — บอกไม่ได้ว่าอยู่ในชุดไหน</p>
-                      return <p className="text-[15px] text-gray-500">ไม่มีข้อมูล</p>
+                      return <p className={เหมือนZORT ? ค่า : 'text-[15px] text-gray-500'}>ไม่มีข้อมูล</p>
                     }
                     const show = showAllBundles ? list : list.slice(0, 5)
                     return (
@@ -656,7 +661,7 @@ export default function ProductDetailPage() {
                             ⚠️ และ collectedAt คือ "สูตรเปลี่ยนล่าสุด" ไม่ใช่ "ตรวจล่าสุด"
                                ⇒ ชุดที่ไม่มีใครแก้จะค้างที่ 3 ก.ย. ตลอดไป ห้ามเอาไปสื่อว่าข้อมูลเก่า */}
                         {(inBundles.collectedDayTH || inBundles.collectedAt) && (
-                          <p className="text-[11.5px] text-gray-400 mt-0.5">
+                          <p className={`text-[11.5px] text-gray-400 mt-0.5 ${เหมือนZORT ? 'zort-note' : ''}`}>
                             {/* 🔴 เดิมโชว์ `collectedAt.slice(0, 10)` ⇒ **เป็นวัน UTC และเป็นปี ค.ศ. ดิบ** สองเรื่องในจุดเดียว
                                 (`collectedAt` = MAX ของ `bundle_items.at` ซึ่งเขียนด้วย `datetime('now')` = UTC · แก้ 18 ก.ย. 2569) */}
                             อยู่ใน {list.length} ชุด · สูตรชุด<b>เปลี่ยนล่าสุด</b> {inBundles.collectedDayTH ? thaiDate(inBundles.collectedDayTH) : thaiDateUtc(inBundles.collectedAt)}
@@ -696,8 +701,8 @@ export default function ProductDetailPage() {
           </div>
 
           {/* 📐 โหมด ZORT (REA ev_2487d011 · /Product/Details 1 ธ.ค.): การ์ด 'ยอดขาย' กับ 'จำนวนสินค้าคงเหลือ รายคลัง' วางคู่กันครึ่งต่อครึ่ง */}
-          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-stretch [&>*]:min-w-0 lg:[&>*]:min-h-[426px]' : ''}>
-          <Card className="mt-4">
+          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-stretch [&>*]:min-w-0 lg:[&>*]:min-h-[428px]' : ''}>
+          <Card className={เหมือนZORT ? "mt-[30px]" : "mt-4"}>
             <div className="flex flex-wrap items-center gap-3 mb-2">
               {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="↗">ยอดขาย</ZortCardTitle></div> : <p className="text-[15px] font-semibold text-gray-900 mr-auto">ยอดขาย</p>}
               {/* ZORT มี 3 แบบ: ยอดขาย · จำนวนที่ขายได้ · **กำไรจากการขาย**
@@ -705,7 +710,7 @@ export default function ProductDetailPage() {
               <select
                 value={chartMode}
                 onChange={(e) => setChartMode(e.target.value as 'amount' | 'qty')}
-                className="font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2.5 py-1 bg-white max-w-full"
+                className={เหมือนZORT ? "font-['Boon',sans-serif] text-[14px] text-[#3e3e3e] h-[40px] w-[150px] border border-[#ced4da] rounded px-2.5 bg-white max-w-full" /* ZORT 18 ธ.ค.: กล่องเลือก 150×40 Boon 14 */ : "font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2.5 py-1 bg-white max-w-full"}
               >
                 <option value="amount">ยอดขาย (บาท)</option>
                 <option value="qty">จำนวนที่ขายได้</option>
@@ -722,8 +727,8 @@ export default function ProductDetailPage() {
                 <>
                   {/* 📐 โหมด ZORT (ภาพ /Product/Details 5 ธ.ค.): กราฟแท่ง 4 เดือนล่าสุดพร้อมแกนตั้ง + ป้ายชื่อสินค้า (ZortBarChart ตัวเดียวกับจอหมวดหมู่) · 12 เดือนเต็มอยู่หลัง ⓘ */}
                   {เหมือนZORT && (
-                    <div className="md:px-[20px] pt-[10px]">
-                      <ZortBarChart legend={row?.name || sku} สูง={170}
+                    <div className="md:-ml-[18px] md:pr-[7px] pt-[38px]">{/* ZORT 18 ธ.ค.: ป้ายสีต่ำกว่าหัว ~76 · พื้นที่แท่ง 184 · เลขทุกเส้น */}
+                      <ZortBarChart legend={row?.name || sku} สูง={184} เลขทุกเส้น
                         points={chart.slice(-4).map((p) => ({ label: p.label.replace(/\/(\d{2})$/, (_m, y) => `/25${y}`), value: chartMode === 'amount' ? p.amount : p.qty }))} />
                     </div>
                   )}
@@ -772,7 +777,7 @@ export default function ProductDetailPage() {
               (จอมีอยู่ · ผังเหมือน · เขียนบอกตรง ๆ ว่าทำไมว่าง)
               ⚠️ ต่างจาก "การ์ดเปล่า" ตรงที่ **มีเหตุผลกำกับ** — การ์ดเปล่าเฉย ๆ คือสัญญาของที่ไม่มี
                  แต่การ์ดที่บอกว่าทำไมว่าง คือการรายงานความจริง */}
-          <Card className="mt-4">
+          <Card className={เหมือนZORT ? "mt-[30px]" : "mt-4"}>
             {เหมือนZORT
               ? <div className="flex items-center justify-between mb-2"><ZortCardTitle รูป="▦">จำนวนสินค้าคงเหลือ รายคลัง</ZortCardTitle>
                   <button type="button" disabled title="ยังไม่มีข้อมูลแยกรายคลัง" className="h-[28px] px-2 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed">รายละเอียด</button></div>
@@ -811,18 +816,20 @@ export default function ProductDetailPage() {
           {/* การ์ด "รายงาน" — สต็อกการ์ด ลอกผังจาก `zort-ui/21-รายละเอียดสินค้า.jpg`
               หัวการ์ด "รายงาน" ซ้าย · ขวามีสองตัวกรอง (การแสดงผล · คลังสินค้า/สาขา)
               คอลัมน์ ZORT 8 ช่อง: วันที่ · ประเภท · สถานะ · รายการ · จำนวน · จาก · ไป · คงเหลือ */}
-          <Card padded={false} className="mt-4">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 md:px-5 pt-4 pb-2">
-              <p className="text-[15px] font-semibold text-gray-900 mr-auto">รายงาน</p>
+          <Card padded={false} className={เหมือนZORT ? 'mt-[30px]' : 'mt-4'}>{/* 18 ธ.ค. ภาพ ZORT โหลดครบ: การ์ดห่างการ์ดกราฟ 30 · หัว H2 Kanit 20 · ป้ายตัวกรอง Boon 16/500 */}
+            <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${เหมือนZORT ? 'px-5 pt-[24px] pb-[20px]' : 'px-4 md:px-5 pt-4 pb-2'}`}>
+              {เหมือนZORT
+                ? <div className="mr-auto"><ZortCardTitle รูป="▤">รายงาน</ZortCardTitle></div>
+                : <p className="text-[15px] font-semibold text-gray-900 mr-auto">รายงาน</p>}
 
-              <label className="text-[12.5px] text-gray-500">การแสดงผล</label>
+              <label className={ป้ายกรอง}>การแสดงผล</label>
               {/* ⚠️ ZORT มี 8 ตัวเลือก เราทำได้ 4 (+ ปรับในระบบเราต่อท้าย) — **ที่เหลือขึ้นเป็นตัวเลือกสีเทาพร้อมเหตุ**
                   ซ่อนทิ้ง = ไม่มีอะไรบอกว่าขาดอะไร · ใส่ให้กดได้ = ตัวเลือกหลอก
                   (ท่าเดียวกับปุ่ม "ปรับจำนวน" ที่เป็นสีเทาพร้อมเหตุผล) */}
               <select
                 value={cardKind}
                 onChange={(e) => setCardKind(e.target.value)}
-                className="font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2.5 py-1 bg-white max-w-full"
+                className={`font-['Lato','Boon',sans-serif] text-[12px] text-[#555] border border-[#ccc] rounded px-2.5 py-1 bg-white max-w-full ${เหมือนZORT ? 'h-[38px] w-[150px]' : 'h-7'}`}
               >
                 {/* 🗂 ชื่อและลำดับตาม `typetransactionoption` ของ ZORT 8 ค่า (อ่านจอจริง 16 ต.ค. 2569)
                     แต่ละค่าผูกกับคีย์ของท่อ · เปิดได้เฉพาะเมื่อท่อประกาศคีย์นั้นใน kinds (ไม่ใช่เดาจากชื่อ)
@@ -853,13 +860,13 @@ export default function ProductDetailPage() {
                 })()}
               </select>
 
-              <label className="text-[12.5px] text-gray-500">คลังสินค้า/สาขา</label>
+              <label className={`${ป้ายกรอง} ${เหมือนZORT ? "ml-[13px]" : ""}`}>คลังสินค้า/สาขา</label>
               {/* ⚠️ ท่อส่ง warehouses: null มา = **ไม่มีข้อมูลรายคลังเลย** ไม่ใช่ "มีแต่ยังไม่ได้ต่อ"
                   ทำ dropdown ที่เลือกได้แล้วไม่มีอะไรเปลี่ยน คือของหลอก ⇒ ล็อกไว้พร้อมเหตุผล */}
               <select
                 disabled
                 title="คลังเงาเก็บสต็อกรวมทั้งร้าน (3 คลัง: โกดัง + จุดขาย 2) — ตรวจระดับพารามิเตอร์แล้ว 10 ก.ย. 2569: ZORT เมินตัวกรองคลัง (ใส่ warehouseid แล้วเลขไม่เปลี่ยน)"
-                className="font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2.5 py-1 bg-gray-50 text-gray-400 cursor-not-allowed max-w-full"
+                className={`font-['Lato','Boon',sans-serif] text-[12px] text-[#555] border border-[#ccc] rounded px-2.5 py-1 bg-gray-50 text-gray-400 cursor-not-allowed max-w-full ${เหมือนZORT ? 'h-[38px] w-[150px]' : 'h-7'}`}
               >
                 <option>ทั้งหมด</option>
               </select>
@@ -869,14 +876,14 @@ export default function ProductDetailPage() {
               <table className="w-full min-w-[860px]">
                 <thead className="bg-white border-b border-gray-200">
                   <tr>
-                    <th className={TH_KANIT}>วันที่</th>
-                    <th className={TH_KANIT}>ประเภท</th>
-                    <th className={TH_KANIT}>สถานะ</th>
+                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[196px]' : ''}`}>วันที่</th>
+                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[161px]' : ''}`}>ประเภท</th>
+                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[108px]' : ''}`}>สถานะ</th>
                     <th className={TH_KANIT}>รายการ</th>
                     <th className={THR_KANIT}>จำนวน</th>
-                    <th className={TH_KANIT}>จาก</th>
-                    <th className={TH_KANIT}>ไป</th>
-                    <th className={THR_KANIT}>คงเหลือ</th>
+                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[93px]' : ''}`}>จาก</th>
+                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[93px]' : ''}`}>ไป</th>
+                    <th className={`${THR_KANIT} ${เหมือนZORT ? 'w-[129px]' : ''}`}>คงเหลือ</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -896,12 +903,14 @@ export default function ProductDetailPage() {
                   {cardRows.map((m, i) => (
                     <tr key={`${m.ref ?? ''}-${m.date ?? ''}-${i}`}
                       className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
-                      <td className={`${TD} whitespace-nowrap text-gray-600`}>
+                      <td className={`${TD} whitespace-nowrap ${เหมือนZORT ? '' : 'text-gray-600'}`}>
                         {/* วันของแถวความเคลื่อนไหวมาเป็นวันไทยล้วนจากท่อ — ห้ามตัดก่อนส่งเข้า thaiDate (ดู lib/format.ts) */}
                         {m.date ? thaiDate(m.date) : '-'}
                       </td>
                       <td className={`${TD} whitespace-nowrap`}>{m.kind || '-'}</td>
-                      <td className={`${TD} text-gray-500 whitespace-nowrap`}>{m.status || '-'}</td>
+                      <td className={`${TD} text-gray-500 whitespace-nowrap`}>{/* ZORT: ป้ายเขียว Boon 14 pad 4/12 */}{เหมือนZORT && m.status === 'Success'
+                        ? <span className="inline-block px-3 py-1 leading-[14px] rounded-[24px] bg-[#cefff1] text-[#1f9070]">สำเร็จ</span>
+                        : (m.status || '-')}</td>
                       <td className={TD}>
                         {/* แถวชนิด "ขาย" กดเข้าใบขายได้ — ต้องหา id จริงก่อน เพราะ ref คือ **เลขที่ใบ**
                             ส่วน id ในกระจกคือ `<ร้าน>/<เลขที่ใบ>` (ดูเหตุผลเต็มใน lib/open-order.ts)
@@ -914,7 +923,7 @@ export default function ProductDetailPage() {
                         {m.kind === 'ขาย' && m.ref ? (
                           <button type="button" onClick={() => openRef(String(m.ref))}
                             disabled={openingRef === m.ref}
-                            className="text-blue-600 hover:underline disabled:opacity-50">
+                            className={`hover:underline disabled:opacity-50 ${เหมือนZORT ? "text-[#337ab7] font-['Boon',sans-serif]" : 'text-blue-600'}`}>
                             {m.ref}{openingRef === m.ref && ' …'}
                           </button>
                         ) : m.kind === 'ซื้อ' && m.ref ? (
@@ -925,7 +934,9 @@ export default function ProductDetailPage() {
                         ) : (
                           <span className="text-gray-700">{m.ref || '-'}</span>
                         )}
-                        {m.party ? <span className="text-gray-400"> · {m.party}</span> : null}
+                        {m.party ? (เหมือนZORT
+                          ? <span className="block text-[11.9px] leading-[20px] text-[#337ab7]">{m.party}</span>
+                          : <span className="text-gray-400"> · {m.party}</span>) : null}{/* ZORT: ชื่อคู่ค้าบรรทัดสอง 11.9 ⇒ แถวสูง 56 */}
                         {/* คลาสเดียวกับที่ทำให้จอแพ็คสินค้าจอขาว (9 ก.ย. 2569):
                             `refErr?.ref === m.ref` กลายเป็น undefined === undefined = true
                             เมื่อแถวไม่มี ref ⇒ ต้องเช็คว่ามี refErr จริงก่อนเสมอ */}
@@ -933,8 +944,11 @@ export default function ProductDetailPage() {
                           <span className="ml-2 text-[11.5px] text-red-700">{refErr.msg}</span>
                         )}
                       </td>
-                      <td className={`${TDR} ${Number(m.qty) < 0 ? 'text-red-500' : 'text-emerald-600'}`}>
-                        {Number(m.qty) > 0 ? '+' : ''}{fmtNum(Number(m.qty ?? 0))}
+                      <td className={`${TDR} ${เหมือนZORT && (m.kind === 'ขาย' || m.kind === 'ซื้อ') ? '' : Number(m.qty) < 0 ? 'text-red-500' : 'text-emerald-600'}`}>
+                        {/* ZORT: แถวขาย/ซื้อแสดงจำนวนไม่มีเครื่องหมาย (ทิศบอกด้วยช่องประเภท) · แถวชนิดอื่นคงเครื่องหมาย */}
+                        {เหมือนZORT && (m.kind === 'ขาย' || m.kind === 'ซื้อ')
+                          ? fmtNum(Math.abs(Number(m.qty ?? 0)))
+                          : <>{Number(m.qty) > 0 ? '+' : ''}{fmtNum(Number(m.qty ?? 0))}</>}
                       </td>
                       {/* จาก · ไป · คงเหลือ — ขีดไว้ทุกแถวโดยตั้งใจ เหตุผลอยู่ใต้ตาราง */}
                       <td className={`${TD} text-gray-300`}>–</td>
@@ -977,10 +991,26 @@ export default function ProductDetailPage() {
                 <b> รายการซื้อเท่านั้น</b>
               </p>
             )}
-            <p className="text-[12.5px] text-amber-800 bg-amber-50 border-t border-amber-200 px-4 py-2.5 leading-relaxed">
+            {เหมือนZORT && (
+              <div className="flex flex-wrap items-center gap-2 px-5 pt-[20px] pb-[23px]">{/* ZORT: กล่องเลขหน้า ซ้าย · ปุ่ม Download Excel + Export Stock Card ขวา (Kanit 12 สูง 28) */}
+                <span className="mr-auto inline-grid place-items-center w-[28px] h-[28px] rounded border border-[#ced4da] bg-[#e9ecef] text-[12px] text-[#3e3e3e]">1</span>
+                <button type="button" disabled={cardRows.length === 0}
+                  onClick={() => downloadCsv({
+                    filename: exportFilename(`ความเคลื่อนไหว-${sku}`, card?.kinds?.find((k) => k.key === cardKind)?.label),
+                    preamble: [[`ความเคลื่อนไหว ${sku}`], [card?.coverage ?? '']],
+                    header: ['วันที่', 'ประเภท', 'สถานะ', 'รายการ', 'คู่ค้า', 'จำนวน'],
+                    rows: cardRows.map((m) => [m.date ? thaiDate(m.date) : '', m.kind ?? '', m.status ?? '', m.ref ?? '', m.party ?? '', Number(m.qty ?? 0)]),
+                  })}
+                  className="inline-flex items-center gap-1 h-[28px] px-2 border border-[#ced4da] rounded text-[12px] font-['Kanit',sans-serif] text-[#3e3e3e] bg-white disabled:opacity-50">📄 Download Excel</button>
+                <button type="button" onClick={() => setเปิดบัตรสต็อก((v) => !v)}
+                  title="ZORT เปิดหน้าต่างเลือกช่วงวัน · ของเราเปิดบัตรสต็อกใต้การ์ดนี้"
+                  className="h-[28px] px-2 border border-[#ced4da] rounded text-[12px] font-['Kanit',sans-serif] text-[#3e3e3e] bg-white">Export Stock Card ไฟล์ Excel</button>
+              </div>
+            )}
+            <p className={`text-[12.5px] text-amber-800 bg-amber-50 border-t border-amber-200 px-4 py-2.5 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
               ⚠️ {card?.coverage ?? 'ยังไม่ได้รับคำอธิบายความครอบคลุมจากเซิร์ฟเวอร์'}
             </p>
-            <p className="text-[12.5px] text-gray-500 border-t border-gray-100 px-4 py-2.5 leading-relaxed">
+            <p className={`text-[12.5px] text-gray-500 border-t border-gray-100 px-4 py-2.5 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
               คอลัมน์ <b>จาก · ไป · คงเหลือ</b> ขีดไว้ทุกแถว — <b>จาก/ไป</b> ต้องใช้ข้อมูลรายคลัง
               ซึ่งไม่มี · <b>คงเหลือ</b> เป็นยอดสะสมที่ต้องนับจากความเคลื่อนไหว<b>ทุกใบ</b>
               ตารางนี้ยังขาดใบ &quot;ปรับ&quot; และ &quot;ยกมา&quot; ของ ZORT ⇒ <b>ใส่ตัวเลขไปก็ผิด</b> ·
@@ -1000,11 +1030,11 @@ export default function ProductDetailPage() {
           </div>}
 
           {/* 📇 บัตรสต็อก — ZORT มี ExportStockCard() ในจอรายการสินค้า ของเราไม่เคยมี (ใบ t_mu1i74cu) */}
-          <StockCard sku={sku} />
+          {(!เหมือนZORT || เปิดบัตรสต็อก) && <StockCard sku={sku} />}{/* โหมด ZORT: เปิดจากปุ่ม Export Stock Card ท้ายการ์ดรายงาน (ZORT เป็นหน้าต่าง) */}
 
           {/* 📐 โหมดเหมือน ZORT: กล่องพับที่มาของเลขพร้อมขาย/ยอดขายเดือนนี้ (เดิมอยู่ใต้การ์ด KPI) — อธิบายว่าทำไมเลขต่างจาก ZORT */}
           {เหมือนZORT && (
-            <div className="mt-4">
+            <div className="mt-4 zort-note">
               <ZortLookFold tone="gray" สรุป={<>ที่มาของเลขพร้อมขาย · ยอดขายเดือนนี้{thisMonth == null ? ' (กด "ดูกราฟยอดขาย" ด้านบนแล้วเลขจะขึ้นเอง)' : ''}</>}>
                 <div className="mt-2 text-left"><StockSource row={row} ป้าย={ป้ายที่มา} /></div>
               </ZortLookFold>
