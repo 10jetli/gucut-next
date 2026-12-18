@@ -635,6 +635,9 @@ function Inner() {
                   <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[250px] text-right">{d.lines.some((l) => !Number.isFinite(แปลงเลข(l.qty)))
                     ? <span className="text-gray-300 cursor-help" title="มีบรรทัดที่ท่อไม่ส่งจำนวนมา — รวมไม่ได้">—</span>
                     : d.lines.reduce((a, l) => a + แปลงเลข(l.qty), 0).toLocaleString('th-TH')}</span></div>
+                  {[['มูลค่ารวมก่อนภาษี', 'pt-[15px]'], ['ภาษีมูลค่าเพิ่ม (7%)', 'pt-[13px]']].map(([ป้าย, ระยะ]) => (
+                    <div key={ป้าย} className={`flex justify-end gap-10 ${ระยะ}`}><span>{ป้าย}</span><span className="w-[250px] text-right text-gray-300 cursor-help" title="ท่อเส้น ?purchase= ยังไม่ส่งยอดก่อนภาษี/ภาษีของใบ — ไม่ใช่ 0">—</span></div>
+                  ))}
                   <div className="flex justify-end gap-10 py-[11px] px-4 mt-[15px] bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[250px] text-right">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
                 </div>
               </div>
@@ -644,15 +647,23 @@ function Inner() {
           {/* 📐 โหมด ZORT: การ์ด การชำระเงิน | ค่าใช้จ่ายอื่น · การโอนสินค้า (ผัง /Buy/Details) — ค่าใช้จ่ายอื่นท่อยังไม่ส่ง ⇒ ขีด+เหตุ */}
           {เหมือนZORT && (
             <>
-              <section className={`${DL_CARD} mt-[30px] pb-[24px] md:grid md:grid-cols-2 gap-6`}>{/* 6 ธ.ค.: สูง 169 ตาม ZORT */}{/* ZORT เว้นระหว่างการ์ด 30 */}
+              <section className={`${DL_CARD} mt-[30px] pb-[41px] md:grid md:grid-cols-2 gap-6`}>{/* 6 ธ.ค.: สูง 169 ตาม ZORT */}{/* ZORT เว้นระหว่างการ์ด 30 */}
                 {[['การชำระเงิน', '฿'], ['ค่าใช้จ่ายอื่น', '🧾']].map(([หัว, รูป]) => (
-                  <div key={หัว} className={หัว === 'การชำระเงิน' ? 'pl-[15px]' : ''}>{/* ภาพ ZORT 8 ธ.ค. 22:51: หัวการชำระเงิน/การโอนสินค้า เยื้องขวา 15 */}
+                  <div key={หัว} className={หัว === 'การชำระเงิน' ? 'pl-[29px]' : ''}>{/* ภาพ ZORT 8 ธ.ค. 22:51: หัวการชำระเงิน/การโอนสินค้า เยื้องขวา 15 */}
                     <div className="flex items-center gap-3 mb-3 min-h-[32px]">
                       <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[6px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
                       <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{หัว}</h2>
                     </div>
                     {หัว === 'การชำระเงิน'
-                      ? (d.paymentStatus ? <span className={`inline-block rounded-[24px] px-3 py-1 text-[14px] ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text))}`}>{zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text}</span> : <span className="text-gray-300">—</span>)
+                      ? <div className="font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]">
+                          <div className="mb-[29px]">{(d.paymentStatus ? <span className={`inline-block rounded-[24px] px-3 py-1 text-[14px] ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text))}`}>{zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text}</span> : <span className="text-gray-300">—</span>)}</div>
+                          <p className="flex justify-between max-w-[495px] mb-[14px] text-[16px]"><span>จำนวนเงินที่ชำระ</span><span className="text-[16px]">{d.paymentStatus === 'Paid' && typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : <span className="text-gray-300 cursor-help" title="ท่อไม่ส่งยอดที่ชำระ">—</span>}</span></p>
+                          {/* กล่องประวัติการชำระ (ZORT: ชำระเงินแล้ว N รายการ · ช่องทาง · ยอด · วันที่) — ท่อ ?purchase= ไม่ส่งรายการชำระ ⇒ โครงกล่อง + — */}
+                          <div className="max-w-[495px] border border-[#1fd6a3] border-l-[4px] rounded-[6px] px-[13px] pt-[12px] pb-[18px]">
+                            <div className="bg-[#e9ecef] h-[44px] px-2 flex items-center">{d.paymentStatus === 'Paid' ? 'ชำระเงินแล้ว' : 'รายการชำระเงิน'}</div>
+                            <div className="h-[46px] px-2 pt-[10px] text-gray-300 cursor-help" title="ท่อเส้น ?purchase= ยังไม่ส่งรายการชำระเงินของใบ (ช่องทาง · ยอด · วันที่) — ไม่ใช่ว่าไม่มี">—</div>
+                          </div>
+                        </div>
                       : <div className="font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]">{/* ผัง ZORT: ป้าย + กล่องรายการ (ZORT ว่าง = 'ไม่มี') · ของเรา: ท่อไม่ส่ง = '—' ไม่ใช่ 'ไม่มี' */}
                           <p className="mb-[22px]">ค่าใช้จ่ายอื่น</p>
                           <div className="h-[38px] border border-[#dee2e6] rounded-[6px] grid place-items-center text-gray-300 cursor-help" title="ท่อเส้น ?purchase= ยังไม่ส่งค่าใช้จ่ายอื่นของใบ — ไม่ใช่ว่าไม่มี">—</div>
@@ -660,14 +671,19 @@ function Inner() {
                   </div>
                 ))}
               </section>
-              <section className={`${DL_CARD} mt-[30px] pb-[39px] pl-[35px]`}>{/* 6 ธ.ค.: สูง 132 ตาม ZORT */}
+              <section className={`${DL_CARD} mt-[30px] pb-[21px] pl-[50px]`}>{/* 6 ธ.ค.: สูง 132 ตาม ZORT */}
                 <div className="flex items-center gap-3 mb-3 min-h-[32px]">
                   <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[6px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="⇄" size={17} color="#4165ed" /></span>
                   <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">การโอนสินค้า</h2>
                 </div>
                 <div className="flex items-center gap-3 font-['Boon',sans-serif] text-[14px]">
                   {d.status ? <span className={`inline-block rounded-[24px] px-3 py-1 ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_TRANSFER_STATUS, d.status).text))}`}>{zortWord(PURCHASE_DETAIL_TRANSFER_STATUS, d.status).text}</span> : <span className="text-gray-300">—</span>}
-                  {d.warehouse && <span>คลัง/สาขา <span className="text-[#337ab7]">{ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[d.warehouse] ? ชื่อคลัง.names[d.warehouse] : d.warehouse}</span></span>}
+                  {d.warehouse && <span>{เหมือนZORT ? 'โอนเข้า' : 'คลัง/สาขา'} <span className="text-[#337ab7]">{ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[d.warehouse] ? ชื่อคลัง.names[d.warehouse] : d.warehouse}</span></span>}
+                </div>
+                {/* กล่องประวัติการโอน (ZORT: โอนสินค้าแล้ว · โอนเข้า : คลัง (วันที่)) — ท่อไม่ส่งวันที่โอน ⇒ — */}
+                <div className="mt-[17px] border border-[#1fd6a3] border-l-[4px] rounded-[6px] pl-[13px] pr-[13px] pt-[10px] pb-[12px] font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]">
+                  <p className="font-['Kanit',sans-serif] font-medium mb-[9px]">{d.status === 'Success' ? 'โอนสินค้าแล้ว' : 'การโอน'}</p>
+                  <div className="bg-[#e9ecef] h-[52px] px-2 flex items-center">โอนเข้า : {d.warehouse ? (ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[d.warehouse] ? ชื่อคลัง.names[d.warehouse] : d.warehouse) : '—'} (<span className="text-gray-300 cursor-help" title="ท่อไม่ส่งวันที่โอนสินค้า">—</span>)</div>
                 </div>
               </section>
               <div className="mt-3">{ยังขาดจากZORT}</div>
