@@ -148,7 +148,9 @@ export default function NewQuotationPage() {
   }, [customer, phone, note, reference, clean, ref, sig])
 
   return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px]' : 'max-w-[900px]'}`}>
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px] relative' : 'max-w-[900px]'}`}>
+      {/* 19 ธ.ค. ส้ม-ZORT/OpenBot · ภาพ qa: ZORT มีปุ่มกลม นำเข้าไฟล์ มุมขวาบน (125×42 ขอบ #adb5bd พื้นเทา) — ของเรายังนำเข้าใบเสนอราคาจากไฟล์ไม่ได้ ⇒ วาดไว้แต่กดไม่ได้ บอกเหตุใน title */}
+      {เหมือนZORT && <span aria-disabled="true" title="ยังทำไม่ได้ — นำเข้าใบเสนอราคาจากไฟล์ยังไม่รองรับ (สร้างทีละใบในจอนี้)" className="hidden md:flex absolute right-6 top-[24px] w-[125px] h-[42px] items-center justify-center rounded-full border border-[#adb5bd] bg-[#f1f3f5] font-['Kanit',sans-serif] text-[16px] text-[#868e96] cursor-not-allowed select-none">นำเข้าไฟล์</span>}
       {/* โหมด ZORT (ภาพ /Quotation/Add 5 ธ.ค.): ลิงก์ย้อนกลับเหนือหัวจอ · หัวจอไม่มีบรรทัดสรุป */}
       {เหมือนZORT && <Link href="/core/quotations" className="text-[14px] text-[#337ab7] hover:underline">‹ ใบเสนอราคา</Link>}
       <PageHead
@@ -166,7 +168,7 @@ export default function NewQuotationPage() {
       {/* 🔴 คำเตือนอยู่เหนือฟอร์ม ไม่ใช่ใต้ปุ่ม — คนอ่านก่อนกรอก ไม่ใช่หลังกด
              📐 โหมด ZORT: ย่อเป็นบรรทัดสรุปที่เห็นเสมอ (เรื่องหลักครบ) กดอ่านเต็ม — หัวจอ ZORT ไม่มีกล่องใต้ชื่อ */}
       {/* โซนบรรทัดเตือน (คลาส CEO 1206-080900 · 6 ธ.ค.) — กล่อง = บรรทัดพับ */}
-      <div data-zone={เหมือนZORT ? 'บรรทัดเตือนส่งแล้วแก้/ลบไม่ได้ (CEO 1206-080900 · 6 ธ.ค.)' : undefined} className={เหมือนZORT ? 'w-fit' : ''}>
+      <div data-zone={เหมือนZORT ? 'บรรทัดเตือนส่งแล้วแก้/ลบไม่ได้ (CEO 1206-080900 · 6 ธ.ค.)' : undefined} className={เหมือนZORT ? 'w-fit -mt-[3px]' /* 19 ธ.ค.: ขึ้นไปอยู่ในช่องว่างใต้หัวจอ ⇒ การ์ดข้อมูลอยู่ y เดียวกับ ZORT */ : ''}>
       <ZortLookFold tone="amber" สรุป={<>⚠️ ส่งแล้ว <b>แก้/ยกเลิก/ลบใบผ่านระบบไม่ได้</b> · ต้องทดลองส่งผ่านก่อน · หลังส่งใบแรกดูยอดใน ZORT · เลขอ้างอิง {ref}</>}>
       <div className="text-[12.5px] text-red-900 bg-red-50 border border-red-300 rounded-md px-3.5 py-2.5 mb-4 leading-relaxed">
         🔴 <b>ZORT ไม่เปิดช่องทางให้ลบใบเสนอราคา</b> (ยิงตรวจ 6 ก.ย. 2569) —
@@ -192,7 +194,7 @@ export default function NewQuotationPage() {
              การ์ดเดียวสองคอลัมน์ — ซ้าย ข้อมูล: รายการ · วันที่ · อ้างอิง · ช่องทางการขาย · ประเภทภาษี · คลัง/สาขา
              ขวา ลูกค้า: ประเภทผู้เสียภาษี · ชื่อลูกค้า(+ปุ่มค้น) · รหัสลูกค้า · เบอร์ · อีเมล · ที่อยู่
            ช่องที่ท่อสร้างใบ (addquotation) ยังส่งไม่ได้ = ปิดพร้อมเหตุ · ช่องที่ใช้ได้ (ชื่อ · เบอร์ · อ้างอิง · หมายเหตุ) state เดิม body เดิม */
-        <div className={`${การ์ด} !mt-0 mb-[19px] grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[6px] xl:!pb-[37px]`}>{/* DOM ZORT 5 ธ.ค.: ช่องแรก y233 · ตารางสินค้า y789 */}
+        <div className={`${การ์ด} !mt-0 mb-[29px] grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[10px] xl:!pb-[20px]`}>{/* 19 ธ.ค. ภาพ qa: บรรทัดเตือนขึ้นไปใต้หัวจอ ⇒ ปรับระยะการ์ดให้ขอบล่าง y640 การ์ดสินค้า y670 ตาม ZORT */}{/* DOM ZORT 5 ธ.ค.: ช่องแรก y233 · ตารางสินค้า y789 */}
           <div>
             <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
             <ยังส่งไม่ได้ ป้ายกว้าง={174} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={320} label="รายการ" จาง="ZORT ออกเลขให้อัตโนมัติ" required />
@@ -247,8 +249,8 @@ export default function NewQuotationPage() {
       /* 📐 การ์ดสินค้าแบบ ZORT /Quotation/Add (ผังเดียวกับ /Sell/Add): ตาราง 9 คอลัมน์ + ใต้ตาราง ซ้าย ช่องทางจัดส่ง/หมายเหตุ · ขวา ส่วนลด/ค่าส่ง/ภาษี/ยอด
             ท่อ addquotation รับแค่ รหัส · จำนวน · ราคา ต่อบรรทัด ⇒ ชื่อสินค้า/ส่วนลดต่อหน่วย/เลือก ปิด · ยอดก่อนภาษี/ภาษี '—' (ไม่รู้ประเภทภาษี)
             รวมสุทธิ = ผลรวมเฉพาะเมื่อทุกบรรทัดมีราคา ไม่ครบ '—' (ZORT ไม่คิดราคาให้ — คำเตือนเดิมด้านล่าง) */
-      <div className={`${การ์ด} !mt-0 !px-[20px] !pb-[17px]`}>
-        <div className="flex items-center justify-between -mb-[6px]"><หัวมีไอคอน รูป="📦">สินค้า</หัวมีไอคอน>
+      <div className={`${การ์ด} !mt-0 !px-[20px] !pb-[14px]`}>
+        <div className="flex items-center justify-between -mb-px"><หัวมีไอคอน รูป="📦">สินค้า</หัวมีไอคอน>
           <button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้ พิมพ์รหัสในตารางได้เลย"
             className="h-[34px] px-3 mb-4 border border-[#ced4da] rounded-[4px] bg-white text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</button></div>
         <div className="overflow-x-auto">
@@ -284,10 +286,10 @@ export default function NewQuotationPage() {
             </tbody>
           </table>
         </div>
-        <button type="button" onClick={() => setLines((v) => [...v, { ...BLANK }])} className="mt-[14px] ml-1 text-[15px] text-[#868e96]">＋ เพิ่มสินค้า</button>{/* ภาพ ZORT 8 ธ.ค.: ปุ่มต่ำลงและตัวใหญ่ขึ้นตาม ZORT (ค่าอยู่ในคลาส) */}
-        <div className="grid xl:grid-cols-[570px_1fr] gap-x-6 mt-[34px] border-t border-[#e9ecef] pt-[20px] text-[16px] text-[#3e3e3e]">{/* ภาพ ZORT 9 ธ.ค. 09:07: เส้นคั่น · ป้าย 16px ตัวหนา x30 (ไม่เยื้องซ้าย) */}
+        <button type="button" onClick={() => setLines((v) => [...v, { ...BLANK }])} className="mt-[16px] ml-1 text-[15px] text-[#868e96]">＋ เพิ่มสินค้า</button>{/* ภาพ ZORT 8 ธ.ค.: ปุ่มต่ำลงและตัวใหญ่ขึ้นตาม ZORT (ค่าอยู่ในคลาส) */}
+        <div className="grid xl:grid-cols-[570px_1fr] gap-x-6 mt-[27px] border-t border-[#e9ecef] pt-[20px] text-[16px] text-[#3e3e3e]">{/* ภาพ ZORT 9 ธ.ค. 09:07: เส้นคั่น · ป้าย 16px ตัวหนา x30 (ไม่เยื้องซ้าย) */}
           <div>
-            <div className="grid grid-cols-1 sm:grid-cols-[131px_minmax(0,409px)] gap-x-[15px] items-start mb-[26px]">
+            <div className="grid grid-cols-1 sm:grid-cols-[131px_minmax(0,409px)] gap-x-[15px] items-start mb-[31px]">
               <span className="pt-1 font-semibold">ช่องทางจัดส่ง</span>
               <span className="flex items-center justify-between h-[34px] px-3 border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed" title={`ช่องทางจัดส่ง — ${เหตุช่องที่ท่อยังไม่รับ}`}>ไม่ระบุ<span className="text-[9px]">▼</span></span>
             </div>
@@ -306,12 +308,12 @@ export default function NewQuotationPage() {
                 <span className="flex items-center justify-end gap-1 mt-1 text-[14px] cursor-not-allowed"><input type="checkbox" disabled className="w-[13px] h-[13px]" />ภาษีมูลค่าเพิ่ม</span></span>
               <input disabled aria-label="ค่าส่ง (ยังส่งไม่ได้)" placeholder="0.00" className="h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-right cursor-not-allowed" />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[1fr_251px] gap-x-[30px] mt-[18px] leading-[34px] text-[16px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_251px] gap-x-[30px] mt-[23px] leading-[34px] text-[16px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
               {/* ไม่มีบรรทัดสินค้า = ยอดศูนย์แน่นอนทุกประเภทภาษี ⇒ 0.00 แบบ ZORT · มีบรรทัดแล้วประเภทภาษีส่งไม่ได้ ⇒ — */}
               <span className="sm:text-right">มูลค่ารวมก่อนภาษี</span><span className="text-right pr-3">{ใบเปล่า ? '0.00' : '—'}</span>
               <span className="sm:text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-3">{ใบเปล่า ? '0.00' : '—'}</span>
             </div>
-            <div className="flex justify-between items-center bg-[#e8ecef] h-[52px] px-4 mt-[12px] mb-[3px] sm:-ml-[61px] sm:-mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ผลรวม จำนวน × มูลค่าต่อหน่วย · ใบจริงเชื่อเลขของ ZORT">
+            <div className="flex justify-between items-center bg-[#e8ecef] h-[52px] px-4 mt-[14px] mb-[3px] sm:-ml-[61px] sm:-mr-[14px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ผลรวม จำนวน × มูลค่าต่อหน่วย · ใบจริงเชื่อเลขของ ZORT">
               <span className="ml-auto mr-[40px] sm:mr-[160px] font-semibold text-[18px]">มูลค่ารวมสุทธิ</span>{/* ภาพ ZORT 8 ธ.ค. 00:30: ป้ายห่างค่า ~165 ตัวหนา */}
               <span className="tabular-nums text-[21px] font-semibold w-[120px] text-right">{ใบเปล่า ? '0.00' : clean.length && priced === clean.length && บรรทัดค้าง === 0 ? fmtMoney(total) : '—'}</span>
             </div>
