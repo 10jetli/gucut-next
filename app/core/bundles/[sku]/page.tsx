@@ -376,17 +376,17 @@ export default function BundleDetailPage() {
                  ห้ามมีปุ่มที่กดแล้วไม่เกิดอะไร — คนใช้จะกดซ้ำแล้วนึกว่าระบบพัง */}
           {/* 📐 โหมดเหมือน ZORT: แถวปุ่มห่างหัวจอ 25 · ห่างการ์ด 25 (ภาพ /Bundle/Details 20 ต.ค. 2569 · ปุ่ม y=204 การ์ด y=282 ที่ภาพ 1600)
                เดิมได้ระยะถูกโดยบังเอิญเพราะปุ่มคัดลอกลิงก์ตัวใหญ่ดันหัวจอสูง — พอย่อเป็นลิงก์เล็ก ทั้งแถวขึ้นไป 14px */}
-          <div className={`flex flex-wrap items-center gap-2 ${เหมือนZORT ? 'mt-[25px] mb-[25px]' : 'mt-3'}`}>
+          <div className={`flex flex-wrap items-center gap-2 ${เหมือนZORT ? 'mt-[27px] mb-[23px] !gap-[4px]' : 'mt-3'}`}>{/* 18 ธ.ค. zrows ZORT: ปุ่ม y163 ห่างกัน 4 · กว้าง 71/67/70/115/142/150 */}
             {/* 🔑 ปุ่มแก้ไขชี้หน้าจริงแล้ว (ใบงาน t_mv4hthvf) — เส้น `?updatebundle=1` ตอบ 405
                 บน production แล้ว ยืนยันด้วยตัวควบคุมลบ `updatebundlezzz=1` ที่ตอบ fallthrough
                 ⚠️ ปุ่มลบยังชี้ `/core/soon/` อยู่โดยตั้งใจ — จอลบยังไม่ได้ทำ (คนละใบ) */}
             {/* โหมดเหมือน ZORT: ไอคอนหน้าคำแบบ ZORT (ดินสอ · ถังขยะ · เครื่องพิมพ์) */}
-            <Link href={`/core/bundles/${encodeURIComponent(sku)}/edit`} className={`${ปุ่มZ} inline-flex items-center gap-1`}>{เหมือนZORT && <IconEdit />}แก้ไข</Link>
-            <Link href="/core/soon/bundle-delete" className={`${ปุ่มลบZ} inline-flex items-center gap-1`}>{เหมือนZORT && <IconTrash />}ลบ</Link>
+            <Link href={`/core/bundles/${encodeURIComponent(sku)}/edit`} className={`${ปุ่มZ} inline-flex items-center gap-1 ${เหมือนZORT ? 'w-[71px] justify-center whitespace-nowrap !px-0' : ''}`}>{เหมือนZORT && <IconEdit />}แก้ไข</Link>
+            <Link href="/core/soon/bundle-delete" className={`${ปุ่มลบZ} inline-flex items-center gap-1 ${เหมือนZORT ? 'w-[67px] justify-center whitespace-nowrap !px-0' : ''}`}>{เหมือนZORT && <IconTrash />}ลบ</Link>
 
             <span className="relative">
               <button type="button" onClick={() => setMenu(menu === 'cmd' ? '' : 'cmd')}
-                className={ปุ่มZ}>
+                className={`${ปุ่มZ} ${เหมือนZORT ? 'inline-flex items-center justify-center w-[70px] whitespace-nowrap !px-0' : ''}`}>
                 คำสั่ง<ลูกศรลง />
               </button>
               {menu === 'cmd' && (
@@ -402,8 +402,8 @@ export default function BundleDetailPage() {
 
             <span className="relative">
               <button type="button" onClick={() => setMenu(menu === 'print' ? '' : 'print')}
-                className={`${ปุ่มZ} inline-flex items-center gap-1`}>
-                {เหมือนZORT && <IconPrint />}พิมพ์เอกสาร<ลูกศรลง />
+                className={`${ปุ่มZ} inline-flex items-center gap-1 ${เหมือนZORT ? 'w-[115px] justify-center whitespace-nowrap !px-0' : ''}`}>
+                {เหมือนZORT && <IconPrint />}พิมพ์เอกสาร{!เหมือนZORT && <ลูกศรลง />}
               </button>
               {menu === 'print' && (
                 <span className="absolute left-0 top-full mt-1 z-20 w-[230px] bg-white border border-gray-200 rounded-lg shadow-[0_12px_32px_-12px_rgba(15,23,42,0.3)] py-1 block">
@@ -412,7 +412,7 @@ export default function BundleDetailPage() {
               )}
             </span>
 
-            <Link href="/core/soon/bundle-push-marketplace" className={ปุ่มZ}>อัพเดทช่องทางอื่น<ลูกศรลง /></Link>
+            <Link href="/core/soon/bundle-push-marketplace" className={`${ปุ่มZ} ${เหมือนZORT ? 'inline-flex items-center justify-center w-[142px] whitespace-nowrap !px-0' : ''}`}>อัพเดทช่องทางอื่น<ลูกศรลง /></Link>
             <Link href="/core/soon/bundle-activity" className={ปุ่มZ}>ดูกิจกรรมของรายการ</Link>
             {/* 🔁 ปุ่ม "รีเฟรช" เอาออก 16 ต.ค. 2569 — ZORT /Bundle/Details ไม่มี (อ่านปุ่มทั้งหน้า) */}
           </div>
@@ -498,7 +498,7 @@ export default function BundleDetailPage() {
           {เหมือนZORT ? (
             /* 📏 DOM /Bundle/Details 21 ต.ค. 2569: การ์ด KPI → กล่องข้อมูลชุด ZORT ห่าง 31 ของเรา 24 ⇒ mt 31 (รอบแรกใส่ 51 ผิด: ตัววัดฝั่ง ZORT หยิบกล่องในที่เยื้องช่องใน 20 ไม่ใช่ขอบการ์ด — ภาพยืนยัน 31)
                · เว้นแต่พร้อมขาย 0 (กล่องพับคำเตือนอยู่ใต้การ์ด กินที่แทนแล้ว) คงเดิม 24 */
-            <div className={`bg-white rounded-[6px] p-5 ${bundle.available === 0 ? 'mt-3' : 'mt-[31px]'} grid grid-cols-[calc(25%+8px)_1fr]`}>
+            <div className={`bg-white rounded-[6px] p-5 ${bundle.available === 0 ? 'mt-3' : 'mt-[31px]'} grid grid-cols-[calc(25%+4px)_1fr]`}>{/* 18 ธ.ค. opos: ช่องข้อมูล ZORT x539 ของเรา 543 */}
               <div className="pr-[30px]">
                 {/* 📏 DOM ZORT 20 ต.ค. 2569 (จอ 1280 CSS · dpr 1.25): รูปเต็มคอลัมน์ 219×146 (3:2) · ไม่มีรูป = กล่องเทาพร้อมไอคอนรูป (วาดเอง) */}
                 {img
@@ -511,15 +511,15 @@ export default function BundleDetailPage() {
               <div className="min-w-0">
                 <div className="flex gap-4">
                   <div className="min-w-0 flex-1">
-                    <h1 className={`${ZORT_INFO_NAME} -mt-[5px] mb-[22px] flex flex-wrap items-center gap-2`}>
+                    <h1 className={`${ZORT_INFO_NAME} -mt-[5px] mb-[28px] pl-[3px] flex flex-wrap items-center gap-0`}>
                       {bundle.name || sku}
-                      <span className={`font-['Kanit',sans-serif] text-[16px] font-medium rounded-[24px] px-3 py-0.5 ${
+                      <span className={`font-['Kanit',sans-serif] text-[16px] font-medium rounded-[24px] px-3 leading-[24px] relative top-[3px] ${
                         bundle.active === false ? 'text-gray-600 bg-gray-100' : 'text-[#1f9070] bg-[#ceFFF1]'
                       }`}>
                         {bundle.active === false ? 'ปิดการใช้งาน' : 'เปิดการใช้งาน'}
                       </span>
                     </h1>
-                    <div className="grid grid-cols-[293px_1fr] gap-y-[15px] font-['Boon',sans-serif]">{/* 6 ธ.ค. ภาพ ZORT: คอลัมน์ราคาขายเริ่ม +293 จากรหัสสินค้า */}
+                    <div className="grid grid-cols-[293px_1fr] gap-y-[13px] font-['Boon',sans-serif]">{/* 6 ธ.ค. ภาพ ZORT: คอลัมน์ราคาขายเริ่ม +293 จากรหัสสินค้า */}
                       <div>
                         <p className={ZORT_INFO_LABEL}>รหัสสินค้า</p>
                         <p className={ZORT_INFO_VALUE}>{bundle.sku}</p>
@@ -536,7 +536,7 @@ export default function BundleDetailPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="pt-10"><SkuCodes sku={sku} ชนิด="ชุด" แบบZORT โน้ตข้าง บาร์โค้ด={{ w: 263, h: 46 }} /></div>
+                  <div className="pt-[45px] -mb-[10px]">{/* 18 ธ.ค. ภาพ: QR ZORT ต่ำกว่า 5 · บาร์โค้ดห่าง QR 17 กว้างเต็ม 263 */}<SkuCodes sku={sku} ชนิด="ชุด" แบบZORT โน้ตข้าง ยืดบาร์โค้ด ห่างบาร์โค้ด={17} บาร์โค้ด={{ w: 263, h: 46 }} /></div>
                 </div>
               {ตารางในชุด}
               </div>
