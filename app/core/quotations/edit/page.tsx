@@ -20,9 +20,19 @@ interface Resp {
   number?: string; status?: string; date?: string; customer?: string
   customerPhone?: string | null; customerEmail?: string | null; customerAddress?: string | null
   amount?: number; vatAmount?: number; discountAmount?: number; shippingAmount?: number
+  /** ท่อขึ้น 18 ธ.ค. (b28ac8c7): '' = ใบไม่ได้เลือกช่องทาง · ไม่มีคีย์ = ท่อเก่า (ไม่รู้) */
+  saleschannel?: string | null; vattype?: number | null; vatpercent?: number | null
   lines?: Line[] | null; error?: string; skip?: string
   /** บรรทัดแบบจอ ZORT (CEO ใบ 1206-022706) — สินค้าชุดเป็นแถวเดียว · มีก่อน lines */
   displayLines?: { kind?: string; sku?: string; name?: string; qty?: number | null; pricePerUnit?: number | null; discountAmount?: number | null; total?: number | null; components?: Line[] | null }[] | null
+}
+/** ประเภทภาษีของ ZORT (vattype) — วัดจากใบจริง 18 ธ.ค.: 675744 vattype 3 ⇒ จอ ZORT "รวมภาษีมูลค่าเพิ่ม 7%" · 974090 vattype 1 vatAmount 0 */
+function ป้ายภาษี(d?: Resp | null): string | null {
+  const pct = typeof d?.vatpercent === 'number' ? d.vatpercent : null
+  if (d?.vattype === 1) return 'ไม่มีภาษี'
+  if (d?.vattype === 2 && pct != null) return `แยกภาษีมูลค่าเพิ่ม ${pct}%`
+  if (d?.vattype === 3 && pct != null) return `รวมภาษีมูลค่าเพิ่ม ${pct}%`
+  return null
 }
 const เงิน = (n?: number | null) => (typeof n === 'number' ? n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—')
 
@@ -86,8 +96,12 @@ function เนื้อ() {
             </span>
           </แถว>
           <แถว กว้างป้าย={183} ป้าย="อ้างอิง"><input disabled readOnly value="" title="ท่อไม่ส่งเลขอ้างอิงของใบ" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
-          <แถว กว้างป้าย={183} ป้าย="ช่องทางการขาย"><select disabled title="ท่อไม่ส่งช่องทางการขายของใบ" className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>—</option></select></แถว>
-          <แถว กว้างป้าย={183} ป้าย="ประเภทภาษี"><select disabled title="ท่อไม่ส่งประเภทภาษีของใบ" className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>{typeof d?.vatAmount === 'number' ? (d.vatAmount > 0 ? 'มีภาษีมูลค่าเพิ่ม (ไม่รู้ว่ารวมหรือแยก)' : 'ไม่มีภาษี') : '—'}</option></select></แถว>
+          <แถว กว้างป้าย={183} ป้าย="ช่องทางการขาย">{typeof d?.saleschannel === 'string'
+            ? <select disabled title="ดูอย่างเดียว — แก้ที่ ZORT" className={`${ช่อง} w-full max-w-[315px] appearance-auto disabled:opacity-100 ${d.saleschannel ? 'disabled:text-[#3e3e3e]' : 'disabled:text-[#adb5bd]'}`}><option>{d.saleschannel || 'กรุณาเลือก'}</option></select>
+            : <select disabled title="ท่อไม่ส่งช่องทางการขายของใบ" className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>—</option></select>}</แถว>
+          <แถว กว้างป้าย={183} ป้าย="ประเภทภาษี">{ป้ายภาษี(d)
+            ? <select disabled title="ดูอย่างเดียว — แก้ที่ ZORT" className={`${ช่อง} w-full max-w-[315px] appearance-auto disabled:opacity-100 disabled:text-[#3e3e3e]`}><option>{ป้ายภาษี(d)}</option></select>
+            : <select disabled title="ท่อไม่ส่งประเภทภาษีของใบ" className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>{typeof d?.vatAmount === 'number' ? (d.vatAmount > 0 ? 'มีภาษีมูลค่าเพิ่ม (ไม่รู้ว่ารวมหรือแยก)' : 'ไม่มีภาษี') : '—'}</option></select>}</แถว>
         </div>
         <div>
           <หัว รูป="👤">ลูกค้า</หัว>
