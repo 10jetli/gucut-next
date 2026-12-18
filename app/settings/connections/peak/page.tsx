@@ -12,7 +12,7 @@ const แท็บ = ['ทั่วไป', 'ใบเสร็จรับเ�
 
 function วิทยุ({ ป้าย }: { ป้าย: string }) {
   return (
-    <label className="flex items-center gap-[12px] h-[28px] text-[15px] font-medium text-[#3e3e3e] cursor-not-allowed" title={เหตุ}>{/* 9 ธ.ค. ภาพคู่ 11:21: ป้ายตัวเลือก ZORT ใหญ่กว่า */}
+    <label className="flex items-center gap-[12px] h-[28px] text-[16px] font-medium text-[#3e3e3e] cursor-not-allowed" title={เหตุ}>{/* 9 ธ.ค. ภาพคู่ 11:21: ป้ายตัวเลือก ZORT ใหญ่กว่า */}
       <input type="radio" disabled className="w-[13px] h-[13px]" />{ป้าย}
     </label>
   )
@@ -41,11 +41,11 @@ export default function PeakSettings() {
         ) : (
           <div className="px-[20px] pt-[16px] pb-[22px] space-y-[29px]">
             <div>
-              <p className="text-[20px] font-semibold text-[#3e3e3e] mb-[14px]">การอัพเดทข้อมูลเอกสารอัตโนมัติ</p>
+              <p className="text-[22px] font-medium text-[#3e3e3e] mb-[10px]">การอัพเดทข้อมูลเอกสารอัตโนมัติ</p>
               {['ไม่มีการอัพเดท', 'อัพเดทข้อมูลรายวันไป PEAK', 'อัพเดทข้อมูลรายเดือนไป PEAK', 'อัพเดทข้อมูลรายชั่วโมงไป PEAK'].map((t) => <วิทยุ key={t} ป้าย={t} />)}
             </div>
             <div>
-              <p className="text-[20px] font-semibold text-[#3e3e3e] mb-[14px]">กำหนดหมายเลขรายการโดย</p>
+              <p className="text-[22px] font-medium text-[#3e3e3e] mb-[10px]">กำหนดหมายเลขรายการโดย</p>
               {['ZORT', 'PEAK'].map((t) => <วิทยุ key={t} ป้าย={t} />)}
             </div>
             <button type="button" disabled title={เหตุ} className="!mt-[24px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
