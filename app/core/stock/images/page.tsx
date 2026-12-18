@@ -15,9 +15,12 @@ import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
 import { useSkuImages, pickImage, noImageReason } from '@/lib/sku-images'
 import { PageHead, SearchRow, LinkText, PageNav } from '@/components/zort'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 interface Row {
   sku: string
+  /** โหมด ZORT: กุญแจการ์ดของสินค้าไม่มีรหัส */
+  zortId?: string | null
   name?: string | null
   imageFile?: string | null
   imagePath?: string | null
@@ -66,13 +69,28 @@ export default function ProductImagesPage() {
   const load = useCallback(async (off = 0, qText = q, size = perPage) => {
     setLoading(true); setError('')
     try {
-      const qs = new URLSearchParams({ list: 'stock', limit: String(size), offset: String(off) })
+      /* 📐 โหมด ZORT: ลำดับการ์ดตามจอ ZORT = list=zortproducts (zortId มาก→น้อย · รวมสินค้าไม่มีรหัส)
+         ถ่ายคู่ 18 ธ.ค. — ZORT การ์ดแรก TEST-20260918, 00657-11.8-NW … เหมือนจอ /Product/list */
+      const qs = เหมือนZORT
+        ? new URLSearchParams({ list: 'zortproducts', limit: String(size), offset: String(off) })
+        : new URLSearchParams({ list: 'stock', limit: String(size), offset: String(off) })
       if (qText.trim()) qs.set('q', qText.trim())
       const res = await fetch(`/api/web/core?${qs}`)
-      const d: Resp | null = await res.json().catch(() => null)
+      const d: (Resp & { rows?: Record<string, unknown>[] }) | null = await res.json().catch(() => null)
       if (!d) throw new Error(`อ่านคำตอบไม่ออก (HTTP ${res.status})`)
       if (!res.ok || d.error) throw new Error(String(d.error || `HTTP ${res.status}`))
-      setData(d)
+      if (เหมือนZORT && Array.isArray(d.rows)) {
+        const n = typeof d.total === 'number' ? d.total : undefined
+        setData({
+          total: n, rowsMatched: n, zortTotal: qText.trim() ? undefined : n,
+          rows: d.rows.map((r) => ({
+            sku: r.sku == null ? '' : String(r.sku), zortId: r.zortId == null ? null : String(r.zortId),
+            name: r.name == null ? null : String(r.name),
+            imagePath: typeof r.imagePath === 'string' ? r.imagePath : null,
+            imageFile: typeof r.imageFile === 'string' ? r.imageFile : null,
+          })),
+        })
+      } else setData(d as Resp)
       setOffset(off)
       setQSent(qText.trim())
     } catch (e) {
@@ -148,14 +166,16 @@ export default function ProductImagesPage() {
           ) : (
             <div className={`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 ${loading ? 'opacity-60' : ''}`}>
               {rows.map((r) => {
-                const src = pickImage(imgOf(r.sku), r, 256, false)
+                const src = r.sku ? pickImage(imgOf(r.sku), r, 256, false) : null
                 const why = noImageReason(r)
                 return (
                   <Link
-                    key={r.sku}
-                    href={`/core/stock/${encodeURIComponent(r.sku)}/edit`}
-                    title={`อัปโหลด/เปลี่ยนรูปที่หน้าแก้ไขสินค้า ${r.sku} — จอนี้ยังไม่รับลากวางไฟล์`}
-                    className="block bg-white rounded p-5 hover:shadow-md transition-shadow"
+                    key={r.sku || `z${r.zortId}`}
+                    /* สินค้าไม่มีรหัส (มีแต่ใน ZORT) ไม่มีหน้าแก้ไขของเรา ⇒ พาไปจอสินค้า */
+                    href={r.sku ? `/core/stock/${encodeURIComponent(r.sku)}/edit` : '/core/stock'}
+                    title={r.sku ? `อัปโหลด/เปลี่ยนรูปที่หน้าแก้ไขสินค้า ${r.sku} — จอนี้ยังไม่รับลากวางไฟล์`
+                      : 'สินค้านี้ไม่มีรหัสใน ZORT — เราจึงไม่มีหน้าแก้ไขรูปให้'}
+                    className={`block bg-white rounded p-5 ${เหมือนZORT ? "pb-[26px]" : ""} hover:shadow-md transition-shadow`}
                     style={{ boxShadow: '0 3px 6px rgba(65,101,237,.1)' }}
                   >
                     <span className="grid place-items-center h-[230px] border border-dashed border-[#ced4da] rounded-[3px] overflow-hidden">
@@ -172,8 +192,9 @@ export default function ProductImagesPage() {
                         </span>
                       )}
                     </span>
-                    <span className="block mt-6 text-[15px] text-[#3e3e3e] truncate">{r.sku}</span>
-                    <span className="block mt-1.5 text-[13px] text-[#868e96] truncate">
+                    {/* ZORT: การ์ดสินค้าไม่มีรหัส ไม่มีบรรทัดรหัส (การ์ดเตี้ยกว่า) — ถ่ายคู่ 18 ธ.ค. */}
+                    {(r.sku || !เหมือนZORT) && <span className={`block ${เหมือนZORT ? "mt-8" : "mt-6"} text-[15px] text-[#3e3e3e] truncate`}>{r.sku}</span>}
+                    <span className={`block ${r.sku || !เหมือนZORT ? "mt-1.5" : "mt-8"} text-[13px] text-[#868e96] truncate`}>
                       {r.name || '— ท่อไม่ส่งชื่อมา'}
                     </span>
                   </Link>
