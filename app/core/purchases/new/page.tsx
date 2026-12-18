@@ -148,7 +148,7 @@ function NewPurchaseOrderInner() {
   return (
     <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px]' : 'max-w-[900px]'}`}>
       {/* ZORT มีลิงก์ย้อนกลับเหนือหัวจอ (อ่านจอจริง 29 พ.ย. 2569) */}
-      {เหมือนZORT && <Link href="/core/purchases" className="text-[12.5px] text-[#337ab7] hover:underline">‹ รายการซื้อ</Link>}
+      {เหมือนZORT && <Link href="/core/purchases" className="text-[14px] leading-[18px] text-[#337ab7] hover:underline">‹ รายการซื้อ</Link>}
       <PageHead
         title={quick ? (เหมือนZORT ? 'สร้างรายการซื้ออย่างง่าย' : 'สร้างใบสั่งซื้ออย่างง่าย') : (เหมือนZORT ? 'สร้างรายการซื้อ' : 'สร้างใบสั่งซื้อ')}
         summary={เหมือนZORT ? undefined : <>สร้างใบใน ZORT โดยตรง{' | '}<span className="text-gray-400">เลขอ้างอิงใบนี้: <b>{ref}</b> (กันการส่งซ้ำ)</span></>}
@@ -198,12 +198,12 @@ function NewPurchaseOrderInner() {
            ช่องที่ใช้ได้เป็น state ตัวเดิม (vendor · note) — body ที่ส่ง addpo ไม่เปลี่ยน · ช่องที่ยังส่งไม่ได้วาดไว้แต่ปิด */
         <div className="mb-[15px] xl:mb-[30px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดข้อมูล 163–640 · ห่าง 30 · การ์ดสินค้า 670–1211 */}
           {/* 📐 ภาพ 29 พ.ย.: ZORT /Buy/Add วาง ข้อมูล | ผู้ติดต่อ ในการ์ดเดียวสองคอลัมน์ (ผังเดียวกับ /Sell/Add) · ป้ายเริ่ม 50 · ขวาเริ่ม ~634 */}
-          <section className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[19px] xl:!pb-[2px] shadow-[0_3px_6px_#4165ed1a] grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6">
+          <section className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[22px] xl:!pb-[2px] xl:!-mt-[3px] shadow-[0_3px_6px_#4165ed1a] grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6">
           <div>
             <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
-            <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภท"><span className="block pt-0 text-[16px] leading-[22px]">ซื้อสินค้าเข้า</span></แถวZ>
-            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รายการ" required จาง="ZORT ออกเลขให้อัตโนมัติ" />
-            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={21} ช่องกว้าง={320} label="วันที่" required ชนิด="วันที่" วันนี้ />
+            <แถวZ ป้ายกว้าง={174} ห่างล่าง={22} ช่องกว้าง={320} label="ประเภท"><span className="block pt-0 text-[16px] leading-[22px]">ซื้อสินค้าเข้า</span></แถวZ>
+            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={20} ช่องกว้าง={320} label="รายการ" required จาง="ZORT ออกเลขให้อัตโนมัติ" />
+            <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={20} ช่องกว้าง={320} label="วันที่" required ชนิด="วันที่" วันนี้ />
             <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={20} ช่องกว้าง={320} label="อ้างอิง" />
             <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภทภาษี" ชนิด="select" />
             {/* หมายเหตุย้ายไปใต้ตารางสินค้า ตำแหน่งเดียวกับ ZORT (5 ธ.ค.) */}
