@@ -195,7 +195,7 @@ function Inner() {
       {/* 🧰 โหมดเหมือน ZORT: แถบปุ่ม /Contact/ContactDetail (ภาพ 20 ต.ค. 2569) ซื้อสินค้าเข้า · ขายสินค้าออก · ดูกิจกรรมของรายการ · แก้ไข/ลบ ชิดขวา
           ทุกปุ่มยังทำไม่ได้จากจอนี้ ⇒ วาดไว้ขนาดเดียวกับ ZORT แต่กดไม่ได้ เหตุใน title */}
       {เหมือนZORT && (
-        <div className="flex flex-wrap items-center gap-2 mt-[25px] mb-[30px]">
+        <div className="flex flex-wrap items-center gap-2 mt-[25px] mb-[25px]">
           <span title="ยังทำไม่ได้ — เปิดใบซื้อจากผู้ติดต่อคนนี้ต้องเขียนกลับ ZORT" className={DETAIL_BTN_OFF}>ซื้อสินค้าเข้า</span>
           <span title="ยังทำไม่ได้จากจอนี้ — เปิดบิลที่เครื่องคิดเงิน (POS) แล้วเลือกลูกค้าเอง" className={DETAIL_BTN_OFF}>ขายสินค้าออก</span>
           <span title="ยังทำไม่ได้ — ประวัติการแก้เก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ" className={DETAIL_BTN_OFF}>ดูกิจกรรมของรายการ</span>
@@ -305,7 +305,7 @@ function Inner() {
           </p>
         )}
         {/* 📐 โหมดเหมือน ZORT: สองการ์ดกว้างเท่ากัน (ภาพ 20 ต.ค. 2569) · การ์ดซ้ายมีรูปคนกลม แล้วตามด้วยช่องข้อมูล 7 ช่องไม่มีเส้นคั่น */}
-        <div className={เหมือนZORT ? 'grid grid-cols-1 gap-[30px] md:grid-cols-2 pt-[12px] items-start [&>section:first-child]:min-h-[321px]' : 'grid grid-cols-1 gap-4 md:grid-cols-[320px_1fr]'}>
+        <div className={เหมือนZORT ? 'grid grid-cols-1 gap-[30px] md:grid-cols-2 pt-[17px] items-start [&>section:first-child]:min-h-[321px]' : 'grid grid-cols-1 gap-4 md:grid-cols-[320px_1fr]'}>
           {/* ── ข้อมูลติดต่อ ── */}
           <section className={DL_CARD}>
             {เหมือนZORT ? (
@@ -385,7 +385,7 @@ function Inner() {
             const ไม่มีข้อมูล = !d?.products || (หมวด ? !Array.isArray(d.products.byCategory) : !Array.isArray(d.products.rows))
             return (
               <section className={`${DL_CARD} min-h-[396px]`}>
-                <div className="flex items-center justify-between"><ZortCardTitle รูป="↗">{หมวด ? 'ยอดขาย รายหมวดหมู่' : 'ยอดขาย รายสินค้า'}</ZortCardTitle>
+                <div className="flex items-start justify-between">{/* 18 ธ.ค. ถ่ายคู่ cid=81507707: หัวการ์ด ZORT ชิดบนแถวเดียวกับกล่องเลือก (เดิมกลาง = ต่ำกว่า 8px) */}<span className="relative -top-[5px] -left-[3px] min-w-0"><ZortCardTitle รูป="↗">{หมวด ? 'ยอดขาย รายหมวดหมู่' : 'ยอดขาย รายสินค้า'}</ZortCardTitle></span>
                   <select value={tab} onChange={(e) => setTab(e.target.value as typeof tab)} aria-label="มุมมอง" className="h-10 w-[108px] border border-[#ccc] rounded px-2.5 text-[13px] bg-white text-[#555]">
                     <option value="สินค้า">รายสินค้า</option><option value="หมวดหมู่">รายหมวดหมู่</option>
                   </select></div>
@@ -414,7 +414,7 @@ function Inner() {
               ...buys.map((r) => ({ ชนิด: 'ซื้อเข้า', เลข: r.number ?? null, ลิงก์: null as string | null, วัน: r.date ?? null, มูลค่า: r.amount, สถานะ: r.status ? zortWord(PURCHASE_STATUS, r.status).text : null, จ่าย: r.payStatus ? zortWord(PAY_STATUS, r.payStatus).text : null })),
             ] // coerce-ok: ไม่มีใบ = แถวว่างพร้อมข้อความ · purchases null แจ้งในท้ายการ์ด
             const ทั้งหมด = typeof o?.count === 'number' && typeof d?.purchases?.count === 'number' ? o.count + d.purchases.count : null /* ผู้ตรวจ 1938 #1: ใบซื้ออ่านไม่ได้/ไม่รู้จำนวน ⇒ — (ไม่นับเป็น 0) */ // coerce-ok: purchases null = อ่านไม่ได้ ⇒ นับเฉพาะใบขายและบอกใน title
-            const ป้าย = (t: string | null, ok: boolean) => t ? <span className={`inline-block px-2.5 rounded-full text-[12px] leading-[22px] ${ok ? 'bg-[#e6f7ee] text-[#28a745]' : 'bg-gray-100 text-gray-600'}`}>{t}</span> : <span className="text-gray-300">—</span>
+            const ป้าย = (t: string | null, ok: boolean) => t ? <span className={`inline-block px-3 py-1 rounded-[24px] text-[14px] leading-[14px] ${ok ? 'bg-[#cefff1] text-[#1f9070]' : 'bg-gray-100 text-gray-600'}`}>{t}</span> : <span className="text-gray-300">—</span>
             return (
               <section className={`${DL_CARD} md:col-span-2 !p-0`}>
                 <div className="flex flex-wrap items-center gap-3 px-5 min-h-[80px]">
@@ -423,9 +423,9 @@ function Inner() {
                   <input disabled title="ยังค้นในตารางนี้ไม่ได้" placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#ced4da] px-4 text-[13px] bg-white" />
                 </div>
                 <table className="w-full text-[14px] text-[#3e3e3e]">
-                  <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#337ab7] text-left">
-                    <th className="pl-5 font-semibold w-[50px]">#</th><th className="px-2 font-semibold">ประเภท</th><th className="px-2 font-semibold">รายการ</th>
-                    <th className="px-2 font-semibold">วันที่</th><th className="px-2 font-semibold text-right">มูลค่า</th><th className="px-2 font-semibold text-center">สถานะ</th><th className="px-2 pr-5 font-semibold text-center">การชำระเงิน</th>
+                  <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#3e3e3e] text-left [&>th]:font-['Kanit',sans-serif] [&>th]:font-normal [&>th]:text-[14px]">{/* 18 ธ.ค. ถ่ายคู่ cid=81507707: หัวคอลัมน์ ZORT Kanit 14/400 #3e3e3e · # Lato 12 เทา (เดิมฟ้าหนา) */}
+                    <th className="pl-5 w-[39px] !font-['Lato',sans-serif] !text-[12px] text-[#868e96]">#</th><th className="px-2 w-[136px]">ประเภท</th><th className="px-2 w-[320px]">รายการ</th>
+                    <th className="px-2">วันที่</th><th className="px-2 text-right">มูลค่า</th><th className="px-2 w-[160px] text-center">สถานะ</th><th className="px-2 pr-5 w-[202px] text-center">การชำระเงิน</th>{/* ความกว้างคอลัมน์ตามตำแหน่งหัว ZORT (ภาพ 18 ธ.ค.) */}
                   </tr></thead>
                   <tbody>
                     {แถว.length === 0 && <tr><td colSpan={7} className="py-6 text-center text-[12.5px] text-gray-500">{masked ? 'ดูประวัติไม่ได้เพราะชื่อถูกปิดบัง' : o?.count === 0 && d?.purchases?.count === 0 ? 'ยังไม่มีรายการที่จับคู่กับผู้ติดต่อนี้' : 'ยังอ่านรายการไม่ครบ — ไม่ได้แปลว่าไม่มีรายการ'}</td></tr>}{/* ผู้ตรวจ 1938 #2: ไม่รู้ ≠ ไม่มี */}
@@ -434,7 +434,7 @@ function Inner() {
                         <td className="pl-5 text-[12px]">{i + 1}</td>
                         <td className="px-2">{r.ชนิด}</td>
                         <td className="px-2">{r.ลิงก์ ? <Link href={r.ลิงก์} className="text-[#337ab7] hover:underline">{r.เลข}</Link> : (r.เลข ?? '—')}</td>
-                        <td className="px-2 whitespace-nowrap" title={r.วัน ?? undefined}>{r.วัน ? (วันไทยของ(r.วัน) === วันไทยของ(new Date().toISOString()) ? 'วันนี้' : thaiDate(r.วัน)) : '—'}</td>{/* 9 ธ.ค. ภาพคู่ 12:02: ZORT ขึ้น 'วันนี้' แทนวันที่ของวันนี้ (เทียบวันไทย UTC+7) */}
+                        <td className="px-2 whitespace-nowrap" title={r.วัน ?? undefined}>{r.วัน ? (วันไทยของ(r.วัน) === วันไทยของ(new Date().toISOString()) ? 'วันนี้' : วันไทยของ(r.วัน) === วันไทยของ(new Date(Date.now() - 864e5).toISOString()) ? 'เมื่อวานนี้' : thaiDate(r.วัน)) : '—'}</td>{/* 18 ธ.ค. ภาพ ZORT cid=81507707: ใบของเมื่อวานขึ้น 'เมื่อวานนี้' */}{/* 9 ธ.ค. ภาพคู่ 12:02: ZORT ขึ้น 'วันนี้' แทนวันที่ของวันนี้ (เทียบวันไทย UTC+7) */}
                         <td className="px-2 text-right tabular-nums">{baht(r.มูลค่า)}</td>
                         <td className="px-2 text-center">{ป้าย(r.สถานะ, r.สถานะ === 'สำเร็จ')}</td>
                         <td className="px-2 pr-5 text-center">{ป้าย(r.จ่าย, r.จ่าย === 'ชำระครบ')}</td>
