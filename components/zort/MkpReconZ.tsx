@@ -22,7 +22,7 @@ const ร้าน = [
 ] as const
 
 const โซน = 'ค่ารายงานการเงินมาร์เก็ตเพลส — ข้อมูลต่าง/ยังไม่รู้ (CEO ใบ 1207-090048 · 7 ธ.ค.)'
-const TH = 'font-semibold text-[#3e3e3e] text-[14px] px-2'
+const TH = "font-normal font-['Kanit',sans-serif] text-[#3e3e3e] text-[14px] px-2" /* 18 ธ.ค. วัดหน้า ZORT ที่โหลดครบ: หัวตาราง Kanit 14/400 */
 const ปุ่มปิด = "inline-flex items-center gap-1 h-[28px] px-2 border border-[#adb5bd] rounded-[4px] text-[12px] font-['Kanit',sans-serif] text-[#3e3e3e] bg-white cursor-not-allowed"
 
 function เลขเรียง({ เลข }: { เลข: string[] }) {
@@ -76,21 +76,27 @@ export default function MkpReconZ() {
     : เลือก !== 'lazada' ? `${ร้านนี้.name}: ยังไม่ได้จับคู่ข้อมูลการเงินกับคอลัมน์ของ ZORT (ห้ามแต่งตัวเลข)`
     : 'ยังไม่มีรอบบัญชีของ Lazada ในกระจก (ย้อนสองสัปดาห์)'
   const หัวการ์ด = (ชื่อการ์ด: string, รอง?: string) => (
-    <div className="flex flex-wrap items-center gap-3 px-5 pt-5 pb-4">
+    /* 18 ธ.ค. วัดหน้า ZORT ที่โหลดครบ: หัว→หัวตาราง การ์ดโอนเงิน 76 · การ์ดค่าส่ง 55 */
+    <div className={`flex flex-wrap items-center gap-3 px-5 pt-[17px] ${รอง !== undefined ? 'pb-4' : 'pb-[19px]'}`}>
       <div className="mr-auto flex items-center gap-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={ร้านนี้.logo} alt="" className="w-[30px] h-[30px] rounded-full object-contain" />
         <div>
-          <p className="text-[18px] font-semibold text-[#3e3e3e] font-['Kanit',sans-serif] leading-tight">{ชื่อการ์ด}</p>
-          {รอง !== undefined && <p className="text-[15px] text-[#3e3e3e]" data-zone={โซน}>{รอง}</p>}
+          <p className="text-[20px] font-medium text-[#3e3e3e] font-['Kanit',sans-serif] leading-[30px]">{ชื่อการ์ด}
+            {/* 18 ธ.ค. ภาพคู่: คำเตือนกระจกย้ายมาท้ายหัวบรรทัดเดียวกัน (ยังเห็นบนจอ) — ไม่ดันการ์ดสูงกว่า ZORT */}
+            {ตัดหน้า && <span className="ml-2 align-middle text-[11.5px] font-normal font-['Boon',sans-serif] text-amber-700" title="กระจกการเงิน Lazada: ซิงก์ล่าสุดไม่ครบช่วง หรือยังไม่รู้ (mirrorTruncated) ⇒ รอบ/เลขออเดอร์อาจยังไม่ครบ">⚠️ กระจกอาจยังไม่ครบ ⓘ</span>}</p>
+          {รอง !== undefined && <p className="text-[15px] text-[#3e3e3e] mt-[5px]" data-zone={โซน}>{รอง}</p>}
           {แถวเสีย > 0 && <p className="text-[11.5px] text-amber-700">⚠️ ข้ามรอบรูปแบบผิด {แถวเสีย.toLocaleString('th-TH')} รอบ</p>}
-          {ตัดหน้า && <p className="text-[11.5px] text-amber-700" title="กระจกการเงิน Lazada: ซิงก์ล่าสุดไม่ครบช่วง หรือยังไม่รู้ (mirrorTruncated) ⇒ รอบ/เลขออเดอร์อาจยังไม่ครบ">⚠️ กระจกอาจยังไม่ครบ ⓘ</p>}
         </div>
       </div>
       <select className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[216px]" aria-label="รอบบัญชี" value={รอบ?.ชื่อ ?? ''} onChange={(e) => setช่วง(e.target.value)} disabled={!รอบทั้งหมด?.length || เลือก !== 'lazada'}>
         {เลือก === 'lazada' && รอบทั้งหมด?.length ? รอบทั้งหมด.map((r) => <option key={r.statement} value={r.statement}>{r.statement}</option>) : <option value="">—</option>}
       </select>
-      <input placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" disabled className="h-10 w-[216px] rounded-full border border-[#ced4da] px-4 text-[13px] bg-white" />
+      {/* 18 ธ.ค. ภาพคู่: ช่องค้นหา ZORT มีแว่นขยายนำหน้า */}
+      <span className="relative">
+        <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#868e96" strokeWidth="2.5" className="absolute left-[14px] top-1/2 -translate-y-1/2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+        <input placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" disabled className="h-10 w-[216px] rounded-full border border-[#ced4da] pl-[36px] pr-4 text-[13px] bg-white" />
+      </span>
     </div>
   )
   const ท้าย = (
@@ -101,7 +107,7 @@ export default function MkpReconZ() {
   return (
     <>
       <section className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a] px-5 h-[80px] flex items-center">
-        <p className="mr-auto text-[18px] font-semibold text-[#3e3e3e] font-['Kanit',sans-serif]">รอบบัญชี</p>
+        <p className="mr-auto text-[20px] font-medium leading-[22px] text-[#3e3e3e] font-['Kanit',sans-serif]">รอบบัญชี</p>
         <select value={เลือก} onChange={(e) => setเลือก(e.target.value as typeof เลือก)} aria-label="ร้านมาร์เก็ตเพลส"
           className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[134px] mr-5">
           {ร้าน.map((r) => <option key={r.key} value={r.key}>{r.name}</option>)}
@@ -113,8 +119,8 @@ export default function MkpReconZ() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
             <thead className="bg-[#e8ecef]"><tr className="h-[44px]">
-              <th className={TH}>รอบบัญชี</th><th className={TH}>หมายเลขธุรกรรม</th><th className={TH}>จำนวนรายการ</th>
-              <th className={TH}>รายการ</th><th className={TH}>จำนวนเงิน</th><th className="w-[120px]" />
+              <th className={`${TH} w-[289px]`}>รอบบัญชี</th><th className={`${TH} w-[243px]`}>หมายเลขธุรกรรม</th><th className={`${TH} w-[152px]`}>จำนวนรายการ</th>
+              <th className={`${TH} w-[217px]`}>รายการ</th><th className={TH}>จำนวนเงิน</th><th className="w-[120px]" />
             </tr></thead>
             <tbody>
               {แถวรอบ.length ? แถวรอบ.map((รอบ) => (
@@ -135,13 +141,13 @@ export default function MkpReconZ() {
         {ท้าย}
       </section>
 
-      <section className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
+      <section className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a] !mt-[44px] !mb-[45px]">{/* 18 ธ.ค. ZORT: การ์ดค่าส่งห่างการ์ดบน +11 · ท้ายหน้าห่าง +41 */}
         {หัวการ์ด('รายงานค่าส่ง')}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
             <thead className="bg-[#e8ecef]"><tr className="h-[44px]">
-              <th className={TH}>รอบบัญชี</th><th className={TH}>หมายเลขธุรกรรม</th><th className={TH}>รายการ</th>
-              <th className={TH}>ค่าส่งเก็บจากลูกค้า</th><th className={TH}>ค่าส่งออกโดย Marketplace</th>
+              <th className={`${TH} w-[208px]`}>รอบบัญชี</th><th className={`${TH} w-[175px]`}>หมายเลขธุรกรรม</th><th className={`${TH} w-[156px]`}>รายการ</th>
+              <th className={`${TH} w-[138px]`}>ค่าส่งเก็บจากลูกค้า</th><th className={TH}>ค่าส่งออกโดย Marketplace</th>
               <th className={TH}>ค่าจัดส่งตามจริง</th><th className={TH}>ส่วนต่าง</th><th className="w-[100px]" />
             </tr></thead>
             <tbody>

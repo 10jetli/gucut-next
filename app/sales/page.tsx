@@ -963,7 +963,7 @@ export default function SalesReportPage() {
                     )}
                     {shown.map((c) => (
                       <tr key={c.name} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
-                        <td className={TD}><ChannelTag name={c.name} /></td>
+                        <td className={TD}>{เหมือนZORT && tab === 'mkt' ? <span>{c.name}</span> /* 18 ธ.ค. ภาพคู่ MKPReport: ตาราง ZORT ไม่มีโลโก้หน้าชื่อ */ : <ChannelTag name={c.name} />}</td>
                         <td className={TDR}>{fmtNum(c.orders)}</td>
                         <td className={TDR}>{fmtMoney(c.sales)}</td>
                         <td className={TDR}><PctBadge cur={c.sales} prev={c.prevSales} /></td>
