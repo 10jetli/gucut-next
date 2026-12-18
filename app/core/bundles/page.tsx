@@ -459,6 +459,16 @@ export default function CoreBundlesPage() {
               )}
             </span>
           </div>}
+          {/* 19 ธ.ค. ภาพคู่ /Bundle/list (ZORT โหลดข้อมูลเอง): เหนือตารางมีปุ่ม Marketplace Dashboard ชิดขวา สูง 28 · ห่างตาราง 23
+              ⇒ ตารางของ ZORT เริ่มต่ำกว่าเรา 51px · ปลายทางเดียวกับปุ่มเดียวกันบนจอสินค้า (/core/marketplace) */}
+          {เหมือนZORT && (
+            <div className="flex justify-end mb-[23px]">
+              <Link href="/core/marketplace"
+                className="inline-flex items-center h-[28px] px-[8px] font-['Kanit',sans-serif] text-[13px] font-normal text-[#3e3e3e] bg-white border border-[#ced4da] rounded-[4px] hover:bg-gray-50">
+                Marketplace Dashboard
+              </Link>
+            </div>
+          )}
           <SortNotApplied show={เรียงไม่ติด} />
           <TableWrap>
             <table className="w-full min-w-[940px]">
@@ -468,10 +478,12 @@ export default function CoreBundlesPage() {
                 <tr>
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Bundle/list ที่ 1280 (21 ต.ค. 2569) · # รวมช่องติ๊ก 13 ของ ZORT (24+13) */}
                   {/* 📏 th ZORT /Bundle/list วัดตรงที่ 1440 (30 พ.ย.): # 24 · ติ๊ก 13 · 134 · 137 · 123 · 123 · 112 · 112 · 123 กลาง · 113 กลาง · 112 กลาง · ท้าย 38 */}
+                  {/* 📏 19 ธ.ค. ภาพคู่: ช่องติ๊กของเรากว้างจริง 22 (ZORT 13) ⇒ ชื่อชุดเริ่มขวากว่า ZORT 12px และตัดบรรทัดเพิ่ม (แถวสูงกว่า 20px)
+                      ⇒ รหัส 125 (ตัดกลางคำแบบ ZORT '00073-OnlyMachin|e') · ชื่อชุด 137 (ค่าวัดเดิม) ให้ชื่อตัดบรรทัดตรงภาพ ZORT (ไม่แตะช่องติ๊กกลางที่จออื่นใช้) */}
                   <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 24 : 44 }}>#</th>
                   {/* ☑️ ZORT มีช่องติ๊กหลัง # (คำสั่งชุดของ ZORT เขียนกลับ ⇒ เราคัดลอกรหัสที่เลือกได้อย่างเดียว) */}
                   {เหมือนZORT && <th className={TH_CHECK} style={กว้างช่องติ๊ก(13)}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
-                  <th className={TH} style={zw(134)}><SortHead label="รหัส" field="sku" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569) · ขอฝั่งท่อไว้แล้ว" /></th>
+                  <th className={TH} style={zw(125)}><SortHead label="รหัส" field="sku" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569) · ขอฝั่งท่อไว้แล้ว" /></th>
                   <th className={TH} style={zw(137)}><SortHead label="สินค้าเป็นชุด" field="name" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569) · ขอฝั่งท่อไว้แล้ว" /></th>
                   <th className={THR} style={zw(123)}>ราคาสินค้ารวม</th>
                   <th className={THR} style={zw(123)}>ราคาขาย</th>
@@ -500,7 +512,7 @@ export default function CoreBundlesPage() {
                   <tr key={r.sku} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
                     <td className={TD_NO}>{offset + i + 1}</td>
                     {เหมือนZORT && <td className={TD_CHECK}><RowCheck label={`เลือก ${r.sku}`} checked={เลือก.เลือกอยู่(r)} onChange={(v) => เลือก.สลับ(r, v)} /></td>}
-                    <td className={`${TD} whitespace-nowrap ${เหมือนZORT ? '' : 'text-gray-700 font-medium'}`}>{r.sku}</td>{/* ZORT: รหัส 400 #3e3e3e (DOM 1 ธ.ค.) */}
+                    <td className={`${TD} ${เหมือนZORT ? 'break-all' : 'whitespace-nowrap text-gray-700 font-medium'}`}>{r.sku}</td>{/* ZORT: รหัส 400 #3e3e3e (DOM 1 ธ.ค.) */}
                     {/* รูปอยู่ในคอลัมน์ชื่อ แบบเดียวกับจอสินค้าของ ZORT */}
                     <td className={TD}>
                       <span className={`flex items-start ${เหมือนZORT ? 'gap-2' : 'gap-2.5'}`}>
@@ -508,7 +520,7 @@ export default function CoreBundlesPage() {
                           ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={imgOf(r.sku) as string} alt="" loading="lazy"
-                              className="w-10 h-10 rounded border border-gray-200 object-cover bg-white shrink-0" />
+                              className={เหมือนZORT ? 'w-[50px] h-[50px] rounded-[3px] object-cover bg-white shrink-0' /* 19 ธ.ค. กล่องรูป ZORT 50×50 เท่ากล่องไม่มีรูป — รูปจริงของเรา 40 ทำให้ชื่อกว้างกว่าและแถวเตี้ยกว่า ZORT */ : 'w-10 h-10 rounded border border-gray-200 object-cover bg-white shrink-0'} />
                           )
                           : <ZortNoImage />}
                         <span
@@ -580,7 +592,17 @@ export default function CoreBundlesPage() {
                     {/* ⚠️ ZORT โชว์ไอคอนร้านมาร์เก็ตเพลสตรงนี้ แต่ **API ไม่ส่งข้อมูลนี้มาเลย**
                         (Bundle/GetBundles ไม่มีช่อง marketplace) ⇒ มีหัวคอลัมน์ให้ผังตรง
                         แต่ใส่ขีด และเขียนเหตุผลไว้ใต้ตาราง — เหมือนที่ทำกับมูลค่ารายคลัง */}
-                    <td className={`${TD} ${เหมือนZORT ? 'text-center' : ''}`}><MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} /></td>
+                    <td className={`${TD} ${เหมือนZORT ? 'text-center' : ''}`}>
+                      {เหมือนZORT ? (
+                        /* 19 ธ.ค. ภาพคู่: ZORT มีปุ่ม Connect ทุกแถว (ใต้โลโก้ถ้ามี) = ผูกสินค้ากับร้านบนแพลตฟอร์ม (เขียนเข้า ZORT) ⇒ วาดตามผังแต่กดไม่ได้
+                           แถวที่รู้แน่ว่าไม่ได้ลงขาย (รายการว่าง) ไม่ใส่ขีด แบบ ZORT · แถวที่ไม่รู้ (ไม่มีข้อมูล) ยังขึ้นขีด */
+                        <span className="flex flex-col items-center gap-1">
+                          {!(Array.isArray(r.marketplaces) && r.marketplaces.length === 0) && <MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} />}
+                          <button type="button" disabled title="เชื่อมสินค้ากับ Marketplace ต้องทำที่ ZORT — ระบบเรายังเขียนเข้า ZORT ไม่ได้"
+                            className="shrink-0 h-[28px] px-[10px] font-['Kanit',sans-serif] text-[12px] font-medium text-[#3e3e3e] bg-white border border-[#adb5bd] rounded-full cursor-not-allowed">Connect</button>
+                        </span>
+                      ) : <MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} />}
+                    </td>
                     <td className={`${TD} ${เหมือนZORT ? 'text-center' : 'text-right'}`}>
                       <RowMenu
                         items={[
