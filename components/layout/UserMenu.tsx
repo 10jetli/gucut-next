@@ -74,8 +74,8 @@ export default function UserMenu() {
         onClick={() => setOpen((v) => !v)}
         className={`flex items-center gap-1.5 whitespace-nowrap px-1.5 py-1 rounded hover:bg-gray-100 transition-colors`}
       >
-        {/* แถบบน ZORT ปัจจุบัน (REA ev_df0834fd 1 ธ.ค.): ไม่มีโลโก้หน้าชื่อบัญชีแล้ว */}
-        {!เหมือนZORT && <StMark size={15} />}
+        {/* ZORT ภาพ 19 ธ.ค. มีโลโก้ ST หน้าชื่อบัญชีกลับมา · คุณ1 อนุมัติ 19 ธ.ค.: ใช้ไอคอนกลาง (โลโก้ร้าน ST ที่มีอยู่แล้ว) ไม่ใช้รูป/ชื่อคนจริง */}
+        {เหมือนZORT ? <StMark size={14} color="#1272b4" spacing="0.16em" /> : <StMark size={15} />}
         {/* 📐 โหมด ZORT: ชื่อบัญชีตัว 18 บาง สีเทาอ่อน ไม่มีลูกศร (ภาพ ZORT 30 พ.ย.) · ชื่อยังเป็นคนที่ล็อกอินจริง (ต่างโดยตั้งใจ) */}
         <span data-zone={เหมือนZORT ? 'ชื่อผู้ใช้มุมบนขวา (ของเราโชว์คนที่ล็อกอิน ไม่ลอกชื่อบัญชี ZORT — CEO อนุมัติ 19:02)' : undefined} className={`${เหมือนZORT ? 'text-[18px] font-light ml-1 inline-block min-w-[58px]' : 'text-[12.5px] font-medium'} ${อ่านไม่ได้ ? 'text-amber-600' : เหมือนZORT ? 'text-[#adb5bd]' : 'text-gray-400'}`}>{label}</span>
         {!เหมือนZORT && <span className={`text-[10px] text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>}

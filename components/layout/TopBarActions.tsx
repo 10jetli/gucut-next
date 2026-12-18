@@ -375,11 +375,11 @@ function AppsButton() {
  * เครื่องหมาย "ST" แบบเดียวกับที่ ZORT ใช้ — ตัวอักษรน้ำเงินล้วน ไม่มีกรอบ
  * ใช้ทั้งหน้าชื่อบริษัท (ซ้าย) และหน้าชื่อบัญชีที่ล็อกอิน (ขวา) เหมือนของจริง
  */
-export function StMark({ size = 15 }: { size?: number }) {
+export function StMark({ size = 15, color = '#1f6fd0', spacing }: { size?: number; color?: string; spacing?: string }) {
   return (
     <span
       className="font-black tracking-[-0.06em] leading-none select-none shrink-0"
-      style={{ color: '#1f6fd0', fontSize: size }}
+      style={{ color, fontSize: size, ...(spacing ? { letterSpacing: spacing } : {}) }}
     >
       ST
     </span>
@@ -415,8 +415,13 @@ export default function TopBarActions() {
   return (
     <div className={`flex items-center ${เหมือนZORT ? 'gap-2' : 'gap-0.5'}`}>
       <BellButton />
-      {/* แถบบน ZORT ปัจจุบันไม่มีปุ่ม ? (REA ev_df0834fd 1 ธ.ค.) ⇒ โหมด ZORT ซ่อน · เนื้อหาย้ายไปปุ่ม ⓘ ลอย (CEO 07:56 ก) */}
-      {!เหมือนZORT && <HelpButton />}
+      {/* ZORT เพิ่มปุ่ม ? กลับมา (ภาพ ZORT 19 ธ.ค. · ภาพ 8 ธ.ค. ยังไม่มี) · คุณ1 อนุมัติ 19 ธ.ค.: โหมด ZORT วาดปุ่ม ? ที่กดแล้วไม่ทำอะไร
+          (เนื้อหา 'ข้อมูลมาจากไหน' ยังอยู่ที่ปุ่ม ⓘ ลอย CEO 07:56 ก) · วงกลม 16 สี #adb5bd วัดจากภาพ ZORT */}
+      {เหมือนZORT ? (
+        <span title="ช่วยเหลือ" aria-hidden className="w-8 h-8 -mt-1 flex items-center justify-center select-none">
+          <span className="w-[16px] h-[16px] rounded-full bg-[#adb5bd] text-white text-[12px] font-bold flex items-center justify-center leading-none">?</span>
+        </span>
+      ) : <HelpButton />}
       <AppsButton />
     </div>
   )
