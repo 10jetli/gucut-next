@@ -530,7 +530,7 @@ export default function CoreContactsPage() {
                     {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Contact/list ที่ 1280 (21 ต.ค. 2569) · # 24 แล้วช่องติ๊ก (ZORT 22 · ของเราเป้ากด 34 ⇒ ชื่อหัก 12)
                         📐 ลำดับ # ก่อนช่องติ๊ก ตาม ZORT (เหมือนจอสินค้า) */}
                     {/* 📏 th ZORT /Contact/list วัดตรงที่ 1440 (30 พ.ย.): # 26 · ติ๊ก 22 · 140 · 350 · 198 · 175 · 208 · ท้าย 47 */}
-                    <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 26 : 44 }}>#</th>
+                    <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 23 : 44 }}>#</th>{/* 18 ธ.ค. ถ่ายคู่: ช่องติ๊กของเรากว้างกว่า (เป้ากด) ⇒ ทุกคอลัมน์เลื่อนขวา 3px · หัก # ออก 3 ให้หัวตรง ZORT */}
                     <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
                       <RowCheck label="เลือกทั้งหน้า"
                         checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} />

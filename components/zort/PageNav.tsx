@@ -112,7 +112,7 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
           p === '…'
             ? <span key={`gap${i}`} className="font-['Lato','Boon',sans-serif] text-[12px] text-[#3e3e3e] select-none">...</span>
             : <button key={p} type="button" className={p === cur ? HERE : PLAIN} aria-current={p === cur ? 'page' : undefined}
-                disabled={disabled || p === cur} onClick={() => onGo((p - 1) * perPage)}>{p.toLocaleString('th-TH')}</button>
+                disabled={disabled || p === cur} onClick={() => onGo((p - 1) * perPage)}>{/* 18 ธ.ค. ภาพ ZORT /Contact/list: เลขหน้าไม่มีจุลภาค (1441 ไม่ใช่ 1,441) */}{p}</button>
         ))}
         {/* ไม่รู้จำนวนทั้งชุด ⇒ ทำปุ่มเลขทุกหน้าไม่ได้ แต่ต้องย้อนกลับได้ (ผู้ตรวจ GPT ชี้ 15:51) ⇒ ‹ หน้าปัจจุบัน › */}
         {last === null && <>
