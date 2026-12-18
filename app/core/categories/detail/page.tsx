@@ -309,7 +309,7 @@ function Inner() {
               /* โหมดเหมือน ZORT: กราฟมีแกนตั้ง + เส้นตาราง + คำอธิบายสี + ชื่อแกน "เดือน" (ZortBarChart)
                  · หมายเหตุที่มาของยอดยังอยู่ใต้กราฟ — ยอดของเราต่างจาก ZORT ได้ ต้องบอก */
               if (เหมือนZORT) return (
-                <div className="px-5 pb-6">
+                <div className="px-5 pb-[20px]">
                   {/* 📏 DOM ZORT /Product/CategoryDetail 20 ต.ค. 2569 (จอ 1280 CSS): กราฟ svg 777×265 เว้นข้างการ์ด ~96 · พื้นที่แท่งสูง ~165
                       (ลูกศร ‹ เลื่อนเดือนของ ZORT ไม่ทำ — ของเรายังไม่มีชุดเดือนก่อนหน้าให้เลื่อน = ปุ่มหลอก) */}
                   {/* 📏 วัดซ้ำ 21 ต.ค. 2569 (การ์ดกราฟทั้งสองฝั่งเริ่ม y370–374 หัว y396 ตรงกัน): ZORT เส้น 150K y494 ของเรา y457 ⇒ เว้นบน 37
@@ -345,7 +345,7 @@ function Inner() {
           </div>
 
           {/* 📐 โหมด ZORT (REA ev_1d6f042b · /Product/CategoryDetail 1 ธ.ค.): การ์ดขายดี กับ มูลค่าคงเหลือรายคลัง วางคู่ครึ่งต่อครึ่ง */}
-          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-stretch [&>*]:min-w-0 lg:[&>*]:min-h-[492px] mt-[26px] mb-[28px]' : ''}>{/* ภาพ ZORT /Product/CategoryDetail 9 ธ.ค.: การ์ดคู่สูง 489 (5 ธ.ค. 546 — ตามจำนวนแถวขายดี) ห่างการ์ดกราฟ 33 */}
+          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-stretch [&>*]:min-w-0 lg:[&>*]:min-h-[492px] mt-[30px] mb-[29px]' : ''}>{/* ภาพ ZORT /Product/CategoryDetail 9 ธ.ค.: การ์ดคู่สูง 489 (5 ธ.ค. 546 — ตามจำนวนแถวขายดี) ห่างการ์ดกราฟ 33 */}
           {/* 🏆 สินค้าขายดีย้อนหลัง — ผังเดียวกับ ZORT (ชื่อสินค้า · จำนวนที่ขายได้ · ยอดขาย · เรียงจำนวนที่ขายได้) */}
           <div className={เหมือนZORT ? 'bg-white rounded-[6px] mb-4 lg:mb-0' : 'bg-white border border-gray-200 rounded-md mb-4'}>{/* ตรวจ 23:03 P3: จอเล็กมีระยะ */}
             <div className={`flex flex-wrap items-center gap-3 pt-3 pb-2 ${เหมือนZORT ? 'pl-[23px] pr-[20px]' : 'px-4'}`}>{/* ภาพคู่ 9 ธ.ค. 09:10: ไอคอนหัวการ์ด ZORT x33 ของเรา x26 · ช่องเลือกเกินขวา 4 */}
@@ -448,7 +448,7 @@ function Inner() {
               ท่อเรายังไม่มีเส้นรายการเคลื่อนไหวรายเอกสารของหมวด ⇒ ไม่รู้ = แสดง — (ไม่เขียน "ไม่มีข้อมูล" เพราะเราไม่รู้ว่าไม่มีจริง) · ตารางสินค้าในหมวดของเราพับไว้ใต้การ์ด */}
           {เหมือนZORT && (
             <div className="bg-white rounded-[6px] mb-[1px]">{/* mb 1: บรรทัดพับ ⓘ ของเรา (~29) นั่งในช่องว่างใต้การ์ด ท้ายเว็บจึงตรง ZORT · วัดภาพ ZORT 9 ธ.ค.: หัวการ์ด 80 · หัวตาราง 44 · แถวว่าง 63 พื้น #eff2f9 · ท้ายการ์ด 72 */}
-              <div className="flex flex-wrap items-center gap-3 px-4 pt-[22px] pb-[20px]">
+              <div className="flex flex-wrap items-center gap-3 pl-4 pr-[20px] pt-[22px] pb-[20px]">
                 <div className="mr-auto"><ZortCardTitle รูป="▥">สินค้าเคลื่อนไหวทั้งหมด<span title="ยังรีเฟรชไม่ได้ — ท่อไม่ส่งรายการเคลื่อนไหวรายเอกสาร" className="inline-grid place-items-center ml-[4px] align-middle cursor-not-allowed"><svg aria-hidden width="17" height="14" viewBox="0 0 17 14" fill="none" stroke="#868e96" strokeWidth="1.3" strokeLinecap="round"><path d="M14.5 5.5A6 6 0 0 0 3.3 4M2.5 8.5A6 6 0 0 0 13.7 10" /><path d="M14.8 1.8v3.9h-3.9M2.2 12.2V8.3h3.9" /></svg></span></ZortCardTitle></div>
                 <select disabled title="ยังเลือกชนิดการเคลื่อนไหวไม่ได้ — ท่อไม่ส่งรายการเคลื่อนไหวรายเอกสาร" className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-[38px] border border-[#ccc] rounded px-2 py-1 bg-white cursor-not-allowed", 'max-w-full')}>
                   <option>สินค้าเคลื่อนไหวทั้งหมด</option>
@@ -466,8 +466,8 @@ function Inner() {
                   </tbody>
                 </table>
               </div>
-              <div className="flex justify-end px-4 pt-[22px] pb-[23px]">
-                <span title="ยังไม่มีข้อมูลให้ส่งออก (ท่อยังไม่ส่งรายการเคลื่อนไหวของหมวด)" className={เหมือนZORT ? 'inline-flex items-center gap-1 h-[30px] px-[10px] border border-[#adb5bd] rounded-[4px] bg-white text-[13px] font-medium text-[#3e3e3e] cursor-not-allowed' : 'inline-flex items-center gap-1 text-[12px] text-[#868e96] border border-[#ccc] rounded px-2 py-1 cursor-not-allowed'}>{เหมือนZORT && <svg aria-hidden width="11" height="13" viewBox="0 0 11 13" fill="none" stroke="#3e3e3e" strokeWidth="1.1"><path d="M1 1h6l3 3v8H1z" /><path d="M3.5 6l4 4M7.5 6l-4 4" /></svg>}Download Excel</span>
+              <div className="flex justify-end pl-4 pr-[20px] pt-[22px] pb-[23px]">
+                <span title="ยังไม่มีข้อมูลให้ส่งออก (ท่อยังไม่ส่งรายการเคลื่อนไหวของหมวด)" className={เหมือนZORT ? 'inline-flex items-center gap-1 h-[28px] px-[10px] border border-[#adb5bd] rounded-[4px] bg-white text-[13px] font-medium text-[#3e3e3e] cursor-not-allowed' : 'inline-flex items-center gap-1 text-[12px] text-[#868e96] border border-[#ccc] rounded px-2 py-1 cursor-not-allowed'}>{เหมือนZORT && <svg aria-hidden width="11" height="13" viewBox="0 0 11 13" fill="none" stroke="#3e3e3e" strokeWidth="1.1"><path d="M1 1h6l3 3v8H1z" /><path d="M3.5 6l4 4M7.5 6l-4 4" /></svg>}Download Excel</span>
               </div>
             </div>
           )}
