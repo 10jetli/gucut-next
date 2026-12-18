@@ -1010,7 +1010,7 @@ function CoreStockInner() {
                            ⇒ ⇒ ปลดล็อก `whitespace-nowrap` + ตั้งเพดาน 100 ⇒ **รหัสที่ยาวผิดปกติเท่านั้นที่ตัดบรรทัด**
                            ⚠️ นี่ไม่ใช่การลอกสัดส่วนของ ZORT — ผลที่ได้บังเอิญใกล้ของเขา
                               ซึ่งเป็น **หลักฐานว่าเขาก็วัดเหมือนกัน** ไม่ใช่เหตุผลที่เราทำ */}
-                    <td className={`${TD} max-w-[100px] break-words ${เหมือนZORT ? '' : 'text-gray-700 font-medium'}`}>{r.sku}</td>
+                    <td className={`${TD} max-w-[100px] ${เหมือนZORT ? 'break-all' /* 19 ธ.ค. ภาพคู่: ZORT ตัดรหัสกลางคำ 'TEST-202609|18' · '00657-OnlyM|achine' */ : 'break-words text-gray-700 font-medium'}`}>{r.sku}</td>
                     {/* ⚠️ ZORT วางรูปไว้**ในคอลัมน์ชื่อสินค้า** ไม่ใช่คอลัมน์แยก (ภาพ 02-สินค้า.jpg)
                         ไม่มีรูป = กล่องเทา ห้ามปล่อยช่องว่าง แถวจะเบี้ยวและดูเหมือนโหลดไม่เสร็จ */}
                     <td className={`${TD} min-w-[300px]`}>
@@ -1149,7 +1149,9 @@ function CoreStockInner() {
                     </>)}
                     <td className={TD}>
                       <span className={เหมือนZORT ? 'flex items-center justify-end gap-2 w-full' : 'inline-flex items-center gap-2'}>
-                      {r.noSku ? <span className="text-gray-400" title="ไม่มีรหัสให้จับคู่ — ไม่รู้ว่าลงขายที่ไหน (ไม่ใช่ไม่ได้ลงขาย)">—</span> : <MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} />}
+                      {r.noSku ? <span className="text-gray-400" title="ไม่มีรหัสให้จับคู่ — ไม่รู้ว่าลงขายที่ไหน (ไม่ใช่ไม่ได้ลงขาย)">—</span>
+                        : (เหมือนZORT && Array.isArray(r.marketplaces) && r.marketplaces.length === 0) ? null /* 19 ธ.ค. ภาพคู่: แถวที่รู้แน่ว่าไม่ได้ลงขาย ZORT มีแต่ปุ่ม Connect ไม่มีขีด */
+                        : <MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} />}
                       {/* ZORT มีปุ่ม Connect ทุกแถว (เชื่อมสินค้ากับร้านบนแพลตฟอร์ม = เขียนเข้า ZORT) ⇒ วาดตามผังแต่กดไม่ได้ */}
                       {เหมือนZORT && (
                         <button type="button" disabled title="เชื่อมสินค้ากับ Marketplace ต้องทำที่ ZORT — ระบบเรายังเขียนเข้า ZORT ไม่ได้"
@@ -1213,7 +1215,7 @@ function CoreStockInner() {
             </div>
           </TableWrap>
           {เหมือนZORT && (
-            <div className="mt-4">
+            <div className="mt-[19px]">{/* 19 ธ.ค. ภาพคู่: ตาราง→เลขหน้า ZORT 20 (เดิม 17) */}
               <PageNav ผังZORT offset={offset} perPage={perPage} total={inTab} rowsOnPage={rows.length}
                 disabled={loading} onGo={(off) => load(off)}
                 onPerPage={(n) => { setPerPage(n); load(0, sort, tab, kind, q, n) }} />
@@ -1222,7 +1224,7 @@ function CoreStockInner() {
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (พิกัด y≈1,888 หลังแถวที่ 20 · อ่าน 16 ต.ค. 2569)
               ปุ่มพิมพ์ฉลาก/รหัสที่ยังไม่มีรูป ZORT ไม่มี ⇒ วางต่อท้ายแถวเดียวกัน ไม่ขึ้นไปแย่งที่หัวจอ */}
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className={`${เหมือนZORT ? 'mt-[24px] mb-[5px]' : 'mt-3'} flex flex-wrap items-center gap-2`}>{/* 19 ธ.ค. ภาพคู่: เลขหน้า→Export ZORT 26 (เดิม 13) · Export→ท้ายหน้า 74 (เดิม 69) */}
             {/* 📤 Export to Excel — ZORT มีทุกหน้ารายการ ของเราเพิ่งมี (ใบ t_mu1i74cu · 15 ก.ย. 2569)
                 🔴 **ส่งออกตามตัวกรองที่เลือกอยู่ ครบทุกหน้า ไม่ใช่แค่ 200 แถวที่เห็น**
                    ท่อให้ครั้งละ 200 ⇒ ตัวช่วยวนหน้าให้เอง แล้วเขียนลงไฟล์ว่าได้กี่แถวจากกี่แถว */}
