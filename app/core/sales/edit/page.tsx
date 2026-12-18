@@ -146,9 +146,9 @@ function เนื้อ() {
           <แถว ป้าย="ที่อยู่ลูกค้า" สูง={100}><textarea disabled readOnly value={ค(ct?.customer?.address)} title={เหตุค} className="w-full max-w-[315px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
         </div>
       </div>
-      <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[18px] pb-[22px]">
+      <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[21px] pb-[22px]">{/* 19 ธ.ค. ภาพ ZORT: หัวลง 3 ตารางที่เดิม · เนื้อแถวลง 4 */}
         <div className="pl-[16px]"><หัว รูป="📦" ขวา={<span title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto -mt-[3px]">
           <table className="w-full min-w-[1124px] text-[13px] text-[#3e3e3e]">
             <thead><tr className="bg-[#e9ecef] h-[36px] text-left font-['Kanit',sans-serif] text-[14px] font-normal">{/* 11 ธ.ค. สไตล์สด ZORT: หัวตาราง Kanit 14/400 */}{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 (เหมือนแก้ไขใบเสนอราคา) */}
               <th className="w-[24px] text-center">#</th><th className="w-[78px]" aria-hidden /><th className="w-[177px] px-1">รหัส</th><th className="w-[253px] px-1">ชื่อสินค้า <span className="text-red-500">*</span></th>
@@ -157,16 +157,16 @@ function เนื้อ() {
             </tr></thead>
             <tbody>
               {บรรทัด.map((l, i) => (
-                <tr key={i} className="align-top h-[73px] [&>td]:pt-[6px]">{/* DOM ZORT: แถวห่าง 73 (หน่วยใต้ช่องจำนวน) */}
-                  <td className="text-center !pt-[14px]">{i + 1}</td>
+                <tr key={i} className="align-top h-[73px] [&>td]:pt-[10px]">{/* DOM ZORT: แถวห่าง 73 (หน่วยใต้ช่องจำนวน) */}
+                  <td className="text-center !pt-[18px]">{i + 1}</td>
                   <td className="pl-[17px]"><span className="h-[28px] px-2 inline-flex items-center border border-[#adb5bd] rounded-[3px] text-[12px] cursor-not-allowed" title={เหตุ}>เลือก</span></td>
                   <td className="px-1"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></td>
                   <td className="px-1"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full`} /></td>
                   <td className="px-1"><input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toFixed(2) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right`} /></td>
                   <td className="px-1"><input disabled readOnly value="—" title="ท่อส่งยอดต่อบรรทัด ไม่ได้ส่งมูลค่าต่อหน่วย — ไม่หารเอง" className={`${ช่อง} w-full text-right`} /></td>
                   <td className="px-1"><input disabled readOnly value={l.discount == null ? '—' : เงิน(l.discount)} title={l.discount == null ? 'ไม่รู้ส่วนลด (ไม่ใช่ 0)' : เหตุ} className={`${ช่อง} w-full text-right`} /></td>
-                  <td className="px-1 text-right pr-[8px] !pt-[14px]">{เงิน(l.amount)}</td>
-                  <td className="text-center text-[#4165ed] !pt-[14px]" aria-hidden>✕</td>
+                  <td className="px-1 text-right pr-[8px] !pt-[18px]">{เงิน(l.amount)}</td>
+                  <td className="text-center text-[#4165ed] !pt-[18px]" aria-hidden>✕</td>
                 </tr>
               ))}
               {o && บรรทัด.length === 0 && <tr><td colSpan={9} className="py-6 text-center text-[#868e96]">{items ? 'ใบนี้ไม่มีรายการสินค้า' : 'ท่อไม่ส่งรายการสินค้าของใบนี้ — ไม่ใช่ว่าไม่มีสินค้า'}</td></tr>}
