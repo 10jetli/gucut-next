@@ -195,9 +195,9 @@ function เนื้อ() {
     const ปุ่ม = "h-[38px] px-[12px] inline-flex items-center gap-[6px] border border-[#adb5bd] rounded-[4px] bg-white font-['Kanit',sans-serif] text-[15px] text-[#3e3e3e]"
     const กลุ่มตัวเลือก = (หัวข้อ: string, ตัวเลือก: string[]) => (
       <fieldset disabled title={เหตุ}>
-        <legend className="text-[22px] font-semibold !text-[#3e3e3e] mb-[12px]">{หัวข้อ}</legend>
+        <legend className="text-[22px] font-medium !text-[#3e3e3e] mb-[12px]">{หัวข้อ}</legend>
         {ตัวเลือก.map((t) => (
-          <label key={t} className="flex items-center gap-[12px] h-[28px] text-[15px] font-medium !text-[#3e3e3e] !opacity-100">{/* 9 ธ.ค. ภาพคู่ 11:19: ป้ายตัวเลือก ZORT ใหญ่/เข้มกว่า */}
+          <label key={t} className="flex items-center gap-[12px] h-[28px] text-[16px] font-medium !text-[#3e3e3e] !opacity-100">{/* 9 ธ.ค. ภาพคู่ 11:19: ป้ายตัวเลือก ZORT ใหญ่/เข้มกว่า */}
             <input type="radio" name={หัวข้อ} className="w-[13px] h-[13px]" />{t}
           </label>
         ))}
@@ -210,6 +210,7 @@ function เนื้อ() {
           <h1 className="text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">ตั้งค่า {ป้ายชื่อ}</h1>
           {/* เห็นเสมอ: เหตุที่ไม่มีตัวเลือกไหนถูกติ๊ก */}
           <p className="text-[12px] text-amber-800">⚠️ {เหตุ} — ตัวเลือกด้านล่างจึงไม่ติ๊ก (ไม่รู้ ≠ เลือก)</p>
+          {ผิด && <p className="text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}{/* 18 ธ.ค. ย้ายขึ้นแถวหัว: เห็นเสมอเหมือนเดิม แต่ไม่ดันผังหน้าลง */}
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
           <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการขาย ▾</span>
@@ -227,7 +228,7 @@ function เนื้อ() {
               <span key={t} title={เหตุ} className="pb-[12px] text-[#adb5bd] cursor-not-allowed">{t}</span>
             ))}
           </div>
-          <div className="px-[20px] pt-[16px] pb-[22px] space-y-[29px]">
+          <div className="px-[20px] pt-[16px] pb-[22px] space-y-[28px]">
             {กลุ่มตัวเลือก('การอัพเดทข้อมูลเอกสารอัตโนมัติ', ['ไม่มีการอัพเดท', `อัพเดทข้อมูลรายวันไป ${ป้ายชื่อ}`, `อัพเดทข้อมูลรายเดือนไป ${ป้ายชื่อ}`, `อัพเดทข้อมูลรายชั่วโมงไป ${ป้ายชื่อ}`])}
             {กลุ่มตัวเลือก('กำหนดหมายเลขรายการโดย', ['ZORT', ป้ายชื่อ])}
           </div>
@@ -240,7 +241,6 @@ function เนื้อ() {
           </div>
         )}
         {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
-        {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}
       </div>
     )
   }
