@@ -7,6 +7,11 @@ export function IconEdit() {
   return <svg {...เส้น} strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M14 6l4 4" /></svg>
 }
 
+/** แก้ไขแบบกรอบ+ดินสอ (จอรายละเอียดหมวด ZORT ~19px) — 19 ธ.ค. ส้ม-ZORT/OpenBot */
+export function IconEditBox() {
+  return <svg aria-hidden width={19} height={19} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round"><path d="M11 4.5H4.5v15h15V13" /><path d="M9.5 14.5l.6-3.1 8.2-8.2 2.5 2.5-8.2 8.2z" /></svg>
+}
+
 export function IconTrash() {
   return <svg {...เส้น} strokeLinecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg>
 }

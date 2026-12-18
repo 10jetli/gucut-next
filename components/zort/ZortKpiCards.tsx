@@ -25,6 +25,8 @@ export interface ZortKpi {
   /** บรรทัดเล็กใต้ตัวเลข — ใช้เมื่อเลขของเรา **คนละนิยาม** กับเลขป้ายเดียวกันของ ZORT (กฎแท็บข้อ 4: ต้องบอกบนจอ · title อ่านบนมือถือไม่ได้)
    *  ZORT ไม่มีบรรทัดนี้ ⇒ ใส่เฉพาะการ์ดที่ต่างจริง */
   ใต้?: string
+  /** ขนาดไอคอนในวง (ไม่ใส่ = 24) — จอรายละเอียดหมวด ZORT ใช้ ~30 */
+  ขนาดรูป?: number
 }
 
 /* 🎨 ไอคอนเส้นในวงมาจาก ZortIcon ตัวร่วม (ชุดเดียวกับจอรายละเอียดใบขาย/ซื้อ/โอน/เสนอราคา/รับคืน) */
@@ -35,9 +37,9 @@ export default function ZortKpiCards({ items, ขนาดเลข = 30 }: { it
   const เลข = ขนาดเลข === 20 ? 'text-[20px] leading-[20px]' : ขนาดเลข === 24 ? 'text-[24px] leading-[24px]' : 'text-[30px] leading-[30px]'
   return (
     <div className={`grid grid-cols-1 ${COLS[items.length] ?? 'sm:grid-cols-3'} gap-[30px]`}>
-      {items.map(({ ป้าย, วง, สี, รูป, ค่า, ว่าง, เหตุ, ค่าเป็นข้อความ, ใต้ }) => (
+      {items.map(({ ป้าย, วง, สี, รูป, ค่า, ว่าง, เหตุ, ค่าเป็นข้อความ, ใต้, ขนาดรูป }) => (
         <div key={ป้าย} className="relative bg-white rounded-[6px] p-5 flex items-center justify-between gap-3" title={เหตุ || undefined}>
-          {/* 📏 ภาพ ZORT /Product/CategoryDetail 7 ธ.ค. 23:34: จอเลข 20 วงเล็กกว่า (46) และเว้นซ้าย 27 */}<span aria-hidden className={`${ขนาดเลข === 20 ? 'w-[46px] h-[46px] ml-[7px] my-px' : 'w-12 h-12'} rounded-full grid place-items-center text-[22px] font-semibold shrink-0`} style={{ background: วง, color: สี }}><ไอคอนZ k={รูป} /></span>
+          {/* 📏 ภาพ ZORT /Product/CategoryDetail 7 ธ.ค. 23:34: จอเลข 20 วงเล็กกว่า (46) และเว้นซ้าย 27 */}<span aria-hidden className={`${ขนาดเลข === 20 ? 'w-[46px] h-[46px] ml-[7px] my-px' : 'w-12 h-12'} rounded-full grid place-items-center text-[22px] font-semibold shrink-0`} style={{ background: วง, color: สี }}><ไอคอนZ k={รูป} size={ขนาดรูป} /></span>
           <div className="text-right min-w-0">
             {/* ป้าย Boon 14/500 — วัด DOM 19 ต.ค. 2569 ทั้ง /Product/Details กับ /Warehouse/Details (เดิม h2 รับ Kanit มาจากหัวเรื่อง) */}
             <h2 className="font-['Boon',sans-serif] text-[14px] font-medium text-[#3e3e3e] m-0">{ป้าย}</h2>
