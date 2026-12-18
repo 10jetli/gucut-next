@@ -261,14 +261,14 @@ export default function NewSalePage() {
       <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[560px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[19px] xl:!pb-[4px]`}>{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดข้อมูล 163–640 */}{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
         <div>
           <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
-          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภท"><span className="block pt-2 text-[13px]">ขายสินค้าออก</span></แถวZ>
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={24} ช่องกว้าง={320} label="ประเภท"><span className="block pt-0 text-[16px] leading-[22px] text-[#3e3e3e]">ขายสินค้าออก</span></แถวZ>
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="รายการ" required จาง="ZORT ออกเลขให้อัตโนมัติ" />
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={21} ช่องกว้าง={320} label="วันที่" required ชนิด="วันที่" วันนี้ />
           <แถวZ ป้ายกว้าง={174} ห่างล่าง={20} ช่องกว้าง={320} label="อ้างอิง"><input className={`${ปิด} !h-[40px]`} value={ref} readOnly title="ระบบออกให้ ใช้กันการส่งซ้ำ" /></แถวZ>
           <แถวZ ป้ายกว้าง={174} ห่างล่าง={26} ช่องกว้าง={320} label="ช่องทางการขาย"><span className="relative block">{/* ภาพ ZORT 9 ธ.ค.: ช่องนี้เป็นกล่องเลือก "กรุณาเลือก" + ลูกศร · ของเราพิมพ์ชื่อช่องทางได้ (ไม่มีรายการช่องทางจากท่อ) */}<input className={`${inp} !h-[34px] pr-7`} value={channel} onChange={(e) => setChannel(e.target.value)} placeholder="กรุณาเลือก" title="พิมพ์ชื่อช่องทางการขาย เช่น หน้าร้าน" /><svg aria-hidden className="pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2 text-[#adb5bd]" width="9" height="6" viewBox="0 0 9 6" fill="currentColor"><path d="M0 0h9L4.5 6z" /></svg></span></แถวZ>
           <ยังส่งไม่ได้ ป้ายกว้าง={174} ห่างล่าง={19} ช่องกว้าง={320} label="ประเภทภาษี" ชนิด="select" />
           {/* ZORT มีแถว ตัวแทนจำหน่าย: 'ไม่มี' + ลิงก์ เลือกตัวแทน — ท่อยังไม่รับ ⇒ ลิงก์ปิด (เหตุใน title) */}
-          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} label="ตัวแทนจำหน่าย"><span className="block pt-2 text-[14px] text-[#3e3e3e]">ไม่มี <span className="text-[#4165ed] opacity-60 cursor-not-allowed" title="ระบบยังส่งตัวแทนจำหน่ายเข้า ZORT ไม่ได้ — เลือกที่ ZORT">เลือกตัวแทน</span></span></แถวZ>
+          <แถวZ ป้ายกว้าง={174} ห่างล่าง={19} label="ตัวแทนจำหน่าย"><span className="block pt-0 text-[16px] leading-[22px] text-[#3e3e3e]">ไม่มี <span className="text-[#4165ed] opacity-60 cursor-not-allowed" title="ระบบยังส่งตัวแทนจำหน่ายเข้า ZORT ไม่ได้ — เลือกที่ ZORT">เลือกตัวแทน</span></span></แถวZ>
         </div>
         <div>
           <หัวมีไอคอน รูป="👤">ลูกค้า</หัวมีไอคอน>
