@@ -1029,7 +1029,7 @@ export default function SalesReportPage() {
                   </tbody>
                 </table>
               </div>
-              <div className="pt-[23px] flex items-center gap-3">{/* ภาพ 7 ธ.ค.: แถวเลขหน้าถึงขอบการ์ด 72 */}
+              <div className="pt-[21px] flex items-center gap-3">{/* ภาพ 7 ธ.ค.: แถวเลขหน้าถึงขอบการ์ด 72 */}
                 <div className="min-w-0">
                   <PageNav ผังZORT ผังรายงาน offset={whOff} perPage={10} total={whTotal} rowsOnPage={whItems?.length ?? 0}
                     disabled={whItems === null} onGo={(off) => setWhOff(off)} />

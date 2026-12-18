@@ -287,7 +287,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
         </div>
         {ตาราง(คำค้น.trim().toLowerCase())}
       </section>
-      {ส่งออก}
+      {ส่งออก && <div className="pb-[9px]">{/* 18 ธ.ค. ZORT: ใต้ปุ่ม Export ถึงท้ายเนื้อหา ยาวกว่าเรา 7px (วัดจากภาพ brr/scr · เฉพาะแท็บที่มีการ์ดรายงาน) */}{ส่งออก}</div>}
       </>}
     </div>
   )
