@@ -198,7 +198,7 @@ function Inner() {
       <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-1" : 'text-[12.5px] mb-2'}><Link href="/core/categories" className="text-[#337ab7] hover:underline">‹ หมวดหมู่</Link></p>
       <PageHead
         title={เหมือนZORT ? (catName ? <Link href={`/core/stock?category=${encodeURIComponent(catName)}`} title="เปิดสินค้าในหมวดนี้ที่จอสินค้า" className="text-[#337ab7] hover:underline">{catName}</Link> : <span className="text-[#337ab7]">—</span>) : (catName || '—')} /* 📐 ZORT: ชื่อหมวดเป็นลิงก์สีน้ำเงิน 30/500 #337ab7 (วัด DOM 19 ต.ค. 2569) */
-        summary={<span className={เหมือนZORT ? "font-[Kanit,sans-serif] font-medium text-[#3e3e3e]" : "text-gray-500"}>รายละเอียดหมวดหมู่</span>}
+        summary={<span className={เหมือนZORT ? "font-[Kanit,sans-serif] font-normal text-[#3e3e3e] relative -top-[3px]" /* 18 ธ.ค. opos: ZORT Kanit 16/400 y142 ของเรา 500 y145 */ : "text-gray-500"}>รายละเอียดหมวดหมู่</span>}
         actions={เหมือนZORT ? undefined :
           <div className="flex items-center gap-2">
             <Link href={`/core/stock?category=${encodeURIComponent(catName)}`}
@@ -467,7 +467,7 @@ function Inner() {
                 </table>
               </div>
               <div className="flex justify-end px-4 pt-[22px] pb-[23px]">
-                <span title="ยังไม่มีข้อมูลให้ส่งออก" className="inline-flex items-center gap-1 text-[12px] text-[#868e96] border border-[#ccc] rounded px-2 py-1 cursor-not-allowed">Download Excel</span>
+                <span title="ยังไม่มีข้อมูลให้ส่งออก (ท่อยังไม่ส่งรายการเคลื่อนไหวของหมวด)" className={เหมือนZORT ? 'inline-flex items-center gap-1 h-[30px] px-[10px] border border-[#adb5bd] rounded-[4px] bg-white text-[13px] font-medium text-[#3e3e3e] cursor-not-allowed' : 'inline-flex items-center gap-1 text-[12px] text-[#868e96] border border-[#ccc] rounded px-2 py-1 cursor-not-allowed'}>{เหมือนZORT && <svg aria-hidden width="11" height="13" viewBox="0 0 11 13" fill="none" stroke="#3e3e3e" strokeWidth="1.1"><path d="M1 1h6l3 3v8H1z" /><path d="M3.5 6l4 4M7.5 6l-4 4" /></svg>}Download Excel</span>
               </div>
             </div>
           )}
