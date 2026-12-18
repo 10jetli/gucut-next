@@ -100,9 +100,9 @@ function เนื้อ() {
           <แถว กว้างป้าย={174} ป้าย="ที่อยู่ผู้ติดต่อ" สูง={100}><textarea disabled readOnly value="" title="ท่อรายใบยังไม่ส่งที่อยู่ผู้ติดต่อ" className="w-full max-w-[320px] h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></แถว>
         </div>
       </div>
-      <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[18px] pb-[21px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · การ์ดสินค้า 790–1351 · การ์ดจัดส่ง 1381–1565 */}
+      <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[23px] pb-[21px]">{/* 19 ธ.ค. ภาพ ZORT: หัวสินค้าลง 5 */}{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · การ์ดสินค้า 790–1351 · การ์ดจัดส่ง 1381–1565 */}
         <div className="pl-[3px]"><หัว รูป="📦" ขวา={<span title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto -mt-[5px]">{/* ขอบล่างหัวยุบรวม ⇒ ค่าลบให้ตารางอยู่ที่เดิม */}
           <table className="w-full min-w-[1124px] text-[13px] text-[#3e3e3e]">
             <thead><tr className="bg-[#e9ecef] h-[36px] text-left font-semibold">{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 (เหมือนแก้ไขใบเสนอราคา) */}
               <th className="w-[24px] text-center">#</th><th className="w-[78px]" aria-hidden /><th className="w-[177px] px-1">รหัส</th><th className="w-[253px] px-1">ชื่อสินค้า <span className="text-[#ff7f7f]">*</span></th>
@@ -153,9 +153,9 @@ function เนื้อ() {
           </div>
         </div>
       </div>
-      <div className="mt-[30px] bg-white rounded-[6px] pl-[34px] pr-[50px] pt-[22px] pb-[20px]">{/* 18 ธ.ค. shift.py: เนื้อการ์ดสูงกว่า ZORT 3 · ขวา 1 */}{/* 6 ธ.ค. ภาพ ZORT /Buy/Edit: การ์ดสูง 184 · ป้าย 'วันที่ส่งสินค้า' (เดิมเขียน 'วันที่จัดส่ง' ไม่ตรง ZORT) */}
+      <div className="mt-[30px] bg-white rounded-[6px] pl-[34px] pr-[50px] pt-[22px] pb-[23px]">{/* 19 ธ.ค.: เนื้อขึ้น 3 ท้ายเท่าเดิม */}{/* 18 ธ.ค. shift.py: เนื้อการ์ดสูงกว่า ZORT 3 · ขวา 1 */}{/* 6 ธ.ค. ภาพ ZORT /Buy/Edit: การ์ดสูง 184 · ป้าย 'วันที่ส่งสินค้า' (เดิมเขียน 'วันที่จัดส่ง' ไม่ตรง ZORT) */}
         <div className="pl-[19px]"><หัว รูป="🚚">ข้อมูลการจัดส่งสินค้า</หัว></div>{/* ภาพ ZORT 8 ธ.ค. 04:27: หัวการ์ดนี้เริ่ม x284 ของเรา x265 */}
-        <div className="pl-[16px]">{/* ภาพ ZORT 23:44: ป้ายการ์ดนี้อยู่ขวากว่าเรา 16 · ช่องตรงแล้ว */}
+        <div className="pl-[16px] -mt-[3px]">{/* ภาพ ZORT 23:44: ป้ายการ์ดนี้อยู่ขวากว่าเรา 16 · ช่องตรงแล้ว */}
         <แถว ป้าย="วันที่ส่งสินค้า" กว้างป้าย={174} สูง={54} ป้ายบน={3}>{ช่องวันที่('', 'ท่อไม่ส่งวันที่จัดส่งของใบซื้อ')}</แถว>
         <แถว ป้าย="Tracking No." กว้างป้าย={174} สูง={40} ป้ายบน={3}><input disabled readOnly value="" title="ท่อไม่ส่งเลขพัสดุของใบซื้อ" className={`${ช่อง} w-full max-w-[320px]`} /></แถว></div>
       </div>
