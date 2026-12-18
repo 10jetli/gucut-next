@@ -182,6 +182,8 @@ export default function ProductDetailPage() {
   const [card, setCard] = useState<StockCardResp | null>(null)
   const [cardErr, setCardErr] = useState('')
   const [cardKind, setCardKind] = useState('all')
+  /** ตัวเลือก "การเคลื่อนไหวที่รอโอนเท่านั้น" — กรองฝั่งจอจากชุด 'all' (ท่อไม่มีคีย์แยก) */
+  const [รอโอนเท่านั้น, setรอโอนเท่านั้น] = useState(false)
   /** 11 ธ.ค. คุณ1 ตัดสิน ข): โหมด ZORT แสดงกรอบว่างแบบ ZORT ก่อน · รูปจริงจากคลังรูปของเราดูได้เมื่อกดกรอบ (ไม่ลบรูปจากคลัง) */
   const [ดูรูปจริง, setดูรูปจริง] = useState(false)
   const [cardLoading, setCardLoading] = useState(true)
@@ -378,6 +380,13 @@ export default function ProductDetailPage() {
 
   const img = imgOf(sku)
   const cardRows = Array.isArray(card?.rows) ? card!.rows! : []
+  /* 18 ธ.ค. คุณ1 อนุมัติ ก: โหมด ZORT ค่าตั้งต้น "การเคลื่อนไหว" ไม่แสดงใบ Waiting (ZORT แยกไว้ในตัวเลือก "การเคลื่อนไหวที่รอโอนเท่านั้น")
+     · พิสูจน์จากภาพ ZORT ที่โหลดครบ 03409-3: 13 แถวของ ZORT = 15 แถวของเรา ลบใบ Waiting 2 ใบพอดี (เลขใบตรงทุกแถว ลำดับเดียวกัน)
+     · ไม่ตัดเงียบ: บอกจำนวนที่ซ่อนใต้ ⓘ และเปิดดูได้จากตัวเลือกรอโอน · โหมดปกติแสดงครบเหมือนเดิม */
+  const แถวที่เห็น = รอโอนเท่านั้น
+    ? cardRows.filter((m) => m.status === 'Waiting')
+    : เหมือนZORT && cardKind === 'all' ? cardRows.filter((m) => m.status !== 'Waiting') : cardRows
+  const ซ่อนรอโอน = !รอโอนเท่านั้น ? cardRows.length - แถวที่เห็น.length : 0
   /** ยอดขายเดือนนี้ — ช่องสุดท้ายของกราฟคือเดือนปัจจุบันเสมอ (loop สร้างถึง i=0)
    *  null = ยังไม่ได้กดดูกราฟ ⇒ **ยังไม่รู้** ไม่ใช่ "ขายไม่ได้เลย" — ห้ามแสดงเป็น 0 */
   const thisMonth = chart && chart.length > 0 ? chart[chart.length - 1].amount : null
@@ -816,7 +825,7 @@ export default function ProductDetailPage() {
           {/* การ์ด "รายงาน" — สต็อกการ์ด ลอกผังจาก `zort-ui/21-รายละเอียดสินค้า.jpg`
               หัวการ์ด "รายงาน" ซ้าย · ขวามีสองตัวกรอง (การแสดงผล · คลังสินค้า/สาขา)
               คอลัมน์ ZORT 8 ช่อง: วันที่ · ประเภท · สถานะ · รายการ · จำนวน · จาก · ไป · คงเหลือ */}
-          <Card padded={false} className={เหมือนZORT ? 'mt-[30px]' : 'mt-4'}>{/* 18 ธ.ค. ภาพ ZORT โหลดครบ: การ์ดห่างการ์ดกราฟ 30 · หัว H2 Kanit 20 · ป้ายตัวกรอง Boon 16/500 */}
+          <Card padded={false} className={เหมือนZORT ? 'mt-[30px] mb-[33px]' : 'mt-4'}>{/* 18 ธ.ค. ภาพ ZORT โหลดครบ: การ์ดห่างการ์ดกราฟ 30 · หัว H2 Kanit 20 · ป้ายตัวกรอง Boon 16/500 */}
             <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${เหมือนZORT ? 'px-5 pt-[24px] pb-[20px]' : 'px-4 md:px-5 pt-4 pb-2'}`}>
               {เหมือนZORT
                 ? <div className="mr-auto"><ZortCardTitle รูป="▤">รายงาน</ZortCardTitle></div>
@@ -827,8 +836,8 @@ export default function ProductDetailPage() {
                   ซ่อนทิ้ง = ไม่มีอะไรบอกว่าขาดอะไร · ใส่ให้กดได้ = ตัวเลือกหลอก
                   (ท่าเดียวกับปุ่ม "ปรับจำนวน" ที่เป็นสีเทาพร้อมเหตุผล) */}
               <select
-                value={cardKind}
-                onChange={(e) => setCardKind(e.target.value)}
+                value={รอโอนเท่านั้น ? 'รอโอน' : cardKind}
+                onChange={(e) => { const v = e.target.value; if (v === 'รอโอน') { setรอโอนเท่านั้น(true); setCardKind('all') } else { setรอโอนเท่านั้น(false); setCardKind(v) } }}
                 className={`font-['Lato','Boon',sans-serif] text-[12px] text-[#555] border border-[#ccc] rounded px-2.5 py-1 bg-white max-w-full ${เหมือนZORT ? 'h-[38px] w-[150px]' : 'h-7'}`}
               >
                 {/* 🗂 ชื่อและลำดับตาม `typetransactionoption` ของ ZORT 8 ค่า (อ่านจอจริง 16 ต.ค. 2569)
@@ -841,7 +850,7 @@ export default function ProductDetailPage() {
                   const คีย์จากชื่อ = (label: string) => kinds.find((k) => k.label === label)?.key
                   const ZORT8: { label: string; key?: string; เหตุ: string }[] = [
                     { label: 'การเคลื่อนไหว', key: 'all', เหตุ: '' },
-                    { label: 'การเคลื่อนไหวที่รอโอนเท่านั้น', เหตุ: 'ยังไม่มีใบรอโอนรายสินค้า' },
+                    { label: 'การเคลื่อนไหวที่รอโอนเท่านั้น', key: 'รอโอน', เหตุ: 'ยังไม่มีใบรอโอนรายสินค้า' },
                     { label: 'รายการปรับและยกมาเท่านั้น', เหตุ: 'ยังไม่มีใบปรับ/ยกมาของ ZORT รายสินค้า' },
                     { label: 'รายการซื้อขายทั้งหมด', key: 'trade', เหตุ: '' },
                     { label: 'รายการขายเท่านั้น', key: 'sale', เหตุ: '' },
@@ -851,7 +860,7 @@ export default function ProductDetailPage() {
                   ]
                   return (
                     <>
-                      {ZORT8.map((o) => { const k = (o.key && มีคีย์.has(o.key)) ? o.key : คีย์จากชื่อ(o.label); return k
+                      {ZORT8.map((o) => { const k = o.key === 'รอโอน' ? (มีคีย์.has('all') ? 'รอโอน' : undefined) : (o.key && มีคีย์.has(o.key)) ? o.key : คีย์จากชื่อ(o.label); return k
                         ? <option key={o.label} value={k}>{o.label}</option>
                         : <option key={o.label} value="" disabled>{o.label} — เรายังทำไม่ได้{o.เหตุ ? ` (${o.เหตุ})` : ''}</option> })}
                       {มีคีย์.has('adjust') && <option value="adjust">รายการปรับในระบบเรา (ZORT ไม่มี)</option>}
@@ -887,10 +896,10 @@ export default function ProductDetailPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {cardLoading && cardRows.length === 0 && (
+                  {cardLoading && แถวที่เห็น.length === 0 && (
                     <EmptyState cols={8} icon="⏳" title="กำลังดึงความเคลื่อนไหว…" detail="" />
                   )}
-                  {!cardLoading && cardRows.length === 0 && (
+                  {!cardLoading && แถวที่เห็น.length === 0 && (
                     <EmptyState
                       cols={8}
                       icon={cardErr ? '⚠️' : '📋'}
@@ -900,9 +909,9 @@ export default function ProductDetailPage() {
                         : 'ลองเปลี่ยนตัวกรอง "การแสดงผล" เป็น "การเคลื่อนไหว" เพื่อดูทุกประเภทรวมกัน'}
                     />
                   )}
-                  {cardRows.map((m, i) => (
+                  {แถวที่เห็น.map((m, i) => (
                     <tr key={`${m.ref ?? ''}-${m.date ?? ''}-${i}`}
-                      className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
+                      className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${เหมือนZORT ? 'even:bg-[#f8f9fa]' : ''}`}>{/* ZORT: แถวคู่สีเทาอ่อน f8f9fa */}
                       <td className={`${TD} whitespace-nowrap ${เหมือนZORT ? '' : 'text-gray-600'}`}>
                         {/* วันของแถวความเคลื่อนไหวมาเป็นวันไทยล้วนจากท่อ — ห้ามตัดก่อนส่งเข้า thaiDate (ดู lib/format.ts) */}
                         {m.date ? thaiDate(m.date) : '-'}
@@ -991,15 +1000,20 @@ export default function ProductDetailPage() {
                 <b> รายการซื้อเท่านั้น</b>
               </p>
             )}
+            {ซ่อนรอโอน > 0 && (
+              <p className="zort-note text-[12.5px] text-gray-600 bg-gray-50 border-t border-gray-200 px-4 py-2.5 leading-relaxed">
+                ซ่อนใบที่ยังรอโอน <b>{fmtNum(ซ่อนรอโอน)}</b> แถว ตามค่าตั้งต้นของ ZORT — เลือกตัวกรอง <b>การเคลื่อนไหวที่รอโอนเท่านั้น</b> เพื่อดู
+              </p>
+            )}
             {เหมือนZORT && (
               <div className="flex flex-wrap items-center gap-2 px-5 pt-[20px] pb-[23px]">{/* ZORT: กล่องเลขหน้า ซ้าย · ปุ่ม Download Excel + Export Stock Card ขวา (Kanit 12 สูง 28) */}
                 <span className="mr-auto inline-grid place-items-center w-[28px] h-[28px] rounded border border-[#ced4da] bg-[#e9ecef] text-[12px] text-[#3e3e3e]">1</span>
-                <button type="button" disabled={cardRows.length === 0}
+                <button type="button" disabled={แถวที่เห็น.length === 0}
                   onClick={() => downloadCsv({
                     filename: exportFilename(`ความเคลื่อนไหว-${sku}`, card?.kinds?.find((k) => k.key === cardKind)?.label),
                     preamble: [[`ความเคลื่อนไหว ${sku}`], [card?.coverage ?? '']],
                     header: ['วันที่', 'ประเภท', 'สถานะ', 'รายการ', 'คู่ค้า', 'จำนวน'],
-                    rows: cardRows.map((m) => [m.date ? thaiDate(m.date) : '', m.kind ?? '', m.status ?? '', m.ref ?? '', m.party ?? '', Number(m.qty ?? 0)]),
+                    rows: แถวที่เห็น.map((m) => [m.date ? thaiDate(m.date) : '', m.kind ?? '', m.status ?? '', m.ref ?? '', m.party ?? '', Number(m.qty ?? 0)]),
                   })}
                   className="inline-flex items-center gap-1 h-[28px] px-2 border border-[#ced4da] rounded text-[12px] font-['Kanit',sans-serif] text-[#3e3e3e] bg-white disabled:opacity-50">📄 Download Excel</button>
                 <button type="button" onClick={() => setเปิดบัตรสต็อก((v) => !v)}
