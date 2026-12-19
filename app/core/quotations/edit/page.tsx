@@ -75,7 +75,7 @@ function เนื้อ() {
   const s = (v?: string | null) => (v == null ? '' : String(v))
   const กลับ = id ? `/core/quotations/detail?id=${encodeURIComponent(id)}` : '/core/quotations'
   return (
-    <div className="pt-[22px] pl-[24px] pr-[30px] pb-10" title={เหตุ}>
+    <div className="pt-[22px] pl-[24px] pr-[39px] pb-10" title={เหตุ}>{/* ภาพ ZORT 19 ธ.ค. 15:1x (อ่านอย่างเดียว): การ์ดจบขวา x1395 (ของเรา 1404) ⇒ เว้นขวา 39 */}
       <Link href={กลับ} className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">ใบเสนอราคา</h1>
