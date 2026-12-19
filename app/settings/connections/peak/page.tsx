@@ -21,7 +21,7 @@ function วิทยุ({ ป้าย }: { ป้าย: string }) {
 export default function PeakSettings() {
   const [เปิด, setเปิด] = useState<(typeof แท็บ)[number]>('ทั่วไป')
   return (
-    <div className="pt-[22px] pl-[24px] pr-[30px] pb-[58px]" title={เหตุ}>
+    <div className="pt-[22px] pl-[24px] pr-[24px] pb-[58px]" title={เหตุ}>{/* ภาพ ZORT 19 ธ.ค. 15:3x (อ่านอย่างเดียว): การ์ดจบขวา x1410 ⇒ เว้นขวา 24 · แท็บแรกเริ่ม x247 */}
       {/* 9 ธ.ค. ภาพ ZORT /Integration/EditAccounting (20261206/iea.png): แท็บ/ตัวเลือกชุดใหม่ของ ZORT · ระยะเดียวกับหน้า DetailAccounting */}
       <Link href="/settings/connections/detail?group=accounting&name=PEAK" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
       <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
@@ -30,7 +30,7 @@ export default function PeakSettings() {
         <p className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">ไม่มีตัวเลือกถูกเลือก = ไม่รู้ค่าที่ตั้งไว้ (ไม่ใช่ว่าไม่ได้ตั้ง)</span></p>
       </div>
       <div className="mt-[25px] bg-white rounded-[6px]">
-        <div className="flex gap-[35px] px-[20px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">
+        <div className="flex gap-[34px] px-[17px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">
           {แท็บ.map((t) => (
             <button key={t} type="button" onClick={() => setเปิด(t)}
               className={เปิด === t ? 'pb-[10px] border-b-[3px] border-[#4165ed] text-[#4165ed] -mb-px' : 'pb-[12px] text-[#adb5bd]'}>{t}</button>
