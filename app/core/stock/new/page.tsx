@@ -262,13 +262,12 @@ export default function NewProductPage() {
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={361} label="รหัสสินค้า" required>{/* คำเตือนเห็นเสมอ — วางขวาช่อง 200 (ที่ว่างในแถว 361 แบบ ZORT) ไม่ดันแถวล่าง */}
               <span className="flex items-center gap-2 w-[361px] max-w-full"><input className={`${FORM_INPUT} !w-[200px] shrink-0`} value={f.sku} onChange={set('sku')} placeholder="เช่น 03731" />
                 <span className="text-[11px] leading-[14px] text-gray-500">ตั้งผิดแล้วแก้ยาก ใช้เป็นกุญแจของทั้งระบบ</span></span></แถวZ>
-            <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ชื่อสินค้า" required><input className={FORM_INPUT} value={f.name} onChange={set('name')} placeholder="ชื่อที่จะโชว์" /></แถวZ>
+            <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ชื่อสินค้า" required><input className={FORM_INPUT} value={f.name} onChange={set('name')} title="ชื่อที่จะโชว์" /></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={23} ช่องกว้าง={360} label="หมวดหมู่"><input className={FORM_INPUT} value={f.category} onChange={set('category')} placeholder="ไม่มีหมวดหมู่" /><button type="button" disabled title="สร้างหมวดหมู่ใหม่ = เขียนเข้า ZORT — จอนี้ยังทำไม่ได้ · สร้างที่ ZORT ก่อน แล้วพิมพ์ชื่อหมวดที่มีอยู่" className="mt-1 font-['Kanit',sans-serif] text-[14px] leading-[18px] text-[#337ab7] cursor-not-allowed">+เพิ่มหมวดหมู่</button><span className="ml-2 text-[11.5px] text-gray-500">· ต้องเป็นชื่อที่มีอยู่แล้วใน ZORT</span></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={200} label="หน่วย"><input className={FORM_INPUT} value={f.unit} onChange={set('unit')} placeholder="ตัวอย่าง: ชิ้น, ตัว" /></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={24} ช่องกว้าง={360} label="รหัสคิวอาร์โค้ดและบาร์โค้ด"><input className={FORM_INPUT} value={f.barcode} onChange={set('barcode')} placeholder="" /><button type="button" disabled={!f.sku.trim()} onClick={(e) => { e.preventDefault(); setF((v) => (v.sku.trim() ? { ...v, barcode: v.sku } : v)) }} title="คัดลอกรหัสสินค้ามาใส่ช่องนี้ (ทำในจอเท่านั้น ยังไม่ส่งจนกดบันทึก)" className="block mt-1 font-['Kanit',sans-serif] text-[14px] leading-[18px] text-[#337ab7] hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed">คัดลอกจากรหัสสินค้า</button></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={361} label="Tag สินค้า">{/* ตรวจ 18:37: ข้อจำกัดต้องเห็นตอนพิมพ์ ⇒ วางขวาช่อง (ช่อง 300 แบบกล่องแท็ก ZORT) ไม่ดันแถว */}
-              <span className="flex items-center gap-1.5"><input className={`${FORM_INPUT} !w-[300px] shrink-0`} value={f.tags} onChange={set('tags')} placeholder="คั่นด้วยจุลภาค เช่น โซ่, NEWWAVE" />
-                <span className="text-[11px] leading-[13px] text-gray-500 whitespace-nowrap">≤20 แท็ก</span></span></แถวZ>
+              <span className="flex items-center gap-1.5"><input className={`${FORM_INPUT} !w-[314px] shrink-0`} value={f.tags} onChange={set('tags')} title="คั่นด้วยจุลภาค เช่น โซ่, NEWWAVE · ไม่เกิน 20 แท็ก แท็กละ 40 ตัวอักษร" aria-label="Tag สินค้า (คั่นด้วยจุลภาค ไม่เกิน 20 แท็ก)" /></span></แถวZ>
           </div>
           <div>
             <div className="grid grid-cols-4 w-[412px] max-w-full gap-[4px] xl:mt-[43px] xl:-ml-[5px]" aria-label="รูปสินค้า (อัปตอนสร้างยังไม่ได้)">{/* 5 ธ.ค. DOM ZORT: ช่อง 100×100 + ป้าย 17 · ห่างแถว 121 */}{/* ภาพ 29 พ.ย.: ช่องรูป 100×114 · ห่าง 4 */}
@@ -327,7 +326,7 @@ export default function NewProductPage() {
           <หัวมีไอคอน รูป="▦">คลังสินค้า</หัวมีไอคอน>
           <div className="xl:mt-[5px]" />
           <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ยอดยกมา" จาง="0" />
-          <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={0} ช่องกว้าง={360} label="สินค้าเข้าที่" ชนิด="select" />
+          <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={0} ช่องกว้าง={360} label="สินค้าเข้าที่" ชนิด="select" จาง="โกดัง" />
         </div>
       </div>
       </>
