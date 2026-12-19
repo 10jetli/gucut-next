@@ -231,7 +231,7 @@ export default function NewProductPage() {
       </ZortLookFold>
   )
   return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px]' : 'max-w-[820px]'}`}>
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px] lg:!pr-[39px]' : 'max-w-[820px]'}`}>{/* ภาพ ZORT 19 ธ.ค. 14:3x (อ่านอย่างเดียว): การ์ดจบขวา x1394 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 แบบหน้า /Sell/Add */}
       {/* ZORT มีลิงก์ย้อนกลับเหนือหัวจอ (อ่านจอจริง 29 พ.ย. 2569) */}
       {เหมือนZORT && <Link href="/core/stock" className="text-[12.5px] text-[#337ab7] hover:underline">‹ สินค้า</Link>}
       <PageHead
