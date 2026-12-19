@@ -522,7 +522,7 @@ export default function BundleDetailPage() {
                         {bundle.active === false ? 'ปิดการใช้งาน' : 'เปิดการใช้งาน'}
                       </span>
                     </h1>
-                    <div className="grid grid-cols-[293px_1fr] gap-y-[13px] font-['Boon',sans-serif]">{/* 6 ธ.ค. ภาพ ZORT: คอลัมน์ราคาขายเริ่ม +293 จากรหัสสินค้า */}
+                    <div className="grid grid-cols-[289px_1fr] gap-y-[13px] pl-[3px] font-['Boon',sans-serif]">{/* 6 ธ.ค. ภาพ ZORT: คอลัมน์ราคาขายเริ่ม +293 จากรหัสสินค้า */}
                       <div>
                         <p className={ZORT_INFO_LABEL}>รหัสสินค้า</p>
                         <p className={ZORT_INFO_VALUE}>{bundle.sku}</p>
@@ -745,7 +745,7 @@ export default function BundleDetailPage() {
           </div>
           </div>
           {/* 📐 ภาพ ZORT 6 ธ.ค.: หัว + ตารางรายการขายอยู่ในการ์ดขาวใบเดียว */}
-          <div className={เหมือนZORT ? 'bg-white rounded-[6px] shadow-sm pt-5 mt-[30px] overflow-hidden' : undefined}>{/* ZORT: ตารางชิดขอบการ์ด หัวมีช่องใน 20 */}
+          <div className={เหมือนZORT ? 'bg-white rounded-[6px] shadow-sm pt-[17px] mt-[29px] overflow-hidden' : undefined}>{/* ZORT: ตารางชิดขอบการ์ด หัวมีช่องใน 20 */}
           {เหมือนZORT ? (
             <div className="flex items-center justify-between gap-3 mb-[23px] px-5">{/* ภาพ ZORT 23:28: ขอบการ์ด→หัวตาราง 80 */}
               <ZortCardTitle รูป="▤" วงเล็ก>รายงาน: รายการขายเท่านั้น</ZortCardTitle>{/* ภาพ ZORT bd_z2: วง 26 ชื่อ x63 */}
@@ -828,6 +828,7 @@ export default function BundleDetailPage() {
             </table>
           </TableWrap>
           </div>
+          {เหมือนZORT && <div className="h-[4px]" aria-hidden />}{/* ภาพ ZORT bd_z2: ขอบล่างการ์ด→ท้ายเว็บ 94 */}
 
           {/* 🔢 **ป้ายความครบของตารางขาย — อ่านจากช่องที่ท่อส่งมา ไม่ใช่เดาจากจำนวนแถว**
               ฝั่งท่อชี้ 15 ก.ย. 2569: ถ้าจอดูแค่ `rows` ชุดที่ขายเกินเพดานจะถูกตัดเงียบ
