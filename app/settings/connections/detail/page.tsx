@@ -136,21 +136,21 @@ function เนื้อ() {
   if (กลุ่ม === 'social' && sp.get('edit') === '1') {
     return (
       <div className="pt-[22px] pl-[24px] pr-[30px] pb-[32px]">
-        <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}`} className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
+        <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}`} className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>
         <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
-          <h1 className="text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">ตั้งค่า {ป้ายชื่อ}</h1>
+          <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">ตั้งค่า {ป้ายชื่อ}</h1>
           {/* 11 ธ.ค.: ZORT วางป้าย LINE Official Account ข้างหัว (ภาพ iem.png x108 y57) · คำเตือนย้ายไปอยู่ในการ์ดตรงช่องที่ไม่รู้ค่า */}
           {/line/i.test(ชื่อ) && (
-            <span className="inline-flex items-center gap-[5px] -ml-[2px]" aria-label="LINE Official Account">
+            <span className="inline-flex items-center gap-[5px] ml-[4px]" aria-label="LINE Official Account">
               <span className="w-[28px] h-[28px] rounded-[7px] bg-[#06c755] text-white text-[18px] leading-[28px] text-center font-bold">L</span>
               <span className="text-[9px] leading-[10px] font-semibold text-[#06c755]">LINE<br />Official<br />Account</span>
             </span>
           )}
         </div>
         <div className="mt-[25px] bg-white rounded-[6px] px-[40px] pt-[36px] pb-[44px] min-h-[317px]">
-          <p className="text-[20px] font-semibold text-[#3e3e3e]">ตั้งค่าคลังสินค้า/สาขา</p>
+          <p className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">ตั้งค่าคลังสินค้า/สาขา</p>
           <select disabled title={เหตุ} className="mt-[17px] w-[200px] h-[40px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#868e96] cursor-not-allowed"><option>—</option></select>
-          <p className="mt-[25px] text-[20px] font-semibold text-[#3e3e3e]">กำหนดผู้ใช้งาน</p>
+          <p className="mt-[25px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">กำหนดผู้ใช้งาน</p>
           <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>—</p>
           <p className="mt-[6px] text-[12px] text-amber-800">⚠️ {เหตุ} — แก้ที่ ZORT</p>
         </div>
