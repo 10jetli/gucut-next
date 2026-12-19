@@ -164,9 +164,9 @@ function เนื้อ() {
     const ปุ่ม = "h-[38px] px-[12px] inline-flex items-center gap-[6px] border border-[#adb5bd] rounded-[4px] bg-white font-['Kanit',sans-serif] text-[15px] text-[#3e3e3e] cursor-not-allowed"
     return (
       <div className="pt-[22px] pl-[24px] pr-[30px] pb-[58px]">
-        <Link href="/settings/connections" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
+        <Link href="/settings/connections" className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>
         <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
-          <h1 className="text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">{ป้ายชื่อ}</h1>
+          <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">{ป้ายชื่อ}</h1>
           <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
@@ -174,9 +174,9 @@ function เนื้อ() {
           <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={`${ปุ่ม} text-[#868e96]`}>🗑 ลบ</span>
         </div>
         <div className="mt-[25px] bg-white rounded-[6px] px-[40px] pt-[38px] pb-[44px] min-h-[319px]">{/* ภาพ ZORT: การ์ดสูง 319 (รายชื่อผู้ใช้ 3 แถว) · เราไม่รู้ว่าติ๊กใคร ⇒ "—" แต่คงความสูงเท่า ZORT */}
-          <p className="text-[20px] font-semibold text-[#3e3e3e]">ตั้งค่าคลังสินค้า/สาขา</p>
+          <p className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">ตั้งค่าคลังสินค้า/สาขา</p>
           <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>• —</p>
-          <p className="mt-[50px] text-[20px] font-semibold text-[#3e3e3e]">กำหนดผู้ใช้งาน</p>
+          <p className="mt-[50px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">กำหนดผู้ใช้งาน</p>
           <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>—</p>
         </div>
         {c && (
