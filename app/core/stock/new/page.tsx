@@ -251,7 +251,7 @@ export default function NewProductPage() {
       <div className={`${การ์ด} xl:!pt-[19px] xl:!pb-[35px] xl:!-mt-[3px]`}>{/* 5 ธ.ค. วัด DOM ZORT: หัว/แถวแรกสูงกว่าเรา 8 */}
         <div className="grid lg:grid-cols-2 xl:grid-cols-[514px_1fr] gap-x-[30px] xl:pl-[62px]">
           <div>
-            <หัวมีไอคอน รูป="📄">รายละเอียดสินค้า</หัวมีไอคอน>
+            <div className="-mt-[3px] pb-[3px] -ml-[2px]"><หัวมีไอคอน วงฟอร์ม รูป="📄">รายละเอียดสินค้า</หัวมีไอคอน></div>
             <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="คุณสมบัติ" ชนิด="select" จาง="ไม่มีคุณสมบัติ" />
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={25} label="ประเภท">
               <span className="block pt-[5px] text-[13px] space-y-[8px]">{/* ภาพ ZORT 19 ธ.ค. 14:32: แถววิทยุ y297/325 (ห่าง 28) */}
@@ -278,7 +278,7 @@ export default function NewProductPage() {
                 </div>
               ))}
             </div>
-            <หัวมีไอคอน รูป="☰" ห่างบน>ตั้งค่า</หัวมีไอคอน>
+            <หัวมีไอคอน วงฟอร์ม รูป="☰" ห่างบน>ตั้งค่า</หัวมีไอคอน>
             {['แสดงในหน้าสั่งซื้อ', 'Serial Number', 'ล็อต/วันหมดอายุ', 'สินค้าแถม'].map((t, i) => (
               <label key={t} className={`block text-[13px] leading-[23px] text-gray-400 mb-[3.5px] ${i === 0 ? 'pt-[4px]' : ''}`} title="ยังส่งไม่ได้"><input type="checkbox" disabled className="mr-2" />{t}</label>
             ))}
@@ -286,10 +286,10 @@ export default function NewProductPage() {
         </div>
         <div className="grid lg:grid-cols-2 xl:grid-cols-[514px_1fr] gap-x-[30px] xl:pl-[62px] mt-[10px]">{/* DOM ZORT: Tag→หัวราคา 70 */}
           <div>
-            <หัวมีไอคอน รูป="฿">ราคาสินค้า</หัวมีไอคอน>
+            <หัวมีไอคอน วงฟอร์ม รูป="฿">ราคาสินค้า</หัวมีไอคอน>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={166} label="ราคาขาย"><input className={FORM_INPUT} value={f.price} onChange={set('price')} placeholder="0" inputMode="decimal" /></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={166} label="ราคาซื้อ"><input className={FORM_INPUT} value={f.cost} onChange={set('cost')} placeholder="0" inputMode="decimal" /></แถวZ>
-            <div className="h-[10px]" aria-hidden />{/* DOM ZORT: ราคาซื้อ→หัวขนส่ง 70 (6 ธ.ค. วัดซ้ำหลังป้าย 16/500) */}<หัวมีไอคอน รูป="🚚">ข้อมูลขนส่ง</หัวมีไอคอน>
+            <div className="h-[10px]" aria-hidden />{/* DOM ZORT: ราคาซื้อ→หัวขนส่ง 70 (6 ธ.ค. วัดซ้ำหลังป้าย 16/500) */}<หัวมีไอคอน วงฟอร์ม รูป="🚚">ข้อมูลขนส่ง</หัวมีไอคอน>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={150} label="น้ำหนัก (กรัม)"><input className={FORM_INPUT} value={f.weight} onChange={set('weight')} placeholder="0" inputMode="decimal" /></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ขนาด (กว้าง ยาว สูง) (ซม.)">
               <span className="grid grid-cols-3 gap-[30px]">
@@ -323,7 +323,7 @@ export default function NewProductPage() {
       </div>
       <div className={`${การ์ด} xl:!mt-[30px] xl:!pt-[17px] xl:!pb-[23px]`}>{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดคลังสูง 190 ห่างการ์ดบน 30 · หัว 34 · ป้ายแรก 82 */}
         <div className="xl:pl-[62px]">{/* ภาพ 29 พ.ย.: เนื้อในเริ่ม 86 จากขอบการ์ด เหมือนการ์ดบน */}
-          <หัวมีไอคอน รูป="▦">คลังสินค้า</หัวมีไอคอน>
+          <หัวมีไอคอน วงฟอร์ม รูป="▦">คลังสินค้า</หัวมีไอคอน>
           <div className="xl:mt-[5px]" />
           <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ยอดยกมา" จาง="0" />
           <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={0} ช่องกว้าง={360} label="สินค้าเข้าที่" ชนิด="select" จาง="โกดัง" />

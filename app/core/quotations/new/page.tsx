@@ -200,7 +200,7 @@ export default function NewQuotationPage() {
            ช่องที่ท่อสร้างใบ (addquotation) ยังส่งไม่ได้ = ปิดพร้อมเหตุ · ช่องที่ใช้ได้ (ชื่อ · เบอร์ · อ้างอิง · หมายเหตุ) state เดิม body เดิม */
         <div className={`${การ์ด} !mt-0 mb-[29px] grid lg:grid-cols-2 xl:grid-cols-[553px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[10px] xl:!pb-[20px]`}>{/* 19 ธ.ค. ภาพ qa: บรรทัดเตือนขึ้นไปใต้หัวจอ ⇒ ปรับระยะการ์ดให้ขอบล่าง y640 การ์ดสินค้า y670 ตาม ZORT */}{/* DOM ZORT 5 ธ.ค.: ช่องแรก y233 · ตารางสินค้า y789 */}
           <div>
-            <หัวมีไอคอน รูป="📄">ข้อมูล</หัวมีไอคอน>
+            <div className="-mt-[4px] pb-[4px]"><หัวมีไอคอน วงฟอร์ม รูป="📄">ข้อมูล</หัวมีไอคอน></div>
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="รายการ" จาง={เลขจาง} required />{/* คุณ1 ใบ 1219-1940: ค่าตั้งต้นแบบ ZORT เป็นข้อความจางเท่านั้น · รูปแบบ QT-ปีเดือน + xxx (ไม่เดาเลขลำดับจริง ZORT ออกให้ตอนบันทึก) */}
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={21} ช่องกว้าง={315} label="วันที่" ชนิด="วันที่" วันนี้ required />
             <แถวZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="อ้างอิง"><input value={reference} onChange={(e) => setReference(e.target.value)} className={`${FORM_INPUT} !h-[40px]`} title="เช่น เลขใบเสนอราคาเดิม" />{/* ภาพ ZORT: ช่องอ้างอิงว่าง ไม่มีข้อความจาง — คำแนะนำย้ายไป title */}</แถวZ>
@@ -209,7 +209,7 @@ export default function NewQuotationPage() {
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={0} ช่องกว้าง={315} label="คลัง/สาขา" ชนิด="select" จาง="ไม่ระบุ" />
           </div>
           <div>
-            <หัวมีไอคอน รูป="👤">ลูกค้า</หัวมีไอคอน>
+            <div className="-mt-[4px] pb-[4px]"><หัวมีไอคอน วงฟอร์ม รูป="👤">ลูกค้า</หัวมีไอคอน></div>
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={19} ช่องกว้าง={315} label="ประเภทผู้เสียภาษี" ชนิด={{ วิทยุ: ['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'] }} />
             <แถวZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="ชื่อลูกค้า">{/* ภาพ ZORT: ป้ายชื่อลูกค้าไม่มีดอกจัน (ยังบังคับตอนกดบันทึกเหมือนเดิม) · ZORT: ช่องค้น 274 + ปุ่มค้นผู้ติดต่อ 41 — ของเราพิมพ์ชื่อตรง ๆ ⇒ ปุ่มปิด */}
               <span className="flex gap-[7px]"><input value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="พิมพ์ ชื่อ,รหัส" className={`${FORM_INPUT} !h-[40px] !w-[268px]`} />
@@ -254,7 +254,7 @@ export default function NewQuotationPage() {
             ท่อ addquotation รับแค่ รหัส · จำนวน · ราคา ต่อบรรทัด ⇒ ชื่อสินค้า/ส่วนลดต่อหน่วย/เลือก ปิด · ยอดก่อนภาษี/ภาษี '—' (ไม่รู้ประเภทภาษี)
             รวมสุทธิ = ผลรวมเฉพาะเมื่อทุกบรรทัดมีราคา ไม่ครบ '—' (ZORT ไม่คิดราคาให้ — คำเตือนเดิมด้านล่าง) */
       <div className={`${การ์ด} !mt-0 !px-[20px] !pb-[14px]`}>
-        <div className="flex items-center justify-between mb-[2px]"><หัวมีไอคอน รูป="📦">สินค้า</หัวมีไอคอน>
+        <div className="flex items-center justify-between mb-[2px]"><หัวมีไอคอน วงฟอร์ม รูป="📦">สินค้า</หัวมีไอคอน>
           <button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้ พิมพ์รหัสในตารางได้เลย"
             className="h-[34px] px-3 mb-4 border border-[#ced4da] rounded-[4px] bg-white text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</button></div>
         <div className="overflow-x-auto">
@@ -295,7 +295,7 @@ export default function NewQuotationPage() {
           <div>
             <div className="grid grid-cols-1 sm:grid-cols-[129px_minmax(0,403px)] gap-x-[15px] items-start mb-[26px]">
               <span className="pt-1 font-semibold">ช่องทางจัดส่ง</span>
-              <span className="flex items-center justify-between h-[34px] mt-[5px] px-3 border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed" title={`ช่องทางจัดส่ง — ${เหตุช่องที่ท่อยังไม่รับ}`}>ไม่ระบุ<span className="text-[9px]">▼</span></span>
+              <span className="flex items-center justify-between h-[34px] mt-[5px] px-3 border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed" title={`ช่องทางจัดส่ง — ${เหตุช่องที่ท่อยังไม่รับ}`}>ไม่ระบุ<span aria-hidden className="w-0 h-0 border-x-[4px] border-x-transparent border-t-[5px] border-t-[#343a40]" /></span>
             </div>
             <label className="grid grid-cols-1 sm:grid-cols-[129px_minmax(0,403px)] gap-x-[15px] items-start">
               <span className="pt-0 font-semibold">หมายเหตุ</span>
