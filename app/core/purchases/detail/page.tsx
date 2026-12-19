@@ -28,6 +28,7 @@ import { PageHead, WriteResult, thaiDate, RowMenu, TH, THR, TD_NO, ROW_LINK, DL_
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 import ZortLookFold from '@/components/zort/ZortLookFold'
+import { useSkuImages, pickImage } from '@/lib/sku-images'
 import type { WriteResp } from '@/components/zort'
 import { ส่งจริงได้, เหตุที่ยังไม่เปิด } from '@/lib/real-send'
 import { เลขอ้างอิงเอกสาร, fmtMoney2 } from '@/lib/format'
@@ -283,6 +284,7 @@ function Inner() {
      ⇒ จอรายการซื้อแนบ `&store=` มาให้ · ถ้าไม่มีก็ไม่ส่ง (ท่อคืน z1 และบอกว่า storeDefaulted) */
   const store = (() => { const v = sp.get('store') ?? ''; return v === 'z1' || v === 'z2' ? v : '' })()
   const [d, setD] = useState<Resp | null>(null)
+  const imgOf = useSkuImages()
   /* 🏬 ชื่อคลังแทนรหัสดิบ (`NEW` ⇒ `โกดัง`) — ZORT `/Buy/Details` เขียน "โอนเข้า โกดัง" (อ่าน 16 ต.ค. 2569)
      ตัวแปลงเดียวกับจอรายการซื้อ/ขาย/รับคืน · อ่านไม่ได้ ⇒ เขียนว่าเป็นรหัส ไม่ปล่อยให้อ่านเป็นชื่อ */
   const [ชื่อคลัง, setชื่อคลัง] = useState<{ names: Record<string, string>; อ่านไม่ได้: boolean } | null>(null)
@@ -607,7 +609,14 @@ function Inner() {
                             ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.sku}</Link>
                             : '—'}
                         </td>
-                        <td className="py-1 pr-2">{เหมือนZORT && l.sku && l.name ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.name}</Link> : (l.name || '—')}</td>
+                        <td className="py-1 pr-2">{เหมือนZORT && l.sku && pickImage(imgOf(l.sku), null, 128, false) ? (
+                          /* ภาพ ZORT /Buy/Details 19 ธ.ค. (อ่านอย่างเดียว): รูปสินค้า 50px หน้าชื่อ ชื่อชิดบน · ไม่มีรูป ⇒ ไม่วาดกล่อง */
+                          <span className="flex items-start gap-[10px]">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={pickImage(imgOf(l.sku), null, 128, false) as string} alt="" loading="lazy" className="w-[50px] h-[50px] object-cover bg-white shrink-0" />
+                            <span className="pt-[8px]">{l.name ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.name}</Link> : '—'}</span>
+                          </span>
+                        ) : เหมือนZORT && l.sku && l.name ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.name}</Link> : (l.name || '—')}</td>
                         {/* หน่วยจากท่อ lines[].unit — ไม่ใช่สตริงหรือว่าง = ไม่รู้ ⇒ ไม่เดาหน่วย · ZORT ขึ้น '1 PCS' */}
                         <td className="py-1 pr-2 text-right tabular-nums">{baht(l.qty)}{typeof l.unit === 'string' && l.unit.trim() ? ` ${l.unit.trim()}` : ''}</td>
                         <td className="py-1 pr-2 text-right tabular-nums">{baht(l.price)}</td>
