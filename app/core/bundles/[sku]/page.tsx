@@ -365,7 +365,7 @@ export default function BundleDetailPage() {
               เหมือนZORT
                 /* 📏 ZORT มุมขวาเป็นลิงก์เล็กสีเทา "Share Link" มีไอคอนแชร์ (ภาพ /Bundle/Details 20 ต.ค. 2569) — ของเราทำงานเดิม (คัดลอกลิงก์) แค่หน้าตา */
                 ? <button type="button" onClick={() => { navigator.clipboard?.writeText(window.location.href).catch(() => {}) }}
-                    className={SHARE_LINK_Z} title="คัดลอกลิงก์หน้านี้"><IconShare />Share Link</button>
+                    className={`${SHARE_LINK_Z} relative right-[7px] -top-[10px]`} title="คัดลอกลิงก์หน้านี้"><IconShare />Share Link{/* 20 ธ.ค. ภาพ ZORT bd_z2: Share Link ซ้าย 7 สูงขึ้น 10 (เฉพาะจอนี้) */}</button>
                 : <BtnGhost onClick={() => { navigator.clipboard?.writeText(window.location.href).catch(() => {}) }}>
                   คัดลอกลิงก์หน้านี้
                 </BtnGhost>
