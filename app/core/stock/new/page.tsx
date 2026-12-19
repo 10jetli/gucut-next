@@ -263,9 +263,9 @@ export default function NewProductPage() {
               <span className="flex items-center gap-2 w-[361px] max-w-full"><input className={`${FORM_INPUT} !w-[200px] shrink-0`} value={f.sku} onChange={set('sku')} placeholder="เช่น 03731" />
                 <span className="text-[11px] leading-[14px] text-gray-500">ตั้งผิดแล้วแก้ยาก ใช้เป็นกุญแจของทั้งระบบ</span></span></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={356} label="ชื่อสินค้า" required><input className={FORM_INPUT} value={f.name} onChange={set('name')} title="ชื่อที่จะโชว์" /></แถวZ>
-            <แถวZ ป้ายกว้าง={128} ห่างล่าง={23} ช่องกว้าง={356} label="หมวดหมู่"><input className={FORM_INPUT} value={f.category} onChange={set('category')} placeholder="ไม่มีหมวดหมู่" title="ต้องเป็นชื่อที่มีอยู่แล้วใน ZORT (คำเตือนเต็มอยู่ท้ายจอ)" /><button type="button" disabled title="สร้างหมวดหมู่ใหม่ = เขียนเข้า ZORT — จอนี้ยังทำไม่ได้ · สร้างที่ ZORT ก่อน แล้วพิมพ์ชื่อหมวดที่มีอยู่ (ต้องเป็นชื่อที่มีอยู่แล้วใน ZORT)" className="mt-1 font-['Kanit',sans-serif] font-normal text-[14px] leading-[18px] text-[#337ab7] cursor-not-allowed">+เพิ่มหมวดหมู่</button></แถวZ>
+            <แถวZ ป้ายกว้าง={128} ห่างล่าง={23} ช่องกว้าง={356} label="หมวดหมู่"><input className={FORM_INPUT} value={f.category} onChange={set('category')} placeholder="ไม่มีหมวดหมู่" title="ต้องเป็นชื่อที่มีอยู่แล้วใน ZORT (คำเตือนเต็มอยู่ท้ายจอ)" /><button type="button" disabled title="สร้างหมวดหมู่ใหม่ = เขียนเข้า ZORT — จอนี้ยังทำไม่ได้ · สร้างที่ ZORT ก่อน แล้วพิมพ์ชื่อหมวดที่มีอยู่ (ต้องเป็นชื่อที่มีอยู่แล้วใน ZORT)" className="mt-1 font-normal text-[14px] leading-[18px] text-[#337ab7] cursor-not-allowed">+เพิ่มหมวดหมู่</button></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={200} label="หน่วย"><input className={FORM_INPUT} value={f.unit} onChange={set('unit')} placeholder="ตัวอย่าง: ชิ้น, ตัว" /></แถวZ>
-            <แถวZ ป้ายกว้าง={128} ห่างล่าง={24} ช่องกว้าง={356} label={"รหัสคิวอาร์โค้ด\u200bและ\u2060บาร์โค้ด"}><input className={FORM_INPUT} value={f.barcode} onChange={set('barcode')} placeholder="" /><button type="button" disabled={!f.sku.trim()} onClick={(e) => { e.preventDefault(); setF((v) => (v.sku.trim() ? { ...v, barcode: v.sku } : v)) }} title="คัดลอกรหัสสินค้ามาใส่ช่องนี้ (ทำในจอเท่านั้น ยังไม่ส่งจนกดบันทึก)" className="block mt-1 font-['Kanit',sans-serif] text-[14px] leading-[18px] text-[#337ab7] hover:underline disabled:no-underline disabled:cursor-not-allowed">คัดลอกจากรหัสสินค้า</button></แถวZ>
+            <แถวZ ป้ายกว้าง={128} ห่างล่าง={24} ช่องกว้าง={356} label={"รหัสคิวอาร์โค้ด\u200bและ\u2060บาร์โค้ด"}><input className={FORM_INPUT} value={f.barcode} onChange={set('barcode')} placeholder="" /><button type="button" disabled={!f.sku.trim()} onClick={(e) => { e.preventDefault(); setF((v) => (v.sku.trim() ? { ...v, barcode: v.sku } : v)) }} title="คัดลอกรหัสสินค้ามาใส่ช่องนี้ (ทำในจอเท่านั้น ยังไม่ส่งจนกดบันทึก)" className="block relative top-[2px] mt-1 font-['Kanit',sans-serif] font-light text-[14px] leading-[18px] text-[#337ab7] hover:underline disabled:no-underline disabled:cursor-not-allowed">คัดลอกจากรหัสสินค้า</button></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={361} label="Tag สินค้า">{/* ตรวจ 18:37: ข้อจำกัดต้องเห็นตอนพิมพ์ ⇒ วางขวาช่อง (ช่อง 300 แบบกล่องแท็ก ZORT) ไม่ดันแถว */}
               <span className="flex items-center gap-1.5"><input className={`${FORM_INPUT} !w-[314px] shrink-0`} value={f.tags} onChange={set('tags')} title="คั่นด้วยจุลภาค เช่น โซ่, NEWWAVE · ไม่เกิน 20 แท็ก แท็กละ 40 ตัวอักษร" aria-label="Tag สินค้า (คั่นด้วยจุลภาค ไม่เกิน 20 แท็ก)" /></span></แถวZ>
           </div>
@@ -280,7 +280,7 @@ export default function NewProductPage() {
             </div>
             <div className="-ml-[6px] pt-[2px] -mb-[2px]"><หัวมีไอคอน วงฟอร์ม รูป="☰" ห่างบน><span className="-ml-[2px]">ตั้งค่า</span></หัวมีไอคอน></div>
             {['แสดงในหน้าสั่งซื้อ', 'Serial Number', 'ล็อต/วันหมดอายุ', 'สินค้าแถม'].map((t, i) => (
-              <label key={t} className={`block -ml-[6px] text-[16px] leading-[23px] text-[#3e3e3e] mb-[3.5px] ${i === 0 ? 'pt-[4px]' : ''}`} title="ยังส่งไม่ได้"><input type="checkbox" disabled className="mr-[13px]" />{t}</label>
+              <label key={t} className={`block -ml-[6px] text-[16px] leading-[23px] text-[#3e3e3e] mb-[4px] ${i === 0 ? 'pt-[4px]' : ''}`} title={i === 0 ? "ยังส่งไม่ได้ · ติ๊กไว้ตามค่าเริ่มต้นของจอ ZORT (แสดงจางเพราะเราไม่ได้ส่งค่านี้)" : "ยังส่งไม่ได้"}><input type="checkbox" disabled defaultChecked={i === 0} className="mr-[13px]" />{t}</label>
             ))}
           </div>
         </div>
@@ -291,8 +291,8 @@ export default function NewProductPage() {
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={162} label="ราคาซื้อ"><input className={FORM_INPUT} value={f.cost} onChange={set('cost')} placeholder="0" inputMode="decimal" /></แถวZ>
             <div className="h-[10px]" aria-hidden />{/* DOM ZORT: ราคาซื้อ→หัวขนส่ง 70 (6 ธ.ค. วัดซ้ำหลังป้าย 16/500) */}<div className="-mt-[2px] pb-[2px]"><หัวมีไอคอน วงฟอร์ม รูป="🚚"><span className="-ml-[2px]">ข้อมูลขนส่ง</span></หัวมีไอคอน></div>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={150} label="น้ำหนัก (กรัม)"><input className={FORM_INPUT} value={f.weight} onChange={set('weight')} placeholder="0" inputMode="decimal" /></แถวZ>
-            <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={357} label="ขนาด (กว้าง ยาว สูง) (ซม.)">
-              <span className="grid grid-cols-3 gap-[30px]">
+            <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={355} label="ขนาด (กว้าง ยาว สูง) (ซม.)">
+              <span className="grid grid-cols-[99px_98px_98px] gap-[30px]">
                 <input className={FORM_INPUT} value={f.width} onChange={set('width')} placeholder="กว้าง" aria-label="กว้าง (ซม.)" inputMode="decimal" />
                 <input className={FORM_INPUT} value={f.length} onChange={set('length')} placeholder="ยาว" aria-label="ยาว (ซม.)" inputMode="decimal" />
                 <input className={FORM_INPUT} value={f.height} onChange={set('height')} placeholder="สูง" aria-label="สูง (ซม.)" inputMode="decimal" />
