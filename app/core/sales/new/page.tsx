@@ -235,7 +235,7 @@ export default function NewSalePage() {
     setLines((cur) => cur.map((l, j) => (j === i ? { ...l, [k]: v } : l)))
 
   return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px]' : 'max-w-[980px]'}`}>
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px] lg:!pr-[39px]' : 'max-w-[980px]'}`}>{/* ภาพ ZORT 19 ธ.ค. 14:0x (อ่านอย่างเดียว): การ์ด/ปุ่มจบขวา x1395 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 แบบหน้า /Contact/list */}
       {/* ZORT มีลิงก์ย้อนกลับเหนือหัวจอ (อ่านจอจริง 29 พ.ย. 2569) */}
       {เหมือนZORT && <Link href="/core/sales" className="text-[12.5px] text-[#337ab7] hover:underline">‹ รายการขาย</Link>}
       <PageHead
