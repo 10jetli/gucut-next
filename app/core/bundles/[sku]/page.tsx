@@ -344,7 +344,7 @@ export default function BundleDetailPage() {
   )
 
   return (
-    <div className="p-4 md:p-6">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'lg:!pr-[39px]' : ''}`}>{/* ภาพ ZORT /Bundle/Details?&id=1039179 19 ธ.ค. 16:0x (อ่านอย่างเดียว): การ์ดจบขวา x1395 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 */}
       <Link href="/core/bundles" className={ZORT_BACK_LINK}>{เหมือนZORT ? '‹' : '←'} สินค้าเป็นชุด</Link>
 
       {error && <ErrorBox title="ดึงข้อมูลชุดไม่ได้">{error}</ErrorBox>}
