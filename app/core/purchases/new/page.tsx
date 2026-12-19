@@ -146,7 +146,7 @@ function NewPurchaseOrderInner() {
       </ZortLookFold>
   )
   return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px]' : 'max-w-[900px]'}`}>
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px] lg:!pr-[39px]' : 'max-w-[900px]'}`}>{/* ภาพ ZORT 19 ธ.ค. 14:0x (อ่านอย่างเดียว): การ์ด/ปุ่มจบขวา x1395 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 แบบหน้า /Contact/list */}
       {/* ZORT มีลิงก์ย้อนกลับเหนือหัวจอ (อ่านจอจริง 29 พ.ย. 2569) */}
       {เหมือนZORT && <Link href="/core/purchases" className="text-[14px] leading-[18px] text-[#337ab7] hover:underline">‹ รายการซื้อ</Link>}
       <PageHead
