@@ -68,7 +68,7 @@ function เนื้อ() {
   const กลับ = no ? `/core/purchases/detail?no=${encodeURIComponent(no)}${store ? `&store=${store}` : ''}` : '/core/purchases'
   const บรรทัด = Array.isArray(d?.lines) ? d!.lines! : []
   return (
-    <div className="pt-[22px] pl-[24px] pr-[24px] pb-10" title={เหตุ}>{/* 18 ธ.ค. ขอบการ์ด ZORT 230–1409 (ของเรา 1403) */}
+    <div className="pt-[22px] pl-[24px] pr-[39px] pb-10" title={เหตุ}>{/* 19 ธ.ค. 15:2x ภาพ ZORT (อ่านอย่างเดียว): การ์ดจบขวา x1395 (ของเรา 1410) ⇒ เว้นขวา 39 · เดิม 18 ธ.ค. วัดได้ 1409 */}
       <Link href={กลับ} className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">แก้ไขรายการซื้อ</h1>
