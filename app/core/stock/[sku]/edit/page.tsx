@@ -31,6 +31,9 @@ interface ZortProduct {
   id: number; sku: string; name: string; barcode: string | null
   sellprice: number | null; purchaseprice: number | null; stock: number | null; availablestock: number | null
   unittext: string | null; imagepath: string | null
+  /** ช่องที่ท่อยังไม่ส่ง (ขอแล้ว คุณ1 19 ธ.ค.) — undefined/null = ไม่รู้ ⇒ ช่องว่าง ไม่ใช่ 0 · ดูอย่างเดียว */
+  weight?: string | number | null; width?: string | number | null; length?: string | number | null; height?: string | number | null
+  description?: string | null; category?: string | null; tag?: string | string[] | null
 }
 interface FindResp { ok?: boolean; found?: boolean; product?: ZortProduct; error?: string; unknown?: boolean; fallthrough?: boolean }
 
@@ -199,6 +202,7 @@ export default function EditProductPage() {
         <span className="text-[20px] leading-[28px] font-medium text-[#3e3e3e]">{t}</span>
       </h3>
     )
+    const ค่าZ = (v: string | number | string[] | null | undefined, เลข = false) => { if (v === null || v === undefined || v === '') return ''; if (Array.isArray(v)) return v.join(', '); const t = String(v); return เลข && /^-?\d+(\.\d+)?$/.test(t) ? Number(t).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) : t }
     const เลข2 = (v: string, o: string) => (v === o && /^\d+(\.\d+)?$/.test(v) ? Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) : v)
     const setเลข = (k: 'price' | 'cost') => (e: React.ChangeEvent<HTMLInputElement>) => { const t = e.target.value.replace(/,/g, ''); setF((v) => ({ ...v, [k]: t })) }
     const เมนู: { k: typeof แผง; t: string; ได้: boolean; title?: string }[] = [
@@ -254,15 +258,15 @@ export default function EditProductPage() {
                 <span className="flex items-center gap-2 h-[24px] mt-[4px]"><input type="radio" checked={false} readOnly tabIndex={-1} aria-disabled="true" className="w-[13px] h-[13px] pointer-events-none" />บริการ</span></span>)}
               {แถว('รหัสสินค้า', <input value={product?.sku ?? sku} disabled readOnly title="เปลี่ยนรหัสผ่าน API ไม่ได้ — รหัสคือกุญแจของทั้งระบบ" className={ช่อง} />)}
               {แถว(<>ชื่อสินค้า <span className="text-red-500">*</span></>, <input value={f.name} disabled={!product} onChange={set('name')} className={ช่อง} />)}
-              {แถว('หมวดหมู่', <><input disabled placeholder="ไม่มีหมวดหมู่" title={ล็อก} className={ช่อง} />
+              {แถว('หมวดหมู่', <><input disabled readOnly value={ค่าZ(product?.category)} placeholder="ไม่มีหมวดหมู่" title={ล็อก} className={ช่อง} />
                 <span className="block text-[14px] leading-[23px] mt-[4px] text-[#337ab7] cursor-not-allowed" title="สร้างหมวดหมู่ = เขียนเข้า ZORT — จอนี้ยังทำไม่ได้">+เพิ่มหมวดหมู่</span></>)}
               {แถว('ราคาขาย', <input value={เลข2(f.price, orig.price)} disabled={!product} inputMode="decimal" onChange={setเลข('price')} className={`${ช่อง} !max-w-[177px]`} />)}
               {แถว('ราคาซื้อ', <input value={เลข2(f.cost, orig.cost)} disabled={!product} inputMode="decimal" onChange={setเลข('cost')} title="ZORT มีแค่ราคาซื้อที่ตั้งไว้ ไม่ใช่ต้นทุนเฉลี่ย" className={`${ช่อง} !max-w-[177px]`} />)}
-              {แถว('น้ำหนัก (กรัม)', <input disabled title={ล็อก} className={`${ช่อง} !max-w-[150px]`} />)}
-              {แถว('ขนาด (ซม.)', <span className="flex gap-[30px] max-w-[385px]">{['กว้าง', 'ยาว', 'สูง'].map((t) => <input key={t} disabled aria-label={`${t} (ซม.)`} title={ล็อก} className={`${ช่อง} !w-[108px]`} />)}</span>, 'pt-[10px] pb-[18px]')}
+              {แถว('น้ำหนัก (กรัม)', <input disabled readOnly value={ค่าZ(product?.weight, true)} title={ล็อก} className={`${ช่อง} !max-w-[150px]`} />)}
+              {แถว('ขนาด (ซม.)', <span className="flex gap-[30px] max-w-[385px]">{([['กว้าง', product?.width], ['ยาว', product?.length], ['สูง', product?.height]] as const).map(([t, v]) => <input key={t} disabled readOnly value={ค่าZ(v, true)} aria-label={`${t} (ซม.)`} title={ล็อก} className={`${ช่อง} !w-[108px]`} />)}</span>, 'pt-[10px] pb-[18px]')}
               {แถว('หน่วย', <input value={f.unit} disabled={!product} onChange={set('unit')} className={ช่อง} />)}
-              {แถว('คำอธิบาย', <textarea disabled title={ล็อก} className={`${ช่อง} block !h-[90px] resize-none`} />)}
-              {แถว('Tag สินค้า', <><input disabled title={ล็อก} className={`${ช่อง} !max-w-[314px]`} />
+              {แถว('คำอธิบาย', <textarea disabled readOnly value={ค่าZ(product?.description)} title={ล็อก} className={`${ช่อง} block !h-[90px] resize-none`} />)}
+              {แถว('Tag สินค้า', <><input disabled readOnly value={ค่าZ(product?.tag)} title={ล็อก} className={`${ช่อง} !max-w-[314px]`} />
                 <span className="block text-[12px] leading-[18px] mt-[8px] text-[#868e96]">ใช้แบ่งประเภทของสินค้า เพื่อเพิ่มประสิทธิภาพในการค้นหาอย่างรวดเร็ว</span></>)}
               {หัวข้อ('สินค้าหลากคุณสมบัติ', 'mt-[19px] mb-[9px]')}
               {แถว(<>สินค้าหลาก<br />คุณสมบัติ</>, <input disabled title={ล็อก} className={ช่อง} />)}
