@@ -106,7 +106,7 @@ function เนื้อ() {
         <div>
           <หัว รูป="👤">ลูกค้า</หัว>
           <แถว กว้างป้าย={174} ป้าย="ประเภทผู้เสียภาษี" สูง={56}>
-            <span className="flex flex-wrap gap-x-[17px] pt-[9px] text-[14px] leading-[23px] text-[#3e3e3e]" title="ท่อไม่ส่งประเภทผู้เสียภาษี — ไม่เลือกให้ (ไม่เดา)">
+            <span className="flex flex-wrap gap-x-[17px] pt-[9px] text-[15px] leading-[23px] text-[#3e3e3e]" title="ท่อไม่ส่งประเภทผู้เสียภาษี — ไม่เลือกให้ (ไม่เดา)">
               {['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'].map((t) => <label key={t} className="inline-flex items-center gap-1 cursor-not-allowed"><input type="radio" disabled className="w-[13px] h-[13px]" />{t}</label>)}
             </span>
           </แถว>
