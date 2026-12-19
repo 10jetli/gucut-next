@@ -234,7 +234,7 @@ export default function EditProductPage() {
           <span className="h-[47px] leading-[47px] px-[16px] text-[#4165ed] border-b-[3px] border-[#4165ed]">ข้อมูล ZORT</span>
           <span className="h-[47px] leading-[47px] px-[16px] font-light text-[#adb5bd] cursor-not-allowed" title="ข้อมูล Marketplace ของสินค้ายังแก้ผ่าน API ไม่ได้">ข้อมูล Marketplace</span>
           {product && (
-            <span data-zone="แถบเตือนเขียนเข้า ZORT (ด่านความปลอดภัย · คุณ1 ใบ 81c5f87a)" className="ml-auto self-center max-w-[640px] text-right text-[12px] leading-[16px] text-amber-800">
+            <span data-zone="แถบเตือนเขียนเข้า ZORT (ด่านความปลอดภัย · ตามคำสั่งคุณหนึ่ง 81c5f87a)" className="ml-auto self-center max-w-[640px] text-right text-[12px] leading-[16px] text-amber-800">
               ⚠️ แก้ใน ZORT โดยตรง · id {product.id} · <b>ส่งเฉพาะช่องที่เปลี่ยน</b> ช่องที่ลบให้ว่างจะไม่ถูกส่ง · ตอนส่งจริงท่อเช็คอีกรอบว่า id นี้ยังเป็นรหัส {product.sku} (ไม่ตรง = ไม่แก้) · เลขอ้างอิง {editRef} (กันส่งซ้ำ)
             </span>
           )}
