@@ -78,7 +78,7 @@ export default function ZortSaveBar({ backHref, busy, runDry, sendReal, dryOk, r
         <Link href={backHref} className={`${ปุ่ม} w-[91px] grid place-items-center text-[#868e96] hover:underline`}>กลับ</Link>
         <div className="flex items-center gap-[10px]">
           {ปุ่มคัดลอกลิงก์ && <button type="button" disabled title="ZORT สร้างลิงก์ของใบให้ลูกค้า — จอนี้ทำไม่ได้"
-            className={`${ปุ่ม} w-[194px] bg-white text-[#3e3e3e] border border-[#adb5bd] cursor-not-allowed`}>บันทึก + คัดลอกลิงก์</button>}
+            className={`${ปุ่ม} w-[192px] bg-white text-[#3e3e3e] border border-[#adb5bd] cursor-not-allowed !opacity-100`}>บันทึก + คัดลอกลิงก์</button>}
           <button type="button" onClick={() => กดบันทึก('new')} disabled={busy || ล็อก}
             className={`${ปุ่ม} w-[173px] bg-white text-[#3e3e3e] border border-[#adb5bd] hover:bg-gray-50`}>
             {busy && !เปิด ? 'กำลังทดลอง…' : 'บันทึก + สร้างใหม่'}
