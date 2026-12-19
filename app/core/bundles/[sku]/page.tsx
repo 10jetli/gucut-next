@@ -381,8 +381,8 @@ export default function BundleDetailPage() {
                 บน production แล้ว ยืนยันด้วยตัวควบคุมลบ `updatebundlezzz=1` ที่ตอบ fallthrough
                 ⚠️ ปุ่มลบยังชี้ `/core/soon/` อยู่โดยตั้งใจ — จอลบยังไม่ได้ทำ (คนละใบ) */}
             {/* โหมดเหมือน ZORT: ไอคอนหน้าคำแบบ ZORT (ดินสอ · ถังขยะ · เครื่องพิมพ์) */}
-            <Link href={`/core/bundles/${encodeURIComponent(sku)}/edit`} className={`${ปุ่มZ} inline-flex items-center gap-1 ${เหมือนZORT ? 'w-[71px] justify-center whitespace-nowrap !px-0' : ''}`}>{เหมือนZORT && <IconEditBox />}แก้ไข</Link>
-            <Link href="/core/soon/bundle-delete" className={`${ปุ่มลบZ} inline-flex items-center gap-1 ${เหมือนZORT ? 'w-[67px] justify-center whitespace-nowrap !px-0' : ''}`}>{เหมือนZORT && <IconTrash />}ลบ</Link>
+            <Link href={`/core/bundles/${encodeURIComponent(sku)}/edit`} className={`${ปุ่มZ} inline-flex items-center gap-1 ${เหมือนZORT ? 'w-[74px] justify-center whitespace-nowrap !px-0' : ''}`}>{เหมือนZORT && <IconEditBox />}แก้ไข</Link>
+            <Link href="/core/soon/bundle-delete" className={`${ปุ่มลบZ} inline-flex items-center gap-1 ${เหมือนZORT ? 'w-[58px] mr-[6px] justify-center whitespace-nowrap !px-0' : ''}`}>{เหมือนZORT && <IconTrash />}ลบ</Link>
 
             <span className="relative">
               <button type="button" onClick={() => setMenu(menu === 'cmd' ? '' : 'cmd')}
@@ -748,13 +748,15 @@ export default function BundleDetailPage() {
           <div className={เหมือนZORT ? 'bg-white rounded-[6px] shadow-sm pt-5 mt-[30px] overflow-hidden' : undefined}>{/* ZORT: ตารางชิดขอบการ์ด หัวมีช่องใน 20 */}
           {เหมือนZORT ? (
             <div className="flex items-center justify-between gap-3 mb-[23px] px-5">{/* ภาพ ZORT 23:28: ขอบการ์ด→หัวตาราง 80 */}
-              <ZortCardTitle รูป="▤">รายงาน: รายการขายเท่านั้น</ZortCardTitle>
-              <span className="flex items-center gap-2 text-[13px] text-[#3e3e3e]">คลังสินค้า/สาขา
+              <ZortCardTitle รูป="▤" วงเล็ก>รายงาน: รายการขายเท่านั้น</ZortCardTitle>{/* ภาพ ZORT bd_z2: วง 26 ชื่อ x63 */}
+              <span className="flex items-center gap-2 text-[14px] text-[#3e3e3e]">คลังสินค้า/สาขา
                 <select disabled title="ยังกรองรายการขายของชุดตามคลังไม่ได้ — แสดงทุกคลัง" className="text-[13px] border border-[#adb5bd] rounded px-3 h-[40px] bg-white w-[150px]"><option>ทั้งหมด</option></select></span>
             </div>
           ) : <p className="text-[15px] font-semibold text-gray-900 mt-5 mb-2">รายการขายของชุดนี้</p>}
           <TableWrap>
             <table className="w-full min-w-[820px]">
+              {/* ภาพ ZORT bd_z2 (การ์ดกว้าง 1165): ขอบคอลัมน์ 0/144/290/523/675/865/1019 · มูลค่าชิดขวาจบ 820 */}
+              {เหมือนZORT && <colgroup><col style={{ width: 144 }} /><col style={{ width: 146 }} /><col style={{ width: 116 }} /><col style={{ width: 117 }} /><col style={{ width: 152 }} /><col style={{ width: 190 }} /><col style={{ width: 154 }} /><col style={{ width: 146 }} /></colgroup>}
               <thead className="bg-white border-b border-gray-200">
                 <tr>
                   {/* 📐 โหมดเหมือน ZORT (REA อ่าน /Bundle/Details 20 ต.ค. 2569): ประเภท · รายการ · วันที่ · จำนวน · คลัง/สาขา · มูลค่า · สถานะ · การชำระเงิน
@@ -765,7 +767,7 @@ export default function BundleDetailPage() {
                   <th className={TH}>วันที่</th>
                   <th className={THR}>จำนวน</th>
                   <th className={TH}>คลัง/สาขา</th>
-                  <th className={THR}>มูลค่า</th>
+                  <th className={`${THR} ${เหมือนZORT ? '!pr-[45px]' : ''}`}>มูลค่า</th>
                   <th className={TH}>สถานะ</th>
                   <th className={TH}>การชำระเงิน</th>
                 </tr>
@@ -798,7 +800,7 @@ export default function BundleDetailPage() {
                        ⚠️ ไม่ฝังตัวเลข "กี่ชุดจากกี่ชุด" ลงจอ เพราะจะเก่าเงียบทันทีที่ชุดขายเพิ่ม
                           (ฝั่งท่อชี้ 15 ก.ย. 2569) ⇒ เขียนเป็นเหตุการณ์+วันที่แทน */
                     : เหมือนZORT
-                    ? <tr><td colSpan={8} className="text-center pt-[30px] pb-[72px] font-['Boon',sans-serif] text-[14px] leading-[20px] text-[#3e3e3e]">ไม่มีข้อมูล</td></tr>
+                    ? <tr><td colSpan={8} className="text-center pt-[27px] pb-[75px] font-['Kanit',sans-serif] font-normal text-[14px] leading-[20px] text-[#3e3e3e]">ไม่มีข้อมูล</td></tr>
                     : <EmptyState cols={เหมือนZORT ? 8 : 9} icon={เหมือนZORT ? '' : '🧾'} title={เหมือนZORT ? 'ไม่มีข้อมูล' : 'ไม่มีข้อมูลรายการขายของชุดจาก ZORT API'}
                         detail={เหมือนZORT ? undefined : ขายชุดว่างเพราะ} />
                 )}
@@ -811,7 +813,7 @@ export default function BundleDetailPage() {
                     <td className={TDR}>{typeof r.qty === 'number' ? fmtNum(r.qty) : <span className="text-gray-300">—</span>}</td>
                     {/* 🔴 บัตรสต็อกไม่ส่งคลังรายแถวมา ⇒ ขีด ห้ามเดาว่าเป็นคลังหลัก */}
                     <td className={TD}><span className="text-gray-300" title="บัตรสต็อกของ ZORT ไม่ได้ส่งคลัง/สาขามาในแถว">—</span></td>
-                    <td className={TDR}>{typeof r.amount === 'number' ? fmtMoney(r.amount) : <span className="text-gray-300">—</span>}</td>
+                    <td className={`${TDR} ${เหมือนZORT ? '!pr-[45px]' : ''}`}>{typeof r.amount === 'number' ? fmtMoney(r.amount) : <span className="text-gray-300">—</span>}</td>
                     {/* 🔤 **ต้องผ่านตารางคำ** — บัตรสต็อกส่งค่าดิบมา (ยิงดูแล้วได้ "Success")
                         ถ้าโชว์ตรง ๆ จะเป็นคำอังกฤษบนจอ = บั๊กเดียวกับที่ท่านประธานทักเรื่อง "Pending"
                         (ใบ t_mu23dljn) · ไม่รู้จัก = คืนค่าดิบ ไม่เดา */}
