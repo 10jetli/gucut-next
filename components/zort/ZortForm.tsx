@@ -36,8 +36,8 @@ function รูปช่องปิด({ label, ชนิด, วันนี�
     </span>)
   if (ชนิด === 'วันที่') return (
     <span className="flex" title={วันนี้ ? `${label}: ZORT บันทึกเป็นวันที่สร้างใบ (วันนี้) — ระบบยังเลือกวันอื่นไม่ได้` : t}><input disabled readOnly value={วันนี้ ? ค่าวันนี้ : ''} aria-label={al} className={`${กรอบZ} w-[241px] h-[34px] px-3 text-[14px] !bg-[#eeeeee] rounded-r-none`} />
-      <span className={`${กรอบZ} w-[40px] h-[34px] grid place-items-center -ml-px rounded-none text-[14px] text-[#3e3e3e]`} aria-hidden>✖</span>
-      <span className={`${กรอบZ} w-[40px] h-[34px] grid place-items-center -ml-px rounded-l-none text-[13px] text-[#3e3e3e]`} aria-hidden>▦</span></span>)
+      <span className={`${กรอบZ} w-[40px] h-[34px] grid place-items-center -ml-px rounded-none text-[17px] text-[#3e3e3e] !bg-[#eeeeee]`} aria-hidden>✖</span>
+      <span className={`${กรอบZ} w-[40px] h-[34px] grid place-items-center -ml-px rounded-l-none text-[#3e3e3e] !bg-[#eeeeee]`} aria-hidden><svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor"><rect x="2.5" y="0" width="2" height="3" rx=".5" /><rect x="8.5" y="0" width="2" height="3" rx=".5" /><path d="M0 3.5a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1V5H0z" /><path fillRule="evenodd" d="M0 5.8h13V13a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zM1.5 7v1.6h2V7zm3 0v1.6h2V7zm3 0v1.6h2V7zm3 0v1.6h1.5V7zM1.5 9.6v1.6h2V9.6zm3 0v1.6h2V9.6zm3 0v1.6h2V9.6zm3 0v1.6h1.5V9.6z" /></svg></span></span>)
   if (ชนิด === 'เลือก') return (
     <span className={`${กรอบZ} flex items-center justify-between w-full h-[34px] px-3 text-[14px] text-[#999]`} title={t} aria-label={al}>กรุณาเลือก<span className="text-[9px] text-[#3e3e3e]">▼</span></span>)
   if (ชนิด === 'select') return <select disabled title={จาง ? `${label}: ${จาง}` : t} aria-label={al} className={`${กรอบZ} w-full h-[40px] px-3 text-[14px] ${จาง ? 'text-[#adb5bd]' : ''}`}><option>{จาง ?? ''}</option></select> // จาง = ค่าตั้งต้นของ ZORT แบบจาง (ยังไม่ใช่ค่าที่ส่ง)
