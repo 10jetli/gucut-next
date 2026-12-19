@@ -288,8 +288,9 @@ export default function CoreContactsPage() {
   </div>
   )
 
+  // DOM ZORT 19 ธ.ค. (อ่านอย่างเดียว): ตารางจบขวา x1395 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 แบบหน้าขาย
   return (
-    <div className="p-4 md:p-6">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'lg:!pr-[39px]' : ''}`}>
       <PageHead
         title="ผู้ติดต่อ"
         summary={
