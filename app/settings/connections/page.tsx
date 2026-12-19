@@ -247,7 +247,8 @@ export default function ConnectionsRegistryPage() {
   const จำนวนเตือน = all.filter(เตือนแถว).length
 
   return (
-    <div className="p-4 md:p-6">
+    /* 📏 โหมด ZORT: ขอบขวาตาราง/ปุ่ม 1400 ที่จอ 1440 (ภาพ ZORT 19 ธ.ค. 12:3x) ⇒ ขวา 39 แทน 24 · คอลัมน์ตาม กว้างกลุ่มZ พอดี 1165 */
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? "md:pr-[39px]" : ""}`}>
       <PageHead
         title="การเชื่อมต่อ"
         summary={
@@ -256,9 +257,9 @@ export default function ConnectionsRegistryPage() {
               <>
                 จำนวน {all.length} รายการ
                 {' | '}
-                <Link href="/core/soon/spread-setting" className="text-blue-600 hover:underline">ตั้งค่าการกระจายสินค้า</Link>
+                <Link href="/core/soon/spread-setting" className={`${เหมือนZORT ? "text-[#337ab7]" : "text-blue-600"} hover:underline`}>ตั้งค่าการกระจายสินค้า</Link>
                 {' | '}
-                <Link href="/settings/connections/health" className="text-blue-600 hover:underline">ตรวจสุขภาพการเชื่อมต่อ</Link>
+                <Link href="/settings/connections/health" className={`${เหมือนZORT ? "text-[#337ab7]" : "text-blue-600"} hover:underline`}>ตรวจสุขภาพการเชื่อมต่อ</Link>
               </>
             )
             : 'กำลังตรวจ…'
