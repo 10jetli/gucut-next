@@ -124,7 +124,7 @@ function เนื้อ() {
         <div className="pl-[3px]"><หัว รูป="📦" ขวา={<span title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[15px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
         <div className="overflow-x-auto -mt-[5px]">{/* ขอบล่างหัว 20 ยุบรวมกับ mt (margin collapse) ⇒ ใช้ค่าลบ: ห่างจริง 12 · ภาพ ZORT 19 ธ.ค. */}
           <table className="w-full min-w-[1124px] text-[14px] text-[#3e3e3e]">
-            <thead><tr className="bg-[#e9ecef] h-[36px] text-left [&>th]:font-medium [&>th]:text-[14px]">{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 */}
+            <thead><tr className="bg-[#e9ecef] h-[36px] text-left [&>th]:font-semibold [&>th]:text-[15px]">{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 */}
               <th className="w-[24px] text-center !text-[11px] text-[#868e96] !font-normal">#</th><th className="w-[77px]" aria-hidden /><th className="w-[176px] px-1">รหัส</th><th className="w-[248px] px-1">ชื่อสินค้า <span className="text-[#ff7f7f]">*</span></th>
               <th className="w-[130px] px-1 text-right">จำนวน <span className="text-[#ff7f7f]">*</span></th><th className="w-[128px] px-1 text-right">มูลค่าต่อหน่วย <span className="text-[#ff7f7f]">*</span></th>
               <th className="w-[139px] px-1 text-right">ส่วนลดต่อหน่วย</th><th className="w-[158px] px-1 text-right">รวม</th><th className="w-[45px]" aria-hidden />
@@ -136,7 +136,7 @@ function เนื้อ() {
                   <td className="pl-[17px]"><span className="h-[28px] px-2 inline-flex items-center border border-[#adb5bd] rounded-[3px] text-[12px] cursor-not-allowed" title={เหตุ}>เลือก</span></td>
                   <td className="px-1"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full !bg-white !text-[#868e96] !border-[#dee2e6] !text-[14px]`} /></td>
                   <td className="px-1"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full !bg-white !text-[#868e96] !border-[#dee2e6] !text-[14px]`} /></td>
-                  <td className="px-1"><input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toFixed(2) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right`} /></td>
+                  <td className="px-1"><span className="relative block"><input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toFixed(2) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right !pr-[30px]`} /><span aria-hidden className="absolute right-[1px] top-[1px] bottom-[1px] w-[16px] border-l border-[#adb5bd] flex flex-col text-[10px] leading-none text-[#3e3e3e]"><span className="flex-1 grid place-items-center border-b border-[#adb5bd]">▲</span><span className="flex-1 grid place-items-center">▼</span></span></span></td>
                   <td className="px-1"><input disabled readOnly value={เงิน(l.pricePerUnit)} title={l.kind === 'bundle' ? 'ราคาต่อชุด = รวมชิ้นส่วน ÷ จำนวนชุด (ZORT ไม่ส่งราคาชุด · อาจต่าง 0.01)' : เหตุ} className={`${ช่อง} w-full text-right`} /></td>
                   <td className="px-1"><input disabled readOnly value={l.discountAmount == null ? '—' : l.discountAmount === 0 ? '' : เงิน(l.discountAmount)} title={l.discountAmount == null ? 'ท่อไม่ส่งส่วนลด — ไม่ใช่ 0' : l.discountAmount === 0 ? 'ไม่มีส่วนลด (0)' : เหตุ} /* ตรวจ 02:44 P2: 0 = '-' · null = '—' แบบหน้ารายละเอียด */ className={`${ช่อง} w-full text-right`} /></td>
                   <td className="px-1 text-right pr-[2px]">{เงิน(l.total)}</td>
@@ -147,7 +147,7 @@ function เนื้อ() {
             </tbody>
           </table>
         </div>
-        <p className="mt-[18px] pl-[14px] text-[15px] leading-[21px] text-[#868e96] cursor-not-allowed" title={เหตุ}>＋ เพิ่มสินค้า</p>{/* ภาพ ZORT 22:47: ห่างแถวสินค้าอีก 16 */}
+        <p className="mt-[17px] pl-[9px] text-[15px] leading-[20px] text-[#868e96] cursor-not-allowed" title={เหตุ}>＋ เพิ่มสินค้า</p>{/* ภาพ ZORT 22:47: ห่างแถวสินค้าอีก 16 */}
         {/* DOM ZORT 6 ธ.ค. ส่วนล่าง: ช่องทางจัดส่ง x235 (select x394 กว้าง 403 สูง 34) · หมายเหตุ y+60 ·
             ขวา: ส่วนลด/ค่าส่ง ห่าง 60 (ช่อง x1116 กว้าง 259 สูง 40) · ก่อนภาษี/ภาษี ห่าง 34 · แถบ มูลค่ารวมสุทธิ */}
         <div className="mt-[34px] border-t border-[#e9ecef] pt-[20px] grid xl:grid-cols-[578px_1fr] gap-y-4 text-[16px] text-[#3e3e3e]">
@@ -164,13 +164,13 @@ function เนื้อ() {
             <div className="flex justify-end gap-[30px] h-[34px] items-center"><span>มูลค่ารวมก่อนภาษี</span><span className="w-[259px] text-right pr-0" title="คิดจาก มูลค่ารวมสุทธิ − ภาษี">{เงิน(ก่อนภาษี)}</span></div>
             <div className="flex justify-end gap-[30px] h-[34px] items-center"><span>ภาษีมูลค่าเพิ่ม (7%)</span><span className="w-[259px] text-right pr-0">{เงิน(d?.vatAmount)}</span></div>
             <div className="mt-[13px] ml-auto -mr-[15px] max-w-[577px] h-[56px] bg-[#e9ecef] flex items-center justify-end gap-[30px] pr-[15px]">{/* ภาพ ZORT 19 ธ.ค.: แถบ x813–1390 ค่าชิดขวา x1375 */}
-              <span className="font-semibold text-[18px]">มูลค่ารวมสุทธิ</span><span className="w-[247px] text-right text-[24px] font-semibold">{เงิน(d?.amount)}</span>
+              <span className="font-bold text-[18px]">มูลค่ารวมสุทธิ</span><span className="w-[260px] text-right text-[21px] font-semibold">{เงิน(d?.amount)}</span>
             </div>
           </div>
         </div>
       </div>
-      <div className="mt-[30px] mb-[13px] flex justify-between items-center">
-        <Link href={กลับ} className="pl-[30px] text-[16px] leading-[21px] text-[#868e96] hover:underline">กลับ</Link>
+      <div className="mt-[31px] mb-[13px] flex justify-between items-center">
+        <Link href={กลับ} className="relative top-[1px] pl-[30px] text-[18px] leading-[21px] text-[#868e96] hover:underline">กลับ</Link>
         <button type="button" disabled title={เหตุ} className="w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
       </div>
     </div>
