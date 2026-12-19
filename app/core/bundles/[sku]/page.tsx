@@ -593,7 +593,8 @@ export default function BundleDetailPage() {
           <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] mt-[30px] items-start' : undefined}>
           <div className={เหมือนZORT ? 'relative bg-white rounded-[6px] shadow-sm p-5 h-[428px]' : undefined}>
           <div className={`flex flex-wrap items-center justify-between gap-2 ${เหมือนZORT ? 'relative z-10' : 'mt-5 mb-2'}`}>
-            {เหมือนZORT ? <ZortCardTitle รูป="↗">ยอดขาย</ZortCardTitle> : <p className="text-[15px] font-semibold text-gray-900">ยอดขายรายเดือน (ย้อนหลัง 6 เดือน)</p>}
+            {/* 📐 ภาพ ZORT 19 ธ.ค. 16:36: จอนี้วงเล็ก 26 (x254–280 · บนสุด = ขอบในการ์ด) ชื่อเริ่ม x294 กลางวง ไม่จัดกลางกับช่องเลือก ⇒ self-start ยก 5 (วัดเครื่องวัดทางการ) */}
+            {เหมือนZORT ? <span className="self-start -mt-[5px]"><ZortCardTitle รูป="↗" วงเล็ก>ยอดขาย</ZortCardTitle></span> : <p className="text-[15px] font-semibold text-gray-900">ยอดขายรายเดือน (ย้อนหลัง 6 เดือน)</p>}
             {เหมือนZORT && <select disabled title="ยอดขายรายเดือน ย้อนหลัง 6 เดือน (มุมมองเดียวที่ทำได้)" className="text-[16px] border border-[#adb5bd] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[136px] disabled:opacity-100"><option>ยอดขาย</option></select>}
             {/* 🔴 **ไม่มีปุ่ม "ดูกราฟ" อีกแล้ว** — เดิมต้องกดเพราะยิงเดือนละครั้ง 6 ครั้ง
                    ตอนนี้คิดจากแถวขายที่หน้านี้โหลดมาอยู่แล้ว ⇒ ขึ้นเองทันที ไม่มีการยิงเพิ่ม */}
@@ -648,9 +649,10 @@ export default function BundleDetailPage() {
           </div>
           <div className={เหมือนZORT ? 'bg-white rounded-[6px] shadow-sm p-5 min-h-[388px]' : undefined}>
           <div className={`flex flex-wrap items-center justify-between gap-2 ${เหมือนZORT ? 'mb-3' : 'mt-5 mb-2'}`}>
-            {เหมือนZORT ? <ZortCardTitle รูป="▦">จำนวนสินค้าคงเหลือ รายคลัง</ZortCardTitle> : <p className="text-[15px] font-semibold text-gray-900">จำนวนคงเหลือ รายคลัง</p>}
+            {/* 📐 ภาพ ZORT 19 ธ.ค. 16:36: วงเล็ก 26 (x851–878 y929–955) ปุ่มรายละเอียดบนสุด = ขอบในการ์ด */}
+            {เหมือนZORT ? <span className="self-start -mt-[6px]"><ZortCardTitle รูป="▦" วงเล็ก>จำนวนสินค้าคงเหลือ รายคลัง</ZortCardTitle></span> : <p className="text-[15px] font-semibold text-gray-900">จำนวนคงเหลือ รายคลัง</p>}
             {เหมือนZORT
-              ? <button type="button" onClick={loadWarehouses} disabled={wh === null && !whErr} title="ถาม ZORT รายคลังอีกครั้ง" className="text-[12px] border border-[#adb5bd] rounded-[4px] px-2 h-[28px] bg-white text-[#3e3e3e] hover:bg-gray-50 disabled:opacity-50">รายละเอียด</button>
+              ? <button type="button" onClick={loadWarehouses} disabled={wh === null && !whErr} title="ถาม ZORT รายคลังอีกครั้ง" className="self-start text-[12px] border border-[#adb5bd] rounded-[4px] px-2 h-[28px] bg-white text-[#3e3e3e] hover:bg-gray-50 disabled:opacity-50">รายละเอียด</button>
               : <BtnGhost onClick={loadWarehouses} disabled={wh === null && !whErr}>ถาม ZORT อีกครั้ง</BtnGhost>}
           </div>
           {/* ⚖️ CEO 1208-225130: จอ ZORT ขึ้น 'ไม่มีข้อมูล' ⇒ โชว์ตาม ZORT · ตาราง+คำเตือนเดิมทั้งก้อนย้ายเข้า ⓘ (ไม่ลบ) */}
