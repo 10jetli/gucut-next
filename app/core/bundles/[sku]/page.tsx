@@ -330,7 +330,7 @@ export default function BundleDetailPage() {
   const พับที่มาการ์ด = (b: BundleRow) => (
               <ZortLookFold tone="gray" ซ่อนได้ สรุป={<>ⓘ ที่มาของตัวเลขบนการ์ด{b.available === 0 ? ' · ⚠️ พร้อมขาย 0 อาจหมายถึงติดลบ' : ''}{monthSum.amount === 0 && sales && sales.length === 0 ? ' · ไม่มีข้อมูลรายการขายของชุดจาก ZORT API' : ''}</>}>
                 <ul className="text-[12px] text-gray-600 list-disc pl-5 mt-1 space-y-0.5">
-                  <li>จอ ZORT ขึ้น N/A ให้สินค้าเป็นชุด · ค่าที่เราคำนวณจาก API: คงเหลือ <b>{typeof b.onhand === 'number' ? `${fmtNum(b.onhand)} ${unit}` : '—'}</b> · พร้อมขาย <b>{typeof b.available === 'number' ? `${fmtNum(b.available)} ${unit}` : '—'}</b></li>
+                  <li>การ์ดคงเหลือใช้เลขจาก ZORT API (เทียบจอ ZORT 4 ชุดตรงกัน 19 ธ.ค.) · การ์ดพร้อมขายขึ้น N/A เพราะเลข API ไม่ตรงจอ ZORT · ค่าจาก API: คงเหลือ <b>{typeof b.onhand === 'number' ? `${fmtNum(b.onhand)} ${unit}` : '—'}</b> · พร้อมขาย <b>{typeof b.available === 'number' ? `${fmtNum(b.available)} ${unit}` : '—'}</b></li>
                   {stock.state === 'ok' && <li>คงเหลือ: ซิงก์จาก ZORT {agoText(stock.ageMinutes)}</li>}
                   <li>พร้อมขาย: {b.available === 0
                     ? '0 อาจหมายถึงติดลบ — เทียบทั้ง 360 ชุดกับจอ ZORT แล้ว (15 ก.ย. 2569) ส่วนใหญ่ของชุดที่ขึ้น 0 ตรงนี้ จอ ZORT แสดงค่าติดลบ'
@@ -429,11 +429,14 @@ export default function BundleDetailPage() {
                 <ZortKpiCards ชิดเลข items={([
                   /* ⚖️ CEO ใบ 1208-225130 (เอา ข): จอ ZORT ขึ้น N/A ให้สินค้าเป็นชุด ⇒ การ์ดโชว์ N/A ตาม ZORT
                      ค่าที่เราคำนวณจาก API ไม่ลบ — ย้ายไป ⓘ ท้ายจอ (พับที่มาการ์ด) + ชี้เมาส์ที่การ์ด */
-                  ['สินค้าคงเหลือ', '#ebf6ff', '#2f8dde', '▦', 'N/A'],
+                  /* ⚖️ คุณ1 ใบ 1219-1630 (แทน 1208-225130 เฉพาะการ์ดนี้): ZORT 19 ธ.ค. โชว์เลขแล้ว ⇒ คงเหลือใช้เลขที่ ZORT API ส่งเอง (งาน bundle-stock-sync)
+                     หลักฐานอ่านอย่างเดียว 19 ธ.ค. 16:4x: 00073-20/30/22/25-KK จอ ZORT 18/12/0/1 SET = API 18/12/0/1 ตรง 4/4 ⇒ โชว์ · ไม่มีเลข ⇒ N/A เดิม */
+                  ['สินค้าคงเหลือ', '#ebf6ff', '#2f8dde', '▦', typeof bundle.onhand === 'number' ? `${fmtNum(bundle.onhand)} ${unit}` : 'N/A'],
+                  /* พร้อมขายคง N/A: จอ ZORT -3/-3/-6/-3 แต่ API ส่ง 0/0/-3/0 ไม่ตรง 4/4 (คุณ1 ข้อ 2 ไม่ตรงแม้ชุดเดียว ⇒ คง N/A) */
                   ['สินค้าพร้อมขาย', '#cefff1', '#13af82', '✓', 'N/A'],
                   ['ยอดขายเดือนนี้ (บาท)', '#d0daff', '#4165ed', '฿', monthSum.amount !== null ? (monthSum.amount === 0 ? '-' : fmtMoney(monthSum.amount)) : (salesUnknownWhy ? 'ยังไม่รู้' : '—')], /* ZORT: ยอด 0 ขึ้น '-' (ภาพปล่อย POST 7 ธ.ค.) · ไม่รู้ยังเป็น ยังไม่รู้/— */
                 ] as const).map(([ป้าย, วง, สี, รูป, ค่า]) => ({ ป้าย, วง, สี, รูป, ว่าง: ค่า === '—',
-                  เหตุ: ป้าย === 'สินค้าคงเหลือ' ? `ค่าที่เราคำนวณจาก API: ${typeof bundle.onhand === 'number' ? `${fmtNum(bundle.onhand)} ${unit}` : '—'} (จอ ZORT ขึ้น N/A)`
+                  เหตุ: ป้าย === 'สินค้าคงเหลือ' ? (typeof bundle.onhand === 'number' ? 'คงเหลือจาก ZORT API (ซิงก์ชั่วโมงละครั้ง) · เทียบจอ ZORT 4 ชุดตรงกัน 19 ธ.ค.' : 'ZORT API ไม่ส่งยอดคงเหลือของชุดนี้')
                     : ป้าย === 'สินค้าพร้อมขาย' ? `ค่าที่เราคำนวณจาก API: ${typeof bundle.available === 'number' ? `${fmtNum(bundle.available)} ${unit}` : '—'} (จอ ZORT ขึ้น N/A)` : undefined,
                   /* 7 ธ.ค.: ภาพ ZORT ที่ปล่อย POST อ่านรายงาน (CEO ใบ 1207-060047) มีค่าการ์ดแล้ว ⇒ ถอดโซน POST */
                   ค่า }))} />
