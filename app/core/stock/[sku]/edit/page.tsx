@@ -20,6 +20,7 @@ import ProductImageBox from './ProductImageBox'
 import { ส่งจริงได้, เหตุที่ยังไม่เปิด } from '@/lib/real-send'
 import { เลขอ้างอิงเอกสาร } from '@/lib/format'
 import PillSend from '@/components/ui/PillSend'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 /** 🔴 ห้ามเปิดจนกว่าท่านประธานอนุมัติจอนี้โดยเฉพาะ (แก้/ลบของจริงใน ZORT) */
 /* ⚠️ ค่าอยู่ที่ `lib/real-send.ts` ที่เดียว — **ห้ามเขียนค่าตายตรงนี้**
@@ -76,6 +77,10 @@ export default function EditProductPage() {
   const [delBusy, setDelBusy] = useState(false)
   const [delRes, setDelRes] = useState<WriteResp | null>(null)
   const [delDryOk, setDelDryOk] = useState(false)
+  /* โหมด ZORT: แผงในการ์ด · กล่องยืนยันแก้ · กล่องลบ (ขึ้นเมื่อกดเท่านั้น) */
+  const [แผง, setแผง] = useState<'ทั่วไป' | 'รูป' | 'บาร์โค้ด' | 'โปรแกรม' | 'ประกอบ'>('ทั่วไป')
+  const [ยืนยันแก้, setยืนยันแก้] = useState(false)
+  const [เปิดลบ, setเปิดลบ] = useState(false)
 
   /* เลขอ้างอิงสร้างฝั่งเบราว์เซอร์ครั้งเดียวต่อการเปิดหน้า (กันส่งซ้ำ · กัน hydration ไม่ตรง — ดูเหตุผลใน stock/new) */
   const [editRef, setEditRef] = useState('')
@@ -129,14 +134,14 @@ export default function EditProductPage() {
 
   const set = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement>) => setF((v) => ({ ...v, [k]: e.target.value }))
 
-  const sendEdit = useCallback(async (confirm: boolean) => {
+  const sendEdit = useCallback(async (confirm: boolean): Promise<boolean> => {
     setErr(''); setRes(null)
-    if (!product) return
+    if (!product) return false
     for (const [k, label] of [['price', 'ราคาขาย'], ['cost', 'ต้นทุน']] as const) {
       const raw = f[k].trim()
-      if (raw !== '' && (!Number.isFinite(Number(raw)) || Number(raw) < 0)) { setErr(`${label}ต้องเป็นตัวเลขไม่ติดลบ`); return }
+      if (raw !== '' && (!Number.isFinite(Number(raw)) || Number(raw) < 0)) { setErr(`${label}ต้องเป็นตัวเลขไม่ติดลบ`); return false }
     }
-    if (!Object.keys(changed).length) { setErr('ยังไม่มีช่องไหนเปลี่ยน'); return }
+    if (!Object.keys(changed).length) { setErr('ยังไม่มีช่องไหนเปลี่ยน'); return false }
     setBusy(true)
     try {
       const r: WriteResp = await fetch('/api/web/core?updateproduct=1', {
@@ -144,9 +149,11 @@ export default function EditProductPage() {
         body: JSON.stringify({ ref: editRef, id: product.id, sku: product.sku, ...changed, ...(confirm ? { confirm: true } : {}) }),
       }).then((x) => x.json())
       setRes(r)
-      if (!confirm && r?.dryRun && r?.ok !== false) setOkDry(sig)
+      const dryPass = !confirm && !!r?.dryRun && r?.ok !== false
+      if (dryPass) setOkDry(sig)
       if (confirm && r?.ok) { setOkDry(''); await load() }
-    } catch (e) { setErr(String(e instanceof Error ? e.message : e)) } finally { setBusy(false) }
+      return confirm ? !!r?.ok : dryPass
+    } catch (e) { setErr(String(e instanceof Error ? e.message : e)); return false } finally { setBusy(false) }
   }, [product, f, changed, editRef, sig, load])
 
   const stockZero = product?.stock === 0
@@ -170,6 +177,160 @@ export default function EditProductPage() {
      ⇒ **พิมพ์ได้ตัวเดียวแล้วโฟกัสหลุด** (วัดจริงที่จอเพิ่มสินค้า: พิมพ์ ABCDE ได้ 'A')
      จอนี้เป็นฝาแฝดของจอเพิ่มสินค้า และ **ตัวกวาดจอเปิดมันไม่ได้ด้วย** (มีช่องแปรใน URL)
      ⇒ มองไม่เห็นสองชั้น: ตัวกวาดไม่เปิด และต่อให้เปิดก็ไม่มีใครพิมพ์ */
+
+  /* 📐 โหมดเหมือน ZORT (/Product/Edit ภาพ ZORT 19 ธ.ค. 2569 · คุณ1 ใบ 81c5f87a "จัดผังตาม ZORT ได้เต็มที่ แต่ด่านความปลอดภัยต้องอยู่ครบ"):
+     ลิงก์กลับ · หัว "แก้ไข - <ชื่อ>" · แท็บ ข้อมูล ZORT | ข้อมูล Marketplace · การ์ด: เมนูซ้าย 200 + แผงขวา ป้าย x460 ช่อง x599 กว้าง 385 แถวห่าง 60
+     🔒 ด่านครบทุกอัน (ห้ามลบ ห้ามซ่อน ห้ามข้าม):
+       ① แถบเตือนว่าเขียนเข้า ZORT = บรรทัดบางในแถวแท็บ (ใต้หัว · เห็นเสมอ) — id · ส่งเฉพาะช่องที่เปลี่ยน · ท่อเช็ค id↔รหัสซ้ำ · เลขอ้างอิง
+       ② ปุ่ม "ทดลองก่อน" อยู่ข้างปุ่มบันทึกเสมอ · กดบันทึก = ทดลองก่อนทุกครั้ง แล้วเปิดกล่องยืนยัน (ปุ่มส่งจริงเปิดเมื่อทดลองผ่าน+REAL_SEND_ENABLED เท่านั้น)
+       ③ ลบสินค้า = กล่อง modal ขึ้นเมื่อกด "ลบสินค้านี้…" เท่านั้น · ข้างในเหมือนเดิมทุกข้อ (พิมพ์รหัสซ้ำ · ทดลองลบ · สต็อก 0 เป๊ะ · ปิดจนท่านอนุมัติ)
+     ช่องที่ ZORT มีแต่จอนี้ยังไม่ส่ง (ประเภท หมวด น้ำหนัก ขนาด คำอธิบาย Tag หลากคุณสมบัติ) = ล็อกไว้ ไม่ใช่ค่าว่างจริง */
+  if (เหมือนZORT) {
+    const ช่อง = 'w-full max-w-[385px] h-[40px] border border-[#adb5bd] rounded-[4px] px-3 text-[14px] font-light text-[#3e3e3e] bg-white disabled:!bg-white disabled:cursor-not-allowed placeholder:text-[#adb5bd]'
+    const ล็อก = 'ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ — แก้ที่ ZORT'
+    const แถว = (ป้าย: React.ReactNode, ช่องนี้: React.ReactNode, ระยะ = 'py-[10px]') => (
+      <div className={`flex items-start ${ระยะ}`}><span className="w-[167px] shrink-0 pl-[28px] pr-[15px] font-['Boon',sans-serif] text-[16px] leading-[24px] font-medium text-[#3e3e3e]">{ป้าย}</span><div className="flex-1 min-w-0">{ช่องนี้}</div></div>
+    )
+    const หัวข้อ = (t: string, cls: string) => (
+      <h3 className={`flex items-center gap-[10px] pl-[32px] h-[34px] ${cls}`}>
+        <span aria-hidden className="w-[26px] h-[26px] rounded-full grid place-items-center" style={{ background: '#d0daff' }}>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#4165ed" strokeWidth="1.4"><circle cx="8" cy="8" r="6.5" /><path d="M8 7v4.2M8 4.6v.2" strokeLinecap="round" /></svg>
+        </span>
+        <span className="text-[20px] leading-[28px] font-medium text-[#3e3e3e]">{t}</span>
+      </h3>
+    )
+    const เลข2 = (v: string, o: string) => (v === o && /^\d+(\.\d+)?$/.test(v) ? Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) : v)
+    const setเลข = (k: 'price' | 'cost') => (e: React.ChangeEvent<HTMLInputElement>) => { const t = e.target.value.replace(/,/g, ''); setF((v) => ({ ...v, [k]: t })) }
+    const เมนู: { k: typeof แผง; t: string; ได้: boolean; title?: string }[] = [
+      { k: 'ทั่วไป', t: 'ข้อมูลทั่วไป', ได้: true },
+      { k: 'รูป', t: 'รูปภาพ', ได้: !!product },
+      { k: 'บาร์โค้ด', t: 'บาร์โค้ด/คิวอาร์โค้ด', ได้: !!product },
+      { k: 'โปรแกรม', t: 'ตั้งค่าโปรแกรม', ได้: false, title: 'ตั้งค่าโปรแกรมของสินค้ายังแก้ผ่าน API ไม่ได้ — แก้ที่ ZORT' },
+      { k: 'ประกอบ', t: 'ตั้งค่าสินค้าประกอบ', ได้: false, title: 'สินค้าประกอบยังแก้ผ่าน API ไม่ได้ — แก้ที่ ZORT' },
+    ]
+    const แถวบันทึก = product && (
+      <>
+        {err && <p className="mx-[28px] text-[12.5px] text-red-800 mt-2">⚠️ {err}</p>}
+        {!ยืนยันแก้ && <div className="mx-[28px]"><WriteResult r={res} /></div>}
+        <div className="flex flex-wrap items-center gap-3 pl-[30px] pr-[28px] mt-[42px]">
+          <button type="button" onClick={async () => { if (await sendEdit(false)) setยืนยันแก้(true) }} disabled={busy || !editRef}
+            title="กดแล้วทดลองก่อนเสมอ (ยังไม่เข้า ZORT) — ผ่านแล้วจึงเปิดกล่องยืนยัน"
+            className="rounded-full w-[101px] h-[42px] text-[16px] text-white bg-[#4165ed] disabled:opacity-50">{busy && !ยืนยันแก้ ? 'กำลังทดลอง…' : 'บันทึก'}</button>
+          <button type="button" onClick={() => void sendEdit(false)} disabled={busy || !editRef}
+            className="rounded-full px-4 h-[34px] text-[13px] text-[#3e3e3e] bg-white border border-[#adb5bd] disabled:opacity-50 hover:bg-gray-50">🧪 ทดลองก่อน (ยังไม่เข้า ZORT)</button>
+          <button type="button" onClick={() => setเปิดลบ(true)} className="ml-auto text-[13px] text-[#c0392b] hover:underline">ลบสินค้านี้…</button>
+        </div>
+      </>
+    )
+    return (
+      <div className="px-[24px] pt-[22px] pb-[49px] font-['Kanit','Boon',sans-serif]">
+        <Link href={`/core/stock/${encodeURIComponent(sku)}`} className="inline-flex items-center gap-[6px] text-[14px] leading-[21px] text-[#337ab7] hover:underline">‹ กลับไปยังหน้าสินค้า</Link>
+        <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">แก้ไข - {product?.name || sku}</h1>
+        <div className="mt-[28px] flex items-end border-b border-[#dee2e6] text-[16px]">
+          <span className="h-[47px] leading-[47px] px-[16px] text-[#4165ed] border-b-[3px] border-[#4165ed]">ข้อมูล ZORT</span>
+          <span className="h-[47px] leading-[47px] px-[16px] font-light text-[#adb5bd] cursor-not-allowed" title="ข้อมูล Marketplace ของสินค้ายังแก้ผ่าน API ไม่ได้">ข้อมูล Marketplace</span>
+          {product && (
+            <span data-zone="แถบเตือนเขียนเข้า ZORT (ด่านความปลอดภัย · คุณ1 ใบ 81c5f87a)" className="ml-auto self-center max-w-[640px] text-right text-[12px] leading-[16px] text-amber-800">
+              ⚠️ แก้ใน ZORT โดยตรง · id {product.id} · <b>ส่งเฉพาะช่องที่เปลี่ยน</b> ช่องที่ลบให้ว่างจะไม่ถูกส่ง · ตอนส่งจริงท่อเช็คอีกรอบว่า id นี้ยังเป็นรหัส {product.sku} (ไม่ตรง = ไม่แก้) · เลขอ้างอิง {editRef} (กันส่งซ้ำ)
+            </span>
+          )}
+        </div>
+        {loading && <p className="text-[12.5px] text-gray-500 mt-2">กำลังถาม ZORT ว่าสินค้านี้คือ id ไหน…</p>}
+        {loadErr && <p className="text-[12.5px] text-red-800 mt-2">ถาม ZORT ไม่สำเร็จ — <b>ยังไม่รู้ว่ามีสินค้านี้ไหม</b> (ไม่ได้แปลว่าไม่มี) · {loadErr} <button type="button" onClick={load} className="underline">ลองใหม่</button></p>}
+        {notFound && <p className="text-[12.5px] text-amber-800 mt-2">ZORT ตอบว่า<b>ไม่มีสินค้ารหัส {sku} ตรงตัว</b> — แก้หรือลบจากจอนี้ไม่ได้ · <Link href="/core/stock/new" className="underline">เพิ่มเป็นสินค้าใหม่</Link></p>}
+        <div className="mt-[30px] flex flex-col md:flex-row bg-white shadow-[0_3px_6px_#4165ed1a]">
+          <nav className="md:w-[200px] shrink-0 text-[16px] border-r-[2px] border-[#f7f8fe]">
+            {เมนู.map((m) => m.k === แผง
+              ? <span key={m.k} className="block h-[47px] leading-[47px] pl-[16px] bg-[#eff2f9] border-l-[4px] border-[#4165ed] text-[#4165ed]">{m.t}</span>
+              : <button key={m.k} type="button" disabled={!m.ได้} title={m.title} onClick={() => setแผง(m.k)}
+                  className="block w-full text-left h-[43px] leading-[47px] pl-[20px] font-light text-[#868e96] disabled:cursor-not-allowed hover:text-[#4165ed] disabled:hover:text-[#868e96]">{m.t}</button>)}
+          </nav>
+          <div className="flex-1 min-w-0 pb-[39px]">
+            <h2 className="h-[40px] leading-[40px] pl-[28px] border-b border-[#eff2f9] text-[14px] font-normal text-[#3e3e3e]">{เมนู.find((m) => m.k === แผง)?.t}</h2>
+            {แผง === 'ทั่วไป' && (<>
+              {หัวข้อ('ข้อมูล', 'mt-[18px] mb-[7px]')}
+              {แถว('ประเภท', <span className="block h-[57px] text-[16px] text-[#3e3e3e]" title={ล็อก}>
+                <span className="flex items-center gap-2 h-[24px]"><input type="radio" checked readOnly tabIndex={-1} aria-disabled="true" className="w-[13px] h-[13px] accent-[#4165ed] pointer-events-none" />สินค้า</span>
+                <span className="flex items-center gap-2 h-[24px] mt-[4px]"><input type="radio" checked={false} readOnly tabIndex={-1} aria-disabled="true" className="w-[13px] h-[13px] pointer-events-none" />บริการ</span></span>)}
+              {แถว('รหัสสินค้า', <input value={product?.sku ?? sku} disabled readOnly title="เปลี่ยนรหัสผ่าน API ไม่ได้ — รหัสคือกุญแจของทั้งระบบ" className={ช่อง} />)}
+              {แถว(<>ชื่อสินค้า <span className="text-red-500">*</span></>, <input value={f.name} disabled={!product} onChange={set('name')} className={ช่อง} />)}
+              {แถว('หมวดหมู่', <><input disabled placeholder="ไม่มีหมวดหมู่" title={ล็อก} className={ช่อง} />
+                <span className="block text-[14px] leading-[23px] mt-[4px] text-[#337ab7] cursor-not-allowed" title="สร้างหมวดหมู่ = เขียนเข้า ZORT — จอนี้ยังทำไม่ได้">+เพิ่มหมวดหมู่</span></>)}
+              {แถว('ราคาขาย', <input value={เลข2(f.price, orig.price)} disabled={!product} inputMode="decimal" onChange={setเลข('price')} className={`${ช่อง} !max-w-[177px]`} />)}
+              {แถว('ราคาซื้อ', <input value={เลข2(f.cost, orig.cost)} disabled={!product} inputMode="decimal" onChange={setเลข('cost')} title="ZORT มีแค่ราคาซื้อที่ตั้งไว้ ไม่ใช่ต้นทุนเฉลี่ย" className={`${ช่อง} !max-w-[177px]`} />)}
+              {แถว('น้ำหนัก (กรัม)', <input disabled title={ล็อก} className={`${ช่อง} !max-w-[150px]`} />)}
+              {แถว('ขนาด (ซม.)', <span className="flex gap-[30px] max-w-[385px]">{['กว้าง', 'ยาว', 'สูง'].map((t) => <input key={t} disabled aria-label={`${t} (ซม.)`} title={ล็อก} className={`${ช่อง} !w-[108px]`} />)}</span>, 'pt-[10px] pb-[18px]')}
+              {แถว('หน่วย', <input value={f.unit} disabled={!product} onChange={set('unit')} className={ช่อง} />)}
+              {แถว('คำอธิบาย', <textarea disabled title={ล็อก} className={`${ช่อง} block !h-[90px] resize-none`} />)}
+              {แถว('Tag สินค้า', <><input disabled title={ล็อก} className={`${ช่อง} !max-w-[314px]`} />
+                <span className="block text-[12px] leading-[18px] mt-[8px] text-[#868e96]">ใช้แบ่งประเภทของสินค้า เพื่อเพิ่มประสิทธิภาพในการค้นหาอย่างรวดเร็ว</span></>)}
+              {หัวข้อ('สินค้าหลากคุณสมบัติ', 'mt-[19px] mb-[9px]')}
+              {แถว(<>สินค้าหลาก<br />คุณสมบัติ</>, <input disabled title={ล็อก} className={ช่อง} />)}
+              {แถวบันทึก}
+            </>)}
+            {แผง === 'บาร์โค้ด' && product && (<div className="pt-[35px]">
+              {แถว('รหัสคิวอาร์โค้ดและบาร์โค้ด', <input value={f.barcode} onChange={set('barcode')} className={ช่อง} />)}
+              {แถวบันทึก}
+            </div>)}
+            {แผง === 'รูป' && product && <div className="px-[28px]"><ProductImageBox id={product.id} sku={product.sku} imagepath={product.imagepath} realSendEnabled={REAL_SEND_ENABLED} /></div>}
+          </div>
+        </div>
+
+        {/* 🔒 กล่องยืนยันแก้ — ขึ้นหลังกดบันทึกและทดลองผ่านเท่านั้น · โฟกัสเริ่มที่ยกเลิก */}
+        {ยืนยันแก้ && product && (
+          <div className="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="pe-ok">
+            <div className="bg-white rounded-[8px] shadow-xl w-full max-w-[560px] max-h-[85vh] overflow-y-auto p-5 font-['Boon',sans-serif]">
+              <p id="pe-ok" className="text-[18px] font-medium text-[#3e3e3e] mb-1">{REAL_SEND_ENABLED ? 'ทดลองแก้ผ่านแล้ว — ยืนยันบันทึกเข้า ZORT จริง?' : 'ทดลองแก้ผ่านแล้ว — แต่จอนี้ยังแก้จริงไม่ได้'}</p>
+              <p className="text-[12.5px] text-gray-500 mb-3">ยังไม่มีอะไรเข้า ZORT จนกว่าจะกดส่งจริง · แก้ช่องหลังทดลอง ต้องปิดกล่องแล้วกดบันทึกใหม่</p>
+              <p className="text-[13px]">รหัส <b>{product.sku}</b> · id {product.id} · ช่องที่จะส่ง: <b>{Object.keys(changed).join(' · ') || '—'}</b>{cleared.length > 0 && <span className="text-amber-700"> · ช่องที่ลบให้ว่าง (ไม่ถูกส่ง): {cleared.join(' · ')}</span>}</p>
+              <p className="text-[12.5px] text-gray-500 mt-1">เลขอ้างอิง (กันส่งซ้ำ): {editRef}</p>
+              <div className="mt-2"><WriteResult r={res} /></div>
+              {err && <p className="text-[12.5px] text-red-800 mt-2">⚠️ {err}</p>}
+              {!REAL_SEND_ENABLED
+                ? <p className="text-[12.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2 mt-3">⚠️ <b>ยังไม่เปิดให้แก้จริง</b> — {เหตุที่ยังไม่เปิด('stock/[sku]/edit')}</p>
+                : !dryOk && <p className="text-[12.5px] text-amber-800 mt-3">⚠️ เนื้อหาเปลี่ยนหลังทดลอง — ปิดกล่องแล้วกดบันทึกใหม่</p>}
+              <div className="flex justify-end items-center gap-2 mt-4">
+                <button autoFocus type="button" onClick={() => setยืนยันแก้(false)} disabled={busy}
+                  className="text-[14px] px-5 h-[38px] rounded-full border border-[#adb5bd] text-[#3e3e3e] bg-white">ปิด</button>
+                <PillSend พร้อมส่งจริง={!!editRef && dryOk && REAL_SEND_ENABLED} กำลังส่ง={busy}
+                  onClick={() => sendEdit(true)}>บันทึกการแก้เข้า ZORT</PillSend>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 🔒 กล่องลบ — ขึ้นเมื่อกด "ลบสินค้านี้…" เท่านั้น · ด่านเดิมครบ: พิมพ์รหัสซ้ำ · ทดลองลบก่อน · สต็อก 0 เป๊ะ · ปิดจนท่านอนุมัติ */}
+        {เปิดลบ && product && (
+          <div className="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="pe-del">
+            <div className="bg-white rounded-[8px] shadow-xl w-full max-w-[560px] max-h-[85vh] overflow-y-auto p-5 font-['Boon',sans-serif]">
+              <p id="pe-del" className="text-[18px] font-medium text-red-900">🗑️ ลบสินค้านี้ออกจาก ZORT</p>
+              <p className="text-[12.5px] text-red-900 mt-1 leading-relaxed">
+                🔴 <b>ลบแล้วเอาคืนไม่ได้</b> · ท่อยอมลบเฉพาะเมื่อ<b>สต็อกใน ZORT เป็น 0 เป๊ะ</b> และ id ยังตรงกับรหัสนี้
+                <br />สต็อกตอนนี้ใน ZORT: <b>{product.stock === null ? 'อ่านไม่ได้ (ท่อจะไม่ยอมลบ)' : product.stock.toLocaleString('th-TH')}</b>
+                {!stockZero && product.stock !== null && ' — ต้องทำให้เป็น 0 ก่อน (ปรับยอดหรือขายออก)'}
+              </p>
+              <label className="block mt-3 max-w-[360px]">
+                <span className="text-[12.5px] text-gray-700">พิมพ์รหัสสินค้า <b>{product.sku}</b> ซ้ำเพื่อยืนยัน</span>
+                <input value={delConfirmSku} onChange={(e) => setDelConfirmSku(e.target.value)} className="w-full border border-red-300 rounded px-3 py-2 text-[14px] mt-1" />
+              </label>
+              <WriteResult r={delRes} />
+              <div className="flex flex-wrap items-center gap-3 mt-3">
+                <button type="button" onClick={() => sendDelete(false)} disabled={delBusy || !delRef}
+                  className="text-[14px] font-semibold text-gray-800 bg-white border-2 border-gray-300 rounded-full px-6 py-2 disabled:opacity-50">
+                  {delBusy ? 'กำลังส่ง…' : '🧪 ทดลองลบ (ยังไม่เข้า ZORT)'}
+                </button>
+                <button type="button" onClick={() => sendDelete(true)}
+                  disabled={delBusy || !delRef || !delDryOk || delConfirmSku.trim() !== product.sku || !stockZero || !REAL_SEND_ENABLED}
+                  className="text-[14px] font-semibold text-white rounded-full px-6 py-2 disabled-readable" style={{ background: '#c0392b' }}>ลบจริงใน ZORT</button>
+                <button autoFocus type="button" onClick={() => setเปิดลบ(false)} disabled={delBusy} className="ml-auto text-[14px] px-5 h-[38px] rounded-full border border-[#adb5bd] text-[#3e3e3e] bg-white">ปิด</button>
+              </div>
+              {!REAL_SEND_ENABLED && <p className="text-[12.5px] text-amber-800 mt-2"><b>ยังไม่เปิดให้ลบจริง</b> — {เหตุที่ยังไม่เปิด('stock/[sku]/edit')}</p>}
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="p-4 md:p-6 max-w-[820px]">
