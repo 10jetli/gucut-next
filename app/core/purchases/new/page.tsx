@@ -134,7 +134,7 @@ function NewPurchaseOrderInner() {
 
   /* 🔴 คำเตือนส่งจริง (ห้ามซ่อน) — โหมด ZORT วางท้ายแถวหัวจอ (หัวจอ ZORT ไม่มีบรรทัดใต้ชื่อ) · โหมดปกติอยู่ใต้หัวจอเหมือนเดิม */
   const คำเตือนใบซื้อ = (
-      <ZortLookFold tone="amber" สรุป="🔴 ใบที่ส่งเข้า ZORT แล้วแก้ไม่ได้ ต้องกดทดลองส่งให้ผ่านก่อนทุกครั้ง">
+      <ZortLookFold tone="amber" สรุป={<>🔴 ใบที่ส่งเข้า ZORT แล้วแก้ไม่ได้ ต้องกดทดลองส่งให้ผ่านก่อนทุกครั้ง · เลขอ้างอิง {ref} (กันส่งซ้ำ)</>}>
       <div className="text-[12.5px] text-red-900 bg-red-50 border border-red-300 rounded-md px-3.5 py-2.5 mb-4 leading-relaxed">
         🔴 <b>ZORT ไม่มีเส้นแก้ใบสั่งซื้อที่ส่งแล้ว</b> — ส่งพลาดแก้ไม่ได้ ต้อง<b>ยกเลิกทั้งใบ</b>แล้วทำใหม่
         {' '}(ยกเลิกผ่านท่อได้จริง ทดสอบแล้ว 14 ก.ย. 2569 · <b>จอนี้ยังไม่มีปุ่มยกเลิก</b> ต้องแจ้งคนที่มีสิทธิ์ หรือยกเลิกในหน้าจอ ZORT)
@@ -150,20 +150,24 @@ function NewPurchaseOrderInner() {
       </ZortLookFold>
   )
   return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px] lg:!pr-[39px]' : 'max-w-[900px]'}`}>{/* ภาพ ZORT 19 ธ.ค. 14:0x (อ่านอย่างเดียว): การ์ด/ปุ่มจบขวา x1395 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 แบบหน้า /Contact/list */}
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px] lg:!pr-[39px] md:!pb-[23px] relative' : 'max-w-[900px]'}`}>{/* 19 ธ.ค. 23:5x: ท้ายหน้า ZORT ข้อความท้ายถึงขอบล่าง 214px ของเรา 215 ⇒ pb 23 */}{/* ภาพ ZORT 19 ธ.ค. 14:0x (อ่านอย่างเดียว): การ์ด/ปุ่มจบขวา x1395 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 แบบหน้า /Contact/list */}
       {/* ZORT มีลิงก์ย้อนกลับเหนือหัวจอ (อ่านจอจริง 29 พ.ย. 2569) */}
+      {/* 19 ธ.ค. ส้ม-ZORT/OpenBot · ภาพ ba: ZORT มีปุ่มกลม นำเข้าไฟล์ มุมขวาบน (แบบเดียวกับ /Quotation/Add) — ของเรายังนำเข้าใบซื้อจากไฟล์ไม่ได้ ⇒ วาดไว้แต่กดไม่ได้ บอกเหตุใน title */}
+      {เหมือนZORT && <span aria-disabled="true" title="ยังทำไม่ได้ — นำเข้าใบซื้อจากไฟล์ยังไม่รองรับ (สร้างทีละใบในจอนี้)" className="hidden md:flex absolute right-6 lg:right-[39px] top-[24px] w-[125px] h-[42px] items-center justify-center rounded-full border border-[#adb5bd] bg-[#f1f3f5] font-['Kanit',sans-serif] text-[16px] text-[#868e96] cursor-not-allowed select-none">นำเข้าไฟล์</span>}
       {เหมือนZORT && <Link href="/core/purchases" className="text-[14px] leading-[18px] text-[#337ab7] hover:underline">‹ รายการซื้อ</Link>}
       <PageHead
         title={quick ? (เหมือนZORT ? 'สร้างรายการซื้ออย่างง่าย' : 'สร้างใบสั่งซื้ออย่างง่าย') : (เหมือนZORT ? 'สร้างรายการซื้อ' : 'สร้างใบสั่งซื้อ')}
         summary={เหมือนZORT ? undefined : <>สร้างใบใน ZORT โดยตรง{' | '}<span className="text-gray-400">เลขอ้างอิงใบนี้: <b>{ref}</b> (กันการส่งซ้ำ)</span></>}
-        actions={เหมือนZORT ? (
-          <span data-zone="เลขอ้างอิงกันส่งซ้ำ + คำเตือนส่งจริง + ทางลัดแบบง่ายของเรา (ZORT ไม่มี · ชั้นคำเตือนอนุมัติล่วงหน้า · 7 ธ.ค. · เดิมโซนหมึก)" className="block text-right text-[12.5px] text-gray-400 max-w-[620px]">
-            สร้างใบใน ZORT โดยตรง · เลขอ้างอิง <b>{ref}</b> (กันส่งซ้ำ)
-            {!quick && <> · <Link href="/core/purchases/new?quick=1" className="text-[#337ab7] hover:underline">สร้างอย่างง่าย</Link></>}
-            {คำเตือนใบซื้อ}
-          </span>
-        ) : <Link href="/core/purchases" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับรายการซื้อ</Link>}
+        actions={เหมือนZORT ? undefined : <Link href="/core/purchases" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับรายการซื้อ</Link>}
       />
+
+      {/* โหมด ZORT: มุมขวาบนเป็นปุ่ม นำเข้าไฟล์ แบบ ZORT ⇒ บรรทัดเตือนส่งจริง (เห็นเสมอ กดอ่านเต็ม) + เลขอ้างอิง + ทางลัดอย่างง่าย ย้ายลงช่องว่างใต้หัวจอแบบ /Quotation/Add */}
+      {เหมือนZORT && (
+        <div data-zone="เลขอ้างอิงกันส่งซ้ำ + คำเตือนส่งจริง + ทางลัดแบบง่ายของเรา (ZORT ไม่มี · ชั้นคำเตือนอนุมัติล่วงหน้า · 7 ธ.ค.)" className="w-fit max-w-full -mt-[3px] -mb-[11px] flex flex-wrap items-start gap-x-2">{/* -mb 11: บรรทัดนี้อยู่ในช่องว่างใต้หัวจอ การ์ดข้อมูลคง y เดิมเท่า ZORT */}
+          {คำเตือนใบซื้อ}
+          {!quick && <Link href="/core/purchases/new?quick=1" className="text-[11.5px] text-[#337ab7] hover:underline">สร้างอย่างง่าย</Link>}
+        </div>
+      )}
 
       {!เหมือนZORT && คำเตือนใบซื้อ}
 
@@ -251,7 +255,7 @@ function NewPurchaseOrderInner() {
             className="h-[34px] px-3 mb-4 border border-[#ced4da] rounded-[4px] bg-white text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</button></div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1000px] table-fixed text-[14px] text-[#3e3e3e]">
-            <colgroup>{[24, 77, 174, 248, 129, 127, 138, 164, 44].map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
+            {/* 19 ธ.ค. ส้ม-ZORT/OpenBot ขอบช่องภาพ ZORT ba: รหัส 355-522 · ชื่อ 531-770 · จำนวน 779-900 · ราคา 909-1028 · ส่วนลด 1037-1167 ⇒ คอลัมน์ +2 +0 +1 +1 +1 หักจากช่องรวม */}<colgroup>{[24, 77, 176, 248, 130, 128, 139, 159, 44].map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
             <thead className="bg-[#e8ecef] text-[15px] [&_th:not(:first-child)]:!font-medium">
               <tr className="h-[36px] text-left">
                 <th className="pl-[11px] pr-0 text-[12px] font-normal text-[#868e96]">#</th><th /><th className="px-1 font-semibold">รหัส</th><th className="px-1 font-semibold">ชื่อสินค้า<span className="text-[#f87171] text-[13px] ml-[4px]" title="ZORT ติดดอกจันที่หัวคอลัมน์นี้">*</span></th>{/* คุณ1 19 ธ.ค.: ดอกจันหัวตารางแก้ตาม ZORT (แทนกติกาตรวจ 18:37) · ตรรกะบังคับเดิมไม่เปลี่ยน — ชื่อ/ราคายังไม่บังคับ (ดูคำอธิบายที่ title) */}
@@ -319,7 +323,7 @@ function NewPurchaseOrderInner() {
       </div>
 
       {/* การ์ดข้อมูลการจัดส่งสินค้า (ZORT ใบซื้อมีแค่ วันที่ส่งสินค้า · Tracking No.) — ท่อยังไม่รับ ⇒ ปิด */}
-      <div className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[16px] xl:!pb-[21px] mt-[30px] shadow-[0_3px_6px_#4165ed1a]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดนี้สูง 184 */}
+      <div className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[18px] xl:!pb-[19px] mt-[30px] shadow-[0_3px_6px_#4165ed1a]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดนี้สูง 184 · 19 ธ.ค. หัว/ช่องลง 2 (pt 18 pb 19) */}
         <div className="pb-[3px]"><หัวมีไอคอน รูป="🚚">ข้อมูลการจัดส่งสินค้า</หัวมีไอคอน></div>
         <div className="max-w-[560px]">
           <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={20} ช่องกว้าง={315} label="วันที่ส่งสินค้า" ชนิด="วันที่" />
@@ -328,9 +332,9 @@ function NewPurchaseOrderInner() {
       </div>
 
       {/* การ์ดการชำระเงิน | คลังสินค้า/สาขา แบบ ZORT — ใบปกติส่งสถานะรอโอน (Pending) · แบบอย่างง่าย (?quick=1) = โอนทันที (Success) ⇒ วิทยุแสดงค่าที่ส่งจริง ปิดไว้ เปลี่ยนที่ลิงก์ สร้างอย่างง่าย */}
-      <div className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[19px] xl:!pb-[21px] mt-[31px] shadow-[0_3px_6px_#4165ed1a] grid lg:grid-cols-2 xl:grid-cols-[523px_1fr] gap-x-6 text-[16px] text-[#3e3e3e]">{/* 6 ธ.ค. DOM ZORT /Buy/Add: การ์ดนี้ Boon 16 · บรรทัดอธิบาย 14 กว้าง 315 */}
+      <div className="bg-white rounded-[6px] p-6 xl:!pl-[50px] xl:!pt-[17px] xl:!pb-[20px] mt-[31px] shadow-[0_3px_6px_#4165ed1a] grid lg:grid-cols-2 xl:grid-cols-[523px_1fr] gap-x-6 text-[16px] text-[#3e3e3e]">{/* 6 ธ.ค. DOM ZORT /Buy/Add: การ์ดนี้ Boon 16 · บรรทัดอธิบาย 14 กว้าง 315 */}
         <div>
-          <หัวมีไอคอน รูป="฿">การชำระเงิน</หัวมีไอคอน>
+          <div className="pb-[3px]"><หัวมีไอคอน รูป="฿">การชำระเงิน</หัวมีไอคอน></div>{/* 19 ธ.ค. ภาพ ZORT: หัวขึ้น 2 ป้ายลง 1 */}
           <div className="grid grid-cols-[161px_1fr] gap-x-3">
             <span className="font-medium">การชำระเงิน</span>
             <div>
@@ -342,7 +346,7 @@ function NewPurchaseOrderInner() {
           </div>
         </div>
         <div>
-          <หัวมีไอคอน รูป="▦">คลังสินค้า/สาขา</หัวมีไอคอน>
+          <div className="pb-[3px]"><หัวมีไอคอน รูป="▦">คลังสินค้า/สาขา</หัวมีไอคอน></div>
           <div className="grid grid-cols-[154px_1fr] xl:grid-cols-[184px_1fr] gap-x-3" title={`ค่าที่ส่งให้ ZORT: ${quick ? 'Success (โอนทันที)' : 'Pending (รอโอน)'} · คลังที่รับของ ${เหตุช่องใบซื้อ}`}>
             <span className="font-medium">การโอนสินค้า</span>
             <div>
