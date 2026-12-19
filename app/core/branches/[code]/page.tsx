@@ -189,7 +189,7 @@ export default function BranchDetailPage() {
   useEffect(() => { void โหลดขายดี(ขายดีช่วง) }, [โหลดขายดี, ขายดีช่วง])
 
   return (
-    <div className="p-4 md:p-6 space-y-4">
+    <div className={`p-4 md:p-6 space-y-4 ${เหมือนZORT ? 'lg:!pr-[39px]' : ''}`}>{/* ภาพ ZORT /Warehouse/Details?&wid=197288 (NEW) 19 ธ.ค. 16:1x (อ่านอย่างเดียว): การ์ดจบขวา x1395 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 */}
       {/* หัวจอตาม ZORT: "<ชื่อคลัง> (รหัส : NEW)" + "รายละเอียดคลังสินค้า" (อ่านจอจริง 16 ต.ค. 2569) */}
       {/* 📐 โหมดเหมือน ZORT (ภาพ /Warehouse/Details 19 ต.ค. 2569): ลิงก์กลับ "‹ คลังสินค้า/สาขา" เหนือหัวจอ · รหัสคลังตัวเล็กสีเทาต่อท้ายชื่อ */}
       {เหมือนZORT && <p className="-mb-3"><Link href="/core/branches" className={ZORT_BACK_LINK}>‹ คลังสินค้า/สาขา</Link></p>}
