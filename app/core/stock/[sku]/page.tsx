@@ -392,7 +392,7 @@ export default function ProductDetailPage() {
   const thisMonth = chart && chart.length > 0 ? chart[chart.length - 1].amount : null
 
   return (
-    <div className="p-4 md:p-6">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'lg:!pr-[39px]' : ''}`}>{/* ภาพ ZORT /Product/Details 19 ธ.ค. 15:5x (อ่านอย่างเดียว): การ์ดจบขวา x1395 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 */}
       <Link href="/core/stock" className={ZORT_BACK_LINK}>‹ สินค้า</Link>
 
       {error && <ErrorBox title="ดึงข้อมูลสินค้าไม่ได้">{error}</ErrorBox>}
