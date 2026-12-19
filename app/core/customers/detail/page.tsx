@@ -179,7 +179,7 @@ function Inner() {
   )
 
   return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? '' : 'max-w-[980px]'}`}>
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'lg:!pr-[39px]' : 'max-w-[980px]'}`}>{/* ภาพ ZORT /Contact/ContactDetail 19 ธ.ค. 16:1x (อ่านอย่างเดียว): การ์ดจบขวา x1395 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 */}
       {/* 📐 โหมดเหมือน ZORT (วัด DOM /Contact/ContactDetail 19 ต.ค. 2569 · C20892): ลิงก์กลับ Kanit 14 · จอกว้างเต็ม */}
       <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-1" : 'text-[12.5px] mb-2'}>
         <Link href="/core/customers" className="text-[#337ab7] hover:underline">‹ ผู้ติดต่อ</Link>
