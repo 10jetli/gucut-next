@@ -216,9 +216,9 @@ function NewPurchaseOrderInner() {
             <div className="pb-[5px]"><หัวมีไอคอน รูป="👤">ผู้ติดต่อ</หัวมีไอคอน></div>
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={6} ห่างล่าง={17} ช่องกว้าง={315} label="ประเภทผู้เสียภาษี" ชนิด={{ วิทยุ: ['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'] }} />
             <แถวZ ป้ายกว้าง={173} ห่างล่าง={20} ช่องกว้าง={315} label="ชื่อผู้ติดต่อ">{/* ZORT: ช่องค้น 228 + ปุ่มค้น/เพิ่มผู้ติดต่อ — ของเราพิมพ์ชื่อตรง ๆ ⇒ สองปุ่มปิด */}
-              <span className="flex gap-[6px]"><input value={vendor} onChange={(e) => setVendor(e.target.value)} className={`${FORM_INPUT} !w-[223px]`} />
+              <span className="flex gap-[6px]"><input value={vendor} onChange={(e) => setVendor(e.target.value)} placeholder="พิมพ์ ชื่อ,รหัส" className={`${FORM_INPUT} !w-[223px]`} />
                 {['ค้นจากรายชื่อผู้ติดต่อ', 'เพิ่มผู้ติดต่อใหม่'].map((t, i) => <button key={t} type="button" disabled title={`${t} — ยังไม่มีในจอนี้ พิมพ์ชื่อในช่องได้เลย`} aria-label={t}
-                  className="w-[40px] h-[40px] shrink-0 border border-[#ced4da] rounded-[4px] bg-white text-[15px] text-[#3e3e3e] cursor-not-allowed">{i ? '＋' : '⌕'}</button>)}</span></แถวZ>
+                  className="w-[40px] h-[40px] shrink-0 inline-flex items-center justify-center border border-[#ced4da] rounded-[4px] bg-[#f1f3f5] text-[#adb5bd] cursor-not-allowed"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden>{i ? <><path d="M3 1.5h7l3 3v10H3z" /><path d="M5.5 7h5M5.5 9.5h3" /></> : <><rect x="2.5" y="1.5" width="11" height="13" rx="1.5" /><circle cx="8" cy="6.5" r="2" /><path d="M4.8 11.5c.6-1.5 1.8-2.2 3.2-2.2s2.6.7 3.2 2.2" /></>}</svg></button>)}</span></แถวZ>
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={20} ช่องกว้าง={315} label="รหัสผู้ติดต่อ" />
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={20} ช่องกว้าง={315} label="เบอร์โทรศัพท์ผู้ติดต่อ" />
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={20} ช่องกว้าง={315} label="อีเมลผู้ติดต่อ" />
@@ -254,8 +254,8 @@ function NewPurchaseOrderInner() {
             <colgroup>{[24, 77, 174, 248, 129, 127, 138, 164, 44].map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
             <thead className="bg-[#e8ecef] text-[15px] [&_th:not(:first-child)]:!font-medium">
               <tr className="h-[36px] text-left">
-                <th className="pl-[11px] pr-0 text-[12px] font-normal text-[#868e96]">#</th><th /><th className="px-1 font-semibold">รหัส</th><th className="px-1 font-semibold">ชื่อสินค้า</th>{/* ตรวจ 18:37: ใบซื้อไม่บังคับชื่อ/ราคา (ไม่ใส่ = ใช้ชื่อใน ZORT · ไม่มีราคามีคำเตือน) ⇒ ไม่ติด * แม้ ZORT ติด */}
-                <th className="px-1 font-semibold text-right">จำนวน<span className="text-red-500">*</span></th><th className="px-1 font-semibold text-right">มูลค่าต่อหน่วย</th>
+                <th className="pl-[11px] pr-0 text-[12px] font-normal text-[#868e96]">#</th><th /><th className="px-1 font-semibold">รหัส</th><th className="px-1 font-semibold">ชื่อสินค้า<span className="text-[#f87171] text-[13px] ml-[4px]" title="ZORT ติดดอกจันที่หัวคอลัมน์นี้">*</span></th>{/* คุณ1 19 ธ.ค.: ดอกจันหัวตารางแก้ตาม ZORT (แทนกติกาตรวจ 18:37) · ตรรกะบังคับเดิมไม่เปลี่ยน — ชื่อ/ราคายังไม่บังคับ (ดูคำอธิบายที่ title) */}
+                <th className="px-1 font-semibold text-right">จำนวน<span className="text-[#f87171] text-[13px] ml-[4px]" title="ZORT ติดดอกจันที่หัวคอลัมน์นี้">*</span></th><th className="px-1 font-semibold text-right">มูลค่าต่อหน่วย<span className="text-[#f87171] text-[13px] ml-[4px]" title="ZORT ติดดอกจันที่หัวคอลัมน์นี้">*</span></th>
                 <th className="px-1 font-semibold text-right">ส่วนลดต่อหน่วย</th><th className="px-1 text-right font-semibold">รวม</th><th />
               </tr>
             </thead>
@@ -307,7 +307,7 @@ function NewPurchaseOrderInner() {
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_246px] gap-x-[30px] mt-[18px] leading-[34px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
               {/* ไม่มีบรรทัดสินค้า = ยอดเป็นศูนย์แน่นอนทุกประเภทภาษี (ไม่ใช่ "ไม่รู้") ⇒ 0.00 แบบ ZORT · มีบรรทัดแล้วประเภทภาษีส่งไม่ได้ ⇒ — */}
               <span className="sm:text-right">มูลค่ารวมก่อนภาษี</span><span className="text-right pr-0">{ใบเปล่า ? '0.00' : '—'}</span>
-              <span className="sm:text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-0">{ใบเปล่า ? '0.00' : '—'}</span>
+              <span className="sm:text-right">ภาษีมูลค่าเพิ่ม (7%)</span><span className="text-right pr-0">{ใบเปล่า ? '0.00' : '—'}</span>
             </div>
             {/* รวมสุทธิ: เฉพาะเมื่อทุกบรรทัดใส่ราคา — ไม่ครบ = '—' (บรรทัดไม่มีราคา ZORT ไม่คิดให้ จะเป็น 0 ในใบจริง ดูคำเตือนด้านล่าง) */}
             <div className="flex justify-between items-center bg-[#e8ecef] h-[52px] px-4 mt-[12px] -mb-[4px] sm:-ml-[61px] sm:-mr-[16px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ผลรวม จำนวน × มูลค่าต่อหน่วย · ใบจริงเชื่อเลขของ ZORT">
