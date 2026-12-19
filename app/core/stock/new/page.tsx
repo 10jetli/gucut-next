@@ -253,8 +253,8 @@ export default function NewProductPage() {
           <div>
             <หัวมีไอคอน รูป="📄">รายละเอียดสินค้า</หัวมีไอคอน>
             <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="คุณสมบัติ" ชนิด="select" จาง="ไม่มีคุณสมบัติ" />
-            <แถวZ ป้ายกว้าง={128} ห่างล่าง={26} label="ประเภท">
-              <span className="block pt-2 text-[13px] space-y-1">
+            <แถวZ ป้ายกว้าง={128} ห่างล่าง={25} label="ประเภท">
+              <span className="block pt-[5px] text-[13px] space-y-[8px]">{/* ภาพ ZORT 19 ธ.ค. 14:32: แถววิทยุ y297/325 (ห่าง 28) */}
                 <span className="block"><input type="radio" name="ptype" className="mr-2" checked={f.productType !== '1'} onChange={() => setF((v) => ({ ...v, productType: '0' }))} />สินค้า</span>
                 <span className="block"><input type="radio" name="ptype" className="mr-2" checked={f.productType === '1'} onChange={() => setF((v) => ({ ...v, productType: '1' }))} />บริการ</span>
               </span>
@@ -271,17 +271,17 @@ export default function NewProductPage() {
                 <span className="text-[11px] leading-[13px] text-gray-500 whitespace-nowrap">≤20 แท็ก</span></span></แถวZ>
           </div>
           <div>
-            <div className="grid grid-cols-4 w-[412px] max-w-full gap-[4px] xl:mt-[43px]" aria-label="รูปสินค้า (อัปตอนสร้างยังไม่ได้)">{/* 5 ธ.ค. DOM ZORT: ช่อง 100×100 + ป้าย 17 · ห่างแถว 121 */}{/* ภาพ 29 พ.ย.: ช่องรูป 100×114 · ห่าง 4 */}
+            <div className="grid grid-cols-4 w-[412px] max-w-full gap-[4px] xl:mt-[43px] xl:-ml-[5px]" aria-label="รูปสินค้า (อัปตอนสร้างยังไม่ได้)">{/* 5 ธ.ค. DOM ZORT: ช่อง 100×100 + ป้าย 17 · ห่างแถว 121 */}{/* ภาพ 29 พ.ย.: ช่องรูป 100×114 · ห่าง 4 */}
               {['รูปสินค้าหลัก', 'รูปภาพ 1', 'รูปภาพ 2', 'รูปภาพ 3', 'รูปภาพ 4', 'รูปภาพ 5', 'รูปภาพ 6', 'รูปภาพ 7', 'รูปภาพ 8'].map((t) => (
-                <div key={t} title="อัปรูปตอนสร้างยังไม่ได้ — ใส่ทีหลังที่จอแก้สินค้า" className="h-[117px] flex flex-col border border-[#dee2e6] bg-[#f8f9fa] text-center cursor-not-allowed">
-                  <div className="flex-1 grid place-items-center text-[#868e96] text-[26px]">⊕</div>
-                  <div className="bg-[#e9ecef] text-[11px] text-[#868e96] leading-[16px]">{t}</div>
+                <div key={t} title="อัปรูปตอนสร้างยังไม่ได้ — ใส่ทีหลังที่จอแก้สินค้า" className="h-[117px] flex flex-col border border-dashed border-[#dee2e6] bg-[#f8f9fa] text-center cursor-not-allowed">{/* ภาพ ZORT 14:32: ช่องเริ่ม x855 ขอบประ · วงบวกเข้ม 24px กลาง y270 · ป้าย 12px */}
+                  <div className="flex-1 grid place-items-center pb-[9px]"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6c6c6c" strokeWidth="1.5" aria-hidden><circle cx="12" cy="12" r="11" /><path d="M12 6.5v11M6.5 12h11" /></svg></div>
+                  <div className="bg-[#e9ecef] text-[12px] text-[#868e96] leading-[16px]">{t}</div>
                 </div>
               ))}
             </div>
             <หัวมีไอคอน รูป="☰" ห่างบน>ตั้งค่า</หัวมีไอคอน>
-            {['แสดงในหน้าสั่งซื้อ', 'Serial Number', 'ล็อต/วันหมดอายุ', 'สินค้าแถม'].map((t) => (
-              <label key={t} className="block text-[13px] leading-[23px] text-gray-400 mb-[3.5px]" title="ยังส่งไม่ได้"><input type="checkbox" disabled className="mr-2" />{t}</label>
+            {['แสดงในหน้าสั่งซื้อ', 'Serial Number', 'ล็อต/วันหมดอายุ', 'สินค้าแถม'].map((t, i) => (
+              <label key={t} className={`block text-[13px] leading-[23px] text-gray-400 mb-[3.5px] ${i === 0 ? 'pt-[4px]' : ''}`} title="ยังส่งไม่ได้"><input type="checkbox" disabled className="mr-2" />{t}</label>
             ))}
           </div>
         </div>
