@@ -233,7 +233,7 @@ export default function NewProductPage() {
   return (
     <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px] lg:!pr-[39px]' : 'max-w-[820px]'}`}>{/* ภาพ ZORT 19 ธ.ค. 14:3x (อ่านอย่างเดียว): การ์ดจบขวา x1394 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 แบบหน้า /Sell/Add */}
       {/* ZORT มีลิงก์ย้อนกลับเหนือหัวจอ (อ่านจอจริง 29 พ.ย. 2569) */}
-      {เหมือนZORT && <Link href="/core/stock" className="text-[14px] leading-[18px] text-[#337ab7] hover:underline">‹ สินค้า</Link>}
+      {เหมือนZORT && <Link href="/core/stock" className="text-[16px] leading-[18px] text-[#337ab7] hover:underline"><span className="mr-[6px]">‹</span>สินค้า</Link>}
       <PageHead
         title={เหมือนZORT ? 'เพิ่มสินค้าใหม่' : 'เพิ่มสินค้า'}
         /* 📐 โหมด ZORT: หัวจอ ZORT ไม่มีบรรทัดสรุป ⇒ ย้ายเลขอ้างอิง (กันส่งซ้ำ — ค่าเดิม ไม่เปลี่ยน) ไปท้ายแถวหัวจอ ยังเห็นบนจอ */
@@ -253,15 +253,15 @@ export default function NewProductPage() {
           <div>
             <div className="-mt-[3px] pb-[3px]"><หัวมีไอคอน วงฟอร์ม รูป="📄"><span className="-ml-[2px]">รายละเอียดสินค้า</span></หัวมีไอคอน></div>
             <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={356} label="คุณสมบัติ" ชนิด="select" จาง="ไม่มีคุณสมบัติ" />
-            <แถวZ ป้ายกว้าง={128} ห่างล่าง={25} label="ประเภท">
-              <span className="block pt-[4px] text-[13px] space-y-[8px]">{/* ภาพ ZORT 19 ธ.ค. 14:32: แถววิทยุ y297/325 (ห่าง 28) */}
+            <แถวZ ป้ายกว้าง={128} ห่างล่าง={27} label="ประเภท">
+              <span className="block pt-[2px] text-[13px] space-y-[8px]">{/* ภาพ ZORT 19 ธ.ค. 14:32: แถววิทยุ y297/325 (ห่าง 28) */}
                 <span className="flex items-center h-[20px] text-[16px]"><input type="radio" name="ptype" className="mr-[13px]" checked={f.productType !== '1'} onChange={() => setF((v) => ({ ...v, productType: '0' }))} />สินค้า</span>
                 <span className="flex items-center h-[20px] text-[16px]"><input type="radio" name="ptype" className="mr-[13px]" checked={f.productType === '1'} onChange={() => setF((v) => ({ ...v, productType: '1' }))} />บริการ</span>
               </span>
             </แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={361} label="รหัสสินค้า" required>{/* คำเตือนเห็นเสมอ — วางขวาช่อง 200 (ที่ว่างในแถว 361 แบบ ZORT) ไม่ดันแถวล่าง */}
-              <span className="flex items-center gap-2 w-[361px] max-w-full"><input className={`${FORM_INPUT} !w-[200px] shrink-0`} value={f.sku} onChange={set('sku')} placeholder="เช่น 03731" />
-                <span className="text-[11px] leading-[14px] text-gray-500">ตั้งผิดแล้วแก้ยาก ใช้เป็นกุญแจของทั้งระบบ</span></span></แถวZ>
+              <span className="flex items-center gap-2 w-[361px] max-w-full"><input className={`${FORM_INPUT} peer !w-[200px] shrink-0`} value={f.sku} onChange={set('sku')} placeholder="เช่น 03731" title="รหัสสินค้า: ตั้งผิดแล้วแก้ยาก ใช้เป็นกุญแจของทั้งระบบ" />
+                {/* โหมด ZORT: ZORT ไม่มีคำในที่ว่างขวาช่อง ⇒ คำเตือนโผล่ตอนกำลังกรอก (โฟกัสหรือมีค่า · ไม่ดันผัง) + อยู่ใน title ของช่องเสมอ · โหมดปกติเห็นตลอด */}<span className={`text-[11px] leading-[14px] text-gray-500 ${เหมือนZORT ? 'peer-placeholder-shown:invisible peer-focus:!visible' : ''}`}>ตั้งผิดแล้วแก้ยาก ใช้เป็นกุญแจของทั้งระบบ</span></span></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={356} label="ชื่อสินค้า" required><input className={FORM_INPUT} value={f.name} onChange={set('name')} title="ชื่อที่จะโชว์" /></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={23} ช่องกว้าง={356} label="หมวดหมู่"><input className={FORM_INPUT} value={f.category} onChange={set('category')} placeholder="ไม่มีหมวดหมู่" title="ต้องเป็นชื่อที่มีอยู่แล้วใน ZORT (คำเตือนเต็มอยู่ท้ายจอ)" /><button type="button" disabled title="สร้างหมวดหมู่ใหม่ = เขียนเข้า ZORT — จอนี้ยังทำไม่ได้ · สร้างที่ ZORT ก่อน แล้วพิมพ์ชื่อหมวดที่มีอยู่ (ต้องเป็นชื่อที่มีอยู่แล้วใน ZORT)" className="mt-1 font-normal text-[14px] leading-[18px] text-[#337ab7] cursor-not-allowed">+เพิ่มหมวดหมู่</button></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={200} label="หน่วย"><input className={FORM_INPUT} value={f.unit} onChange={set('unit')} placeholder="ตัวอย่าง: ชิ้น, ตัว" /></แถวZ>
