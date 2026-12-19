@@ -10,8 +10,10 @@ import { buildUserRows } from '@/lib/user-rows'
 
 export const dynamic = 'force-dynamic'
 
-const ป้าย = 'w-[170px] shrink-0 text-[14px] font-semibold text-[#3e3e3e]'
-const ค่า = 'text-[14px] text-[#3e3e3e]'
+// 📏 19 ธ.ค. วัด DOM ZORT (uid อ่านอย่างเดียว): ป้าย Boon 16 · อีเมล/ชื่อ/สถานะ 400 · สิทธิ์+คำนำหน้า 500 · ค่า 16
+const ป้าย = 'w-[170px] shrink-0 text-[16px] font-normal text-[#3e3e3e]'
+const ป้ายหนา = 'w-[170px] shrink-0 text-[16px] font-medium text-[#3e3e3e]'
+const ค่า = 'text-[16px] text-[#3e3e3e]'
 
 export default async function UserDetail({ searchParams }: { searchParams?: { k?: string | string[] } }) {
   const k = (Array.isArray(searchParams?.k) ? searchParams?.k[0] : searchParams?.k) ?? ''
@@ -28,7 +30,7 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
   )
   return (
     <div className="pt-[22px] pl-[24px] pr-[22px] pb-10" title={เหตุ}>
-      <Link href="/core/settings-users" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ ผู้ใช้งาน</Link>
+      <Link href="/core/settings-users" className="inline-flex items-center gap-1 font-[Kanit,sans-serif] text-[14px] text-[#337ab7] hover:underline">‹ ผู้ใช้งาน</Link>
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">ผู้ใช้งาน</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
@@ -39,27 +41,27 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
           ? <Link href="/core/settings-users/add" title="ปิดใช้งานผู้ใช้จากหน้าเว็บทำที่หน้าเพิ่มผู้ใช้งาน" className="ml-auto -mt-[38px] inline-flex items-center justify-center w-[158px] h-[42px] rounded-full bg-[#f8a5a5] text-white text-[16px] hover:bg-[#f28b8b]">ระงับการใช้งาน</Link>
           : <span title="ผู้ใช้จาก env ระงับได้ด้วยการลบค่าใน Netlify แล้ว deploy" className="ml-auto -mt-[38px] inline-flex items-center justify-center w-[158px] h-[42px] rounded-full bg-[#f8a5a5] text-white text-[16px] cursor-not-allowed">ระงับการใช้งาน</span>}
       </div>
-      <div className="mt-[10px] bg-white rounded-[6px] pl-[20px] pr-6 pt-[22px] pb-[30px]">
+      <div className="mt-[10px] bg-white rounded-[6px] pl-[20px] pr-6 pt-[28px] pb-[56px]">
         <div className="flex items-center h-[42px]"><span className={ป้าย}>อีเมล</span><span className={ค่า} title="ระบบเราไม่เก็บอีเมลของผู้ใช้หลังร้าน">—</span></div>
-        <div className="flex items-center h-[42px]"><span className={ป้าย}>ชื่อผู้ใช้งาน</span><span className={ค่า}>{r.name}</span></div>
-        <div className="flex items-start min-h-[56px] pt-[6px]"><span className={ป้าย}>สิทธิ์การใช้งาน</span>
-          <select disabled title={เหตุ} className="w-[198px] h-[34px] border border-[#ced4da] rounded-[4px] bg-white px-2 text-[13px] text-[#3e3e3e] cursor-not-allowed appearance-auto"><option>{r.role}</option></select>
+        <div className="flex items-center h-[48px]"><span className={ป้าย}>ชื่อผู้ใช้งาน</span><span className={ค่า}>{r.name}</span></div>
+        <div className="flex items-start min-h-[50px] pt-[6px]"><span className={ป้ายหนา}>สิทธิ์การใช้งาน</span>
+          <select disabled title={เหตุ} className="w-[200px] h-[34px] border border-[#ced4da] rounded-[4px] bg-white px-2 text-[13px] text-[#3e3e3e] cursor-not-allowed appearance-auto"><option>{r.role}</option></select>
         </div>
         <div className="flex items-center h-[42px]"><span className={ป้าย}>สถานะ</span>
           {r.ok
-            ? <span className="inline-block text-[12px] text-[#2f9e6f] bg-[#e6f6ee] rounded-full px-3 py-0.5">ใช้งานได้</span>
+            ? <span className="inline-block text-[16px] leading-[16px] text-[#1f9070] bg-[#cefff1] rounded-[24px] px-3 py-[4px]">ใช้งานได้</span>
             : <span className="inline-block text-[12px] text-red-700 bg-red-50 rounded-full px-3 py-0.5">เข้าไม่ได้ — {r.passNote}</span>}
         </div>
-        <div className="pl-[170px] mt-[10px]">
+        <div className="pl-[170px] mt-[11px]">
           <button type="button" disabled title={เหตุ} className="w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] opacity-40 cursor-not-allowed">บันทึก</button>
         </div>
         <div className="mt-[22px] max-w-[656px] border-t border-[#e9ecef]" />
-        <p className="flex items-center gap-[10px] mt-[18px] text-[20px] font-semibold text-[#3e3e3e]">
+        <p className="flex items-center gap-[7px] mt-[22px] mb-[9px] font-[Kanit,sans-serif] text-[20px] font-medium text-[#333333]">
           <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">▤</span>
-          คำนำหน้ารายการ <span className="text-[#4165ed] font-semibold cursor-not-allowed" title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">แก้ไข</span>
+          คำนำหน้ารายการ <span className="text-[#337ab7] font-medium cursor-not-allowed" title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">แก้ไข</span>
         </p>
         {['คำนำหน้ารายการขาย', 'คำนำหน้ารายการซื้อ', 'คำนำหน้าใบเสนอราคา', 'คำนำหน้ารายการโอน'].map((t) => (
-          <div key={t} className="flex items-center h-[46px]"><span className={ป้าย}>{t}</span><span className={ค่า} title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">—</span></div>
+          <div key={t} className="flex items-center h-[46.67px]"><span className={ป้ายหนา}>{t}</span><span className={ค่า} title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">—</span></div>
         ))}
       </div>
     </div>
