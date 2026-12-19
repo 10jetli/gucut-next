@@ -31,7 +31,7 @@ function รูปช่องปิด({ label, ชนิด, วันนี�
   const t = `${label}: ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ — กรอกที่ ZORT`, al = `${label} (ยังส่งไม่ได้)`
   const ค่าวันนี้ = useวันนี้ไทย()
   if (typeof ชนิด === 'object') return (
-    <span className="flex flex-wrap items-center gap-x-5 h-[37px]" title={t} aria-label={al}>
+    <span className="flex flex-wrap items-center gap-x-[13px] h-[37px]" title={t} aria-label={al}>{/* ภาพ ZORT /Quotation/Add 19 ธ.ค.: วิทยุถัดไปห่าง 67/111 */}
       {ชนิด.วิทยุ.map((o, i) => <span key={o} className="inline-flex items-center gap-1 text-[16px] text-[#3e3e3e]"><input type="radio" disabled defaultChecked={i === 0} className="w-[13px] h-[13px]" />{o}</span>)}
     </span>)
   if (ชนิด === 'วันที่') return (
