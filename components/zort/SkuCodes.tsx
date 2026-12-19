@@ -12,7 +12,7 @@
  *    ⇒ เขียนบนจอว่า QR นี้คือรหัสอะไร ไม่ปล่อยให้คนเดา
  */
 import { useEffect, useState } from 'react'
-import { code128b, code128Svg } from '@/lib/barcode128'
+import { code128auto, code128b, code128Svg } from '@/lib/barcode128'
 import { qrEncode } from '@/lib/qr'
 
 type State = 'loading' | 'have' | 'none' | 'unknown' | 'error' | 'missing'
@@ -75,7 +75,7 @@ export default function SkuCodes({ sku, ชนิด = 'สินค้า', แ
 
   /* ค่าที่เอาไปวาดบาร์โค้ด: ค่าจริงถ้ามี · ไม่มีก็ใช้รหัสสินค้า **แล้วบอกว่าใช้รหัส** */
   const value = state === 'have' && barcode ? barcode : sku
-  const bc = code128b(value)
+  const bc = แบบZORT ? code128auto(value) : code128b(value)
   const qr = qrEncode(sku)
 
   return (
@@ -115,7 +115,7 @@ export default function SkuCodes({ sku, ชนิด = 'สินค้า', แ
               <div className={แบบZORT ? `bg-white${ยืดบาร์โค้ด ? ' [&>svg]:w-full [&>svg]:h-full' : ''}` : 'w-[240px] h-[52px] bg-white border border-gray-200 rounded px-1'}
                 style={แบบZORT ? { width: บาร์โค้ด.w, height: บาร์โค้ด.h } : undefined}
                 // eslint-disable-next-line react/no-danger
-                dangerouslySetInnerHTML={{ __html: ยืดบาร์โค้ด ? code128Svg(bc, 30).replace('<svg ', '<svg preserveAspectRatio="none" ') : code128Svg(bc, 30) }} />
+                dangerouslySetInnerHTML={{ __html: ยืดบาร์โค้ด ? code128Svg(bc, 30, แบบZORT ? 1 : undefined).replace('<svg ', '<svg preserveAspectRatio="none" ') : code128Svg(bc, 30) }} />
               <p className={แบบZORT ? 'text-[11px] text-gray-700 text-center' : 'text-[12.5px] text-gray-700 mt-1 font-mono break-all'}>{value}</p>
             </>
           )}
