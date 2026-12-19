@@ -656,7 +656,7 @@ export default function BundleDetailPage() {
               : <BtnGhost onClick={loadWarehouses} disabled={wh === null && !whErr}>ถาม ZORT อีกครั้ง</BtnGhost>}
           </div>
           {/* ⚖️ CEO 1208-225130: จอ ZORT ขึ้น 'ไม่มีข้อมูล' ⇒ โชว์ตาม ZORT · ตาราง+คำเตือนเดิมทั้งก้อนย้ายเข้า ⓘ (ไม่ลบ) */}
-          {เหมือนZORT && <p className="text-center font-['Kanit',sans-serif] font-medium text-[15px] text-[#3e3e3e] mt-[15px] mb-0">ไม่มีข้อมูล</p>}{/* 19 ธ.ค. ภาพ bdt: ZORT ตัวหนากว่า Kanit ~15 */}
+          {เหมือนZORT && <p className="relative top-[5px] text-center font-['Kanit',sans-serif] font-normal text-[14px] text-[#3e3e3e] mt-[15px] mb-0">ไม่มีข้อมูล</p>}{/* 19 ธ.ค. ภาพ bdt: ZORT ตัวหนากว่า Kanit ~15 */}
           <ZortLookFold tone="gray" ซ่อนได้ สรุป="ⓘ คงเหลือรายคลังจาก ZORT API (จอ ZORT ขึ้น ไม่มีข้อมูล)">
           {whErr && <ErrorBox title="ถามคงเหลือรายคลังไม่ได้">{whErr}</ErrorBox>}
           <TableWrap>
@@ -749,7 +749,7 @@ export default function BundleDetailPage() {
           {เหมือนZORT ? (
             <div className="flex items-center justify-between gap-3 mb-[23px] px-5">{/* ภาพ ZORT 23:28: ขอบการ์ด→หัวตาราง 80 */}
               <ZortCardTitle รูป="▤" วงเล็ก>รายงาน: รายการขายเท่านั้น</ZortCardTitle>{/* ภาพ ZORT bd_z2: วง 26 ชื่อ x63 */}
-              <span className="flex items-center gap-2 text-[14px] text-[#3e3e3e]">คลังสินค้า/สาขา
+              <span className="flex items-center gap-2 font-['Kanit',sans-serif] font-medium text-[14px] text-[#3e3e3e]"><span className="relative top-[2px]">คลังสินค้า/สาขา</span>
                 <select disabled title="ยังกรองรายการขายของชุดตามคลังไม่ได้ — แสดงทุกคลัง" className="text-[13px] border border-[#adb5bd] rounded px-3 h-[40px] bg-white w-[150px]"><option>ทั้งหมด</option></select></span>
             </div>
           ) : <p className="text-[15px] font-semibold text-gray-900 mt-5 mb-2">รายการขายของชุดนี้</p>}
@@ -800,7 +800,7 @@ export default function BundleDetailPage() {
                        ⚠️ ไม่ฝังตัวเลข "กี่ชุดจากกี่ชุด" ลงจอ เพราะจะเก่าเงียบทันทีที่ชุดขายเพิ่ม
                           (ฝั่งท่อชี้ 15 ก.ย. 2569) ⇒ เขียนเป็นเหตุการณ์+วันที่แทน */
                     : เหมือนZORT
-                    ? <tr><td colSpan={8} className="text-center pt-[27px] pb-[75px] font-['Kanit',sans-serif] font-normal text-[14px] leading-[20px] text-[#3e3e3e]">ไม่มีข้อมูล</td></tr>
+                    ? <tr><td colSpan={8} className="text-center pt-[27px] pb-[75px] font-['Kanit',sans-serif] font-normal text-[13px] leading-[20px] text-[#3e3e3e]">ไม่มีข้อมูล</td></tr>
                     : <EmptyState cols={เหมือนZORT ? 8 : 9} icon={เหมือนZORT ? '' : '🧾'} title={เหมือนZORT ? 'ไม่มีข้อมูล' : 'ไม่มีข้อมูลรายการขายของชุดจาก ZORT API'}
                         detail={เหมือนZORT ? undefined : ขายชุดว่างเพราะ} />
                 )}
