@@ -195,11 +195,11 @@ export default function EditProductPage() {
       <div className={`flex items-start ${ระยะ}`}><span className="w-[167px] shrink-0 pl-[28px] pr-[15px] font-['Boon',sans-serif] text-[16px] leading-[24px] font-medium text-[#3e3e3e]">{ป้าย}</span><div className="flex-1 min-w-0">{ช่องนี้}</div></div>
     )
     const หัวข้อ = (t: string, cls: string) => (
-      <h3 className={`flex items-center gap-[10px] pl-[32px] h-[34px] ${cls}`}>
+      <h3 className={`flex items-center gap-[13px] pl-[33px] h-[34px] ${cls}`}>
         <span aria-hidden className="w-[26px] h-[26px] rounded-full grid place-items-center" style={{ background: '#d0daff' }}>
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#4165ed" strokeWidth="1.4"><circle cx="8" cy="8" r="6.5" /><path d="M8 7v4.2M8 4.6v.2" strokeLinecap="round" /></svg>
         </span>
-        <span className="text-[20px] leading-[28px] font-medium text-[#3e3e3e]">{t}</span>
+        <span className="text-[20px] leading-[28px] font-medium text-[#3e3e3e]"><span className="relative -top-[2px]">{t}</span></span>
       </h3>
     )
     const ค่าZ = (v: string | number | string[] | null | undefined, เลข = false) => { if (v === null || v === undefined || v === '') return ''; if (Array.isArray(v)) return v.join(', '); const t = String(v); return เลข && /^-?\d+(\.\d+)?$/.test(t) ? Number(t).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) : t }
@@ -245,21 +245,21 @@ export default function EditProductPage() {
         <div className="mt-[30px] flex flex-col md:flex-row bg-white shadow-[0_3px_6px_#4165ed1a]">
           <nav className="md:w-[200px] shrink-0 text-[16px] border-r-[2px] border-[#f7f8fe]">
             {เมนู.map((m) => m.k === แผง
-              ? <span key={m.k} className="block h-[47px] leading-[47px] pl-[16px] bg-[#eff2f9] border-l-[4px] border-[#4165ed] text-[#4165ed]">{m.t}</span>
+              ? <span key={m.k} className="block h-[46px] mb-[-3px] leading-[47px] pl-[16px] bg-[#eff2f9] border-l-[4px] border-[#4165ed] text-[#4165ed]">{m.t}</span>
               : <button key={m.k} type="button" disabled={!m.ได้} title={m.title} onClick={() => setแผง(m.k)}
-                  className="block w-full text-left h-[43px] leading-[47px] pl-[20px] font-light text-[#868e96] disabled:cursor-not-allowed hover:text-[#4165ed] disabled:hover:text-[#868e96]">{m.t}</button>)}
+                  className="block w-full text-left h-[44px] leading-[47px] pl-[20px] font-light text-[#868e96] disabled:cursor-not-allowed hover:text-[#4165ed] disabled:hover:text-[#868e96]">{m.t}</button>)}
           </nav>
           <div className="flex-1 min-w-0 pb-[39px]">
             <h2 className="h-[40px] leading-[40px] pl-[28px] border-b border-[#eff2f9] text-[14px] font-normal text-[#3e3e3e]">{เมนู.find((m) => m.k === แผง)?.t}</h2>
             {แผง === 'ทั่วไป' && (<>
               {หัวข้อ('ข้อมูล', 'mt-[18px] mb-[7px]')}
-              {แถว('ประเภท', <span className="block h-[57px] text-[16px] text-[#3e3e3e]" title={ล็อก}>
-                <span className="flex items-center gap-2 h-[24px]"><input type="radio" checked readOnly tabIndex={-1} aria-disabled="true" className="w-[13px] h-[13px] accent-[#4165ed] pointer-events-none" />สินค้า</span>
-                <span className="flex items-center gap-2 h-[24px] mt-[4px]"><input type="radio" checked={false} readOnly tabIndex={-1} aria-disabled="true" className="w-[13px] h-[13px] pointer-events-none" />บริการ</span></span>)}
+              {แถว('ประเภท', <span className="relative -top-[2px] block h-[57px] text-[15px] text-[#3e3e3e]" title={ล็อก}>
+                <span className="flex items-center gap-3 h-[24px]"><input type="radio" checked readOnly tabIndex={-1} aria-disabled="true" className="w-[13px] h-[13px] accent-[#4165ed] pointer-events-none" />สินค้า</span>
+                <span className="flex items-center gap-3 h-[24px] mt-[4px]"><input type="radio" checked={false} readOnly tabIndex={-1} aria-disabled="true" className="w-[13px] h-[13px] pointer-events-none" />บริการ</span></span>)}
               {แถว('รหัสสินค้า', <input value={product?.sku ?? sku} disabled readOnly title="เปลี่ยนรหัสผ่าน API ไม่ได้ — รหัสคือกุญแจของทั้งระบบ" className={ช่อง} />)}
               {แถว(<>ชื่อสินค้า <span className="text-red-500">*</span></>, <input value={f.name} disabled={!product} onChange={set('name')} className={ช่อง} />)}
               {แถว('หมวดหมู่', <><input disabled readOnly value={ค่าZ(product?.category)} placeholder="ไม่มีหมวดหมู่" title={ล็อก} className={ช่อง} />
-                <span className="block text-[14px] leading-[23px] mt-[4px] text-[#337ab7] cursor-not-allowed" title="สร้างหมวดหมู่ = เขียนเข้า ZORT — จอนี้ยังทำไม่ได้">+เพิ่มหมวดหมู่</span></>)}
+                <span className="block text-[14px] leading-[23px] mt-[4px] font-normal text-[#337ab7] cursor-not-allowed" title="สร้างหมวดหมู่ = เขียนเข้า ZORT — จอนี้ยังทำไม่ได้">+เพิ่มหมวดหมู่</span></>)}
               {แถว('ราคาขาย', <input value={เลข2(f.price, orig.price)} disabled={!product} inputMode="decimal" onChange={setเลข('price')} className={`${ช่อง} !max-w-[177px]`} />)}
               {แถว('ราคาซื้อ', <input value={เลข2(f.cost, orig.cost)} disabled={!product} inputMode="decimal" onChange={setเลข('cost')} title="ZORT มีแค่ราคาซื้อที่ตั้งไว้ ไม่ใช่ต้นทุนเฉลี่ย" className={`${ช่อง} !max-w-[177px]`} />)}
               {แถว('น้ำหนัก (กรัม)', <input disabled readOnly value={ค่าZ(product?.weight, true)} title={ล็อก} className={`${ช่อง} !max-w-[150px]`} />)}
