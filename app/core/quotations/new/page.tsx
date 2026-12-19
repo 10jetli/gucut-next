@@ -152,7 +152,7 @@ export default function NewQuotationPage() {
   }, [customer, phone, note, reference, clean, ref, sig])
 
   return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px] lg:!pr-[39px] relative' : 'max-w-[900px]'}`}>{/* ภาพ ZORT 19 ธ.ค. 14:0x (อ่านอย่างเดียว): การ์ด/ปุ่มจบขวา x1395 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 แบบหน้า /Contact/list */}
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'max-w-[1240px] lg:!pr-[39px] md:!pb-[26px] relative' : 'max-w-[900px]'}`}>{/* ภาพ ZORT 19 ธ.ค. 14:0x (อ่านอย่างเดียว): การ์ด/ปุ่มจบขวา x1395 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 แบบหน้า /Contact/list */}
       {/* 19 ธ.ค. ส้ม-ZORT/OpenBot · ภาพ qa: ZORT มีปุ่มกลม นำเข้าไฟล์ มุมขวาบน (125×42 ขอบ #adb5bd พื้นเทา) — ของเรายังนำเข้าใบเสนอราคาจากไฟล์ไม่ได้ ⇒ วาดไว้แต่กดไม่ได้ บอกเหตุใน title */}
       {เหมือนZORT && <span aria-disabled="true" title="ยังทำไม่ได้ — นำเข้าใบเสนอราคาจากไฟล์ยังไม่รองรับ (สร้างทีละใบในจอนี้)" className="hidden md:flex absolute right-6 lg:right-[39px] top-[24px] w-[125px] h-[42px] items-center justify-center rounded-full border border-[#adb5bd] bg-[#f1f3f5] font-['Kanit',sans-serif] text-[16px] text-[#868e96] cursor-not-allowed select-none">นำเข้าไฟล์</span>}
       {/* โหมด ZORT (ภาพ /Quotation/Add 5 ธ.ค.): ลิงก์ย้อนกลับเหนือหัวจอ · หัวจอไม่มีบรรทัดสรุป */}
