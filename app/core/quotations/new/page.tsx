@@ -211,10 +211,10 @@ export default function NewQuotationPage() {
           <div>
             <หัวมีไอคอน รูป="👤">ลูกค้า</หัวมีไอคอน>
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={19} ช่องกว้าง={315} label="ประเภทผู้เสียภาษี" ชนิด={{ วิทยุ: ['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'] }} />
-            <แถวZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="ชื่อลูกค้า" required>{/* ZORT: ช่องค้น 274 + ปุ่มค้นผู้ติดต่อ 41 — ของเราพิมพ์ชื่อตรง ๆ ⇒ ปุ่มปิด */}
-              <span className="flex gap-[7px]"><input value={customer} onChange={(e) => setCustomer(e.target.value)} className={`${FORM_INPUT} !h-[40px] !w-[268px]`} />
+            <แถวZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="ชื่อลูกค้า">{/* ภาพ ZORT: ป้ายชื่อลูกค้าไม่มีดอกจัน (ยังบังคับตอนกดบันทึกเหมือนเดิม) · ZORT: ช่องค้น 274 + ปุ่มค้นผู้ติดต่อ 41 — ของเราพิมพ์ชื่อตรง ๆ ⇒ ปุ่มปิด */}
+              <span className="flex gap-[7px]"><input value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="พิมพ์ ชื่อ,รหัส" className={`${FORM_INPUT} !h-[40px] !w-[268px]`} />
                 <button type="button" disabled title="ค้นจากรายชื่อผู้ติดต่อ — ยังไม่มีในจอนี้ พิมพ์ชื่อลูกค้าในช่องได้เลย" aria-label="ค้นจากรายชื่อผู้ติดต่อ"
-                  className="w-[40px] h-[40px] shrink-0 border border-[#ced4da] rounded-[4px] bg-white text-[15px] text-[#3e3e3e] cursor-not-allowed">⌕</button></span></แถวZ>
+                  className="w-[40px] h-[40px] shrink-0 inline-flex items-center justify-center border border-[#ced4da] rounded-[4px] bg-[#f1f3f5] text-[#adb5bd] cursor-not-allowed"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden><rect x="2.5" y="1.5" width="11" height="13" rx="1.5" /><circle cx="8" cy="6.5" r="2" /><path d="M4.8 11.5c.6-1.5 1.8-2.2 3.2-2.2s2.6.7 3.2 2.2" /></svg></button></span></แถวZ>
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="รหัสลูกค้า" />
             <แถวZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="เบอร์โทรศัพท์ลูกค้า"><input value={phone} onChange={(e) => setPhone(e.target.value)} className={`${FORM_INPUT} !h-[40px]`} /></แถวZ>
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="อีเมลลูกค้า" />
@@ -263,8 +263,8 @@ export default function NewQuotationPage() {
             <thead className="bg-[#e8ecef] text-[15px] [&_th:not(:first-child)]:!font-medium">{/* ภาพ ZORT 8 ธ.ค. 00:30: หัวตาราง 15 น้ำหนักกลาง */}
               <tr className="h-[36px] text-left">
                 {/* ภาพ ZORT 23:08: หัวตัวหนา · ดอกจันเฉพาะช่องที่จอนี้บังคับจริง (จำนวน · ชื่อ/ราคาไม่บังคับ ⇒ ไม่ติด แม้ ZORT ติด — กติกาผู้ตรวจ 18:37) · จำนวน/มูลค่า/ส่วนลด ชิดขวา */}
-                <th className="pl-[11px] pr-0 text-[12px] font-normal text-[#868e96]">#</th><th /><th className="px-1 font-semibold">รหัส</th><th className="px-1 font-semibold">ชื่อสินค้า</th>
-                <th className="px-1 font-semibold text-right">จำนวน<span className="text-red-500">*</span></th><th className="px-1 font-semibold text-right">มูลค่าต่อหน่วย</th>
+                <th className="pl-[11px] pr-0 text-[12px] font-normal text-[#868e96]">#</th><th /><th className="px-1 font-semibold">รหัส</th><th className="px-1 font-semibold">ชื่อสินค้า<span className="text-[#f87171] text-[13px] ml-[4px]" title="ZORT ติดดอกจันที่หัวคอลัมน์นี้">*</span></th>
+                <th className="px-1 font-semibold text-right">จำนวน<span className="text-[#f87171] text-[13px] ml-[4px]" title="ZORT ติดดอกจันที่หัวคอลัมน์นี้">*</span></th><th className="px-1 font-semibold text-right">มูลค่าต่อหน่วย<span className="text-[#f87171] text-[13px] ml-[4px]" title="ZORT ติดดอกจันที่หัวคอลัมน์นี้">*</span></th>
                 <th className="px-1 font-semibold text-right">ส่วนลดต่อหน่วย</th><th className="px-1 text-right font-semibold">รวม</th><th />
               </tr>
             </thead>
@@ -315,7 +315,7 @@ export default function NewQuotationPage() {
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_246px] gap-x-[30px] mt-[17px] leading-[34px] text-[16px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
               {/* ไม่มีบรรทัดสินค้า = ยอดศูนย์แน่นอนทุกประเภทภาษี ⇒ 0.00 แบบ ZORT · มีบรรทัดแล้วประเภทภาษีส่งไม่ได้ ⇒ — */}
               <span className="sm:text-right">มูลค่ารวมก่อนภาษี</span><span className="text-right pr-0">{ใบเปล่า ? '0.00' : '—'}</span>
-              <span className="sm:text-right">ภาษีมูลค่าเพิ่ม</span><span className="text-right pr-0">{ใบเปล่า ? '0.00' : '—'}</span>
+              <span className="sm:text-right">ภาษีมูลค่าเพิ่ม (7%)</span><span className="text-right pr-0">{ใบเปล่า ? '0.00' : '—'}</span>
             </div>
             <div className="flex justify-between items-center bg-[#e8ecef] h-[52px] px-4 mt-[14px] mb-[3px] sm:-ml-[61px] sm:-mr-[16px] text-[16px] font-medium" title="ยอดที่จอคิดเอง = ผลรวม จำนวน × มูลค่าต่อหน่วย · ใบจริงเชื่อเลขของ ZORT">
               <span className="ml-auto mr-[40px] sm:mr-[160px] font-semibold text-[18px]">มูลค่ารวมสุทธิ</span>{/* ภาพ ZORT 8 ธ.ค. 00:30: ป้ายห่างค่า ~165 ตัวหนา */}
