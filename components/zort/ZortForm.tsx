@@ -54,6 +54,6 @@ export function ยังส่งไม่ได้({ label, ชนิด = '�
 }
 
 /** หัวการ์ดมีวงไอคอนแบบ ZORT */
-export function หัวมีไอคอน({ รูป, ห่างบน, วงฟอร์ม, children }: { รูป: string; ห่างบน?: boolean; วงฟอร์ม?: boolean; children: string }) {
+export function หัวมีไอคอน({ รูป, ห่างบน, วงฟอร์ม, children }: { รูป: string; ห่างบน?: boolean; วงฟอร์ม?: boolean; children: ReactNode }) {
   return <h2 className={`mb-4 m-0 ${ห่างบน ? 'mt-5' : ''}`}><ZortCardTitle รูป={รูป} วงฟอร์ม={วงฟอร์ม}>{children}</ZortCardTitle></h2>
 }
