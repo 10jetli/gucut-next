@@ -120,7 +120,7 @@ function เนื้อ() {
         </div>
       </div>
       <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[27px] pb-[17px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · ห่าง 30 · การ์ดสินค้า 790–1312 */}
-        <div className="pl-[3px]"><หัว รูป="📦" ขวา={<span title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
+        <div className="pl-[3px]"><หัว รูป="📦" ขวา={<span title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[15px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
         <div className="overflow-x-auto -mt-[8px]">{/* ขอบล่างหัว 20 ยุบรวมกับ mt (margin collapse) ⇒ ใช้ค่าลบ: ห่างจริง 12 · ภาพ ZORT 19 ธ.ค. */}
           <table className="w-full min-w-[1124px] text-[14px] text-[#3e3e3e]">
             <thead><tr className="bg-[#e9ecef] h-[36px] text-left [&>th]:font-medium [&>th]:text-[14px]">{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 */}
@@ -146,7 +146,7 @@ function เนื้อ() {
             </tbody>
           </table>
         </div>
-        <p className="mt-[18px] pl-[14px] text-[14px] text-[#868e96] cursor-not-allowed" title={เหตุ}>+ เพิ่มสินค้า</p>{/* ภาพ ZORT 22:47: ห่างแถวสินค้าอีก 16 */}
+        <p className="mt-[18px] pl-[14px] text-[15px] leading-[21px] text-[#868e96] cursor-not-allowed" title={เหตุ}>+ เพิ่มสินค้า</p>{/* ภาพ ZORT 22:47: ห่างแถวสินค้าอีก 16 */}
         {/* DOM ZORT 6 ธ.ค. ส่วนล่าง: ช่องทางจัดส่ง x235 (select x394 กว้าง 403 สูง 34) · หมายเหตุ y+60 ·
             ขวา: ส่วนลด/ค่าส่ง ห่าง 60 (ช่อง x1116 กว้าง 259 สูง 40) · ก่อนภาษี/ภาษี ห่าง 34 · แถบ มูลค่ารวมสุทธิ */}
         <div className="mt-[37px] border-t border-[#e9ecef] pt-[20px] grid xl:grid-cols-[578px_1fr] gap-y-4 text-[16px] text-[#3e3e3e]">
@@ -169,7 +169,7 @@ function เนื้อ() {
         </div>
       </div>
       <div className="mt-[30px] mb-[13px] flex justify-between items-center">
-        <Link href={กลับ} className="pl-[30px] text-[14px] text-[#868e96] hover:underline">กลับ</Link>
+        <Link href={กลับ} className="pl-[30px] text-[16px] leading-[21px] text-[#868e96] hover:underline">กลับ</Link>
         <button type="button" disabled title={เหตุ} className="w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
       </div>
     </div>
