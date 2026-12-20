@@ -144,7 +144,7 @@ function เนื้อ() {
             ['เบอร์โทรสารลูกค้า', ct === undefined ? 'กำลังโหลด…' : '—', 'ZORT ไม่ส่งเบอร์โทรสาร'],
             ['อีเมลลูกค้า', ค(ct?.customer?.email), เหตุค],
           ] as const).map(([t, v, h]) => (
-            <แถว key={t} เยื้อง={17} ป้าย={t}><input disabled readOnly value={v} title={h} className={`${ช่อง} w-full max-w-[315px] ${เหมือนZORT && t === 'เลขประจำตัวผู้เสียภาษี' ? '-ml-px !pl-[8px]' : ''}`} />{/* ภาพ ZORT se_z: ช่องเลขผู้เสียภาษีซ้ายกว่าช่องอื่น 1 ตัวเลขชิดซ้าย 8 (แตะแนวนอนเท่านั้น ไม่แตะความสูงแถว) */}</แถว>
+            <แถว key={t} เยื้อง={17} ป้าย={เหมือนZORT && t === 'เลขประจำตัวผู้เสียภาษี' ? <span className="relative top-[9px] -left-[3px]">{t}</span> : t}><input disabled readOnly value={v} title={h} className={`${ช่อง} w-full max-w-[315px] ${เหมือนZORT && t === 'เลขประจำตัวผู้เสียภาษี' ? '-ml-px !pl-[8px]' : ''}`} />{/* ภาพ ZORT se_z: ช่องเลขผู้เสียภาษีซ้ายกว่าช่องอื่น 1 ตัวเลขชิดซ้าย 8 (แตะแนวนอนเท่านั้น ไม่แตะความสูงแถว) */}</แถว>
           ))}
           <แถว เยื้อง={17} ป้าย="ที่อยู่ลูกค้า" สูง={100}><textarea disabled readOnly value={ค(ct?.customer?.address)} title={เหตุค} className="w-full max-w-[315px] h-[90px] border border-[#adb5bd] rounded-[4px] bg-white px-3 py-[2px] text-[14px] leading-[40px] cursor-not-allowed" /></แถว>
         </div>
