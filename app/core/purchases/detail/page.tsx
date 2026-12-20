@@ -24,7 +24,7 @@ import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
 import { storeLabel } from '@/components/zort/StorePicker'
 import StoreEcho from '@/components/zort/StoreEcho'
-import { PageHead, WriteResult, thaiDate, RowMenu, TH, THR, TD_NO, ROW_LINK, DL_CARD, DL_CARD_TITLE, DL_LABEL, DL_VALUE, toneOfStatus, PILL_ZORT_CLASS , ZORT_ICON_BG, ZORT_BLUE, ลูกศรลง, แปลงเลข } from '@/components/zort'
+import { PageHead, WriteResult, thaiDate, RowMenu, TH, TH_NO, THR, TD_NO, ROW_LINK, DL_CARD, DL_CARD_TITLE, DL_LABEL, DL_VALUE, toneOfStatus, PILL_ZORT_CLASS , ZORT_ICON_BG, ZORT_BLUE, ลูกศรลง, แปลงเลข } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 import ZortLookFold from '@/components/zort/ZortLookFold'
@@ -590,13 +590,14 @@ function Inner() {
                 <table className="w-full text-[14px] text-[#3e3e3e]">
                   <thead>
                     <tr className={เหมือนZORT ? 'bg-[#e9ecef] text-left text-[#3e3e3e]' : 'border-b border-gray-200 text-left text-gray-500'}>
-                      <th className={TH} style={เหมือนZORT ? { width: 38 } : undefined}>#</th>
-                      <th className={TH}>รหัส</th>
+                      {/* 📏 20 ธ.ค. ภาพ ZORT bdi_z2: # Lato 12 เทา กว้าง 28 · รหัส 89 · มูลค่าต่อหน่วย 158 · ส่วนลด 174 · รวม 97 (ขวาสุดเว้น 8 ทั้งหัวและแถว) */}
+                      <th className={เหมือนZORT ? TH_NO : TH} style={เหมือนZORT ? { width: 28 } : undefined}>#</th>
+                      <th className={TH} style={เหมือนZORT ? { width: 89 } : undefined}>รหัส</th>
                       <th className={TH}>ชื่อสินค้า</th>
                       <th className={THR}>จำนวน</th>
-                      <th className={THR}>มูลค่าต่อหน่วย</th>
-                      <th className={THR}>ส่วนลดต่อหน่วย</th>
-                      <th className={THR}>รวม</th>
+                      <th className={THR} style={เหมือนZORT ? { width: 158 } : undefined}>มูลค่าต่อหน่วย</th>
+                      <th className={THR} style={เหมือนZORT ? { width: 174 } : undefined}>ส่วนลดต่อหน่วย</th>
+                      <th className={THR} style={เหมือนZORT ? { width: 97 } : undefined}>รวม</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -622,7 +623,7 @@ function Inner() {
                         <td className="py-1 pr-2 text-right tabular-nums">{baht(l.price)}</td>
                         {/* ZORT มีคอลัมน์นี้ · ท่อเส้น ?purchase= ยังไม่ส่งส่วนลดรายบรรทัด ⇒ ไม่รู้ ไม่ใช่ 0 (ดูกล่องเหลืองข้างบน) */}
                         <td className="py-1 pr-2 text-right text-gray-300" title="ท่อยังไม่ส่งส่วนลดรายบรรทัดมา">—</td>
-                        <td className="py-1 text-right tabular-nums">
+                        <td className="py-1 pr-2 text-right tabular-nums">
                           {baht((Number(l.qty) || 0) * (Number(l.price) || 0))}
                         </td>
                       </tr>
