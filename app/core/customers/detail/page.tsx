@@ -356,7 +356,7 @@ function Inner() {
               </table>
             ) : (<>
               {/* ตรวจ 9 ธ.ค. 05:32 P3: หัวจอโหมด ZORT ไม่มีชื่อแล้ว ⇒ ลูกค้าที่ไม่อยู่ในทะเบียนต้องเห็นชื่อในกล่องนี้ */}
-              <p className="font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#3e3e3e] mb-1"><span className="text-[#868e96] mr-3">ชื่อ</span>{d?.name || key || '—'}</p>
+              <p className={`font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#3e3e3e] mb-1 ${เหมือนZORT ? 'grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] py-1 mt-[2px]' : ''}`}><span className="text-[#868e96] mr-3">ชื่อ</span><span className="break-words">{d?.name || key || '—'}</span></p>
               {/* ⚠️ ไม่ใช่ error — ต้องอ่านออกว่าเป็นสภาพปกติของลูกค้ามาร์เก็ตเพลส */}
               <p className="text-[12.5px] text-gray-500">
                 <b>ไม่อยู่ในทะเบียนผู้ติดต่อ</b> — เป็นเรื่องปกติของลูกค้าที่ซื้อผ่านมาร์เก็ตเพลส
