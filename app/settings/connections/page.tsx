@@ -249,6 +249,8 @@ export default function ConnectionsRegistryPage() {
   return (
     /* 📏 โหมด ZORT: ขอบขวาตาราง/ปุ่ม 1400 ที่จอ 1440 (ภาพ ZORT 19 ธ.ค. 12:3x) ⇒ ขวา 39 แทน 24 · คอลัมน์ตาม กว้างกลุ่มZ พอดี 1165 */
     <div className={`p-4 md:p-6 ${เหมือนZORT ? "md:pr-[39px]" : ""}`}>
+      {/* ภาพ im_z690: หัวจอลง 1 · บรรทัดจำนวนขึ้น 1 · ตารางลง 1 · contents = เฉพาะจอนี้ ไม่แตะ PageHead กลาง */}
+      <div className={เหมือนZORT ? 'contents [&>div]:mb-[17px] [&_h1]:relative [&_h1]:top-px [&_h1+div]:relative [&_h1+div]:-top-px' : 'contents'}>
       <PageHead
         title="การเชื่อมต่อ"
         summary={
@@ -277,6 +279,7 @@ export default function ConnectionsRegistryPage() {
           </>
         }
       />
+      </div>
 
       {error && <ErrorBox title="ตรวจการเชื่อมต่อไม่ได้">{error}</ErrorBox>}
       {loading && !data && (
