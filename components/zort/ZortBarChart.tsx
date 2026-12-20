@@ -19,7 +19,7 @@ export function ขั้นแกน(max: number, n = 3): number {
 }
 export const ย่อเลข = (v: number) => v >= 1e6 ? `${+(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(1)}K` : String(v)
 
-export default function ZortBarChart({ points, legend, xTitle = 'เดือน', สูง = 240, เลขทุกเส้น = false }: {
+export default function ZortBarChart({ points, legend, xTitle = 'เดือน', สูง = 240, เลขทุกเส้น = false, ศูนย์แกนลบ = false }: {
   points: BarPoint[]
   /** คำอธิบายสีเหนือกราฟ (เช่น ชื่อหมวด) */
   legend?: ReactNode
@@ -28,12 +28,18 @@ export default function ZortBarChart({ points, legend, xTitle = 'เดือน
   สูง?: number
   /** ใส่เลขทุกเส้น (รวมครึ่งขั้น) — ZORT /Product/Details แสดง 0·250·500·750·1K (ภาพโหลดครบ 18 ธ.ค.) · ค่าเดิม = เฉพาะขั้นเต็ม */
   เลขทุกเส้น?: boolean
+  /** ยอดรู้ครบและเป็นศูนย์ทุกแท่ง ⇒ แกน -1..1 เส้นศูนย์กลาง แบบ ZORT /Product/Details (ภาพ pd_z) · ค่าเดิม = ปิด */
+  ศูนย์แกนลบ?: boolean
 }) {
   const รู้ = points.map((p) => p.value ?? 0)
   const max = Math.max(1, ...รู้)
   const ขั้น = ขั้นแกน(max)
   const ยอด = Math.ceil(max / ขั้น) * ขั้น
   const เส้น = Array.from({ length: Math.round(ยอด / ขั้น) * 2 + 1 }, (_, i) => (i * ขั้น) / 2)
+  const ลบได้ = ศูนย์แกนลบ && points.length > 0 && points.every((p) => p.value === 0)
+  const ล่าง = ลบได้ ? -1 : 0
+  const แนว = ลบได้ ? Array.from({ length: 9 }, (_, i) => -1 + i / 4) : เส้น
+  const y = (v: number) => สูง - ((v - ล่าง) / (ยอด - ล่าง)) * สูง
   return (
     <div className="font-['Lato','Boon',sans-serif] text-[#3e3e3e]">
       {legend && (
@@ -44,14 +50,14 @@ export default function ZortBarChart({ points, legend, xTitle = 'เดือน
       <div className="flex">
         {/* แกนตั้ง — เลขเฉพาะขั้นเต็ม · เส้นจางครึ่งขั้นไม่มีเลข (แบบ ZORT) */}
         <div className="relative w-[60px] shrink-0" style={{ height: สูง }}>
-          {เส้น.filter((_, i) => เลขทุกเส้น || i % 2 === 0).map((v) => (
-            <span key={v} className="absolute right-3 text-[13px] -translate-y-1/2" style={{ top: สูง - (v / ยอด) * สูง }}>{ย่อเลข(v)}</span>
+          {แนว.filter((_, i) => (เลขทุกเส้น && !ลบได้) || i % 2 === 0).map((v) => (
+            <span key={v} className="absolute right-3 text-[13px] -translate-y-1/2" style={{ top: y(v) }}>{ย่อเลข(v)}</span>
           ))}
         </div>
         <div className="relative flex-1 min-w-0" style={{ height: สูง }}>
-          {เส้น.map((v, i) => (
-            <span key={v} className={`absolute left-0 right-0 border-t ${i === 0 ? 'border-[#666]' : i % 2 === 0 ? 'border-[#d4d4d4]' : 'border-[#ececec]'}`}
-              style={{ top: สูง - (v / ยอด) * สูง }} />
+          {แนว.map((v, i) => (
+            <span key={v} className={`absolute left-0 right-0 border-t ${(ลบได้ ? v === 0 : i === 0) ? 'border-[#666]' : i % 2 === 0 ? 'border-[#d4d4d4]' : 'border-[#ececec]'}`}
+              style={{ top: y(v) }} />
           ))}
           {/* ความสูงแท่ง = ข้อมูล (ยอดของเรากับ ZORT คิดคนละฐาน) ⇒ โซนข้อมูลกราฟตามใบ CEO 1206-160800 (แบบเดียวกับเส้นกราฟรายงาน) */}
           <div className="absolute inset-0 flex items-end" data-zone={เหมือนZORT ? 'แท่งข้อมูลกราฟ — ต่างเฉพาะข้อมูล (CEO ใบ 1206-160800)' : undefined}>
