@@ -19,7 +19,7 @@ const การ์ด = ['นำเข้าข้อมูลสินค้า
 function หัว({ รูป, children }: { รูป: string; children: string }) {
   return (
     <p className="flex items-center gap-[13px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">{/* 11 ธ.ค. สไตล์สด ZORT /Integration/Detail: หัวการ์ด Kanit 20/500 */}
-      <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center"><ไอคอนZ k={รูป} size={15} color="#4165ed" /></span>{children}{/* 9 ธ.ค.: อีโมจิดิบ ⇒ ไอคอนเส้นแบบ ZORT (ไม่มีลายตรง = ตัวอักษรเดิม) */}
+      <span aria-hidden className="ml-[4px] w-[27px] h-[27px] shrink-0 rounded-full bg-[#d2dbfd] text-[#4165ed] text-[13px] flex items-center justify-center"><ไอคอนZ k={รูป} size={15} color="#4165ed" /></span>{children}{/* 9 ธ.ค.: อีโมจิดิบ ⇒ ไอคอนเส้นแบบ ZORT (ไม่มีลายตรง = ตัวอักษรเดิม) */}
     </p>
   )
 }
