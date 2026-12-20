@@ -685,8 +685,8 @@ function Inner() {
                   <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[6px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="⇄" size={17} color="#4165ed" /></span>
                   <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">การโอนสินค้า</h2>
                 </div>
-                <div className="flex items-center gap-3 font-['Boon',sans-serif] text-[14px]">
-                  {d.status ? <span className={`inline-block rounded-[24px] px-3 py-1 ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_TRANSFER_STATUS, d.status).text))}`}>{zortWord(PURCHASE_DETAIL_TRANSFER_STATUS, d.status).text}</span> : <span className="text-gray-300">—</span>}
+                <div className={`flex items-center font-['Boon',sans-serif] ${เหมือนZORT ? 'gap-[17px] text-[16px] relative top-[5px] -mb-[2px]' : 'gap-3 text-[14px]'}`}>
+                  {d.status ? <span className={`inline-block rounded-[24px] ${เหมือนZORT ? 'px-2 py-1 leading-6' : 'px-3 py-1'} ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_TRANSFER_STATUS, d.status).text))}`}>{zortWord(PURCHASE_DETAIL_TRANSFER_STATUS, d.status).text}</span> : <span className="text-gray-300">—</span>}
                   {d.warehouse && <span>{เหมือนZORT ? 'โอนเข้า' : 'คลัง/สาขา'} <span className="text-[#337ab7]">{ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[d.warehouse] ? ชื่อคลัง.names[d.warehouse] : d.warehouse}</span></span>}
                 </div>
                 {/* กล่องประวัติการโอน (ZORT: โอนสินค้าแล้ว · โอนเข้า : คลัง (วันที่)) — ท่อไม่ส่งวันที่โอน ⇒ — */}
