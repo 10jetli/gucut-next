@@ -524,7 +524,7 @@ function Inner() {
                 หัว Kanit 20 มีวงไอคอน · แถวสูง 23 ห่าง 31 · ZORT ข้อมูลมีแค่ รายการ · ประเภทรายการ · วันที่
                 ⇒ กล่องเดิมสองใบของเรา (คลัง · โน้ต · อัปเดตกระจก · ยอดเงิน) พับไว้ใต้กล่องนี้ ไม่ลบ */}
           {เหมือนZORT && (
-            <section className="mb-[30px] bg-white rounded-[6px] px-5 pt-[28px] pb-[24px] md:grid md:grid-cols-2">{/* ภาพ ZORT 8 ธ.ค. 07:27: เนื้อในต่ำกว่าเรา 8 · ขอบการ์ดคงที่ */}{/* 6 ธ.ค.: การ์ดข้อมูลสูง 193 ตาม ZORT (เดิม 181) */}
+            <section className="mb-[30px] bg-white rounded-[6px] px-5 pt-[29px] pb-[23px] md:grid md:grid-cols-2 md:gap-x-[29px]">{/* 📏 20 ธ.ค. bdi_z2: คอลัมน์ขวาเริ่ม 827 (ป้าย 828 · ไอคอน 831) · เนื้อในลง 1 */}{/* ภาพ ZORT 8 ธ.ค. 07:27: เนื้อในต่ำกว่าเรา 8 · ขอบการ์ดคงที่ */}{/* 6 ธ.ค.: การ์ดข้อมูลสูง 193 ตาม ZORT (เดิม 181) */}
               {([
                 ['📄', 'ข้อมูล', [['รายการ', d.number || no], ['ประเภทรายการ', 'ซื้อสินค้าเข้า'], ['วันที่', d.poDate ? thaiDate(d.poDate, 'เต็ม') : '—']]],
                 ['👤', 'ผู้ติดต่อ', [
@@ -537,11 +537,11 @@ function Inner() {
                 /* 📏 คอลัมน์ขวา: ZORT ป้ายเริ่มที่กึ่งกลางการ์ดพอดี (x499/998 · DOM /Buy/Details 21 ต.ค. 2569) ของเรา x528 ⇒ ตัดช่องในซ้าย 30 ของคอลัมน์ขวา */
                 <div key={หัว} className="mt-4 md:mt-0">
                   <div className={`flex items-center gap-3 mb-4 min-h-[32px] ${ลำดับ === 1 ? '' : 'pl-[30px]'}`}>
-                    <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[6px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
+                    <span aria-hidden className={`w-[27px] h-[27px] ml-[4px] ${ลำดับ === 1 ? 'mr-0' : 'mr-[6px]'} relative top-[2.5px] shrink-0 rounded-full grid place-items-center text-[14px]`} style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
                     <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{หัว}</h2>
                   </div>
                   {(แถว as ReadonlyArray<readonly [string, React.ReactNode]>).map(([k, v]) => (
-                    <div key={k} className={`grid grid-cols-[1fr_2fr] py-1 md:pr-[45px] ${ลำดับ === 1 ? '' : 'pl-[15px]'}`}>
+                    <div key={k} className={`grid grid-cols-[1fr_2fr] py-1 ${ลำดับ === 1 ? 'md:pr-[45px]' : 'md:pr-[14px] pl-[15px]'}`}>{/* bdi_z2: ค่าซ้ายเริ่ม 453 · ค่าขวา 1020 */}
                       <span className={`font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#868e96] pr-[15px] ${ลำดับ === 1 ? '' : 'pl-[15px]'}`}>{k}</span>
                       <span className="font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#3e3e3e] px-[15px] break-words">{v}</span>
                     </div>
