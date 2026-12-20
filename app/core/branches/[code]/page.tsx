@@ -197,7 +197,7 @@ export default function BranchDetailPage() {
         ? <><span className="text-[#337ab7]">{wh?.name || code}</span> <span className="text-[16px] text-[#828282] font-normal">(รหัส : {code})</span></>
         : `${wh?.name || code} (รหัส : ${code})`}
         summary="รายละเอียดคลังสินค้า" />
-      <div className={`flex flex-wrap items-center gap-2 ${เหมือนZORT ? '!mt-[29px]' : ''}`}>
+      <div className={`flex flex-wrap items-center gap-2 ${เหมือนZORT ? '!mt-[21px] pb-[8px]' : ''}`}>{/* 20 ธ.ค. ภาพ ZORT wd_z: แถวปุ่ม y193-232 (ของเรา 201-240) การ์ดเริ่ม 256 ตรงแล้ว ⇒ ยกขึ้น 8 แล้วเติม pb 8 ให้การ์ดอยู่ที่เดิม (pb ไม่ยุบรวมกับ space-y แบบ mb) */}
         {!เหมือนZORT && <Link href="/core/branches" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับไปรายการคลัง</Link>}
         {/* 🧰 ปุ่มแบบ ZORT: โอนสินค้าเข้า · โอนสินค้าออก · มูลค่าสินค้าคงเหลือ · แก้ไข · ลบ (ปุ่ม "โหลดใหม่" ของเราเอาออก — ZORT ไม่มี) */}
         {(['โอนสินค้าเข้า', 'โอนสินค้าออก'] as const).map((t) => (
