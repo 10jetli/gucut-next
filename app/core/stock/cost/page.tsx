@@ -14,7 +14,7 @@
 // ⚠️ เส้นทาง /core/stock/cost ชนะ /core/stock/[sku] เสมอ (Next.js ให้เส้นคงที่มาก่อน) — สินค้ารหัส "cost" จะเปิดหน้าสินค้าตรง ๆ ไม่ได้ (เหมือน "new")
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { PageHead, SearchRow } from '@/components/zort'
+import { PageHead, SearchRow, TableWrap, TH, TD } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { ส่งจริงได้, เหตุที่ยังไม่เปิด } from '@/lib/real-send'
 import { เลขอ้างอิงเอกสาร } from '@/lib/format'
@@ -31,6 +31,8 @@ const CONCURRENCY = 3
 type Line = { line: number; sku: string; cost: number }
 type Problem = { line: number; text: string; error: string }
 type State = 'wait' | 'running' | 'dry-ok' | 'same' | 'not-found' | 'unknown' | 'failed' | 'sent' | 'duplicate'
+/** แถวตารางโหมด ZORT — สินค้าจริงจาก list=zortproducts · ไม่ใช่บรรทัดใบรับ/โอนแบบ ZORT */
+type ZRow = { key: string; sku: string; name: string; onhand: number | null; buy: number | null }
 type Row = Line & { state: State; message: string; id?: number; name?: string; current?: number | null }
 
 /** แยกบรรทัดที่วางมาจาก Excel (แท็บ) หรือพิมพ์เอง (จุลภาค/ช่องว่าง) — คอลัมน์แรก = รหัส · คอลัมน์สุดท้าย = ต้นทุน */
@@ -159,29 +161,100 @@ export default function ProductCostPage() {
      CEO 12:52: **ติดข้อจำกัด API** — ต้นทุนรายใบ TF ไม่มีทั้งในกระจก (transfers เก็บแค่หัวใบ · stock_moves 0 แถว) และใน ZORT Open API
      ⇒ มติ 5 ก.ย. เดียวกับกระเป๋าเงิน: **ไม่ทำตารางเปล่า** · ทำแค่หัว/ปุ่ม/ระยะให้ตรง ZORT
      เครื่องมือวาง Excel → ราคาซื้อตั้งต้น (purchaseprice · API ทางการ · ของจริงที่ใช้ได้) คงไว้ใต้หัว — **ไม่ได้เปลี่ยนต้นทุนรายใบใน ZORT** */
-  const ปุ่มZ = "font-['Kanit',sans-serif] text-[12px] h-[28px] px-[10px] border border-[#adb5bd] rounded-[4px] bg-white text-[#868e96] cursor-not-allowed"
+  /* 20 ธ.ค. ค่ำ c2 (คุณ1 511c8927 · เกณฑ์ผังก่อน): ปุ่ม 3 ปุ่มตามภาพ z20_gec — ขอบ x1051–1183 · 1200–1318 · 1336–1382 · บน y180 สูง 28
+     ห่าง 17 · ขวาเข้าจากขอบตาราง 13 · ตัวอักษรเข้ม #3e3e3e (ของเดิม px10 เทา ห่าง 8 ⇒ กว้างเกิน/เลยขวา) */
+  const ปุ่มZ = "font-['Kanit',sans-serif] text-[12px] h-[28px] px-[8px] border border-[#adb5bd] rounded-[4px] bg-white text-[#3e3e3e] cursor-not-allowed"
   const เหตุบันทึก = 'ปิดไว้ — ต้นทุนรายใบรับ/โอนไม่มีใน ZORT Open API และในกระจกของเรา (ห้ามเขียนผ่านเส้นภายในของ ZORT) · แก้ราคาซื้อตั้งต้นได้ด้วยเครื่องมือวาง Excel ข้างล่าง'
-  const ผังZORT = เหมือนZORT ? (
-    <div className="p-4 md:p-6">
+  /* 📐 20 ธ.ค. ค่ำ c2 (คุณ1 511c8927 · เกณฑ์ผังก่อน "เอาหน้าตาเหมือนก่อน"): ZORT = ตาราง 100 แถว + ช่องราคา/หน่วยทุกแถว
+     ⇒ โหมด ZORT ทำผังตาราง โดยเติมแถวด้วย **สินค้าจริง** จาก list=zortproducts (เส้นเดิมของจอรายการสินค้า · GET อ่านอย่างเดียว)
+     ⚠️ ไม่ใช่ข้อมูลชุดเดียวกับ ZORT: แถวเขาคือบรรทัดใบรับ/โอน (TF-…) ซึ่งเราไม่มี (CEO 12:52) ⇒ ช่อง "รายการ" เป็น — พร้อมเหตุ
+        · "จำนวน" = คงเหลือรอบซิงก์สินค้าล่าสุด · ช่องราคา/หน่วยว่างเหมือน ZORT และอ่านอย่างเดียว (ราคาซื้อตั้งต้นปัจจุบันอยู่ใน title)
+        · ไม่เพิ่มการบันทึกใด ๆ — ปุ่มยังปิดพร้อมเหตุเดิม · ไม่แตะ SKU ใด (แสดงอย่างเดียว)
+     เครื่องมือวาง Excel เดิม **ไม่ลบ** — ย้ายไปหลังปุ่ม "เครื่องมือวาง Excel" มุมขวาของหัวจอ กดแล้วเปิดใต้แถวปุ่ม
+     ระยะจากภาพ z20_gec (VH4738): หัวจอหมึก y82–114 · ช่องค้น y122–158 · ปุ่ม y180–208 · ตาราง x230–1395 เริ่ม y232
+        หัวตาราง 44 · แถวละ 42 · คอลัมน์เริ่ม 230/350/550/950/1051 · ช่องราคา 168×26 ขอบ #767676 ห่างบนแถว 8
+        ของเดิม (vh_gec): หัวจอ y90 · ช่องค้น y140 · ปุ่ม y212 ⇒ ยกขึ้น 8/18/32 */
+  const [zq, setZq] = useState('')
+  const [zRows, setZRows] = useState<ZRow[]>([])
+  const [zLoading, setZLoading] = useState(false)
+  const [zErr, setZErr] = useState('')
+  const [เปิดExcel, setเปิดExcel] = useState(false)
+  const loadZ = useCallback(async (qText: string) => {
+    setZLoading(true); setZErr('')
+    try {
+      const qs = new URLSearchParams({ list: 'zortproducts', limit: '100', offset: '0' })
+      if (qText.trim()) qs.set('q', qText.trim())
+      const r = await fetch(`/api/web/core?${qs}`)
+      const j = await r.json().catch(() => null)
+      if (!r.ok || !j || j.error || !Array.isArray(j.rows)) throw new Error(j?.error ?? `HTTP ${r.status}`)
+      setZRows(j.rows.map((x: Record<string, unknown>, k: number) => ({
+        key: String(x.zortId ?? `${x.sku ?? ''}-${k}`),
+        sku: x.sku == null ? '' : String(x.sku), name: String(x.name ?? ''),
+        onhand: typeof x.onhand === 'number' ? x.onhand : null,
+        buy: typeof x.purchasePrice === 'number' ? x.purchasePrice : null,
+      })))
+    } catch (e) {
+      setZErr(String(e instanceof Error ? e.message : e)); setZRows([])
+    } finally { setZLoading(false) }
+  }, [])
+  useEffect(() => { if (เหมือนZORT) void loadZ('') }, [loadZ])
+
+  const หัวZORT = เหมือนZORT ? (
+    <div className="pl-[24px] pr-[39px] pt-[16px]">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="font-['Kanit',sans-serif] text-[28px] font-medium text-[#3e3e3e] leading-[42px]">ปรับต้นทุนสินค้า</h1>
-        </div>
+        <h1 className="font-['Kanit',sans-serif] text-[28px] font-medium text-[#3e3e3e] leading-[42px]">ปรับต้นทุนสินค้า</h1>
+        <button type="button" onClick={() => setเปิดExcel((v) => !v)} aria-expanded={เปิดExcel}
+          title="เครื่องมือของเรา: แก้ราคาซื้อตั้งต้นจาก Excel หลายรายการ (ไม่ใช่ต้นทุนรายใบ)"
+          className="mt-[12px] text-[12px] text-[#337ab7] hover:underline">{เปิดExcel ? 'ปิดเครื่องมือวาง Excel' : 'เครื่องมือวาง Excel'}</button>
       </div>
-      {/* ตรวจ 13:02 P2: ช่องค้นต้องไม่หลอก — ไม่มีตารางให้กรอง ⇒ ปิดพร้อมเหตุ (ผังยังตรง ZORT) */}
-      <fieldset disabled title="ไม่มีตารางให้ค้น — ต้นทุนรายใบรับ/โอนไม่มีใน ZORT Open API และในกระจกของเรา" className="mt-[10px] max-w-[400px] opacity-70 cursor-not-allowed"><SearchRow value="" onChange={() => {}} onSubmit={() => {}} zortPlaceholder="ค้นหา" placeholder="ค้นหา" /></fieldset>
-      <div className="flex justify-end gap-2 mt-[14px] mb-[10px]">
+      <SearchRow value={zq} onChange={setZq} onSubmit={() => void loadZ(zq)} zortPlaceholder="ค้นหา" placeholder="ค้นรหัสหรือชื่อสินค้า (กด Enter)" />
+      <div className="flex justify-end gap-[17px] mr-[13px] mb-[24px]">
         <button type="button" disabled title={เหตุบันทึก} className={ปุ่มZ}>ใช้ราคาซื้อตั้งต้นทั้งหมด</button>
         <button type="button" disabled title={เหตุบันทึก} className={ปุ่มZ}>ใช้ราคาทุนสินค้าเฉลี่ย</button>
         <button type="button" disabled title={เหตุบันทึก} className={ปุ่มZ}>บันทึก</button>
       </div>
     </div>
   ) : null
+  const ตารางZORT = เหมือนZORT ? (
+    <div className="pl-[24px] pr-[39px] pb-[24px]">
+      <TableWrap แถว38={false}>
+        <table className="w-full table-fixed">
+          <thead><tr>
+            <th className={TH} style={{ width: 120 }}>รายการ</th>
+            <th className={TH} style={{ width: 200 }}>รหัสสินค้า</th>
+            <th className={TH} style={{ width: 400 }}>ชื่อสินค้า</th>
+            <th className={TH} style={{ width: 101 }}>จำนวน</th>
+            <th className={TH}>ราคา/หน่วย</th>
+          </tr></thead>
+          <tbody>
+            {zRows.map((r) => (
+              <tr key={r.key} style={{ height: 42 }}>
+                <td className={`${TD} text-[#adb5bd]`} title="เลขใบรับ/โอนรายบรรทัดไม่มีในข้อมูลของเรา (ZORT Open API ไม่ให้)">—</td>
+                <td className={TD}>{r.sku || <span className="text-[#adb5bd]">ไม่มีรหัส</span>}</td>
+                <td className={TD}>{r.name}</td>
+                <td className={TD} title="คงเหลือ (รอบซิงก์สินค้าล่าสุด)">{r.onhand === null ? '—' : r.onhand.toLocaleString('en-US')}</td>
+                <td className={TD}>
+                  <input type="text" readOnly value="" aria-label={`ราคา/หน่วย ${r.sku}`}
+                    title={`${เหตุบันทึก}${r.buy === null ? '' : ` · ราคาซื้อตั้งต้นปัจจุบัน ${r.buy.toLocaleString('en-US')}`}`}
+                    className="block w-[168px] h-[26px] px-1 border border-[#767676] bg-white text-[14px] cursor-not-allowed" />
+                </td>
+              </tr>
+            ))}
+            {!zRows.length && (
+              <tr style={{ height: 42 }}><td colSpan={5} className={`${TD} text-center text-[#868e96]`}>
+                {zLoading ? 'กำลังโหลดสินค้า…' : zErr ? `โหลดรายการสินค้าไม่สำเร็จ — ${zErr}` : 'ไม่พบสินค้า'}
+              </td></tr>
+            )}
+          </tbody>
+        </table>
+      </TableWrap>
+    </div>
+  ) : null
 
   return (
     <>
-    {ผังZORT}
-    {(
+    {หัวZORT}
+    {(!เหมือนZORT || เปิดExcel) && (
     <div className={เหมือนZORT ? 'px-4 md:px-6 pb-6 max-w-[1000px]' : 'p-4 md:p-6 max-w-[1000px]'}>
       <PageHead
         title={เหมือนZORT ? <span className="text-[16px]">แก้ราคาซื้อตั้งต้นจาก Excel (เครื่องมือของเรา — ไม่ใช่ต้นทุนรายใบ)</span> : "ปรับต้นทุนสินค้า"}
@@ -296,6 +369,7 @@ export default function ProductCostPage() {
       )}
     </div>
     )}
+    {ตารางZORT}
     </>
   )
 }
