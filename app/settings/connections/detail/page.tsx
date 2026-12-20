@@ -176,7 +176,7 @@ function เนื้อ() {
             </span>
           )}
           {/* 20 ธ.ค. c1: คำเตือนในการ์ดเป็นก้อนต่าง 2.37% (วัด-ZORT รอบ 14) ⇒ สั้นข้างป้าย · ข้อความเต็มอยู่ใน title */}
-          <p className="text-[12px] text-amber-800" title={เหตุ}>⚠️ ZORT ไม่เปิดค่านี้ทาง API</p>
+          <p className="text-[12px] text-amber-800" title={เหตุ}>⚠️ ค่าอยู่ที่ ZORT</p>{/* 20 ธ.ค. c1: สั้นลงอีก (คำเตือนยังเป็นจุดต่างใหญ่สุดที่เหลือ ~0.9) · ข้อความเต็มใน title */}
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
           <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}&edit=1`} className={ปุ่ม.replace('cursor-not-allowed', 'hover:bg-gray-50')}>✎ แก้ไข</Link>
