@@ -106,7 +106,7 @@ function เนื้อ() {
           <table className="w-full min-w-[1124px] text-[14px] text-[#3e3e3e]">
             <thead><tr className="bg-[#e9ecef] h-[36px] text-left [&>th]:font-semibold [&>th]:text-[15px]">{/* 19 ธ.ค. ภาพ ZORT: หัวตารางตัวใหญ่หนากว่า */}{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 (เหมือนแก้ไขใบเสนอราคา) */}
               <th className="w-[24px] text-center !text-[11px] text-[#868e96] !font-normal">#</th><th className="w-[77px]" aria-hidden /><th className="w-[176px] px-1">รหัส</th><th className="w-[248px] px-1">ชื่อสินค้า <span className="text-[#ff7f7f]">*</span></th>
-              <th className="w-[130px] px-1 text-right">จำนวน <span className="text-[#ff7f7f]">*</span></th><th className="w-[128px] px-1 text-right">มูลค่าต่อหน่วย <span className="text-[#ff7f7f]">*</span></th>
+              <th className="w-[130px] px-1 text-right"><span className="relative -top-[3px]">จำนวน <span className="text-[#ff7f7f]">*</span></span></th><th className="w-[128px] px-1 text-right"><span className="relative -top-[3px]">มูลค่าต่อหน่วย <span className="text-[#ff7f7f]">*</span></span></th>
               <th className="w-[139px] px-1 text-right">ส่วนลดต่อหน่วย</th><th className="w-[158px] px-1 text-right">รวม</th><th className="w-[45px]" aria-hidden />
             </tr></thead>
             <tbody>
