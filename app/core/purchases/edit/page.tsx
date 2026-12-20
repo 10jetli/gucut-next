@@ -32,7 +32,7 @@ function แถว({ ป้าย, ต้องมี, children, กว้าง
 function หัว({ รูป, children, ขวา, บน = false }: { รูป: string; children: string; ขวา?: ReactNode; บน?: boolean }) {
   return (
     <div className="flex items-center justify-between -mt-[3px] mb-[21px]">
-      <p style={{ fontFamily: "Kanit, Boon, sans-serif" }} className={`flex items-center text-[20px] font-medium text-[#3e3e3e] ${บน ? 'gap-[13px] pl-[3px]' : 'gap-[10px]'}`}>{/* 19 ธ.ค. ภาพ ZORT: หัวการ์ดบน ไอคอนขวา 3 ตัวหนังสือขวา 6 */}
+      <p style={{ fontFamily: "Kanit, Boon, sans-serif", transform: รูป === "👤" ? "translateY(-1px)" : undefined }} className={`flex items-center text-[20px] font-medium text-[#3e3e3e] ${บน ? 'gap-[13px] pl-[3px]' : 'gap-[10px]'}`}>{/* 19 ธ.ค. ภาพ ZORT: หัวการ์ดบน ไอคอนขวา 3 ตัวหนังสือขวา 6 */}
         <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center"><ไอคอนZ k={รูป} size={15} color="#4165ed" /></span>{children}{/* 9 ธ.ค.: เดิมพิมพ์อีโมจิดิบ (ขึ้นสีเข้มทึบ) ⇒ ไอคอนเส้นแบบ ZORT */}
       </p>{ขวา}
     </div>
@@ -117,7 +117,7 @@ function เนื้อ() {
                   <td className="pl-[17px]"><span className="h-[28px] px-2 inline-flex items-center border border-[#adb5bd] rounded-[3px] text-[13px] font-medium cursor-not-allowed" title={เหตุ}>เลือก</span></td>
                   <td className="px-1"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></td>
                   <td className="px-1"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full`} /></td>
-                  <td className="px-1"><span className="relative block"><input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH', { minimumFractionDigits: 2 }) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right !pr-[30px]`} /><span aria-hidden className="absolute right-[1px] top-[1px] bottom-[1px] w-[16px] border-l border-[#adb5bd] flex flex-col text-[8px] leading-none text-[#3e3e3e]"><span className="flex-1 grid place-items-center border-b border-[#adb5bd]">▲</span><span className="flex-1 grid place-items-center">▼</span></span></span></td>
+                  <td className="px-1"><span className="relative block"><input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH', { minimumFractionDigits: 2 }) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right !pr-[30px]`} /><span aria-hidden className="absolute right-[1px] top-[1px] bottom-[1px] w-[16px] border-l border-[#adb5bd] flex flex-col text-[8px] leading-none text-[#3e3e3e]"><span className="flex-1 grid place-items-center border-b border-[#adb5bd]"><span className="relative -top-[2px] text-[12px]">▲</span></span><span className="flex-1 grid place-items-center"><span className="relative -top-[2px] text-[12px]">▼</span></span></span></span></td>
                   <td className="px-1"><input disabled readOnly value={เงิน(l.price)} title={เหตุ} className={`${ช่อง} w-full text-right`} /></td>
                   <td className="px-1"><input disabled readOnly value="" placeholder="จำนวนเงิน หรือ %" title="ท่อไม่ส่งส่วนลดต่อหน่วยของใบซื้อ — ช่องว่างไม่ได้แปลว่าไม่มีส่วนลด" className={`${ช่อง} w-full text-right`} /></td>
                   <td className="px-1 text-right pr-[8px]" title="จำนวน × มูลค่าต่อหน่วย (ไม่หักส่วนลด — ท่อไม่ส่ง)">{typeof l.qty === 'number' && typeof l.price === 'number' ? เงิน(l.qty * l.price) : '—'}</td>
