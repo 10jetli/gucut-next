@@ -428,7 +428,7 @@ export default function ProductDetailPage() {
               ✅ แก้ไข/ลบ มีจอจริงแล้ว (14 ก.ย. 2569 · งานกระดาน t_mu0tx2wj) — ปุ่มส่งจริงยังปิดรอท่านประธานอนุมัติ
                  ลบกับแก้อยู่หน้าเดียวกัน เพราะต้องถาม id ของ ZORT ก่อนเหมือนกัน */}
           {/* 📐 โหมดเหมือน ZORT: ระยะหัวจอ→แถบปุ่ม 27 (วัด DOM /Product/Details 19 ต.ค. 2569: หัวจอจบ 166 ปุ่มเริ่ม 193 · ของเราเดิม 178) · ⚠️ margin ยุบรวมกับ mb ของหัวจอ (16) ⇒ ต้องใส่ 27 เต็ม ไม่ใช่ส่วนต่าง */}
-          <div className={`flex flex-wrap items-center gap-2 ${เหมือนZORT ? 'mt-[27px]' : '-mt-1'} mb-4`}>
+          <div className={`flex flex-wrap items-center ${เหมือนZORT ? 'gap-[4px] [&>*:nth-child(3)]:ml-[4px] mt-[27px]' : 'gap-2 -mt-1'} mb-4`}>
             {/* โหมดเหมือน ZORT: ไอคอนหน้าคำแบบ ZORT (ดินสอ · ถังขยะ · บวกในวง · เครื่องพิมพ์) */}
             <Link href={`/core/stock/${encodeURIComponent(sku)}/edit`}
               className={`${DETAIL_BTN} inline-flex items-center gap-1`}>
@@ -595,13 +595,13 @@ export default function ProductDetailPage() {
               )}
 
             {/* 📱 จอเล็กกว่า md: คอลัมน์รายละเอียดขึ้นบรรทัดใหม่เต็มกว้างใต้รูป — เดิมถูกบีบเหลือ 59 ข้างรูป ⇒ QR ล้นจอ (หน้า 438 · 21 ต.ค. 2569) */}
-            <div className="min-w-0 flex-1 basis-full md:basis-0">
+            <div className={`min-w-0 flex-1 basis-full md:basis-0 ${เหมือนZORT ? "md:-ml-[4px]" : ""}`}>
               <p className={เหมือนZORT ? `${ZORT_INFO_NAME} mb-2 -mt-[3px]` : 'text-[15px] font-semibold text-gray-900'}>{row.name || sku}{เหมือนZORT && typeof row.category === 'string' && row.category.trim() ? ` (${row.category.trim()})` : ''}</p>
               {/* โหมดเหมือน ZORT: ชื่อเต็มบรรทัดอยู่เหนือ [ข้อมูล | QR] — แบบ ZORT (QR เริ่มใต้ชื่อ ชื่อไม่ถูกบีบจนตกสองบรรทัด) */}
               <div className={เหมือนZORT ? 'flex flex-wrap md:flex-nowrap items-start gap-6' : ''}>
               {/* 🧭 โหมดเหมือน ZORT: ลำดับช่องตาม /Product/Details (รหัส · ราคาขาย · น้ำหนัก · ราคาซื้อ · ต้นทุนเฉลี่ย · ชุด) ด้วย order
                      ไม่ย้ายโค้ด ⇒ โหมดปกติเรียงเดิม · คอลัมน์ละ 250 ตาม ZORT · ป้าย/ค่าใช้ค่ากลาง ZORT_INFO_* */}
-              <div className={เหมือนZORT ? 'grid grid-cols-[292px_220px] gap-y-[13px] mt-4' : 'grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-4 mt-4 max-w-[640px]'}>{/* 7 ธ.ค. ภาพคู่: คอลัมน์ที่สองเริ่ม +286 (เดิมกล่องหดตามเนื้อหา ป้ายชนกัน) */}
+              <div className={เหมือนZORT ? 'grid grid-cols-[288px_220px] gap-y-[13px] mt-4' : 'grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-4 mt-4 max-w-[640px]'}>{/* 7 ธ.ค. ภาพคู่: คอลัมน์ที่สองเริ่ม +286 (เดิมกล่องหดตามเนื้อหา ป้ายชนกัน) */}
                 <div className={`${เหมือนZORT ? 'order-1' : ''}`}>
                   <p className={ป้าย}>รหัสสินค้า</p>
                   <p className={ค่า}>{row.sku}</p>
@@ -713,7 +713,7 @@ export default function ProductDetailPage() {
           <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-stretch [&>*]:min-w-0 lg:[&>*]:min-h-[428px]' : ''}>
           <Card className={เหมือนZORT ? "mt-[30px]" : "mt-4"}>
             <div className="flex flex-wrap items-center gap-3 mb-2">
-              {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="↗">ยอดขาย</ZortCardTitle></div> : <p className="text-[15px] font-semibold text-gray-900 mr-auto">ยอดขาย</p>}
+              {เหมือนZORT ? <div className="mr-auto relative -top-[8px]">{/* ภาพ ZORT pd_z: หัวการ์ดอยู่สูงกว่าเรา 8px */}<ZortCardTitle รูป="↗">ยอดขาย</ZortCardTitle></div> : <p className="text-[15px] font-semibold text-gray-900 mr-auto">ยอดขาย</p>}
               {/* ZORT มี 3 แบบ: ยอดขาย · จำนวนที่ขายได้ · **กำไรจากการขาย**
                   ⇒ กำไรทำไม่ได้ เพราะต้องใช้ต้นทุนเฉลี่ย**รายตัว** ซึ่งเรามีแค่ระดับหมวด */}
               <select
@@ -788,7 +788,7 @@ export default function ProductDetailPage() {
                  แต่การ์ดที่บอกว่าทำไมว่าง คือการรายงานความจริง */}
           <Card className={เหมือนZORT ? "mt-[30px]" : "mt-4"}>
             {เหมือนZORT
-              ? <div className="flex items-center justify-between mb-2"><ZortCardTitle รูป="▦">จำนวนสินค้าคงเหลือ รายคลัง</ZortCardTitle>
+              ? <div className="flex items-center justify-between mb-2"><div className="relative -top-[5px]"><ZortCardTitle รูป="▦">จำนวนสินค้าคงเหลือ รายคลัง</ZortCardTitle></div>
                   <button type="button" disabled title="ยังไม่มีข้อมูลแยกรายคลัง" className="h-[28px] px-2 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed">รายละเอียด</button></div>
               : <p className="text-[15px] font-semibold text-gray-900 mb-2">จำนวนสินค้าคงเหลือ รายคลัง</p>}
             {/* โหมด ZORT: บรรทัดเดียว 'ยังไม่มีข้อมูลแยกรายคลัง' (เห็นเสมอ) · เหตุยาว + ปุ่มตรวจซ้ำ หลัง ⓘ */}
@@ -828,7 +828,7 @@ export default function ProductDetailPage() {
           <Card padded={false} className={เหมือนZORT ? 'mt-[30px] mb-[33px]' : 'mt-4'}>{/* 18 ธ.ค. ภาพ ZORT โหลดครบ: การ์ดห่างการ์ดกราฟ 30 · หัว H2 Kanit 20 · ป้ายตัวกรอง Boon 16/500 */}
             <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${เหมือนZORT ? 'px-5 pt-[24px] pb-[20px]' : 'px-4 md:px-5 pt-4 pb-2'}`}>
               {เหมือนZORT
-                ? <div className="mr-auto"><ZortCardTitle รูป="▤">รายงาน</ZortCardTitle></div>
+                ? <div className="mr-auto relative -top-[5px]"><ZortCardTitle รูป="▤">รายงาน</ZortCardTitle></div>
                 : <p className="text-[15px] font-semibold text-gray-900 mr-auto">รายงาน</p>}
 
               <label className={ป้ายกรอง}>การแสดงผล</label>
