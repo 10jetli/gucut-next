@@ -592,7 +592,7 @@ function DetailInner() {
             </div>
 
             {/* บล็อกยอดรวมชิดขวา — แถวสุดท้ายพื้นเทาเน้น เหมือน ZORT */}
-            <div className="flex flex-wrap gap-6 px-4 py-4">
+            <div className={`flex flex-wrap gap-6 px-4 ${เหมือนZORT ? 'pt-4 pb-[20px]' : 'py-4'}`}>{/* 20 ธ.ค. c3 sd_z: กล่องมูลค่ารวม→ขอบล่างการ์ด 20 (เรา 16) · กล่องสูง 53 (เรา 52) */}
               <div className="min-w-[200px] flex-1">
                 <p className="text-[12.5px] text-gray-500">หมายเหตุ</p>
                 {/* ท่อยังไม่ส่งหมายเหตุของใบ (ZORT มี) ⇒ ขีด = ไม่รู้ ไม่ใช่ไม่มี */}
