@@ -686,9 +686,9 @@ function Inner() {
                   </div>
                 ))}
               </section>
-              <section className={`${DL_CARD} mt-[30px] pb-[21px] pl-[50px]`}>{/* 6 ธ.ค.: สูง 132 ตาม ZORT */}
-                <div className="flex items-center gap-3 mb-3 min-h-[32px]">
-                  <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[6px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="⇄" size={17} color="#4165ed" /></span>
+              <section className={`${DL_CARD} mt-[30px] pb-[21px] px-[50px]`}>{/* 6 ธ.ค.: สูง 132 ตาม ZORT · 📏 20 ธ.ค. bdi_z2: กล่องโอนจบขวา 1344 = เว้นขวา 50 เท่าซ้าย */}
+                <div className="relative -top-[4px] flex items-center gap-3 mb-3 min-h-[32px]">{/* bdi_z2: หัวการ์ดสูงกว่าเรา 4 · ชิดไอคอน 5 */}
+                  <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[1px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="⇄" size={17} color="#4165ed" /></span>
                   <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">การโอนสินค้า</h2>
                 </div>
                 <div className={`flex items-center font-['Boon',sans-serif] ${เหมือนZORT ? 'gap-[17px] text-[16px] relative top-[5px] -mb-[2px]' : 'gap-3 text-[14px]'}`}>
@@ -696,9 +696,10 @@ function Inner() {
                   {d.warehouse && <span>{เหมือนZORT ? 'โอนเข้า' : 'คลัง/สาขา'} <span className="text-[#337ab7]">{ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[d.warehouse] ? ชื่อคลัง.names[d.warehouse] : d.warehouse}</span></span>}
                 </div>
                 {/* กล่องประวัติการโอน (ZORT: โอนสินค้าแล้ว · โอนเข้า : คลัง (วันที่)) — ท่อไม่ส่งวันที่โอน ⇒ — */}
-                <div className="mt-[17px] border border-[#1fd6a3] border-l-[4px] rounded-[6px] pl-[13px] pr-[13px] pt-[10px] pb-[12px] font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]">
+                <div className="mt-[19px] border border-[#1fd6a3] border-l-[4px] rounded-[6px] pl-[13px] pr-[13px] pt-[10px] pb-[11px] font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]">
                   <p className="font-['Kanit',sans-serif] font-medium mb-[9px]">{d.status === 'Success' ? 'โอนสินค้าแล้ว' : 'การโอน'}</p>
-                  <div className="bg-[#e9ecef] h-[52px] px-2 flex items-center">โอนเข้า : {d.warehouse ? (ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[d.warehouse] ? ชื่อคลัง.names[d.warehouse] : d.warehouse) : '—'} (<span className="text-gray-300 cursor-help" title="ท่อไม่ส่งวันที่โอนสินค้า">—</span>)</div>
+                  <div className="bg-[#e9ecef] h-[52px] px-2 flex items-center font-['Kanit',sans-serif]">โอนเข้า : {d.warehouse ? (ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[d.warehouse] ? ชื่อคลัง.names[d.warehouse] : d.warehouse) : '—'} (<span className="text-gray-300 cursor-help" title="ท่อไม่ส่งวันที่โอนสินค้า">—</span>){/* bdi_z2: ปุ่ม "พิมพ์" 50×28 ชิดขวาแถบ · พิมพ์ใบโอนของ ZORT = ยังไม่มี ⇒ จาง กดไม่ได้ */}
+                    <span title="ยังทำไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบโอนสินค้าของใบนี้" className="ml-auto mr-px inline-flex items-center h-[28px] px-[11px] text-[13px] text-[#adb5bd] bg-white border border-[#adb5bd] rounded cursor-not-allowed">พิมพ์</span></div>
                 </div>
               </section>
               <div className="mt-3">{ยังขาดจากZORT}</div>
