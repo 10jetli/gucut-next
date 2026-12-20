@@ -160,7 +160,7 @@ function เนื้อ() {
             </tr></thead>
             <tbody>
               {บรรทัด.map((l, i) => (
-                <tr key={i} className="align-top h-[73px] [&>td]:pt-[10px] even:bg-[#f8f9fa]">{/* DOM ZORT: แถวห่าง 73 (หน่วยใต้ช่องจำนวน) */}
+                <tr key={i} className={`align-top h-[73px] even:bg-[#f8f9fa] ${เหมือนZORT ? "[&>td]:pt-[7px]" : "[&>td]:pt-[10px]"}`}>{/* DOM ZORT: แถวห่าง 73 (หน่วยใต้ช่องจำนวน) */}
                   <td className={`text-center !pt-[18px] text-[12px] ${เหมือนZORT ? 'text-[#868e96]' : 'text-[#4165ed]'}`}>{i + 1}</td>
                   <td className={`pl-[17px] ${เหมือนZORT ? '!pt-[21px]' : ''}`}><span className="h-[30px] px-[7px] inline-flex items-center border border-[#868e96] rounded-[3px] text-[14px] cursor-not-allowed" title={เหตุ}>เลือก</span></td>
                   <td className="px-1"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></td>
