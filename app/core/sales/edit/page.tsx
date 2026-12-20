@@ -217,7 +217,7 @@ function เนื้อ() {
           ))}
           <แถว เยื้อง={16} ป้าย="ที่อยู่/จัดส่ง" สูง={186}>
             <textarea disabled readOnly value={ค(ct?.recipient?.address)} title={เหตุค} className="w-full max-w-[315px] h-[130px] border border-[#adb5bd] rounded-[4px] bg-white px-3 py-[2px] text-[14px] leading-[40px] cursor-not-allowed" />
-            <span className="mt-[10px] h-[28px] w-[160px] inline-flex items-center justify-center border border-[#adb5bd] rounded-[4px] text-[13px] text-[#3e3e3e] cursor-not-allowed" title={เหตุ}>ตรวจสอบที่อยู่</span>
+            <span className={`${เหมือนZORT ? 'mt-[6px] w-[149px]' : 'mt-[10px] w-[160px]'} h-[28px] inline-flex items-center justify-center border border-[#adb5bd] rounded-[4px] text-[13px] text-[#3e3e3e] cursor-not-allowed`} title={เหตุ}>ตรวจสอบที่อยู่</span>{/* ภาพ ZORT se_z: ปุ่มกว้าง 149 ห่างช่องที่อยู่ 14 (เดิม 160 / 18) */}
           </แถว>
         </div>
         <div>
