@@ -742,7 +742,7 @@ function DetailInner() {
                 </div>
               </Card>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-[6px] min-h-[328px]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-[6px] min-h-[318px]">{/* 20 ธ.ค. c3 พิกัด sd_z: การ์ดชำระ ZORT สูง 318 · ของเรา 328 เพราะ min-h เดิม (เนื้อจริง ~320: คอลัมน์ขวากล่องล่างจบ 304 + py-4) ⇒ min-h 318 */}
               {/* 11 ธ.ค. zrows ZORT: เนื้อคอลัมน์ซ้าย x280–768 (เยื้อง 50) · ขวา x858–1346 · ป้าย 16px สูง 32 · แถว/กล่องห่างกัน 20 */}
               <div className="pl-[50px] pr-[45px] py-4">
                 <ZortCardTitle รูป="฿">การชำระเงิน</ZortCardTitle>
