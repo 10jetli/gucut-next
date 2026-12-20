@@ -888,13 +888,13 @@ export default function ProductDetailPage() {
               <table className="w-full min-w-[860px]">
                 <thead className="bg-white border-b border-gray-200">
                   <tr>
-                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[196px]' : ''}`}>วันที่</th>
-                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[161px]' : ''}`}>ประเภท</th>
-                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[108px]' : ''}`}>สถานะ</th>
-                    <th className={TH_KANIT}>รายการ</th>
-                    <th className={THR_KANIT}>จำนวน</th>
-                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[93px]' : ''}`}>จาก</th>
-                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[93px]' : ''}`}>ไป</th>
+                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[118px]' : ''}`}>วันที่</th>
+                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[224px]' : ''}`}>ประเภท</th>
+                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[103px]' : ''}`}>สถานะ</th>
+                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[253px]' : ''}`}>รายการ</th>
+                    <th className={`${THR_KANIT} ${เหมือนZORT ? 'w-[84px]' : ''}`}>จำนวน</th>
+                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[115px]' : ''}`}>จาก</th>
+                    <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[139px]' : ''}`}>ไป</th>
                     <th className={`${THR_KANIT} ${เหมือนZORT ? 'w-[129px]' : ''}`}>คงเหลือ</th>
                   </tr>
                 </thead>
