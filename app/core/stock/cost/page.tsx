@@ -230,9 +230,11 @@ export default function ProductCostPage() {
             {zRows.map((r) => (
               <tr key={r.key} style={{ height: 42 }}>
                 <td className={`${TD} text-[#adb5bd]`} title="เลขใบรับ/โอนรายบรรทัดไม่มีในข้อมูลของเรา (ZORT Open API ไม่ให้)">—</td>
-                <td className={TD}>{r.sku || <span className="text-[#adb5bd]">ไม่มีรหัส</span>}</td>
-                <td className={TD}>{r.name}</td>
-                <td className={TD} title="คงเหลือ (รอบซิงก์สินค้าล่าสุด)">{r.onhand === null ? '—' : r.onhand.toLocaleString('en-US')}</td>
+                {/* 20 ธ.ค. ค่ำ c2 (วัด1 round39 สูงต่าง 949): ชื่อยาวตัดเป็น 2 บรรทัด ⇒ แถว 56–62 แทน 42 · ZORT ทุกแถว 42
+                    ⇒ บรรทัดเดียว ตัดท้ายด้วย … ชื่อเต็มอยู่ใน title (ไม่ทิ้งข้อมูล) */}
+                <td className={`${TD} whitespace-nowrap overflow-hidden text-ellipsis`} title={r.sku}>{r.sku || <span className="text-[#adb5bd]">ไม่มีรหัส</span>}</td>
+                <td className={`${TD} whitespace-nowrap overflow-hidden text-ellipsis`} title={r.name}>{r.name}</td>
+                <td className={`${TD} whitespace-nowrap`} title="คงเหลือ (รอบซิงก์สินค้าล่าสุด)">{r.onhand === null ? '—' : r.onhand.toLocaleString('en-US')}</td>
                 <td className={TD}>
                   <input type="text" readOnly value="" aria-label={`ราคา/หน่วย ${r.sku}`}
                     title={`${เหตุบันทึก}${r.buy === null ? '' : ` · ราคาซื้อตั้งต้นปัจจุบัน ${r.buy.toLocaleString('en-US')}`}`}
