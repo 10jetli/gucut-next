@@ -121,9 +121,10 @@ function เนื้อ() {
         {/* ตรวจ 07:06 P3: คำเตือนไม่พบ/อ่านไม่ได้อยู่บนสุด (หน้ายาวเกือบ 2,500px ใต้ปุ่มบันทึกไม่มีใครเห็น) */}
         {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
         {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}
-        <div className="mt-[11px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">({Zn})</div>{/* 11 ธ.ค. สไตล์สด ZORT /Integration/Edit: แถบชื่อ Kanit 20/500 · หมายเหตุ Boon 16/400 #ff8181 · หัวข้อ Kanit 30/500 */}
-        <p className="mt-[22px] rounded-[6px] bg-[#fff4e5] px-[20px] py-[16px] text-[16px] text-[#ff8181]">หมายเหตุ : —</p>
-        <p className="mt-[19px] font-['Kanit',sans-serif] text-[30px] leading-[30px] font-medium text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
+        <div className="mt-[13px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">({Zn})</div>{/* 11 ธ.ค. สไตล์สด ZORT /Integration/Edit: แถบชื่อ Kanit 20/500 · หมายเหตุ Boon 16/400 #ff8181 · หัวข้อ Kanit 30/500 */}
+        {/* 20 ธ.ค. พิกัดภาพ ZORT 20261206/ie.png ↔ ของจริง obot/live/ie.png: แถบชื่อ ZORT 129–175 (เรา 127) · หมายเหตุ ZORT 196–249 สูง 53 (เรา 195–251 สูง 56) · หัวข้อคงที่ */}
+        <p className="mt-[21px] rounded-[6px] bg-[#fff4e5] px-[20px] pt-[15px] pb-[14px] leading-[24px] text-[16px] text-[#ff8181]">หมายเหตุ : —</p>
+        <p className="mt-[21px] font-['Kanit',sans-serif] text-[30px] leading-[30px] font-medium text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
         <div className="relative mt-[27px] bg-white rounded-[6px] px-[31px] pt-[21px] pb-[24px] min-h-[363px]">{/* ช่องภาพประกอบด้านขวาแบบ ZORT (400×250 ฟ้าอ่อน · ไม่ใช้ภาพของ ZORT) */}<div aria-hidden className="hidden xl:block absolute left-[598px] top-[21px] w-[400px] h-[250px] bg-[#ebf6ff]" />{หัวการ์ด('รายการสินค้าอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดสินค้า, 'p')}</div></div>
         <div className="mt-[20px] bg-white rounded-[6px] px-[31px] pt-[22px] pb-[34px] min-h-[1447px]">{หัวการ์ด('รายการขายอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดขาย, 's')}</div></div>
         <div className="mt-[20px] bg-white rounded-[6px] h-[41px]" />
