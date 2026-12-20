@@ -441,7 +441,8 @@ function DetailInner() {
 
           {/* การ์ดคู่: ข้อมูล / ลูกค้า
               📐 โหมดเหมือน ZORT (วัด 19 ต.ค. 2569): ZORT เป็น **การ์ดเดียว** กว้างเต็ม ข้อมูลซ้าย ลูกค้าขวา ⇒ พื้นขาวที่กล่องนอก · ไม่มีช่องคั่น */}
-          <div className={`grid grid-cols-1 md:grid-cols-2 ${เหมือนZORT ? 'gap-0 bg-white rounded-[6px] py-2 min-h-[246px] !mt-[32px]' : 'gap-4'}`}>
+          <div className={`grid grid-cols-1 md:grid-cols-2 ${เหมือนZORT ? 'gap-0 bg-white rounded-[6px] pt-[33px] pb-2 min-h-[246px] !mt-[32px]' : 'gap-4'}`}>
+            {/* 20 ธ.ค. c3 ผังก่อนข้อมูล: ZORT sd_z มีแถวป้ายเหนือหัว ข้อมูล/ลูกค้า (ป้ายของ ZORT ไม่ใช้) ⇒ หัวลง 25 (ZORT หัว y445 · เรา 420) · เว้นที่ว่างไว้ ไม่ใส่ป้ายเดา */}
             {/* 📏 หัว ข้อมูล/ลูกค้า: ZORT วงไอคอนห่างขอบการ์ด 54 / 553 · ของเรา 20 / 533 (DOM+ภาพ /Sell/Details 21 ต.ค. 2569) */}
             <Card title="ข้อมูล" icon="📄" หัวเยื้อง={54}>
               <div className={เหมือนZORT ? 'px-5 py-3' : 'px-4 py-3'}>
