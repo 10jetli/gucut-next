@@ -125,8 +125,8 @@ function เนื้อ() {
         {/* 20 ธ.ค. พิกัดภาพ ZORT 20261206/ie.png ↔ ของจริง obot/live/ie.png: แถบชื่อ ZORT 129–175 (เรา 127) · หมายเหตุ ZORT 196–249 สูง 53 (เรา 195–251 สูง 56) · หัวข้อคงที่ */}
         <p className="mt-[21px] rounded-[6px] bg-[#fff4e5] px-[20px] pt-[15px] pb-[14px] leading-[24px] text-[16px] text-[#ff8181]">หมายเหตุ : —</p>
         <p className="mt-[21px] font-['Kanit',sans-serif] text-[30px] leading-[30px] font-medium text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
-        <div className="relative mt-[27px] bg-white rounded-[6px] px-[31px] pt-[21px] pb-[24px] min-h-[363px]">{/* ช่องภาพประกอบด้านขวาแบบ ZORT (400×250 ฟ้าอ่อน · ไม่ใช้ภาพของ ZORT) */}<div aria-hidden className="hidden xl:block absolute left-[598px] top-[21px] w-[400px] h-[250px] bg-[#ebf6ff]" />{หัวการ์ด('รายการสินค้าอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดสินค้า, 'p')}</div></div>
-        <div className="mt-[20px] bg-white rounded-[6px] px-[31px] pt-[22px] pb-[34px] min-h-[1447px]">{หัวการ์ด('รายการขายอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดขาย, 's')}</div></div>
+        <div className="relative mt-[28px] bg-white rounded-[6px] px-[31px] pt-[21px] pb-[22px] min-h-[363px]">{/* ช่องภาพประกอบด้านขวาแบบ ZORT (400×250 ฟ้าอ่อน · ไม่ใช้ภาพของ ZORT) */}<div aria-hidden className="hidden xl:block absolute left-[598px] top-[21px] w-[400px] h-[250px] bg-[#ebf6ff]" />{หัวการ์ด('รายการสินค้าอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดสินค้า, 'p')}</div></div>
+        <div className="mt-[20px] bg-white rounded-[6px] px-[31px] pt-[22px] pb-[34px] min-h-[1441px]">{หัวการ์ด('รายการขายอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดขาย, 's')}</div></div>
         <div className="mt-[20px] bg-white rounded-[6px] h-[41px]" />
         <button type="button" disabled title={เหตุ} className="mt-[20px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
       </div>
