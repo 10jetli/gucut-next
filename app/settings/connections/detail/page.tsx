@@ -232,10 +232,10 @@ function เนื้อ() {
           <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}><ไอคอนZ k="🗑" size={16} color="#3e3e3e" />ลบ</span>
         </div>
         <div className="mt-[25px] bg-white rounded-[6px]">
-          <div className="flex gap-[35px] px-[20px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">
-            <span className="pb-[10px] border-b-[3px] border-[#4165ed] text-[#4165ed] -mb-px">ทั่วไป</span>
+          <div className="flex gap-[2px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">
+            <span className="px-[16px] pb-[10px] border-b-[3px] border-[#4165ed] text-[#4165ed] -mb-px">ทั่วไป</span>
             {['ใบเสร็จรับเงินและรายจ่าย', 'ใบแจ้งหนี้และบันทึกรายจ่าย', 'รายการถูก Masking ข้อมูล', 'การส่งข้อมูล'].map((t) => (
-              <span key={t} title={เหตุ} className="pb-[12px] text-[#adb5bd] cursor-not-allowed">{t}</span>
+              <span key={t} title={เหตุ} className="px-[16px] pb-[12px] text-[#adb5bd] cursor-not-allowed">{t}</span>
             ))}
           </div>
           <div className="px-[20px] pt-[16px] pb-[22px] space-y-[32px]">
