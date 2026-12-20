@@ -30,7 +30,7 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
   )
   return (
     <div className="pt-[22px] pl-[24px] pr-[24px] pb-[55px]" title={เหตุ}>
-      <Link href="/core/settings-users" className="inline-flex items-center gap-1 font-[Kanit,sans-serif] text-[14px] text-[#337ab7] hover:underline">‹ ผู้ใช้งาน</Link>
+      <Link href="/core/settings-users" className="inline-flex items-center gap-1 font-[Kanit,sans-serif] text-[15px] text-[#337ab7] hover:underline">‹ ผู้ใช้งาน</Link>
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">ผู้ใช้งาน</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
