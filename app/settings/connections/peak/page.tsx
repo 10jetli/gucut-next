@@ -40,12 +40,13 @@ export default function PeakSettings() {
           <p className="px-[20px] py-10 text-[13px] text-[#868e96]">แท็บ{เปิด}ของ ZORT — —  ({เหตุ})</p>
         ) : (
           <div className="px-[20px] pt-[16px] pb-[22px] space-y-[29px]">
+            {/* 20 ธ.ค. ภาพ ZORT ea_z: หัวข้อในการ์ด = Kanit 20/400 (หมึกกว้าง 264 สูง 20 · ทดลองวาดเทียบ: Kanit20/400 ต่าง 692 จุด · Boon22/500 เดิม 2247) · บรรทัด 30 + ล่าง 13 = สูงเท่าเดิม 43 หมึกเริ่ม y242 เท่าเดิม */}
             <div>
-              <p className="text-[22px] font-medium text-[#3e3e3e] mb-[10px]">การอัพเดทข้อมูลเอกสารอัตโนมัติ</p>
+              <p className="font-[Kanit,sans-serif] text-[20px] leading-[30px] font-normal text-[#3e3e3e] mb-[13px]">การอัพเดทข้อมูลเอกสารอัตโนมัติ</p>
               {['ไม่มีการอัพเดท', 'อัพเดทข้อมูลรายวันไป PEAK', 'อัพเดทข้อมูลรายเดือนไป PEAK', 'อัพเดทข้อมูลรายชั่วโมงไป PEAK'].map((t) => <วิทยุ key={t} ป้าย={t} />)}
             </div>
             <div>
-              <p className="text-[22px] font-medium text-[#3e3e3e] mb-[10px]">กำหนดหมายเลขรายการโดย</p>
+              <p className="font-[Kanit,sans-serif] text-[20px] leading-[30px] font-normal text-[#3e3e3e] mb-[13px]">กำหนดหมายเลขรายการโดย</p>
               {['ZORT', 'PEAK'].map((t) => <วิทยุ key={t} ป้าย={t} />)}
             </div>
             <button type="button" disabled title={เหตุ} className="!mt-[24px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
