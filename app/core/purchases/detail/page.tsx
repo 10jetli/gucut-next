@@ -601,7 +601,7 @@ function Inner() {
                   </thead>
                   <tbody>
                     {d.lines.map((l, i) => (
-                      <tr key={`${l.sku ?? i}-${l.line ?? i}`} className={`border-b border-gray-100 last:border-0 ${เหมือนZORT ? '[&>td]:py-[10px]' : ''}`}>
+                      <tr key={`${l.sku ?? i}-${l.line ?? i}`} className={`border-b border-gray-100 last:border-0 ${เหมือนZORT ? '[&>td]:py-[10px] [&>td]:align-top' : ''}`}>
                         <td className={TD_NO}>{l.line ?? i + 1}</td>
                         <td className={เหมือนZORT ? 'py-1 pr-2 text-[14px]' : 'py-1 pr-2 font-mono text-[12.5px]'}>
                           {/* เลขรหัสสินค้าเข้าจอสินค้าได้ — แบบแผน "ทุกตัวระบุตัวตนต้องกดได้" */}
@@ -614,7 +614,7 @@ function Inner() {
                           <span className="flex items-start gap-[10px]">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={pickImage(imgOf(l.sku), null, 128, false) as string} alt="" loading="lazy" className="w-[50px] h-[50px] object-cover bg-white shrink-0" />
-                            <span className="pt-[8px]">{l.name ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.name}</Link> : '—'}</span>
+                            <span>{l.name ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.name}</Link> : '—'}</span>
                           </span>
                         ) : เหมือนZORT && l.sku && l.name ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.name}</Link> : (l.name || '—')}</td>
                         {/* หน่วยจากท่อ lines[].unit — ไม่ใช่สตริงหรือว่าง = ไม่รู้ ⇒ ไม่เดาหน่วย · ZORT ขึ้น '1 PCS' */}
