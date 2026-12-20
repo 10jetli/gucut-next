@@ -223,13 +223,13 @@ function เนื้อ() {
           {ผิด && <p className="text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}{/* 18 ธ.ค. ย้ายขึ้นแถวหัว: เห็นเสมอเหมือนเดิม แต่ไม่ดันผังหน้าลง */}
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
-          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการขาย{ลูกศรลง}</span>
-          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการซื้อ{ลูกศรลง}</span>
+          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการขาย{ลูกศรลง}</span>
+          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการซื้อ{ลูกศรลง}</span>
           {/* ตรวจ 06:34 P2: หน้าแก้ไขมีเฉพาะ PEAK (หน้านั้นเขียน PEAK ตายตัว) ⇒ บัญชีอื่นกดไม่ได้ */}
           {(ชื่อ || 'PEAK') === 'PEAK'
-            ? <Link href="/settings/connections/peak" className={`${ปุ่ม} hover:bg-gray-50`}>✎ แก้ไข</Link>
-            : <span title="หน้าแก้ไขของการเชื่อมต่อนี้ยังไม่มี — แก้ที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}>✎ แก้ไข</span>}
-          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}>🗑 ลบ</span>
+            ? <Link href="/settings/connections/peak" className={`${ปุ่ม} hover:bg-gray-50`}><ไอคอนZ k="✎" size={16} color="#3e3e3e" />แก้ไข</Link>
+            : <span title="หน้าแก้ไขของการเชื่อมต่อนี้ยังไม่มี — แก้ที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}><ไอคอนZ k="✎" size={16} color="#3e3e3e" />แก้ไข</span>}
+          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}><ไอคอนZ k="🗑" size={16} color="#3e3e3e" />ลบ</span>
         </div>
         <div className="mt-[25px] bg-white rounded-[6px]">
           <div className="flex gap-[35px] px-[20px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">
