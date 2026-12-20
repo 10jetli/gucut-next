@@ -170,9 +170,9 @@ function เนื้อ() {
           <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">{ป้ายชื่อ}</h1>
           {/* 20 ธ.ค. c1: ZORT วางป้าย LINE Official Account ข้างหัว (dpm_z2 x360 y115) แบบเดียวกับหน้าแก้ไข · คำเตือนย้ายลงการ์ดใต้ช่องที่ไม่รู้ค่า (ก้อนต่าง 1.38%) */}
           {/line/i.test(ชื่อ) && (
-            <span className="inline-flex items-center gap-[5px] ml-[4px]" aria-label="LINE Official Account">
-              <span className="w-[28px] h-[28px] rounded-[7px] bg-[#06c755] text-white text-[18px] leading-[28px] text-center font-bold">L</span>
-              <span className="text-[9px] leading-[10px] font-semibold text-[#06c755]">LINE<br />Official<br />Account</span>
+            <span className="relative top-[4px] inline-flex items-center gap-[8px] ml-[4px]" aria-label="LINE Official Account">{/* 20 ธ.ค. c1: รูปโล่วาดเอง 26×30 ที่ x360 y116 สี #23af14 · ข้อความเริ่ม x394 ระยะบรรทัด 9 ตามภาพ dpm_z2 (ไม่ใช้รูปของ ZORT) */}
+              <svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M13 0C20 0 26 1.5 26 3.5V17C26 23.5 19.5 27.5 13 30 6.5 27.5 0 23.5 0 17V3.5C0 1.5 6 0 13 0Z" fill="#23af14" /><path d="M9 7h3.5v10H18v3H9z" fill="#fff" /></svg>
+              <span className="text-[9px] leading-[9px] font-bold text-[#23af14]">LINE<br />Official<br />Account</span>
             </span>
           )}
           {/* 20 ธ.ค. c1: คำเตือนในการ์ดเป็นก้อนต่าง 2.37% (วัด-ZORT รอบ 14) ⇒ สั้นข้างป้าย · ข้อความเต็มอยู่ใน title */}
