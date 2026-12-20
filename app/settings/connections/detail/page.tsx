@@ -290,7 +290,6 @@ function เนื้อ() {
           </div>
         ))}
       </div>
-      <div aria-hidden className="mt-[30px] bg-white rounded-[6px] h-[41px]" />{/* แถบว่างท้ายการ์ดแบบ ZORT */}
       {/* ⓘ ของเราเอง — คนละความหมายกับการ์ดของ ZORT ข้างบน */}
       {c && (
         <div className="zort-note mt-[20px] bg-white rounded-[6px] px-[20px] py-[14px] text-[13px] text-[#3e3e3e]">
