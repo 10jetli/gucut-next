@@ -803,7 +803,8 @@ export default function DashboardPage() {
                 </p>
               </div>
             )}
-          <div className="flex items-center justify-between gap-2 mt-2">
+          {/* 📐 20 ธ.ค. VH1670: โหมด ZORT ไม่มีระยะ mt-2 ⇒ ไอคอนกราฟขึ้นมาที่ y~764 (ZORT 762) · การ์ดยอดขายสูง 428 เท่าภาพ 01.png (เดิม 430) */}
+          <div className={`flex items-center justify-between gap-2 ${เหมือนZORT ? '' : 'mt-2'}`}>
             <div className="flex items-center gap-1">
               {([['line', '📈'], ['bar', '📊']] as const).map(([k, icon]) => (
                 <button key={k} type="button" onClick={() => setTrendKind(k)} aria-pressed={trendKind === k}
