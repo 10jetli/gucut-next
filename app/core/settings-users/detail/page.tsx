@@ -57,8 +57,8 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
         </div>
         <div className="mt-[22px] max-w-[656px] border-t border-[#e9ecef]" />
         <p className="flex items-center gap-[7px] mt-[22px] mb-[9px] font-[Kanit,sans-serif] text-[20px] font-medium text-[#333333]">
-          <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">▤</span>
-          คำนำหน้ารายการ <span className="text-[#337ab7] font-medium cursor-not-allowed" title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">แก้ไข</span>
+          <span aria-hidden className="relative top-[2px] ml-[4px] mr-[5px] w-[27px] h-[27px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">▤</span>
+          คำนำหน้ารายการ <span className="-ml-[2px] text-[#337ab7] font-medium cursor-not-allowed" title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">แก้ไข</span>
         </p>
         {['คำนำหน้ารายการขาย', 'คำนำหน้ารายการซื้อ', 'คำนำหน้าใบเสนอราคา', 'คำนำหน้ารายการโอน'].map((t) => (
           <div key={t} className="flex items-center h-[46.67px]"><span className={ป้ายหนา}>{t}</span><span className={ค่า} title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">—</span></div>
