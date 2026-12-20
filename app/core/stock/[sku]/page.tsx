@@ -899,7 +899,11 @@ export default function ProductDetailPage() {
                   {cardLoading && แถวที่เห็น.length === 0 && (
                     <EmptyState cols={8} icon="⏳" title="กำลังดึงความเคลื่อนไหว…" detail="" />
                   )}
-                  {!cardLoading && แถวที่เห็น.length === 0 && (
+                  {เหมือนZORT && !cardLoading && !cardErr && card && แถวที่เห็น.length === 0 && (
+                    /* ZORT ตารางว่าง = บรรทัดเดียว "ไม่มีข้อมูล" สูงราว 82 */
+                    <tr><td colSpan={8} className="h-[82px] text-center text-[14px] text-[#3e3e3e]" title='ไม่มีความเคลื่อนไหวของรหัสนี้ในตัวกรองที่เลือก — ลองเปลี่ยนตัวกรอง "การแสดงผล" เป็น "การเคลื่อนไหว"'>ไม่มีข้อมูล</td></tr>
+                  )}
+                  {!(เหมือนZORT && !cardErr && card) && !cardLoading && แถวที่เห็น.length === 0 && (
                     <EmptyState
                       cols={8}
                       icon={cardErr ? '⚠️' : '📋'}
@@ -1007,7 +1011,7 @@ export default function ProductDetailPage() {
             )}
             {เหมือนZORT && (
               <div className="flex flex-wrap items-center gap-2 px-5 pt-[20px] pb-[23px]">{/* ZORT: กล่องเลขหน้า ซ้าย · ปุ่ม Download Excel + Export Stock Card ขวา (Kanit 12 สูง 28) */}
-                <span className="mr-auto inline-grid place-items-center w-[28px] h-[28px] rounded border border-[#ced4da] bg-[#e9ecef] text-[12px] text-[#3e3e3e]">1</span>
+                <span className={`${แถวที่เห็น.length === 0 ? 'invisible' : ''} mr-auto inline-grid place-items-center w-[28px] h-[28px] rounded border border-[#ced4da] bg-[#e9ecef] text-[12px] text-[#3e3e3e]`}>1</span>
                 <button type="button" disabled={แถวที่เห็น.length === 0}
                   onClick={() => downloadCsv({
                     filename: exportFilename(`ความเคลื่อนไหว-${sku}`, card?.kinds?.find((k) => k.key === cardKind)?.label),
