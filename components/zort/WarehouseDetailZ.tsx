@@ -134,18 +134,20 @@ export function WarehouseMovesZ({ code }: { code: string }) {
         : d.rows.length === 0 ? <p className="px-5 py-5 text-[12.5px] text-gray-500">{หน้า > 0 ? 'หน้านี้เลยท้ายรายการแล้ว (ข้อมูลอาจเปลี่ยนระหว่างเปิดดู) — กดหน้าก่อน' : `ไม่มีรายการเคลื่อนไหว${ประเภท ? `ประเภท${ชนิด[ประเภท]}` : ''}ของคลังนี้`}</p>
         : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[980px] text-[14px] text-[#3e3e3e]">
-              <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-left">{/* ภาพ ZORT 7 ธ.ค.: หัวตารางพื้นเทา */}
-                {['วันที่', 'ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า'].map((t, i) => <th key={t} className={`px-2 font-normal ${i === 0 ? 'pl-5' : ''}`}>{t}</th>)}
+            <table className={`w-full min-w-[980px] table-fixed text-[14px] text-[#3e3e3e] ${เหมือนZORT ? 'leading-[20px]' : ''}`}>{/* ภาพ wd_z: ชื่อ 2 บรรทัดห่าง 20 (ของเรา 21) */}
+              {/* ภาพ ZORT wd_z: ขอบซ้ายคอลัมน์ 0/139/256/373/633/722/964/1048 (การ์ดกว้าง 1165) · หัว 42 Kanit 15/500 */}
+              <colgroup><col className="w-[139px]" /><col className="w-[117px]" /><col className="w-[117px]" /><col className="w-[260px]" /><col className="w-[89px]" /><col className="w-[242px]" /><col className="w-[84px]" /><col /></colgroup>
+              <thead className="bg-[#e8ecef]"><tr className="h-[42px] text-left [&>th]:font-['Kanit',sans-serif] [&>th]:!font-medium [&>th]:text-[15px]">{/* ภาพ ZORT 7 ธ.ค.: หัวตารางพื้นเทา */}
+                {['วันที่', 'ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า'].map((t) => <th key={t} className="px-2 font-normal">{t}</th>)}
                 <th className="px-2 font-normal text-right">จำนวน</th><th className="px-2 font-normal">รายการ</th><th className="px-2 font-normal">สถานะ</th><th className="px-2 pr-5 font-normal">จาก/ไป</th>
               </tr></thead>
               <tbody>
                 {d.rows.map((r, i) => (
                   <tr key={`${r.ref}-${r.sku}-${i}`} className="border-b border-[#e8ecf8] align-top">
-                    <td className="px-2 pl-5 py-[9px] whitespace-nowrap" title={r.day ?? undefined}>{r.day ? relDay(r.day.slice(0, 10)) : '—'}</td>{/* ZORT: วันนี้/เมื่อวานนี้ (relDay คิดวันไทย) */}
+                    <td className="px-2 py-[9px] whitespace-nowrap" title={r.day ?? undefined}>{r.day ? relDay(r.day.slice(0, 10)) : '—'}</td>{/* ZORT: วันนี้/เมื่อวานนี้ (relDay คิดวันไทย) */}
                     <td className="px-2 py-[9px]">{ชนิด[r.type] ?? r.type}</td>
                     <td className="px-2 py-[9px] text-[#4165ed]">{ขีด(r.sku)}</td>
-                    <td className="px-2 py-[9px] max-w-[260px] text-[#337ab7]">{ขีด(r.name)}</td>
+                    <td className="px-2 py-[9px] text-[#337ab7]">{ขีด(r.name)}</td>
                     <td className="px-2 py-[9px] text-right tabular-nums" title={typeof r.qty === 'number' && เหมือนZORT && ทิศตายตัว.has(r.type) ? `${r.type === 'sale' ? 'ออก' : 'เข้า'} ${fmtNum(Math.abs(r.qty))}` : undefined}>{typeof r.qty === 'number' ? fmtNum(เหมือนZORT && ทิศตายตัว.has(r.type) ? Math.abs(r.qty) : r.qty) : '—'}</td>{/* ZORT: แถวขาย/ซื้อไม่มีเครื่องหมาย (ทิศอยู่ในช่องประเภท) · ปรับ/โอน/ยอดยกมา คงเครื่องหมาย — ทิศอ่านจากชื่อไม่ได้ (ผู้ตรวจ 1731) */}
                     <td className="px-2 py-[9px]"><span className="text-[#4165ed]">{ขีด(r.ref)}</span>{r.party && <span className="block text-[11.5px] text-[#868e96]">{r.party}</span>}</td>
                     <td className="px-2 py-[9px]">{r.status ? <span className={`inline-block px-2 rounded-full text-[12px] ${/void|cancel/i.test(r.status) ? 'bg-red-50 text-red-700' : r.status === 'Success' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{สถานะ[r.status] ?? r.status}</span> : '—'}</td>
@@ -156,12 +158,12 @@ export function WarehouseMovesZ({ code }: { code: string }) {
             </table>
           </div>
         )}
-      <div className="flex items-center justify-between px-5 py-4">
-        <div className="flex gap-1">
+      <div className="flex items-center justify-between px-5 py-4">{/* ภาพ ZORT wd_z: ปุ่มเลขหน้า 25×27 ห่าง 8 */}
+        <div className="flex gap-[8px]">
           {ปุ่ม.map((i, k) => (
-            <span key={i} className="flex gap-1">
+            <span key={i} className="flex gap-[8px]">
               {k > 0 && i - ปุ่ม[k - 1] > 1 && <span className="px-1 text-[12px] text-gray-400">…</span>}
-              <button type="button" onClick={() => setหน้า(i)} className={`min-w-[24px] h-[24px] px-1 text-[12px] border border-[#ced4da] rounded-[3px] ${i === หน้า ? 'bg-[#e9ecef]' : 'bg-white'}`}>{i + 1}</button>
+              <button type="button" onClick={() => setหน้า(i)} className={`min-w-[25px] h-[27px] px-1 text-[12px] border border-[#ced4da] rounded-[3px] ${i === หน้า ? 'bg-[#e9ecef]' : 'bg-white'}`}>{i + 1}</button>
             </span>
           ))}
         </div>

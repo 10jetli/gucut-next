@@ -315,7 +315,7 @@ export default function BranchDetailPage() {
               <MovementZ days={เคลื่อนวัน} warehouse={wh.code} perPage={5} />
             </div>
           )}
-          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] items-start !mt-[28px]' : ''}>
+          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] items-start !mt-[31px]' /* ภาพ ZORT wd_z: การ์ดคู่ห่างการ์ดบน 31 (ของเรา 28) */ : ''}>
           {เหมือนZORT && <WarehouseCatPieZ code={wh.code} />}
           <Card padded={false}>
             <div className="flex flex-wrap items-center gap-3 px-4 md:px-5 pt-4 pb-2">
@@ -404,7 +404,7 @@ export default function BranchDetailPage() {
               )}
           </Card>
           </div>
-          {เหมือนZORT && <WarehouseMovesZ code={wh.code} />}
+          {เหมือนZORT && <div className="!mt-[31px]"><WarehouseMovesZ code={wh.code} /></div>}{/* ภาพ ZORT wd_z: การ์ดเคลื่อนไหวทั้งหมดห่างการ์ดคู่ 31 (ของเรา 16) */}
           {/* 📐 โหมดเหมือน ZORT: ZORT ไม่มีกล่องนี้เลย ⇒ ย้ายลงมาใต้ตารางขายดี (เดิมแทรกระหว่างการ์ดกับตาราง ดันตารางลงจากตำแหน่ง ZORT) */}
           {เหมือนZORT && <กล่องยอดขายคลัง isPos={wh.isPos} ยอด={ยอด} ยอดล้ม={ยอดล้ม} />}
 

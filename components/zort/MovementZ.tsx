@@ -79,26 +79,26 @@ export default function MovementZ({ days, warehouse, perPage = ต่อหน�
       ) : ข้อมูล.rows.length === 0 ? (
         <p className="px-4 md:px-5 py-4 text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มีสินค้าเคลื่อนไหว (ตามขอบเขตด้านบน)</p>
       ) : (
-        <div className="overflow-x-auto mt-3">
+        <div className={`overflow-x-auto mt-3 ${warehouse ? 'px-5' : ''}`}>{/* ภาพ ZORT wd_z (คลัง): ตารางเว้นขอบการ์ด 20 · หัว 43 · แถว 36 สลับพื้น ไม่มีเส้น */}
           <table className={`w-full ${warehouse ? 'min-w-[600px]' : 'min-w-[900px] table-fixed'} text-[14px] text-[#3e3e3e]`}>
             {warehouse ? (<>
             {/* 📐 แบบคลัง (ZORT /Warehouse/Details): # · ชื่อสินค้า · เข้า · ออก · เปลี่ยน · คงเหลือ (ไม่มีคอลัมน์เงิน) */}
             <thead>
-              <tr className="border-y border-[#e8ecf8] bg-[#e8ecef]">
-                <th className={`${TH} text-left pl-5 w-[50px]`}>#</th><th className={`${TH} text-left`}>ชื่อสินค้า</th>
+              <tr className="bg-[#e8ecef] [&>th]:h-[43px]">
+                <th className={`${TH} text-left pl-[15px] w-[37px]`}>#</th><th className={`${TH} text-left`}>ชื่อสินค้า</th>
                 <th className={`${TH} text-right text-[#4165ed]`}>เข้า</th><th className={`${TH} text-right text-[#4165ed]`}>ออก</th>
-                <th className={`${TH} text-right text-[#4165ed]`}>เปลี่ยน</th><th className={`${TH} text-right pr-5`}>คงเหลือ</th>
+                <th className={`${TH} text-right text-[#4165ed]`}>เปลี่ยน</th><th className={`${TH} text-right pr-2`}>คงเหลือ</th>
               </tr>
             </thead>
             <tbody>
               {ข้อมูล.rows.map((r, k) => (
-                <tr key={r.sku} className="border-b border-[#e8ecf8] last:border-0 align-top">
-                  <td className="py-[9px] px-2 pl-5">{หน้า * ต่อหน้า + k + 1}</td>
+                <tr key={r.sku} className="align-top even:bg-[#f7f8fa] [&>td]:!py-[8px]">
+                  <td className="py-[9px] px-2 pl-[15px] text-[12px] text-[#868e96]">{หน้า * ต่อหน้า + k + 1}</td>
                   <td className="py-[9px] px-2"><span className="text-[#4165ed]">{r.sku}</span> {r.name}</td>
                   <td className="py-[9px] px-2 text-right">{เลข(r.inQty)}</td>
                   <td className="py-[9px] px-2 text-right">{เลข(r.outQty)}</td>
                   <td className="py-[9px] px-2 text-right">{เลข(r.change)}</td>
-                  <td className="py-[9px] px-2 pr-5 text-right text-[#13af82]">{เลข(r.balance)}</td>
+                  <td className="py-[9px] px-2 pr-2 text-right text-[#13af82]">{เลข(r.balance)}</td>
                 </tr>
               ))}
             </tbody>
@@ -132,12 +132,12 @@ export default function MovementZ({ days, warehouse, perPage = ต่อหน�
           </table>
         </div>
       )}
-      <div className="flex items-center justify-between px-4 md:px-5 py-4">
-        <div className="flex gap-1">
+      <div className={`flex items-center justify-between px-4 md:px-5 ${warehouse ? 'pt-4 pb-[17px]' : 'py-4'}`}>{/* ภาพ ZORT wd_z (คลัง): ปุ่มเลขหน้า 25×27 ห่าง 8 */}
+        <div className={`flex ${warehouse ? 'gap-[8px]' : 'gap-1'}`}>
           {ปุ่มหน้า.map((i, k) => (
-            <span key={i} className="flex gap-1">
+            <span key={i} className={`flex ${warehouse ? 'gap-[8px]' : 'gap-1'}`}>
               {k > 0 && i - ปุ่มหน้า[k - 1] > 1 && <span className="px-1 text-[12px] text-gray-400">…</span>}
-              <button type="button" onClick={() => setหน้า(i)} className={`min-w-[24px] h-[24px] px-1 text-[12px] border border-[#ced4da] rounded-[3px] ${i === หน้า ? 'bg-[#e9ecef]' : 'bg-white'}`}>{i + 1}</button>
+              <button type="button" onClick={() => setหน้า(i)} className={`${warehouse ? 'min-w-[25px] h-[27px]' : 'min-w-[24px] h-[24px]'} px-1 text-[12px] border border-[#ced4da] rounded-[3px] ${i === หน้า ? 'bg-[#e9ecef]' : 'bg-white'}`}>{i + 1}</button>
             </span>
           ))}
         </div>
