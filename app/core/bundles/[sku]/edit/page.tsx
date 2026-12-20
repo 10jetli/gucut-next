@@ -239,7 +239,8 @@ export default function EditBundlePage() {
        · ล่าง 50→48: ท้ายหน้า (Privacy y948) ต่ำกว่า ZORT (y946) 2px ขณะที่ขอบล่างการ์ด y822 ตรงกัน ⇒ หน้ายาวเกินจอ 1px (สูงต่าง 1)
        · ลิงก์กลับ ตัวหนังสือเริ่ม x244 เท่า ZORT (เดิม 239) ⇒ ห่างลูกศร 6→11
        · แท็บ ข้อมูล Marketplace x359→362 y179→180 เท่า ZORT
-       · ป้าย เปิดการใช้งาน Boon 400 ลง 1px (ZORT y710–721 · เดิม Light y708–720) */
+       · ป้าย เปิดการใช้งาน Boon 400 ลง 1px (ZORT y710–721 · เดิม Light y708–720)
+       · ปุ่มบันทึก กว้าง 99→101 (ZORT x642–742) ⇒ px 30→31 */
     return (
       <div className="pl-[24px] pr-[39px] pt-[22px] pb-[48px] font-['Kanit','Boon',sans-serif]">
         <Link href={`/core/bundles/${encodeURIComponent(sku)}`} className="inline-flex items-center gap-[11px] text-[14px] leading-[21px] text-[#337ab7] hover:underline">‹ กลับไปยังหน้าสินค้าเป็นชุด</Link>
@@ -277,7 +278,7 @@ export default function EditBundlePage() {
             <div className={`flex items-center gap-3 pl-[210px] ${error || result ? 'mt-3' : 'mt-[1px]'}`}>
               <button type="button" disabled={!แก้ได้ || busy || !ref} onClick={() => void send(dryOk)}
                 title={dryOk ? 'ส่งค่าที่ทดลองผ่านแล้วเข้า ZORT จริง' : 'ครั้งแรกเป็นการทดลอง — ยังไม่เข้า ZORT'}
-                className="rounded-full px-[30px] h-[42px] text-[16px] text-white bg-[#4165ed] disabled:opacity-50">
+                className="rounded-full px-[31px] h-[42px] text-[16px] text-white bg-[#4165ed] disabled:opacity-50">
                 {busy ? 'กำลังส่ง…' : dryOk ? 'ยืนยันบันทึกเข้า ZORT' : 'บันทึก'}
               </button>
               {/* ZORT ไม่มีข้อความข้างปุ่ม (ภาพ bed2 · diff bed_c_x แดงตรงข้อความนี้) ⇒ คำบอก "ครั้งแรก = ทดลอง" อยู่ใน title ของปุ่มแล้ว (ซ่อน ไม่ใช่ลบ) */}
