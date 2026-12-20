@@ -658,25 +658,29 @@ function Inner() {
           {/* 📐 โหมด ZORT: การ์ด การชำระเงิน | ค่าใช้จ่ายอื่น · การโอนสินค้า (ผัง /Buy/Details) — ค่าใช้จ่ายอื่นท่อยังไม่ส่ง ⇒ ขีด+เหตุ */}
           {เหมือนZORT && (
             <>
-              <section className={`${DL_CARD} mt-[30px] pb-[41px] md:grid md:grid-cols-2 gap-6`}>{/* 6 ธ.ค.: สูง 169 ตาม ZORT */}{/* ZORT เว้นระหว่างการ์ด 30 */}
+              <section className={`${DL_CARD} mt-[30px] pb-[41px] md:grid md:grid-cols-2 gap-[31px]`}>{/* 📏 20 ธ.ค. bdi_z2: คอลัมน์ขวาเริ่ม x828 (gap 31) */}{/* 6 ธ.ค.: สูง 169 ตาม ZORT */}{/* ZORT เว้นระหว่างการ์ด 30 */}
                 {[['การชำระเงิน', '฿'], ['ค่าใช้จ่ายอื่น', '🧾']].map(([หัว, รูป]) => (
                   <div key={หัว} className={หัว === 'การชำระเงิน' ? 'pl-[29px]' : ''}>{/* ภาพ ZORT 8 ธ.ค. 22:51: หัวการชำระเงิน/การโอนสินค้า เยื้องขวา 15 */}
                     <div className="flex items-center gap-3 mb-3 min-h-[32px]">
-                      <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[6px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
+                      <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[1px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
                       <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{หัว}</h2>
                     </div>
                     {หัว === 'การชำระเงิน'
                       ? <div className="font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]">
-                          <div className="mb-[29px]">{(d.paymentStatus ? <span className={`inline-block rounded-[24px] px-3 py-1 text-[14px] ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text))}`}>{zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text}</span> : <span className="text-gray-300">—</span>)}</div>
-                          <p className="flex justify-between max-w-[495px] mb-[14px] text-[16px]"><span>จำนวนเงินที่ชำระ</span><span className="text-[16px]">{d.paymentStatus === 'Paid' && typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : <span className="text-gray-300 cursor-help" title="ท่อไม่ส่งยอดที่ชำระ">—</span>}</span></p>
+                          <div className="mt-[10px] mb-[16px]">{/* 📏 bdi_z2: ป้ายสถานะ 70×32 ตัว 16 ลงกว่าเรา 10 */}{(d.paymentStatus ? <span className={`inline-block rounded-[24px] px-2 py-1 text-[16px] leading-6 ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text))}`}>{zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text}</span> : <span className="text-gray-300">—</span>)}</div>
+                          <p className="flex justify-between max-w-[488px] mb-[14px] text-[16px]"><span>จำนวนเงินที่ชำระ</span><span className="text-[16px]">{d.paymentStatus === 'Paid' && typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : <span className="text-gray-300 cursor-help" title="ท่อไม่ส่งยอดที่ชำระ">—</span>}</span></p>
                           {/* กล่องประวัติการชำระ (ZORT: ชำระเงินแล้ว N รายการ · ช่องทาง · ยอด · วันที่) — ท่อ ?purchase= ไม่ส่งรายการชำระ ⇒ โครงกล่อง + — */}
-                          <div className="max-w-[495px] border border-[#1fd6a3] border-l-[4px] rounded-[6px] px-[13px] pt-[12px] pb-[18px]">
+                          <div className="max-w-[488px] border border-[#1fd6a3] border-l-[4px] rounded-[6px] px-[13px] pt-[12px] pb-[18px]">
                             <div className="bg-[#e9ecef] h-[44px] px-2 flex items-center">{d.paymentStatus === 'Paid' ? 'ชำระเงินแล้ว' : 'รายการชำระเงิน'}</div>
                             <div className="h-[46px] px-2 pt-[10px] text-gray-300 cursor-help" title="ท่อเส้น ?purchase= ยังไม่ส่งรายการชำระเงินของใบ (ช่องทาง · ยอด · วันที่) — ไม่ใช่ว่าไม่มี">—</div>
                           </div>
                         </div>
                       : <div className="font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]">{/* ผัง ZORT: ป้าย + กล่องรายการ (ZORT ว่าง = 'ไม่มี') · ของเรา: ท่อไม่ส่ง = '—' ไม่ใช่ 'ไม่มี' */}
-                          <p className="mb-[22px]">ค่าใช้จ่ายอื่น</p>
+                          {/* 📏 bdi_z2: แถวป้าย 16 + ปุ่ม "+ เพิ่มค่าใช้จ่ายอื่น" 111×28 ชิดขวา · กล่องลง 15 · ปุ่มเป็นการเขียนกลับ ZORT ⇒ ตัวจาง กดไม่ได้ */}
+                          <div className="mt-[14px] mb-[20px] flex items-center justify-between">
+                            <span className="text-[16px] leading-6">ค่าใช้จ่ายอื่น</span>
+                            <span title="ยังทำไม่ได้ — เพิ่มค่าใช้จ่ายอื่นของใบ = เขียนกลับ ZORT" className="inline-flex items-center h-[28px] px-[11px] font-['Kanit',sans-serif] text-[13px] text-[#adb5bd] bg-white border border-[#adb5bd] rounded cursor-not-allowed">+ เพิ่มค่าใช้จ่ายอื่น</span>
+                          </div>
                           <div className="h-[38px] border border-[#dee2e6] rounded-[6px] grid place-items-center text-gray-300 cursor-help" title="ท่อเส้น ?purchase= ยังไม่ส่งค่าใช้จ่ายอื่นของใบ — ไม่ใช่ว่าไม่มี">—</div>
                         </div>}
                   </div>
