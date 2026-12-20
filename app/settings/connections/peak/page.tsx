@@ -23,8 +23,8 @@ export default function PeakSettings() {
   return (
     <div className="pt-[22px] pl-[24px] pr-[24px] pb-[58px]" title={เหตุ}>{/* ภาพ ZORT 19 ธ.ค. 15:3x (อ่านอย่างเดียว): การ์ดจบขวา x1410 ⇒ เว้นขวา 24 · แท็บแรกเริ่ม x247 */}
       {/* 9 ธ.ค. ภาพ ZORT /Integration/EditAccounting (20261206/iea.png): แท็บ/ตัวเลือกชุดใหม่ของ ZORT · ระยะเดียวกับหน้า DetailAccounting */}
-      <Link href="/settings/connections/detail?group=accounting&name=PEAK" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
-      <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
+      <Link href="/settings/connections/detail?group=accounting&name=PEAK" className="inline-flex items-center gap-[6px] text-[14px] text-[#337ab7] hover:underline"><span>‹</span><span>กลับ</span></Link>
+      <div className="flex flex-wrap items-center gap-x-4 mt-[2px] -mb-[1px]">
         <h1 className="text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">ตั้งค่า PEAK</h1>
         {/* เห็นเสมอ: เหตุที่ไม่มีตัวเลือกถูกเลือก */}
         <p className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">ไม่มีตัวเลือกถูกเลือก = ไม่รู้ค่าที่ตั้งไว้ (ไม่ใช่ว่าไม่ได้ตั้ง)</span></p>
