@@ -414,7 +414,7 @@ export default function ProductDetailPage() {
                 {/* ZORT มี "Share Link" มุมขวาบน — ของเราคัดลอกลิงก์หน้านี้จริง ๆ
                     (ทำได้จริงเลยทำ · ต่างจากปุ่มอื่นที่ต้องรอท่อ) */}
                 {/* 📏 วัดซ้ำ 20 ต.ค. 2569: Share Link ของ ZORT เป็นปุ่มแบบลิงก์ Kanit 12 #868e96 (ไม่ใช่ปุ่มกรอบ 39 อย่างที่จด 17 ต.ค.) ⇒ SHARE_LINK_Z ในโหมด ZORT */}
-                <button type="button" className={เหมือนZORT ? SHARE_LINK_Z : DETAIL_BTN} onClick={() => { navigator.clipboard?.writeText(window.location.href).catch(() => {}) }}>
+                <button type="button" className={เหมือนZORT ? `${SHARE_LINK_Z} relative -top-[11px] -left-[8px]` : DETAIL_BTN} onClick={() => { navigator.clipboard?.writeText(window.location.href).catch(() => {}) }}>
                   {/* 📐 โหมดเหมือน ZORT: คำบนปุ่ม "Share Link" ตาม ZORT · คำของเราอยู่ใน title (สิ่งที่ปุ่มทำจริง) */}
                   {เหมือนZORT ? <span title="คัดลอกลิงก์หน้านี้" className="inline-flex items-center gap-1"><IconShare />Share Link</span> : 'คัดลอกลิงก์หน้านี้'}
                 </button>
