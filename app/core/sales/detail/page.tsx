@@ -490,7 +490,7 @@ function DetailInner() {
             <div className={`overflow-x-auto ${เหมือนZORT ? 'mt-[7px]' : ''}`}>{/* 20 ธ.ค. c3 พิกัดการ์ดสินค้า sd_z: หัวตารางเริ่ม 63 จากขอบการ์ด (ข้อความหัว 75) · ของเรา 56 (ข้อความ 68) ⇒ ลง 7 */}
               {/* 📐 โหมด ZORT (ภาพ /Sell/Details 5 ธ.ค.): ZORT มี 7 คอลัมน์ · ต้นทุนบรรทัด/กำไร เป็นของเรา ⇒ อยู่หลังปุ่ม ⓘ (ไม่ลบ) */}
               <table className={`w-full min-w-[720px] ${เหมือนZORT ? 'zort-note-cols8' : ''}`}>
-                <thead className="border-b border-gray-200">
+                <thead className={เหมือนZORT ? 'bg-[#e8ecef]' : 'border-b border-gray-200'}>{/* 20 ธ.ค. c3 sd_z: หัวตารางพื้นเทา #e8ecef แถบ 63–107 ไม่มีเส้นใต้ */}
                   <tr>
                     <th className={TH_NO} style={{ width: 44 }}>#</th>
                     <th className={TH}>รหัส</th>
