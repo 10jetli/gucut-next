@@ -351,7 +351,7 @@ function WarehousePie({ rows }: { rows: { code: string; name: string; stockValue
   if (เหมือนZORT && total > 0) {
     const สีZ = ['#97adfd', '#f2938c', '#13af82', '#efb15d', '#d1d5db']
     return (
-      <div className="flex items-center justify-center gap-6 md:pt-[100px] pt-6 pb-6 md:pr-[80px] flex-wrap">{/* ZORT (ภาพ 29 พ.ย.): ศูนย์กลางวงห่างหัวการ์ด ~248 · ซ้ายกว่ากึ่งกลาง ~40 */}
+      <div className="flex items-center justify-center gap-6 md:pt-[86px] pt-6 pb-6 md:pr-[80px] flex-wrap">{/* ZORT (ภาพ 29 พ.ย.): ศูนย์กลางวงห่างหัวการ์ด ~248 · ซ้ายกว่ากึ่งกลาง ~40 · 20 ธ.ค. VH: วงของเราต่ำกว่าภาพ 01.png ~14px (ศูนย์กลาง y639 vs 625) ⇒ pt 100→86 */}
         <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายคลัง" ขนาด={190} ชิ้น={known.map((r, i) => ({ ค่า: r.stockValue as number, สี: สีZ[i % สีZ.length] }))} />
         <div className="text-[12.5px] space-y-1 self-start mt-2">
           {known.map((r, i) => (
