@@ -210,7 +210,9 @@ function เนื้อ() {
           <หัว รูป="📍" เยื้อง={18}>ข้อมูลที่อยู่ผู้รับ</หัว>
           <แถว เยื้อง={16} ป้าย="ชื่อผู้รับ" สูง={88}>
             <input disabled readOnly value={ค(ct?.recipient?.name)} title={เหตุค} className={`${ช่อง} w-full max-w-[315px]`} />
-            <p className="mt-[4px] text-[13px] text-[#868e96] cursor-not-allowed" title={เหตุ}>⧉ คัดลอกจากข้อมูลลูกค้า</p>
+            {เหมือนZORT /* ภาพ ZORT se_z: ลิงก์ลง 5 · ตัวหนังสือเริ่มห่างไอคอน 16 */
+              ? <p className="mt-[9px] text-[13px] text-[#868e96] cursor-not-allowed" title={เหตุ}><span aria-hidden className="inline-block w-[16px]">⧉</span>คัดลอกจากข้อมูลลูกค้า</p>
+              : <p className="mt-[4px] text-[13px] text-[#868e96] cursor-not-allowed" title={เหตุ}>⧉ คัดลอกจากข้อมูลลูกค้า</p>}
           </แถว>
           {([['เบอร์โทรศัพท์ผู้รับ', ค(ct?.recipient?.phone)], ['อีเมลผู้รับ', ค(ct?.recipient?.email)]] as const).map(([t, v]) => (
             <แถว key={t} เยื้อง={16} ป้าย={t}><input disabled readOnly value={v} title={เหตุค} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
