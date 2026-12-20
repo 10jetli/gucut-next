@@ -884,7 +884,7 @@ export default function ProductDetailPage() {
               </select>
             </div>
 
-            <TableWrap>
+            <div className={เหมือนZORT ? 'contents [&>.zort-table]:!shadow-none' : 'contents'}><TableWrap>
               <table className="w-full min-w-[860px]">
                 <thead className="bg-white border-b border-gray-200">
                   <tr>
@@ -974,7 +974,7 @@ export default function ProductDetailPage() {
                   ))}
                 </tbody>
               </table>
-            </TableWrap>
+            </TableWrap></div>
 
             {/* 🔴 ข้อความนี้ **อ่านจากท่อ ไม่ใช่พิมพ์ไว้ในจอ**
                 ของเดิมพิมพ์ไว้ว่า "รอต่อท่อรวม" แล้วค้างอยู่อย่างนั้นหลังท่อเสร็จแล้ว
