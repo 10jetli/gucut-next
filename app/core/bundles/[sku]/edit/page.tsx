@@ -155,6 +155,25 @@ export default function EditBundlePage() {
     }
   }, [sku])
   useEffect(() => { if (sku) void load() }, [sku, load])
+  /* 20 ธ.ค. 2569 (CEO อนุญาตเฉพาะหน้านี้): ท่อ ?zortbundle ส่ง active เป็น null ⇒ อ่านสถานะจริงของชุดนี้
+     จากระบบหลังร้านเรา `list=bundles` (เส้นเดียวกับหน้ารายละเอียด/รายการชุด · GET อ่านอย่างเดียว)
+     🔑 ใช้เมื่อ ZORT สดไม่บอกเท่านั้น · หาแถวรหัสตรงเป๊ะ · active ต้องเป็น boolean จริง ไม่งั้นคงเป็น "—" (ไม่เดา) */
+  const [activeหลังร้าน, setActiveหลังร้าน] = useState<boolean | null>(null)
+  useEffect(() => {
+    if (!sku) return
+    let alive = true
+    setActiveหลังร้าน(null)
+    fetch(`/api/web/core?list=bundles&q=${encodeURIComponent(sku)}&limit=5`)
+      .then((r) => (r.ok && (r.headers.get('content-type') || '').includes('json') ? r.json() : null))
+      .then((d) => {
+        if (!alive || !d || d.error || !Array.isArray(d.rows)) return
+        const row = d.rows.find((x: { sku?: unknown }) => x?.sku === sku) as { active?: unknown } | undefined
+        if (typeof row?.active === 'boolean') setActiveหลังร้าน(row.active)
+      })
+      .catch(() => { /* อ่านไม่ได้ = คง "—" ไว้ ไม่ใช่ข้อผิดพลาดของจอแก้ */ })
+    return () => { alive = false }
+  }, [sku])
+  const สถานะ = bundle?.active ?? activeหลังร้าน
 
   const changed = useMemo(() => {
     const out: { name?: string; price?: number; vat?: number } = {}
@@ -268,7 +287,7 @@ export default function EditBundlePage() {
             {แถว('หน่วย', <input disabled readOnly value={bundle?.unittext ?? ''} title={bundle?.unittext === undefined ? 'ท่อไม่ส่งหน่วยของชุด — แก้จากจอนี้ไม่ได้' : 'หน่วยจาก ZORT (ดูอย่างเดียว · API ไม่ให้แก้)'} className={`${ช่อง} disabled:!bg-white`} />)}
             {แถว('รหัสคิวอาร์โค้ดและบาร์โค้ด', <><input disabled readOnly value={bundle?.barcode ?? ''} title={bundle?.barcode === undefined ? 'ท่อไม่ส่งรหัสบาร์โค้ดของชุด — แก้จากจอนี้ไม่ได้' : 'บาร์โค้ดจาก ZORT (ดูอย่างเดียว · ว่าง = ZORT ไม่มี)'} className={`${ช่อง} disabled:!bg-white`} /><span className="block text-[14px] font-normal leading-[23px] mt-[4px] text-[#337ab7] cursor-not-allowed" title="API ไม่ให้แก้รหัสบาร์โค้ดของชุด">คัดลอกจากรหัสสินค้า</span></>)}
             {แถว('กำหนดวันหมดอายุ', <span className="flex" title="API ไม่ให้แก้วันหมดอายุของชุด">{/* ZORT: ช่องวันที่ + ปุ่ม ✖ + ปฏิทิน */}<input disabled className={`${ช่อง} !max-w-[254px] !h-[34px] !rounded-r-none !border-[#ccc] disabled:!bg-[#eee]`} /><button type="button" disabled aria-label="ล้างวันหมดอายุ" className="w-[40px] h-[34px] border border-[#ccc] bg-[#eee] text-[#3e3e3e] text-[15px] cursor-not-allowed">✖</button><button type="button" disabled aria-label="เลือกวัน" className="w-[39px] h-[34px] border border-l-0 border-[#ccc] rounded-r-[4px] bg-[#eee] grid place-items-center text-[16px] text-[#3e3e3e] cursor-not-allowed">▦</button></span>, 'pt-[10px] pb-[10px]')}
-            {แถว(<span className="relative top-[1px] font-normal">เปิดการใช้งาน</span>, <span className={`inline-block h-[24px] leading-[24px] text-[16px] rounded-full px-[10px] ${bundle?.active === false ? 'bg-gray-100 text-gray-500' : bundle?.active ? 'bg-[#cefff1] text-[#1f9070]' : 'bg-gray-50 text-gray-400'}`}>{bundle?.active === false ? 'ปิดการใช้งาน' : bundle?.active ? 'เปิดการใช้งาน' : '—'}</span>, 'pt-[9px] pb-[10px]')}
+            {แถว(<span className="relative top-[1px] font-normal">เปิดการใช้งาน</span>, <span title={bundle?.active == null && activeหลังร้าน !== null ? 'สถานะจากระบบหลังร้าน (ท่อ ZORT สดไม่ส่ง active)' : undefined} className={`inline-block h-[24px] leading-[24px] text-[16px] rounded-full px-[10px] ${สถานะ === false ? 'bg-gray-100 text-gray-500' : สถานะ ? 'bg-[#cefff1] text-[#1f9070]' : 'bg-gray-50 text-gray-400'}`}>{สถานะ === false ? 'ปิดการใช้งาน' : สถานะ ? 'เปิดการใช้งาน' : '—'}</span>, 'pt-[9px] pb-[10px]')}
             {error && <p className="text-[12.5px] text-red-800 mt-2">⚠️ {error}</p>}
             <WriteResult r={result} />
             {result?.mismatch && <p className="text-[12.5px] text-red-800 mt-2">🔴 รหัสชุดไม่ตรงกับ id ที่ส่งไป — ท่อไม่ได้เขียนอะไรเลย · โหลดหน้านี้ใหม่</p>}
