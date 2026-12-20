@@ -157,7 +157,7 @@ export default function EditBundlePage() {
   useEffect(() => { if (sku) void load() }, [sku, load])
   /* 20 ธ.ค. 2569 (CEO อนุญาตเฉพาะหน้านี้): ท่อ ?zortbundle ส่ง active เป็น null ⇒ อ่านสถานะจริงของชุดนี้
      จากระบบหลังร้านเรา `list=bundles` (เส้นเดียวกับหน้ารายละเอียด/รายการชุด · GET อ่านอย่างเดียว)
-     🔑 ใช้เมื่อ ZORT สดไม่บอกเท่านั้น · หาแถวรหัสตรงเป๊ะ · active ต้องเป็น boolean จริง ไม่งั้นคงเป็น "—" (ไม่เดา) */
+     🔑 ใช้เมื่อ ZORT สดไม่บอกเท่านั้น · หาแถวรหัสตรงเป๊ะ · active ต้องเป็น boolean หรือ 1/0 ไม่งั้นคงเป็น "—" (ไม่เดา) */
   const [activeหลังร้าน, setActiveหลังร้าน] = useState<boolean | null>(null)
   useEffect(() => {
     if (!sku) return
@@ -168,7 +168,10 @@ export default function EditBundlePage() {
       .then((d) => {
         if (!alive || !d || d.error || !Array.isArray(d.rows)) return
         const row = d.rows.find((x: { sku?: unknown }) => x?.sku === sku) as { active?: unknown } | undefined
-        if (typeof row?.active === 'boolean') setActiveหลังร้าน(row.active)
+        /* ระบบหลังร้านส่ง active เป็นเลข 1/0 (วัด2 อ่าน dev จริง: {"sku":"00073-20-KK","active":1}) ⇒ รับ boolean หรือ 1/0 เท่านั้น ค่าอื่นคง "—" */
+        const a = row?.active
+        if (typeof a === 'boolean') setActiveหลังร้าน(a)
+        else if (a === 1 || a === 0) setActiveหลังร้าน(a === 1)
       })
       .catch(() => { /* อ่านไม่ได้ = คง "—" ไว้ ไม่ใช่ข้อผิดพลาดของจอแก้ */ })
     return () => { alive = false }
