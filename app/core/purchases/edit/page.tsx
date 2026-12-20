@@ -32,7 +32,7 @@ function แถว({ ป้าย, ต้องมี, children, กว้าง
 function หัว({ รูป, children, ขวา, บน = false }: { รูป: string; children: string; ขวา?: ReactNode; บน?: boolean }) {
   return (
     <div className="flex items-center justify-between -mt-[3px] mb-[21px]">
-      <p className={`flex items-center text-[20px] font-semibold text-[#3e3e3e] ${บน ? 'gap-[13px] pl-[3px]' : 'gap-[10px]'}`}>{/* 19 ธ.ค. ภาพ ZORT: หัวการ์ดบน ไอคอนขวา 3 ตัวหนังสือขวา 6 */}
+      <p style={{ fontFamily: "Kanit, Boon, sans-serif" }} className={`flex items-center text-[20px] font-semibold text-[#3e3e3e] ${บน ? 'gap-[13px] pl-[3px]' : 'gap-[10px]'}`}>{/* 19 ธ.ค. ภาพ ZORT: หัวการ์ดบน ไอคอนขวา 3 ตัวหนังสือขวา 6 */}
         <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center"><ไอคอนZ k={รูป} size={15} color="#4165ed" /></span>{children}{/* 9 ธ.ค.: เดิมพิมพ์อีโมจิดิบ (ขึ้นสีเข้มทึบ) ⇒ ไอคอนเส้นแบบ ZORT */}
       </p>{ขวา}
     </div>
