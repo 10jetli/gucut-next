@@ -577,12 +577,12 @@ export default function ProductDetailPage() {
                   <button type="button" onClick={() => setดูรูปจริง(true)} aria-label="ดูรูปจริงจากคลังรูปของเรา"
                     title="ZORT ไม่มีรูปนี้ · มีรูปในคลังรูปของเรา — กดเพื่อดูรูปจริง"
                     className="w-[260px] h-[173px] bg-[#e9e9e9] grid place-items-center shrink-0 cursor-pointer">
-                    <svg aria-hidden width="64" height="50" viewBox="0 0 64 50" fill="none" stroke="#a6a6a6" strokeWidth="3"><rect x="2" y="2" width="60" height="46" /><circle cx="20" cy="17" r="5" fill="#a6a6a6" stroke="none" /><path d="M6 44l18-18 10 10 8-8 16 16" strokeLinejoin="round" /></svg>
+                    <svg aria-hidden width="64" height="50" viewBox="0 0 64 50" fill="none" stroke="#a6a6a6" strokeWidth="3"><rect x="2" y="2" width="60" height="46" /><circle cx="45" cy="15" r="5" fill="#a6a6a6" stroke="none" /><path d="M8 42l15-21 11 14 8-7 14 14z" fill="#a6a6a6" stroke="none" /></svg>
                   </button>
                 ) : (
                 <span title={noImageReason(row) === 'zort-none' ? 'ZORT ไม่มีรูปของรหัสนี้ — ต้องถ่ายรูปเพิ่ม' : 'ยังไม่รู้ว่ามีรูปไหม (รหัสนี้ไม่อยู่ในทะเบียนสินค้า หรือยังไม่ซิงก์)'}
                   className="w-[260px] h-[173px] bg-[#e9e9e9] grid place-items-center shrink-0">
-                  <svg aria-hidden width="64" height="50" viewBox="0 0 64 50" fill="none" stroke="#a6a6a6" strokeWidth="3"><rect x="2" y="2" width="60" height="46" /><circle cx="20" cy="17" r="5" fill="#a6a6a6" stroke="none" /><path d="M6 44l18-18 10 10 8-8 16 16" strokeLinejoin="round" /></svg>
+                  <svg aria-hidden width="64" height="50" viewBox="0 0 64 50" fill="none" stroke="#a6a6a6" strokeWidth="3"><rect x="2" y="2" width="60" height="46" /><circle cx="45" cy="15" r="5" fill="#a6a6a6" stroke="none" /><path d="M8 42l15-21 11 14 8-7 14 14z" fill="#a6a6a6" stroke="none" /></svg>
                 </span>
                 )
               )
