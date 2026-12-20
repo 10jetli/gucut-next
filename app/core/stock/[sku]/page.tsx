@@ -828,10 +828,10 @@ export default function ProductDetailPage() {
           {/* การ์ด "รายงาน" — สต็อกการ์ด ลอกผังจาก `zort-ui/21-รายละเอียดสินค้า.jpg`
               หัวการ์ด "รายงาน" ซ้าย · ขวามีสองตัวกรอง (การแสดงผล · คลังสินค้า/สาขา)
               คอลัมน์ ZORT 8 ช่อง: วันที่ · ประเภท · สถานะ · รายการ · จำนวน · จาก · ไป · คงเหลือ */}
-          <Card padded={false} className={เหมือนZORT ? 'mt-[30px] mb-[33px] !rounded-none' : 'mt-4'}>{/* 18 ธ.ค. ภาพ ZORT โหลดครบ: การ์ดห่างการ์ดกราฟ 30 · หัว H2 Kanit 20 · ป้ายตัวกรอง Boon 16/500 */}
-            <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${เหมือนZORT ? 'px-5 pt-[24px] pb-[20px]' : 'px-4 md:px-5 pt-4 pb-2'}`}>
+          <Card padded={false} className={เหมือนZORT ? 'mt-[30px] mb-[35px] !rounded-none' : 'mt-4'}>{/* 18 ธ.ค. ภาพ ZORT โหลดครบ: การ์ดห่างการ์ดกราฟ 30 · หัว H2 Kanit 20 · ป้ายตัวกรอง Boon 16/500 */}
+            <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${เหมือนZORT ? 'px-5 pt-[20px] pb-[20px]' : 'px-4 md:px-5 pt-4 pb-2'}`}>
               {เหมือนZORT
-                ? <div className="mr-auto relative -top-[5px]"><ZortCardTitle รูป="▥" วงฟอร์ม>รายงาน</ZortCardTitle></div>
+                ? <div className="mr-auto relative -top-[2px]"><ZortCardTitle รูป="▥" วงฟอร์ม>รายงาน</ZortCardTitle></div>
                 : <p className="text-[15px] font-semibold text-gray-900 mr-auto">รายงาน</p>}
 
               <label className={ป้ายกรอง}>การแสดงผล</label>
@@ -841,7 +841,7 @@ export default function ProductDetailPage() {
               <select
                 value={รอโอนเท่านั้น ? 'รอโอน' : cardKind}
                 onChange={(e) => { const v = e.target.value; if (v === 'รอโอน') { setรอโอนเท่านั้น(true); setCardKind('all') } else { setรอโอนเท่านั้น(false); setCardKind(v) } }}
-                className={`font-['Lato','Boon',sans-serif] border rounded px-2.5 py-1 bg-white max-w-full ${เหมือนZORT ? 'h-[38px] w-[150px] text-[14px] text-[#3e3e3e] border-[#adb5bd]' : 'h-7 text-[12px] text-[#555] border-[#ccc]'}`}
+                className={`font-['Lato','Boon',sans-serif] border rounded px-2.5 py-1 bg-white max-w-full ${เหมือนZORT ? 'h-[40px] w-[150px] text-[14px] text-[#3e3e3e] border-[#adb5bd]' : 'h-7 text-[12px] text-[#555] border-[#ccc]'}`}
               >
                 {/* 🗂 ชื่อและลำดับตาม `typetransactionoption` ของ ZORT 8 ค่า (อ่านจอจริง 16 ต.ค. 2569)
                     แต่ละค่าผูกกับคีย์ของท่อ · เปิดได้เฉพาะเมื่อท่อประกาศคีย์นั้นใน kinds (ไม่ใช่เดาจากชื่อ)
@@ -878,7 +878,7 @@ export default function ProductDetailPage() {
               <select
                 disabled
                 title="คลังเงาเก็บสต็อกรวมทั้งร้าน (3 คลัง: โกดัง + จุดขาย 2) — ตรวจระดับพารามิเตอร์แล้ว 10 ก.ย. 2569: ZORT เมินตัวกรองคลัง (ใส่ warehouseid แล้วเลขไม่เปลี่ยน)"
-                className={`font-['Lato','Boon',sans-serif] border rounded px-2.5 py-1 bg-gray-50 text-gray-400 cursor-not-allowed max-w-full ${เหมือนZORT ? 'h-[38px] w-[150px] text-[14px] border-[#ced4da]' : 'h-7 text-[12px] border-[#ccc]'}`}
+                className={`font-['Lato','Boon',sans-serif] border rounded px-2.5 py-1 bg-gray-50 text-gray-400 cursor-not-allowed max-w-full ${เหมือนZORT ? 'h-[40px] w-[150px] text-[14px] border-[#ced4da]' : 'h-7 text-[12px] border-[#ccc]'}`}
               >
                 <option>ทั้งหมด</option>
               </select>
