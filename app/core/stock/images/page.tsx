@@ -193,8 +193,8 @@ export default function ProductImagesPage() {
                       )}
                     </span>
                     {/* ZORT: การ์ดสินค้าไม่มีรหัส ไม่มีบรรทัดรหัส (การ์ดเตี้ยกว่า) — ถ่ายคู่ 18 ธ.ค. */}
-                    {(r.sku || !เหมือนZORT) && <span className={`block ${เหมือนZORT ? "mt-8" : "mt-6"} text-[15px] text-[#3e3e3e] truncate`}>{r.sku}</span>}
-                    <span className={`block ${r.sku || !เหมือนZORT ? "mt-1.5" : "mt-8"} text-[13px] text-[#868e96] truncate`}>
+                    {(r.sku || !เหมือนZORT) && <span className={`block ${เหมือนZORT ? "mt-8 -mx-[7px]" : "mt-6"} text-[15px] text-[#3e3e3e] truncate`}>{r.sku}</span>}
+                    <span className={`block ${r.sku || !เหมือนZORT ? "mt-1.5" : "mt-8"} ${เหมือนZORT ? "-mx-[7px]" : ""} text-[13px] text-[#868e96] truncate`}>
                       {r.name || '— ท่อไม่ส่งชื่อมา'}
                     </span>
                   </Link>
