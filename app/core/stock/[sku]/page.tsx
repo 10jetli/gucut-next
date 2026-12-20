@@ -716,7 +716,7 @@ export default function ProductDetailPage() {
           <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-stretch [&>*]:min-w-0 lg:[&>*]:min-h-[428px]' : ''}>
           <Card className={เหมือนZORT ? "mt-[30px]" : "mt-4"}>
             <div className="flex flex-wrap items-center gap-3 mb-2">
-              {เหมือนZORT ? <div className="mr-auto relative -top-[8px]">{/* ภาพ ZORT pd_z: หัวการ์ดอยู่สูงกว่าเรา 8px */}<ZortCardTitle รูป="↗">ยอดขาย</ZortCardTitle></div> : <p className="text-[15px] font-semibold text-gray-900 mr-auto">ยอดขาย</p>}
+              {เหมือนZORT ? <div className="mr-auto relative -top-[8px]">{/* ภาพ ZORT pd_z: หัวการ์ดอยู่สูงกว่าเรา 8px */}<ZortCardTitle รูป="↗" วงฟอร์ม>ยอดขาย</ZortCardTitle></div> : <p className="text-[15px] font-semibold text-gray-900 mr-auto">ยอดขาย</p>}
               {/* ZORT มี 3 แบบ: ยอดขาย · จำนวนที่ขายได้ · **กำไรจากการขาย**
                   ⇒ กำไรทำไม่ได้ เพราะต้องใช้ต้นทุนเฉลี่ย**รายตัว** ซึ่งเรามีแค่ระดับหมวด */}
               <select
@@ -791,7 +791,7 @@ export default function ProductDetailPage() {
                  แต่การ์ดที่บอกว่าทำไมว่าง คือการรายงานความจริง */}
           <Card className={เหมือนZORT ? "mt-[30px]" : "mt-4"}>
             {เหมือนZORT
-              ? <div className="flex items-center justify-between mb-2"><div className="relative -top-[5px]"><ZortCardTitle รูป="▦">จำนวนสินค้าคงเหลือ รายคลัง</ZortCardTitle></div>
+              ? <div className="flex items-center justify-between mb-2"><div className="relative -top-[5px]"><ZortCardTitle รูป="▦" วงฟอร์ม>จำนวนสินค้าคงเหลือ รายคลัง</ZortCardTitle></div>
                   <button type="button" disabled title="ยังไม่มีข้อมูลแยกรายคลัง" className="h-[28px] px-2 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed">รายละเอียด</button></div>
               : <p className="text-[15px] font-semibold text-gray-900 mb-2">จำนวนสินค้าคงเหลือ รายคลัง</p>}
             {/* โหมด ZORT: บรรทัดเดียว 'ยังไม่มีข้อมูลแยกรายคลัง' (เห็นเสมอ) · เหตุยาว + ปุ่มตรวจซ้ำ หลัง ⓘ */}
@@ -831,7 +831,7 @@ export default function ProductDetailPage() {
           <Card padded={false} className={เหมือนZORT ? 'mt-[30px] mb-[33px] !rounded-none' : 'mt-4'}>{/* 18 ธ.ค. ภาพ ZORT โหลดครบ: การ์ดห่างการ์ดกราฟ 30 · หัว H2 Kanit 20 · ป้ายตัวกรอง Boon 16/500 */}
             <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${เหมือนZORT ? 'px-5 pt-[24px] pb-[20px]' : 'px-4 md:px-5 pt-4 pb-2'}`}>
               {เหมือนZORT
-                ? <div className="mr-auto relative -top-[5px]"><ZortCardTitle รูป="▥">รายงาน</ZortCardTitle></div>
+                ? <div className="mr-auto relative -top-[5px]"><ZortCardTitle รูป="▥" วงฟอร์ม>รายงาน</ZortCardTitle></div>
                 : <p className="text-[15px] font-semibold text-gray-900 mr-auto">รายงาน</p>}
 
               <label className={ป้ายกรอง}>การแสดงผล</label>
