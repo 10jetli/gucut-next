@@ -113,7 +113,7 @@ function เนื้อ() {
         <span className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#333]">{t}</span>
       </div>)
     return (
-      <div className="pt-[22px] pl-[24px] pr-[30px] pb-[26px]">
+      <div className="pt-[22px] pl-[24px] pr-[30px] pb-[33px]">{/* ท้าย 33: ปุ่มบันทึก→Copyright ห่างเท่า ZORT (วัด 20 ธ.ค. dev: Copyright เรา 2344 ZORT 2350 · หน้าสั้นกว่า 7) */}
         <div className="flex flex-wrap items-center gap-x-4 min-h-[36px]">
           <Link href={`/settings/connections/detail?group=${encodeURIComponent(กลุ่ม)}&name=${encodeURIComponent(ชื่อ)}`} className="text-[16px] font-semibold text-[#3e3e3e] hover:underline">‹ {แพลต}</Link>
           <p className="text-[12px] text-amber-800">⚠️ {เหตุ} — ตัวเลือกทั้งหน้าจึงไม่ติ๊ก (ไม่รู้ ≠ ไม่ได้ตั้ง) · แก้ที่ ZORT</p>
