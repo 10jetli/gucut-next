@@ -481,7 +481,7 @@ export default function ProductDetailPage() {
             return (
               <>
                 {/* ภาพ pd_z: การ์ดตัวเลขเริ่มต่ำกว่า 8 และสูง 89 (เดิม 95) · relative + pb-6 = ของใต้การ์ดไม่ขยับ · เฉพาะจอนี้ */}
-                <div className="relative top-[8px] pb-[6px] [&>div>div]:pt-[17px] [&>div>div]:pb-[17px]">
+                <div className="relative top-[8px] pb-[6px] [&>div>div]:pt-[17px] [&>div>div]:pb-[17px] [&>div>div>span]:relative [&>div>div>span]:left-[6px] [&>div>div:nth-child(3)>span]:top-[3px]">
                 <ZortKpiCards items={[
                   { ป้าย: 'สินค้าคงเหลือ' + หน่วย, วง: '#ebf6ff', สี: '#2f8dde', รูป: '▦', ขนาดรูป: 30, ค่า: fmtNum(Number(row.qty ?? 0)) },
                   { ป้าย: 'สินค้าพร้อมขาย' + หน่วย, วง: '#cefff1', สี: '#13af82', รูป: '✓', ขนาดรูป: 30, ค่า: row.available == null ? '-' : fmtNum(Number(row.available)), ว่าง: row.available == null },
