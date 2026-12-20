@@ -168,8 +168,8 @@ function เนื้อ() {
                   <td className="px-1"><span className="relative block"><input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toFixed(2) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right ${เหมือนZORT ? '!pr-[30px]' : ''}`} />{เหมือนZORT && <span aria-hidden className="absolute right-[1px] top-[1px] bottom-[1px] w-[16px] border-l border-[#adb5bd] flex flex-col text-[10px] leading-none text-[#3e3e3e]"><span className="flex-1 grid place-items-center border-b border-[#adb5bd]">▲</span><span className="flex-1 grid place-items-center">▼</span></span>}</span></td>{/* ภาพ ZORT: ปุ่มเลื่อนจำนวน ▲▼ (ปิด · แบบหน้า /Quotation/Edit) */}
                   <td className="px-1"><input disabled readOnly value="—" title="ท่อส่งยอดต่อบรรทัด ไม่ได้ส่งมูลค่าต่อหน่วย — ไม่หารเอง" className={`${ช่อง} w-full text-right`} /></td>
                   <td className="px-1"><input disabled readOnly value={l.discount == null ? '—' : เหมือนZORT && l.discount === 0 ? '' : เงิน(l.discount)} title={l.discount == null ? 'ไม่รู้ส่วนลด (ไม่ใช่ 0)' : l.discount === 0 ? `ส่วนลด 0 (จอ ZORT เว้นว่าง) · ${เหตุ}` : เหตุ} className={`${ช่อง} w-full text-right`} /></td>
-                  <td className="px-1 text-right pr-[8px] !pt-[17px] text-[15px]">{เงิน(l.amount)}</td>
-                  <td className="text-center text-[#4165ed] !pt-[16px] text-[16px]" aria-hidden>✕</td>
+                  <td className={`px-1 text-right !pt-[17px] text-[15px] ${เหมือนZORT ? 'pr-[3px]' : 'pr-[8px]'}`}>{เงิน(l.amount)}</td>
+                  <td className={`text-center text-[#4165ed] !pt-[16px] text-[16px] ${เหมือนZORT ? 'pr-[14px]' : ''}`} aria-hidden>✕</td>{/* ภาพ ZORT se_z: เลขรวมจบขวาอีก 5 · ✕ ซ้ายอีก 7 */}
                 </tr>
               ))}
               {o && บรรทัด.length === 0 && <tr><td colSpan={9} className="py-6 text-center text-[#868e96]">{items ? 'ใบนี้ไม่มีรายการสินค้า' : 'ท่อไม่ส่งรายการสินค้าของใบนี้ — ไม่ใช่ว่าไม่มีสินค้า'}</td></tr>}
