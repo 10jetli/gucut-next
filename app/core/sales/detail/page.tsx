@@ -765,7 +765,7 @@ function DetailInner() {
               <div className="flex flex-wrap items-center gap-4 px-[50px] pt-[13px] pb-[11px] text-[14px] text-[#3e3e3e]">
                 <span className={`h-[30px] leading-[30px] px-[10px] rounded-full text-[14px] ${order.status === 'Success' ? 'bg-[#cefff1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{transferTh(order.status)}</span>
                 <span>{order.status === 'Success' ? 'โอนออกจาก' : 'คลัง/สาขา'} <span className="text-[#337ab7]" title={order.warehouse_code ? undefined : 'ท่อไม่ส่งคลังของใบนี้ — ไม่รู้ ไม่ใช่ไม่มีคลัง'}>{order.warehouse_code || '—'}</span></span>
-                {order.status !== 'Success' && <span className="ml-auto flex gap-2">
+                {order.status !== 'Success' && order.status !== 'Voided' && <span className="ml-auto flex gap-2">{/* ภาพ ZORT sd_z (ใบ Lazada ถูกยกเลิก): ใบที่ถูกยกเลิกไม่มีปุ่มโอน */}
                   {['⇄ โอนสินค้าบางส่วน', '⇄ โอนสินค้าออกจากคลัง'].map((t, i) => (
                     <button key={t} type="button" disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" className={`h-[28px] px-3 rounded-[4px] text-[12px] cursor-not-allowed ${i ? 'bg-[#4165ed] text-white' : 'border border-[#3e3e3e] bg-white'}`}>{t}</button>
                   ))}
