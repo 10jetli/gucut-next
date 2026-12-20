@@ -227,7 +227,7 @@ function เนื้อ() {
         </div>
       </div>
       <div className="mt-[30px] pr-[9px] flex justify-between items-center">
-        <Link href={กลับ} className="pl-[30px] text-[14px] text-[#868e96] hover:underline">กลับ</Link>
+        <Link href={กลับ} className={`pl-[30px] text-[#868e96] hover:underline ${เหมือนZORT ? "font-['Kanit',sans-serif] text-[16px]" : 'text-[14px]'}`}>กลับ</Link>
         <button type="button" disabled title={เหตุ} className="w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
       </div>
     </div>
