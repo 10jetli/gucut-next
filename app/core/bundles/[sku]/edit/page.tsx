@@ -225,14 +225,15 @@ export default function EditBundlePage() {
         ไม่ส่งช่องเพิ่มจากเดิม (ชื่อ · ราคา · VAT ที่ไม่ได้แตะ = ไม่ส่ง) · ช่องที่ ZORT มีแต่ API ไม่ให้แก้ = ล็อกไว้ */
   if (เหมือนZORT) {
     const แก้ได้ = !!bundle
-    const ช่อง = 'w-full max-w-[339px] h-[40px] border border-[#adb5bd] rounded-[4px] px-3 text-[14px] font-light text-[#3e3e3e] bg-white disabled:bg-[#e9ecef] disabled:cursor-not-allowed'
+    const ช่อง = 'w-full max-w-[333px] h-[40px] border border-[#adb5bd] rounded-[4px] px-3 text-[14px] font-light text-[#3e3e3e] bg-white disabled:bg-[#e9ecef] disabled:cursor-not-allowed'
     const แถว = (ป้าย: React.ReactNode, ช่องนี้: React.ReactNode, ระยะ = 'py-[10px]') => (
-      <div className={`flex items-start ${ระยะ}`}><span className="w-[213px] shrink-0 pl-[28px] pr-[40px] -mt-px font-['Boon',sans-serif] text-[16px] font-medium text-[#3e3e3e]">{ป้าย}</span><div className="flex-1">{ช่องนี้}</div></div>
+      <div className={`flex items-start ${ระยะ}`}><span className="w-[210px] shrink-0 pl-[28px] pr-[40px] -mt-px font-['Boon',sans-serif] text-[16px] font-medium text-[#3e3e3e]">{ป้าย}</span><div className="flex-1">{ช่องนี้}</div></div>
     )
     /* 18 ธ.ค. 2569: ZORT เปลี่ยนผัง /Bundle/Edit (ภาพ bed2 18 ธ.ค.) — ลิงก์กลับ · หัว "แก้ไข - <ชื่อ>" · แท็บ ข้อมูล ZORT | ข้อมูล Marketplace ·
        การ์ด: เมนูซ้าย 200 (ข้อมูลทั่วไป/สินค้า/รูปภาพ) + แผงขวาหัว "ข้อมูลทั่วไป" · ป้าย x460 ช่อง x645 กว้าง 339 แถวห่าง 60 (zrows 18 ธ.ค.)
        20 ธ.ค. (c1 วัดพิกเซลภาพ 18 ธ.ค.): เมนูซ้าย 202 · การ์ดขึ้น 1px · ป้ายบาร์โค้ดตัดสองบรรทัด · วันหมดอายุขึ้น 5px · ป้ายเปิดการใช้งานบาง
-       20 ธ.ค. เย็น (c2 เทียบภาพ ZORT สด z20_bed2): ขอบขวาเนื้อหา x1395 (ของเรา 1410) ⇒ ขวา 24→39 */
+       20 ธ.ค. เย็น (c2 เทียบภาพ ZORT สด z20_bed2): ขอบขวาเนื้อหา x1395 (ของเรา 1410) ⇒ ขวา 24→39
+       · ช่อง x645→642 กว้าง 339→333 (ป้าย 213→210) · ราคา 154→152 · วันหมดอายุ 260→254 */
     return (
       <div className="pl-[24px] pr-[39px] pt-[22px] pb-[50px] font-['Kanit','Boon',sans-serif]">
         <Link href={`/core/bundles/${encodeURIComponent(sku)}`} className="inline-flex items-center gap-[6px] text-[14px] leading-[21px] text-[#337ab7] hover:underline">‹ กลับไปยังหน้าสินค้าเป็นชุด</Link>
@@ -256,10 +257,10 @@ export default function EditBundlePage() {
             <div className="pt-[35px] pb-[30px]">
             {แถว('รหัสสินค้า', <input value={sku} disabled title="รหัสสินค้าแก้จากจอนี้ไม่ได้" className={`${ช่อง} disabled:!bg-white`} />)}
             {แถว(<>ชื่อสินค้า <span className="text-red-500">*</span></>, <input value={fields.name} disabled={!แก้ได้} maxLength={200} onChange={(e) => setFields((v) => ({ ...v, name: e.target.value }))} className={ช่อง} />)}
-            {แถว('ราคาขาย', <input value={เหมือนZORT && fields.price === orig.price && /^\d+(\.\d+)?$/.test(fields.price) ? (เลขหรือไม่รู้(fields.price) ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) : fields.price} disabled={!แก้ได้} inputMode="decimal" onChange={(e) => setFields((v) => ({ ...v, price: e.target.value.replace(/,/g, '') }))} className={`${ช่อง} !max-w-[154px]`} />)}
+            {แถว('ราคาขาย', <input value={เหมือนZORT && fields.price === orig.price && /^\d+(\.\d+)?$/.test(fields.price) ? (เลขหรือไม่รู้(fields.price) ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) : fields.price} disabled={!แก้ได้} inputMode="decimal" onChange={(e) => setFields((v) => ({ ...v, price: e.target.value.replace(/,/g, '') }))} className={`${ช่อง} !max-w-[152px]`} />)}
             {แถว('หน่วย', <input disabled readOnly value={bundle?.unittext ?? ''} title={bundle?.unittext === undefined ? 'ท่อไม่ส่งหน่วยของชุด — แก้จากจอนี้ไม่ได้' : 'หน่วยจาก ZORT (ดูอย่างเดียว · API ไม่ให้แก้)'} className={`${ช่อง} disabled:!bg-white`} />)}
             {แถว('รหัสคิวอาร์โค้ดและบาร์โค้ด', <><input disabled readOnly value={bundle?.barcode ?? ''} title={bundle?.barcode === undefined ? 'ท่อไม่ส่งรหัสบาร์โค้ดของชุด — แก้จากจอนี้ไม่ได้' : 'บาร์โค้ดจาก ZORT (ดูอย่างเดียว · ว่าง = ZORT ไม่มี)'} className={`${ช่อง} disabled:!bg-white`} /><span className="block text-[14px] font-normal leading-[23px] mt-[4px] text-[#337ab7] cursor-not-allowed" title="API ไม่ให้แก้รหัสบาร์โค้ดของชุด">คัดลอกจากรหัสสินค้า</span></>)}
-            {แถว('กำหนดวันหมดอายุ', <span className="flex" title="API ไม่ให้แก้วันหมดอายุของชุด">{/* ZORT: ช่องวันที่ + ปุ่ม ✖ + ปฏิทิน */}<input disabled className={`${ช่อง} !max-w-[260px] !h-[34px] !rounded-r-none`} /><button type="button" disabled aria-label="ล้างวันหมดอายุ" className="w-[40px] h-[34px] border border-[#adb5bd] bg-white text-[#3e3e3e] text-[15px] cursor-not-allowed">✖</button><button type="button" disabled aria-label="เลือกวัน" className="w-[39px] h-[34px] border border-l-0 border-[#adb5bd] rounded-r-[4px] bg-white grid place-items-center text-[16px] text-[#3e3e3e] cursor-not-allowed">▦</button></span>, 'pt-[10px] pb-[10px]')}
+            {แถว('กำหนดวันหมดอายุ', <span className="flex" title="API ไม่ให้แก้วันหมดอายุของชุด">{/* ZORT: ช่องวันที่ + ปุ่ม ✖ + ปฏิทิน */}<input disabled className={`${ช่อง} !max-w-[254px] !h-[34px] !rounded-r-none`} /><button type="button" disabled aria-label="ล้างวันหมดอายุ" className="w-[40px] h-[34px] border border-[#adb5bd] bg-white text-[#3e3e3e] text-[15px] cursor-not-allowed">✖</button><button type="button" disabled aria-label="เลือกวัน" className="w-[39px] h-[34px] border border-l-0 border-[#adb5bd] rounded-r-[4px] bg-white grid place-items-center text-[16px] text-[#3e3e3e] cursor-not-allowed">▦</button></span>, 'pt-[10px] pb-[10px]')}
             {แถว(<span className="font-light">เปิดการใช้งาน</span>, <span className={`inline-block h-[24px] leading-[24px] text-[16px] rounded-full px-[10px] ${bundle?.active === false ? 'bg-gray-100 text-gray-500' : bundle?.active ? 'bg-[#cefff1] text-[#1f9070]' : 'bg-gray-50 text-gray-400'}`}>{bundle?.active === false ? 'ปิดการใช้งาน' : bundle?.active ? 'เปิดการใช้งาน' : '—'}</span>, 'pt-[9px] pb-[10px]')}
             {error && <p className="text-[12.5px] text-red-800 mt-2">⚠️ {error}</p>}
             <WriteResult r={result} />
@@ -267,7 +268,7 @@ export default function EditBundlePage() {
             {result?.stale && <p className="text-[12.5px] text-amber-800 mt-2">⚠️ ค่าใน ZORT ไม่ตรงกับที่จอเห็นตอนกด — มีคนแก้คาบเกี่ยว ท่อจึงไม่เขียน · โหลดค่าใหม่ก่อน</p>}
             {result?.updated && result?.keptRecipe !== true && <p className="text-[12.5px] text-amber-800 mt-2">⚠️ ท่อไม่ได้ยืนยันว่าสูตรส่วนประกอบถูกส่งกลับไปครบ — เปิดหน้ารายละเอียดดูสูตร</p>}
             {result?.updated && result?.after === null && <p className="text-[12.5px] text-gray-600 mt-2">ℹ️ บันทึกแล้ว แต่ยังอ่านค่ากลับจาก ZORT ไม่ได้ (ไม่ได้แปลว่าไม่สำเร็จ)</p>}
-            <div className={`flex items-center gap-3 pl-[213px] ${error || result ? 'mt-3' : 'mt-[1px]'}`}>
+            <div className={`flex items-center gap-3 pl-[210px] ${error || result ? 'mt-3' : 'mt-[1px]'}`}>
               <button type="button" disabled={!แก้ได้ || busy || !ref} onClick={() => void send(dryOk)}
                 title={dryOk ? 'ส่งค่าที่ทดลองผ่านแล้วเข้า ZORT จริง' : 'ครั้งแรกเป็นการทดลอง — ยังไม่เข้า ZORT'}
                 className="rounded-full px-[30px] h-[42px] text-[16px] text-white bg-[#4165ed] disabled:opacity-50">
