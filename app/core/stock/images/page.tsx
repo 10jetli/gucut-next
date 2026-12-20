@@ -164,7 +164,9 @@ export default function ProductImagesPage() {
                 : 'ท่อไม่ได้ส่งสินค้ามาในหน้านี้'}
             </div>
           ) : (
-            <div className={`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 ${loading ? 'opacity-60' : ''}`}>
+            /* 20 ธ.ค. c1 (ภาพ ZORT z20_apl): ZORT วางการ์ดแบบ float ซ้าย สูงตามเนื้อ ⇒ การ์ดไม่มีรหัส (เตี้ย 333) ทำให้แถวถัดไปเลื่อนไปใต้คอลัมน์ที่สั้น (masonry)
+               การ์ดกว้าง 269 ห่าง 30 (x230/529/828/1126) · แถวห่าง 20 · ใช้ ml ลบที่กล่องแทน mr กันแถบเลื่อนแนวนอน */
+            <div className={`${เหมือนZORT ? 'flow-root -ml-[30px]' : 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5'} ${loading ? 'opacity-60' : ''}`}>
               {rows.map((r) => {
                 const src = r.sku ? pickImage(imgOf(r.sku), r, 256, false) : null
                 const why = noImageReason(r)
@@ -175,7 +177,7 @@ export default function ProductImagesPage() {
                     href={r.sku ? `/core/stock/${encodeURIComponent(r.sku)}/edit` : '/core/stock'}
                     title={r.sku ? `อัปโหลด/เปลี่ยนรูปที่หน้าแก้ไขสินค้า ${r.sku} — จอนี้ยังไม่รับลากวางไฟล์`
                       : 'สินค้านี้ไม่มีรหัสใน ZORT — เราจึงไม่มีหน้าแก้ไขรูปให้'}
-                    className={`block bg-white rounded p-5 ${เหมือนZORT ? "pb-[26px]" : ""} hover:shadow-md transition-shadow`}
+                    className={`block bg-white rounded p-5 ${เหมือนZORT ? "pb-[26px] float-left w-[269px] ml-[30px] mb-[20px]" : ""} hover:shadow-md transition-shadow`}
                     style={{ boxShadow: '0 3px 6px rgba(65,101,237,.1)' }}
                   >
                     <span className="grid place-items-center h-[230px] border border-dashed border-[#ced4da] rounded-[3px] overflow-hidden">
@@ -194,7 +196,7 @@ export default function ProductImagesPage() {
                     </span>
                     {/* ZORT: การ์ดสินค้าไม่มีรหัส ไม่มีบรรทัดรหัส (การ์ดเตี้ยกว่า) — ถ่ายคู่ 18 ธ.ค. */}
                     {(r.sku || !เหมือนZORT) && <span className={`block ${เหมือนZORT ? "mt-8 -mx-[7px]" : "mt-6"} text-[15px] text-[#3e3e3e] truncate`}>{r.sku}</span>}
-                    <span className={`block ${r.sku || !เหมือนZORT ? "mt-1.5" : "mt-8"} ${เหมือนZORT ? "-mx-[7px]" : ""} text-[13px] text-[#868e96] truncate`}>
+                    <span className={`block ${r.sku || !เหมือนZORT ? "mt-1.5" : "mt-[37.5px]"} ${เหมือนZORT ? "-mx-[7px]" : ""} text-[13px] text-[#868e96] truncate`}>{/* ไม่มีรหัส: ZORT การ์ดเตี้ยกว่า 23px (356→333) */}
                       {r.name || '— ท่อไม่ส่งชื่อมา'}
                     </span>
                   </Link>
@@ -204,14 +206,15 @@ export default function ProductImagesPage() {
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 mt-5">
-            <span className="text-[12.5px] text-gray-500">
+            {/* 20 ธ.ค. c1 (ภาพ ZORT z20_apl): ZORT ไม่มีบรรทัด แสดง… ⇒ โหมด ZORT ใช้ผังเลขหน้าซ้าย + 'จำนวน N รายการ | จำนวนต่อหน้า' ขวา (PageNav ผังZORT) · คำบอกอัปรูปอยู่ใน title การ์ดแล้ว */}
+            {!เหมือนZORT && <span className="text-[12.5px] text-gray-500">
               {rows.length === 0 ? null
                 : typeof matched === 'number'
                   ? <>แสดง {(offset + 1).toLocaleString('th-TH')}–{(offset + rows.length).toLocaleString('th-TH')} จาก {matched.toLocaleString('th-TH')} รายการ</>
                   : <>แสดง {(offset + 1).toLocaleString('th-TH')}–{(offset + rows.length).toLocaleString('th-TH')}</>}
               {' '}· อัปรูปได้ที่หน้าแก้ไขสินค้า (กดการ์ด) — จอนี้ยังไม่รับลากวางไฟล์
-            </span>
-            <PageNav offset={offset} perPage={perPage} total={matched} rowsOnPage={rows.length}
+            </span>}
+            <PageNav ผังZORT offset={offset} perPage={perPage} total={matched} rowsOnPage={rows.length}
               /* เปลี่ยนหน้าใช้คำค้นที่ยิงไปแล้ว (qSent) ไม่ใช่คำที่พิมพ์ค้างในช่องแต่ยังไม่กด Enter */
               disabled={loading} onGo={(off) => void load(off, qSent)}
               onPerPage={(n) => { setPerPage(n); void load(0, qSent, n) }} />
