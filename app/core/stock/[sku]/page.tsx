@@ -102,7 +102,7 @@ const ป้าย = เหมือนZORT ? `${ZORT_INFO_LABEL} !mb-[2px]` /* 
 const ค่า = เหมือนZORT ? ZORT_INFO_VALUE : 'text-[15px] text-gray-900'
 const CARD_LIMIT = 100
 /** ป้ายตัวกรองการ์ดรายงาน — ZORT Boon 16/500 #3e3e3e (วัด 18 ธ.ค.) */
-const ป้ายกรอง = เหมือนZORT ? "font-['Boon',sans-serif] text-[16px] font-medium text-[#3e3e3e]" : 'text-[12.5px] text-gray-500'
+const ป้ายกรอง = เหมือนZORT ? "font-['Boon',sans-serif] text-[16px] font-medium text-[#3e3e3e] -mr-[4px]" : 'text-[12.5px] text-gray-500'
 /** ชุดที่มีรหัสนี้เป็นส่วนประกอบ — ถามด้วย `bundleitems&member=<รหัส>` */
 interface InBundle { bundleSku: string; bundleName?: string; qty?: number }
 /** ⚠️ `collectedAt` เป็น **UTC** (MAX ของ `bundle_items.at` ที่เขียนด้วย `datetime('now')`) — ชื่อช่องไม่ได้บอกไว้
