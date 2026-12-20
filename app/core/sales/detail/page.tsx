@@ -511,7 +511,7 @@ function DetailInner() {
                     </td></tr>
                   )}
                   {items.map((it, i) => (
-                    <tr key={it.line} className="border-b border-gray-100 last:border-0">
+                    <tr key={it.line} className={`border-b border-gray-100 last:border-0 ${เหมือนZORT ? '[&>td]:h-[66px]' : ''}`}>{/* 20 ธ.ค. c3 ผังก่อนข้อมูล: แถวสินค้า ZORT sd_z ห่างกัน 66 (ของเรา 37) · ไม่ใส่รูปสินค้า (d63a9714 แย่ลง) */}
                       <td className={TD_NO}>{i + 1}</td>
                       <td className={`${TD} whitespace-nowrap`}>{it.sku || '—'}</td>
                       <td className={TD}>
