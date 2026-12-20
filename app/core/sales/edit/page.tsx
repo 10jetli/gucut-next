@@ -131,7 +131,7 @@ function เนื้อ() {
         <div>
           <หัว รูป="👤" เยื้อง={18} ขึ้น={4}>ลูกค้า</หัว>
           <แถว ป้าย={เหมือนZORT ? <span className="relative top-[7px]">ประเภทผู้เสียภาษี</span> : 'ประเภทผู้เสียภาษี'} เยื้อง={เหมือนZORT ? 15 : 0} สูง={56}>{/* ภาพ ZORT: ป้ายนี้เยื้อง 15 และลง 7 ตรงแนววิทยุ */}
-            <span className="flex flex-wrap gap-x-[17px] pt-[9px] text-[14px] leading-[23px] text-[#3e3e3e]" title="ท่อไม่ส่งประเภทผู้เสียภาษี — ไม่เลือกให้ (ไม่เดา)">
+            <span className={`flex flex-wrap pt-[9px] leading-[23px] text-[#3e3e3e] ${เหมือนZORT ? 'gap-x-[14px] text-[15.5px]' : 'gap-x-[17px] text-[14px]'}`} title="ท่อไม่ส่งประเภทผู้เสียภาษี — ไม่เลือกให้ (ไม่เดา)">
               {['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'].map((t) => <label key={t} className="inline-flex items-center gap-1 cursor-not-allowed"><input type="radio" checked={false} readOnly onClick={(e) => e.preventDefault()} tabIndex={-1} aria-disabled className="w-[13px] h-[13px] cursor-not-allowed" />{t}</label>)}
             </span>
           </แถว>
