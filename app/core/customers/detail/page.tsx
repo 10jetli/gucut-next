@@ -770,6 +770,22 @@ function Inner() {
               </section>
             )
           })()}
+          {/* ภาพ cd_z: การ์ดตารางรายสินค้ามีเสมอ (y≈1100–1350) · ไม่มีแถว ⇒ บอกตรง ๆ ไม่ใส่เลข ไม่ใส่ปุ่ม */}
+          {เหมือนZORT && d && !d.products?.rows?.length && (
+            <section className={`${DL_CARD} md:col-span-2 !p-0`}>
+              <div className="flex items-center px-5 min-h-[80px]"><ZortCardTitle รูป="▤">ยอดขาย รายสินค้า</ZortCardTitle></div>
+              <table className="w-full text-[14px] text-[#3e3e3e]">
+                <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#337ab7]">
+                  <th className="text-left pl-2 font-semibold w-[140px]">รหัสสินค้า</th><th className="text-left px-2 font-semibold">สินค้า</th>
+                  <th className="text-right px-2 font-semibold">จำนวน</th><th className="text-right px-2 font-semibold">ยอดขาย(บาท)</th>
+                  <th className="text-left pl-2 pr-5 font-semibold w-[200px] text-[#3e3e3e]">ยอดขาย (%)</th>
+                </tr></thead>
+                <tbody><tr><td colSpan={5} className="h-[126px] text-center text-[14px] text-amber-800">
+                  {Array.isArray(d.products?.rows) ? 'ยังไม่มีรายการสินค้าที่จับคู่กับผู้ติดต่อนี้' : '⚠️ ท่อยังไม่ส่งยอดรายสินค้า — ไม่ใช่ว่าไม่มียอด'}
+                </td></tr></tbody>
+              </table>
+            </section>
+          )}
         </div>
         {/* โหมดเหมือน ZORT: กล่องพับที่ย้ายลงมาจากใต้การ์ดเงิน (เนื้อเดิมครบ ไม่ลบ) */}
         {เหมือนZORT && (
