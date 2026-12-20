@@ -231,9 +231,10 @@ export default function EditBundlePage() {
     )
     /* 18 ธ.ค. 2569: ZORT เปลี่ยนผัง /Bundle/Edit (ภาพ bed2 18 ธ.ค.) — ลิงก์กลับ · หัว "แก้ไข - <ชื่อ>" · แท็บ ข้อมูล ZORT | ข้อมูล Marketplace ·
        การ์ด: เมนูซ้าย 200 (ข้อมูลทั่วไป/สินค้า/รูปภาพ) + แผงขวาหัว "ข้อมูลทั่วไป" · ป้าย x460 ช่อง x645 กว้าง 339 แถวห่าง 60 (zrows 18 ธ.ค.)
-       20 ธ.ค. (c1 วัดพิกเซลภาพ 18 ธ.ค.): เมนูซ้าย 202 · การ์ดขึ้น 1px · ป้ายบาร์โค้ดตัดสองบรรทัด · วันหมดอายุขึ้น 5px · ป้ายเปิดการใช้งานบาง */
+       20 ธ.ค. (c1 วัดพิกเซลภาพ 18 ธ.ค.): เมนูซ้าย 202 · การ์ดขึ้น 1px · ป้ายบาร์โค้ดตัดสองบรรทัด · วันหมดอายุขึ้น 5px · ป้ายเปิดการใช้งานบาง
+       20 ธ.ค. เย็น (c2 เทียบภาพ ZORT สด z20_bed2): ขอบขวาเนื้อหา x1395 (ของเรา 1410) ⇒ ขวา 24→39 */
     return (
-      <div className="px-[24px] pt-[22px] pb-[50px] font-['Kanit','Boon',sans-serif]">
+      <div className="pl-[24px] pr-[39px] pt-[22px] pb-[50px] font-['Kanit','Boon',sans-serif]">
         <Link href={`/core/bundles/${encodeURIComponent(sku)}`} className="inline-flex items-center gap-[6px] text-[14px] leading-[21px] text-[#337ab7] hover:underline">‹ กลับไปยังหน้าสินค้าเป็นชุด</Link>
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">แก้ไข - {bundle?.name || sku}</h1>
         <div className="mt-[28px] flex border-b border-[#dee2e6] text-[16px]">
