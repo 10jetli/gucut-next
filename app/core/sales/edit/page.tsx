@@ -226,7 +226,7 @@ function เนื้อ() {
           <แถว ป้าย="Tracking No." เยื้อง={เหมือนZORT ? 15 : 0}>{/* ภาพ ZORT: ป้ายการ์ดจัดส่งเยื้อง 15 */}<input disabled readOnly value={s(o?.tracking_no)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
         </div>
       </div>
-      <div className="mt-[30px] pr-[9px] flex justify-between items-center">
+      <div className={`mt-[30px] ${เหมือนZORT ? '' : 'pr-[9px]'} flex justify-between items-center`}>{/* ภาพ ZORT se_z: ปุ่มบันทึกจบขวา 1395 แนวขอบการ์ด (เดิมขาดไป 9) */}
         <Link href={กลับ} className={`pl-[30px] text-[#868e96] hover:underline ${เหมือนZORT ? "font-['Kanit',sans-serif] text-[16px]" : 'text-[14px]'}`}>กลับ</Link>
         <button type="button" disabled title={เหตุ} className="w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
       </div>
