@@ -237,14 +237,15 @@ export default function EditBundlePage() {
        · กลุ่มวันหมดอายุ ขอบ #ccc พื้น #eee (ZORT สีจางกว่าช่องอื่น)
        · ตัวหนังสือในช่อง Boon 400 (ZORT เลข 0 แคบ ไม่ใช่ Kanit Light · ทดลองวาด ตัวอักษรบนลงจากขอบ 13px เท่า ZORT)
        · ล่าง 50→48: ท้ายหน้า (Privacy y948) ต่ำกว่า ZORT (y946) 2px ขณะที่ขอบล่างการ์ด y822 ตรงกัน ⇒ หน้ายาวเกินจอ 1px (สูงต่าง 1)
-       · ลิงก์กลับ ตัวหนังสือเริ่ม x244 เท่า ZORT (เดิม 239) ⇒ ห่างลูกศร 6→11 */
+       · ลิงก์กลับ ตัวหนังสือเริ่ม x244 เท่า ZORT (เดิม 239) ⇒ ห่างลูกศร 6→11
+       · แท็บ ข้อมูล Marketplace x359→362 y179→180 เท่า ZORT */
     return (
       <div className="pl-[24px] pr-[39px] pt-[22px] pb-[48px] font-['Kanit','Boon',sans-serif]">
         <Link href={`/core/bundles/${encodeURIComponent(sku)}`} className="inline-flex items-center gap-[11px] text-[14px] leading-[21px] text-[#337ab7] hover:underline">‹ กลับไปยังหน้าสินค้าเป็นชุด</Link>
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">แก้ไข - {bundle?.name || sku}</h1>
         <div className="mt-[28px] flex border-b border-[#dee2e6] text-[16px]">
           <span className="-mb-px h-[47px] leading-[47px] px-[16px] text-[#4165ed] border-b-[3px] border-[#4165ed]">ข้อมูล ZORT</span>
-          <span className="-mb-px h-[47px] leading-[47px] px-[16px] font-light text-[#adb5bd] cursor-not-allowed" title="ข้อมูล Marketplace ของชุดยังแก้ผ่าน API ไม่ได้">ข้อมูล Marketplace</span>
+          <span className="-mb-px h-[47px] leading-[47px] px-[16px] ml-[3px] pt-[1px] font-light text-[#adb5bd] cursor-not-allowed" title="ข้อมูล Marketplace ของชุดยังแก้ผ่าน API ไม่ได้">ข้อมูล Marketplace</span>
         </div>
         {loading && <p className="text-[12.5px] text-gray-500 mt-2">กำลังถาม ZORT…</p>}
         {loadErr && <p className="text-[12.5px] text-red-800 mt-2">ถาม ZORT ไม่สำเร็จ — ยังไม่ได้แก้อะไร · {loadErr} <button type="button" onClick={() => void load()} className="underline">ลองใหม่</button></p>}
