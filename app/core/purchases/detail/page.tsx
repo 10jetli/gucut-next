@@ -406,7 +406,7 @@ function Inner() {
           total: typeof l.qty === 'number' && typeof l.price === 'number' ? fmtMoney2(l.qty * l.price) : '—' }))}
         totals={[['มูลค่ารวมสุทธิ', fmtMoney2(typeof d.amount === 'number' ? d.amount : null)]]} />
     )}
-    <div className={`p-4 md:p-6 print:hidden ${เหมือนZORT ? '' : 'max-w-[900px]'}`}>
+    <div className={`p-4 md:p-6 print:hidden ${เหมือนZORT ? 'md:pr-[39px]' : 'max-w-[900px]'}`}>{/* 📏 20 ธ.ค. ภาพ ZORT bdi_z2: การ์ดทุกใบจบขวา 1395 (ห่างขอบ 45 = มีแถบเลื่อน 15) · ของเราจบ 1410 ⇒ ขวา 39 + main 6 */}
       {/* 📐 โหมดเหมือน ZORT — วัด DOM /Buy/Details 19 ต.ค. 2569: ลิงก์กลับ Kanit 14 #337ab7 · จอกว้างเต็ม (การ์ดสถานะสองใบเต็มแถว) */}
       <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-1" : 'text-[12.5px] mb-2'}>
         <Link href="/core/purchases" className="text-[#337ab7] hover:underline">‹ รายการซื้อ</Link>
