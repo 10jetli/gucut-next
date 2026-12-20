@@ -175,6 +175,8 @@ function เนื้อ() {
               <span className="text-[9px] leading-[10px] font-semibold text-[#06c755]">LINE<br />Official<br />Account</span>
             </span>
           )}
+          {/* 20 ธ.ค. c1: คำเตือนในการ์ดเป็นก้อนต่าง 2.37% (วัด-ZORT รอบ 14) ⇒ สั้นข้างป้าย · ข้อความเต็มอยู่ใน title */}
+          <p className="text-[12px] text-amber-800" title={เหตุ}>⚠️ ZORT ไม่เปิดค่านี้ทาง API</p>
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
           <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}&edit=1`} className={ปุ่ม.replace('cursor-not-allowed', 'hover:bg-gray-50')}>✎ แก้ไข</Link>
@@ -185,7 +187,6 @@ function เนื้อ() {
           <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>• —</p>
           <p className="mt-[50px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">กำหนดผู้ใช้งาน</p>
           <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>—</p>
-          <p className="mt-[6px] text-[12px] text-amber-800">⚠️ {เหตุ}</p>
         </div>
         {c && (
           <div className="zort-note mt-[20px] bg-white rounded-[6px] px-[20px] py-[14px] text-[13px] text-[#3e3e3e]">
