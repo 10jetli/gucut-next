@@ -841,7 +841,7 @@ export default function ProductDetailPage() {
               <select
                 value={รอโอนเท่านั้น ? 'รอโอน' : cardKind}
                 onChange={(e) => { const v = e.target.value; if (v === 'รอโอน') { setรอโอนเท่านั้น(true); setCardKind('all') } else { setรอโอนเท่านั้น(false); setCardKind(v) } }}
-                className={`font-['Lato','Boon',sans-serif] text-[12px] text-[#555] border border-[#ccc] rounded px-2.5 py-1 bg-white max-w-full ${เหมือนZORT ? 'h-[38px] w-[150px]' : 'h-7'}`}
+                className={`font-['Lato','Boon',sans-serif] border rounded px-2.5 py-1 bg-white max-w-full ${เหมือนZORT ? 'h-[38px] w-[150px] text-[14px] text-[#3e3e3e] border-[#adb5bd]' : 'h-7 text-[12px] text-[#555] border-[#ccc]'}`}
               >
                 {/* 🗂 ชื่อและลำดับตาม `typetransactionoption` ของ ZORT 8 ค่า (อ่านจอจริง 16 ต.ค. 2569)
                     แต่ละค่าผูกกับคีย์ของท่อ · เปิดได้เฉพาะเมื่อท่อประกาศคีย์นั้นใน kinds (ไม่ใช่เดาจากชื่อ)
@@ -878,7 +878,7 @@ export default function ProductDetailPage() {
               <select
                 disabled
                 title="คลังเงาเก็บสต็อกรวมทั้งร้าน (3 คลัง: โกดัง + จุดขาย 2) — ตรวจระดับพารามิเตอร์แล้ว 10 ก.ย. 2569: ZORT เมินตัวกรองคลัง (ใส่ warehouseid แล้วเลขไม่เปลี่ยน)"
-                className={`font-['Lato','Boon',sans-serif] text-[12px] text-[#555] border border-[#ccc] rounded px-2.5 py-1 bg-gray-50 text-gray-400 cursor-not-allowed max-w-full ${เหมือนZORT ? 'h-[38px] w-[150px]' : 'h-7'}`}
+                className={`font-['Lato','Boon',sans-serif] border rounded px-2.5 py-1 bg-gray-50 text-gray-400 cursor-not-allowed max-w-full ${เหมือนZORT ? 'h-[38px] w-[150px] text-[14px] border-[#ced4da]' : 'h-7 text-[12px] border-[#ccc]'}`}
               >
                 <option>ทั้งหมด</option>
               </select>
