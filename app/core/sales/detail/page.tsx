@@ -487,7 +487,7 @@ function DetailInner() {
 
           {/* การ์ดสินค้า */}
           <Card title="สินค้า" icon="📦" className={เหมือนZORT ? 'min-h-[491px]' : ''}>{/* ภาพ ZORT 5 ธ.ค.: การ์ดสินค้าสูง 491 (ใบ 4 บรรทัด) */}
-            <div className="overflow-x-auto">
+            <div className={`overflow-x-auto ${เหมือนZORT ? 'mt-[7px]' : ''}`}>{/* 20 ธ.ค. c3 พิกัดการ์ดสินค้า sd_z: หัวตารางเริ่ม 63 จากขอบการ์ด (ข้อความหัว 75) · ของเรา 56 (ข้อความ 68) ⇒ ลง 7 */}
               {/* 📐 โหมด ZORT (ภาพ /Sell/Details 5 ธ.ค.): ZORT มี 7 คอลัมน์ · ต้นทุนบรรทัด/กำไร เป็นของเรา ⇒ อยู่หลังปุ่ม ⓘ (ไม่ลบ) */}
               <table className={`w-full min-w-[720px] ${เหมือนZORT ? 'zort-note-cols8' : ''}`}>
                 <thead className="border-b border-gray-200">
