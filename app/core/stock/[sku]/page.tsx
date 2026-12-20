@@ -739,7 +739,7 @@ export default function ProductDetailPage() {
                 <>
                   {/* 📐 โหมด ZORT (ภาพ /Product/Details 5 ธ.ค.): กราฟแท่ง 4 เดือนล่าสุดพร้อมแกนตั้ง + ป้ายชื่อสินค้า (ZortBarChart ตัวเดียวกับจอหมวดหมู่) · 12 เดือนเต็มอยู่หลัง ⓘ */}
                   {เหมือนZORT && (
-                    <div className="md:-ml-[10px] md:pr-0 pt-[38px] [&>div>p:first-child>span]:!w-[24px] [&>div>p:first-child>span]:!h-[12px] [&>div>p:first-child]:!gap-[5px] [&>div>p:first-child]:relative [&>div>p:first-child]:-top-[8px] [&_p]:[font-family:Arial,sans-serif] [&_p]:text-[12px] [&_span]:[font-family:Arial,sans-serif] [&_span]:text-[12px]">{/* ZORT 18 ธ.ค.: ป้ายสีต่ำกว่าหัว ~76 · พื้นที่แท่ง 184 · เลขทุกเส้น */}
+                    <div className="md:-ml-[10px] md:pr-0 pt-[40px] -mb-[2px] [&>div>p:last-child]:relative [&>div>p:last-child]:top-[3px] [&>div>div:nth-last-child(2)]:relative [&>div>div:nth-last-child(2)]:top-px [&>div>p:first-child>span]:!w-[24px] [&>div>p:first-child>span]:!h-[12px] [&>div>p:first-child]:!gap-[5px] [&>div>p:first-child]:relative [&>div>p:first-child]:-top-[8px] [&_p]:[font-family:Arial,sans-serif] [&_p]:text-[12px] [&_span]:[font-family:Arial,sans-serif] [&_span]:text-[12px]">{/* ZORT 18 ธ.ค.: ป้ายสีต่ำกว่าหัว ~76 · พื้นที่แท่ง 184 · เลขทุกเส้น */}
                       <ZortBarChart legend={row?.name || sku} สูง={184} เลขทุกเส้น ศูนย์แกนลบ
                         points={chart.slice(-4).map((p) => ({ label: p.label.replace(/\/(\d{2})$/, (_m, y) => `/25${y}`), value: chartMode === 'amount' ? p.amount : p.qty }))} />
                     </div>
