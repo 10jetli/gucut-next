@@ -168,7 +168,13 @@ function เนื้อ() {
         <Link href="/settings/connections" className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>
         <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
           <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">{ป้ายชื่อ}</h1>
-          <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
+          {/* 20 ธ.ค. c1: ZORT วางป้าย LINE Official Account ข้างหัว (dpm_z2 x360 y115) แบบเดียวกับหน้าแก้ไข · คำเตือนย้ายลงการ์ดใต้ช่องที่ไม่รู้ค่า (ก้อนต่าง 1.38%) */}
+          {/line/i.test(ชื่อ) && (
+            <span className="inline-flex items-center gap-[5px] ml-[4px]" aria-label="LINE Official Account">
+              <span className="w-[28px] h-[28px] rounded-[7px] bg-[#06c755] text-white text-[18px] leading-[28px] text-center font-bold">L</span>
+              <span className="text-[9px] leading-[10px] font-semibold text-[#06c755]">LINE<br />Official<br />Account</span>
+            </span>
+          )}
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
           <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}&edit=1`} className={ปุ่ม.replace('cursor-not-allowed', 'hover:bg-gray-50')}>✎ แก้ไข</Link>
@@ -179,6 +185,7 @@ function เนื้อ() {
           <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>• —</p>
           <p className="mt-[50px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">กำหนดผู้ใช้งาน</p>
           <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>—</p>
+          <p className="mt-[6px] text-[12px] text-amber-800">⚠️ {เหตุ}</p>
         </div>
         {c && (
           <div className="zort-note mt-[20px] bg-white rounded-[6px] px-[20px] py-[14px] text-[13px] text-[#3e3e3e]">
