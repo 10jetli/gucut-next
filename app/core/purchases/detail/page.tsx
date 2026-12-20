@@ -669,7 +669,7 @@ function Inner() {
                     </div>
                     {หัว === 'การชำระเงิน'
                       ? <div className="font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]">
-                          <div className="mt-[13px] mb-[13px]">{/* 📏 bdi_z2: ป้ายสถานะ 70×32 ตัว 16 ลงกว่าเรา 10 */}{(d.paymentStatus ? <span className={`inline-block rounded-[24px] px-2 py-1 text-[16px] leading-6 ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text))}`}>{zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text}</span> : <span className="text-gray-300">—</span>)}</div>
+                          <div className="mt-[13px] mb-[13px]">{/* 📏 bdi_z2: ป้ายสถานะขนาดตาม ZORT */}{(d.paymentStatus ? <span className={`inline-block rounded-[24px] px-2 py-1 text-[16px] leading-6 ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text))}`}>{zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text}</span> : <span className="text-gray-300">—</span>)}</div>
                           <p className="flex justify-between max-w-[488px] mb-[18px] text-[16px]">{/* bdi1_8: กล่องชำระต่ำลง 4 ⇒ การ์ดสูง 318 เท่า ZORT */}<span>จำนวนเงินที่ชำระ</span><span className="text-[16px]">{d.paymentStatus === 'Paid' && typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : <span className="text-gray-300 cursor-help" title="ท่อไม่ส่งยอดที่ชำระ">—</span>}</span></p>
                           {/* กล่องประวัติการชำระ (ZORT: ชำระเงินแล้ว N รายการ · ช่องทาง · ยอด · วันที่) — ท่อ ?purchase= ไม่ส่งรายการชำระ ⇒ โครงกล่อง + — */}
                           <div className="max-w-[488px] border border-[#1fd6a3] border-l-[4px] rounded-[6px] px-[13px] pt-[12px] pb-[18px]">
