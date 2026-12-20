@@ -98,8 +98,8 @@ function เนื้อ() {
         <div key={`${key}${i}`} style={st} className="relative h-[18px] leading-[18px] text-[16px] font-semibold text-[#3e3e3e]">{/* 11 ธ.ค. สไตล์สด ZORT: h3 Boon 16/600 สูง 18 */}
           <span>{ข้อความ}</span>{ขวา && <span className="absolute left-[563px] top-[30px] px-[12px] h-[39px] inline-flex items-center rounded-[6px] bg-[#ecebff] text-[#6561e2] text-[16px] font-normal">{ขวา}</span>}
         </div>)
-      if (ชนิด === 'sel') return <div key={`${key}${i}`} style={st} className="h-[40px]"><select disabled title={เหตุ} className="w-[200px] h-[40px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#868e96] cursor-not-allowed"><option>—</option></select></div>
-      if (ชนิด === 'in') return <div key={`${key}${i}`} style={st} className="h-[40px]"><input disabled title={เหตุ} value="—" readOnly className="w-[186px] h-[40px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#868e96] cursor-not-allowed" /></div>
+      if (ชนิด === 'sel') return <div key={`${key}${i}`} style={st} className="h-[40px]"><select disabled title={เหตุ} className="w-[200px] h-[40px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#868e96] cursor-not-allowed disabled:opacity-100"><option>—</option></select></div>
+      if (ชนิด === 'in') return <div key={`${key}${i}`} style={st} className="h-[40px]"><input disabled title={เหตุ} value="—" readOnly className="w-[186px] h-[40px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#868e96] cursor-not-allowed disabled:opacity-100" /></div>
       if (ชนิด === 'note') return <p key={`${key}${i}`} style={st} className="h-[20px] leading-[20px] text-[14px] text-[#737373]">{ข้อความ}</p>
       if (ชนิด === 'txt' || ชนิด === 'sub') return <p key={`${key}${i}`} style={st} className={`h-[23px] leading-[23px] text-[16px] text-[#3e3e3e] ${ชนิด === 'sub' ? 'font-medium' : ''}`}>{ข้อความ}</p>
       return (
