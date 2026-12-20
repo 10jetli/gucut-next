@@ -393,7 +393,7 @@ export default function ProductDetailPage() {
 
   return (
     <div className={`p-4 md:p-6 ${เหมือนZORT ? 'lg:!pr-[39px]' : ''}`}>{/* ภาพ ZORT /Product/Details 19 ธ.ค. 15:5x (อ่านอย่างเดียว): การ์ดจบขวา x1395 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 */}
-      <Link href="/core/stock" className={ZORT_BACK_LINK}>‹ สินค้า</Link>
+      <Link href="/core/stock" className={ZORT_BACK_LINK}>{เหมือนZORT ? <><svg width="7" height="11" viewBox="0 0 8 12" aria-hidden="true" className="inline-block mr-[6px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>สินค้า</> : '‹ สินค้า'}</Link>
 
       {error && <ErrorBox title="ดึงข้อมูลสินค้าไม่ได้">{error}</ErrorBox>}
       {loading && !row && <LoadingState />}
