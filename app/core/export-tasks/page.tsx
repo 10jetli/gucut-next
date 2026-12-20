@@ -12,9 +12,8 @@ export default function ExportTasks() {
   return (
     <div className="pt-[22px] pl-[24px] pr-[24px] pb-10">{/* ขวา 24 + main pr 6 = 30 เท่าขอบการ์ด ZORT (1410) */}
       <div className="flex flex-wrap items-end gap-x-4">
-        <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[2px]">การจัดการ Task</h1>
-        {/* เห็นเสมอ: เหตุที่ตารางว่าง */}
-        <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
+        <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[2px]" title={เหตุ}>การจัดการ Task</h1>
+        {/* ZORT ไม่มีข้อความข้างหัว (ภาพ vae) ⇒ เหตุที่ตารางว่างย้ายไปเป็น title ของหัว · แถวว่างในตารางยังบอก "ดูรายการ Task ที่ ZORT" ให้เห็นเสมอ (ซ่อน ไม่ใช่ลบ) */}
       </div>
       <div className="mt-[28px] bg-white shadow-[0_0_3px_rgba(0,0,0,0.06)] overflow-x-auto">{/* การ์ดบน 140 = 58+22+32+28 */}
         <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
