@@ -19,6 +19,7 @@ import { เหมือนZORT } from '@/lib/โหมดเหมือนzort
 import { ส่งจริงได้, เหตุที่ยังไม่เปิด } from '@/lib/real-send'
 import { เลขอ้างอิงเอกสาร } from '@/lib/format'
 import PillSend from '@/components/ui/PillSend'
+import PageNav from '@/components/zort/PageNav'
 
 /** 🔴 ห้ามเปิดจนกว่าท่านประธานอนุมัติจอนี้โดยเฉพาะ */
 /* ⚠️ ค่าอยู่ที่ `lib/real-send.ts` ที่เดียว — **ห้ามเขียนค่าตายตรงนี้**
@@ -178,11 +179,13 @@ export default function ProductCostPage() {
   const [zRows, setZRows] = useState<ZRow[]>([])
   const [zLoading, setZLoading] = useState(false)
   const [zErr, setZErr] = useState('')
+  const [zOff, setZOff] = useState(0)
+  const [zTotal, setZTotal] = useState<number | null>(null)
   const [เปิดExcel, setเปิดExcel] = useState(false)
-  const loadZ = useCallback(async (qText: string) => {
+  const loadZ = useCallback(async (qText: string, off = 0) => {
     setZLoading(true); setZErr('')
     try {
-      const qs = new URLSearchParams({ list: 'zortproducts', limit: '100', offset: '0' })
+      const qs = new URLSearchParams({ list: 'zortproducts', limit: '100', offset: String(off) })
       if (qText.trim()) qs.set('q', qText.trim())
       const r = await fetch(`/api/web/core?${qs}`)
       const j = await r.json().catch(() => null)
@@ -193,6 +196,8 @@ export default function ProductCostPage() {
         onhand: typeof x.onhand === 'number' ? x.onhand : null,
         buy: typeof x.purchasePrice === 'number' ? x.purchasePrice : null,
       })))
+      setZOff(off)
+      setZTotal(typeof j.total === 'number' ? j.total : null)
     } catch (e) {
       setZErr(String(e instanceof Error ? e.message : e)); setZRows([])
     } finally { setZLoading(false) }
@@ -207,7 +212,7 @@ export default function ProductCostPage() {
           title="เครื่องมือของเรา: แก้ราคาซื้อตั้งต้นจาก Excel หลายรายการ (ไม่ใช่ต้นทุนรายใบ)"
           className="mt-[12px] text-[12px] text-[#337ab7] hover:underline">{เปิดExcel ? 'ปิดเครื่องมือวาง Excel' : 'เครื่องมือวาง Excel'}</button>
       </div>
-      <SearchRow value={zq} onChange={setZq} onSubmit={() => void loadZ(zq)} zortPlaceholder="ค้นหา" placeholder="ค้นรหัสหรือชื่อสินค้า (กด Enter)" />
+      <SearchRow value={zq} onChange={setZq} onSubmit={() => void loadZ(zq, 0)} zortPlaceholder="ค้นหา" placeholder="ค้นรหัสหรือชื่อสินค้า (กด Enter)" />
       <div className="flex justify-end gap-[17px] mr-[13px] mb-[24px]">
         <button type="button" disabled title={เหตุบันทึก} className={ปุ่มZ}>ใช้ราคาซื้อตั้งต้นทั้งหมด</button>
         <button type="button" disabled title={เหตุบันทึก} className={ปุ่มZ}>ใช้ราคาทุนสินค้าเฉลี่ย</button>
@@ -250,6 +255,12 @@ export default function ProductCostPage() {
           </tbody>
         </table>
       </TableWrap>
+      {/* 20 ธ.ค. ค่ำ c2: ZORT มีแถบเลขหน้าใต้ตาราง (ภาพ z20_gec ปุ่มเลข y4496–4523 · ห่างตาราง 20 · ไม่มีข้อความจำนวนรายการด้านขวา)
+          ⇒ ใช้ PageNav ผังZORT เลขหน้าจริงจาก total ของท่อ (กดไปหน้าอื่นได้จริง) · ซ่อนข้อความขวา · เว้นล่าง 28 ให้ท้ายหน้าตรง ZORT */}
+      <div className="mt-[20px] mb-[28px] min-h-[28px] [&>div>span]:hidden">
+        <PageNav ผังZORT offset={zOff} perPage={100} total={zTotal} rowsOnPage={zRows.length} disabled={zLoading}
+          onGo={(off) => void loadZ(zq, off)} />
+      </div>
     </div>
   ) : null
 
