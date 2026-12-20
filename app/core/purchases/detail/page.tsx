@@ -648,7 +648,8 @@ function Inner() {
                   {[['มูลค่ารวมก่อนภาษี', 'pt-[15px]'], ['ภาษีมูลค่าเพิ่ม (7%)', 'pt-[13px]']].map(([ป้าย, ระยะ]) => (
                     <div key={ป้าย} className={`flex justify-end gap-10 ${ระยะ}`}><span>{ป้าย}</span><span className="w-[250px] text-right text-gray-300 cursor-help" title="ท่อเส้น ?purchase= ยังไม่ส่งยอดก่อนภาษี/ภาษีของใบ — ไม่ใช่ 0">—</span></div>
                   ))}
-                  <div className="flex justify-end gap-10 py-[11px] px-4 mt-[15px] bg-[#e9ecef] font-semibold text-[18px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[250px] text-right">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
+                  {/* 📏 20 ธ.ค. ภาพ ZORT bdi_z2: กล่องสุทธิสูง 53 (เรา 49) ลงกว่า 3 · ป้าย 16 กึ่งกลาง · ตัวเลข 22 · ป้ายจบห่างขวา 292 */}
+                  <div className="flex items-center justify-end gap-10 py-[10px] px-[15px] mt-[18px] bg-[#e9ecef] font-semibold text-[16px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[237px] text-right text-[22px] leading-[33px]">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
                 </div>
               </div>
             )}
