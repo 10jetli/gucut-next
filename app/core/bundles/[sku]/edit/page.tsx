@@ -225,7 +225,7 @@ export default function EditBundlePage() {
         ไม่ส่งช่องเพิ่มจากเดิม (ชื่อ · ราคา · VAT ที่ไม่ได้แตะ = ไม่ส่ง) · ช่องที่ ZORT มีแต่ API ไม่ให้แก้ = ล็อกไว้ */
   if (เหมือนZORT) {
     const แก้ได้ = !!bundle
-    const ช่อง = 'w-full max-w-[333px] h-[40px] border border-[#adb5bd] rounded-[4px] px-3 text-[14px] font-light text-[#3e3e3e] bg-white disabled:bg-[#e9ecef] disabled:cursor-not-allowed'
+    const ช่อง = 'w-full max-w-[333px] h-[40px] border border-[#adb5bd] rounded-[4px] px-3 font-[Boon,sans-serif] text-[14px] font-normal text-[#3e3e3e] bg-white disabled:bg-[#e9ecef] disabled:cursor-not-allowed'
     const แถว = (ป้าย: React.ReactNode, ช่องนี้: React.ReactNode, ระยะ = 'py-[10px]') => (
       <div className={`flex items-start ${ระยะ}`}><span className="w-[210px] shrink-0 pl-[28px] pr-[40px] -mt-px font-['Boon',sans-serif] text-[16px] font-medium text-[#3e3e3e]">{ป้าย}</span><div className="flex-1">{ช่องนี้}</div></div>
     )
@@ -234,7 +234,8 @@ export default function EditBundlePage() {
        20 ธ.ค. (c1 วัดพิกเซลภาพ 18 ธ.ค.): เมนูซ้าย 202 · การ์ดขึ้น 1px · ป้ายบาร์โค้ดตัดสองบรรทัด · วันหมดอายุขึ้น 5px · ป้ายเปิดการใช้งานบาง
        20 ธ.ค. เย็น (c2 เทียบภาพ ZORT สด z20_bed2): ขอบขวาเนื้อหา x1395 (ของเรา 1410) ⇒ ขวา 24→39
        · ช่อง x645→642 กว้าง 339→333 (ป้าย 213→210) · ราคา 154→152 · วันหมดอายุ 260→254
-       · กลุ่มวันหมดอายุ ขอบ #ccc พื้น #eee (ZORT สีจางกว่าช่องอื่น) */
+       · กลุ่มวันหมดอายุ ขอบ #ccc พื้น #eee (ZORT สีจางกว่าช่องอื่น)
+       · ตัวหนังสือในช่อง Boon 400 (ZORT เลข 0 แคบ ไม่ใช่ Kanit Light · ทดลองวาด ตัวอักษรบนลงจากขอบ 13px เท่า ZORT) */
     return (
       <div className="pl-[24px] pr-[39px] pt-[22px] pb-[50px] font-['Kanit','Boon',sans-serif]">
         <Link href={`/core/bundles/${encodeURIComponent(sku)}`} className="inline-flex items-center gap-[6px] text-[14px] leading-[21px] text-[#337ab7] hover:underline">‹ กลับไปยังหน้าสินค้าเป็นชุด</Link>
