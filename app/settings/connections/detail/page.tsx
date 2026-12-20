@@ -258,7 +258,7 @@ function เนื้อ() {
     <div className="pt-[22px] pl-[24px] pr-[30px] pb-[29px]" title={เหตุ}>
       <Link href="/settings/connections" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ การเชื่อมต่อ</Link>
       <div className="flex flex-wrap items-center gap-x-4 mt-[4px]">
-        <h1 className="text-[24px] leading-[36px] font-semibold text-[#3e3e3e]">{ชื่อ || '—'}</h1>
+        <h1 className={ชื่อ === 'TikTok Shop' ? 'relative -top-[6px] ml-[9px] w-[102px] whitespace-nowrap text-[18px] leading-[36px] font-bold text-black' : 'text-[24px] leading-[36px] font-semibold text-[#3e3e3e]'}>{ชื่อ || '—'}</h1>{/* ZORT id_z: ป้ายแพลตฟอร์ม x239-341 y111-127 · ของเราเป็นตัวหนังสือ ไม่ลอกโลโก้ */}
         {/* เห็นเสมอ: เหตุที่ทุกช่องเป็น — */}
         <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
         <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className="ml-auto inline-flex items-center gap-1 text-[14px] text-[#868e96] cursor-not-allowed">🗑 ลบการเชื่อมต่อ</span>
