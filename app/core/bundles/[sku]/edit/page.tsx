@@ -272,7 +272,7 @@ export default function EditBundlePage() {
                 className="rounded-full px-[30px] h-[42px] text-[16px] text-white bg-[#4165ed] disabled:opacity-50">
                 {busy ? 'กำลังส่ง…' : dryOk ? 'ยืนยันบันทึกเข้า ZORT' : 'บันทึก'}
               </button>
-              {แก้ได้ && !dryOk && <span className="text-[12px] text-gray-500">กดบันทึกครั้งแรก = ทดลอง (ยังไม่เข้า ZORT)</span>}
+              {/* ZORT ไม่มีข้อความข้างปุ่ม (ภาพ bed2 · diff bed_c_x แดงตรงข้อความนี้) ⇒ คำบอก "ครั้งแรก = ทดลอง" อยู่ใน title ของปุ่มแล้ว (ซ่อน ไม่ใช่ลบ) */}
             </div>
             </div>
           </div>
