@@ -645,7 +645,7 @@ export function ลูกศรลง() {
 export function RowMenu({ items, label }: {
   items: RowMenuItem[]
   /** ใส่ = ปุ่มกรอบมีข้อความ + ▾ แบบแถบปุ่มหัวจอรายละเอียดของ ZORT (คำสั่ง · พิมพ์เอกสาร) · ไม่ใส่ = ⋮ ท้ายแถว */
-  label?: string
+  label?: ReactNode
 }) {
   const [open, setOpen] = useState(false)
   return (

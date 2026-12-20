@@ -462,7 +462,8 @@ function Inner() {
             .flatMap((it) => it.label === 'คัดลอก' ? [it, { label: 'แก้ไข', onClick: () => { window.location.href = `/core/purchases/edit?no=${encodeURIComponent(no)}${store ? `&store=${store}` : ''}` } }] : [it])
             /* 8 ธ.ค. 22:5x: ปุ่ม 📦 รับสินค้า (ของเสริมเรา) พับเข้าเมนูคำสั่งแบบ ZORT — แถบปุ่ม ZORT ไม่มีปุ่มนี้ (กติกา CEO: ของเสริมพับเข้าองค์ประกอบ ZORT) */
             .concat(เหมือนZORT && (d.number || no) ? [{ label: '📦 รับสินค้า', onClick: () => { setเปิดรับ(true); setเคยเปิดรับ(true) } }] : [])} />
-          <RowMenu label="🖨 พิมพ์เอกสาร" items={([
+          {/* 📏 20 ธ.ค. bdi_z2: ZORT ใช้ไอคอนเส้นเครื่องพิมพ์ 15px (ไม่ใช่อีโมจิสี) ห่างข้อความ 5 · ไอคอนวาดเอง (ZortIcon) */}
+          <RowMenu label={เหมือนZORT ? <><span className="inline-block align-[-2px] mr-[5px]"><ไอคอนZ k="🖨" size={15} /></span>พิมพ์เอกสาร</> : '🖨 พิมพ์เอกสาร'} items={([
             /* 🖨 8 ธ.ค. (แบบเดียวกับใบเสนอราคา/ใบโอน · CEO ใบ 1208-004802): พิมพ์จากข้อมูลที่จออ่านแล้ว */
             ['พิมพ์เอกสาร', !d ? 'ยังอ่านใบไม่สำเร็จ — พิมพ์ไม่ได้' : !Array.isArray(d.lines) ? 'ท่อไม่ส่งบรรทัดสินค้ามา — พิมพ์ไม่ได้ (ไม่รู้ ≠ ไม่มีสินค้า)' : null, () => window.print()],
             ['พิมพ์ใบแปะจดหมาย/กล่อง', 'ยังทำไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบสั่งซื้อ', undefined],
