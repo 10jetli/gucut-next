@@ -828,7 +828,7 @@ export default function ProductDetailPage() {
           {/* การ์ด "รายงาน" — สต็อกการ์ด ลอกผังจาก `zort-ui/21-รายละเอียดสินค้า.jpg`
               หัวการ์ด "รายงาน" ซ้าย · ขวามีสองตัวกรอง (การแสดงผล · คลังสินค้า/สาขา)
               คอลัมน์ ZORT 8 ช่อง: วันที่ · ประเภท · สถานะ · รายการ · จำนวน · จาก · ไป · คงเหลือ */}
-          <Card padded={false} className={เหมือนZORT ? 'mt-[30px] mb-[33px]' : 'mt-4'}>{/* 18 ธ.ค. ภาพ ZORT โหลดครบ: การ์ดห่างการ์ดกราฟ 30 · หัว H2 Kanit 20 · ป้ายตัวกรอง Boon 16/500 */}
+          <Card padded={false} className={เหมือนZORT ? 'mt-[30px] mb-[33px] !rounded-none' : 'mt-4'}>{/* 18 ธ.ค. ภาพ ZORT โหลดครบ: การ์ดห่างการ์ดกราฟ 30 · หัว H2 Kanit 20 · ป้ายตัวกรอง Boon 16/500 */}
             <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${เหมือนZORT ? 'px-5 pt-[24px] pb-[20px]' : 'px-4 md:px-5 pt-4 pb-2'}`}>
               {เหมือนZORT
                 ? <div className="mr-auto relative -top-[5px]"><ZortCardTitle รูป="▤">รายงาน</ZortCardTitle></div>
