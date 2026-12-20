@@ -108,9 +108,9 @@ function เนื้อ() {
         </label>)
     })
     const หัวการ์ด = (t: string) => (
-      <div className="flex items-center gap-[10px] h-[30px]">
-        <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] grid place-items-center"><ไอคอนZ k="▤" size={15} color="#4165ed" /></span>
-        <span className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#333]">{t}</span>
+      <div className="-ml-[7px] flex items-center gap-[12px] h-[30px]">{/* 20 ธ.ค. c3 z20_ie: วง ZORT x254–280 สูง 27 · หัวข้อเริ่ม x294 บน y353 (เรา วง 261–290 สูง 30 · หัวข้อ 302/355) */}
+        <span aria-hidden className="w-[27px] h-[27px] rounded-full bg-[#e0e7fd] grid place-items-center"><ไอคอนZ k="▤" size={15} color="#4165ed" /></span>
+        <span className="relative -top-[2px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#333]">{t}</span>
       </div>)
     return (
       <div className="pt-[22px] pl-[24px] pr-[30px] pb-[33px]">{/* ท้าย 33: ปุ่มบันทึก→Copyright ห่างเท่า ZORT (วัด 20 ธ.ค. dev: Copyright เรา 2344 ZORT 2350 · หน้าสั้นกว่า 7) */}
