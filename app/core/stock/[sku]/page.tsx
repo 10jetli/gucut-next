@@ -633,7 +633,7 @@ export default function ProductDetailPage() {
                   </p>
                 </div>
                 {/* 📐 5 ธ.ค. ภาพ ZORT /Product/Details (ใหม่ + REA 1 ธ.ค.): ZORT มีแค่ รหัส · ราคาขาย · ต้นทุนคงเหลือเฉลี่ย · ราคาซื้อ ⇒ ช่องของเรา (ชุด · น้ำหนัก · ลงขายที่ · QR) หลัง ⓘ */}
-                <div className={`sm:col-span-2 ${เหมือนZORT ? 'order-6' : ''}`}>{/* 18 ธ.ค. ภาพ ZORT โหลดครบ (POST): แถวนี้แสดงจริงใต้ต้นทุน ค่าตัวหนา 18 */}
+                <div className={`sm:col-span-2 ${เหมือนZORT ? 'order-6 relative top-[4px]' : ''}`}>{/* 18 ธ.ค. ภาพ ZORT โหลดครบ (POST): แถวนี้แสดงจริงใต้ต้นทุน ค่าตัวหนา 18 */}
                   <p className={ป้าย}>สินค้าในสินค้าเป็นชุด</p>
                   {(() => {
                     const list = inBundles?.rows ?? []
