@@ -238,7 +238,8 @@ export default function EditBundlePage() {
        · ตัวหนังสือในช่อง Boon 400 (ZORT เลข 0 แคบ ไม่ใช่ Kanit Light · ทดลองวาด ตัวอักษรบนลงจากขอบ 13px เท่า ZORT)
        · ล่าง 50→48: ท้ายหน้า (Privacy y948) ต่ำกว่า ZORT (y946) 2px ขณะที่ขอบล่างการ์ด y822 ตรงกัน ⇒ หน้ายาวเกินจอ 1px (สูงต่าง 1)
        · ลิงก์กลับ ตัวหนังสือเริ่ม x244 เท่า ZORT (เดิม 239) ⇒ ห่างลูกศร 6→11
-       · แท็บ ข้อมูล Marketplace x359→362 y179→180 เท่า ZORT */
+       · แท็บ ข้อมูล Marketplace x359→362 y179→180 เท่า ZORT
+       · ป้าย เปิดการใช้งาน Boon 400 ลง 1px (ZORT y710–721 · เดิม Light y708–720) */
     return (
       <div className="pl-[24px] pr-[39px] pt-[22px] pb-[48px] font-['Kanit','Boon',sans-serif]">
         <Link href={`/core/bundles/${encodeURIComponent(sku)}`} className="inline-flex items-center gap-[11px] text-[14px] leading-[21px] text-[#337ab7] hover:underline">‹ กลับไปยังหน้าสินค้าเป็นชุด</Link>
@@ -266,7 +267,7 @@ export default function EditBundlePage() {
             {แถว('หน่วย', <input disabled readOnly value={bundle?.unittext ?? ''} title={bundle?.unittext === undefined ? 'ท่อไม่ส่งหน่วยของชุด — แก้จากจอนี้ไม่ได้' : 'หน่วยจาก ZORT (ดูอย่างเดียว · API ไม่ให้แก้)'} className={`${ช่อง} disabled:!bg-white`} />)}
             {แถว('รหัสคิวอาร์โค้ดและบาร์โค้ด', <><input disabled readOnly value={bundle?.barcode ?? ''} title={bundle?.barcode === undefined ? 'ท่อไม่ส่งรหัสบาร์โค้ดของชุด — แก้จากจอนี้ไม่ได้' : 'บาร์โค้ดจาก ZORT (ดูอย่างเดียว · ว่าง = ZORT ไม่มี)'} className={`${ช่อง} disabled:!bg-white`} /><span className="block text-[14px] font-normal leading-[23px] mt-[4px] text-[#337ab7] cursor-not-allowed" title="API ไม่ให้แก้รหัสบาร์โค้ดของชุด">คัดลอกจากรหัสสินค้า</span></>)}
             {แถว('กำหนดวันหมดอายุ', <span className="flex" title="API ไม่ให้แก้วันหมดอายุของชุด">{/* ZORT: ช่องวันที่ + ปุ่ม ✖ + ปฏิทิน */}<input disabled className={`${ช่อง} !max-w-[254px] !h-[34px] !rounded-r-none !border-[#ccc] disabled:!bg-[#eee]`} /><button type="button" disabled aria-label="ล้างวันหมดอายุ" className="w-[40px] h-[34px] border border-[#ccc] bg-[#eee] text-[#3e3e3e] text-[15px] cursor-not-allowed">✖</button><button type="button" disabled aria-label="เลือกวัน" className="w-[39px] h-[34px] border border-l-0 border-[#ccc] rounded-r-[4px] bg-[#eee] grid place-items-center text-[16px] text-[#3e3e3e] cursor-not-allowed">▦</button></span>, 'pt-[10px] pb-[10px]')}
-            {แถว(<span className="font-light">เปิดการใช้งาน</span>, <span className={`inline-block h-[24px] leading-[24px] text-[16px] rounded-full px-[10px] ${bundle?.active === false ? 'bg-gray-100 text-gray-500' : bundle?.active ? 'bg-[#cefff1] text-[#1f9070]' : 'bg-gray-50 text-gray-400'}`}>{bundle?.active === false ? 'ปิดการใช้งาน' : bundle?.active ? 'เปิดการใช้งาน' : '—'}</span>, 'pt-[9px] pb-[10px]')}
+            {แถว(<span className="relative top-[1px] font-normal">เปิดการใช้งาน</span>, <span className={`inline-block h-[24px] leading-[24px] text-[16px] rounded-full px-[10px] ${bundle?.active === false ? 'bg-gray-100 text-gray-500' : bundle?.active ? 'bg-[#cefff1] text-[#1f9070]' : 'bg-gray-50 text-gray-400'}`}>{bundle?.active === false ? 'ปิดการใช้งาน' : bundle?.active ? 'เปิดการใช้งาน' : '—'}</span>, 'pt-[9px] pb-[10px]')}
             {error && <p className="text-[12.5px] text-red-800 mt-2">⚠️ {error}</p>}
             <WriteResult r={result} />
             {result?.mismatch && <p className="text-[12.5px] text-red-800 mt-2">🔴 รหัสชุดไม่ตรงกับ id ที่ส่งไป — ท่อไม่ได้เขียนอะไรเลย · โหลดหน้านี้ใหม่</p>}
