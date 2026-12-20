@@ -41,7 +41,7 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
           ? <Link href="/core/settings-users/add" title="ปิดใช้งานผู้ใช้จากหน้าเว็บทำที่หน้าเพิ่มผู้ใช้งาน" className="ml-auto -mt-[38px] inline-flex items-center justify-center w-[158px] h-[42px] rounded-full bg-[#f8a5a5] text-white text-[16px] hover:bg-[#f28b8b]">ระงับการใช้งาน</Link>
           : <span title="ผู้ใช้จาก env ระงับได้ด้วยการลบค่าใน Netlify แล้ว deploy" className="ml-auto -mt-[38px] inline-flex items-center justify-center w-[158px] h-[42px] rounded-full bg-[#f8a5a5] text-white text-[16px] cursor-not-allowed">ระงับการใช้งาน</span>}
       </div>
-      <div className="mt-[10px] bg-white rounded-[6px] pl-[20px] pr-6 pt-[28px] pb-[56px]">
+      <div className="mt-[28px] bg-white rounded-[6px] pl-[20px] pr-6 pt-[10px] pb-[42px]">
         <div className="flex items-center h-[42px]"><span className={ป้าย}>อีเมล</span><span className={ค่า} title="ระบบเราไม่เก็บอีเมลของผู้ใช้หลังร้าน">—</span></div>
         <div className="flex items-center h-[48px]"><span className={ป้าย}>ชื่อผู้ใช้งาน</span><span className={ค่า}>{r.name}</span></div>
         <div className="flex items-start min-h-[50px] pt-[6px]"><span className={ป้ายหนา}>สิทธิ์การใช้งาน</span>
