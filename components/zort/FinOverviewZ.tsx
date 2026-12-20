@@ -76,7 +76,7 @@ export default function FinOverviewZ() {
   const ย่อ = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(2)}K` : v.toLocaleString('th-TH'))
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-[30px] mt-[16px] pb-[34px]">{/* ภาพ ZORT: การ์ดเริ่ม y140 สูง 426 */}
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-[30px] mt-[16px] pt-[8px] pb-[34px]">{/* ภาพ ZORT: การ์ดเริ่ม y140 สูง 426 */}
       <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[426px]">
         <ZortCardTitle รูป="฿">จำนวนเงินคงเหลือ</ZortCardTitle>
         <div className="mt-[90px] mx-auto max-w-[360px] text-center text-[12.5px] text-amber-800 leading-relaxed">
@@ -96,7 +96,7 @@ export default function FinOverviewZ() {
         ) : !พร้อม ? (
           <p className="mt-6 text-[12.5px] text-amber-800">⚠️ <b>ยังวาดกราฟไม่ได้</b> — {เหตุ.join(' · ')} · ไม่ใช่ว่ายอดเป็นศูนย์</p>
         ) : (
-          <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-[30px] font-['Lato','Boon',sans-serif]" role="img" aria-label="กราฟรายได้อื่น รายจ่ายอื่น รายเดือน">
+          <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-[22px] font-['Lato','Boon',sans-serif]" role="img" aria-label="กราฟรายได้อื่น รายจ่ายอื่น รายเดือน">
             {ชุด.map((s, i) => (
               <g key={s.n} transform={`translate(${L + 30 + i * 105},14)`}>
                 <line x1={0} x2={22} y1={0} y2={0} stroke={s.สี} strokeWidth={2} /><circle cx={11} cy={0} r={3} fill={s.สี} />
