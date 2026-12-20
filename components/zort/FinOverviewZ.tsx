@@ -76,7 +76,7 @@ export default function FinOverviewZ() {
   const ย่อ = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(2)}K` : v.toLocaleString('th-TH'))
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-[30px] mt-[16px]">{/* ภาพ ZORT: การ์ดเริ่ม y140 สูง 426 */}
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-[30px] mt-[16px] pb-[34px]">{/* ภาพ ZORT: การ์ดเริ่ม y140 สูง 426 */}
       <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[426px]">
         <ZortCardTitle รูป="฿">จำนวนเงินคงเหลือ</ZortCardTitle>
         <div className="mt-[90px] mx-auto max-w-[360px] text-center text-[12.5px] text-amber-800 leading-relaxed">
