@@ -480,6 +480,8 @@ export default function ProductDetailPage() {
             const หน่วย = row.unit ? ` (${row.unit})` : ''
             return (
               <>
+                {/* ภาพ pd_z: การ์ดตัวเลขเริ่มต่ำกว่า 8 และสูง 89 (เดิม 95) · relative + pb-6 = ของใต้การ์ดไม่ขยับ · เฉพาะจอนี้ */}
+                <div className="relative top-[8px] pb-[6px] [&>div>div]:pt-[17px] [&>div>div]:pb-[17px]">
                 <ZortKpiCards items={[
                   { ป้าย: 'สินค้าคงเหลือ' + หน่วย, วง: '#ebf6ff', สี: '#2f8dde', รูป: '▦', ค่า: fmtNum(Number(row.qty ?? 0)) },
                   { ป้าย: 'สินค้าพร้อมขาย' + หน่วย, วง: '#cefff1', สี: '#13af82', รูป: '✓', ค่า: row.available == null ? '-' : fmtNum(Number(row.available)), ว่าง: row.available == null },
@@ -492,6 +494,7 @@ export default function ProductDetailPage() {
                     ใต้: 'ก่อนเกลี่ยค่าส่ง (ZORT เกลี่ยลงบรรทัด)',
                     เหตุ: `ร้านออนไลน์ z1 (ร้านเดียวกับ ZORT)${thisMonth != null ? ` · รวมสองร้าน ${fmtMoney(thisMonth)} บาท` : ''} · ยอดบรรทัดสินค้า (totalprice) ตัดใบยกเลิก ยังรวมใบค้างจ่าย · ไม่เกลี่ยค่าส่งท้ายบิลแบบ ZORT — ZORT เกลี่ยค่าส่ง (และส่วนลดท้ายบิลถ้ามี) ลงบรรทัดตามสัดส่วนยอด เลขจึงต่างได้` },
                 ]} />
+                </div>
                 {/* กล่องพับที่มาของเลข ย้ายไปท้ายจอ (21 ต.ค. 2569) — ใต้การ์ดดันกล่องรายละเอียดลง ~16 จาก ZORT · ยังเห็นบนจอ ไม่ถอด */}
                 <ClampedNote resp={คำตอบสต็อก} ขอ={{ limit: 20, q: sku }} />
               </>
