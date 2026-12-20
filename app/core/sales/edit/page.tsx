@@ -48,7 +48,7 @@ function แถว({ ป้าย, ต้องมี, children, กว้าง
 function หัว({ รูป, children, ขวา, เยื้อง = 0, ขึ้น = 0 }: { รูป: string; children: string; ขวา?: ReactNode; เยื้อง?: number; ขึ้น?: number }) {
   return (
     <div className="flex items-center justify-between mb-[18px]" style={เยื้อง || ขึ้น ? { paddingLeft: เยื้อง, marginTop: -ขึ้น, marginBottom: 18 + ขึ้น } : undefined}>
-      <p className="flex items-center gap-[10px] text-[20px] font-semibold text-[#3e3e3e]">
+      <p className={`flex items-center gap-[10px] text-[20px] text-[#3e3e3e] ${เหมือนZORT ? "font-['Kanit',sans-serif] font-medium" : 'font-semibold'}`}>
         <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center"><ไอคอนZ k={รูป} size={15} color="#4165ed" /></span>{children}{/* 9 ธ.ค.: เดิมพิมพ์อีโมจิดิบ (ขึ้นสีเข้มทึบ) ⇒ ไอคอนเส้นแบบ ZORT */}
       </p>{ขวา}
     </div>
