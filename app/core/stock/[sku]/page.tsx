@@ -483,8 +483,8 @@ export default function ProductDetailPage() {
                 {/* ภาพ pd_z: การ์ดตัวเลขเริ่มต่ำกว่า 8 และสูง 89 (เดิม 95) · relative + pb-6 = ของใต้การ์ดไม่ขยับ · เฉพาะจอนี้ */}
                 <div className="relative top-[8px] pb-[6px] [&>div>div]:pt-[17px] [&>div>div]:pb-[17px]">
                 <ZortKpiCards items={[
-                  { ป้าย: 'สินค้าคงเหลือ' + หน่วย, วง: '#ebf6ff', สี: '#2f8dde', รูป: '▦', ค่า: fmtNum(Number(row.qty ?? 0)) },
-                  { ป้าย: 'สินค้าพร้อมขาย' + หน่วย, วง: '#cefff1', สี: '#13af82', รูป: '✓', ค่า: row.available == null ? '-' : fmtNum(Number(row.available)), ว่าง: row.available == null },
+                  { ป้าย: 'สินค้าคงเหลือ' + หน่วย, วง: '#ebf6ff', สี: '#2f8dde', รูป: '▦', ขนาดรูป: 30, ค่า: fmtNum(Number(row.qty ?? 0)) },
+                  { ป้าย: 'สินค้าพร้อมขาย' + หน่วย, วง: '#cefff1', สี: '#13af82', รูป: '✓', ขนาดรูป: 30, ค่า: row.available == null ? '-' : fmtNum(Number(row.available)), ว่าง: row.available == null },
                   { ป้าย: 'ยอดขายเดือนนี้ (บาท)', วง: '#d0daff', สี: '#4165ed', รูป: '฿', ค่า: เดือนนี้z1 == null ? '-' : fmtMoney(เดือนนี้z1), ว่าง: เดือนนี้z1 == null,
                     /* 🧮 พิสูจน์ 21 ต.ค. 2569 (CEO ยิง ?order= · ตรวจเลขซ้ำแล้ว): ZORT **เกลี่ยยอดท้ายบิลลงบรรทัดตามสัดส่วนยอดบรรทัด** · ของเราใช้ totalprice ดิบ
                        00817 ต.ค.: 1,470 + 735/21,335×350 + 735/15,235×1,441 = 1,551.5775 = ZORT ตรงทุกหลัก ⇒ คนละนิยาม ไม่ใช่เลขผิด
