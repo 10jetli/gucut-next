@@ -5,26 +5,29 @@
 //    ⇒ ตารางว่าง หัวคอลัมน์ครบ + แบ่งหน้าแบบ ZORT + บอกเหตุบนจอ · **ห้ามเอางาน export ของระบบเราใส่แทน**
 const เหตุ = 'ZORT ไม่เปิดรายการงาน (Task) ทาง API — ดูที่ ZORT'
 
+// พิกัดวัดจากภาพ ZORT 1440 (20261206/vae.png · 1 px ภาพ = 1 px CSS): การ์ด x230–1410 บน 140 · หัวตาราง 44 พื้น #e8ecef
+//   แถว 48 สลับ ขาว/#f8f9fa ไม่มีเส้นคั่น · คอลัมน์ วันที่ 261 · ประเภท 368 · ไฟล์ 145 · สถานะ (ข้อความหัว x+8)
+//   แบ่งหน้า ห่างการ์ด 20 · กล่อง 25×27 ขอบ #adb5bd พื้นหน้าที่เลือก #dee2e6
 export default function ExportTasks() {
   return (
-    <div className="pt-[22px] pl-[24px] pr-[30px] pb-10">
+    <div className="pt-[22px] pl-[24px] pr-[24px] pb-10">{/* ขวา 24 + main pr 6 = 30 เท่าขอบการ์ด ZORT (1410) */}
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[2px]">การจัดการ Task</h1>
         {/* เห็นเสมอ: เหตุที่ตารางว่าง */}
         <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
       </div>
-      <div className="mt-[14px] bg-white rounded-[6px] overflow-x-auto">
+      <div className="mt-[28px] bg-white shadow-[0_0_3px_rgba(0,0,0,0.06)] overflow-x-auto">{/* การ์ดบน 140 = 58+22+32+28 */}
         <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
-          <thead><tr className="h-[40px] text-left font-semibold border-b border-[#e9ecef]">
-            <th className="w-[260px] pl-[12px]">วันที่</th><th className="w-[380px]">ประเภท</th><th className="w-[130px]">ไฟล์</th><th className="w-[200px]">สถานะ</th><th aria-hidden />
+          <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-left [&>th]:font-medium [&>th]:pl-[8px]">
+            <th className="w-[261px]">วันที่</th><th className="w-[368px]">ประเภท</th><th className="w-[145px]">ไฟล์</th><th className="w-[200px]">สถานะ</th><th aria-hidden />
           </tr></thead>
           <tbody>
-            <tr className="h-[48px]"><td colSpan={5} className="text-center text-[#868e96]" title={เหตุ}>— ({เหตุ})</td></tr>
+            <tr className="h-[48px]"><td colSpan={5} className="text-center text-[13px] text-[#868e96]" title={เหตุ}>ไม่มีรายการให้แสดง — ดูรายการ Task ที่ ZORT</td></tr>
           </tbody>
         </table>
       </div>
-      <div className="mt-[10px] flex items-center gap-[6px]" aria-label="แบ่งหน้า">
-        <span className="w-[24px] h-[24px] inline-flex items-center justify-center border border-[#adb5bd] rounded-[3px] text-[12px] text-[#3e3e3e] bg-[#e9ecef]">1</span>
+      <div className="mt-[20px] flex items-center gap-[8px]" aria-label="แบ่งหน้า">
+        <span className="w-[25px] h-[27px] inline-flex items-center justify-center border border-[#adb5bd] rounded-[4px] text-[12px] text-[#3e3e3e] bg-[#dee2e6]">1</span>
       </div>
     </div>
   )
