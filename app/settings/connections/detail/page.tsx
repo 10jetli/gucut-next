@@ -205,9 +205,9 @@ function เนื้อ() {
     const ลูกศรลง = <svg width="8" height="5" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
     const กลุ่มตัวเลือก = (หัวข้อ: string, ตัวเลือก: string[]) => (
       <fieldset disabled title={เหตุ}>
-        <legend className="text-[22px] font-medium !text-[#3e3e3e] mb-[12px]">{หัวข้อ}</legend>
+        <legend className="text-[22px] font-medium !text-[#3e3e3e] mb-[10px]">{หัวข้อ}</legend>
         {ตัวเลือก.map((t) => (
-          <label key={t} className="flex items-center gap-[12px] h-[28px] text-[16px] font-medium !text-[#3e3e3e] !opacity-100">{/* 9 ธ.ค. ภาพคู่ 11:19: ป้ายตัวเลือก ZORT ใหญ่/เข้มกว่า */}
+          <label key={t} className="flex items-center gap-[12px] h-[27.5px] text-[16px] font-medium !text-[#3e3e3e] !opacity-100">{/* 9 ธ.ค. ภาพคู่ 11:19: ป้ายตัวเลือก ZORT ใหญ่/เข้มกว่า */}
             <input type="radio" name={หัวข้อ} className="w-[13px] h-[13px]" />{t}
           </label>
         ))}
@@ -238,7 +238,7 @@ function เนื้อ() {
               <span key={t} title={เหตุ} className="pb-[12px] text-[#adb5bd] cursor-not-allowed">{t}</span>
             ))}
           </div>
-          <div className="px-[20px] pt-[16px] pb-[22px] space-y-[28px]">
+          <div className="px-[20px] pt-[16px] pb-[22px] space-y-[32px]">
             {กลุ่มตัวเลือก('การอัพเดทข้อมูลเอกสารอัตโนมัติ', ['ไม่มีการอัพเดท', `อัพเดทข้อมูลรายวันไป ${ป้ายชื่อ}`, `อัพเดทข้อมูลรายเดือนไป ${ป้ายชื่อ}`, `อัพเดทข้อมูลรายชั่วโมงไป ${ป้ายชื่อ}`])}
             {กลุ่มตัวเลือก('กำหนดหมายเลขรายการโดย', ['ZORT', ป้ายชื่อ])}
           </div>
