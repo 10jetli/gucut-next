@@ -29,10 +29,8 @@ export default function WalletEditPage() {
         <div className="flex flex-wrap items-start mb-5">
           <label htmlFor="wallet-type" className={`${ป้าย} font-medium`}>ประเภท</label>
           <div className="pl-[15px]">
-            <select id="wallet-type" defaultValue="" className={ช่อง} title={`${เหตุไม่มีข้อมูล} — รายการประเภทตามจอ ZORT แต่ยังไม่รู้ว่ากระเป๋านี้เป็นประเภทไหน`}>
+            <select id="wallet-type" defaultValue="" className={ช่อง} title={`${เหตุไม่มีข้อมูล} — ยังไม่มีรายการประเภทจาก ZORT`}>
               <option value="">ยังไม่มีข้อมูล</option>
-              {/* ตัวเลือกประเภทของ ZORT /Fin/walletedit (ส้มอ่าน <select> จริง 21 ธ.ค. 2569) — เลือกดูได้ บันทึกยังปิด */}
-              {['ไม่ระบุ', 'เงินสด', 'บัญชีธนาคาร', 'E-Wallet', 'พร้อมเพย์'].map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
         </div>
