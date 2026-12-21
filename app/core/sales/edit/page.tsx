@@ -207,7 +207,7 @@ function เนื้อ() {
       {/* DOM ZORT /Sell/Edit 6 ธ.ค.: การ์ดคู่ ป้าย x265/x843 · ชื่อผู้รับ 88 (มีลิงก์ คัดลอกจากข้อมูลลูกค้า) · ที่อยู่ 130 + ปุ่ม ตรวจสอบที่อยู่ · ขวา วันส่งสินค้า 54 · Tracking No. */}
       <div className="mt-[30px] bg-white rounded-[6px] pl-[35px] pr-[30px] pt-[22px] pb-[29px] grid xl:grid-cols-[578px_1fr] gap-y-6">
         <div>
-          <หัว รูป="📍" เยื้อง={18}>ข้อมูลที่อยู่ผู้รับ</หัว>
+          <หัว รูป="📍" เยื้อง={18} ขึ้น={3}>ข้อมูลที่อยู่ผู้รับ</หัว>
           <แถว เยื้อง={16} ป้าย="ชื่อผู้รับ" สูง={88}>
             <input disabled readOnly value={ค(ct?.recipient?.name)} title={เหตุค} className={`${ช่อง} w-full max-w-[315px]`} />
             {เหมือนZORT /* ภาพ ZORT se_z: ลิงก์ลง 5 · ตัวหนังสือเริ่มห่างไอคอน 16 */
@@ -223,7 +223,7 @@ function เนื้อ() {
           </แถว>
         </div>
         <div>
-          <หัว รูป="🚚" เยื้อง={18}>ข้อมูลการจัดส่งสินค้า</หัว>
+          <หัว รูป="🚚" เยื้อง={18} ขึ้น={3}>ข้อมูลการจัดส่งสินค้า</หัว>
           <แถว ป้าย="วันส่งสินค้า" เยื้อง={เหมือนZORT ? 15 : 0} สูง={54}>{ช่องวันที่(ct && typeof ct.shippingDate === 'string' ? (ct.shippingDate === '' ? '(ZORT ไม่มีค่า)' : วันที่ZORT(ct.shippingDate)) : วันที่ZORT(o?.ship_date), ct && typeof ct.shippingDate === 'string' ? 'วันส่งสินค้าจาก ZORT (อ่านสด · เวลาไทย)' : `จากคลังเงา (ship_date) — ${เหตุสถานะ('ZORT ไม่ส่งวันส่งสินค้าของใบนี้')}`)}</แถว>
           <แถว ป้าย="Tracking No." เยื้อง={เหมือนZORT ? 15 : 0}>{/* ภาพ ZORT: ป้ายการ์ดจัดส่งเยื้อง 15 */}<input disabled readOnly value={s(o?.tracking_no)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
         </div>
