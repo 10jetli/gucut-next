@@ -12,8 +12,8 @@ const แท็บ = ['ทั่วไป', 'ใบเสร็จรับเ�
 
 function วิทยุ({ ป้าย }: { ป้าย: string }) {
   return (
-    <label className="flex items-center gap-[12px] h-[28px] text-[16px] font-medium text-[#3e3e3e] cursor-not-allowed" title={เหตุ}>{/* 9 ธ.ค. ภาพคู่ 11:21: ป้ายตัวเลือก ZORT ใหญ่กว่า */}
-      <input type="radio" disabled className="w-[13px] h-[13px]" />{ป้าย}
+    <label className="flex items-center gap-[12px] h-[27.5px] text-[16px] font-medium text-[#3e3e3e] cursor-not-allowed" title={เหตุ}>{/* 9 ธ.ค. ภาพคู่ 11:21: ป้ายตัวเลือก ZORT ใหญ่กว่า */}
+      <input type="radio" disabled className="appearance-none w-[13px] h-[13px] rounded-full border border-[#767676] bg-white relative top-[-0.5px]" />{ป้าย}
     </label>
   )
 }
@@ -25,31 +25,31 @@ export default function PeakSettings() {
       {/* 9 ธ.ค. ภาพ ZORT /Integration/EditAccounting (20261206/iea.png): แท็บ/ตัวเลือกชุดใหม่ของ ZORT · ระยะเดียวกับหน้า DetailAccounting */}
       <Link href="/settings/connections/detail?group=accounting&name=PEAK" className="inline-flex items-center gap-[6px] text-[14px] text-[#337ab7] hover:underline"><span>‹</span><span>กลับ</span></Link>
       <div className="flex flex-wrap items-center gap-x-4 mt-[2px] -mb-[1px]">
-        <h1 className="text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">ตั้งค่า PEAK</h1>
+        <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">ตั้งค่า PEAK</h1>
         {/* เห็นเสมอ: เหตุที่ไม่มีตัวเลือกถูกเลือก · ตรวจ5: ย่อเหลือป้ายสั้นแบบหน้า DetailPermissionMessenger — ข้อความเต็มอยู่ใน title */}
         <p className="text-[12px] text-amber-800" title={`${เหตุ} · ไม่มีตัวเลือกถูกเลือก = ไม่รู้ค่าที่ตั้งไว้ (ไม่ใช่ว่าไม่ได้ตั้ง)`}>⚠️ ค่าอยู่ที่ ZORT</p>
       </div>
       <div className="mt-[25px] bg-white rounded-[6px]">
-        <div className="flex gap-[34px] px-[17px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">
+        <div className="flex gap-[2px] h-[47px] items-end font-[Kanit,sans-serif] text-[16px]">
           {แท็บ.map((t) => (
             <button key={t} type="button" onClick={() => setเปิด(t)}
-              className={เปิด === t ? 'pb-[10px] border-b-[3px] border-[#4165ed] text-[#4165ed] -mb-px' : 'pb-[12px] text-[#adb5bd]'}>{t}</button>
+              className={เปิด === t ? 'px-[16px] pb-[9px] border-b-[3px] border-[#4165ed] text-[#4165ed]' : 'px-[16px] pb-[11px] text-[#adb5bd]'}>{t}</button>
           ))}
         </div>
         {เปิด !== 'ทั่วไป' ? (
           <p className="px-[20px] py-10 text-[13px] text-[#868e96]">แท็บ{เปิด}ของ ZORT — —  ({เหตุ})</p>
         ) : (
-          <div className="px-[20px] pt-[16px] pb-[22px] space-y-[29px]">
+          <div className="px-[20px] pt-[15px] pb-[24px] space-y-[29px]">
             {/* 20 ธ.ค. ภาพ ZORT ea_z: หัวข้อในการ์ด = Kanit 20/400 (หมึกกว้าง 264 สูง 20 · ทดลองวาดเทียบ: Kanit20/400 ต่าง 692 จุด · Boon22/500 เดิม 2247) · บรรทัด 30 + ล่าง 13 = สูงเท่าเดิม 43 หมึกเริ่ม y242 เท่าเดิม */}
             <div>
-              <p className="font-[Kanit,sans-serif] text-[20px] leading-[30px] font-normal text-[#3e3e3e] mb-[13px]">การอัพเดทข้อมูลเอกสารอัตโนมัติ</p>
+              <p className="font-[Kanit,sans-serif] text-[20px] leading-[30px] font-medium text-[#3e3e3e] mb-[13px]">การอัพเดทข้อมูลเอกสารอัตโนมัติ</p>
               {['ไม่มีการอัพเดท', 'อัพเดทข้อมูลรายวันไป PEAK', 'อัพเดทข้อมูลรายเดือนไป PEAK', 'อัพเดทข้อมูลรายชั่วโมงไป PEAK'].map((t) => <วิทยุ key={t} ป้าย={t} />)}
             </div>
-            <div>
-              <p className="font-[Kanit,sans-serif] text-[20px] leading-[30px] font-normal text-[#3e3e3e] mb-[13px]">กำหนดหมายเลขรายการโดย</p>
+            <div className="!mt-[32px]">
+              <p className="font-[Kanit,sans-serif] text-[20px] leading-[30px] font-medium text-[#3e3e3e] mb-[14px]">กำหนดหมายเลขรายการโดย</p>
               {['ZORT', 'PEAK'].map((t) => <วิทยุ key={t} ป้าย={t} />)}
             </div>
-            <button type="button" disabled title={เหตุ} className="!mt-[24px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
+            <button type="button" disabled title={เหตุ} className="!mt-[23px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
           </div>
         )}
       </div>
