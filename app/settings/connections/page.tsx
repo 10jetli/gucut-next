@@ -537,7 +537,8 @@ export default function ConnectionsRegistryPage() {
                   </thead>
                   <tbody>
                     <tr className="border-b border-gray-100 [&>td]:!py-[9px]">
-                      <td className={TD}><span className="text-blue-600 cursor-default" title="ZORT ไม่เปิดรายละเอียดคีย์ให้อ่าน — กดดูไม่ได้ (ไม่แสดงคีย์โดยตั้งใจ)">ZORT API</span></td>
+                      {/* 🔗 ทางเข้า จอตั้งค่า ZORT API `/settings/connections/api/edit` (ผัง ZORT /Integration/EditAPI · คีย์เป็นจุดตายตัว ไม่แสดงคีย์จริง) */}
+                      <td className={TD}><Link href="/settings/connections/api/edit" className="text-blue-600 hover:underline" title="ดูผังตั้งค่า ZORT API — คีย์ไม่แสดงโดยตั้งใจ">ZORT API</Link></td>
                       <td className={TD}><span className="text-gray-400">—</span></td>
                       <td className={TD}><span className="text-gray-400">—</span></td>
                       <td className={`${TD} text-right !pr-4`}><span className="px-1 text-[16px] leading-none text-gray-300" aria-hidden>⋮</span></td>

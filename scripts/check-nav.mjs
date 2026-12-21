@@ -133,6 +133,8 @@ const เปิดจากจออื่น = new Map([
   ['/core/packing/details', ['app/core/packing/page.tsx']],
   ['/core/wallet/history', ['app/core/wallet/page.tsx']],
   ['/core/wallet/edit', ['app/core/wallet/page.tsx']],
+  /* 21 ธ.ค. 2569: นอก /core ตัวแรก — จอตั้งค่า ZORT API เปิดจากแถว ZORT API ในตาราง API ของจอการเชื่อมต่อ */
+  ['/settings/connections/api/edit', ['app/settings/connections/page.tsx']],
 ])
 
 /** ไฟล์นี้มีลิงก์ไปหน้านั้นไหม — ตรวจสามรูปที่โค้ดนี้ใช้จริง (`"` `'` `` ` ``)
@@ -231,7 +233,9 @@ if (dynไม่มีทางเข้า.length) {
 
 /* ── ตัดสิน: สามทิศ ───────────────────────────────────────────────────────── */
 const orphanใหม่ = orphan.filter((o) => !เปิดจากจออื่น.has(o))
-const ทะเบียนเน่า = [...เปิดจากจออื่น.keys()].filter((k) => !orphan.includes(k))
+/* รายการนอก /core: orphan กวาดแค่ /core ⇒ ตัดสินเองว่ายังเป็นหน้าไม่มีเมนูจริงไหม (มีหน้า + ไม่อยู่ในเมนู) */
+const ลอยนอกcore = (k) => !k.startsWith('/core') && pages.has(k) && !inMenu.has(k)
+const ทะเบียนเน่า = [...เปิดจากจออื่น.keys()].filter((k) => !orphan.includes(k) && !ลอยนอกcore(k))
 const เหตุเน่า = []
 {
   const ไฟล์ทั้งหมด = new Map()
@@ -244,7 +248,7 @@ const เหตุเน่า = []
   }
   เดิน('app'); เดิน('components')
   for (const [หน้า, จอ] of เปิดจากจออื่น) {
-    if (!orphan.includes(หน้า)) continue        // เน่าคนละแบบ จับที่ `ทะเบียนเน่า`
+    if (!orphan.includes(หน้า) && !ลอยนอกcore(หน้า)) continue        // เน่าคนละแบบ จับที่ `ทะเบียนเน่า`
     const ยังชี้ = จอ.filter((f) => ไฟล์ทั้งหมด.has(f) && ไฟล์ชี้ไปหน้า(ไฟล์ทั้งหมด.get(f), หน้า))
     if (ยังชี้.length === 0) เหตุเน่า.push(`${หน้า} ← ประกาศว่าเปิดจาก ${จอ.join(' · ')} แต่ไม่มีไฟล์ไหนลิงก์มาแล้ว`)
   }
