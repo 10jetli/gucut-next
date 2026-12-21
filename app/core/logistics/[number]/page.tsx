@@ -72,7 +72,8 @@ export default function LogisticsDetailPage() {
       /* ⚠️ `q` เป็นการ **ค้นหา** ไม่ใช่การขอรายการเดียว ⇒ อาจได้หลายแถวที่ขึ้นต้นคล้ายกัน
          ⇒ ต้องคัดด้วยเลขที่ตรงเป๊ะเอง ห้ามหยิบแถวแรกมาแสดง */
       const list: Row[] = Array.isArray(d?.rows) ? d.rows : []
-      const found = list.find((x) => String(x.number) === number) ?? null
+      /* เปิดด้วยเลขพัสดุก็ต้องเจอ (หัวจอโหมด ZORT ใช้เลขพัสดุ คนจึงคัดลอกเลขพัสดุมาเปิด) — เดิมคัดแต่เลขใบ ⇒ เลขพัสดุที่อยู่ในตารางจริงขึ้น ไม่พบ (ตรวจ3 21 ธ.ค.) */
+      const found = list.find((x) => String(x.number) === number) ?? list.find((x) => !!x.trackingNo && String(x.trackingNo) === number) ?? null
       setRow(found); setไม่เจอ(!found)
     } catch (e) { setErr(e instanceof Error ? e.message : String(e)) } finally { setLoading(false) }
   }, [number])
