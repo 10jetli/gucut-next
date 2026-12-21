@@ -105,7 +105,7 @@ export default function AddTransfer() {
 
       <div className="mt-[28px] bg-white rounded-[6px] pl-[35px] pr-6 pt-[25px]">
         <div className="ml-[18px]"><หัว รูป="📄" ระยะ="-mt-[5px] mb-[20px]" ช่องไฟ="gap-[15px]">ข้อมูล</หัว></div>
-        <แถว ป้าย="รายการ"><input value="" readOnly placeholder="เลขใบออกตอนสร้างที่เครื่องมือโอน" title="เลขใบโอน ZORT ออกให้ตอนสร้างใบ — จอนี้ไม่รู้เลขล่วงหน้า (ไม่เดาเลข) · จอนี้ไม่สร้างใบเอง: กดบันทึกแล้วไปสร้างที่เครื่องมือโอน" className={`${ช่อง} w-full max-w-[315px] cursor-default`} /></แถว>
+        <แถว ป้าย="รายการ"><input value="" readOnly placeholder="สร้างที่เครื่องมือโอน" title="เลขใบโอน ZORT ออกให้ตอนสร้างใบ — จอนี้ไม่รู้เลขล่วงหน้า (ไม่เดาเลข) · จอนี้ไม่สร้างใบเอง: กดบันทึกแล้วไปสร้างที่เครื่องมือโอน" className={`${ช่อง} w-full max-w-[315px] cursor-default`} /></แถว>
         <แถว ป้าย="จาก"><เลือกคลัง ค่า={จาก} ตั้ง={setจาก} รายชื่อ={คลังทั้งหมด} ผิด={คลังผิด} /></แถว>
         <แถว ป้าย="ไป"><เลือกคลัง ค่า={ไป} ตั้ง={setไป} รายชื่อ={คลังทั้งหมด} ผิด={คลังผิด} /></แถว>
         <แถว ป้าย="วันที่" สูง={54}>
@@ -161,7 +161,7 @@ export default function AddTransfer() {
           </div>
         </div>
         <button type="button" onClick={() => setแถวสินค้า((xs) => [...xs, แถวว่าง()])}
-          className="mt-[5px] h-[39px] flex items-center pl-[13px] text-[14px] font-medium text-[#868e96] hover:text-[#3e3e3e]">+ เพิ่มสินค้า</button>
+          className="mt-[7px] mb-[-2px] h-[39px] flex items-center pl-[13px] text-[14px] font-semibold text-[#868e96] hover:text-[#3e3e3e]">+ เพิ่มสินค้า</button>
         <div className="mt-[26px] border-t border-[#eeeeee] pt-[20px] flex items-start">
           <span className="w-[144px] shrink-0 text-[16px] font-semibold text-[#3e3e3e]">หมายเหตุ</span>
           <textarea value={หมายเหตุ} onChange={(e) => setหมายเหตุ(e.target.value)} className="w-full max-w-[404px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#80bdff]" />
