@@ -598,11 +598,12 @@ export default function DashboardPage() {
     ? cats.reduce((a, b) => ((Number(b.amount) || 0) > (Number(a.amount) || 0) ? b : a))
     : null
 
-  /* หน้าต่างกราฟ 4 เดือนแบบ ZORT · เรียงเก่า→ใหม่ · `trendBack` = ถอยไปกี่ชุด */
+  /* หน้าต่างกราฟ 4 เดือนแบบ ZORT · เรียงเก่า→ใหม่ · `trendBack` = ถอยไปกี่เดือน
+     (ส้มกด ZORT /Dashboard/Main 21 ธ.ค. dmain_1/2: ก.ย.–ธ.ค. → ส.ค.–พ.ย. → ก.ค.–ต.ค. = เลื่อนทีละ 1 เดือน แสดง 4 เดือนเสมอ) */
   const trendWindow = (() => {
     if (!months || months.length === 0) return [] as { ym: string; sales: number }[]
     const asc = [...months].sort((a, b) => a.ym.localeCompare(b.ym))
-    const end = Math.max(4, asc.length - trendBack * 4)
+    const end = Math.max(4, asc.length - trendBack)
     return asc.slice(Math.max(0, end - 4), end)
   })()
 
@@ -817,10 +818,10 @@ export default function DashboardPage() {
                 </button>
               ))}
             </div>
-            {/* ปุ่ม ‹ › เลื่อนช่วง 4 เดือน — ปิดปุ่มเมื่อเลื่อนต่อไม่ได้ ไม่ใช่กดแล้วเงียบ */}
+            {/* ปุ่ม ‹ › เลื่อนช่วง 4 เดือนทีละ 1 เดือน — ปิดปุ่มเมื่อเลื่อนต่อไม่ได้ ไม่ใช่กดแล้วเงียบ */}
             <div className="flex items-center gap-1 text-[12.5px] text-gray-600">
               <button type="button" onClick={() => setTrendBack((v) => v + 1)}
-                disabled={!months || (trendBack + 1) * 4 >= months.length}
+                disabled={!months || trendBack + 4 >= months.length}
                 className={เหมือนZORT ? 'w-7 h-7 text-gray-500 disabled:opacity-40' : 'w-7 h-7 rounded border border-gray-300 bg-white disabled:opacity-40'}>‹</button>
               <span className={เหมือนZORT ? 'zort-note-inline' : undefined}>{trendWindow.length ? `${trendWindow[0].ym} – ${trendWindow[trendWindow.length - 1].ym}` : '—'}</span>
               <button type="button" onClick={() => setTrendBack((v) => Math.max(0, v - 1))}
