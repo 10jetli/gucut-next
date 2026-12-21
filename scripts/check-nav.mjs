@@ -128,6 +128,11 @@ const เปิดจากจออื่น = new Map([
   ['/core/stock/no-image', ['app/core/stock/page.tsx']],
   ['/core/stock/print', ['app/core/stock/page.tsx']],
   ['/core/transfers/detail', ['app/core/transfers/page.tsx']],
+  /* 21 ธ.ค. 2569 ส้ม-ZORT/OpenBot: หน้าใหม่ตาม ZORT ที่ไม่มีเมนูซ้าย (ZORT เข้าจากจออื่นเหมือนกัน) */
+  ['/core/transfers/new', ['app/core/transfers/page.tsx']],
+  ['/core/packing/details', ['app/core/packing/page.tsx']],
+  ['/core/wallet/history', ['app/core/wallet/page.tsx']],
+  ['/core/wallet/edit', ['app/core/wallet/page.tsx']],
 ])
 
 /** ไฟล์นี้มีลิงก์ไปหน้านั้นไหม — ตรวจสามรูปที่โค้ดนี้ใช้จริง (`"` `'` `` ` ``)

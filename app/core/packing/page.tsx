@@ -1,4 +1,5 @@
 'use client'
+// 🔗 ทางเข้า '/core/packing/details' (ZORT /Pickandpack/Details ใบแพ็คจอเต็ม · ZORT เข้าจากเลขออเดอร์ในงานแพ็ค) — ส้ม-ZORT/OpenBot จดทางเข้าให้ check-nav
 // รายการขาย → แพ็คสินค้า (ปิดแถว 11)
 //
 // ✅ ได้ภาพจอ ZORT แล้ว 7 ก.ย. 2569 (`zort-ui/86`) — ของจริงเป็น **wizard แพ็คทีละใบ 3 ขั้น**
