@@ -54,8 +54,8 @@ function ผังZORT() {
   return (
     <>
       <PageHead title="วางแผนสั่งซื้อซ้ำ" />
-      {/* r63 วัด2: การ์ดเราเริ่ม y128 · ZORT y140 ⇒ ห่างหัวจอเพิ่ม 12 */}
-      <div className="mt-3 bg-white rounded-[4px] pt-[18px] pb-[17px] px-4" data-zone="การ์ดขั้นตอนวางแผนซื้อซ้ำ (ผัง ZORT)">
+      {/* r63/r65 วัด2: การ์ดเราเริ่ม y128 · ZORT y140 ⇒ ห่างหัวจอ 28 (mt-3 เดิมยุบรวมกับ mb-4 ของ PageHead ไม่ขยับ จึงใช้ mt-7) */}
+      <div className="mt-7 bg-white rounded-[4px] pt-[18px] pb-[17px] px-4" data-zone="การ์ดขั้นตอนวางแผนซื้อซ้ำ (ผัง ZORT)">
         <p className="text-center text-[17px] leading-[24px] font-semibold text-[#3e3e3e]">ขั้นตอนวางแผนซื้อซ้ำ</p>
         <div className="flex items-start justify-center gap-x-[90px] gap-y-3 flex-wrap mt-[18px]">
           {ขั้น.map((t, i) => (
