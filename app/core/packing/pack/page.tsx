@@ -261,7 +261,7 @@ export default function PackWizardPage() {
             <button onClick={reset} className="text-[12.5px] text-gray-500 hover:underline">ยกเลิก เริ่มใบใหม่</button>
             {!allPicked && items.length > 0 && (
               <span className="text-[11.5px] text-gray-400">
-                ติ๊กแล้ว {Object.values(picked).filter(Boolean).length}/{items.length} ชิ้น
+                ติ๊กแล้ว {Object.values(picked).filter(Boolean).length}/{items.length} รายการ
               </span>
             )}
           </div>
