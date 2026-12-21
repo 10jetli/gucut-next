@@ -123,7 +123,7 @@ export default function LogisticsDetailPage() {
              ช่องเหมือนกันกับโหมดปกติทุกช่อง (ค่าเดียวกัน) แค่จัดผัง · กรอบช่องที่ท่อยังไม่ส่งยังขึ้นครบ ไม่ซ่อน */}
       {!loading && !err && row && เหมือนZORT && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          <div className="bg-white rounded-md p-6 space-y-4">
+          <div className="bg-white rounded-md py-6 px-5 space-y-4" /* 📐 21 ธ.ค. c5: ข้อความเริ่ม x250 เท่า ZORT (ขอบข้าง 20 · เดิม 24) */>
             {/* 📐 21 ธ.ค. c5 (ภาพ z21_ld): ZORT เปิดการ์ดด้วยแถวโลโก้ขนส่ง (y246-275) แล้วช่องเริ่ม y~300 ⇒ ขึ้นชื่อขนส่งเป็นแถวหัวการ์ดแทนช่อง ส่งโดย ในกริด
                  (ตัวหนังสือ ไม่ใช้โลโก้ของ ZORT/ขนส่ง · การ์ดสูงเท่าเดิม เพราะกริดเหลือ 8 ช่อง = 4 แถว) */}
             <div className="pt-[5px] h-[37px] font-['Kanit',sans-serif] text-[16px] leading-[24px] font-medium text-[#3e3e3e]">
