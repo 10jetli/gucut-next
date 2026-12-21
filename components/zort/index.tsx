@@ -668,7 +668,8 @@ export function RowMenu({ items, label }: {
           <button type="button" aria-expanded={open}
             onClick={(e) => { e.stopPropagation(); setOpen((v) => !v) }}
             /* 📏 ZORT แถบปุ่มหัวจอรายละเอียด (วัด /Sell/Details 17 ต.ค. 2569): Kanit 14 #3e3e3e ขอบ #adb5bd มุม 4 สูง 39 */
-            className={DETAIL_BTN}>
+            /* โหมด ZORT: ปุ่มที่เมนูเปิดอยู่เป็นสีน้ำเงิน (ภาพ ZORT x_prodd/s02 s03 · ตรวจ2 21 ธ.ค.) */
+            className={`${DETAIL_BTN} ${เหมือนZORT && open ? '!bg-[#4165ed] !border-[#4165ed] !text-white' : ''}`}>
             {label}<ลูกศรลง />
           </button>
         )
@@ -686,7 +687,7 @@ export function RowMenu({ items, label }: {
         <>
           {/* 📏 ZORT เมนูสามจุด (ภาพ x_prod/s07 · 21 ธ.ค. ตรวจ2): กว้าง 246 · ขอบขวาตรงปุ่ม ⋮ · ห่างใต้ปุ่ม ~4 · ข้อความ 13 สูงบรรทัด 26 ชิดซ้าย 20
               · เส้นคั่นกลุ่ม · อยู่เหนือแถบ Task Manager (ZORT เมนูทับแถบ ของเราเดิมแถบทับเมนู) */}
-          <span className={`absolute ${label ? 'left-0 top-9' : เหมือนZORT ? 'right-0 top-6' : 'right-0 top-7'} ${เหมือนZORT && !label ? 'z-40 min-w-[246px] py-[5px] rounded-[4px] border-[#dee2e6] shadow-[0_2px_8px_rgba(0,0,0,.15)]' : 'z-20 min-w-[150px] py-1 rounded-md border-gray-200 shadow-lg'} bg-white border block`}>
+          <span className={`absolute ${label ? (เหมือนZORT ? 'left-0 top-[45px]' : 'left-0 top-9') : เหมือนZORT ? 'right-0 top-6' : 'right-0 top-7'} ${เหมือนZORT ? `z-40 ${label ? 'min-w-[160px] whitespace-nowrap' : 'min-w-[246px]'} py-[5px] rounded-[4px] border-[#dee2e6] shadow-[0_2px_8px_rgba(0,0,0,.15)]` : 'z-20 min-w-[150px] py-1 rounded-md border-gray-200 shadow-lg'} bg-white border block`}>
             {items.map((it) => [
               ((it.sep && เหมือนZORT && !label) || it.คั่น) && <span key={`sep-${it.label}`} aria-hidden className="block border-t border-[#e9ecef] my-[9px]" />,
               it.disabled
@@ -694,7 +695,7 @@ export function RowMenu({ items, label }: {
                   <span
                     key={it.label}
                     title={it.disabled}
-                    className={`block w-full text-left cursor-not-allowed ${เหมือนZORT && !label ? 'text-[13px] leading-[26px] px-5 text-[#adb5bd]' : 'text-[12.5px] text-gray-300 px-3 py-1.5'}`}
+                    className={`block w-full text-left cursor-not-allowed ${เหมือนZORT ? 'text-[13px] leading-[26px] px-5 text-[#adb5bd]' : 'text-[12.5px] text-gray-300 px-3 py-1.5'}`}
                   >
                     {it.label}
                   </span>
@@ -703,14 +704,15 @@ export function RowMenu({ items, label }: {
                   <button
                     key={it.label}
                     onClick={(e) => { e.stopPropagation(); setOpen(false); it.onClick?.() }}
-                    className={`block w-full text-left hover:bg-gray-50 ${เหมือนZORT && !label ? 'text-[13px] leading-[26px] px-5 text-[#3e3e3e]' : 'text-[12.5px] text-gray-700 px-3 py-1.5'}`}
+                    className={`block w-full text-left hover:bg-gray-50 ${เหมือนZORT ? 'text-[13px] leading-[26px] px-5 text-[#3e3e3e]' : 'text-[12.5px] text-gray-700 px-3 py-1.5'}`}
                   >
                     {it.label}
                   </button>
                 ),
             ])}
             {/* รายการสีเทาคือของที่ ZORT มีแต่เรายังทำไม่ได้ — ชี้ค้างเพื่อดูเหตุผล */}
-            {items.some((it) => it.disabled) && (
+            {/* โหมด ZORT: ZORT ไม่มีบรรทัดนี้ ⇒ ซ่อน · เหตุผลรายการสีเทายังอยู่ใน title ของแต่ละรายการ */}
+            {!เหมือนZORT && items.some((it) => it.disabled) && (
               <span className="block text-[11.5px] text-gray-400 px-3 py-1.5 border-t border-gray-100">
                 รายการสีเทายังทำไม่ได้ — ชี้ค้างเพื่อดูเหตุผล
               </span>
