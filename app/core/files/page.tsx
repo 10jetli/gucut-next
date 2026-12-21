@@ -182,7 +182,7 @@ export default function FilesPage() {
       {/* ② ท่อค้นได้แค่เลขที่ใบ — คนพิมพ์ชื่อไฟล์แล้วได้ 0 จะได้ไม่สรุปว่าไม่มีไฟล์ (โหมดเหมือน ZORT บอกในช่องค้นเอง) */}
       {เหมือนZORT ? (
         <SearchRow value={q} onChange={setQ} onSubmit={() => { setOffset(0); setคำค้น(q) }}
-          placeholder="ค้นเลขที่ใบ" zortPlaceholder="พิมพ์เลขที่ใบ (ยังค้นชื่อไฟล์ไม่ได้)" />
+          placeholder="ค้นเลขที่ใบ" zortPlaceholder="พิมพ์เลขที่ใบ" /* ตรวจ4 21 ธ.ค.: ท่อค้นได้แค่เลขที่ใบ (ทดสอบ q=ชื่อไฟล์/jpg ได้ 0) · ช่องบอกให้พิมพ์เลขที่ใบตรง ๆ สั้นลงใกล้ ZORT "พิมพ์คำค้นหา" */ />
       ) : (
         <form className="flex flex-wrap items-center gap-2 mb-3" onSubmit={(e) => { e.preventDefault(); setOffset(0); setคำค้น(q) }}>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นเลขที่ใบ"
