@@ -1868,7 +1868,7 @@ export default function CoreSalesPage() {
               </tbody>
             </table>
 
-            {data.total > 0 && ( /* เดิมเทียบ PAGE 50 ⇒ ตั้งต้น 20 ต่อหน้า (โหมด ZORT) ใบ 21–50 จะไม่มีเลขหน้าให้ไปหน้าถัดไป */
+            {data.total > 0 && !เหมือนZORT && ( /* เดิมเทียบ PAGE 50 ⇒ ตั้งต้น 20 ต่อหน้า (โหมด ZORT) ใบ 21–50 จะไม่มีเลขหน้าให้ไปหน้าถัดไป */
               <div className="flex items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white">
                 <span className="text-[12.5px] text-gray-500">
                   แสดง {(offset + 1).toLocaleString('th-TH')}–{shown.toLocaleString('th-TH')} จาก {data.total.toLocaleString('th-TH')} รายการ
@@ -1880,6 +1880,16 @@ export default function CoreSalesPage() {
               </div>
             )}
           </TableWrap>
+          {/* 📐 ภาพ ZORT /Sell/list 21 ธ.ค. 2569 (ส้ม x_sell3/s06): แถบเลขหน้าอยู่นอกตาราง · 1–10 … 59 60 … 115 116 117 ชิดซ้าย ไม่มีลูกศร
+                ขวา 'จำนวน 2,328 รายการ | จำนวนต่อหน้า [20]' · ใช้ผังเดียวกับ /Buy/list (PageNav ผังZORT) */}
+          {เหมือนZORT && data.total > 0 && (
+            <div className="mt-[20px]">
+              <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={rows.length}
+                total={typeof data.total === 'number' ? data.total : null}
+                disabled={loading} onGo={(off) => load(off)}
+                onPerPage={(n) => { setPerPage(n); load(0, { size: n }) }} />
+            </div>
+          )}
 
           {/* 📤 ผัง ZORT: ปุ่ม "Export to Excel ▾" อยู่ **ใต้ตาราง ชิดซ้าย** (ส่องปุ่ม #Exportload 16 ต.ค. 2569 — y≈6,663 หลังแถวสุดท้าย)
               เดิมเราวางไว้บนหัวจอคู่กับปุ่มสร้าง ⇒ ย้ายลงมาให้ตำแหน่งตรงกัน · ข้อความคงตามที่ ZORT เขียน */}
