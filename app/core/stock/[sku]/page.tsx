@@ -724,7 +724,7 @@ export default function ProductDetailPage() {
                 onChange={(e) => setChartMode(e.target.value as 'amount' | 'qty')}
                 className={เหมือนZORT ? "font-['Boon',sans-serif] text-[14px] text-[#3e3e3e] h-[40px] w-[150px] border border-[#ced4da] rounded px-2.5 bg-white max-w-full" /* ZORT 18 ธ.ค.: กล่องเลือก 150×40 Boon 14 */ : "font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2.5 py-1 bg-white max-w-full"}
               >
-                <option value="amount">ยอดขาย (บาท)</option>
+                <option value="amount">{เหมือนZORT ? 'ยอดขาย' : 'ยอดขาย (บาท)'}</option>{/* ZORT เขียน ยอดขาย (x_prodd manifest · ตรวจ2 21 ธ.ค.) */}
                 <option value="qty">จำนวนที่ขายได้</option>
                 <option value="profit" disabled>กำไรจากการขาย — ยังทำไม่ได้</option>
               </select>
