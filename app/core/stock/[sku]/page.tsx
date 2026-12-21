@@ -428,7 +428,7 @@ export default function ProductDetailPage() {
               ✅ แก้ไข/ลบ มีจอจริงแล้ว (14 ก.ย. 2569 · งานกระดาน t_mu0tx2wj) — ปุ่มส่งจริงยังปิดรอท่านประธานอนุมัติ
                  ลบกับแก้อยู่หน้าเดียวกัน เพราะต้องถาม id ของ ZORT ก่อนเหมือนกัน */}
           {/* 📐 โหมดเหมือน ZORT: ระยะหัวจอ→แถบปุ่ม 27 (วัด DOM /Product/Details 19 ต.ค. 2569: หัวจอจบ 166 ปุ่มเริ่ม 193 · ของเราเดิม 178) · ⚠️ margin ยุบรวมกับ mb ของหัวจอ (16) ⇒ ต้องใส่ 27 เต็ม ไม่ใช่ส่วนต่าง */}
-          <div className={`flex flex-wrap items-center ${เหมือนZORT ? 'gap-[4px] [&>*:nth-child(3)]:ml-[4px] mt-[27px] [&_svg]:scale-[1.15]' : 'gap-2 -mt-1'} mb-4`}>
+          <div className={`flex ${เหมือนZORT ? 'flex-nowrap whitespace-nowrap' : 'flex-wrap'} items-center ${เหมือนZORT ? 'gap-[4px] [&>*:nth-child(3)]:ml-[4px] mt-[27px] [&_svg]:scale-[1.15] [&>*:nth-child(2)]:!px-[10.85px] [&>*:nth-child(3)>button]:!px-[10.5px] [&>*:nth-child(6)>button]:!px-[9.7px]' : 'gap-2 -mt-1'} mb-4`}>
             {/* โหมดเหมือน ZORT: ไอคอนหน้าคำแบบ ZORT (ดินสอ · ถังขยะ · บวกในวง · เครื่องพิมพ์) */}
             <Link href={`/core/stock/${encodeURIComponent(sku)}/edit`}
               className={`${DETAIL_BTN} inline-flex items-center gap-1`}>
