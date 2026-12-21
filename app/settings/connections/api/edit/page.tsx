@@ -6,7 +6,7 @@
 //   เส้นคั่น · "คลัง/สาขา" กล่องเลือก · "ช่องทางการขาย" กล่องเลือก · ปุ่มบันทึกกลม
 // 🔒 ห้ามแสดงคีย์: ทั้งสามช่องเป็นจุดตายตัว ไม่อ่านค่าจากไหนเลย (ไม่มี fetch ในไฟล์นี้) · ปุ่มคัดลอกปิด
 // 🔴 ZORT ไม่เปิดการตั้งค่าการเชื่อมต่อทาง API (Integration = 404 ทุกเส้น · ดูหน้า PEAK ข้างกัน)
-//    ⇒ Request Limit / คลัง / ช่องทาง ไม่รู้ค่า = แสดง — (ไม่เดา) · ปุ่มบันทึกจาง ไม่มี POST ไม่มี action เขียนข้อมูล
+//    ⇒ Request Limit / คลัง / ช่องทาง ไม่รู้ค่า = แสดง — (ไม่เดา) · ปุ่มบันทึก disabled สีเดิมแบบ ZORT (เหมือนหน้า EditPermissionMessenger) ไม่มี POST ไม่มี action เขียนข้อมูล
 import { useState } from 'react'
 import Link from 'next/link'
 
@@ -94,7 +94,7 @@ export default function ZortApiSettings() {
             <กล่องเลือกปิด ป้าย="คลัง/สาขา" className="mt-[16px]" />
             <หัวในการ์ด className="mt-[16px]">ช่องทางการขาย</หัวในการ์ด>
             <กล่องเลือกปิด ป้าย="ช่องทางการขาย" className="mt-[16px]" />
-            <button type="button" disabled title={เหตุ} className="mt-[20px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] opacity-50 cursor-not-allowed">บันทึก</button>
+            <button type="button" disabled title={เหตุ} className="mt-[20px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
           </div>
         )}
       </div>
