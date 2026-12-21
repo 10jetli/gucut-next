@@ -6,6 +6,7 @@
 import Link from 'next/link'
 import { SOON } from '@/lib/zort-menu'
 import LedgerScreen from '@/components/zort/LedgerScreen'
+import CodReportScreen from '@/components/zort/CodReportScreen'
 import { ป๊อปอัปZORT } from '@/lib/zort-popups'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
@@ -22,6 +23,11 @@ const กว้างZORT: Record<string, number[]> = { 'customer-group': [492, 
 export default function SoonPage({ params, searchParams }: { params: { key: string }; searchParams?: { why?: string } }) {
   const info = SOON[params.key]
   const ว่าง = ตารางว่างแบบZORT[params.key]
+
+  /* 💰 /Logistics/CODReport — หน้าตาอย่างเดียว ตารางว่าง (ท่านประธานอนุมัติ 21 ธ.ค. 2569 · ไม่ใช่เปิดบริการ COD) · เหตุเต็มยังอยู่ที่ ?why=1 */
+  if (เหมือนZORT && info && params.key === 'cod-receive' && !searchParams?.why) {
+    return <CodReportScreen title="สรุปยอดเก็บเงินปลายทาง" />
+  }
 
   if (เหมือนZORT && info && ว่าง && !searchParams?.why) {
     return (
