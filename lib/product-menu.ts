@@ -14,11 +14,11 @@ import type { RowMenuItem } from '@/lib/types'
 export function productMenuItems(sku: string, go: (href: string) => void): RowMenuItem[] {
   return [
     { label: 'ปักหมุดไว้บนสุด', disabled: 'ZORT ไม่เปิด API หมวดหมู่/การปักหมุด — ปักได้ที่ ZORT เท่านั้น' },
-    { label: 'ดูภาพรวม', onClick: () => go(`/core/stock/${encodeURIComponent(sku)}`) },
+    { sep: true, label: 'ดูภาพรวม', onClick: () => go(`/core/stock/${encodeURIComponent(sku)}`) },
     /* เดิม disabled ด้วยเหตุผล "ยังไม่มีท่อเปิดใบซื้อ" — ค้างตั้งแต่ท่อเปิด ?addpo=1
        และจอ /core/purchases/new เกิดขึ้นแล้ว (เจอตอนกวาดคลาส stale-state 11 ก.ย. 2569)
        จอนั้นประกาศข้อจำกัดของตัวเองครบ (ส่งจริงยังปิด รอเจ้าของร้านอนุมัติ · ซ้อมได้) */
-    { label: 'ซื้อสินค้า', onClick: () => go(`/core/purchases/new?sku=${encodeURIComponent(sku)}`) },
+    { sep: true, label: 'ซื้อสินค้า', onClick: () => go(`/core/purchases/new?sku=${encodeURIComponent(sku)}`) },
     // ติดรหัสไปในช่องค้นหาของ POS เลย — คนกดเลือกสินค้าตัวนี้มาแล้ว ไม่ควรต้องพิมพ์ซ้ำ
     { label: 'ขายสินค้า', onClick: () => go(`/core/pos?sku=${encodeURIComponent(sku)}`) },
     { label: 'โอนสินค้า', onClick: () => go('/catalog/index.html#trf') },
@@ -26,7 +26,7 @@ export function productMenuItems(sku: string, go: (href: string) => void): RowMe
       // 🔴 ห้ามเปิดปุ่มนี้โดยไม่มีท่อยิงกลับ ZORT — เหตุผลเต็มอยู่ในหน้ารายละเอียดสินค้า
       //    สั้น ๆ: stock_moves อยู่ในสูตรเทียบสต็อก ⇒ ปรับข้างเดียว = ตัวเทียบยอด
       //    ขึ้นส่วนต่างทุกวันตลอดไป = เราสร้างเสียงเตือนปลอมด้วยมือตัวเอง
-      label: 'ปรับจำนวน',
+      sep: true, label: 'ปรับจำนวน',
       disabled: 'ต้องปรับที่ ZORT ก่อน · ปรับที่นี่อย่างเดียวจะทำให้สองระบบไม่ตรงกัน และตัวเทียบยอดจะขึ้นส่วนต่างทุกวัน',
     },
     /* 🔴 **ข้อความเดิมโกหกตั้งแต่จอพิมพ์ฉลากเกิดขึ้น** (เจอ 15 ก.ย. 2569)
@@ -36,7 +36,7 @@ export function productMenuItems(sku: string, go: (href: string) => void): RowMe
        ⚠️ และต้อง **ติดรหัสไปด้วย** — ฝั่งท่อกำชับ: ปุ่มที่พาไปแล้วต้องพิมพ์รหัสใหม่เอง
           คือปุ่มที่กดแล้วเหมือนไม่เกิดอะไร (เหตุผลเดียวกับ 'ขายสินค้า' ที่ติด ?sku= ไปให้) */
     /* คำบนเมนูตาม ZORT "พิมพ์เอกสาร" (อ่านเมนูแถวจริง 16 ต.ค. 2569) · ปลายทางคือหน้าพิมพ์ฉลาก/บาร์โค้ดของเรา */
-    { label: 'พิมพ์เอกสาร', onClick: () => go(`/core/stock/print?sku=${encodeURIComponent(sku)}`) },
+    { sep: true, label: 'พิมพ์เอกสาร', onClick: () => go(`/core/stock/print?sku=${encodeURIComponent(sku)}`) },
     /* 🔴 **สองบรรทัดนี้กลายเป็นเท็จตั้งแต่ 14 ก.ย. 2569** (เจอ 15 ก.ย. · ใบ t_mu1wvgcw)
        เขียนว่า "ยังไม่มีท่อเขียนกลับ ZORT" และ "ลบที่นี่ไม่มีผลกับต้นทาง"
        แต่ของจริง: จอ `/core/stock/<รหัส>/edit` ทำเสร็จแล้ว และท่อมีครบทั้งสองเส้น
@@ -46,11 +46,11 @@ export function productMenuItems(sku: string, go: (href: string) => void): RowMe
        ⚠️ ปุ่มส่งจริงในจอนั้นยังปิดรอท่านประธานอนุมัติ **แต่จอนั้นประกาศข้อจำกัดของตัวเองครบ**
           ⇒ พาไปให้ถึงดีกว่าปิดตาย เพราะคนกดอยากเห็นว่าทำอะไรได้บ้าง
              (เหตุผลเดียวกับ "ซื้อสินค้า" ที่เปิดไว้ทั้งที่ปุ่มส่งจริงยังปิด) */
-    { label: 'แก้ไข', onClick: () => go(`/core/stock/${encodeURIComponent(sku)}/edit`) },
+    { sep: true, label: 'แก้ไข', onClick: () => go(`/core/stock/${encodeURIComponent(sku)}/edit`) },
     { label: 'ลบ', onClick: () => go(`/core/stock/${encodeURIComponent(sku)}/edit#delete`) },
-    { label: 'เพิ่ม Tag', disabled: 'คลังเงายังไม่ได้เก็บ Tag ของสินค้า' },
-    { label: 'ปิดใช้งาน', disabled: 'ต้องปิดที่ ZORT — สถานะเปิด/ปิดลอกมาจากต้นทาง' },
-    { label: 'ราคาขายตามกลุ่ม', disabled: 'ยังไม่ได้เก็บราคาตามกลุ่มลูกค้า' },
+    { sep: true, label: 'เพิ่ม Tag', disabled: 'คลังเงายังไม่ได้เก็บ Tag ของสินค้า' },
+    { sep: true, label: 'ปิดใช้งาน', disabled: 'ต้องปิดที่ ZORT — สถานะเปิด/ปิดลอกมาจากต้นทาง' },
+    { sep: true, label: 'ราคาขายตามกลุ่ม', disabled: 'ยังไม่ได้เก็บราคาตามกลุ่มลูกค้า' },
     /* 🔴 **ข้อความเดิมโกหกตั้งแต่ TikTok เชื่อมสำเร็จ 6 ก.ย. 05:00** — เขียนว่า 'รอ Lazada/TikTok'
        ทั้งที่ยิงของจริงแล้วทั้งสามเจ้า connected:true (Shopee 319 รหัส · Lazada · TikTok)
        ⇒ คลาส stale-state: **ถูกตอนเขียน ไม่มีใครวนกลับมาอัป** code review จับไม่ได้
@@ -60,7 +60,7 @@ export function productMenuItems(sku: string, go: (href: string) => void): RowMe
        ดันจริงสำเร็จ 16/16 — stale-state ซ้ำรอยเดิมของบรรทัดนี้เอง (เคยเขียน "รอ Lazada/TikTok"
        ทั้งที่เชื่อมแล้ว) ⇒ คราวนี้เขียนเป็น **ทางไป** ไม่ใช่ **สถานะ**: ชี้จอประวัติดันสต็อก
        ซึ่งบอกสถานะรายแพลตฟอร์มสดจากท่อเอง ⇒ ข้อความนี้ไม่ต้องอัปตามอีก */
-    { label: 'อัพเดทจำนวนสินค้าไปช่องทางการขายอื่น', onClick: () => go('/core/stock-push') },
+    { sep: true, label: 'อัพเดทจำนวนสินค้าไปช่องทางการขายอื่น', onClick: () => go('/core/stock-push') },
     { label: 'อัพเดทข้อมูลสินค้าไปช่องทางการขายอื่น', disabled: 'ยังดันข้อมูลสินค้ากลับไปมาร์เก็ตเพลสไม่ได้' },
     { label: 'เพิ่มสินค้าไปช่องทางการขายอื่น', disabled: 'ยังลงสินค้าใหม่ขึ้นมาร์เก็ตเพลสจากที่นี่ไม่ได้' },
     // ⚠️ ZORT มีปุ่มนี้ในหน้ารายละเอียด (ไม่ใช่ในเมนู ⋮) — ใส่ไว้ให้ครบชุดคำสั่ง
@@ -70,7 +70,7 @@ export function productMenuItems(sku: string, go: (href: string) => void): RowMe
        แต่ลิงก์ไม่เคยถูกเพิ่ม — คนต้องพิมพ์รหัสเองทุกครั้ง
        ⚠️ คนละเรื่องกับ "ปรับจำนวน" ที่ปิดไว้ข้างบน: อันนั้นคือแก้ยอดคงเหลือข้างเดียว
        อันนี้คือสมุดของเข้า-ออกของคลังเงา (receive/transfer/…) ที่มี ref กันซ้ำ */
-    { label: 'บันทึกของเข้า-ออก (รหัสนี้)', onClick: () => go(`/core/moves?sku=${encodeURIComponent(sku)}`) },
+    { sep: true, label: 'บันทึกของเข้า-ออก (รหัสนี้)', onClick: () => go(`/core/moves?sku=${encodeURIComponent(sku)}`) },
     /* 📋 ของเราเพิ่ม (ZORT ไม่มีในเมนูนี้) — ย้ายมาท้ายเมนู 16 ต.ค. 2569 ให้ลำดับข้างบนตรงกับ ZORT ทุกข้อ
        (ZORT: ปักหมุด · ดูภาพรวม · ซื้อ · ขาย · โอน · ปรับจำนวน · พิมพ์เอกสาร · แก้ไข · ลบ · เพิ่ม Tag · ปิดใช้งาน · ราคาขายตามกลุ่ม · 3×ช่องทางการขายอื่น) */
     { label: 'คัดลอกรหัสสินค้า', onClick: () => { navigator.clipboard?.writeText(sku).catch(() => {}) } },

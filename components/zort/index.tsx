@@ -9,7 +9,7 @@
 //   ชื่อจอตัวใหญ่หนา → บรรทัดสรุป "จำนวน N รายการ, มูลค่าทั้งหมด X บาท" → ปุ่มขวาบน
 //   → แถวค้นหา (ช่องกลม + ลิงก์ค้นหาขั้นสูง · ขวาเป็นตัวกรอง) → แท็บสถานะมีจำนวนในวงเล็บ
 //   → ตารางหัวเทาตัวเล็ก คอลัมน์แรกเป็นเลขลำดับ ลิงก์สีน้ำเงิน สถานะเป็นป้ายกลม เลขลบสีแดง
-import { useState, type ReactNode, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react'
 import { PAY_STATUS, zortWord } from '@/lib/zort-words'
 import Link from 'next/link'
 import { thaiDate, เลขหรือไม่รู้ } from '@/lib/format'
@@ -648,8 +648,21 @@ export function RowMenu({ items, label }: {
   label?: ReactNode
 }) {
   const [open, setOpen] = useState(false)
+  /* 🖱 ปิดเมนูแบบ dropdown ของ ZORT (ตรวจ1 21 ธ.ค. 2569 กดจริง /Sell/Details):
+     เดิมใช้แผ่นใส fixed ปิดเมนู ⇒ กด Esc ไม่ปิด และกดปุ่มอื่น (เช่น "พิมพ์เอกสาร" ขณะ "คำสั่ง" เปิดอยู่)
+     ต้องกดสองครั้ง เพราะครั้งแรกโดนแผ่นใสกินไป · ZORT กดครั้งเดียวเปิดเมนูใหม่เลย
+     ⇒ ฟังกดเมาส์นอกเมนูที่ document (ไม่กินคลิก) + Esc */
+  const กล่อง = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const นอก = (e: MouseEvent) => { if (กล่อง.current && !กล่อง.current.contains(e.target as Node)) setOpen(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', นอก)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', นอก); document.removeEventListener('keydown', esc) }
+  }, [open])
   return (
-    <span className="relative inline-block">
+    <span ref={กล่อง} className="relative inline-block">
       {label
         ? (
           <button type="button" aria-expanded={open}
@@ -671,16 +684,17 @@ export function RowMenu({ items, label }: {
         )}
       {open && (
         <>
-          {/* คลิกที่ไหนก็ได้เพื่อปิด — ไม่งั้นเมนูค้างจนกว่าจะกดปุ่มเดิมซ้ำ */}
-          <span className="fixed inset-0 z-10" onClick={(e) => { e.stopPropagation(); setOpen(false) }} />
-          <span className={`absolute ${label ? 'left-0 top-9' : 'right-0 top-7'} z-20 bg-white border border-gray-200 rounded-md shadow-lg py-1 min-w-[150px] block`}>
-            {items.map((it) => (
+          {/* 📏 ZORT เมนูสามจุด (ภาพ x_prod/s07 · 21 ธ.ค. ตรวจ2): กว้าง 246 · ขอบขวาตรงปุ่ม ⋮ · ห่างใต้ปุ่ม ~4 · ข้อความ 13 สูงบรรทัด 26 ชิดซ้าย 20
+              · เส้นคั่นกลุ่ม · อยู่เหนือแถบ Task Manager (ZORT เมนูทับแถบ ของเราเดิมแถบทับเมนู) */}
+          <span className={`absolute ${label ? 'left-0 top-9' : เหมือนZORT ? 'right-0 top-6' : 'right-0 top-7'} ${เหมือนZORT && !label ? 'z-40 min-w-[246px] py-[5px] rounded-[4px] border-[#dee2e6] shadow-[0_2px_8px_rgba(0,0,0,.15)]' : 'z-20 min-w-[150px] py-1 rounded-md border-gray-200 shadow-lg'} bg-white border block`}>
+            {items.map((it) => [
+              it.sep && เหมือนZORT && !label && <span key={`sep-${it.label}`} aria-hidden className="block border-t border-[#e9ecef] my-[9px]" />,
               it.disabled
                 ? (
                   <span
                     key={it.label}
                     title={it.disabled}
-                    className="block w-full text-left text-[12.5px] text-gray-300 px-3 py-1.5 cursor-not-allowed"
+                    className={`block w-full text-left cursor-not-allowed ${เหมือนZORT && !label ? 'text-[13px] leading-[26px] px-5 text-[#adb5bd]' : 'text-[12.5px] text-gray-300 px-3 py-1.5'}`}
                   >
                     {it.label}
                   </span>
@@ -689,12 +703,12 @@ export function RowMenu({ items, label }: {
                   <button
                     key={it.label}
                     onClick={(e) => { e.stopPropagation(); setOpen(false); it.onClick?.() }}
-                    className="block w-full text-left text-[12.5px] text-gray-700 px-3 py-1.5 hover:bg-gray-50"
+                    className={`block w-full text-left hover:bg-gray-50 ${เหมือนZORT && !label ? 'text-[13px] leading-[26px] px-5 text-[#3e3e3e]' : 'text-[12.5px] text-gray-700 px-3 py-1.5'}`}
                   >
                     {it.label}
                   </button>
-                )
-            ))}
+                ),
+            ])}
             {/* รายการสีเทาคือของที่ ZORT มีแต่เรายังทำไม่ได้ — ชี้ค้างเพื่อดูเหตุผล */}
             {items.some((it) => it.disabled) && (
               <span className="block text-[11.5px] text-gray-400 px-3 py-1.5 border-t border-gray-100">
