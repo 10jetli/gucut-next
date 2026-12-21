@@ -224,7 +224,7 @@ function เนื้อ() {
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
           <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed !px-[11px]`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการขาย{ลูกศรลง}</span>
-          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการซื้อ{ลูกศรลง}</span>
+          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed !px-[10.5px]`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการซื้อ{ลูกศรลง}</span>
           {/* ตรวจ 06:34 P2: หน้าแก้ไขมีเฉพาะ PEAK (หน้านั้นเขียน PEAK ตายตัว) ⇒ บัญชีอื่นกดไม่ได้ */}
           {(ชื่อ || 'PEAK') === 'PEAK'
             ? <Link href="/settings/connections/peak" className={`${ปุ่ม} hover:bg-gray-50`}><ไอคอนZ k="✎" size={16} color="#3e3e3e" />แก้ไข</Link>
