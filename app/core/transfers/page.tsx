@@ -32,7 +32,7 @@ import { relDay, TD_DATE, TH_NO, TD_NO, ROW_LINK,
   LinkText, RowMenu, EmptyState, thaiDate, PageNav, THC, TDC, TH_CHECK, TD_CHECK, RowCheck, BulkBar, กว้างช่องติ๊ก } from '@/components/zort'
 import { useRowPick, useCopyList, CopyBtn } from '@/components/zort/RowPick'
 import ExportButton from '@/components/zort/ExportButton'
-import PipeNote from '@/components/ui/PipeNote'
+import PipeNote, { pipeText } from '@/components/ui/PipeNote'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 /* 🔴 **ชื่อฟิลด์เคยผิดทั้งชุด — คอลัมน์ขึ้นขีดกลางทุกแถวโดยไม่มีอะไรฟ้อง** (แก้ 5 ก.ย. 2569)
@@ -336,6 +336,13 @@ export default function CoreTransfersPage() {
         advanced={ท่อรับช่วงวัน ? <LinkText onClick={() => setAdvOpen((v) => !v)}>ค้นหาขั้นสูง</LinkText> : undefined}
       />
 
+      {/* 📐 โหมดเหมือน ZORT: แผงค้นหาขั้นสูงเป็นการ์ดแยกเหนือการ์ดแท็บ (ภาพ ZORT tladv_1 21 ธ.ค. 2569 · 1440 กว้าง)
+          กรองได้จริงแค่ ตั้งแต่วันที่/ถึงวันที่ (from/to ของท่อ) · ช่องอื่นวาดตามตำแหน่ง ZORT แต่ปิดพร้อมเหตุ (เหตุปิดใบโอน) */}
+      {เหมือนZORT && ท่อรับช่วงวัน && advOpen && (
+        <การ์ดค้นหาZORT from={from} to={to} setFrom={setFrom} setTo={setTo}
+          onClose={() => setAdvOpen(false)} onApply={() => load(0, tab, store, perPage, from, to)} />
+      )}
+
       {/* 🔎 คำค้นที่ "ตรงกับทุกใบ" — ผลเท่ากับตอนไม่ได้ค้นเป๊ะ
           🔴 **แก้คำอธิบาย 16 ก.ย. 2569 — ของเดิมผมสรุปสาเหตุผิด**
              เดิมเขียนว่า "คำค้นอาจสั้นเกินไปจนท่อไม่ได้ใช้" เพราะเห็นว่า `T`·`TF`·`TF-`·`TF-2`
@@ -491,7 +498,7 @@ export default function CoreTransfersPage() {
           {/* 🔎 ช่วงวันที่ — โผล่เฉพาะตอนท่อรับจริง (ท่อรุ่นเก่าเมินเงียบ ⇒ ช่องที่กรองไม่ได้คือปุ่มหลอก)
               ⚠️ **ไม่มีช่อง "วันเคลื่อนสต็อก"** ที่ ZORT มี (fromstockdate/tostockdate) โดยตั้งใจ —
                  กระจกเราไม่มีข้อมูลนั้นเลย ทำช่องไปก็กรองไม่ได้ (CEO ยืนยัน 18 ก.ย. 2569) */}
-          {ท่อรับช่วงวัน && (
+          {!เหมือนZORT && ท่อรับช่วงวัน && (
             <AdvancedSearch
               open={advOpen}
               /* 📐 ลำดับช่องตาม DOM แผง searchAdvance ของ ZORT /Warehouse/Transferlist (อ่านของที่ซ่อนอยู่ 20 ต.ค. 2569)
@@ -754,6 +761,98 @@ export default function CoreTransfersPage() {
           </div>
         </ZortLookFold>
       )}
+    </div>
+  )
+}
+
+/* ── การ์ดค้นหาขั้นสูงโหมดเหมือน ZORT (/Warehouse/Transferlist) ──────────────────────────────
+   📏 วัดจากภาพ tladv_1: การ์ด x230–1395 · หัวสูง 68 (ชื่อ 17 หนา · ปิด + ปุ่ม ค้นหา 58×38) · ช่อง 355×40 สองคอลัมน์ห่าง 30
+      ช่องวันที่พื้น #e9ecef สูง 34 + ปุ่ม ✖ 40 + ปุ่มปฏิทิน 39 · ท้ายการ์ดเว้น 70
+   🔴 กฎแผงค้นหา (components/zort/AdvancedSearch): ช่องที่กรองไม่ได้ต้องปิด และเหตุต้องอ่านได้บนจอ ⇒ พับไว้ท้ายการ์ด */
+const ช่องZ = "h-[40px] w-full border border-[#ced4da] rounded-[2px] px-[12px] text-[13px] bg-white placeholder:text-[#adb5bd] disabled:cursor-not-allowed"
+function ติ๊กปิด({ label, why }: { label: string; why: string }) {
+  return (
+    <label className="inline-flex items-center gap-[8px] mr-[14px] text-[14px] text-[#343a40] cursor-not-allowed" title={`ยังกรองไม่ได้ — ${why}`}>
+      <input type="checkbox" checked disabled readOnly className="w-[13px] h-[13px] accent-[#4165ed]" />{label}
+    </label>
+  )
+}
+function วันZ({ label, value, onChange, why }: { label: string; value: string; onChange?: (v: string) => void; why?: string }) {
+  const ref = useRef<HTMLInputElement>(null)
+  const ปิด = !onChange
+  return (
+    <div title={ปิด ? `ยังกรองไม่ได้ — ${why}` : undefined}>
+      <div className="text-[14px] font-semibold text-[#343a40] leading-[20px] mb-[6px]">{label}</div>
+      <div className={`flex h-[34px] ${ปิด ? 'cursor-not-allowed' : ''}`}>
+        <input ref={ref} type="date" value={value} disabled={ปิด} onChange={(e) => onChange?.(e.target.value)} aria-label={label}
+          className={`flex-1 min-w-0 bg-[#e9ecef] border border-[#ced4da] rounded-l-[2px] px-[10px] text-[13px] text-[#495057] [&::-webkit-calendar-picker-indicator]:hidden disabled:cursor-not-allowed ${value ? '' : 'text-transparent focus:text-[#495057]'}`} />
+        <button type="button" disabled={ปิด} onClick={() => onChange?.('')} aria-label={`ล้าง${label}`}
+          className="w-[40px] bg-[#e9ecef] border border-l-0 border-[#ced4da] text-[#343a40] text-[13px] disabled:cursor-not-allowed">✖</button>
+        <button type="button" disabled={ปิด} onClick={() => { try { ref.current?.showPicker() } catch { ref.current?.focus() } }} aria-label={`เลือก${label}`}
+          className="w-[39px] bg-[#e9ecef] border border-l-0 border-[#ced4da] rounded-r-[2px] inline-flex items-center justify-center disabled:cursor-not-allowed">
+          <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="#343a40"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm2 4v10h14V10zM7 2h2v4H7zm8 0h2v4h-2z" /></svg>
+        </button>
+      </div>
+    </div>
+  )
+}
+function การ์ดค้นหาZORT({ from, to, setFrom, setTo, onClose, onApply }: {
+  from: string; to: string; setFrom: (v: string) => void; setTo: (v: string) => void; onClose: () => void; onApply: () => void
+}) {
+  const ปิดไว้ = (why: string) => ({ disabled: true, title: `ยังกรองไม่ได้ — ${why}` })
+  return (
+    <div className="bg-white mb-[20px] font-['Kanit',sans-serif]">
+      <div className="h-[68px] flex items-center justify-between pl-[20px] pr-[20px] border-b border-[#e9ecef]">
+        <div className="text-[17px] font-semibold text-[#343a40]">ค้นหาขั้นสูง</div>
+        <div className="flex items-center gap-[14px]">
+          <button type="button" onClick={onClose} className="text-[14px] text-[#343a40] hover:underline">ปิด</button>
+          <button type="button" onClick={onApply} className="h-[38px] w-[58px] border border-[#adb5bd] rounded-[4px] text-[14px] text-[#343a40] bg-white hover:bg-[#f1f3f5]">ค้นหา</button>
+        </div>
+      </div>
+      <div className="px-[20px] pt-[16px] pb-[30px]">
+        <div className="flex items-center gap-[4px] h-[30px] mb-[18px]">
+          <span className="w-[30px] h-[30px] rounded-full bg-[#e7ebfd] inline-flex items-center justify-center" aria-hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4165ed" strokeWidth="2"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M4 10h16" /></svg>
+          </span>
+          <span className="text-[16px] font-semibold text-[#343a40]">ข้อมูล</span>
+        </div>
+        <div className="grid grid-cols-[355px_355px] gap-x-[30px] gap-y-[20px]">
+          <input className={ช่องZ} placeholder="รายการ" {...ปิดไว้(เหตุปิดใบโอน.คำค้นเดียว)} />
+          <input className={ช่องZ} placeholder="สินค้า" {...ปิดไว้(เหตุปิดใบโอน.ไม่มีช่อง)} />
+          <input className={ช่องZ} placeholder="คลัง/สาขา" {...ปิดไว้(เหตุปิดใบโอน.คลัง)} />
+          <select className={`${ช่องZ} text-[#495057]`} {...ปิดไว้(เหตุปิดใบโอน.ไม่มีช่อง)}><option>สร้างโดย</option></select>
+          <label className="flex items-center gap-[9px] text-[14px] text-[#343a40]" title={`ยังกรองไม่ได้ — ${เหตุปิดใบโอน.ไม่มีช่อง}`}>
+            Tag<input className={`${ช่องZ} !w-[314px]`} disabled />
+          </label>
+          <span />
+          <div className="-mt-[11px]">
+            <div className="text-[14px] font-semibold text-[#343a40] leading-[20px] mb-[2px]">ประเภท</div>
+            <div className="leading-[28px]">
+              {['เลือกทั้งหมด', 'โอน', 'ยกมา', 'ปรับ'].map((l) => <ติ๊กปิด key={l} label={l} why={เหตุปิดใบโอน.ประเภท} />)}<br />
+              {['ประกอบสินค้า', 'แยกส่วนสินค้า'].map((l) => <ติ๊กปิด key={l} label={l} why={เหตุปิดใบโอน.ประเภท} />)}
+            </div>
+          </div>
+          <div className="-mt-[11px]">
+            <div className="text-[14px] font-semibold text-[#343a40] leading-[20px] mb-[2px]">สถานะ</div>
+            <div className="leading-[28px]">
+              {['เลือกทั้งหมด', 'รอโอน', 'สำเร็จ', 'ยกเลิก'].map((l) => <ติ๊กปิด key={l} label={l} why={เหตุปิดใบโอน.สถานะ} />)}
+            </div>
+          </div>
+          <div className="mt-[4px]"><วันZ label="ตั้งแต่วันที่" value={from} onChange={setFrom} /></div>
+          <div className="mt-[4px]"><วันZ label="ถึงวันที่" value={to} onChange={setTo} /></div>
+          <วันZ label="ตั้งแต่วันที่โอนสินค้า" value="" why={เหตุปิดใบโอน.วันโอน} />
+          <วันZ label="ถึงวันที่" value="" why={เหตุปิดใบโอน.วันโอน} />
+        </div>
+        <details className="mt-[22px] text-[12px] text-[#868e96]">
+          <summary className="cursor-pointer select-none w-fit">ⓘ ช่องสีจางยังกรองไม่ได้ · กรองได้จริง: วันที่เอกสาร (ที่เซิร์ฟเวอร์ ครอบทั้งชุด) · สถานะใช้แท็บด้านล่าง</summary>
+          <ul className="mt-[4px] leading-snug">
+            {Object.entries({ 'รายการ แยกช่อง': เหตุปิดใบโอน.คำค้นเดียว, 'คลัง/สาขา': เหตุปิดใบโอน.คลัง, 'สินค้า · สร้างโดย · Tag': เหตุปิดใบโอน.ไม่มีช่อง,
+              'ประเภท': เหตุปิดใบโอน.ประเภท, 'สถานะ': เหตุปิดใบโอน.สถานะ, 'วันที่โอนสินค้า': เหตุปิดใบโอน.วันโอน }).map(([k, v]) => (
+              <li key={k}>⚠️ <b>{k}</b> — {pipeText(v)}</li>
+            ))}
+          </ul>
+        </details>
+      </div>
     </div>
   )
 }
