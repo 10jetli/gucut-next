@@ -154,14 +154,14 @@ function เนื้อ() {
         <div className="overflow-x-auto -mt-[3px]">
           <table className="w-full min-w-[1124px] text-[13px] text-[#3e3e3e]">
             <thead><tr className={`bg-[#e9ecef] h-[36px] text-left ${เหมือนZORT ? '[&>th]:font-semibold [&>th]:text-[15px]' : "font-['Kanit',sans-serif] text-[14px] font-normal [&>th]:font-normal"}`}>{/* ภาพ ZORT ใบนี้ (tid=318949779): หัวตาราง 15 หนา แบบ /Quotation/Edit */}{/* 11 ธ.ค. สไตล์สด ZORT: หัวตาราง Kanit 14/400 */}{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 (เหมือนแก้ไขใบเสนอราคา) */}
-              <th className="w-[24px] text-center">#</th><th className="w-[76px]" aria-hidden /><th className="w-[175px] px-1">รหัส</th><th className="w-[249px] px-1">ชื่อสินค้า <span className="text-red-500">*</span></th>
+              <th className={`w-[24px] text-center ${เหมือนZORT ? 'relative left-[7px] !text-[11px] !font-normal text-[#868e96]' : ''}`}>#</th><th className="w-[76px]" aria-hidden /><th className="w-[175px] px-1">รหัส</th><th className="w-[249px] px-1">ชื่อสินค้า <span className="text-red-500">*</span></th>
               <th className="w-[130px] px-1 text-right">จำนวน <span className="text-red-500">*</span></th><th className="w-[128px] px-1 text-right">มูลค่าต่อหน่วย <span className="text-red-500">*</span></th>
               <th className="w-[142px] px-1 text-right">ส่วนลดต่อหน่วย</th><th className="w-[155px] px-1 text-right">รวม</th><th className="w-[45px]" aria-hidden />
             </tr></thead>
             <tbody>
               {บรรทัด.map((l, i) => (
                 <tr key={i} className={`align-top h-[73px] even:bg-[#f8f9fa] ${เหมือนZORT ? "[&>td]:pt-[7px]" : "[&>td]:pt-[10px]"}`}>{/* DOM ZORT: แถวห่าง 73 (หน่วยใต้ช่องจำนวน) */}
-                  <td className={`text-center !pt-[18px] text-[12px] ${เหมือนZORT ? 'text-[#868e96]' : 'text-[#4165ed]'}`}>{i + 1}</td>
+                  <td className={`text-center text-[12px] ${เหมือนZORT ? '!pt-[28px] relative left-[7px] text-[#868e96]' : '!pt-[18px] text-[#4165ed]'}`}>{i + 1}</td>
                   <td className={`pl-[17px] ${เหมือนZORT ? '!pt-[21px]' : ''}`}><span className="h-[30px] px-[7px] inline-flex items-center border border-[#868e96] rounded-[3px] text-[14px] cursor-not-allowed" title={เหตุ}>เลือก</span></td>
                   <td className="px-1"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></td>
                   <td className="px-1"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full`} /></td>
