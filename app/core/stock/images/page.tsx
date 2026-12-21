@@ -205,7 +205,8 @@ export default function ProductImagesPage() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 mt-5">
+          <div className={`flex flex-wrap items-center justify-between gap-3 ${เหมือนZORT ? 'mt-[4px] mr-[15px]' : 'mt-5'}`}>
+            {/* 21 ธ.ค. c1 วัดพิกัด z20_apl: ZORT แถบเลขหน้าห่างการ์ดล่าง 22px (y2461) ขวาจบตรงการ์ด x1394 · เดิมเรา y2477 ขวา x1409 */}
             {/* 20 ธ.ค. c1 (ภาพ ZORT z20_apl): ZORT ไม่มีบรรทัด แสดง… ⇒ โหมด ZORT ใช้ผังเลขหน้าซ้าย + 'จำนวน N รายการ | จำนวนต่อหน้า' ขวา (PageNav ผังZORT) · คำบอกอัปรูปอยู่ใน title การ์ดแล้ว */}
             {!เหมือนZORT && <span className="text-[12.5px] text-gray-500">
               {rows.length === 0 ? null
