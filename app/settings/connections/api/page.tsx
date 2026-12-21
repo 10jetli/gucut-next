@@ -120,7 +120,7 @@ export default function ApiReference() {
             {/* Request Limit y576 · คลังสินค้า y652 · ช่องทางการขาย y723 */}
             <div className="mt-[22px] flex items-center h-[27px]" title={เหตุจด}>
               <วงกลม><path d="M2 10a5 5 0 1 1 10 0" /><path d="M7 10l2.5-3" /></วงกลม>
-              <span className="ml-[17px] font-[Kanit,sans-serif] text-[20px] leading-[27px] font-semibold text-[#3e3e3e]">Request Limit ต่อวัน : 50,000 ครั้ง</span>
+              <span className="ml-[17px] font-[Kanit,sans-serif] text-[20px] leading-[27px] font-semibold text-[#3e3e3e]">Request Limit ต่อวัน : ดูที่ ZORT</span>
             </div>
             {([['คลังสินค้า/สาขา', 49], ['ช่องทางการขาย', 32]] as const).map(([ป้าย, mt]) => (
               <div key={ป้าย} className="flex items-start justify-between h-[39px]" style={{ marginTop: mt }}>
