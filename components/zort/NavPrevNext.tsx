@@ -31,10 +31,11 @@ export default function NavPrevNext({ ลิสต์URL, คีย์, ปั�
   }, [ลิสต์URL, คีย์])
   const i = ลิสต์ ? ลิสต์.indexOf(ปัจจุบัน) : -1
   if (!ลิสต์ || i < 0) return null
-  if (เหมือนZORT && !มาจากรายการ) return null
-  const ลูกศร = (d: string) => <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+  /* 21 ธ.ค. ภาพ ZORT ใหม่ (ส้ม 17:2x · เปิดลิงก์ตรง /Quotation/Details?&tid=974090) ขึ้น "1 จาก 6 ‹ ›" ⇒ ไม่บังคับ nav=1 แล้ว (ภาพ 7 ธ.ค. เก่ากว่า) */
+  void มาจากรายการ
+  const ลูกศร = (d: string) => <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={เหมือนZORT ? 1.6 : 2.2} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
   const ปุ่ม = (k: string | undefined, ป้าย: string, d: string) => k
-    ? <Link href={ลิงก์ต่อ(k)} aria-label={ป้าย} title={ป้าย} className="w-7 h-7 grid place-items-center rounded hover:bg-gray-100 text-[#3e3e3e]">{ลูกศร(d)}</Link>
+    ? <Link href={ลิงก์ต่อ(k)} aria-label={ป้าย} title={ป้าย} className={`w-7 h-7 grid place-items-center rounded hover:bg-gray-100 ${เหมือนZORT ? 'text-[#868e96]' : 'text-[#3e3e3e]'}`}>{ลูกศร(d)}</Link>
     : <span aria-hidden className="w-7 h-7 grid place-items-center text-[#ced4da]">{ลูกศร(d)}</span>
   return (
     <span className="flex items-center gap-1 text-[13px] text-[#868e96]">
