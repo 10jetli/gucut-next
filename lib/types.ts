@@ -94,4 +94,6 @@ export interface RowMenuItem {
   disabled?: string
   /** เส้นคั่นก่อนรายการนี้ — ZORT แบ่งเมนูสามจุดเป็นกลุ่มด้วยเส้น (ภาพ ZORT /Product/list x_prod/s07 · 21 ธ.ค. ตรวจ2) */
   sep?: boolean
+  /** true = ขีดเส้นคั่นเหนือรายการนี้ (เมนู ZORT แบ่งกลุ่มด้วยเส้น · ภาพ ⋮ /Sell/list 21 ธ.ค. 2569) · ไม่ใส่ = เหมือนเดิม */
+  คั่น?: boolean
 }

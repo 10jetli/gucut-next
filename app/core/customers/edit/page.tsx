@@ -18,7 +18,7 @@ const แท็บ = ['ข้อมูล', 'การติดต่อ', 'ข�
 function แถว({ ป้าย, ต้องมี, children, สูง = 60, ป้ายบน = 8 }: { ป้าย: string; ต้องมี?: boolean; children: ReactNode; สูง?: number; ป้ายบน?: number }) {
   return (
     <div className="flex items-start" style={{ minHeight: สูง }}>
-      <span className="w-[154px] shrink-0 pl-[15px] pr-[30px] text-[16px] font-medium text-[#3e3e3e] leading-[23px]" style={{ paddingTop: ป้ายบน }}>{ป้าย}{ต้องมี && <span className="text-red-500"> *</span>}</span>
+      <label className="w-[154px] shrink-0 pl-[15px] pr-[30px] text-[16px] font-medium text-[#3e3e3e] leading-[23px]" style={{ paddingTop: ป้ายบน }}>{ป้าย}{ต้องมี && <span className="text-red-500"> *</span>}</label>{/* 21 ธ.ค.: ป้ายเป็น <label> แบบ ZORT */}
       <div className="flex-1 min-w-0">{children}</div>
     </div>
   )
@@ -68,7 +68,7 @@ function เนื้อ() {
             <p className="flex items-center gap-[10px] ml-[18px] mt-[9px] text-[20px] font-semibold text-[#3e3e3e] mb-[5px]">{/* 6 ธ.ค. ภาพ ZORT: หัวการ์ดขวา 18 ลง 9 · ไอคอนอาคาร */}
               <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] flex items-center justify-center"><ไอคอนZ k="🏢" size={17} color="#4165ed" /></span>ข้อมูล
             </p>
-            <แถว ป้าย="รูปภาพ" สูง={137} ป้ายบน={18}>{/* ภาพคู่ 07:19: ป้ายรูปภาพ ZORT ต่ำกว่า 13 · ป้ายกลุ่มลูกค้าสูงกว่า 7 */}<span aria-label="ไม่มีรูป" className="block w-[100px] h-[100px] mt-[16px] -ml-[15px] rounded-full bg-[#d1d2d4] overflow-hidden relative">{/* วัดภาพ ZORT 9 ธ.ค.: วง #d1d2d4 · หัว 37 ห่างบน 14 · ตัวรี 56×40 ห่างบน 55 */}<span aria-hidden className="absolute left-1/2 -translate-x-1/2 top-[14px] w-[37px] h-[37px] rounded-full bg-white" /><span aria-hidden className="absolute left-1/2 -translate-x-1/2 top-[55px] w-[56px] h-[40px] rounded-full bg-white" /></span></แถว>
+            <แถว ป้าย="รูปภาพ" สูง={137} ป้ายบน={18}>{/* ภาพคู่ 07:19: ป้ายรูปภาพ ZORT ต่ำกว่า 13 · ป้ายกลุ่มลูกค้าสูงกว่า 7 */}<img alt="ไม่มีรูป" width={100} height={100} src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><circle cx='50' cy='50' r='50' fill='%23d1d2d4'/><circle cx='50' cy='32.5' r='18.5' fill='white'/><ellipse cx='50' cy='75' rx='28' ry='20' fill='white'/></svg>" className="block w-[100px] h-[100px] mt-[16px] -ml-[15px]" />{/* 21 ธ.ค.: ZORT วาดรูปเป็น <img> ⇒ ของเราเป็น <img> ด้วย (ลายเดิม: วง #d1d2d4 หัว 37 ตัวรี 56×40) */}</แถว>
             <แถว ป้าย="กลุ่มลูกค้า" ป้ายบน={-2}><select disabled title="ท่อไม่ส่งกลุ่มลูกค้า" className={`${ช่อง} w-[200px] appearance-auto`}><option>—</option></select></แถว>
             <แถว ป้าย="ประเภท"><select disabled title={เหตุ} className={`${ช่อง} w-[200px] appearance-auto`}><option>{c === undefined ? 'กำลังโหลด…' : v('type') === 'Undefined' ? 'ไม่ระบุ' : v('type') || '—'}</option>{/* ZORT แสดงค่า Undefined เป็น ไม่ระบุ (ภาพ ced.png) — แปลงเฉพาะค่านี้ */}</select></แถว>
             <แถว ป้าย="รหัส" ต้องมี><input disabled readOnly value={v('code')} title={เหตุ} className={`${ช่อง} w-[200px]`} /></แถว>
@@ -85,7 +85,7 @@ function เนื้อ() {
             <แถว ป้าย="เบอร์โทรศัพท์มือถือ" ป้ายบน={0} สูง={70}><input disabled readOnly value="" placeholder="0819213443" title="ท่อไม่ส่งเบอร์มือถือแยก" className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
             <แถว ป้าย="เบอร์โทรสาร"><input disabled readOnly value="" placeholder="025451133" title="ท่อไม่ส่งเบอร์โทรสาร" className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
             <แถว ป้าย="อีเมล"><input disabled readOnly value={v('email')} placeholder="you@email.com" title={เหตุ} className={`${ช่อง} w-full max-w-[385px]`} /></แถว>
-            <แถว ป้าย="ที่อยู่" ป้ายบน={0} สูง={110}><textarea disabled readOnly value={v('address')} title={เหตุ} className="w-full max-w-[385px] h-[90px] border border-[#adb5bd] rounded-[4px] bg-white px-3 pt-[14px] pb-2 text-[14px] cursor-not-allowed" /></แถว>
+            <แถว ป้าย="ที่อยู่" ป้ายบน={0}><textarea key={v('address')} disabled readOnly defaultValue={v('address')} title={เหตุ} className="block mb-[20px] w-full max-w-[385px] h-[90px] border border-[#adb5bd] rounded-[4px] bg-white px-3 pt-[14px] pb-2 text-[14px] cursor-not-allowed" />{/* 21 ธ.ค.: แถวสูงตามกล่อง (90+20) ไม่ล็อก 110 */}</แถว>
             <แถว ป้าย="เพศ"><select disabled title="ท่อไม่ส่งเพศ" className={`${ช่อง} w-[200px] appearance-auto`}><option>—</option></select></แถว>
             <แถว ป้าย="วันเกิด">
               <span className="inline-flex">

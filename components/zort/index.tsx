@@ -688,7 +688,7 @@ export function RowMenu({ items, label }: {
               · เส้นคั่นกลุ่ม · อยู่เหนือแถบ Task Manager (ZORT เมนูทับแถบ ของเราเดิมแถบทับเมนู) */}
           <span className={`absolute ${label ? 'left-0 top-9' : เหมือนZORT ? 'right-0 top-6' : 'right-0 top-7'} ${เหมือนZORT && !label ? 'z-40 min-w-[246px] py-[5px] rounded-[4px] border-[#dee2e6] shadow-[0_2px_8px_rgba(0,0,0,.15)]' : 'z-20 min-w-[150px] py-1 rounded-md border-gray-200 shadow-lg'} bg-white border block`}>
             {items.map((it) => [
-              it.sep && เหมือนZORT && !label && <span key={`sep-${it.label}`} aria-hidden className="block border-t border-[#e9ecef] my-[9px]" />,
+              ((it.sep && เหมือนZORT && !label) || it.คั่น) && <span key={`sep-${it.label}`} aria-hidden className="block border-t border-[#e9ecef] my-[9px]" />,
               it.disabled
                 ? (
                   <span
