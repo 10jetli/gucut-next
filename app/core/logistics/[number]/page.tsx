@@ -124,6 +124,11 @@ export default function LogisticsDetailPage() {
       {!loading && !err && row && เหมือนZORT && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           <div className="bg-white rounded-md p-6 space-y-4">
+            {/* 📐 21 ธ.ค. c5 (ภาพ z21_ld): ZORT เปิดการ์ดด้วยแถวโลโก้ขนส่ง (y246-275) แล้วช่องเริ่ม y~300 ⇒ ขึ้นชื่อขนส่งเป็นแถวหัวการ์ดแทนช่อง ส่งโดย ในกริด
+                 (ตัวหนังสือ ไม่ใช้โลโก้ของ ZORT/ขนส่ง · การ์ดสูงเท่าเดิม เพราะกริดเหลือ 8 ช่อง = 4 แถว) */}
+            <div className="pt-[5px] h-[40px] font-['Kanit',sans-serif] text-[16px] leading-[24px] font-medium text-[#3e3e3e]">
+              {row.carrier || ยังไม่มี('ท่อไม่ได้ส่งชื่อขนส่งมา')}
+            </div>
             {/* 📏 ZORT แถวห่าง 52 = ป้าย 18 + ค่า 24 + ช่องว่าง 10 */}
             <div className="grid grid-cols-2 gap-x-6 gap-y-[10px]">
               {/* ลำดับตาม ZORT: รายการ (= เลขพัสดุ) · วันที่ (เดือนเต็ม) · Tracking No · สถานะรายการ · รายการขายที่เกี่ยวข้อง — ช่องของเราต่อท้าย */}
@@ -134,7 +139,6 @@ export default function LogisticsDetailPage() {
                 ค่า={row.status ? <Pill tone={toneOfStatus(String(row.status))}>{statusTh(row.status)}</Pill> : ยังไม่มี('ไม่รู้')} />
               <ช่อง ป้าย="รายการขายที่เกี่ยวข้อง"
                 ค่า={row.number ? <Link href={`/core/sales?q=${encodeURIComponent(String(row.number))}`} className="text-[#337ab7] hover:underline">{row.number}</Link> : ยังไม่มี('ไม่รู้')} />
-              <ช่อง ป้าย="ส่งโดย" ค่า={row.carrier || ยังไม่มี('ท่อไม่ได้ส่งชื่อขนส่งมา')} />
               {/* 🏷️ 22 ต.ค. 2569 (CEO ยืนยัน): ป้าย ชำระเงิน ของ ZORT ตอบ **ค่าส่งจ่ายยังไง** (Shipping Point · ZORT ยัดไว้ในชื่อช่องทาง)
                    ค่าของเรา isCod ตอบ **ลูกค้าจ่ายปลายทางไหม** ⇒ คนละคำถาม · เปลี่ยนป้ายให้ตรงค่า ไม่ใช่เปลี่ยนค่าให้ตรงป้าย */}
               {/* ความหมายอยู่ที่ป้าย (ตัวเล็ก ที่พอ) · ค่าสั้นบรรทัดเดียว — ค่ายาวตัดสองบรรทัดดันการ์ดสูงขึ้น (preview 22 ต.ค.: 30.7 → 32.4) */}
