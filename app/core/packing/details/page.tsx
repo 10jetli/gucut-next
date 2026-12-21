@@ -21,7 +21,7 @@ interface Item { line?: number; sku?: string; name?: string; qty?: number }
 
 const KANIT = "font-['Kanit',sans-serif]"
 const TH = `${KANIT} text-[14px] leading-5 font-normal text-left px-2 py-3`
-const TD = 'text-[14px] leading-5 text-[#3e3e3e] p-2 align-top break-words'
+const TD = 'text-[14px] leading-5 text-[#3e3e3e] p-2 align-top break-all' // ภาพ z21_ppd: ชื่อสินค้าตัดกลางคำ (KINGKO|NG)
 
 /* ไอคอนหัวตาราง: วงกลมฟ้าอ่อน + กล่องเส้น (วาดเอง ไม่ใช้ไอคอนของ ZORT) */
 function HeadIcon({ open }: { open: boolean }) {
