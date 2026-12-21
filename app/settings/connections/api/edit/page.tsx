@@ -16,7 +16,7 @@ const แท็บ = ['ทั่วไป', 'Webhook'] as const
 /** จุดปิดคีย์ — จำนวนจุดตามภาพ ZORT (storename 16 · apikey/apisecret 40) ไม่เกี่ยวกับความยาวคีย์จริง */
 function จุดปิด({ n }: { n: number }) {
   return (
-    <span className="inline-flex items-center gap-[5.6px]" aria-label="ซ่อนไว้">
+    <span className="ml-[2px] inline-flex items-center gap-[5.9px]" aria-label="ซ่อนไว้">
       {Array.from({ length: n }, (_, i) => <span key={i} className="block w-[3px] h-[3px] rounded-full bg-[#3e3e3e]" />)}
     </span>
   )
@@ -34,7 +34,7 @@ function ไอคอนคัดลอก() {
 function ช่องคีย์({ ป้าย, n, first }: { ป้าย: string; n: number; first?: boolean }) {
   return (
     <div className={first ? 'mt-[17px]' : 'mt-[26px]'}>
-      <p className="text-[15px] leading-[20px] font-medium text-[#3e3e3e]">{ป้าย}</p>
+      <p className="text-[16px] leading-[20px] font-medium text-[#3e3e3e]">{ป้าย}</p>
       <div className="mt-[9px] h-[24px] flex items-center gap-[18px]">
         <จุดปิด n={n} />
         <button type="button" disabled title="ปิดไว้ — จอนี้ไม่แสดงและไม่คัดลอกคีย์" className="cursor-not-allowed opacity-80"><ไอคอนคัดลอก /></button>
@@ -50,8 +50,8 @@ function หัวในการ์ด({ children, className = '' }: { children
 function กล่องเลือกปิด({ ป้าย, className = '' }: { ป้าย: string; className?: string }) {
   return (
     <div className={className}>
-      <p className="text-[14px] leading-[20px] text-[#3e3e3e]">{ป้าย}</p>
-      <select disabled title={เหตุ} className="mt-[7px] block w-[200px] h-[40px] px-[12px] rounded-[4px] border border-[#ced4da] bg-white text-[14px] text-[#3e3e3e] cursor-not-allowed">
+      <p className="text-[15px] leading-[20px] font-medium text-[#3e3e3e]">{ป้าย}</p>
+      <select disabled title={เหตุ} className="mt-[6px] block w-[200px] h-[40px] px-[12px] rounded-[4px] border border-[#ced4da] bg-white text-[14px] text-[#3e3e3e] cursor-not-allowed">
         <option>—</option>
       </select>
     </div>
@@ -61,10 +61,10 @@ function กล่องเลือกปิด({ ป้าย, className = '' 
 export default function ZortApiSettings() {
   const [เปิด, setเปิด] = useState<(typeof แท็บ)[number]>('ทั่วไป')
   return (
-    <div className="pt-[22px] pl-[24px] pr-[24px] pb-[58px]">{/* ระยะหัวจอเดียวกับหน้า PEAK (/Integration/EditAccounting) ซึ่งวัดผ่านแล้ว */}
+    <div className="pt-[22px] pl-[24px] pr-[24px] pb-[55px]">{/* ระยะหัวจอเดียวกับหน้า PEAK (/Integration/EditAccounting) ซึ่งวัดผ่านแล้ว */}
       <Link href="/settings/connections" className="inline-flex items-center gap-[6px] text-[14px] text-[#337ab7] hover:underline"><span>‹</span><span>กลับ</span></Link>
       <h1 className="mt-[2px] -mb-[1px] text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">ตั้งค่า ZORT API</h1>
-      <div className="mt-[25px] bg-white rounded-[6px]">
+      <div className="mt-[22px] bg-white rounded-[6px]">
         <div className="flex gap-[4px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">
           {แท็บ.map((t) => (
             <button key={t} type="button" onClick={() => setเปิด(t)}
@@ -80,7 +80,7 @@ export default function ZortApiSettings() {
             <ช่องคีย์ ป้าย="apikey" n={40} />
             <ช่องคีย์ ป้าย="apisecret" n={40} />
             <div className="mt-[26px]">
-              <p className="text-[15px] leading-[20px] font-medium text-[#3e3e3e]">Request Limit ต่อวัน</p>
+              <p className="text-[16px] leading-[20px] font-medium text-[#3e3e3e]">Request Limit ต่อวัน</p>
               <p className="mt-[7px] text-[14px] leading-[20px] text-[#868e96]" title={เหตุ}>—</p>
             </div>
             <div className="relative mt-[26px] h-[20px] flex items-center justify-end">
@@ -89,8 +89,8 @@ export default function ZortApiSettings() {
               </span>
               <span className="text-[15px] text-[#337ab7] underline cursor-not-allowed" title={เหตุ}>API Log</span>
             </div>
-            <div className="mt-[20px] border-t border-[#e9ecef]" />
-            <หัวในการ์ด className="mt-[17px]">คลัง/สาขา</หัวในการ์ด>
+            <div className="mt-[19px] border-t border-[#e9ecef]" />
+            <หัวในการ์ด className="mt-[16px]">คลัง/สาขา</หัวในการ์ด>
             <กล่องเลือกปิด ป้าย="คลัง/สาขา" className="mt-[16px]" />
             <หัวในการ์ด className="mt-[16px]">ช่องทางการขาย</หัวในการ์ด>
             <กล่องเลือกปิด ป้าย="ช่องทางการขาย" className="mt-[16px]" />
