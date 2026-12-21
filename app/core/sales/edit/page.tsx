@@ -32,7 +32,7 @@ interface Contact {
   vatType?: number | string | null; description?: string | null; reference?: string | null; agent?: string | null
   shippingDate?: string | null; shippingChannel?: string | null
 }
-interface Item { sku?: string; name?: string; qty?: number; amount?: number; discount?: number | null }
+interface Item { sku?: string; name?: string; qty?: number; amount?: number; discount?: number | null; unit?: string | null }
 const เงิน = (n?: number | null) => (typeof n === 'number' ? n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—')
 const s = (v?: string | null) => (v == null ? '' : String(v))
 
@@ -167,7 +167,7 @@ function เนื้อ() {
                   <td className="px-1"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full`} /></td>
                   <td className="px-1"><span className="relative block"><input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toFixed(2) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right ${เหมือนZORT ? '!pr-[30px]' : ''}`} />{เหมือนZORT && <span aria-hidden className="absolute right-[1px] top-[1px] bottom-[1px] w-[16px] border-l border-[#adb5bd] flex flex-col text-[10px] leading-none text-[#3e3e3e]"><span className="flex-1 grid place-items-center border-b border-[#adb5bd]">▲</span><span className="flex-1 grid place-items-center">▼</span></span>}</span></td>{/* ภาพ ZORT: ปุ่มเลื่อนจำนวน ▲▼ (ปิด · แบบหน้า /Quotation/Edit) */}
                   <td className="px-1"><input disabled readOnly value="—" title="ท่อส่งยอดต่อบรรทัด ไม่ได้ส่งมูลค่าต่อหน่วย — ไม่หารเอง" className={`${ช่อง} w-full text-right`} /></td>
-                  <td className="px-1"><input disabled readOnly value={l.discount == null ? '—' : เหมือนZORT && l.discount === 0 ? '' : เงิน(l.discount)} title={l.discount == null ? 'ไม่รู้ส่วนลด (ไม่ใช่ 0)' : l.discount === 0 ? `ส่วนลด 0 (จอ ZORT เว้นว่าง) · ${เหตุ}` : เหตุ} className={`${ช่อง} w-full text-right`} /></td>
+                  <td className="px-1"><input disabled readOnly value={l.discount == null ? '—' : เหมือนZORT && l.discount === 0 ? '' : เงิน(l.discount)} title={l.discount == null ? 'ไม่รู้ส่วนลด (ไม่ใช่ 0)' : l.discount === 0 ? `ส่วนลด 0 (จอ ZORT เว้นว่าง) · ${เหตุ}` : เหตุ} className={`${ช่อง} w-full text-right`} />{เหมือนZORT && l.unit ? <span className="block text-right pr-[3px] text-[11px] leading-[14px] text-[#868e96]" title="หน่วยจากท่อ">{l.unit}</span> : null}</td>
                   <td className={`px-1 text-right !pt-[17px] text-[15px] ${เหมือนZORT ? 'pr-[3px]' : 'pr-[8px]'}`}>{เงิน(l.amount)}</td>
                   <td className={`text-center text-[#4165ed] !pt-[16px] text-[16px] ${เหมือนZORT ? 'pr-[14px]' : ''}`} aria-hidden>✕</td>{/* ภาพ ZORT se_z: เลขรวมจบขวาอีก 5 · ✕ ซ้ายอีก 7 */}
                 </tr>
