@@ -691,7 +691,7 @@ export function RowMenu({ items, label }: {
                   <span
                     key={it.label}
                     title={it.disabled}
-                    className="block w-full text-left text-[12.5px] text-gray-300 px-3 py-1.5 cursor-not-allowed"
+                    className={`block w-full text-left text-[12.5px] text-gray-300 px-3 py-1.5 cursor-not-allowed ${it.คั่น ? 'border-t border-gray-200 mt-1 pt-2' : ''}`}
                   >
                     {it.label}
                   </span>
@@ -700,7 +700,7 @@ export function RowMenu({ items, label }: {
                   <button
                     key={it.label}
                     onClick={(e) => { e.stopPropagation(); setOpen(false); it.onClick?.() }}
-                    className="block w-full text-left text-[12.5px] text-gray-700 px-3 py-1.5 hover:bg-gray-50"
+                    className={`block w-full text-left text-[12.5px] text-gray-700 px-3 py-1.5 hover:bg-gray-50 ${it.คั่น ? 'border-t border-gray-200 mt-1 pt-2' : ''}`}
                   >
                     {it.label}
                   </button>
