@@ -28,10 +28,10 @@ function แถว({ ป้าย, children, สูง = 60 }: { ป้าย: s
     </div>
   )
 }
-function หัว({ children, ขวา, รูป, ระยะ }: { children: string; ขวา?: ReactNode; รูป: string; ระยะ: string }) {
+function หัว({ children, ขวา, รูป, ระยะ, ช่องไฟ = 'gap-[10px]' }: { children: string; ขวา?: ReactNode; รูป: string; ระยะ: string; ช่องไฟ?: string }) {
   return (
     <div className={`flex items-center justify-between ${ระยะ}`}>
-      <p className="flex items-center gap-[10px] text-[20px] font-semibold text-[#3e3e3e]">
+      <p className={`flex items-center ${ช่องไฟ} text-[20px] font-bold text-[#3e3e3e]`}>
         <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] flex items-center justify-center"><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>{children}
       </p>{ขวา}
     </div>
@@ -45,7 +45,7 @@ function เลือกคลัง({ ค่า, ตั้ง, รายชื�
         {รายชื่อ?.length ? รายชื่อ.map((w) => <option key={w.code} value={w.code}>{w.name || w.code}</option>)
           : <option value="">{ผิด ? '— ดึงรายชื่อคลังไม่ได้' : ''}</option>}
       </select>
-      <span aria-hidden className="pointer-events-none absolute right-[14px] top-[15px] border-x-[3px] border-t-[3px] border-x-transparent border-t-[#3e3e3e]" />
+      <span aria-hidden className="pointer-events-none absolute right-[13px] top-[14px] border-x-[4px] border-t-[4px] border-x-transparent border-t-[#3e3e3e]" />
     </div>
   )
 }
@@ -99,13 +99,13 @@ export default function AddTransfer() {
   }))
 
   return (
-    <div className="pt-[33px] pl-[24px] pr-[39px] pb-[33px]">
-      <Link href="/core/transfers" className="block w-fit text-[14px] leading-[18px] text-[#337ab7] hover:underline">‹ รายการโอนสินค้า</Link>
+    <div className="pt-[27px] pl-[24px] pr-[39px] pb-[49px]">{/* วัดรอบ 1 (C1_at_1 · 10.0): ทุกอย่างต่ำกว่า ZORT 8px · ท้ายหน้าสูงกว่า 9 ⇒ บนขึ้น · pb 33→49 */}
+      <Link href="/core/transfers" className="flex w-fit items-center gap-[6px] text-[15px] leading-[20px] text-[#337ab7] hover:underline"><svg aria-hidden width="8" height="12" viewBox="0 0 8 12"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>รายการโอนสินค้า</Link>
       <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e]">สร้างรายการโอนสินค้า</h1>
 
-      <div className="mt-[32px] bg-white rounded-[6px] pl-[35px] pr-6 pt-[25px]">
-        <div className="ml-[18px]"><หัว รูป="📄" ระยะ="-mt-[5px] mb-[20px]">ข้อมูล</หัว></div>
-        <แถว ป้าย="รายการ"><input value="" readOnly placeholder="" title="เลขใบโอน ZORT ออกให้ตอนสร้างใบ — จอนี้ไม่รู้เลขล่วงหน้า (ไม่เดาเลข)" className={`${ช่อง} w-full max-w-[315px] cursor-default`} /></แถว>
+      <div className="mt-[28px] bg-white rounded-[6px] pl-[35px] pr-6 pt-[25px]">
+        <div className="ml-[18px]"><หัว รูป="📄" ระยะ="-mt-[5px] mb-[20px]" ช่องไฟ="gap-[15px]">ข้อมูล</หัว></div>
+        <แถว ป้าย="รายการ"><input value="" readOnly placeholder="เลขใบออกตอนสร้างที่เครื่องมือโอน" title="เลขใบโอน ZORT ออกให้ตอนสร้างใบ — จอนี้ไม่รู้เลขล่วงหน้า (ไม่เดาเลข) · จอนี้ไม่สร้างใบเอง: กดบันทึกแล้วไปสร้างที่เครื่องมือโอน" className={`${ช่อง} w-full max-w-[315px] cursor-default`} /></แถว>
         <แถว ป้าย="จาก"><เลือกคลัง ค่า={จาก} ตั้ง={setจาก} รายชื่อ={คลังทั้งหมด} ผิด={คลังผิด} /></แถว>
         <แถว ป้าย="ไป"><เลือกคลัง ค่า={ไป} ตั้ง={setไป} รายชื่อ={คลังทั้งหมด} ผิด={คลังผิด} /></แถว>
         <แถว ป้าย="วันที่" สูง={54}>
@@ -123,13 +123,13 @@ export default function AddTransfer() {
           <หัว รูป="📦" ระยะ="mb-[15px]" ขวา={
             <button type="button" onClick={() => ช่องรหัส.current[แถวสินค้า[0]?.id]?.focus()}
               title="ยังไม่มีกล่องเลือกสินค้า — พิมพ์รหัสสินค้าในช่อง แล้วชื่อจะขึ้นเอง"
-              className="h-[40px] px-[13px] inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e]">เลือกสินค้า</button>
+              className="h-[40px] px-[12px] inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e]">เลือกสินค้า</button>
           }>สินค้า</หัว>
         </div>
         <div className="overflow-x-auto">
           <div className="min-w-[1124px] text-[14px] text-[#3e3e3e]">
-            <div className="flex h-[37px] items-center bg-[#e8ecef]">
-              <span className="w-[45px] shrink-0 text-center text-[12px] text-[#868e96]">#</span>
+            <div className="flex h-[37px] items-center bg-[#e8ecef] font-semibold">
+              <span className="w-[45px] shrink-0 text-center text-[12px] font-normal text-[#868e96]">#</span>
               <span className="w-[76px] shrink-0 self-stretch border-b border-[#dddddd]" aria-hidden />
               <span className="w-[305px] shrink-0 pl-[1px]">รหัสสินค้า</span>
               <span className="w-[305px] shrink-0 ml-[8px] pl-[1px]">ชื่อสินค้า <span className="text-red-500">*</span></span>
@@ -155,13 +155,13 @@ export default function AddTransfer() {
                   </span>
                 </div>
                 <button type="button" aria-label="ลบแถว" onClick={() => setแถวสินค้า((xs) => (xs.length > 1 ? xs.filter((x) => x.id !== l.id) : [แถวว่าง()]))}
-                  className="w-[52px] shrink-0 pl-[24px] text-left text-[#337ab7]">✕</button>
+                  className="w-[52px] shrink-0 pl-[22px] text-left text-[#337ab7]">✕</button>
               </div>
             ))}
           </div>
         </div>
         <button type="button" onClick={() => setแถวสินค้า((xs) => [...xs, แถวว่าง()])}
-          className="mt-[5px] h-[39px] flex items-center pl-[13px] text-[14px] text-[#868e96] hover:text-[#3e3e3e]">+ เพิ่มสินค้า</button>
+          className="mt-[5px] h-[39px] flex items-center pl-[13px] text-[14px] font-medium text-[#868e96] hover:text-[#3e3e3e]">+ เพิ่มสินค้า</button>
         <div className="mt-[26px] border-t border-[#eeeeee] pt-[20px] flex items-start">
           <span className="w-[144px] shrink-0 text-[16px] font-semibold text-[#3e3e3e]">หมายเหตุ</span>
           <textarea value={หมายเหตุ} onChange={(e) => setหมายเหตุ(e.target.value)} className="w-full max-w-[404px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#80bdff]" />
@@ -169,11 +169,10 @@ export default function AddTransfer() {
       </div>
 
       <div className="mt-[30px] flex items-center gap-3">
-        <Link href="/core/transfers" className="ml-[31px] text-[16px] text-[#868e96] hover:underline">กลับ</Link>
-        {/* เห็นเสมอ: จอนี้ไม่สร้างใบเอง (กติกาคำเตือนต้องเห็น) */}
-        <p className="ml-auto text-[12px] text-amber-800">⚠️ บันทึก = ไปสร้างใบที่เครื่องมือโอน</p>
+        <Link href="/core/transfers" className="ml-[31px] text-[16px] font-semibold text-[#868e96] hover:underline">กลับ</Link>
+        {/* คำบอกว่าจอนี้ไม่สร้างใบเอง เห็นเสมอที่ช่อง รายการ (placeholder) + title ปุ่ม */}
         <Link href={เครื่องมือโอน} title={เหตุบันทึก}
-          className="w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] inline-flex items-center justify-center hover:opacity-90">บันทึก</Link>
+          className="ml-auto w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] inline-flex items-center justify-center hover:opacity-90">บันทึก</Link>
       </div>
     </div>
   )
