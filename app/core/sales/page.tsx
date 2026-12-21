@@ -446,6 +446,8 @@ export default function CoreSalesPage() {
   /* ↕️ หัวคอลัมน์กดเรียงแบบ ZORT (8 หัว) — ref เพราะ load ถูกเรียกจากเลขหน้า/แท็บ/ตัวกรอง (setState ไม่ทันในรอบเดียว) */
   const [เรียง, setเรียง] = useState<สถานะเรียง>(null)
   const เรียงRef = useRef<สถานะเรียง>(null)
+  /** รายชื่อช่องทางจากท่อรอบล่าสุด — ใช้แปลงคำค้นเป็นตัวกรองช่องทาง (อ่านใน load โดยไม่ต้องเพิ่ม deps) */
+  const ช่องทางRef = useRef<string[]>([])
   const [loading, setLoading] = useState(true)
   /** อายุของข้อมูลที่กำลังโชว์ — ไม่ null = โชว์ของเก่าอยู่ และยังดึงของใหม่ไม่เสร็จ */
   const [staleAge, setStaleAge] = useState<number | null>(null)
@@ -509,7 +511,18 @@ export default function CoreSalesPage() {
       const dtv = opt?.dateType ?? ชนิดวัน
       if (dtv === 'ship') qs.set('datetype', 'ship')
       const qq = opt?.q ?? q
-      if (qq.trim()) qs.set('q', qq.trim())
+      /* 🔍 ช่องค้นหาบอกว่าค้น "ช่องทางการขาย" ได้ (เหมือน ZORT) แต่ท่อ `q` ค้นแค่เลขใบ/ชื่อลูกค้า
+         (ตรวจ1 21 ธ.ค. 2569: q=Lazada ⇒ 0 ใบ ทั้งที่ Lazada-gucut มี 931 ใบ)
+         ⇒ คำค้นตรงชื่อช่องทาง (ไม่สนตัวพิมพ์) หรือเป็นส่วนของชื่อช่องทางเดียว ⇒ ส่งเป็นตัวกรอง `channel` แทน
+         ไม่ทับช่องทางที่เลือกไว้แล้ว · ตรงหลายช่อง (เช่น Shopee) ⇒ คงส่ง q ตามเดิม ไม่เดา */
+      const คำค้น = qq.trim(), คำเล็ก = คำค้น.toLowerCase()
+      const ช่องทั้งหมด = ช่องทางRef.current
+      const ตรงเป๊ะ = ช่องทั้งหมด.filter((c) => c.toLowerCase() === คำเล็ก)
+      const ตรงบางส่วน = ช่องทั้งหมด.filter((c) => c.toLowerCase().includes(คำเล็ก))
+      const ช่องจากคำค้น = !ch && คำค้น.length >= 2
+        ? (ตรงเป๊ะ.length === 1 ? ตรงเป๊ะ[0] : ตรงบางส่วน.length === 1 ? ตรงบางส่วน[0] : '') : ''
+      if (ช่องจากคำค้น) qs.set('channel', ช่องจากคำค้น)
+      else if (คำค้น) qs.set('q', คำค้น)
       /* 🔍 ตัวกรองขั้นสูง — ส่งเฉพาะช่องที่กรอก · ว่าง = ไม่ส่ง (ท่อถือว่าไม่กรอง) */
       for (const [k, v] of advParams()) qs.set(k, v)
       if (opt?.customer !== undefined) { if (opt.customer.trim()) qs.set('customer', opt.customer.trim()); else qs.delete('customer') }
@@ -544,6 +557,7 @@ export default function CoreSalesPage() {
       if (!j?.skip && (!Array.isArray(j?.rows) || typeof j?.total !== 'number'))
         throw new Error('ท่อตอบกลับมาคนละรูป (ไม่มีรายการใบ/ยอดรวม) — ไม่ใช่ "ไม่มีใบ" · อาจมีตัวกรองที่ชนกับเส้นอื่นของท่อ')
       putApiCache(url, j)
+      if (Array.isArray(j?.channels)) ช่องทางRef.current = j.channels.filter((c: unknown): c is string => typeof c === 'string')
       setData(j)
       setOffset(off)
       setPicked([])
