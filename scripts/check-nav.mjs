@@ -135,6 +135,7 @@ const เปิดจากจออื่น = new Map([
   ['/core/wallet/edit', ['app/core/wallet/page.tsx']],
   /* 21 ธ.ค. 2569: นอก /core ตัวแรก — จอตั้งค่า ZORT API เปิดจากแถว ZORT API ในตาราง API ของจอการเชื่อมต่อ */
   ['/settings/connections/api/edit', ['app/settings/connections/page.tsx']],
+  ['/settings/connections/api', ['app/settings/connections/page.tsx']],
 ])
 
 /** ไฟล์นี้มีลิงก์ไปหน้านั้นไหม — ตรวจสามรูปที่โค้ดนี้ใช้จริง (`"` `'` `` ` ``)
