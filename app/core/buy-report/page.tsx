@@ -344,9 +344,14 @@ export default function BuyReportPage() {
    *  ยกเว้นตัวเลขล้วน (-100) ให้ Excel ยังรวม SUM ได้ (ผู้ตรวจ 03:26 P3) */
   const ช่องCSV = (v: unknown) => { const t = String(v ?? ''); const ปลอดภัย = /^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t) ? `'${t}` : t; return `"${ปลอดภัย.replace(/"/g, '""')}"` }
   function downloadExcel() {
-    const head = ['เลขที่ใบซื้อ', 'วันที่', 'ผู้ขาย', 'ยอดซื้อ (บาท)']
-    const body = listed.map((r) => [r.number, r.po_date ?? '', r.vendor ?? '', String(r.amount ?? 0)])
-    const csv = [head, ...body, ['รวม', '', '', String(sum)]]
+    /* ตรวจ3 21 ธ.ค. (dev 3123 ช่วง 1/9–21/12): การ์ดขึ้น "ไม่มียอดซื้อ" แต่ไฟล์มี PO-202609001 และแถวรวม = 1
+       เพราะไฟล์ (1) รวมใบยกเลิกโดยไม่มีช่องสถานะ (2) แถวรวมบวกทุกแถว ไม่ใช่แถวที่ค้นอยู่
+       ⇒ เพิ่มช่องสถานะ · แถวรวมบวกเฉพาะแถวในไฟล์ และหักใบยกเลิกด้วยกติกาเดียวกับหัวการ์ด · ยอดที่ไม่รู้เว้นว่าง ไม่ใส่ 0 */
+    const head = ['เลขที่ใบซื้อ', 'วันที่', 'ผู้ขาย', 'สถานะ', 'ยอดซื้อ (บาท)']
+    const ยกเลิก = (r: (typeof listed)[number]) => String(r.status ?? '') === 'Voided'
+    const body = listed.map((r) => [r.number, r.po_date ?? '', r.vendor ?? '', ยกเลิก(r) ? 'ยกเลิก' : String(r.status ?? ''), r.amount == null ? '' : String(r.amount)])
+    const รวมไฟล์ = listed.reduce((t, r) => t + (หักยกเลิกได้ && ยกเลิก(r) ? 0 : Number(r.amount) || 0), 0)
+    const csv = [head, ...body, [หักยกเลิกได้ ? 'รวม (ไม่นับใบยกเลิก แบบหัวการ์ด)' : 'รวม (รวมใบยกเลิก — แถวถูกตัด หักไม่ได้)', '', '', '', String(รวมไฟล์)]]
       .map((r) => r.map(ช่องCSV).join(',')).join('\n')
     const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' }))
     const a = document.createElement('a')

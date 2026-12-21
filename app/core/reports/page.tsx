@@ -199,7 +199,9 @@ export default function CoreProductReportPage() {
       setDead(dRes && !dRes.error ? dRes : null)
       setDeadErr(!dRes ? 'ยิงไปที่ท่อสินค้าจมไม่สำเร็จ' : (typeof dRes.error === 'string' ? dRes.error : ''))
     } catch (e) {
-      setStock(null)
+      /* ตรวจ3 21 ธ.ค.: เดิม setStock(null) ⇒ ท่อสะดุดครั้งเดียวตอนเปลี่ยนตัวเลือกสินค้าจม (dev 3123 เจอ 500 list=stock เป็นพัก ๆ)
+         ทั้งจอหายเหลือกล่องแดง ไม่มีปุ่มลองใหม่ (ปุ่มรีเฟรชถูกเอาออกแล้ว) ต้องโหลดหน้าใหม่เอง
+         ⇒ เก็บตัวเลขรอบก่อนไว้ + กล่องแดงบอกตรง ๆ ว่าเป็นของรอบก่อน + ปุ่มลองใหม่ */
       setError(String(e instanceof Error ? e.message : e))
     } finally {
       setLoading(false)
@@ -339,7 +341,15 @@ export default function CoreProductReportPage() {
         /* 🔁 ปุ่ม "รีเฟรช" เอาออก 16 ต.ค. 2569 — จอ ZORT /Dashboard/ProductReport ไม่มี (ภาพที่เก็บไว้) */
       />
 
-      {error && <ErrorBox title="ดึงรายงานไม่ได้">{error}</ErrorBox>}
+      {error && (
+        <div className="mb-4">
+          <ErrorBox title={stock ? 'ดึงรายงานรอบนี้ไม่ได้ — ตัวเลขด้านล่างเป็นของรอบก่อน' : 'ดึงรายงานไม่ได้'}>{error}</ErrorBox>
+          <button type="button" onClick={() => { void load() }} disabled={loading}
+            className="mt-2 h-[30px] px-3 border border-[#adb5bd] rounded-[4px] bg-white text-[13px] text-[#3e3e3e] hover:bg-gray-50 disabled:opacity-50">
+            {loading ? 'กำลังลองใหม่…' : 'ลองใหม่'}
+          </button>
+        </div>
+      )}
       {loading && !stock && <LoadingState />}
 
       {stock && (

@@ -147,7 +147,10 @@ function PackDetails() {
               </div>
               <div>
                 <label className="block text-[16px] leading-[23px] font-medium mb-2">เลือกสินค้า</label>
-                <form className="flex items-start gap-3" onSubmit={(e) => { e.preventDefault(); scan() }}>
+                {/* ฟอร์มมีช่องกรอกสองช่อง (รหัส + จำนวน) และไม่มีปุ่ม submit ⇒ เบราว์เซอร์ไม่ส่งฟอร์มตอนกด Enter (กฎ implicit submission)
+                    ⇒ ยิงบาร์โค้ด/กด Enter แล้วเงียบ (ตรวจ3 21 ธ.ค.) · จับ Enter ที่ช่องเองแทน */}
+                <form className="flex items-start gap-3" onSubmit={(e) => { e.preventDefault(); scan() }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); scan() } }}>
                   <input value={code} onChange={(e) => setCode(e.target.value)} autoFocus placeholder="กรอก รหัสสินค้า หรือ บาร์โค้ด" aria-label="รหัสสินค้า"
                     className="w-[180px] h-10 text-[14px] border border-[#ccc] rounded px-3 outline-none focus:border-[#66afe9] placeholder:text-[#999]" />
                   <div className="flex">

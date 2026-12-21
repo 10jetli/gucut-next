@@ -12,6 +12,7 @@ import { ChannelTag } from './index'
 import { ขั้นแกน } from './ZortBarChart'
 
 import ไอคอนZ from './ZortIcon'
+import { downloadCsv, exportFilename, thaiTimeCell } from '@/lib/csv-export'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 /** ครึ่งขั้นเป็นเลขสวย (1·2·5 × 10^n) ⇒ ZORT วาดเส้นรอง */
@@ -160,6 +161,38 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
   /* ผู้ตรวจ 1556 ข้อ 4: โหมด ZORT ที่ระบุร้าน (แท็บคลัง z1) ⇒ การ์ดยอดขายต้องเป็นขอบเขตเดียวกับกราฟ (ร้านนั้น · รวม VAT) ไม่ใช่ chans ที่รวมทุกร้าน */
   /* แถวตารางการ์ดยอดขาย: โหมด ZORT ส่ง store ⇒ แสดงเฉพาะกลุ่มที่มีรายการในร้านนั้น (ZORT BranchReport = z1 ร้านเดียว · CEO ใบ 1206-152701) */
   const ชื่อในร้าน = เหมือนZORT && store && แถว ? new Set(แถว.filter((r) => r.orders > 0).map((r) => ชื่อแสดง(r.channel))) : null
+  /* แถวของการ์ด "ยอดขาย" — ตารางกับปุ่ม Download Excel ใช้ชุดเดียวกัน (ไฟล์ต้องตรงกับจอ) */
+  const แถวการ์ดยอดขาย = chans.filter((c) => c.orders > 0 && (!กรอง || กรอง(c.name)) && (!ชื่อในร้าน || ชื่อในร้าน.has(c.name)) && !ซ่อนนอกZORT.includes(c))
+  /* ตรวจ3 21 ธ.ค.: ปุ่ม Download Excel บนการ์ดยอดขายเคยเป็นป้ายกดไม่ได้ ("ใช้ Export ด้านล่าง") — แท็บ Marketplace ไม่มี Export ด้านล่างเลย
+     ⇒ ทำให้ดาวน์โหลดตารางสรุปในการ์ดนี้ได้จริง · ค่าเหมือนบนจอทุกช่อง (ไม่รู้ = ว่าง ไม่ใช่ 0) · ข้อมูลอยู่ในจอครบแล้ว ไม่ต้องดึงเพิ่ม */
+  const ดาวน์โหลดการ์ดยอดขาย = () => {
+    const หัวแถว = แกน === 'warehouse' ? 'คลัง/สาขา' : กรอง ? 'Marketplace' : 'ช่องทางการขาย'
+    const ชื่อรายงาน = แกน === 'warehouse' ? 'ยอดขายตามคลัง/สาขา' : กรอง ? 'ยอดขายตาม Marketplace' : 'ยอดขายตามช่องทางการขาย'
+    const ขอบเขต = `ช่วง ${from}–${to}${store ? ` ร้าน ${store}` : ''}`
+    const ตอนนี้ = new Date()
+    downloadCsv({
+      filename: exportFilename(`${ชื่อรายงาน}-การ์ดยอดขาย`, ขอบเขต, ตอนนี้),
+      preamble: [
+        [`${ชื่อรายงาน} — การ์ดยอดขาย (ส่งออกจาก admin.gucut.com)`],
+        ['เวลาที่ดึงข้อมูล', thaiTimeCell(ตอนนี้.toISOString())],
+        ['ขอบเขตข้อมูล', ขอบเขต],
+        ['ความครบถ้วน', `ครบตามตารางบนจอ ${แถวการ์ดยอดขาย.length.toLocaleString('th-TH')} แถว`],
+        ...(ซ่อนนอกZORT.length ? [['หมายเหตุ', `ไม่รวม ${ซ่อนนอกZORT.length} ช่องทางที่ไม่มีใน ZORT (ตรงกับจอ)`]] : []),
+        [''],
+      ],
+      header: [หัวแถว, 'จำนวนรายการ', 'จำนวนรายการขาย', 'จำนวนรายการรับคืน', 'ยอดขาย(บาท)'],
+      rows: แถวการ์ดยอดขาย.map((c) => {
+        const คืน = typeof c.returns === 'number' ? c.returns : null
+        return [
+          แกน === 'warehouse' && ชื่อ ? ชื่อ(c.name) : c.name,
+          c.ไม่รู้แบบZORT || คืน === null ? null : c.orders - คืน,
+          c.ไม่รู้แบบZORT ? null : c.orders,
+          คืน,
+          c.ไม่รู้แบบZORT ? null : c.sales,
+        ]
+      }),
+    })
+  }
   const รวม = เหมือนZORT && store && แถว
     ? แถว.filter((r) => (กรอง ? กรอง(r.channel) : true)).reduce((a, r) => a + (Number(r.amount) || 0), 0) // coerce-ok: ผลรวมจาก orderfacets (ตัวเลขเสมอ)
     : chans.reduce((a, c) => a + c.sales, 0)
@@ -243,7 +276,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
                 <th className="text-right font-semibold pr-2 text-[#337ab7] whitespace-nowrap">ยอดขาย(บาท)</th>
               </tr></thead>
               <tbody>
-                {chans.filter((c) => c.orders > 0 && (!กรอง || กรอง(c.name)) && (!ชื่อในร้าน || ชื่อในร้าน.has(c.name)) && !ซ่อนนอกZORT.includes(c)).map((c) => { /* แท็บช่องทาง: เฉพาะช่องที่มีใน ZORT (POS หน้าร้านเป็นของเรา บันทึกคลังเงา ไม่ถึง ZORT) */
+                {แถวการ์ดยอดขาย.map((c) => { /* แท็บช่องทาง: เฉพาะช่องที่มีใน ZORT (POS หน้าร้านเป็นของเรา บันทึกคลังเงา ไม่ถึง ZORT) */
                   const คืน = typeof c.returns === 'number' ? c.returns : null
                   return (
                     <tr key={c.name} className="h-[36px] even:bg-[#f8f9fa] [&>td]:py-[8px] [&>td]:leading-[20px] [&>td]:align-top">{/* 19 ธ.ค. ภาพคู่ scr: แถวชื่อสองบรรทัดของ ZORT สูง 56 (8+20+20+8) เลขชิดบน ของเราเดิม 44 กลาง */}{/* ค่าในเซลล์ = ข้อมูล (นับ/รวมคนละฐานกับ ZORT) ⇒ zone เฉพาะเซลล์ค่า ไม่ครอบหัว (แนวใบ 1206-215158) */}
@@ -266,7 +299,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
                 ⚠️ ซ่อน {ซ่อนนอกZORT.length} ช่องทางที่ไม่มีใน ZORT ⓘ
               </span>
             )}
-            <span className="inline-flex items-center gap-1 h-[30px] px-[10px] border border-[#adb5bd] rounded-[4px] text-[13px] font-medium text-[#3e3e3e] cursor-not-allowed" title="ส่งออกใช้ปุ่ม Export ด้านล่างของจอ"><svg aria-hidden width="11" height="13" viewBox="0 0 11 13" fill="none" stroke="#3e3e3e" strokeWidth="1.1"><path d="M1 1h6l3 3v8H1z" /><path d="M3.5 6l4 4M7.5 6l-4 4" /></svg>Download Excel</span>
+            <button type="button" onClick={ดาวน์โหลดการ์ดยอดขาย} disabled={!แถวการ์ดยอดขาย.length} className="inline-flex items-center gap-1 h-[30px] px-[10px] border border-[#adb5bd] rounded-[4px] bg-white text-[13px] font-medium text-[#3e3e3e] hover:bg-gray-50 disabled:cursor-not-allowed" title="ดาวน์โหลดตารางในการ์ดนี้ (CSV)"><svg aria-hidden width="11" height="13" viewBox="0 0 11 13" fill="none" stroke="#3e3e3e" strokeWidth="1.1"><path d="M1 1h6l3 3v8H1z" /><path d="M3.5 6l4 4M7.5 6l-4 4" /></svg>Download Excel</button>
           </div>
         </section>
       </div>
