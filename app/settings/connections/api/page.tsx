@@ -26,12 +26,12 @@ function จุด({ n, ระยะ, ขนาด, สูง }: { n: number; �
   )
 }
 
-function ไอคอนคัดลอก({ className = '' }: { className?: string }) {
+function ไอคอนคัดลอก({ className = '', ชิด }: { className?: string; ชิด?: number }) {
   return (
-    <svg aria-hidden width="12" height="15" viewBox="0 0 12 15" className={`shrink-0 ${className}`}>
+    <svg aria-hidden width="12" height="15" viewBox="0 0 12 15" className={`shrink-0 ${className}`} style={ชิด === undefined ? undefined : { marginLeft: ชิด }}>
       <title>{เหตุคัดลอก}</title>
-      <rect x="3.5" y="0.5" width="8" height="10" rx="1.5" fill="none" stroke="#98a0a8" />
-      <rect x="0.5" y="4.5" width="8" height="10" rx="1.5" fill="#fff" stroke="#98a0a8" />
+      <rect x="3.5" y="0.5" width="8" height="10" rx="1.5" fill="none" stroke="#c3c8cd" />
+      <rect x="0.5" y="4.5" width="8" height="10" rx="1.5" fill="#fff" stroke="#c3c8cd" />
     </svg>
   )
 }
@@ -59,13 +59,14 @@ const ไอคอนเฟือง = (
 )
 
 /** ป้ายคีย์ + จุด + ไอคอนคัดลอก — แถวละ 78px (ป้าย y326 · จุด y361 · ป้ายถัดไป y404) */
-function แถวคีย์({ ป้าย, n }: { ป้าย: string; n: number }) {
+function แถวคีย์({ ป้าย, n, ชิด = 11 }: { ป้าย: string; n: number; ชิด?: number }) {
   return (
     <div className="h-[78px]">
-      <p className="h-[21px] leading-[21px] text-[14px] text-[#3e3e3e]">{ป้าย}</p>
+      {/* วัด3 r9: ป้าย ZORT กว้างกว่า ~13% (apikey 44 vs 39px) และต่ำกว่า 2px ⇒ 16px + pt 2 · จุดลง 2px เล็กลง */}
+      <p className="pt-[2px] h-[23px] leading-[21px] text-[16px] text-[#3e3e3e]">{ป้าย}</p>
       <div className="mt-[13px] h-[14px] flex items-center pl-[2px]">
-        <จุด n={n} ระยะ={9.07} ขนาด={4.4} สูง={6} />
-        <ไอคอนคัดลอก className="ml-[11px]" />
+        <จุด n={n} ระยะ={9.07} ขนาด={3.6} สูง={6} />
+        <ไอคอนคัดลอก className="" ชิด={ชิด} />
       </div>
     </div>
   )
@@ -113,8 +114,8 @@ export default function ApiReference() {
             </div>
             <div className="mt-[33px] pl-[18px]">
               <แถวคีย์ ป้าย="storename" n={16} />
-              <แถวคีย์ ป้าย="apikey" n={39} />
-              <แถวคีย์ ป้าย="apisecret" n={39} />
+              <แถวคีย์ ป้าย="apikey" n={39} ชิด={14} />
+              <แถวคีย์ ป้าย="apisecret" n={39} ชิด={14} />
             </div>
             {/* Request Limit y576 · คลังสินค้า y652 · ช่องทางการขาย y723 */}
             <div className="mt-[22px] flex items-center h-[27px]" title={เหตุจด}>
