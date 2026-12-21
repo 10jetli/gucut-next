@@ -31,6 +31,7 @@ function เนื้อ() {
   const กลุ่ม = sp.get('group') ?? ''
   const [c, setC] = useState<Conn | null | undefined>(undefined)
   const [ผิด, setผิด] = useState('')
+  const [แท็บบัญชี, setแท็บบัญชี] = useState('ทั่วไป')
   useEffect(() => {
     let dead = false
     setC(undefined); setผิด('') /* ตรวจ 01:33 P3: เปลี่ยนรายการแล้วล้างของเก่าก่อน */
@@ -233,15 +234,17 @@ function เนื้อ() {
         </div>
         <div className="mt-[25px] bg-white rounded-[6px]">
           <div className="flex gap-[2px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">
-            <span className="px-[16px] pb-[10px] border-b-[3px] border-[#4165ed] text-[#4165ed] -mb-px">ทั่วไป</span>
-            {['ใบเสร็จรับเงินและรายจ่าย', 'ใบแจ้งหนี้และบันทึกรายจ่าย', 'รายการถูก Masking ข้อมูล', 'การส่งข้อมูล'].map((t) => (
-              <span key={t} title={เหตุ} className="px-[16px] pb-[12px] text-[#adb5bd] cursor-not-allowed">{t}</span>
+            {/* ตรวจ5: แท็บสลับได้แบบหน้าแก้ไข PEAK (85) — แท็บอื่นแสดงข้อความว่าง ไม่เขียนอะไร */}
+            {['ทั่วไป', 'ใบเสร็จรับเงินและรายจ่าย', 'ใบแจ้งหนี้และบันทึกรายจ่าย', 'รายการถูก Masking ข้อมูล', 'การส่งข้อมูล'].map((t) => (
+              <button key={t} type="button" onClick={() => setแท็บบัญชี(t)}
+                className={แท็บบัญชี === t ? 'px-[16px] pb-[10px] border-b-[3px] border-[#4165ed] text-[#4165ed] -mb-px' : 'px-[16px] pb-[12px] text-[#adb5bd] hover:text-[#495057]'}>{t}</button>
             ))}
           </div>
+          {แท็บบัญชี !== 'ทั่วไป' ? <p className="px-[20px] py-10 text-[13px] text-[#868e96]">แท็บ{แท็บบัญชี}ของ ZORT — — ({เหตุ})</p> :
           <div className="px-[20px] pt-[16px] pb-[22px] space-y-[32px]">
             {กลุ่มตัวเลือก('การอัพเดทข้อมูลเอกสารอัตโนมัติ', ['ไม่มีการอัพเดท', `อัพเดทข้อมูลรายวันไป ${ป้ายชื่อ}`, `อัพเดทข้อมูลรายเดือนไป ${ป้ายชื่อ}`, `อัพเดทข้อมูลรายชั่วโมงไป ${ป้ายชื่อ}`])}
             {กลุ่มตัวเลือก('กำหนดหมายเลขรายการโดย', ['ZORT', ป้ายชื่อ])}
-          </div>
+          </div>}
         </div>
         {c && (
           <div className="zort-note mt-[20px] bg-white rounded-[6px] px-[20px] py-[14px] text-[13px] text-[#3e3e3e]">
