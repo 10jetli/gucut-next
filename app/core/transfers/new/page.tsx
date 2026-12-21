@@ -1,0 +1,180 @@
+'use client'
+// คลัง → รายการโอนสินค้า → สร้างรายการโอนสินค้า — ผังจาก ZORT `/Warehouse/AddTransfer` (ภาพอ่านอย่างเดียว z21_at · 21 ธ.ค. 2569 · VH1272)
+// ผัง ZORT (พิกัดจากภาพ): ลิงก์กลับ "‹ รายการโอนสินค้า" y86 · หัว "สร้างรายการโอนสินค้า" y105 · การ์ดข้อมูล y163–526 x230–1394
+//   ป้าย x280 · ช่อง x453 กว้าง 315 · ช่องบน y233/293/353/413/467 (สูง 40/34/34/34/40) · จาก/ไป เป็น select · วันที่ = ช่องเทา + ✖ + ปฏิทิน
+//   การ์ดสินค้า y557–985: ปุ่ม เลือกสินค้า x1288–1374 · หัวตาราง y632 สูง 37 x250–1374 · แถว: # · [เลือก] · รหัส x371 · ชื่อ x684 · จำนวน x997–1322 · ✕
+//   "+ เพิ่มสินค้า" y743 · เส้นคั่น y795 · หมายเหตุ กล่อง x394 404×130 · ใต้การ์ด: กลับ (ซ้าย) · บันทึก แคปซูล x1294–1394 y1016
+// ข้อมูลจริงเท่านั้น (อ่านอย่างเดียว GET): คลังจาก list=warehouses · ชื่อสินค้าจาก list=zortproducts (ค้นตามรหัสที่พิมพ์) · วันที่ = วันนี้ตามเวลาไทย
+// 🔴 จอนี้ไม่เขียนข้อมูล — ทุกช่องเป็นค่าในจอเท่านั้น · ปุ่มบันทึกพาไปเครื่องมือโอนเดิม (/catalog/index.html#trf) ซึ่งสร้างใบได้จริง
+//    เลขใบ (ZORT ออกเลข TF- ให้ตอนสร้าง) = เราไม่รู้ล่วงหน้า ⇒ ช่องว่าง ไม่เดาเลข
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import Link from 'next/link'
+import ไอคอนZ from '@/components/zort/ZortIcon'
+import { วันที่ZORT } from '@/lib/zort-date'
+
+const เครื่องมือโอน = '/catalog/index.html#trf'
+const เหตุบันทึก = 'จอนี้ยังไม่สร้างใบโอนเอง — กดบันทึกแล้วจะพาไปเครื่องมือโอนสินค้า (สร้างใบได้จริง) · ค่าที่กรอกในจอนี้ไม่ถูกส่งไป ต้องกรอกที่นั่น'
+const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[14px] text-[#3e3e3e] outline-none focus:border-[#80bdff]'
+const เลือกช่อง = 'h-[34px] w-full appearance-none border border-[#ced4da] rounded-[4px] bg-white pl-3 pr-8 text-[13px] text-[#3e3e3e] outline-none focus:border-[#80bdff]'
+
+interface คลัง { code: string; name: string }
+interface บรรทัด { id: number; sku: string; name: string; qty: string; หา?: 'กำลังหา' | 'ไม่พบ' | '' }
+
+function แถว({ ป้าย, children, สูง = 60 }: { ป้าย: string; children: ReactNode; สูง?: number }) {
+  return (
+    <div className="flex items-start" style={{ minHeight: สูง }}>
+      <span className="w-[188px] shrink-0 pl-[15px] text-[16px] leading-[23px] font-medium text-[#3e3e3e]">{ป้าย}</span>
+      <div className="flex-1 min-w-0">{children}</div>
+    </div>
+  )
+}
+function หัว({ children, ขวา, รูป, ระยะ }: { children: string; ขวา?: ReactNode; รูป: string; ระยะ: string }) {
+  return (
+    <div className={`flex items-center justify-between ${ระยะ}`}>
+      <p className="flex items-center gap-[10px] text-[20px] font-semibold text-[#3e3e3e]">
+        <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] flex items-center justify-center"><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>{children}
+      </p>{ขวา}
+    </div>
+  )
+}
+function เลือกคลัง({ ค่า, ตั้ง, รายชื่อ, ผิด }: { ค่า: string; ตั้ง: (v: string) => void; รายชื่อ: คลัง[] | null; ผิด: string }) {
+  return (
+    <div className="relative w-full max-w-[315px]">
+      <select value={ค่า} onChange={(e) => ตั้ง(e.target.value)} disabled={!รายชื่อ?.length}
+        title={ผิด ? `ดึงรายชื่อคลังไม่ได้ — ${ผิด}` : รายชื่อ ? undefined : 'กำลังโหลดรายชื่อคลัง…'} className={เลือกช่อง}>
+        {รายชื่อ?.length ? รายชื่อ.map((w) => <option key={w.code} value={w.code}>{w.name || w.code}</option>)
+          : <option value="">{ผิด ? '— ดึงรายชื่อคลังไม่ได้' : ''}</option>}
+      </select>
+      <span aria-hidden className="pointer-events-none absolute right-[14px] top-[15px] border-x-[3px] border-t-[3px] border-x-transparent border-t-[#3e3e3e]" />
+    </div>
+  )
+}
+
+let รหัสแถว = 1
+const แถวว่าง = (): บรรทัด => ({ id: รหัสแถว++, sku: '', name: '', qty: '', หา: '' })
+
+export default function AddTransfer() {
+  const [คลังทั้งหมด, setคลังทั้งหมด] = useState<คลัง[] | null>(null)
+  const [คลังผิด, setคลังผิด] = useState('')
+  const [จาก, setจาก] = useState('')
+  const [ไป, setไป] = useState('')
+  const [วันนี้, setวันนี้] = useState('')
+  const [อ้างอิง, setอ้างอิง] = useState('')
+  const [หมายเหตุ, setหมายเหตุ] = useState('')
+  const [แถวสินค้า, setแถวสินค้า] = useState<บรรทัด[]>(() => [แถวว่าง()])
+  const ช่องรหัส = useRef<Record<number, HTMLInputElement | null>>({})
+
+  useEffect(() => {
+    /* วันที่ตั้งต้น = วันนี้ตามเวลาไทย (แบบ ZORT) · ทำในจอหลังโหลด กันวันของเครื่องเซิร์ฟเวอร์ไม่ตรง */
+    setวันนี้(วันที่ZORT(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(new Date())))
+    let dead = false
+    fetch('/api/web/core?list=warehouses').then((r) => r.json()).then((w) => {
+      if (dead) return
+      if (!Array.isArray(w?.warehouses)) throw new Error(String(w?.error ?? w?.skip ?? 'ท่อไม่ส่งรายชื่อคลัง'))
+      const ws: คลัง[] = w.warehouses.map((x: { code: string; name?: string }) => ({ code: String(x.code), name: String(x.name || x.code) }))
+      setคลังทั้งหมด(ws)
+      /* ZORT ตั้งต้น จาก/ไป = ตัวเลือกแรกทั้งคู่ */
+      if (ws[0]) { setจาก(ws[0].code); setไป(ws[0].code) }
+    }).catch((e) => { if (!dead) { setคลังผิด(String(e instanceof Error ? e.message : e)); setคลังทั้งหมด([]) } })
+    return () => { dead = true }
+  }, [])
+
+  const แก้แถว = (id: number, ค่า: Partial<บรรทัด>) => setแถวสินค้า((xs) => xs.map((x) => (x.id === id ? { ...x, ...ค่า } : x)))
+  /** พิมพ์รหัสเสร็จ ⇒ หาชื่อจริงจาก list=zortproducts (GET) · ตรงรหัสเป๊ะเท่านั้น ไม่เดา */
+  const หาชื่อ = async (id: number, sku: string) => {
+    const s = sku.trim()
+    if (!s) { แก้แถว(id, { หา: '' }); return }
+    แก้แถว(id, { หา: 'กำลังหา' })
+    try {
+      const d = await fetch(`/api/web/core?${new URLSearchParams({ list: 'zortproducts', q: s, limit: '20', offset: '0' })}`).then((r) => r.json())
+      const hit = Array.isArray(d?.rows) ? d.rows.find((r: { sku?: unknown }) => String(r.sku ?? '').toLowerCase() === s.toLowerCase()) : null
+      if (hit) แก้แถว(id, { sku: String(hit.sku), name: hit.name == null ? '' : String(hit.name), หา: '' })
+      else แก้แถว(id, { หา: 'ไม่พบ' })
+    } catch { แก้แถว(id, { หา: 'ไม่พบ' }) }
+  }
+  const ปรับจำนวน = (id: number, d: number) => setแถวสินค้า((xs) => xs.map((x) => {
+    if (x.id !== id) return x
+    const n = Math.max(0, (Number(x.qty) || 0) + d)
+    return { ...x, qty: String(n) }
+  }))
+
+  return (
+    <div className="pt-[33px] pl-[24px] pr-[39px] pb-[33px]">
+      <Link href="/core/transfers" className="block w-fit text-[14px] leading-[18px] text-[#337ab7] hover:underline">‹ รายการโอนสินค้า</Link>
+      <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e]">สร้างรายการโอนสินค้า</h1>
+
+      <div className="mt-[32px] bg-white rounded-[6px] pl-[35px] pr-6 pt-[25px]">
+        <div className="ml-[18px]"><หัว รูป="📄" ระยะ="-mt-[5px] mb-[20px]">ข้อมูล</หัว></div>
+        <แถว ป้าย="รายการ"><input value="" readOnly placeholder="" title="เลขใบโอน ZORT ออกให้ตอนสร้างใบ — จอนี้ไม่รู้เลขล่วงหน้า (ไม่เดาเลข)" className={`${ช่อง} w-full max-w-[315px] cursor-default`} /></แถว>
+        <แถว ป้าย="จาก"><เลือกคลัง ค่า={จาก} ตั้ง={setจาก} รายชื่อ={คลังทั้งหมด} ผิด={คลังผิด} /></แถว>
+        <แถว ป้าย="ไป"><เลือกคลัง ค่า={ไป} ตั้ง={setไป} รายชื่อ={คลังทั้งหมด} ผิด={คลังผิด} /></แถว>
+        <แถว ป้าย="วันที่" สูง={54}>
+          <span className="inline-flex">
+            <input readOnly value={วันนี้} title="วันที่ของใบ (ตั้งต้น = วันนี้)" className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none !bg-[#eeeeee] cursor-default`} />
+            <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] flex items-center justify-center text-[#868e96]" aria-hidden>✖</span>
+            <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] rounded-r-[4px] flex items-center justify-center text-[#868e96]" aria-hidden>▦</span>
+          </span>
+        </แถว>
+        <แถว ป้าย="อ้างอิง"><input value={อ้างอิง} onChange={(e) => setอ้างอิง(e.target.value)} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+      </div>
+
+      <div className="mt-[30px] bg-white rounded-[6px] pl-[20px] pr-[20px] pt-[20px] pb-[40px]">
+        <div className="ml-[3px]">
+          <หัว รูป="📦" ระยะ="mb-[15px]" ขวา={
+            <button type="button" onClick={() => ช่องรหัส.current[แถวสินค้า[0]?.id]?.focus()}
+              title="ยังไม่มีกล่องเลือกสินค้า — พิมพ์รหัสสินค้าในช่อง แล้วชื่อจะขึ้นเอง"
+              className="h-[40px] px-[13px] inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e]">เลือกสินค้า</button>
+          }>สินค้า</หัว>
+        </div>
+        <div className="overflow-x-auto">
+          <div className="min-w-[1124px] text-[14px] text-[#3e3e3e]">
+            <div className="flex h-[37px] items-center bg-[#e8ecef]">
+              <span className="w-[45px] shrink-0 text-center text-[12px] text-[#868e96]">#</span>
+              <span className="w-[76px] shrink-0 self-stretch border-b border-[#dddddd]" aria-hidden />
+              <span className="w-[305px] shrink-0 pl-[1px]">รหัสสินค้า</span>
+              <span className="w-[305px] shrink-0 ml-[8px] pl-[1px]">ชื่อสินค้า <span className="text-red-500">*</span></span>
+              <span className="w-[326px] shrink-0 ml-[8px] pr-[2px] text-right">จำนวน <span className="text-red-500">*</span></span>
+            </div>
+            {แถวสินค้า.map((l, i) => (
+              <div key={l.id} className="flex items-center h-[56px] pb-[2px]">
+                <span className="w-[45px] shrink-0 text-center text-[12px] text-[#868e96]">{i + 1}</span>
+                <span className="w-[76px] shrink-0 pl-[11px]">
+                  <button type="button" onClick={() => ช่องรหัส.current[l.id]?.focus()} title="ยังไม่มีกล่องเลือกสินค้า — พิมพ์รหัสในช่องถัดไป"
+                    className="h-[28px] w-[44px] inline-flex items-center justify-center border border-[#adb5bd] rounded-[3px] text-[12px]">เลือก</button>
+                </span>
+                <input ref={(el) => { ช่องรหัส.current[l.id] = el }} value={l.sku} onChange={(e) => แก้แถว(l.id, { sku: e.target.value, หา: '' })}
+                  onBlur={(e) => void หาชื่อ(l.id, e.target.value)}
+                  title={l.หา === 'ไม่พบ' ? 'ไม่พบรหัสนี้ในรายการสินค้า ZORT' : l.หา === 'กำลังหา' ? 'กำลังหาชื่อสินค้า…' : 'พิมพ์รหัสสินค้า แล้วชื่อจะขึ้นจากรายการสินค้าจริง'}
+                  className={`${ช่อง} w-[305px] shrink-0 ${l.หา === 'ไม่พบ' ? '!border-amber-500' : ''}`} />
+                <input value={l.name} onChange={(e) => แก้แถว(l.id, { name: e.target.value })} title={l.name} className={`${ช่อง} w-[305px] shrink-0 ml-[8px]`} />
+                <div className="flex w-[326px] shrink-0 ml-[8px]">
+                  <input inputMode="decimal" value={l.qty} onChange={(e) => แก้แถว(l.id, { qty: e.target.value.replace(/[^\d.]/g, '') })} className={`${ช่อง} w-full min-w-0 text-right !rounded-r-none`} />
+                  <span className="w-[18px] shrink-0 flex flex-col border border-l-0 border-[#ced4da] rounded-r-[4px] text-[#3e3e3e]">
+                    <button type="button" aria-label="เพิ่มจำนวน" onClick={() => ปรับจำนวน(l.id, 1)} className="flex-1 grid place-items-center border-b border-[#ced4da] text-[10px] leading-none">▲</button>
+                    <button type="button" aria-label="ลดจำนวน" onClick={() => ปรับจำนวน(l.id, -1)} className="flex-1 grid place-items-center text-[10px] leading-none">▼</button>
+                  </span>
+                </div>
+                <button type="button" aria-label="ลบแถว" onClick={() => setแถวสินค้า((xs) => (xs.length > 1 ? xs.filter((x) => x.id !== l.id) : [แถวว่าง()]))}
+                  className="w-[52px] shrink-0 pl-[24px] text-left text-[#337ab7]">✕</button>
+              </div>
+            ))}
+          </div>
+        </div>
+        <button type="button" onClick={() => setแถวสินค้า((xs) => [...xs, แถวว่าง()])}
+          className="mt-[5px] h-[39px] flex items-center pl-[13px] text-[14px] text-[#868e96] hover:text-[#3e3e3e]">+ เพิ่มสินค้า</button>
+        <div className="mt-[26px] border-t border-[#eeeeee] pt-[20px] flex items-start">
+          <span className="w-[144px] shrink-0 text-[16px] font-semibold text-[#3e3e3e]">หมายเหตุ</span>
+          <textarea value={หมายเหตุ} onChange={(e) => setหมายเหตุ(e.target.value)} className="w-full max-w-[404px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#80bdff]" />
+        </div>
+      </div>
+
+      <div className="mt-[30px] flex items-center gap-3">
+        <Link href="/core/transfers" className="ml-[31px] text-[16px] text-[#868e96] hover:underline">กลับ</Link>
+        {/* เห็นเสมอ: จอนี้ไม่สร้างใบเอง (กติกาคำเตือนต้องเห็น) */}
+        <p className="ml-auto text-[12px] text-amber-800">⚠️ บันทึก = ไปสร้างใบที่เครื่องมือโอน</p>
+        <Link href={เครื่องมือโอน} title={เหตุบันทึก}
+          className="w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] inline-flex items-center justify-center hover:opacity-90">บันทึก</Link>
+      </div>
+    </div>
+  )
+}
