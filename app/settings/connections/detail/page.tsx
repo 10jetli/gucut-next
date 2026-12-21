@@ -114,7 +114,7 @@ function เนื้อ() {
         <span className="relative -top-[2px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#333]">{t}</span>
       </div>)
     return (
-      <div className="pt-[22px] pl-[24px] pr-[30px] pb-[33px]">{/* ท้าย 33: ปุ่มบันทึก→Copyright ห่างเท่า ZORT (วัด 20 ธ.ค. dev: Copyright เรา 2344 ZORT 2350 · หน้าสั้นกว่า 7) */}
+      <div className="pt-[22px] pl-[24px] pr-[39px] pb-[33px]">{/* ท้าย 33: ปุ่มบันทึก→Copyright ห่างเท่า ZORT (วัด 20 ธ.ค. dev: Copyright เรา 2344 ZORT 2350 · หน้าสั้นกว่า 7) */}
         <div className="flex flex-wrap items-center gap-x-4 min-h-[36px]">
           <Link href={`/settings/connections/detail?group=${encodeURIComponent(กลุ่ม)}&name=${encodeURIComponent(ชื่อ)}`} className="text-[16px] font-semibold text-[#3e3e3e] hover:underline">‹ {แพลต}</Link>
           <p className="text-[12px] text-amber-800">⚠️ {เหตุ} — ตัวเลือกทั้งหน้าจึงไม่ติ๊ก (ไม่รู้ ≠ ไม่ได้ตั้ง) · แก้ที่ ZORT</p>
@@ -137,7 +137,7 @@ function เนื้อ() {
      ไม่รู้ค่าเดิม (ZORT ไม่เปิด API) ⇒ กล่องเลือก "—" ปิด · รายชื่อ "—" · บันทึก = ปุ่ม disabled สีเดิมแบบ ZORT (ลองหรี่แล้วต่างจาก ZORT +3 จุด — ตรวจ 06:34 P3 ข้อ 4: ปุ่มลบ/ส่งข้อมูลใช้ตัวอักษรเทาแทน) */
   if (กลุ่ม === 'social' && sp.get('edit') === '1') {
     return (
-      <div className="pt-[22px] pl-[24px] pr-[30px] pb-[32px]">
+      <div className="pt-[22px] pl-[24px] pr-[24px] pb-[32px]">
         <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}`} className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>
         <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
           <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">ตั้งค่า {ป้ายชื่อ}</h1>
@@ -165,7 +165,7 @@ function เนื้อ() {
   if (กลุ่ม === 'social') {
     const ปุ่ม = "h-[38px] px-[12px] inline-flex items-center gap-[6px] border border-[#adb5bd] rounded-[4px] bg-white font-['Kanit',sans-serif] text-[15px] text-[#3e3e3e] cursor-not-allowed"
     return (
-      <div className="pt-[22px] pl-[24px] pr-[30px] pb-[58px]">
+      <div className="pt-[22px] pl-[24px] pr-[24px] pb-[58px]">
         <Link href="/settings/connections" className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>
         <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
           <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">{ป้ายชื่อ}</h1>
@@ -215,7 +215,7 @@ function เนื้อ() {
       </fieldset>
     )
     return (
-      <div className="pt-[22px] pl-[24px] pr-[30px] pb-[58px]">
+      <div className="pt-[22px] pl-[24px] pr-[24px] pb-[58px]">
         <Link href="/settings/connections" className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>
         <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
           <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">ตั้งค่า {ป้ายชื่อ}</h1>
@@ -258,7 +258,7 @@ function เนื้อ() {
     )
   }
   return (
-    <div className="pt-[22px] pl-[24px] pr-[30px] pb-[29px]" title={เหตุ}>
+    <div className="pt-[22px] pl-[24px] pr-[39px] pb-[29px]" title={เหตุ}>
       <Link href="/settings/connections" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ การเชื่อมต่อ</Link>
       <div className="flex flex-wrap items-center gap-x-4 mt-[4px]">
         <h1 className={ชื่อ === 'TikTok Shop' ? 'relative -top-[6px] ml-[9px] w-[102px] whitespace-nowrap text-[18px] leading-[36px] font-bold text-black' : 'text-[24px] leading-[36px] font-semibold text-[#3e3e3e]'}>{ชื่อ || '—'}</h1>{/* ZORT id_z: ป้ายแพลตฟอร์ม x239-341 y111-127 · ของเราเป็นตัวหนังสือ ไม่ลอกโลโก้ */}
