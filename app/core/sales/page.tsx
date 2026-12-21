@@ -875,9 +875,18 @@ export default function CoreSalesPage() {
           { label: 'อีเมลลูกค้า', kind: 'text', value: '', onChange: () => {}, width: 150, ปิดไว้: ท่อไม่รับช่องนี้ },
           { label: 'ช่องทางจัดส่ง', kind: 'text', value: fShipCh, onChange: (v) => setFShipCh(String(v)), placeholder: 'เช่น Flash', width: 150 },
           /* 10 สถานะของ ZORT — วาดครบตามผังแต่ปิด (เหตุ: สถานะรายการ 10 ค่าแบบ ZORT ข้างล่าง) */
-          ...['รอโอนสินค้า', 'สำเร็จ', 'โอนบางส่วน', 'ยกเลิก', 'ยกเลิก (หมดอายุ)', 'แพ็คแล้ว', 'รอส่งสินค้า', 'กำลังส่งสินค้า', 'จัดส่งไม่สำเร็จ', 'ยกเลิกการส่งสินค้า'].map((ชื่อ) => (
-            { label: ชื่อ, kind: 'check' as const, value: false, onChange: () => {}, ปิดไว้: 'กระจกมีสถานะจริงแค่ 5 ค่า ยังไม่ได้พิสูจน์การจับคู่กับ 10 ค่าของ ZORT — จะรู้เมื่ออ่านสถานะใบเดียวกันจากสองฝั่งเทียบกัน' }
-          )),
+          /* ✅ 4 ค่าที่จับคู่พิสูจน์แล้ว (lib/zort-words SALE_STATUS: Pending=รอโอน · Success=สำเร็จ · Voided=ยกเลิก · Waiting=รอส่ง)
+             ติ๊กได้จริง หลายช่องพร้อมกัน ⇒ ส่ง status=ค่า,ค่า (ท่อรับคั่นจุลภาค · ตรวจ1 21 ธ.ค. 2569: Pending 22 + Success 3157 = 3179)
+             อีก 6 ค่ายังไม่มีในกระจก ⇒ ปิดพร้อมเหตุเหมือนเดิม */
+          ...['รอโอนสินค้า', 'สำเร็จ', 'โอนบางส่วน', 'ยกเลิก', 'ยกเลิก (หมดอายุ)', 'แพ็คแล้ว', 'รอส่งสินค้า', 'กำลังส่งสินค้า', 'จัดส่งไม่สำเร็จ', 'ยกเลิกการส่งสินค้า'].map((ชื่อ) => {
+            const รหัส = ({ 'รอโอนสินค้า': 'Pending', 'สำเร็จ': 'Success', 'ยกเลิก': 'Voided', 'รอส่งสินค้า': 'Waiting' } as Record<string, string>)[ชื่อ]
+            if (!รหัส) return { label: ชื่อ, kind: 'check' as const, value: false, onChange: () => {}, ปิดไว้: 'กระจกมีสถานะจริงแค่ 5 ค่า ยังไม่ได้พิสูจน์การจับคู่กับ 10 ค่าของ ZORT — จะรู้เมื่ออ่านสถานะใบเดียวกันจากสองฝั่งเทียบกัน' }
+            const ที่ติ๊ก = status ? status.split(',') : []
+            return {
+              label: ชื่อ, kind: 'check' as const, value: ที่ติ๊ก.includes(รหัส),
+              onChange: (v: unknown) => setStatus((v ? [...ที่ติ๊ก.filter((x) => x !== รหัส), รหัส] : ที่ติ๊ก.filter((x) => x !== รหัส)).join(',')),
+            }
+          }),
           {
             label: 'สถานะชำระเงิน',
             kind: 'select',
@@ -1154,11 +1163,12 @@ export default function CoreSalesPage() {
           setFPay(''); setFCod(''); setFProduct(''); setFShipCh('')
           setFShipFrom(''); setFShipTo(''); setFMin(''); setFMax(''); setFNumber('')
           setFTag(''); setFCreator(''); setFWh(''); setFCustomer('')
+          setStatus('') /* ติ๊กสถานะในแผงคือ state เดียวกับแท็บ ⇒ ล้างเงื่อนไขต้องล้างด้วย */
           /* ⚠️ ล้างแล้วต้องยิงใหม่ทันที ไม่งั้นตารางยังเป็นผลของเงื่อนไขเดิมทั้งที่ช่องว่างหมดแล้ว
              (setState ยังไม่ทันมีผลในรอบนี้ ⇒ ส่ง from/to ว่างตรง ๆ และ advParams รอบถัดไปจะว่างเอง) */
-          setTimeout(() => load(0, { from: '', to: '' }), 0)
+          setTimeout(() => load(0, { from: '', to: '', status: '' }), 0)
         }}
-        canClear={!!advFrom || !!advTo || advParams().length > 0}
+        canClear={!!advFrom || !!advTo || !!status || advParams().length > 0}
         applyLabel="ค้นหาตามช่วงนี้"
         serverFiltered="ช่วงวันที่ · ร้าน · ช่องทาง · สถานะ · คำค้นหา · สถานะชำระเงิน · COD · สินค้า · ช่องทางจัดส่ง · วันส่งสินค้า · ช่วงมูลค่า · หมายเลขรายการ · ชื่อลูกค้า · Tag · ผู้สร้าง · คลัง"
         extraNote={<>
