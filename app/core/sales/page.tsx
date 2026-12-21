@@ -489,7 +489,9 @@ export default function CoreSalesPage() {
              *  (`''` = ล้างตัวกรอง · ไม่ส่งคีย์ = ใช้ค่าจาก state ตามปกติ — สามสถานะ ห้ามยุบ) */
             payStatus?: string
             /** ค่าแทนที่ของชนิดวันที่ — setState ยังไม่มีผลในรอบเดียวกัน */
-            dateType?: 'order' | 'ship' },
+            dateType?: 'order' | 'ship'
+            /** true = ไม่ส่งตัวกรองขั้นสูงจาก state (ใช้ตอน เคลียร์ — setState ยังไม่มีผลในรอบนี้ ค่าเก่าจะติดไปกับคำขอ) */
+            ล้างขั้นสูง?: boolean },
   ) => {
     const d = opt?.days ?? days
     const ch = opt?.channel ?? channel
@@ -524,7 +526,7 @@ export default function CoreSalesPage() {
       if (ช่องจากคำค้น) qs.set('channel', ช่องจากคำค้น)
       else if (คำค้น) qs.set('q', คำค้น)
       /* 🔍 ตัวกรองขั้นสูง — ส่งเฉพาะช่องที่กรอก · ว่าง = ไม่ส่ง (ท่อถือว่าไม่กรอง) */
-      for (const [k, v] of advParams()) qs.set(k, v)
+      if (!opt?.ล้างขั้นสูง) for (const [k, v] of advParams()) qs.set(k, v)
       if (opt?.customer !== undefined) { if (opt.customer.trim()) qs.set('customer', opt.customer.trim()); else qs.delete('customer') }
       /* ⚠️ ต้องอยู่ **หลัง** ลูป advParams() เสมอ — ไม่งั้นค่าเก่าจาก state จะทับค่าที่แท็บเพิ่งสั่ง */
       if (opt?.payStatus !== undefined) { if (opt.payStatus) qs.set('paystatus', opt.payStatus); else qs.delete('paystatus') }
@@ -915,19 +917,126 @@ export default function CoreSalesPage() {
      ของเราเป็น **state ตัวกรองชุดเดียว วาดได้สองผัง** — ทั้งสองผังกรองจริง (ไม่ใช่ปุ่มหลอก) · ช่องที่ท่อไม่รับยังปิดพร้อมเหตุเหมือนเดิม
      ผังตัวกรองเรียงตามแผง #searchFilter ของ ZORT: การโอนสินค้า+การจัดส่ง (10 ติ๊ก) · ชำระเงิน · บริการขนส่ง · ประเภท · คลัง · วันที่ · COD · ที่ถูกซ่อน · ผู้ใช้ */
   const เลือกช่อง = (ชื่อ: string) => ช่องทั้งหมด.find((f) => f.label === ชื่อ)
-  const ช่องตัวกรอง: AdvField[] = [
-    ...['รอโอนสินค้า', 'สำเร็จ', 'โอนบางส่วน', 'ยกเลิก', 'ยกเลิก (หมดอายุ)', 'แพ็คแล้ว', 'รอส่งสินค้า', 'กำลังส่งสินค้า', 'จัดส่งไม่สำเร็จ', 'ยกเลิกการส่งสินค้า'].map(เลือกช่อง),
-    เลือกช่อง('สถานะชำระเงิน'),
-    เลือกช่อง('ช่องทางจัดส่ง'),
-    { label: 'ประเภท', kind: 'select', value: '', onChange: () => {}, width: 150, ปิดไว้: เหตุประเภทค่าขนส่ง } as AdvField,
-    เลือกช่อง('คลัง'),
-    เลือกช่อง('ตั้งแต่วันที่'),
-    เลือกช่อง('ถึงวันที่'),
-    เลือกช่อง('เก็บเงินปลายทาง'),
-    เลือกช่อง('แสดงรายการที่ถูกซ่อน'),
-    เลือกช่อง('ผู้สร้าง'),
-  ].filter((f): f is AdvField => !!f)
-  const ช่องในแผง = เหมือนZORT && โหมดแผง === 'กรอง' ? ช่องตัวกรอง : ช่องทั้งหมด
+  /* แผง ค้นหาขั้นสูง (การ์ด) ใช้ช่องครบชุดเสมอ · โหมดตัวกรองของ เหมือนZORT วาดเป็นแผงข้างขวา (แผงตัวกรอง ข้างล่าง) */
+  const ช่องในแผง = ช่องทั้งหมด
+  const ล้างตัวกรอง = () => {
+          setAdvFrom(''); setAdvTo('')
+          setFPay(''); setFCod(''); setFProduct(''); setFShipCh('')
+          setFShipFrom(''); setFShipTo(''); setFMin(''); setFMax(''); setFNumber('')
+          setFTag(''); setFCreator(''); setFWh(''); setFCustomer(''); setFSerial(''); setFAgent('')
+          setStatus('') /* ติ๊กสถานะในแผงคือ state เดียวกับแท็บ ⇒ ล้างเงื่อนไขต้องล้างด้วย */
+          /* ⚠️ ล้างแล้วต้องยิงใหม่ทันที ไม่งั้นตารางยังเป็นผลของเงื่อนไขเดิมทั้งที่ช่องว่างหมดแล้ว
+             (setState ยังไม่ทันมีผลในรอบนี้ ⇒ ส่ง from/to ว่างตรง ๆ และ advParams รอบถัดไปจะว่างเอง) */
+          setTimeout(() => load(0, { from: '', to: '', status: '', ล้างขั้นสูง: true }), 0)
+  }
+  const สลับจำ = (on: boolean) => {
+    setRemember(on)
+    if (on) saveFilter(MEMO_KEY, { days, store, channel, status, from: advFrom, to: advTo })
+    else { clearFilter(MEMO_KEY); setRestored([]) }
+  }
+  /* 🧭 **แผงตัวกรองข้างขวาแบบ ZORT** (ภาพ ZORT /Sell/list 21 ธ.ค. 2569 x_sell2/s04 ที่ 1440: แผงกว้าง 300 ชิดขวา หน้าเดิมไม่มืด)
+       หัวขาว: ✕ ปิด · ตัวกรอง + ปุ่มเม็ดยา ค้นหา (#4165ed) · ตัวพื้น #f8f9fa: สวิตช์ จำตัวกรองนี้ + เคลียร์
+       หมวด: การโอนสินค้า (6) · การจัดส่ง (4) · สถานะการชำระเงิน (4) · การจัดส่ง (บริการขนส่ง · ประเภท) · คลัง/สาขา · สินค้า
+       state เดียวกับแผงค้นหาขั้นสูง ⇒ ติ๊กแล้วกด ค้นหา กรองจริงที่ท่อ · ช่องที่ท่อยังไม่รับ ปิดพร้อมเหตุเหมือนเดิม */
+  useEffect(() => {
+    if (!(advOpen && โหมดแผง === 'กรอง')) return
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setAdvOpen(false) }
+    document.addEventListener('keydown', k)
+    return () => document.removeEventListener('keydown', k)
+  }, [advOpen, โหมดแผง])
+  const ติ๊กแผง = (f?: AdvField) => f && (f.ปิดไว้ ? (
+    <label key={f.label} title={`ยังกรองไม่ได้ — ${f.ปิดไว้}`} className="flex items-center gap-[10px] h-[28px] text-[#adb5bd] cursor-not-allowed">
+      <input type="checkbox" disabled className="w-[15px] h-[15px]" />{f.label}
+    </label>
+  ) : (
+    <label key={f.label} className="flex items-center gap-[10px] h-[28px] cursor-pointer">
+      <input type="checkbox" checked={!!f.value} onChange={(e) => f.onChange(e.target.checked as string & boolean)} className="w-[15px] h-[15px]" />{f.label}
+    </label>
+  ))
+  const จ่ายที่ติ๊ก = fPay ? fPay.split(',') : []
+  /* ท่อรับ paystatus คั่นจุลภาค (ตรวจ1 21 ธ.ค. 2569 ช่วง 1 ปี: Paid 10,681 + Pending 107 = Paid,Pending 10,788) */
+  const ติ๊กจ่าย: AdvField[] = ([['รอการชำระเงิน', 'Pending'], ['ชำระบางส่วน', ''], ['ชำระครบ', 'Paid'], ['ยกเลิก', 'Voided']] as const).map(([ชื่อ, รหัส]) => (
+    !รหัส
+      ? { label: ชื่อ, kind: 'check' as const, value: false, onChange: () => {}, ปิดไว้: 'กระจกเก็บสถานะชำระเงินแค่ Paid / Pending / Voided ⇒ แยกใบที่จ่ายบางส่วนไม่ได้' }
+      : { label: ชื่อ, kind: 'check' as const, value: จ่ายที่ติ๊ก.includes(รหัส), onChange: (v: unknown) => setFPay((v ? [...จ่ายที่ติ๊ก.filter((x) => x !== รหัส), รหัส] : จ่ายที่ติ๊ก.filter((x) => x !== รหัส)).join(',')) }
+  ))
+  const หัวหมวด = 'font-semibold text-[15px] text-[#212529] mt-[14px] mb-[4px]'
+  const กล่องแผง = "w-full h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-[12px] text-[13px] text-[#495057]"
+  /* ช่องกรอกป้ายลอยบนขอบแบบ ZORT (ป้ายเล็กซ้ายบนทับเส้นขอบ) · ปิด = ท่อยังไม่รับ ชี้ค้างอ่านเหตุ */
+  const ช่องลอย = (ป้าย: string, ค่า: string, ตั้ง: (v: string) => void, ปิด?: string, ชนิด: 'text' | 'number' = 'text', จาง?: string) => (
+    <label key={ป้าย} className={`relative block flex-1 min-w-0 ${ปิด ? 'cursor-not-allowed' : ''}`} title={ปิด ? `ยังกรองไม่ได้ — ${ปิด}` : undefined}>
+      <span className={`absolute -top-[9px] left-[8px] bg-white px-[4px] text-[12px] ${ปิด ? 'text-[#adb5bd]' : 'text-[#495057]'}`}>{ป้าย}</span>
+      <input type={ชนิด} value={ค่า} disabled={!!ปิด} placeholder={จาง} onChange={(e) => ตั้ง(e.target.value)}
+        className={`w-full h-[40px] border border-[#ced4da] rounded-[4px] px-[12px] pt-[6px] text-[13px] text-[#495057] ${ปิด ? 'bg-[#f8f9fa]' : 'bg-white'}`} />
+    </label>
+  )
+  const แผงตัวกรอง = เหมือนZORT && advOpen && โหมดแผง === 'กรอง' ? (
+    <aside role="dialog" aria-label="ตัวกรอง"
+      className="fixed top-0 right-0 bottom-0 w-[300px] z-50 bg-[#f8f9fa] shadow-[-2px_0_8px_rgba(0,0,0,0.12)] overflow-y-auto font-['Kanit',sans-serif] text-[14px] text-[#212529]">
+      <div className="bg-white px-[20px] pt-[14px] pb-[16px]">
+        <div className="flex justify-end">
+          <button type="button" onClick={() => setAdvOpen(false)} className="text-[13px] text-[#212529] hover:underline">✕ ปิด</button>
+        </div>
+        <div className="flex items-center justify-between mt-[10px]">
+          <span className="text-[17px] font-semibold">ตัวกรอง</span>
+          <button type="button" onClick={() => load(0)} className="bg-[#4165ed] hover:bg-[#3454d1] text-white rounded-full h-[27px] px-[20px] text-[13px]">ค้นหา</button>
+        </div>
+      </div>
+      <div className="px-[20px] pt-[12px] pb-[12px]">
+        <div className="flex items-center justify-between">
+          <label className="inline-flex items-center gap-[10px] cursor-pointer select-none">
+            <input type="checkbox" role="switch" checked={remember} onChange={(e) => สลับจำ(e.target.checked)} className="sr-only peer" />
+            <span aria-hidden className={`relative w-[38px] h-[20px] rounded-full transition-colors ${remember ? 'bg-[#4165ed]' : 'bg-[#868e96]'}`}>
+              <span className={`absolute top-[3px] w-[14px] h-[14px] rounded-full bg-white transition-all ${remember ? 'left-[21px]' : 'left-[3px]'}`} />
+            </span>
+            จำตัวกรองนี้
+          </label>
+          <button type="button" onClick={ล้างตัวกรอง} className="border border-[#adb5bd] rounded-[4px] bg-white h-[28px] px-[8px] text-[13px] hover:bg-[#f1f3f5]">เคลียร์</button>
+        </div>
+        <div className={หัวหมวด}>การโอนสินค้า</div>
+        {['รอโอนสินค้า', 'สำเร็จ', 'โอนบางส่วน', 'ยกเลิก', 'ยกเลิก (หมดอายุ)', 'แพ็คแล้ว'].map((ชื่อ) => ติ๊กแผง(เลือกช่อง(ชื่อ)))}
+        <div className={หัวหมวด}>การจัดส่ง</div>
+        {['รอส่งสินค้า', 'กำลังส่งสินค้า', 'จัดส่งไม่สำเร็จ', 'ยกเลิกการส่งสินค้า'].map((ชื่อ) => ติ๊กแผง(เลือกช่อง(ชื่อ)))}
+        <div className={หัวหมวด}>สถานะการชำระเงิน</div>
+        {ติ๊กจ่าย.map((f) => ติ๊กแผง(f))}
+        <div className={หัวหมวด}>การจัดส่ง</div>
+        <div className="flex flex-col gap-[10px] mt-[6px]">
+          {/* ท่อกรองช่องทางจัดส่งแบบมีคำนี้ (shipchannel) ⇒ ช่องพิมพ์ ไม่ใช่รายการเลือก (ท่อไม่ส่งรายชื่อขนส่งมา) */}
+          <input value={fShipCh} onChange={(e) => setFShipCh(e.target.value)} placeholder="บริการขนส่ง - ทั้งหมด" aria-label="บริการขนส่ง" className={กล่องแผง} />
+          <select disabled title={`ยังกรองไม่ได้ — ${เหตุประเภทค่าขนส่ง}`} className={`${กล่องแผง} text-[#adb5bd] cursor-not-allowed`}><option>ประเภท - ทั้งหมด</option></select>
+        </div>
+      </div>
+      <div className="bg-white border-t border-[#dee2e6] px-[20px] pt-[18px] pb-[24px] flex flex-col gap-[14px]">
+        <select value={fWh} onChange={(e) => setFWh(e.target.value)} aria-label="คลัง / สาขา" className={กล่องแผง}>
+          <option value="">คลัง / สาขา - ทั้งหมด</option>
+          {['NEW', 'KLD', 'ANJ'].map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+        {/* ท้ายแผงตาม ZORT x_sell3/s04_button_b: สินค้า · Serial no · มูลค่าเริ่มต้น–จนถึงมูลค่า · ติ๊ก COD · ติ๊กที่ถูกซ่อน · เส้นคั่น · ชื่อตัวแทน · ผู้ใช้งาน
+            (แผงตัวกรองของ ZORT ไม่มีช่องวันที่ — วันที่อยู่ที่ตัวเลือก แสดง และแผงค้นหาขั้นสูง) */}
+        {ช่องลอย('สินค้า', fProduct, setFProduct)}
+        {ช่องลอย('Serial no', fSerial, setFSerial, ท่อยังไม่รู้จัก('serial'))}
+        <div className="flex items-center gap-[10px]">
+          {ช่องลอย('มูลค่าเริ่มต้น', fMin, setFMin, undefined, 'number')}
+          <span className="text-[#495057]">–</span>
+          {ช่องลอย('จนถึงมูลค่า', fMax, setFMax, undefined, 'number')}
+        </div>
+        <div>
+          {/* ZORT เป็นติ๊ก "แสดงเฉพาะ" ⇒ ติ๊ก = cod=1 · ไม่ติ๊ก = ไม่กรอง (ค่า ไม่ใช่ COD ยังเลือกได้ในแผงค้นหาขั้นสูง) */}
+          <label className="flex items-center gap-[10px] h-[28px] cursor-pointer text-[13px]">
+            <input type="checkbox" checked={fCod === '1'} onChange={(e) => setFCod(e.target.checked ? '1' : '')} className="w-[15px] h-[15px]" />แสดงเฉพาะรายการเก็บเงินปลายทาง
+          </label>
+          <div className="text-[13px]">{ติ๊กแผง(เลือกช่อง('แสดงรายการที่ถูกซ่อน'))}</div>
+        </div>
+        <div className="border-t border-[#dee2e6]" />
+        {ช่องลอย('ชื่อตัวแทน', fAgent, setFAgent, ท่อยังไม่รู้จัก('agent'))}
+        {ช่องลอย('ผู้ใช้งาน', fCreator, setFCreator, undefined, 'text', 'ทั้งหมด')}
+        <div className="text-[13px] flex flex-wrap items-center gap-2">ร้าน / ช่องทาง: {ตัวเลือกร้านช่องทาง}</div>
+        <p className="text-[11.5px] leading-[17px] text-[#868e96]">
+          ช่องสีจางยังกรองไม่ได้ ชี้ค้างอ่านเหตุ · โอนบางส่วน · ยกเลิก (หมดอายุ) · แพ็คแล้ว · กำลังส่ง · จัดส่งไม่สำเร็จ · ยกเลิกการส่ง: กระจกยังไม่มีสถานะเหล่านี้ · ชำระบางส่วน: กระจกเก็บแค่ ชำระครบ / รอชำระ / ยกเลิก · ประเภท: ท่อไม่ส่งช่องนี้ · ที่ถูกซ่อน: กระจกไม่ได้เก็บธงซ่อน · Serial no / ชื่อตัวแทน: ท่อยังไม่รับ (เปิดเองเมื่อท่อประกาศ) · ผู้ใช้งาน: พิมพ์ชื่อผู้สร้างใบ
+        </p>
+      </div>
+    </aside>
+  ) : null
 
   return (
     <div className="p-4 md:p-6">
@@ -1035,7 +1144,11 @@ export default function CoreSalesPage() {
         placeholder="เลขรายการขาย ชื่อลูกค้า ช่องทางการขาย และอื่นๆ"
         /* 🧭 โหมด ค้นหาขั้นสูง (แว่น) ของ ZORT: ลิงก์อยู่ข้างช่องค้น แทนปุ่มตัวกรองท้ายแถว */
         /* 🧭 อ่าน DOM /Sell/list 1 ธ.ค. 2569 (REA ev_8c9d5ad5): ZORT กลับมามีปุ่ม โหมด [กรวย][แว่น] ท้ายแถว — ไม่มีลิงก์ค้นหาขั้นสูงข้างช่องค้นแล้ว */
-        advanced={undefined}
+        /* 🧭 ภาพ ZORT /Sell/list 21 ธ.ค. 2569 (ส้มถ่าย x_sell2/s00): ลิงก์ "ค้นหาขั้นสูง" กลับมาอยู่ข้างช่องค้น · ปุ่ม โหมด [กรวย][แว่น] ไม่มีแล้ว */
+        advanced={เหมือนZORT ? (
+          <button type="button" onClick={() => เปิดแผง('ขั้นสูง')} aria-expanded={advOpen && โหมดแผง === 'ขั้นสูง'}
+            className="font-['Kanit',sans-serif] text-[12px] text-[#4165ed] hover:underline ml-[18px] whitespace-nowrap">ค้นหาขั้นสูง</button>
+        ) : undefined}
         /* 🔴 เดิมลิงก์ตรงนี้เขียนว่า "ค้นหา" และกดแล้วแค่โหลดซ้ำ — ผัง ZORT ตรงนี้คือ "ค้นหาขั้นสูง"
            ⇒ ตอนนี้กดแล้วกางแผงช่วงวันที่จริง (ท่อรับ from/to) ไม่ใช่ลิงก์ประดับ */
         /* 🔴 ผัง ZORT จอนี้ไม่มีลิงก์ "ค้นหาขั้นสูง" ข้างช่องค้น — มีปุ่ม "ตัวกรอง" ต่อท้ายตัวเลือกช่วงวัน
@@ -1093,28 +1206,15 @@ export default function CoreSalesPage() {
                 z2 คือบัญชีที่สอง ซึ่งตอนนี้เป็นเครื่องคิดเงินหน้าร้านล้วน
                 (เลิกขายออนไลน์ 22 ก.พ. 2569 — ฝั่งท่อไล่วันจริงยืนยันแล้ว) */}
             {!เหมือนZORT && ตัวเลือกร้านช่องทาง}
-            {เหมือนZORT && (
-              /* 📏 DOM ZORT 1 ธ.ค.: ป้าย 'โหมด' Kanit 12 #495057 · ปุ่ม 30×27 คู่ — กรวย พื้น #f1f3f5 ขอบ #adb5bd มุม 4 0 0 4 · แว่น พื้นขาว ขอบ #ccc มุม 0 4 4 0 */
-              <span className="inline-flex items-center ml-[25px] mr-[12px]">
-                <span className="font-['Kanit',sans-serif] text-[12px] text-[#495057] mr-3">โหมด</span>
-                <button type="button" onClick={() => เปิดแผง('กรอง')} aria-label="โหมดตัวกรอง" aria-pressed={advOpen && โหมดแผง === 'กรอง'}
-                  className={`w-[30px] h-[27px] inline-flex items-center justify-center border rounded-l-[4px] ${โหมดแผง === 'กรอง' ? 'bg-[#f1f3f5] border-[#adb5bd] text-[#868e96]' : 'bg-white border-[#ccc] text-[#333]'}`} /* ZORT: ปุ่มโหมดที่เลือกอยู่ = พื้นเทา (ตรวจ 11:04) */>
-                  <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8z" /></svg>
-                </button>
-                <button type="button" onClick={() => เปิดแผง('ขั้นสูง')} aria-label="โหมดค้นหาขั้นสูง" aria-pressed={advOpen && โหมดแผง === 'ขั้นสูง'}
-                  className={`w-[30px] h-[27px] -ml-px inline-flex items-center justify-center border rounded-r-[4px] ${โหมดแผง === 'ขั้นสูง' ? 'bg-[#f1f3f5] border-[#adb5bd] text-[#868e96]' : 'bg-white border-[#ccc] text-[#333]'}`}>
-                  <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-                </button>
-              </span>
-            )}
           </>
         }
       />
 
       {/* 🔍 แผงค้นหาขั้นสูง — ใช้ตัวประกอบร่วม
           ⚠️ ท่อ list=orders รับ from/to จริง ⇒ ช่วงวันที่กำหนดเองกรองที่เซิร์ฟเวอร์ */}
+      {แผงตัวกรอง}
       <AdvancedSearch
-        open={advOpen}
+        open={advOpen && !(เหมือนZORT && โหมดแผง === 'กรอง')}
         /* 🔍 ช่องทั้งหมดนี้ **ท่อกรองที่เซิร์ฟเวอร์จริง** — ยิงยืนยันเองแล้วทุกช่องก่อนใส่
            (กฎข้อ ① ของแผงนี้: ห้ามใส่ช่องที่กรอกแล้วไม่มีผล) */
         /* 🧭 **เรียงตามแผง `.search-advance` ของ ZORT `/Sell/list`** (อ่าน DOM สด 19 ต.ค. 2569 21:20 ไม่คลิก:
@@ -1158,16 +1258,7 @@ export default function CoreSalesPage() {
           },
         ]}
         onApply={() => load(0)}
-        onClear={() => {
-          setAdvFrom(''); setAdvTo('')
-          setFPay(''); setFCod(''); setFProduct(''); setFShipCh('')
-          setFShipFrom(''); setFShipTo(''); setFMin(''); setFMax(''); setFNumber('')
-          setFTag(''); setFCreator(''); setFWh(''); setFCustomer('')
-          setStatus('') /* ติ๊กสถานะในแผงคือ state เดียวกับแท็บ ⇒ ล้างเงื่อนไขต้องล้างด้วย */
-          /* ⚠️ ล้างแล้วต้องยิงใหม่ทันที ไม่งั้นตารางยังเป็นผลของเงื่อนไขเดิมทั้งที่ช่องว่างหมดแล้ว
-             (setState ยังไม่ทันมีผลในรอบนี้ ⇒ ส่ง from/to ว่างตรง ๆ และ advParams รอบถัดไปจะว่างเอง) */
-          setTimeout(() => load(0, { from: '', to: '', status: '' }), 0)
-        }}
+        onClear={ล้างตัวกรอง}
         canClear={!!advFrom || !!advTo || !!status || advParams().length > 0}
         applyLabel="ค้นหาตามช่วงนี้"
         serverFiltered="ช่วงวันที่ · ร้าน · ช่องทาง · สถานะ · คำค้นหา · สถานะชำระเงิน · COD · สินค้า · ช่องทางจัดส่ง · วันส่งสินค้า · ช่วงมูลค่า · หมายเลขรายการ · ชื่อลูกค้า · Tag · ผู้สร้าง · คลัง"
@@ -1182,12 +1273,7 @@ export default function CoreSalesPage() {
             <input
               type="checkbox"
               checked={remember}
-              onChange={(e) => {
-                const on = e.target.checked
-                setRemember(on)
-                if (on) saveFilter(MEMO_KEY, { days, store, channel, status, from: advFrom, to: advTo })
-                else { clearFilter(MEMO_KEY); setRestored([]) }
-              }}
+              onChange={(e) => สลับจำ(e.target.checked)}
             />
             <span>จำตัวกรองไว้ในเครื่องนี้</span>
           </label>
