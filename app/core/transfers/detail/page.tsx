@@ -86,6 +86,16 @@ function Inner() {
      เคยเกิดจริง 9 ก.ย. 2569: number กลายเป็นจำนวนสินค้า (37/148/11) · ท่อแก้แล้วที่ 6ab53c6 */
   const LINE_ONLY = ['sku', 'productid', 'pricepernumber', 'bundleitemid']
   const wrongLevel = (d?.fields ?? []).some((f) => LINE_ONLY.includes(String(f).toLowerCase()))
+  /* 🖨 มาจากเมนู ⋮ "พิมพ์เอกสาร" ของรายการโอน (?print=1) ⇒ อ่านใบครบแล้วเปิดหน้าต่างพิมพ์ให้เลย (ครั้งเดียว) · อ่านไม่ครบ = ไม่พิมพ์ */
+  const พิมพ์ทันที = useSearchParams().get('print') === '1'
+  const [พิมพ์แล้ว, setพิมพ์แล้ว] = useState(false)
+  const พิมพ์ได้ = !!d && !wrongLevel && Array.isArray(d.lines)
+  useEffect(() => {
+    if (!พิมพ์ทันที || พิมพ์แล้ว || loading || !พิมพ์ได้) return
+    setพิมพ์แล้ว(true)
+    const t = setTimeout(() => window.print(), 600)
+    return () => clearTimeout(t)
+  }, [พิมพ์ทันที, พิมพ์แล้ว, loading, พิมพ์ได้])
 
   return (
     <>
