@@ -30,13 +30,15 @@ const ไม่ได้นับ = 'ระบบเรายังไม่ม�
 export default function CodReportScreen({ title }: { title: string }) {
   const [q, setQ] = useState('')
   return (
-    <div className="p-4 md:p-6">
+    /* 📏 ZORT ขอบขวาเนื้อหา x1395 (ของเรา 1410) ⇒ ขวา 24→39 แบบ /Bundle/Details · Bundle/Edit */
+    <div className="p-4 md:p-6 lg:!pr-[39px]">
       <PageHead
         title={title}
         summary={<span title={ไม่ได้นับ}>จำนวน — รายการ</span>}
       />
       <SearchRow value={q} onChange={setQ} onSubmit={() => {}} zortPlaceholder="พิมพ์คำค้นหา" placeholder="ค้นหา (ยังไม่มีข้อมูลให้ค้น)" />
-      <div className="mt-2">
+      {/* pt ไม่ใช่ mt: mt-2 ยุบรวมกับ mb-5 ของ SearchRow (margin collapse) ⇒ หัวตารางเคยอยู่ y224 แทน 232 (วัด3 C8_1 21 ธ.ค.) */}
+      <div className="pt-2">
         <TableWrap>
           <table className="w-full table-fixed">
             <colgroup>{COLS.map((c) => <col key={c.label} style={{ width: c.กว้าง }} />)}</colgroup>
