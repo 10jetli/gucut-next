@@ -211,9 +211,17 @@ export default function CoreCategoriesPage() {
   const covState = categoryCoverage({ sumSkus: skuทั้งชุด, zortTotal: zort?.zortTotal, noSkuInZort: zort?.noSkuInZort }).state
   /* นับจากแถวทั้งชุดก่อนกรองคำค้น (ผู้ตรวจ 07:37 P2) — พิมพ์ค้นแล้วกล่องต้องไม่กางเองเพราะแถวน้อยลง */
   const แถวทั้งชุด = Array.isArray(d?.rows) ? d!.rows! : []
-  const ไม่ได้มาจากZORTทั้งชุด = แถวทั้งชุด.filter((r) => r.zort === false).length
-  const มีคำเตือนสรุป = ครอบไม่ครบ || covState === 'unknown' || ไม่ได้มาจากZORTทั้งชุด > 0 || (d != null && typeof d.categories !== 'number') || (d != null && typeof d.categories === 'number' && d.categories !== แถวทั้งชุด.length)
-  const โชว์สรุป = !เหมือนZORT || ดูสรุป || มีคำเตือนสรุป
+  /* 📐 โหมด ZORT (ส้ม live12 แถว 34 · แบบเดียวกับจอสินค้า CEO 07:27): คำเตือนนับขึ้นปุ่ม ⓘ สีเหลือง (เห็นโดยไม่กด)
+     แล้วค่อยกางเมื่อกด ⇒ ไม่ดันตารางลงเองอีก · ถังรวม "(ยังไม่ได้จัดหมวด)" ไม่นับเป็นคำเตือน
+     เพราะมีแถวนี้ทุกครั้ง (zort=false · 42 หมวด + 1 ถัง) และหัวจอบอกไว้แล้ว "(+1 กลุ่มที่ยังไม่ได้จัดหมวด)"
+     — เดิมสองเงื่อนไขนี้จริงตลอด ⇒ กล่องสรุปกางเองทุกครั้งในโหมด ZORT */
+  const เป็นถังรวม = (r: Row) => r.zort === false && r.onZortScreen === false && (r.zortId == null)
+  const ไม่ได้มาจากZORTจริง = แถวทั้งชุด.filter((r) => r.zort === false && !เป็นถังรวม(r)).length
+  const หมวดจริงทั้งชุด = แถวทั้งชุด.filter((r) => !เป็นถังรวม(r)).length
+  const จำนวนเตือนZ = [ครอบไม่ครบ, covState === 'unknown', ไม่ได้มาจากZORTจริง > 0,
+    d != null && typeof d.categories !== 'number',
+    d != null && typeof d.categories === 'number' && d.categories !== หมวดจริงทั้งชุด].filter(Boolean).length
+  const โชว์สรุป = เหมือนZORT ? ดูสรุป : true
 
   return (
     <div className="p-4 md:p-6">
@@ -243,7 +251,7 @@ export default function CoreCategoriesPage() {
         }
         actions={
           <>
-            {เหมือนZORT && d && <button type="button" onClick={() => setดูสรุป((v) => !v)} aria-expanded={ดูสรุป} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37" className="mr-2 text-[12.5px] text-gray-500 hover:underline">ⓘ สรุปรวมและหมายเหตุ</button>}
+            {เหมือนZORT && d && <button type="button" onClick={() => setดูสรุป((v) => !v)} aria-expanded={ดูสรุป} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37" className={`mr-2 text-[12.5px] hover:underline ${จำนวนเตือนZ > 0 ? 'text-amber-800 font-semibold' : 'text-gray-500'}`}>{จำนวนเตือนZ > 0 ? `⚠️ ⓘ คำเตือน ${จำนวนเตือนZ} ข้อ` : 'ⓘ สรุปรวมและหมายเหตุ'}</button>}
             {/* 🔁 ปุ่ม "รีเฟรช" บนหัวจอเอาออก 16 ต.ค. 2569 — ZORT ไม่มี (อ่านจอ ZORT รายการนี้) */}
             {/* ZORT มีสองปุ่มนี้ — พาไปหน้าที่บอกว่ายังไม่ได้ทำ ไม่ทำปุ่มหลอก */}
             {/* 🔴 **ถอดปุ่ม "นำเข้าไฟล์ (Excel)" ออก** (15 ก.ย. 2569)
