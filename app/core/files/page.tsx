@@ -5,7 +5,7 @@
 //    ZORT ไม่มีเส้นรายการไฟล์ทั้งร้าน (ท่อกวาด 10 ชื่อ ไม่พบ · 17 ต.ค. 2569)
 //
 // 🔴 สามเรื่องที่ท่อกำชับว่าต้องอยู่บนจอ ไม่ใช่ในหัว (จดหมายท่อ 17 ต.ค. 2569 ~02:5x)
-//   ① uploadedAt / uploadedBy = null เสมอ — **ZORT ไม่ได้บันทึก** (แถวไฟล์ของ ZORT มี 6 ช่อง · วัด 8 ใบคร่อม มี.ค. 68 → ต.ค. 69)
+//   ① uploadedAt / uploadedBy = null เสมอ — **ท่อ ZORT ไม่ส่งมา** (วันที่อัพโหลดอ่านจากชื่อไฟล์ UUID รุ่น 7 แทน · ดู วันจากชื่อไฟล์) (แถวไฟล์ของ ZORT มี 6 ช่อง · วัด 8 ใบคร่อม มี.ค. 68 → ต.ค. 69)
 //      ⇒ คอลัมน์ "โดย" กับ "วันที่อัพโหลด" คงไว้ตามผัง ZORT แต่เขียน "ZORT ไม่ได้บันทึก" ไม่ใช่ "ไม่รู้"
 //      ⇒ archivedAt = วันที่ **เราดึงมาเก็บ** ⇒ แยกคอลัมน์ "วันที่เก็บเข้าคลัง" ห้ามวางใต้หัววันที่อัพโหลด
 //   ② q ค้นได้แค่ **เลขที่ใบ** (ชื่อไฟล์อยู่ใน metadata ที่อ่านเฉพาะหน้าที่โชว์) ⇒ ช่องค้นเขียนว่า "ค้นเลขที่ใบ"
@@ -13,6 +13,18 @@
 //   + อ่านคลังไม่ได้ ⇒ ท่อตอบ 503 + unknown:true และ **ไม่มีคีย์ files** ⇒ "ยังไม่รู้" ห้ามเขียนว่าไม่มีไฟล์
 //   + filename อาจมีชื่อคนได้ (สุ่มดู 8/393 ไม่เจอ แต่ไม่ใช่ทั้งชุด) ⇒ จอนี้อยู่หลังล็อกอินพนักงานเท่านั้น
 import { useCallback, useEffect, useState } from 'react'
+
+/* 📅 วันที่อัพโหลดแบบ ZORT (ตรวจ4 21 ธ.ค. 2569): ZORT ตั้งชื่อไฟล์ที่อัพโหลดเป็น UUID รุ่น 7 ซึ่ง 48 บิตแรก = เวลาอัพโหลด (มิลลิวินาที)
+   เทียบภาพ ZORT /FileUpload/list (zort-ui/20261219/37.png) ตรงทั้ง 19/19 แถวที่ชื่อเป็น UUID (16 ธ.ค. → 2 พ.ย. 2569)
+   ⇒ อ่านวันที่จากชื่อไฟล์ได้จริง ไม่ใช่เดา · ชื่อไฟล์แบบอื่น (เช่น สลิปเทศบาล.jpg) ไม่มีเวลาในชื่อ = ขึ้น "-" เหมือนเดิม */
+function วันจากชื่อไฟล์(name?: string | null): string | null {
+  const m = /^([0-9a-f]{8})-([0-9a-f]{4})-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\./i.exec(String(name ?? ''))
+  if (!m) return null
+  const ms = parseInt(m[1] + m[2], 16)
+  /* กันชื่อที่บังเอิญรูปเหมือน: ต้องอยู่หลัง 1 ม.ค. 2020 และไม่ล้ำอนาคตเกิน 1 วัน */
+  if (!Number.isFinite(ms) || ms < Date.UTC(2020, 0, 1) || ms > Date.now() + 864e5) return null
+  return new Date(ms).toISOString()
+}
 import Link from 'next/link'
 import { fmtNum } from '@/lib/format'
 import { ลิงก์ใบขาย } from '@/lib/sale-link'
@@ -126,13 +138,13 @@ export default function FilesPage() {
           ['เวลาที่ดึงข้อมูล', thaiTimeCell(เวลา.toISOString())],
           ['ขอบเขตข้อมูล', ขอบเขต],
           ['ความครบถ้วน', coverageText(coverage)],
-          ['หมายเหตุ', 'มีแต่รายชื่อไฟล์ ไม่มีตัวไฟล์ · ชื่อไฟล์อาจมีชื่อคน — ใช้ภายในร้านเท่านั้น · โดย/วันที่อัพโหลด ZORT ไม่ได้บันทึก'],
+          ['หมายเหตุ', 'มีแต่รายชื่อไฟล์ ไม่มีตัวไฟล์ · ชื่อไฟล์อาจมีชื่อคน — ใช้ภายในร้านเท่านั้น · โดย: ZORT ไม่ได้บันทึก · วันที่อัพโหลด อ่านจากชื่อไฟล์ (UUID รุ่น 7) ชื่อแบบอื่นว่าง'],
           [''],
         ],
         /* ประเภท = zortUploadType ของ ZORT (ไม่มี = ว่าง ห้ามเดา) · ชนิดเอกสารที่ไฟล์ผูกอยู่แยกคอลัมน์ */
         header: ['ชื่อไฟล์', 'ประเภท', 'ชนิดไฟล์', 'ชนิดเอกสาร', 'รายการ', 'โดย', 'วันที่อัพโหลด', 'วันที่เก็บเข้าคลัง'],
         rows: all.map((f) => [f.filename ?? null, f.zortUploadType || null, f.zortType || null, ชนิดเอกสาร(f.docType), f.docno ?? null, f.uploadedBy ?? null,
-          f.uploadedAt ? thaiDate(f.uploadedAt) : null, f.archivedAt ? thaiDate(f.archivedAt) : null]),
+          (f.uploadedAt || วันจากชื่อไฟล์(f.filename)) ? thaiDate(f.uploadedAt || วันจากชื่อไฟล์(f.filename)) : null, f.archivedAt ? thaiDate(f.archivedAt) : null]),
       })
       // ตรวจแล้ว: บันทึกการส่งออกล้ม ต้องไม่ทำให้จอบอกว่าส่งออกไม่สำเร็จ — ไฟล์ถึงมือผู้ใช้แล้ว (แบบเดียวกับ ExportButton)
       void fetch('/api/export-log', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ screen: 'รายการไฟล์', scope: ขอบเขต, rows: all.length }) }).catch(() => {})
@@ -256,7 +268,12 @@ export default function FilesPage() {
                     : '—'}
                 </td>
                 <td className={`${TD} text-gray-400 text-[12px]`} title={f.uploadedBy ? undefined : 'ZORT ไม่ได้บันทึก'}>{f.uploadedBy || (เหมือนZORT ? '-' : 'ZORT ไม่ได้บันทึก')}</td>
-                <td className={`${TD} text-gray-400 text-[12px]`} title={f.uploadedAt ? undefined : 'API ของ ZORT ไม่ได้ส่งวันที่อัพโหลดมา'}>{f.uploadedAt ? thaiDate(f.uploadedAt) : เหมือนZORT ? '-' : 'ZORT ไม่ได้บันทึก'}</td>
+                {(() => {
+                  const วัน = f.uploadedAt || วันจากชื่อไฟล์(f.filename)
+                  return <td className={วัน ? `${TD} whitespace-nowrap` : `${TD} text-gray-400 text-[12px]`}
+                    title={f.uploadedAt ? undefined : วัน ? 'อ่านจากชื่อไฟล์ (UUID รุ่น 7 ของ ZORT เก็บเวลาอัพโหลดไว้ในชื่อ)' : 'API ของ ZORT ไม่ได้ส่งวันที่อัพโหลดมา และชื่อไฟล์ไม่มีเวลาในตัว'}>
+                    {วัน ? thaiDate(วัน) : เหมือนZORT ? '-' : 'ZORT ไม่ได้บันทึก'}</td>
+                })()}
                 {โชว์วันเก็บ && <td className={`${TD} whitespace-nowrap`}>{f.archivedAt ? thaiDate(f.archivedAt) : '—'}</td>}
                 {/* 📐 โหมดเหมือน ZORT: เมนู ⋮ ท้ายแถว — มีแค่คัดลอก (คำสั่งอื่นของ ZORT เช่นลบ เขียนกลับไปที่ ZORT ห้ามทำ) */}
                 {เหมือนZORT && (
@@ -291,7 +308,7 @@ export default function FilesPage() {
       {/* 📐 โหมด ZORT: แถบเลขหน้าแบบ ZORT (เลขหน้าซ้าย · N รายการ | จำนวนต่อหน้า) ห่างตาราง 20 — ผังเดียวกับจอรายการอื่นที่ผ่านแล้ว */}
       {เหมือนZORT && !แท็บยังไม่เก็บ && (
         <div className="mt-[17px] mb-[35px]">{/* DOM ZORT 6 ธ.ค.: เลขหน้า y1158 → ท้ายหน้า y1274 (ไม่มีปุ่ม Export ในจอนี้) */}
-          <PageNav ผังZORT offset={data?.offset ?? offset} perPage={ต่อหน้า} rowsOnPage={rows.length}
+          <PageNav ผังZORT ไม่มีคำว่าจำนวน offset={data?.offset ?? offset} perPage={ต่อหน้า} rowsOnPage={rows.length}
             total={total} disabled={สถานะ === 'loading' || แท็บยังไม่เก็บ}
             onGo={(off) => setOffset(off)} onPerPage={(n) => { setOffset(0); setต่อหน้า(n) }} />
         </div>
