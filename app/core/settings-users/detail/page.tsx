@@ -34,7 +34,7 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">ผู้ใช้งาน</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
-        <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
+        <p className="text-[12px] text-amber-800" title={เหตุ}>⚠️ จอนี้แก้ไม่ได้</p>{/* ตรวจ5: ย่อเป็นป้ายสั้น ข้อความเต็มอยู่ใน title */}
         {r.source === 'web' && r.active === false
           ? <span title="ผู้ใช้นี้ถูกปิดใช้งานแล้ว" className="ml-auto -mt-[38px] mb-[11px] inline-flex items-center justify-center w-[159px] h-[42px] rounded-full font-[Kanit,sans-serif] font-medium bg-[#dee2e6] text-white text-[16px] cursor-not-allowed">ถูกระงับแล้ว</span>
           : r.source === 'web'
@@ -53,7 +53,7 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
             : <span className="inline-block text-[12px] text-red-700 bg-red-50 rounded-full px-3 py-0.5">เข้าไม่ได้ — {r.passNote}</span>}
         </div>
         <div className="pl-[170px] mt-[11px]">
-          <button type="button" disabled title={เหตุ} className="w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] opacity-40 cursor-not-allowed">บันทึก</button>
+          <button type="button" disabled title={เหตุ} className="w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
         </div>
         <div className="mt-[22px] max-w-[656px] border-t border-[#e9ecef]" />
         <p className="flex items-center gap-[7px] mt-[22px] mb-[9px] font-[Kanit,sans-serif] text-[20px] font-medium text-[#333333]">
