@@ -165,7 +165,7 @@ export default function ProductImagesPage() {
             </div>
           ) : (
             /* 20 ธ.ค. c1 (ภาพ ZORT z20_apl): ZORT วางการ์ดแบบ float ซ้าย สูงตามเนื้อ ⇒ การ์ดไม่มีรหัส (เตี้ย 333) ทำให้แถวถัดไปเลื่อนไปใต้คอลัมน์ที่สั้น (masonry)
-               การ์ดกว้าง 269 ห่าง 30 (x230/529/828/1126) · แถวห่าง 20 · ใช้ ml ลบที่กล่องแทน mr กันแถบเลื่อนแนวนอน */
+               การ์ดกว้าง 269 ห่าง 30 (x230/529/828/1126) · แถวห่าง 20 · ระยะแถว ZORT 376.5 (y224/600/1331/1707/2084) ⇒ pb 26.5 · ใช้ ml ลบที่กล่องแทน mr กันแถบเลื่อนแนวนอน */
             <div className={`${เหมือนZORT ? 'flow-root -ml-[30px]' : 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5'} ${loading ? 'opacity-60' : ''}`}>
               {rows.map((r) => {
                 const src = r.sku ? pickImage(imgOf(r.sku), r, 256, false) : null
@@ -177,7 +177,7 @@ export default function ProductImagesPage() {
                     href={r.sku ? `/core/stock/${encodeURIComponent(r.sku)}/edit` : '/core/stock'}
                     title={r.sku ? `อัปโหลด/เปลี่ยนรูปที่หน้าแก้ไขสินค้า ${r.sku} — จอนี้ยังไม่รับลากวางไฟล์`
                       : 'สินค้านี้ไม่มีรหัสใน ZORT — เราจึงไม่มีหน้าแก้ไขรูปให้'}
-                    className={`block bg-white rounded p-5 ${เหมือนZORT ? "pb-[26px] float-left w-[269px] ml-[30px] mb-[20px]" : ""} hover:shadow-md transition-shadow`}
+                    className={`block bg-white rounded p-5 ${เหมือนZORT ? "pb-[26.5px] float-left w-[269px] ml-[30px] mb-[20px]" : ""} hover:shadow-md transition-shadow`}
                     style={{ boxShadow: '0 3px 6px rgba(65,101,237,.1)' }}
                   >
                     <span className="grid place-items-center h-[230px] border border-dashed border-[#ced4da] rounded-[3px] overflow-hidden">
@@ -205,7 +205,7 @@ export default function ProductImagesPage() {
             </div>
           )}
 
-          <div className={`flex flex-wrap items-center justify-between gap-3 ${เหมือนZORT ? 'mt-[4px] mr-[15px]' : 'mt-5'}`}>
+          <div className={`flex flex-wrap items-center justify-between gap-3 ${เหมือนZORT ? 'mt-[1.5px] mr-[15px]' : 'mt-5'}`}>
             {/* 21 ธ.ค. c1 วัดพิกัด z20_apl: ZORT แถบเลขหน้าห่างการ์ดล่าง 22px (y2461) ขวาจบตรงการ์ด x1394 · เดิมเรา y2477 ขวา x1409 */}
             {/* 20 ธ.ค. c1 (ภาพ ZORT z20_apl): ZORT ไม่มีบรรทัด แสดง… ⇒ โหมด ZORT ใช้ผังเลขหน้าซ้าย + 'จำนวน N รายการ | จำนวนต่อหน้า' ขวา (PageNav ผังZORT) · คำบอกอัปรูปอยู่ใน title การ์ดแล้ว */}
             {!เหมือนZORT && <span className="text-[12.5px] text-gray-500">
