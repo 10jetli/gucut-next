@@ -126,7 +126,7 @@ export default function LogisticsDetailPage() {
           <div className="bg-white rounded-md p-6 space-y-4">
             {/* 📐 21 ธ.ค. c5 (ภาพ z21_ld): ZORT เปิดการ์ดด้วยแถวโลโก้ขนส่ง (y246-275) แล้วช่องเริ่ม y~300 ⇒ ขึ้นชื่อขนส่งเป็นแถวหัวการ์ดแทนช่อง ส่งโดย ในกริด
                  (ตัวหนังสือ ไม่ใช้โลโก้ของ ZORT/ขนส่ง · การ์ดสูงเท่าเดิม เพราะกริดเหลือ 8 ช่อง = 4 แถว) */}
-            <div className="pt-[5px] h-[40px] font-['Kanit',sans-serif] text-[16px] leading-[24px] font-medium text-[#3e3e3e]">
+            <div className="pt-[5px] h-[37px] font-['Kanit',sans-serif] text-[16px] leading-[24px] font-medium text-[#3e3e3e]">
               {row.carrier || ยังไม่มี('ท่อไม่ได้ส่งชื่อขนส่งมา')}
             </div>
             {/* 📏 ZORT แถวห่าง 52 = ป้าย 18 + ค่า 24 + ช่องว่าง 10 */}
