@@ -36,7 +36,7 @@ export default function AppShell({ children, role }: AppShellProps) {
   if (!role) return <main>{children}</main>
   /* 📐 โหมดเหมือน ZORT: จอแพ็คสินค้า/รับสินค้าของ ZORT เป็นจอเต็ม ไม่มีเมนูข้าง (ภาพ /Pickandpack/Main 29 พ.ย. 2569)
      แถบบนมีแค่โลโก้ (ของเราใช้โลโก้เราเอง กดกลับหน้ารายการขาย) · ปุ่ม ⓘ หมายเหตุยังอยู่ */
-  if (เหมือนZORT && (pathname === '/core/packing/pack' || pathname === '/core/receive')) {
+  if (เหมือนZORT && (pathname === '/core/packing/pack' || pathname === '/core/receive' || pathname === '/core/packing/details')) { // 21 ธ.ค.: ใบแพ็ค ZORT /Pickandpack/Details ก็จอเต็ม (ภาพ z21_ppd)
     return (
       <div className="min-h-screen bg-[#eef1fa]">
         <header className="bg-white h-[50px] flex items-center px-4 md:px-[150px] shadow-sm">
