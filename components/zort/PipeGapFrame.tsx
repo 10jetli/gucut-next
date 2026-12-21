@@ -11,8 +11,10 @@ import Card from '@/components/ui/Card'
 import { pipeText } from '@/components/ui/PipeNote'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
-export default function PipeGapFrame({ หัว, คอลัมน์, เหตุ, คำขอ, ในการ์ด = false }: {
+export default function PipeGapFrame({ หัว, คอลัมน์, เหตุ, คำขอ, ในการ์ด = false, หัวคลาส, ขีดคลาส }: {
   หัว: string; คอลัมน์: string; เหตุ: string; คำขอ: string
+  /** โหมดเหมือน ZORT: แทนคลาสของหัว / ขีด "-" ได้ (ไม่ใส่ = แบบเดิม) · 21 ธ.ค. 2569 /Logistics/Details การ์ดขวาของ ZORT ตัวเล็กกว่า */
+  หัวคลาส?: string; ขีดคลาส?: string
   /** โหมดเหมือน ZORT: อยู่ในการ์ดขาวที่มีช่องในอยู่แล้ว ⇒ ไม่ห่อ Card ซ้ำ (ช่องในซ้อนสองชั้น ดันหัวเข้าไป ~31 จาก ZORT · /Logistics/Details 21 ต.ค. 2569) */
   ในการ์ด?: boolean
 }) {
@@ -22,8 +24,8 @@ export default function PipeGapFrame({ หัว, คอลัมน์, เห�
     const ห่อ = ({ children }: { children: React.ReactNode }) => ในการ์ด ? <div>{children}</div> : <Card>{children}</Card>
     return (
       <ห่อ>
-        <p className="font-['Kanit',sans-serif] text-[14px] font-medium text-[#3e3e3e]">{หัว}</p>
-        <p className="font-['Boon',sans-serif] text-[16px] text-[#3e3e3e] mt-1">-</p>
+        <p className={หัวคลาส ?? "font-['Kanit',sans-serif] text-[14px] font-medium text-[#3e3e3e]"}>{หัว}</p>
+        <p className={ขีดคลาส ?? "font-['Boon',sans-serif] text-[16px] text-[#3e3e3e] mt-1"}>-</p>
         <details className="mt-1 text-[11.5px]">
           <summary className="cursor-pointer select-none text-amber-800">⚠️ ยังเติมส่วนนี้ไม่ได้ — ต้องขอฝั่งท่อ <span className="text-gray-400">(กดเพื่ออ่าน)</span></summary>
           <div className="mt-1 leading-relaxed">
