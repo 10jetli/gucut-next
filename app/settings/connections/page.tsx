@@ -261,7 +261,11 @@ export default function ConnectionsRegistryPage() {
                 {' | '}
                 <Link href="/core/soon/spread-setting" className={`${เหมือนZORT ? "text-[#337ab7]" : "text-blue-600"} hover:underline`}>ตั้งค่าการกระจายสินค้า</Link>
                 {' | '}
-                <Link href="/settings/connections/health" className={`${เหมือนZORT ? "text-[#337ab7]" : "text-blue-600"} hover:underline`}>ตรวจสุขภาพการเชื่อมต่อ</Link>
+                {/* t5 21 ธ.ค.: ZORT im_z690 หัวจอ = "จำนวน N รายการ | ตั้งค่าการกระจายสินค้า | API Reference" ⇒ โหมด ZORT ลิงก์ที่ 3 ไปจอ API Reference (มีแล้ว /settings/connections/api)
+                    ตรวจสุขภาพการเชื่อมต่อ ยังเข้าได้จากเมนู + ลิงก์ในมุมมองเต็ม (กด ⓘ / ⋮) */}
+                {เหมือนZORT
+                  ? <Link href="/settings/connections/api" className="text-[#337ab7] hover:underline">API Reference</Link>
+                  : <Link href="/settings/connections/health" className="text-blue-600 hover:underline">ตรวจสุขภาพการเชื่อมต่อ</Link>}
               </>
             )
             : 'กำลังตรวจ…'
@@ -275,6 +279,7 @@ export default function ConnectionsRegistryPage() {
               </button>
             )}
             {(แสดงเต็ม || !data) && <BtnGhost onClick={load} disabled={loading}>{loading ? 'กำลังตรวจ…' : 'ตรวจอีกครั้ง'}</BtnGhost>}
+            {เหมือนZORT && แสดงเต็ม && <Link href="/settings/connections/health" className="mr-2 text-[13px] text-[#337ab7] hover:underline">ตรวจสุขภาพการเชื่อมต่อ</Link>}
             <ZortPopupLink คีย์="connection" href="/core/soon/connection-add">เพิ่มการเชื่อมต่อ</ZortPopupLink>
           </>
         }

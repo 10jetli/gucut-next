@@ -26,8 +26,8 @@ export default function PeakSettings() {
       <Link href="/settings/connections/detail?group=accounting&name=PEAK" className="inline-flex items-center gap-[6px] text-[14px] text-[#337ab7] hover:underline"><span>‹</span><span>กลับ</span></Link>
       <div className="flex flex-wrap items-center gap-x-4 mt-[2px] -mb-[1px]">
         <h1 className="text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">ตั้งค่า PEAK</h1>
-        {/* เห็นเสมอ: เหตุที่ไม่มีตัวเลือกถูกเลือก */}
-        <p className="text-[12px] text-amber-800">⚠️ {เหตุ} · <span className="text-gray-600">ไม่มีตัวเลือกถูกเลือก = ไม่รู้ค่าที่ตั้งไว้ (ไม่ใช่ว่าไม่ได้ตั้ง)</span></p>
+        {/* เห็นเสมอ: เหตุที่ไม่มีตัวเลือกถูกเลือก · ตรวจ5: ย่อเหลือป้ายสั้นแบบหน้า DetailPermissionMessenger — ข้อความเต็มอยู่ใน title */}
+        <p className="text-[12px] text-amber-800" title={`${เหตุ} · ไม่มีตัวเลือกถูกเลือก = ไม่รู้ค่าที่ตั้งไว้ (ไม่ใช่ว่าไม่ได้ตั้ง)`}>⚠️ ค่าอยู่ที่ ZORT</p>
       </div>
       <div className="mt-[25px] bg-white rounded-[6px]">
         <div className="flex gap-[34px] px-[17px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">

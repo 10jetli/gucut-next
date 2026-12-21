@@ -31,6 +31,7 @@ function เนื้อ() {
   const กลุ่ม = sp.get('group') ?? ''
   const [c, setC] = useState<Conn | null | undefined>(undefined)
   const [ผิด, setผิด] = useState('')
+  const [แท็บบัญชี, setแท็บบัญชี] = useState('ทั่วไป')
   useEffect(() => {
     let dead = false
     setC(undefined); setผิด('') /* ตรวจ 01:33 P3: เปลี่ยนรายการแล้วล้างของเก่าก่อน */
@@ -123,7 +124,7 @@ function เนื้อ() {
         {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}
         <div className="mt-[13px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">({Zn})</div>{/* 11 ธ.ค. สไตล์สด ZORT /Integration/Edit: แถบชื่อ Kanit 20/500 · หมายเหตุ Boon 16/400 #ff8181 · หัวข้อ Kanit 30/500 */}
         {/* 20 ธ.ค. พิกัดภาพ ZORT 20261206/ie.png ↔ ของจริง obot/live/ie.png: แถบชื่อ ZORT 129–175 (เรา 127) · หมายเหตุ ZORT 196–249 สูง 53 (เรา 195–251 สูง 56) · หัวข้อคงที่ */}
-        <p className="mt-[21px] rounded-[6px] bg-[#fff4e5] px-[20px] pt-[15px] pb-[14px] leading-[24px] text-[16px] text-[#ff8181]">หมายเหตุ : —</p>
+        <p className="mt-[21px] rounded-[6px] bg-[#fff4e5] px-[20px] pt-[15px] pb-[14px] leading-[24px] text-[16px] text-[#ff8181]">{/* t5 21 ธ.ค.: ข้อความคงที่ของ ZORT z20_ie (กฎจับคู่ SKU ไม่ใช่ค่าที่ตั้ง) · เจ้าอื่นยังไม่มีภาพ ⇒ — */}{ชื่อ === 'TikTok Shop' ? '*SKU ของสินค้าที่ Tiktok Shop ต้องเหมือนรหัสสินค้าใน ZORT' : 'หมายเหตุ : —'}</p>
         <p className="mt-[21px] font-['Kanit',sans-serif] text-[30px] leading-[30px] font-medium text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
         <div className="relative mt-[28px] bg-white rounded-[6px] px-[31px] pt-[21px] pb-[22px] min-h-[363px]">{/* ช่องภาพประกอบด้านขวาแบบ ZORT (400×250 ฟ้าอ่อน · ไม่ใช้ภาพของ ZORT) */}<div aria-hidden className="hidden xl:block absolute left-[598px] top-[21px] w-[400px] h-[250px] bg-[#ebf6ff]" />{หัวการ์ด('รายการสินค้าอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดสินค้า, 'p')}</div></div>
         <div className="mt-[20px] bg-white rounded-[6px] px-[31px] pt-[22px] pb-[34px] min-h-[1441px]">{หัวการ์ด('รายการขายอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดขาย, 's')}</div></div>
@@ -153,7 +154,7 @@ function เนื้อ() {
           <select disabled title={เหตุ} className="mt-[17px] w-[200px] h-[40px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#868e96] cursor-not-allowed"><option>—</option></select>
           <p className="mt-[25px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">กำหนดผู้ใช้งาน</p>
           <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>—</p>
-          <p className="mt-[6px] text-[12px] text-amber-800">⚠️ {เหตุ} — แก้ที่ ZORT</p>
+          <p className="mt-[6px] text-[12px] text-amber-800" title={`${เหตุ} — แก้ที่ ZORT`}>⚠️ ค่าอยู่ที่ ZORT</p>{/* ตรวจ5: ย่อป้ายแบบหน้า DetailPermissionMessenger */}
         </div>
         <button type="button" disabled title={เหตุ} className="mt-[20px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
         {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
@@ -233,15 +234,17 @@ function เนื้อ() {
         </div>
         <div className="mt-[25px] bg-white rounded-[6px]">
           <div className="flex gap-[2px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">
-            <span className="px-[16px] pb-[10px] border-b-[3px] border-[#4165ed] text-[#4165ed] -mb-px">ทั่วไป</span>
-            {['ใบเสร็จรับเงินและรายจ่าย', 'ใบแจ้งหนี้และบันทึกรายจ่าย', 'รายการถูก Masking ข้อมูล', 'การส่งข้อมูล'].map((t) => (
-              <span key={t} title={เหตุ} className="px-[16px] pb-[12px] text-[#adb5bd] cursor-not-allowed">{t}</span>
+            {/* ตรวจ5: แท็บสลับได้แบบหน้าแก้ไข PEAK (85) — แท็บอื่นแสดงข้อความว่าง ไม่เขียนอะไร */}
+            {['ทั่วไป', 'ใบเสร็จรับเงินและรายจ่าย', 'ใบแจ้งหนี้และบันทึกรายจ่าย', 'รายการถูก Masking ข้อมูล', 'การส่งข้อมูล'].map((t) => (
+              <button key={t} type="button" onClick={() => setแท็บบัญชี(t)}
+                className={แท็บบัญชี === t ? 'px-[16px] pb-[10px] border-b-[3px] border-[#4165ed] text-[#4165ed] -mb-px' : 'px-[16px] pb-[12px] text-[#adb5bd] hover:text-[#495057]'}>{t}</button>
             ))}
           </div>
+          {แท็บบัญชี !== 'ทั่วไป' ? <p className="px-[20px] py-10 text-[13px] text-[#868e96]">แท็บ{แท็บบัญชี}ของ ZORT — — ({เหตุ})</p> :
           <div className="px-[20px] pt-[16px] pb-[22px] space-y-[32px]">
             {กลุ่มตัวเลือก('การอัพเดทข้อมูลเอกสารอัตโนมัติ', ['ไม่มีการอัพเดท', `อัพเดทข้อมูลรายวันไป ${ป้ายชื่อ}`, `อัพเดทข้อมูลรายเดือนไป ${ป้ายชื่อ}`, `อัพเดทข้อมูลรายชั่วโมงไป ${ป้ายชื่อ}`])}
             {กลุ่มตัวเลือก('กำหนดหมายเลขรายการโดย', ['ZORT', ป้ายชื่อ])}
-          </div>
+          </div>}
         </div>
         {c && (
           <div className="zort-note mt-[20px] bg-white rounded-[6px] px-[20px] py-[14px] text-[13px] text-[#3e3e3e]">
@@ -266,7 +269,8 @@ function เนื้อ() {
       {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
       {/* 9 ธ.ค. ภาพคู่ 12:42: แถบชื่อ ZORT ลงกว่า 11 ตัว 18 · แถบหมายเหตุสูง 54 ตัว 15 · ระยะห่างการ์ด 21 */}
       <div className="mt-[27px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center text-[18px] font-semibold text-[#3e3e3e]">({ป้ายชื่อ})</div>
-      <p className="mt-[19px] rounded-[6px] bg-[#fff4e5] px-[20px] py-[16px] text-[15px] text-[#e8590c]">หมายเหตุ : —</p>
+      {/* t5 21 ธ.ค.: ZORT id_z แถบหมายเหตุ = ข้อความคงที่ "*หมายเหตุ : SKU ของสินค้าที่ Tiktok Shop ต้องเหมือนรหัสสินค้าใน ZORT" สีชมพูเดียวกับจอแก้ไข · เจ้าอื่นยังไม่มีภาพ ⇒ — */}
+      <p className="mt-[19px] rounded-[6px] bg-[#fff4e5] px-[20px] py-[16px] text-[16px] leading-[22px] text-[#ff8181]">{ชื่อ === 'TikTok Shop' ? '*หมายเหตุ : SKU ของสินค้าที่ Tiktok Shop ต้องเหมือนรหัสสินค้าใน ZORT' : 'หมายเหตุ : —'}</p>
       <div className="mt-[21px] grid lg:grid-cols-2 gap-x-[20px] gap-y-[30px]">
         {การ์ด.map((t) => (
           <div key={t} className="bg-white rounded-[6px] px-[20px] pt-[18px] pb-[52px]">{/* ZORT การ์ดสูง 210 */}

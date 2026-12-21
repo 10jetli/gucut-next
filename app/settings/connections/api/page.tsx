@@ -78,21 +78,21 @@ export default function ApiReference() {
     <div className="pt-[20px] pl-[9px] pr-[24px] pb-[58px]">{/* วัด3 r8: พื้นที่เนื้อหาเริ่ม x206 ⇒ ซ้าย 9 = การ์ด x215 · ขวา 24 = 1410 · หัวจอเยื้องเข้าอีก 15 (x230 ถึง 1395) · pb 58 ⇒ ท้ายจอ (footer) ลงที่เดียวกับ ZORT y930 */}
       <div className="flex items-start justify-between pl-[15px] pr-[15px]">
         <div>
-          <Link href="/settings/connections" className="inline-flex items-center gap-[6px] text-[14px] text-[#337ab7] hover:underline"><span>‹</span><span>ย้อนกลับ</span></Link>
+          <Link href="/settings/connections" className="inline-flex items-center gap-[6px] text-[16px] leading-[20px] text-[#337ab7] hover:underline"><span>‹</span><span>การเชื่อมต่อ</span></Link>
           <h1 className="-mt-[4px] -mb-[1px] text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">API Reference</h1>
         </div>
         <div className="flex gap-[8px] pt-[4px]">{/* แคปซูล 993-1157 · 1165-1395 · สูง 42 */}
           {[['API Document', 165], ['Download Postman File', 230]].map(([t, w]) => (
             <button key={t} type="button" disabled title="เอกสาร/ไฟล์ Postman เปิดจาก ZORT — จอนี้ไม่ดาวน์โหลดอะไร" style={{ width: w as number }}
-              className="h-[42px] rounded-full border border-[#adb5bd] bg-[#f1f3f5] text-[14px] text-[#868e96] opacity-50 cursor-not-allowed">{t}</button>
+              className="h-[42px] rounded-full border border-[#adb5bd] bg-[#f1f3f5] text-[16px] text-[#868e96] cursor-not-allowed">{t}</button>
           ))}
         </div>
       </div>
       <div className="mt-[22px] bg-white">{/* มุมเหลี่ยม ไม่มีขอบ ตาม ZORT */}
-        <div role="tablist" className="flex gap-[6px] h-[47px] items-stretch">
+        <div role="tablist" className="flex gap-[4px] h-[47px] items-stretch">
           {แท็บ.map((t) => (
             <button key={t} type="button" role="tab" aria-selected={เปิด === t} onClick={() => setเปิด(t)}
-              className={`px-[17px] text-[14px] border-b-[3px] ${เปิด === t ? 'border-[#4165ed] text-[#4165ed]' : 'border-transparent text-[#adb5bd]'}`}>{t}</button>
+              className={`px-[16px] pt-[5px] text-[15.5px] border-b-[3px] ${เปิด === t ? 'border-[#4165ed] text-[#4165ed]' : 'border-transparent text-[#adb5bd]'}`}>{t}</button>
           ))}
         </div>
         {เปิด !== 'ทั่วไป' ? (
@@ -133,8 +133,7 @@ export default function ApiReference() {
             ))}
             {/* API Log 1336-1389 y799-812 — ไม่มีหน้า log ฝั่งเรา ⇒ ข้อความสีลิงก์ ไม่พาไปไหน */}
             <div className="mt-[34px] -mr-[19px] flex justify-end">
-              <span title="บันทึกการเรียก API ดูที่ ZORT" className="inline-flex items-center gap-[2px] h-[20px] text-[14px] text-[#337ab7] underline cursor-not-allowed">API Log
-                <svg aria-hidden width="7" height="5" viewBox="0 0 7 5" fill="currentColor"><path d="M0 0h7L3.5 5z" /></svg>
+              <span title="บันทึกการเรียก API ดูที่ ZORT" className="inline-flex items-center gap-[2px] h-[20px] text-[16px] text-[#337ab7] underline cursor-not-allowed">API Log
               </span>
             </div>
           </div>
