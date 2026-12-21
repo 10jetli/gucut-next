@@ -195,6 +195,7 @@ export default function ProductDetailPage() {
   const [chartLoading, setChartLoading] = useState(false)
   const [chartErr, setChartErr] = useState('')
   const [chartMode, setChartMode] = useState<'amount' | 'qty'>('amount')
+  const [chartถอย, setChartถอย] = useState(0) // โหมด ZORT: ลูกศร ‹ › ใต้กราฟ เลื่อนทีละเดือน (0 = 4 เดือนล่าสุด)
   const [inBundles, setInBundles] = useState<MemberResp | null>(null)
   /* แผนที่ป้ายของช่อง src — ท่อส่งมาที่เดียวในคำตอบ (ไม่ติดไปทุกแถว) ⇒ เก็บไว้ส่งให้ชิ้นส่วน
      ⚠️ ท่อรุ่นก่อนไม่ส่ง ⇒ null แล้วชิ้นส่วนจะตกไปใช้ srcNote ของแถว หรือขึ้นค่าดิบ */
@@ -741,7 +742,15 @@ export default function ProductDetailPage() {
                   {เหมือนZORT && (
                     <div className="md:-ml-[10px] md:pr-0 pt-[40px] -mb-[2px] [&>div>p:last-child]:relative [&>div>p:last-child]:top-[3px] [&>div>div:nth-last-child(2)]:relative [&>div>div:nth-last-child(2)]:top-px [&>div>p:first-child>span]:!w-[24px] [&>div>p:first-child>span]:!h-[12px] [&>div>p:first-child]:!gap-[5px] [&>div>p:first-child]:relative [&>div>p:first-child]:-top-[8px] [&_p]:[font-family:Arial,sans-serif] [&_p]:text-[12px] [&_span]:[font-family:Arial,sans-serif] [&_span]:text-[12px]">{/* ZORT 18 ธ.ค.: ป้ายสีต่ำกว่าหัว ~76 · พื้นที่แท่ง 184 · เลขทุกเส้น */}
                       <ZortBarChart legend={row?.name || sku} สูง={184} เลขทุกเส้น ศูนย์แกนลบ
-                        points={chart.slice(-4).map((p) => ({ label: p.label.replace(/\/(\d{2})$/, (_m, y) => `/25${y}`), value: chartMode === 'amount' ? p.amount : p.qty }))} />
+                        points={chart.slice(Math.max(0, chart.length - 4 - chartถอย), chart.length - chartถอย).map((p) => ({ label: p.label.replace(/\/(\d{2})$/, (_m, y) => `/25${y}`), value: chartMode === 'amount' ? p.amount : p.qty }))} />
+                    </div>
+                  )}
+                  {เหมือนZORT && (
+                    <div className="flex items-center gap-[12px] mt-[10px]">{/* ZORT: ลูกศร ‹ › ใต้กราฟ ซ้าย = ย้อนเดือน · มีแค่ 12 เดือนที่เรามี */}
+                      <button type="button" aria-label="เดือนก่อนหน้า" disabled={chartถอย >= chart.length - 4} onClick={() => setChartถอย((v) => v + 1)}
+                        className="w-[36px] h-[32px] grid place-items-center rounded-[4px] text-[#3e3e3e] hover:bg-[#f1f3f9] disabled:opacity-30"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg></button>
+                      <button type="button" aria-label="เดือนถัดไป" disabled={chartถอย <= 0} onClick={() => setChartถอย((v) => v - 1)}
+                        className="w-[24px] h-[32px] grid place-items-center rounded-[4px] text-[#3e3e3e] hover:bg-[#f1f3f9] disabled:opacity-30"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg></button>
                     </div>
                   )}
                   <div className={เหมือนZORT ? 'zort-note' : undefined}><SalesBars points={chart} mode={chartMode} /></div>
@@ -1015,7 +1024,7 @@ export default function ProductDetailPage() {
             {เหมือนZORT && (
               <div className="flex flex-wrap items-center gap-2 px-5 pt-[20px] pb-[23px]">{/* ZORT: กล่องเลขหน้า ซ้าย · ปุ่ม Download Excel + Export Stock Card ขวา (Kanit 12 สูง 28) */}
                 <span className={`${แถวที่เห็น.length === 0 ? 'invisible' : ''} mr-auto inline-grid place-items-center w-[28px] h-[28px] rounded border border-[#ced4da] bg-[#e9ecef] text-[12px] text-[#3e3e3e]`}>1</span>
-                <button type="button" disabled={แถวที่เห็น.length === 0}
+                <button type="button" disabled={!เหมือนZORT && แถวที่เห็น.length === 0}
                   onClick={() => downloadCsv({
                     filename: exportFilename(`ความเคลื่อนไหว-${sku}`, card?.kinds?.find((k) => k.key === cardKind)?.label),
                     preamble: [[`ความเคลื่อนไหว ${sku}`], [card?.coverage ?? '']],
