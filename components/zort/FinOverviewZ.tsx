@@ -14,12 +14,13 @@ import { ฝั่งที่ติดจาก } from '@/lib/upstream-state'
 
 const เดือนไทย = (ym: string) => `${['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][Number(ym.slice(5, 7))] ?? ym}/${Number(ym.slice(0, 4)) + 543}`
 const วันไทย = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
-/** เดือนปัจจุบัน + ย้อน 3 เดือน (ภาพ ZORT: ก.ย.–ธ.ค.) */
-function ช่วงเดือน() {
+/** เดือนปัจจุบัน + ย้อน 3 เดือน (ภาพ ZORT: ก.ย.–ธ.ค.) · ถอย = จำนวนเดือนที่กด ‹ (ZORT เลื่อนทีละ 1 เดือน · ส้มกดดู 21 ธ.ค.) */
+function ช่วงเดือน(ถอย = 0) {
   const today = วันไทย(); const y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7))
   const เดือน: string[] = []
-  for (let k = 3; k >= 0; k--) { const d = new Date(Date.UTC(y, m - 1 - k, 1)); เดือน.push(d.toISOString().slice(0, 7)) }
-  return { from: `${เดือน[0]}-01`, to: today, เดือน }
+  for (let k = 3; k >= 0; k--) { const d = new Date(Date.UTC(y, m - 1 - k - ถอย, 1)); เดือน.push(d.toISOString().slice(0, 7)) }
+  const สิ้น = new Date(Date.UTC(y, m - ถอย, 0)).toISOString().slice(0, 10) /* วันสุดท้ายของเดือนท้ายช่วง */
+  return { from: `${เดือน[0]}-01`, to: ถอย === 0 ? today : สิ้น, เดือน }
 }
 type ผล = { ค่า: Record<string, number> } | { เหตุ: string }
 const วันที่ของแถว = (r: Record<string, unknown>) => {
@@ -51,13 +52,15 @@ async function ถาม(ชุด: 'incomes' | 'expenses', from: string, to: st
 }
 
 export default function FinOverviewZ() {
-  const { from, to, เดือน } = useMemo(ช่วงเดือน, [])
+  const [ถอย, setถอย] = useState(0)
+  const { from, to, เดือน } = useMemo(() => ช่วงเดือน(ถอย), [ถอย])
   const [รับ, setรับ] = useState<ผล | null>(null)
   const [จ่าย, setจ่าย] = useState<ผล | null>(null)
   /* ปุ่มล่างซ้ายของ ZORT: กราฟเส้น / กราฟแท่ง (ตรวจ4 21 ธ.ค. — เดิมปุ่มแท่งปิด) · ข้อมูลชุดเดียวกัน แค่วาดต่างแบบ */
   const [แบบ, setแบบ] = useState<'เส้น' | 'แท่ง'>('เส้น')
   useEffect(() => {
     let dead = false
+    setรับ(null); setจ่าย(null)
     ถาม('incomes', from, to).then((x) => { if (!dead) setรับ(x) })
     ถาม('expenses', from, to).then((x) => { if (!dead) setจ่าย(x) })
     return () => { dead = true }
@@ -91,6 +94,9 @@ export default function FinOverviewZ() {
           <ZortCardTitle รูป="↗">รายได้อื่น รายจ่ายอื่น</ZortCardTitle>
           <select className="text-[14px] border border-[#adb5bd] rounded px-3 h-[40px] bg-white text-[#3e3e3e] w-[188px]" defaultValue="all" aria-label="ชุดกราฟ">
             <option value="all">รายได้อื่น รายจ่ายอื่น</option>
+            {/* ตัวเลือกครบตาม <select> ของ ZORT (ส้มอ่าน 21 ธ.ค.) · สองตัวหลังต้องรู้ชื่อช่องหมวดหมู่ของรายการ — ร้านยังไม่มีรายการให้ตรวจ ⇒ ปิดไว้ ไม่เดา */}
+            <option value="income-cat" disabled>รายได้อื่นแบ่งตามหมวดหมู่</option>
+            <option value="expense-cat" disabled>รายจ่ายอื่นแบ่งตามหมวดหมู่</option>
           </select>
         </div>
         {!รับ || !จ่าย ? (
@@ -131,7 +137,10 @@ export default function FinOverviewZ() {
             <button type="button" onClick={() => setแบบ('เส้น')} aria-pressed={แบบ === 'เส้น'} className={`w-7 h-7 grid place-items-center ${แบบ === 'เส้น' ? '' : 'opacity-40'}`} title="กราฟเส้น"><ไอคอนZ k="↗" size={16} color="#4165ed" /></button>
             <button type="button" onClick={() => setแบบ('แท่ง')} aria-pressed={แบบ === 'แท่ง'} className={`w-7 h-7 grid place-items-center ${แบบ === 'แท่ง' ? '' : 'opacity-40'}`} title="กราฟแท่ง"><ไอคอนZ k="▥" size={16} color="#4165ed" /></button>
           </div>
-          <div className="flex gap-3 text-[13px] text-gray-300" title="เลื่อนช่วงเดือน — ยังไม่มีในจอนี้ (แสดงเดือนนี้ + ย้อน 3 เดือน)"><span>‹</span><span>›</span></div>
+          <div className="flex gap-1 text-[18px] leading-none">{/* ZORT: ‹ เลื่อนย้อน 1 เดือน · › จางเมื่ออยู่เดือนล่าสุด */}
+            <button type="button" onClick={() => setถอย((v) => v + 1)} className="w-7 h-7 grid place-items-center rounded-[6px] text-[#868e96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b9c7f9]" aria-label="เดือนก่อนหน้า">‹</button>
+            <button type="button" onClick={() => setถอย((v) => Math.max(0, v - 1))} disabled={ถอย === 0} className="w-7 h-7 grid place-items-center rounded-[6px] text-[#868e96] disabled:text-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b9c7f9]" aria-label="เดือนถัดไป">›</button>
+          </div>
         </div>
       </section>
     </div>
