@@ -25,6 +25,7 @@ import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox from '@/components/ui/ErrorBox'
 import { TH_NO, Pill, toneOfStatus, TH, THR, TD, TDR, TD_NO, ZORT_BLUE, thaiDate, RowMenu, PILL_ZORT_CLASS , ZORT_ICON_BG, ลูกศรลง } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
+import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 
 interface Order {
@@ -148,9 +149,9 @@ function Field({ label, value, muted }: { label: string; value: React.ReactNode;
    · ป้ายหัว Boon 14 w500 #868e96 · ค่าที่เป็นสถานะ = ป้ายใหญ่สูง 32 · ค่าที่ไม่ใช่สถานะ (ขนส่ง) = Kanit 20 #3e3e3e */
 /* สัญลักษณ์ในวง: ไอคอนเส้นวาดเองจาก ZortIcon (รับกุญแจ 💳 📦 🚚 ตรง ๆ) */
 function StatusCard({ icon, label, value, tone }: {
-  icon: string; label: string; value: React.ReactNode; tone?: 'green' | 'orange' | 'gray'
+  icon: string; label: string; value: React.ReactNode; tone?: 'green' | 'orange' | 'red' | 'gray'
 }) {
-  const color = tone === 'green' ? 'text-emerald-600' : tone === 'orange' ? 'text-orange-500' : 'text-gray-800'
+  const color = tone === 'green' ? 'text-emerald-600' : tone === 'orange' ? 'text-orange-500' : tone === 'red' ? 'text-red-600' : 'text-gray-800'
   if (เหมือนZORT) return (
     <div className="bg-white rounded-[6px] px-5 py-[17.5px] flex items-center gap-3">{/* ภาพ ZORT 5 ธ.ค.: การ์ดสถานะสูง 93 */}
       <span aria-hidden className="w-12 h-12 rounded-full grid place-items-center text-[22px] font-semibold shrink-0"
@@ -184,6 +185,14 @@ function DetailInner() {
   const [order, setOrder] = useState<Order | null>(null)
   const [items, setItems] = useState<Item[]>([])
   const [nav, setNav] = useState<{ prev?: Order; next?: Order; total: number | null } | null>(null)
+  /* 🏬 ชื่อคลังแทนรหัสดิบ (`NEW` ⇒ `โกดัง`) — ภาพ ZORT sd_z การ์ดโอน "คลัง/สาขา โกดัง" · ตัวแปลงเดียวกับ /Buy/Details
+     อ่านไม่ได้ ⇒ คงรหัสเดิม (title บอกว่าเป็นรหัส) */
+  const [ชื่อคลัง, setชื่อคลัง] = useState<{ names: Record<string, string>; อ่านไม่ได้: boolean } | null>(null)
+  useEffect(() => {
+    fetch('/api/web/core?list=warehouses').then((r) => r.json()).catch(() => null)
+      .then((j) => setชื่อคลัง(ชื่อคลังจากคำตอบ(j)))
+  }, [])
+  const คลังของใบ = (c?: string | null) => (c && ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[c]) ? ชื่อคลัง.names[c] : (c || '—')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -409,7 +418,7 @@ function DetailInner() {
             <StatusCard
               icon="💳" label="สถานะการชำระเงิน"
               value={payTh(order.pay_status)}
-              tone={order.pay_status === 'Paid' ? 'green' : order.pay_status ? 'orange' : 'gray'}
+              tone={order.pay_status === 'Paid' ? 'green' : order.pay_status ? (toneOfStatus(payTh(order.pay_status)) === 'red' ? 'red' : 'orange') : 'gray'}
             />
             {/* 🔴 **แก้ทั้งป้ายและค่า 16 ก.ย. 2569 — เดิมทั้งสองอย่างไม่ตรงกับ ZORT**
                 ① ป้าย: ไปกดอ่านจอ ZORT จริงแล้ว การ์ดใบกลางของเขาชื่อ **"สถานะการโอนสินค้า"**
@@ -424,7 +433,7 @@ function DetailInner() {
             <StatusCard
               icon="📦" label="สถานะการโอนสินค้า"
               value={transferTh(order.status)}
-              tone={order.status === 'Success' ? 'green' : order.status ? 'orange' : 'gray'}
+              tone={order.status === 'Success' ? 'green' : order.status ? (toneOfStatus(transferTh(order.status)) === 'red' ? 'red' : 'orange') : 'gray'}
             />
             <StatusCard
               icon="🚚" label="การจัดส่งสินค้า"
@@ -487,7 +496,7 @@ function DetailInner() {
 
           {/* การ์ดสินค้า */}
           <Card title="สินค้า" icon="📦" className={เหมือนZORT ? 'min-h-[491px]' : ''}>{/* ภาพ ZORT 5 ธ.ค.: การ์ดสินค้าสูง 491 (ใบ 4 บรรทัด) */}
-            <div className={`overflow-x-auto ${เหมือนZORT ? 'mt-[11px]' : ''}`}>{/* 20 ธ.ค. c3 พิกัดการ์ดสินค้า sd_z: หัวตารางเริ่ม 63 จากขอบการ์ด (ข้อความหัว 75) · ของเรา 56 (ข้อความ 68) ⇒ ลง 7 · mt ชน mb-1 (4) ของหัวการ์ด margin ยุบรวม ⇒ ต้อง 11 จึงลงจริง 7 (วัด1 round52 ได้แค่ 3) */}
+            <div className={`overflow-x-auto ${เหมือนZORT ? 'mt-[11px] mx-5' : ''}`}>{/* 21 ธ.ค. t1 sd_z: ตาราง ZORT x250–1375 ในการ์ด 230–1394 = เยื้อง 20 ทั้งสองข้าง (ของเราชิดขอบการ์ด) */}{/* 20 ธ.ค. c3 พิกัดการ์ดสินค้า sd_z: หัวตารางเริ่ม 63 จากขอบการ์ด (ข้อความหัว 75) · ของเรา 56 (ข้อความ 68) ⇒ ลง 7 · mt ชน mb-1 (4) ของหัวการ์ด margin ยุบรวม ⇒ ต้อง 11 จึงลงจริง 7 (วัด1 round52 ได้แค่ 3) */}
               {/* 📐 โหมด ZORT (ภาพ /Sell/Details 5 ธ.ค.): ZORT มี 7 คอลัมน์ · ต้นทุนบรรทัด/กำไร เป็นของเรา ⇒ อยู่หลังปุ่ม ⓘ (ไม่ลบ) */}
               <table className={`w-full min-w-[720px] ${เหมือนZORT ? 'zort-note-cols8' : ''}`}>
                 <thead className={เหมือนZORT ? 'bg-[#e8ecef]' : 'border-b border-gray-200'}>{/* 20 ธ.ค. c3 sd_z: หัวตารางพื้นเทา #e8ecef แถบ 63–107 ไม่มีเส้นใต้ */}
@@ -514,7 +523,7 @@ function DetailInner() {
                   {items.map((it, i) => (
                     <tr key={it.line} className={เหมือนZORT ? '[&>td]:h-[66px] even:bg-[#f8f9fa]' : 'border-b border-gray-100 last:border-0'}>{/* 20 ธ.ค. c3 ผังก่อนข้อมูล: แถวสินค้า ZORT sd_z ห่างกัน 66 (ของเรา 37) · ไม่ใส่รูปสินค้า (d63a9714 แย่ลง) */}
                       <td className={TD_NO}>{i + 1}</td>
-                      <td className={`${TD} whitespace-nowrap`}>{it.sku || '—'}</td>
+                      <td className={`${TD} whitespace-nowrap`}>{เหมือนZORT && it.sku ? <Link href={`/core/stock/${encodeURIComponent(it.sku)}`} className="text-[#337ab7] hover:underline">{it.sku}</Link> : (it.sku || '—')}</td>{/* 21 ธ.ค. t1 sd_z: รหัสในตาราง ZORT เป็นลิงก์สีฟ้า */}
                       <td className={TD}>
                         {/* รายการในใบขายกดไปดูสินค้าได้ — ปลายทางมีจริงแล้ว */}
                         {it.sku
@@ -538,7 +547,7 @@ function DetailInner() {
                           ? <span className="text-gray-300" title="ท่อยังไม่ส่งช่องนี้มา">—</span>
                           : it.discount === null
                             ? <span className="text-gray-400" title="แถวนี้ซิงก์มาก่อนมีช่องนี้">ไม่รู้</span>
-                            : <span className="text-gray-800">{fmtMoney(Number(it.discount))}</span>}
+                            : เหมือนZORT && Number(it.discount) === 0 ? <span className="text-gray-800" title="ส่วนลด 0 — ZORT เขียนเป็น -">-</span> : <span className="text-gray-800">{fmtMoney(Number(it.discount))}</span>}
                       </td>
                       <td className={TDR}>{fmtMoney(it.amount)}</td>
                       {/* ── ต้นทุนบรรทัด + กำไร ── ตรรกะอยู่ที่ `lib/line-profit.ts` ทั้งหมด
@@ -592,13 +601,13 @@ function DetailInner() {
             </div>
 
             {/* บล็อกยอดรวมชิดขวา — แถวสุดท้ายพื้นเทาเน้น เหมือน ZORT */}
-            <div className={`flex flex-wrap gap-6 px-4 ${เหมือนZORT ? 'pt-4 pb-[20px]' : 'py-4'}`}>{/* 20 ธ.ค. c3 sd_z: กล่องมูลค่ารวม→ขอบล่างการ์ด 20 (เรา 16) · กล่องสูง 53 (เรา 52) */}
+            <div className={`flex flex-wrap gap-6 ${เหมือนZORT ? 'px-5 pt-4 pb-[20px]' : 'px-4 py-4'}`}>{/* 20 ธ.ค. c3 sd_z: กล่องมูลค่ารวม→ขอบล่างการ์ด 20 (เรา 16) · กล่องสูง 53 (เรา 52) */}
               <div className="min-w-[200px] flex-1">
                 <p className="text-[12.5px] text-gray-500">หมายเหตุ</p>
                 {/* ท่อยังไม่ส่งหมายเหตุของใบ (ZORT มี) ⇒ ขีด = ไม่รู้ ไม่ใช่ไม่มี */}
                 <p className="text-[12.5px] text-gray-400" title="คลังเงายังไม่ส่งหมายเหตุของใบ — ดูที่ ZORT">—</p>
               </div>
-              <div className={`w-full ml-auto ${เหมือนZORT ? 'md:w-[560px] zort-totals' : 'md:w-[380px]'}`}>
+              <div className={`w-full ml-auto ${เหมือนZORT ? 'md:w-[550px] zort-totals' : 'md:w-[380px]'}`}>
                 <div className="flex justify-between py-1.5 text-[12.5px]">
                   <span className="text-gray-500">จำนวนทั้งหมด</span>
                   <span className="text-gray-800">{qty.toLocaleString('th-TH')}</span>
@@ -729,7 +738,7 @@ function DetailInner() {
                   <Field label="เบอร์โทรศัพท์ผู้รับ" value="คลังเงาไม่ได้เก็บไว้" muted />
                   <Field label="ที่อยู่จัดส่ง" value="คลังเงาไม่ได้เก็บไว้" muted />
                   {/* 11 ธ.ค. ภาพคู่: คำเตือนนี้เคยเป็นแถวเต็มกว้างใต้สองคอลัมน์ ⇒ การ์ดสูง 278 (ZORT 242) · ย้ายมาใต้คอลัมน์ซ้ายที่สั้นกว่า — ยังโชว์ครบ */}
-                  <p className="text-[12.5px] text-gray-400 italic mt-2">⚠️ <b>ที่อยู่และเบอร์ผู้รับ</b> คลังเงาไม่ได้เก็บไว้โดยตั้งใจ — ดูที่อยู่เต็มได้ที่ ZORT</p>
+                  <p className="text-[12.5px] text-gray-400 italic mt-2">{/* 21 ธ.ค. t1: เดิมตัวหนา <b>ที่อยู่…</b> ⇒ ตัวปิดข้อมูลของภาพคู่จับคำนี้แล้วลบการ์ด ข้อมูลการจัดส่งสินค้า ข้าง ๆ ทั้งใบ · ข้อความเดิมครบ */}⚠️ คลังเงาไม่ได้เก็บที่อยู่และเบอร์ผู้รับไว้โดยตั้งใจ — ดูที่อยู่เต็มได้ที่ ZORT</p>
                 </div>
               </Card>
               <Card title="ข้อมูลการจัดส่งสินค้า" icon="🚚" หัวเยื้อง={40} className="-mt-1">
@@ -746,7 +755,7 @@ function DetailInner() {
               {/* 11 ธ.ค. zrows ZORT: เนื้อคอลัมน์ซ้าย x280–768 (เยื้อง 50) · ขวา x858–1346 · ป้าย 16px สูง 32 · แถว/กล่องห่างกัน 20 */}
               <div className="pl-[50px] pr-[45px] py-4">
                 <ZortCardTitle รูป="฿">การชำระเงิน</ZortCardTitle>
-                <span className={`inline-block mt-[18px] h-[32px] leading-[32px] px-[8px] rounded-full text-[16px] ${order.pay_status === 'Paid' ? 'bg-[#cefff1] text-[#1f9070]' : 'bg-amber-50 text-amber-800'}`}>{payTh(order.pay_status)}</span>
+                <span className={`inline-block mt-[18px] h-[32px] leading-[32px] px-[8px] rounded-full text-[16px] ${order.pay_status === 'Paid' ? 'bg-[#cefff1] text-[#1f9070]' : toneOfStatus(payTh(order.pay_status)) === 'red' ? PILL_ZORT_CLASS('red') : 'bg-amber-50 text-amber-800'}`}>{payTh(order.pay_status)}</span>
                 {/* ภาพ ZORT 9 ธ.ค.: ป้าย "จำนวนเงินที่ชำระ" — รู้แน่เฉพาะใบที่ชำระครบ (= ยอดสุทธิ) · ใบอื่นท่อไม่ส่งยอดที่ชำระแล้ว ⇒ "—" (ไม่รู้ ≠ 0) */}
                 <div className="flex justify-between mt-[20px] leading-[23px] text-[16px] text-[#3e3e3e]"><span>จำนวนเงินที่ชำระ</span><span className="tabular-nums" title={order.pay_status === 'Paid' ? 'ชำระครบ = ยอดสุทธิของใบ' : 'ท่อไม่ส่งยอดที่ชำระแล้วของใบที่ยังชำระไม่ครบ'}>{order.pay_status === 'Paid' ? fmtMoney(order.amount) : '—'}</span></div>
                 {/* สลิปที่เราเก็บไว้ = ข้อมูลการชำระที่เรามี (ZORT โชว์รายการชำระในกรอบเขียว) */}
@@ -767,8 +776,8 @@ function DetailInner() {
             </div>
             <Card title="การโอนสินค้า" icon="⇄" หัวเยื้อง={50} className="min-h-[132px] pb-[19px]">{/* 11 ธ.ค. ภาพคู่: เนื้อการ์ดโอน ZORT เยื้อง 50 ทั้งซ้ายขวา · ป้ายสถานะสูง 30 */}
               <div className="flex flex-wrap items-center gap-4 px-[50px] pt-[13px] pb-[11px] text-[14px] text-[#3e3e3e]">
-                <span className={`h-[30px] leading-[30px] px-[10px] rounded-full text-[14px] ${order.status === 'Success' ? 'bg-[#cefff1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{transferTh(order.status)}</span>
-                <span>{order.status === 'Success' ? 'โอนออกจาก' : 'คลัง/สาขา'} <span className="text-[#337ab7]" title={order.warehouse_code ? undefined : 'ท่อไม่ส่งคลังของใบนี้ — ไม่รู้ ไม่ใช่ไม่มีคลัง'}>{order.warehouse_code || '—'}</span></span>
+                <span className={`h-[30px] leading-[30px] px-[10px] rounded-full text-[14px] ${order.status === 'Success' ? 'bg-[#cefff1] text-[#13af82]' : toneOfStatus(transferTh(order.status)) === 'red' ? PILL_ZORT_CLASS('red') : 'bg-amber-50 text-amber-800'}`}>{transferTh(order.status)}</span>
+                <span>{order.status === 'Success' ? 'โอนออกจาก' : 'คลัง/สาขา'} <span className="text-[#337ab7]" title={order.warehouse_code ? `รหัสคลัง ${order.warehouse_code}${ชื่อคลัง?.อ่านไม่ได้ ? ' (อ่านชื่อคลังไม่ได้ — ที่เห็นคือรหัส)' : ''}` : 'ท่อไม่ส่งคลังของใบนี้ — ไม่รู้ ไม่ใช่ไม่มีคลัง'}>{คลังของใบ(order.warehouse_code)}</span></span>
                 {order.status !== 'Success' && order.status !== 'Voided' && <span className="ml-auto flex gap-2">{/* ภาพ ZORT sd_z (ใบ Lazada ถูกยกเลิก): ใบที่ถูกยกเลิกไม่มีปุ่มโอน */}
                   {['⇄ โอนสินค้าบางส่วน', '⇄ โอนสินค้าออกจากคลัง'].map((t, i) => (
                     <button key={t} type="button" disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" className={`h-[28px] px-3 rounded-[4px] text-[12px] cursor-not-allowed ${i ? 'bg-[#4165ed] text-white' : 'border border-[#3e3e3e] bg-white'}`}>{t}</button>
@@ -781,7 +790,7 @@ function DetailInner() {
                 <div className="mx-[50px] mt-[3px] h-[106px] border border-[#21dea8] border-l-[4px] rounded-[4px] px-[13px] pt-[11px]">
                   <h3 className="text-[14px] font-medium text-[#3e3e3e] leading-[17px]">โอนสินค้าแล้ว</h3>
                   <div className="mt-[12px] h-[52px] bg-[#e8ecef] flex items-center justify-between pl-[8px] pr-[8px] text-[14px] font-medium text-[#3e3e3e]">
-                    <span title="วันที่โอนท่อไม่ส่งมา — ดูที่ ZORT">โอนออกจาก : {order.warehouse_code || '—'}</span>
+                    <span title="วันที่โอนท่อไม่ส่งมา — ดูที่ ZORT">โอนออกจาก : {คลังของใบ(order.warehouse_code)}</span>
                     <button type="button" disabled title="ใบโอนพิมพ์ที่ ZORT — จอนี้ทำไม่ได้" className="h-[28px] px-[10px] border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">🖨 พิมพ์</button>
                   </div>
                 </div>
