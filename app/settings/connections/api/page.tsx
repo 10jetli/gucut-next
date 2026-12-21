@@ -5,7 +5,7 @@
 //   · การ์ดขาวมุมเหลี่ยม x215-1410 y163-837 · แท็บ ทั่วไป/Test Tool/Webhook (เส้นใต้ฟ้า 3px y207)
 //   · หัว Endpoint Url + จุด •••• + ไอคอนคัดลอก + ปุ่ม "ปิดใช้งาน" (ขวา) · storename/apikey/apisecret = ป้าย + จุด + ไอคอนคัดลอก (ไม่ใช่ช่องกรอก)
 //   · แถวไอคอนวงกลม Request Limit · คลังสินค้า/สาขา · ช่องทางการขาย (สองแถวหลังมีปุ่ม "ตั้งค่า") · ลิงก์ API Log มุมขวาล่าง
-//   · ใต้การ์ด: ข้อความกลางจอ 3 บรรทัด (ของเราใช้บอกเหตุที่ซ่อนคีย์ ไม่ลอกข้อความ ZORT)
+//   · ใต้การ์ด: ข้อความกลางจอ 3 บรรทัด y930-1003 = ท้ายจอ (footer) ของระบบ ไม่ใช่ของหน้านี้ ⇒ ไม่ใส่ซ้ำ
 // 🔴 CEO 21 ธ.ค.: ห้ามแสดงคีย์จริง ⇒ จุด •••• เป็นลายพื้นหลัง CSS ตายตัว (ไม่มีตัวอักษรคีย์อยู่ใน DOM เลย) · ห้ามดึง/อ่านคีย์จากที่ไหน
 //    · ไม่มีการคัดลอก (ไอคอนคัดลอกเป็นรูปเฉย ๆ) · ปุ่มทุกปุ่ม disabled + จาง + tooltip · หน้านี้ไม่ยิงคำขอใด ๆ
 import { useState, type ReactNode } from 'react'
@@ -74,20 +74,20 @@ function แถวคีย์({ ป้าย, n }: { ป้าย: string; n: n
 export default function ApiReference() {
   const [เปิด, setเปิด] = useState<(typeof แท็บ)[number]>('ทั่วไป')
   return (
-    <div className="pt-[22px] pl-[15px] pr-[24px] pb-[20px]">{/* การ์ด x215-1410 ⇒ ซ้าย 15 ขวา 24 · หัวจอเยื้องเข้าอีก 15 (x230 ถึง 1395) */}
+    <div className="pt-[20px] pl-[9px] pr-[24px] pb-[58px]">{/* วัด3 r8: พื้นที่เนื้อหาเริ่ม x206 ⇒ ซ้าย 9 = การ์ด x215 · ขวา 24 = 1410 · หัวจอเยื้องเข้าอีก 15 (x230 ถึง 1395) · pb 58 ⇒ ท้ายจอ (footer) ลงที่เดียวกับ ZORT y930 */}
       <div className="flex items-start justify-between pl-[15px] pr-[15px]">
         <div>
           <Link href="/settings/connections" className="inline-flex items-center gap-[6px] text-[14px] text-[#337ab7] hover:underline"><span>‹</span><span>ย้อนกลับ</span></Link>
-          <h1 className="mt-[2px] -mb-[1px] text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">API Reference</h1>
+          <h1 className="-mt-[4px] -mb-[1px] text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">API Reference</h1>
         </div>
-        <div className="flex gap-[8px] pt-[9px]">{/* แคปซูล 993-1157 · 1165-1395 · สูง 42 */}
+        <div className="flex gap-[8px] pt-[4px]">{/* แคปซูล 993-1157 · 1165-1395 · สูง 42 */}
           {[['API Document', 165], ['Download Postman File', 230]].map(([t, w]) => (
             <button key={t} type="button" disabled title="เอกสาร/ไฟล์ Postman เปิดจาก ZORT — จอนี้ไม่ดาวน์โหลดอะไร" style={{ width: w as number }}
               className="h-[42px] rounded-full border border-[#adb5bd] bg-[#f1f3f5] text-[14px] text-[#868e96] opacity-50 cursor-not-allowed">{t}</button>
           ))}
         </div>
       </div>
-      <div className="mt-[25px] bg-white">{/* มุมเหลี่ยม ไม่มีขอบ ตาม ZORT */}
+      <div className="mt-[22px] bg-white">{/* มุมเหลี่ยม ไม่มีขอบ ตาม ZORT */}
         <div role="tablist" className="flex gap-[6px] h-[47px] items-stretch">
           {แท็บ.map((t) => (
             <button key={t} type="button" role="tab" aria-selected={เปิด === t} onClick={() => setเปิด(t)}
@@ -138,12 +138,6 @@ export default function ApiReference() {
             </div>
           </div>
         )}
-      </div>
-      {/* ใต้การ์ด (ZORT มีข้อความกลางจอ 3 บรรทัด y930-1003) — ของเราใช้บอกเหตุ ไม่ลอกข้อความ ZORT */}
-      <div className="mt-[89px] text-center text-[14px] leading-[21px]">
-        <p className="text-[#3e3e3e]">🔒 {เหตุคีย์} <span className="text-[#337ab7]">· จุด •••• ตายตัว ไม่เกี่ยวกับความยาวคีย์จริง</span></p>
-        <p className="mt-[18px] text-[#337ab7]">ปุ่มทุกปุ่มบนจอนี้ปิดไว้ ไม่ส่งคำขอ</p>
-        <p className="mt-[2px] text-[#337ab7] underline">จัดการคีย์ที่ ZORT</p>
       </div>
     </div>
   )
