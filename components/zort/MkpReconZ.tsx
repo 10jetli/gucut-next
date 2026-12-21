@@ -95,7 +95,7 @@ export default function MkpReconZ() {
       {/* 18 ธ.ค. ภาพคู่: ช่องค้นหา ZORT มีแว่นขยายนำหน้า */}
       <span className="relative">
         <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#868e96" strokeWidth="2.5" className="absolute left-[14px] top-1/2 -translate-y-1/2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-        <input placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" disabled className="h-10 w-[216px] rounded-full border border-[#ced4da] pl-[36px] pr-4 text-[13px] bg-white" />
+        <input placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" disabled title="ยังค้นในการ์ดนี้ไม่ได้ — ตารางแสดงทีละรอบบัญชี เลือกรอบจากกล่องข้าง ๆ แทน" className="h-10 w-[216px] rounded-full border border-[#ced4da] pl-[36px] pr-4 text-[13px] bg-white" />
       </span>
     </div>
   )
