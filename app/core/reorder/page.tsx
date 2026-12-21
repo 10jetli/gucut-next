@@ -54,9 +54,10 @@ function ผังZORT() {
   return (
     <>
       <PageHead title="วางแผนสั่งซื้อซ้ำ" />
-      <div className="bg-white rounded-[4px] pt-[18px] pb-[17px] px-4" data-zone="การ์ดขั้นตอนวางแผนซื้อซ้ำ (ผัง ZORT)">
+      {/* r63 วัด2: การ์ดเราเริ่ม y128 · ZORT y140 ⇒ ห่างหัวจอเพิ่ม 12 */}
+      <div className="mt-3 bg-white rounded-[4px] pt-[18px] pb-[17px] px-4" data-zone="การ์ดขั้นตอนวางแผนซื้อซ้ำ (ผัง ZORT)">
         <p className="text-center text-[17px] leading-[24px] font-semibold text-[#3e3e3e]">ขั้นตอนวางแผนซื้อซ้ำ</p>
-        <div className="flex items-start justify-center gap-x-[86px] gap-y-3 flex-wrap mt-[18px]">
+        <div className="flex items-start justify-center gap-x-[90px] gap-y-3 flex-wrap mt-[18px]">
           {ขั้น.map((t, i) => (
             <div key={t} className="contents">
               {i > 0 && <span className="w-4 text-center text-[#c4c4c4] text-[18px] leading-none mt-[16px]" aria-hidden>→</span>}
@@ -95,6 +96,8 @@ function ผังZORT() {
         </svg>
         วิเคราะห์ด้วย AI
       </button>
+      {/* r63 วัด2: Copyright ของเรา y480 (หลังเลื่อน 12 = y492) · ZORT y509 ⇒ เว้นใต้ปุ่มเพิ่ม 17 */}
+      <div className="h-[17px]" aria-hidden />
     </>
   )
 }
