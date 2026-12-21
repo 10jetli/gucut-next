@@ -578,9 +578,9 @@ export default function CoreTransfersPage() {
                     <td className={TD}>{wh(r.to_wh)}</td>
                     <td className={เหมือนZORT ? TD : TDC}><Pill tone={statusTone(r.status)}>{statusTh(r.status)}</Pill></td>{/* ZORT: สถานะชิดซ้าย (วัด 30 พ.ย.) */}
                     <td className={`${TD} ${เหมือนZORT ? 'text-left' : 'text-right'}`}>
-                      <RowMenu
+                      <RowMenu กว้าง={160} แถวคั่น
                         items={[
-                          { label: 'คัดลอกเลขที่ใบ', onClick: () => { navigator.clipboard?.writeText(r.number).catch(() => {}) } },
+                          ...(เหมือนZORT ? [] : [{ label: 'คัดลอกเลขที่ใบ', onClick: () => { navigator.clipboard?.writeText(r.number).catch(() => {}) } }]),
                           /* ⛔ เมนู ⋮ ของ ZORT จอโอนสินค้า (อ่าน `<ul>` แถวจริงบน /Warehouse/Transferlist 15 ต.ค. 2569 23:0x · อ่านอย่างเดียว)
                              5 รายการ ลำดับและคำของเขา · สีเทาพร้อมเหตุ ⇒ คนที่ย้ายมาจาก ZORT หาเจอ */
                           ...([
@@ -590,6 +590,8 @@ export default function CoreTransfersPage() {
                             ['แก้ไข', 'ยังทำไม่ได้ — แก้ใบโอนต้องเขียนกลับ ZORT (จอนี้อ่านอย่างเดียว)'],
                             ['ยกเลิก', 'ยังทำไม่ได้ — ยกเลิกใบโอนต้องทำใน ZORT (สต็อกขยับกลับ ย้อนไม่ได้)'],
                           ] as const).map(([label, disabled]) => ({ label, disabled })),
+                          /* โหมด ZORT: 5 รายการของ ZORT ขึ้นก่อนตามภาพ x_t2b/tlmenu_1 · ของเราเพิ่มไว้ท้าย */
+                          ...(เหมือนZORT ? [{ label: 'คัดลอกเลขที่ใบ', onClick: () => { navigator.clipboard?.writeText(r.number).catch(() => {}) } }] : []),
                         ]}
                       />
                     </td>
