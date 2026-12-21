@@ -368,7 +368,8 @@ export function toneOfStatus(s: string): PillTone {
 export const ZORT_TABLE_SHADOW = '0 3px 6px #4165ed1a'
 export const ZORT_TABLE_BOX = 'zort-table bg-white overflow-hidden [&_tbody_tr]:h-[41.3px]'
 
-export function TableWrap({ children, แถว38 }: { children: ReactNode; แถว38?: boolean }) {
+/** ล้นได้: ตารางแถวน้อยที่เมนู ⋮ ต้องล้นพ้นกล่องลงมาแบบ ZORT (เช่นคลัง 3 แถว ภาพ x_t2b/whmenu_1) — ปิดการเลื่อนแนวนอน ใช้กับตารางคอลัมน์น้อยเท่านั้น */
+export function TableWrap({ children, แถว38, ล้นได้ }: { children: ReactNode; แถว38?: boolean; ล้นได้?: boolean }) {
   /* ⚠️ พื้นตารางของ ZORT ไม่ใช่ขาวสนิท — วัดได้ #f8f9fa (พบ 85% ในบริเวณแถว)
      ขาวสนิทบนพื้นหน้า #f0f2f9 จะดูตัดกันแรงกว่าของจริง */
   /* 📏 **วัด DOM ZORT 5 จอ 17 ต.ค. 2569** (แทนค่าที่เคยวัดจากพิกเซลภาพข้างบน):
@@ -378,8 +379,8 @@ export function TableWrap({ children, แถว38 }: { children: ReactNode; แ�
     /* 📐 โหมดเหมือน ZORT — วัด 19 ต.ค. 2569 (/Warehouse/Transferlist): แถว ZORT สูงต่ำสุด 41.3px
        เพราะช่องติ๊กทุกแถว (กล่อง 25px + ช่องใน 16) · ของเรา 40px ในจอที่ไม่มีช่องติ๊ก ⇒ แถวเหลื่อมสะสม 1.3px ต่อแถว
        ⇒ ความสูงแถวขั้นต่ำ 41px (เป็นขั้นต่ำ แถวที่สูงกว่าไม่กระทบ) · นอกโหมดเหมือนเดิม */
-    <div className={`zort-table bg-white overflow-hidden ${เหมือนZORT ? (แถว38 ? '[&_tbody_tr]:h-[38px]' : '[&_tbody_tr]:h-[41.3px]') : ''}`} style={{ boxShadow: ZORT_TABLE_SHADOW }}>{/* แถว38: จอที่ ZORT แถวสูง 38 (/Contact/list วัด 30 พ.ย.) — ค่าตั้งต้น 41.3 มาจาก /Warehouse/Transferlist */}
-      <div className="overflow-x-auto">{children}</div>
+    <div className={`zort-table bg-white ${ล้นได้ ? 'overflow-visible' : 'overflow-hidden'} ${เหมือนZORT ? (แถว38 ? '[&_tbody_tr]:h-[38px]' : '[&_tbody_tr]:h-[41.3px]') : ''}`} style={{ boxShadow: ZORT_TABLE_SHADOW }}>{/* แถว38: จอที่ ZORT แถวสูง 38 (/Contact/list วัด 30 พ.ย.) — ค่าตั้งต้น 41.3 มาจาก /Warehouse/Transferlist */}
+      <div className={ล้นได้ ? undefined : 'overflow-x-auto'}>{children}</div>
     </div>
   )
 }
@@ -642,8 +643,12 @@ export function ลูกศรลง() {
     : <> ▾</>
 }
 
-export function RowMenu({ items, label }: {
+export function RowMenu({ items, label, กว้าง, แถวคั่น }: {
   items: RowMenuItem[]
+  /** โหมด ZORT: กว้างเมนู (px) แทน 246 · เช่นเมนู ⋮ แถวคลัง/แถวโอนของ ZORT กว้าง 160 */
+  กว้าง?: number
+  /** โหมด ZORT: ทุกรายการสูง 45 มีเส้นคั่นทุกบรรทัด (เมนู ⋮ แถวโอนสินค้า ZORT ภาพ x_t2b/tlmenu_1) */
+  แถวคั่น?: boolean
   /** ใส่ = ปุ่มกรอบมีข้อความ + ▾ แบบแถบปุ่มหัวจอรายละเอียดของ ZORT (คำสั่ง · พิมพ์เอกสาร) · ไม่ใส่ = ⋮ ท้ายแถว */
   label?: ReactNode
 }) {
@@ -687,15 +692,15 @@ export function RowMenu({ items, label }: {
         <>
           {/* 📏 ZORT เมนูสามจุด (ภาพ x_prod/s07 · 21 ธ.ค. ตรวจ2): กว้าง 246 · ขอบขวาตรงปุ่ม ⋮ · ห่างใต้ปุ่ม ~4 · ข้อความ 13 สูงบรรทัด 26 ชิดซ้าย 20
               · เส้นคั่นกลุ่ม · อยู่เหนือแถบ Task Manager (ZORT เมนูทับแถบ ของเราเดิมแถบทับเมนู) */}
-          <span className={`absolute ${label ? (เหมือนZORT ? 'left-0 top-[45px]' : 'left-0 top-9') : เหมือนZORT ? 'right-0 top-6' : 'right-0 top-7'} ${เหมือนZORT ? `z-40 ${label ? 'min-w-[160px] whitespace-nowrap' : 'min-w-[246px]'} py-[5px] rounded-[4px] border-[#dee2e6] shadow-[0_2px_8px_rgba(0,0,0,.15)]` : 'z-20 min-w-[150px] py-1 rounded-md border-gray-200 shadow-lg'} bg-white border block`}>
-            {items.map((it) => [
+          <span className={`absolute ${label ? (เหมือนZORT ? 'left-0 top-[45px]' : 'left-0 top-9') : เหมือนZORT ? 'right-0 top-6' : 'right-0 top-7'} ${เหมือนZORT ? `z-40 ${label ? 'min-w-[160px] whitespace-nowrap' : กว้าง ? 'whitespace-nowrap' : 'min-w-[246px]'} ${แถวคั่น ? 'py-0' : 'py-[5px]'} rounded-[4px] border-[#dee2e6] shadow-[0_2px_8px_rgba(0,0,0,.15)]` : 'z-20 min-w-[150px] py-1 rounded-md border-gray-200 shadow-lg'} bg-white border block`} style={เหมือนZORT && กว้าง && !label ? { width: กว้าง } : undefined}>
+            {items.map((it, i) => [
               ((it.sep && เหมือนZORT && !label) || it.คั่น) && <span key={`sep-${it.label}`} aria-hidden className="block border-t border-[#e9ecef] my-[9px]" />,
               it.disabled
                 ? (
                   <span
                     key={it.label}
                     title={it.disabled}
-                    className={`block w-full text-left cursor-not-allowed ${เหมือนZORT ? 'text-[13px] leading-[26px] px-5 text-[#adb5bd]' : 'text-[12.5px] text-gray-300 px-3 py-1.5'}`}
+                    className={`block w-full text-left cursor-not-allowed ${เหมือนZORT ? `text-[13px] px-5 text-[#adb5bd] ${แถวคั่น ? `leading-[44px] ${i < items.length - 1 ? 'border-b border-[#e9ecef]' : ''}` : 'leading-[26px]'}` : 'text-[12.5px] text-gray-300 px-3 py-1.5'}`}
                   >
                     {it.label}
                   </span>
@@ -704,7 +709,7 @@ export function RowMenu({ items, label }: {
                   <button
                     key={it.label}
                     onClick={(e) => { e.stopPropagation(); setOpen(false); it.onClick?.() }}
-                    className={`block w-full text-left hover:bg-gray-50 ${เหมือนZORT ? 'text-[13px] leading-[26px] px-5 text-[#3e3e3e]' : 'text-[12.5px] text-gray-700 px-3 py-1.5'}`}
+                    className={`block w-full text-left hover:bg-gray-50 ${เหมือนZORT ? `text-[13px] px-5 text-[#3e3e3e] ${แถวคั่น ? `leading-[44px] ${i < items.length - 1 ? 'border-b border-[#e9ecef]' : ''}` : 'leading-[26px]'}` : 'text-[12.5px] text-gray-700 px-3 py-1.5'}`}
                   >
                     {it.label}
                   </button>

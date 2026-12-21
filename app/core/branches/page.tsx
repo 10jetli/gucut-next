@@ -307,7 +307,7 @@ export default function CoreBranchesPage() {
               🔴 ดึงยอดขาย 30 วันไม่สำเร็จ — ช่องที่ขึ้น <span className="font-semibold text-red-600">?</span> คือยังไม่รู้ยอด <b>ไม่ใช่ว่าไม่มียอด</b>
             </p>
           )}
-          <TableWrap>
+          <TableWrap ล้นได้={เหมือนZORT}>
             {/* 📏 โหมด ZORT: th วัดจาก /Warehouse/list ที่ 1440 (30 พ.ย.) · แถวสูง 38 · หัวไม่มีเส้นใต้ */}
             <table className={`w-full min-w-[820px] ${เหมือนZORT ? '[&_tbody_tr]:h-[38px]' : ''}`}>
               <thead className={เหมือนZORT ? 'bg-white' : 'bg-white border-b border-gray-200'}>
@@ -405,9 +405,20 @@ export default function CoreBranchesPage() {
                       </td>
                       {/* ⚠️ ระหว่างรอ ห้ามโชว์ 0 — 0 แปลว่า "ขายไม่ได้เลย" ซึ่งคนละเรื่องกับ "ยังไม่รู้" */}
                       <td className={`${TD} text-right`}>
-                        <RowMenu
+                        <RowMenu กว้าง={160}
                           items={[
-                            { label: 'คัดลอกรหัสคลัง', onClick: () => { navigator.clipboard?.writeText(w.code).catch(() => {}) } },
+                            /* โหมด ZORT: เมนู ⋮ แถวคลังของ ZORT (ภาพส้ม x_t2b/whmenu_1 21 ธ.ค. 2569) 3 กลุ่ม
+                               ดูภาพรวม | โอนสินค้าเข้า · โอนสินค้าออก · โอนสินค้าออกทั้งหมด | แก้ไข · ลบ
+                               ตัวที่ทำไม่ได้เป็นสีเทาพร้อมเหตุ · โอนเข้า/ออก พาไปจอสร้างใบโอน (จอนั้นไม่เขียนเอง) */
+                            ...(เหมือนZORT ? [
+                              { label: 'ดูภาพรวม', disabled: 'ยังไม่มีภาพรวมรายคลัง — ZORT เมินตัวกรองคลัง (ตรวจ 10 ก.ย. 2569) เลขที่ได้จะเป็นของทั้งร้าน' },
+                              { sep: true, label: 'โอนสินค้าเข้า', onClick: () => { window.location.href = '/core/transfers/new' } },
+                              { label: 'โอนสินค้าออก', onClick: () => { window.location.href = '/core/transfers/new' } },
+                              { label: 'โอนสินค้าออกทั้งหมด', disabled: 'ยังทำไม่ได้ — โอนทั้งคลังต้องเขียนกลับ ZORT ทีละหลายพันรายการ ทำที่ ZORT' },
+                              { sep: true, label: 'แก้ไข', disabled: 'ยังทำไม่ได้ — แก้คลังต้องเขียนกลับ ZORT (จอนี้อ่านอย่างเดียว)' },
+                              { label: 'ลบ', disabled: 'ยังทำไม่ได้ — ลบคลังต้องทำที่ ZORT (ย้อนไม่ได้)' },
+                            ] : []),
+                            { sep: เหมือนZORT, label: 'คัดลอกรหัสคลัง', onClick: () => { navigator.clipboard?.writeText(w.code).catch(() => {}) } },
                             ...(w.isPos ? [{ label: 'เปิดจอขายหน้าร้าน', onClick: () => { window.location.href = '/core/pos' } }] : []),
                           ]}
                         />
