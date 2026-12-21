@@ -123,7 +123,7 @@ function เนื้อ() {
         {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}
         <div className="mt-[13px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">({Zn})</div>{/* 11 ธ.ค. สไตล์สด ZORT /Integration/Edit: แถบชื่อ Kanit 20/500 · หมายเหตุ Boon 16/400 #ff8181 · หัวข้อ Kanit 30/500 */}
         {/* 20 ธ.ค. พิกัดภาพ ZORT 20261206/ie.png ↔ ของจริง obot/live/ie.png: แถบชื่อ ZORT 129–175 (เรา 127) · หมายเหตุ ZORT 196–249 สูง 53 (เรา 195–251 สูง 56) · หัวข้อคงที่ */}
-        <p className="mt-[21px] rounded-[6px] bg-[#fff4e5] px-[20px] pt-[15px] pb-[14px] leading-[24px] text-[16px] text-[#ff8181]">หมายเหตุ : —</p>
+        <p className="mt-[21px] rounded-[6px] bg-[#fff4e5] px-[20px] pt-[15px] pb-[14px] leading-[24px] text-[16px] text-[#ff8181]">{/* t5 21 ธ.ค.: ข้อความคงที่ของ ZORT z20_ie (กฎจับคู่ SKU ไม่ใช่ค่าที่ตั้ง) · เจ้าอื่นยังไม่มีภาพ ⇒ — */}{ชื่อ === 'TikTok Shop' ? '*SKU ของสินค้าที่ Tiktok Shop ต้องเหมือนรหัสสินค้าใน ZORT' : 'หมายเหตุ : —'}</p>
         <p className="mt-[21px] font-['Kanit',sans-serif] text-[30px] leading-[30px] font-medium text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
         <div className="relative mt-[28px] bg-white rounded-[6px] px-[31px] pt-[21px] pb-[22px] min-h-[363px]">{/* ช่องภาพประกอบด้านขวาแบบ ZORT (400×250 ฟ้าอ่อน · ไม่ใช้ภาพของ ZORT) */}<div aria-hidden className="hidden xl:block absolute left-[598px] top-[21px] w-[400px] h-[250px] bg-[#ebf6ff]" />{หัวการ์ด('รายการสินค้าอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดสินค้า, 'p')}</div></div>
         <div className="mt-[20px] bg-white rounded-[6px] px-[31px] pt-[22px] pb-[34px] min-h-[1441px]">{หัวการ์ด('รายการขายอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดขาย, 's')}</div></div>
@@ -266,7 +266,8 @@ function เนื้อ() {
       {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
       {/* 9 ธ.ค. ภาพคู่ 12:42: แถบชื่อ ZORT ลงกว่า 11 ตัว 18 · แถบหมายเหตุสูง 54 ตัว 15 · ระยะห่างการ์ด 21 */}
       <div className="mt-[27px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center text-[18px] font-semibold text-[#3e3e3e]">({ป้ายชื่อ})</div>
-      <p className="mt-[19px] rounded-[6px] bg-[#fff4e5] px-[20px] py-[16px] text-[15px] text-[#e8590c]">หมายเหตุ : —</p>
+      {/* t5 21 ธ.ค.: ZORT id_z แถบหมายเหตุ = ข้อความคงที่ "*หมายเหตุ : SKU ของสินค้าที่ Tiktok Shop ต้องเหมือนรหัสสินค้าใน ZORT" สีชมพูเดียวกับจอแก้ไข · เจ้าอื่นยังไม่มีภาพ ⇒ — */}
+      <p className="mt-[19px] rounded-[6px] bg-[#fff4e5] px-[20px] py-[16px] text-[16px] leading-[22px] text-[#ff8181]">{ชื่อ === 'TikTok Shop' ? '*หมายเหตุ : SKU ของสินค้าที่ Tiktok Shop ต้องเหมือนรหัสสินค้าใน ZORT' : 'หมายเหตุ : —'}</p>
       <div className="mt-[21px] grid lg:grid-cols-2 gap-x-[20px] gap-y-[30px]">
         {การ์ด.map((t) => (
           <div key={t} className="bg-white rounded-[6px] px-[20px] pt-[18px] pb-[52px]">{/* ZORT การ์ดสูง 210 */}
