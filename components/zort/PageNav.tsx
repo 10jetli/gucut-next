@@ -95,7 +95,7 @@ function pagesรายงาน(cur: number, last: number, total: number, perPa
   return out
 }
 
-export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPerPage, disabled, ผังZORT, ผังรายงาน }: Props & { /** การ์ดตารางในจอรายงาน ZORT: บล็อกแรก 5 หน้า · ไม่มีบรรทัด จำนวน N รายการ | จำนวนต่อหน้า */ ผังรายงาน?: boolean } & { /** โหมด ZORT แบบเต็ม: เลขหน้าซ้าย (ไม่มีลูกศร) · ขวา 'จำนวน N รายการ | จำนวนต่อหน้า [ ]' (วัด /Buy/list 30 พ.ย.) — เลือกใช้ทีละจอ */ ผังZORT?: boolean }) {
+export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPerPage, disabled, ผังZORT, ผังรายงาน, ไม่มีคำว่าจำนวน }: Props & { /** ZORT บางจอ (/FileUpload/list ภาพ 19 ธ.ค.) ขึ้น N รายการ | จำนวนต่อหน้า ไม่มีคำว่า จำนวน นำหน้า */ ไม่มีคำว่าจำนวน?: boolean } & { /** การ์ดตารางในจอรายงาน ZORT: บล็อกแรก 5 หน้า · ไม่มีบรรทัด จำนวน N รายการ | จำนวนต่อหน้า */ ผังรายงาน?: boolean } & { /** โหมด ZORT แบบเต็ม: เลขหน้าซ้าย (ไม่มีลูกศร) · ขวา 'จำนวน N รายการ | จำนวนต่อหน้า [ ]' (วัด /Buy/list 30 พ.ย.) — เลือกใช้ทีละจอ */ ผังZORT?: boolean }) {
   const cur = Math.floor(offset / perPage) + 1
   const รู้จำนวนทั้งชุด = typeof total === 'number'
   const last = รู้จำนวนทั้งชุด ? Math.max(1, Math.ceil((total as number) / perPage)) : null
@@ -122,7 +122,7 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
         </>}
       </div>
       {!ผังรายงาน && <span className="flex items-center gap-2 font-['Kanit','Boon',sans-serif] text-[14px] font-light text-[#868e96]">{/* ZORT: Kanit 14/300 (DOM /ZDocument/list 1 ธ.ค.) */}
-        จำนวน {รู้จำนวนทั้งชุด ? (total as number).toLocaleString('th-TH') : '—'} รายการ | จำนวนต่อหน้า
+        {ไม่มีคำว่าจำนวน ? '' : 'จำนวน '}{รู้จำนวนทั้งชุด ? (total as number).toLocaleString('th-TH') : '—'} รายการ | จำนวนต่อหน้า
         {onPerPage && (
           <select value={perPage} disabled={disabled} aria-label="จำนวนต่อหน้า" onChange={(e) => onPerPage(Number(e.target.value))}
             className="font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white">
