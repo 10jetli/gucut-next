@@ -42,7 +42,7 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
           : <span title="ผู้ใช้จาก env ระงับได้ด้วยการลบค่าใน Netlify แล้ว deploy" className="ml-auto -mt-[38px] mb-[11px] inline-flex items-center justify-center w-[159px] h-[42px] rounded-full font-[Kanit,sans-serif] font-medium bg-[#f25757] text-white text-[16px] cursor-not-allowed">ระงับการใช้งาน</span>}
       </div>
       <div className="mt-[28px] bg-white rounded-[6px] pl-[20px] pr-6 pt-[10px] pb-[42px]">
-        <div className="flex items-center h-[42px]"><span className={ป้าย}>อีเมล</span><span className={ค่า} title="ระบบเราไม่เก็บอีเมลของผู้ใช้หลังร้าน">—</span></div>
+        <div className="flex items-center h-[42px]"><span className={ป้าย}>อีเมล</span><span className={ค่า} title="ระบบเราไม่เก็บอีเมลของผู้ใช้หลังร้าน">-</span></div>
         <div className="flex items-center h-[48px]"><span className={ป้าย}>ชื่อผู้ใช้งาน</span><span className={ค่า}>{r.name}</span></div>
         <div className="flex items-start min-h-[50px] pt-[6px]"><span className={ป้ายหนา}>สิทธิ์การใช้งาน</span>
           <select disabled title={เหตุ} className="w-[200px] h-[34px] border border-[#ced4da] rounded-[4px] bg-white px-2 text-[13px] text-[#3e3e3e] cursor-not-allowed appearance-auto"><option>{r.role}</option></select>
@@ -61,7 +61,7 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
           คำนำหน้ารายการ <span className="-ml-[2px] text-[#337ab7] font-medium cursor-not-allowed" title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">แก้ไข</span>
         </p>
         {['คำนำหน้ารายการขาย', 'คำนำหน้ารายการซื้อ', 'คำนำหน้าใบเสนอราคา', 'คำนำหน้ารายการโอน'].map((t) => (
-          <div key={t} className="flex items-center h-[46.67px]"><span className={ป้ายหนา}>{t}</span><span className={ค่า} title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">—</span></div>
+          <div key={t} className="flex items-center h-[46.67px]"><span className={ป้ายหนา}>{t}</span><span className={ค่า} title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">-</span></div>
         ))}
       </div>
     </div>
