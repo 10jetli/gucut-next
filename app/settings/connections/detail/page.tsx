@@ -154,7 +154,7 @@ function เนื้อ() {
           <select disabled title={เหตุ} className="mt-[17px] w-[200px] h-[40px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#868e96] cursor-not-allowed"><option>—</option></select>
           <p className="mt-[25px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">กำหนดผู้ใช้งาน</p>
           <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>—</p>
-          <p className="mt-[6px] text-[12px] text-amber-800">⚠️ {เหตุ} — แก้ที่ ZORT</p>
+          <p className="mt-[6px] text-[12px] text-amber-800" title={`${เหตุ} — แก้ที่ ZORT`}>⚠️ ค่าอยู่ที่ ZORT</p>{/* ตรวจ5: ย่อป้ายแบบหน้า DetailPermissionMessenger */}
         </div>
         <button type="button" disabled title={เหตุ} className="mt-[20px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
         {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
