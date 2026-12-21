@@ -684,14 +684,17 @@ export function RowMenu({ items, label }: {
         )}
       {open && (
         <>
-          <span className={`absolute ${label ? 'left-0 top-9' : 'right-0 top-7'} z-20 bg-white border border-gray-200 rounded-md shadow-lg py-1 min-w-[150px] block`}>
-            {items.map((it) => (
+          {/* 📏 ZORT เมนูสามจุด (ภาพ x_prod/s07 · 21 ธ.ค. ตรวจ2): กว้าง 246 · ขอบขวาตรงปุ่ม ⋮ · ห่างใต้ปุ่ม ~4 · ข้อความ 13 สูงบรรทัด 26 ชิดซ้าย 20
+              · เส้นคั่นกลุ่ม · อยู่เหนือแถบ Task Manager (ZORT เมนูทับแถบ ของเราเดิมแถบทับเมนู) */}
+          <span className={`absolute ${label ? 'left-0 top-9' : เหมือนZORT ? 'right-0 top-6' : 'right-0 top-7'} ${เหมือนZORT && !label ? 'z-40 min-w-[246px] py-[5px] rounded-[4px] border-[#dee2e6] shadow-[0_2px_8px_rgba(0,0,0,.15)]' : 'z-20 min-w-[150px] py-1 rounded-md border-gray-200 shadow-lg'} bg-white border block`}>
+            {items.map((it) => [
+              it.sep && เหมือนZORT && !label && <span key={`sep-${it.label}`} aria-hidden className="block border-t border-[#e9ecef] my-[9px]" />,
               it.disabled
                 ? (
                   <span
                     key={it.label}
                     title={it.disabled}
-                    className="block w-full text-left text-[12.5px] text-gray-300 px-3 py-1.5 cursor-not-allowed"
+                    className={`block w-full text-left cursor-not-allowed ${เหมือนZORT && !label ? 'text-[13px] leading-[26px] px-5 text-[#adb5bd]' : 'text-[12.5px] text-gray-300 px-3 py-1.5'}`}
                   >
                     {it.label}
                   </span>
@@ -700,12 +703,12 @@ export function RowMenu({ items, label }: {
                   <button
                     key={it.label}
                     onClick={(e) => { e.stopPropagation(); setOpen(false); it.onClick?.() }}
-                    className="block w-full text-left text-[12.5px] text-gray-700 px-3 py-1.5 hover:bg-gray-50"
+                    className={`block w-full text-left hover:bg-gray-50 ${เหมือนZORT && !label ? 'text-[13px] leading-[26px] px-5 text-[#3e3e3e]' : 'text-[12.5px] text-gray-700 px-3 py-1.5'}`}
                   >
                     {it.label}
                   </button>
-                )
-            ))}
+                ),
+            ])}
             {/* รายการสีเทาคือของที่ ZORT มีแต่เรายังทำไม่ได้ — ชี้ค้างเพื่อดูเหตุผล */}
             {items.some((it) => it.disabled) && (
               <span className="block text-[11.5px] text-gray-400 px-3 py-1.5 border-t border-gray-100">
