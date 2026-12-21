@@ -9,7 +9,7 @@
 //   ชื่อจอตัวใหญ่หนา → บรรทัดสรุป "จำนวน N รายการ, มูลค่าทั้งหมด X บาท" → ปุ่มขวาบน
 //   → แถวค้นหา (ช่องกลม + ลิงก์ค้นหาขั้นสูง · ขวาเป็นตัวกรอง) → แท็บสถานะมีจำนวนในวงเล็บ
 //   → ตารางหัวเทาตัวเล็ก คอลัมน์แรกเป็นเลขลำดับ ลิงก์สีน้ำเงิน สถานะเป็นป้ายกลม เลขลบสีแดง
-import { useState, type ReactNode, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react'
 import { PAY_STATUS, zortWord } from '@/lib/zort-words'
 import Link from 'next/link'
 import { thaiDate, เลขหรือไม่รู้ } from '@/lib/format'
@@ -648,8 +648,21 @@ export function RowMenu({ items, label }: {
   label?: ReactNode
 }) {
   const [open, setOpen] = useState(false)
+  /* 🖱 ปิดเมนูแบบ dropdown ของ ZORT (ตรวจ1 21 ธ.ค. 2569 กดจริง /Sell/Details):
+     เดิมใช้แผ่นใส fixed ปิดเมนู ⇒ กด Esc ไม่ปิด และกดปุ่มอื่น (เช่น "พิมพ์เอกสาร" ขณะ "คำสั่ง" เปิดอยู่)
+     ต้องกดสองครั้ง เพราะครั้งแรกโดนแผ่นใสกินไป · ZORT กดครั้งเดียวเปิดเมนูใหม่เลย
+     ⇒ ฟังกดเมาส์นอกเมนูที่ document (ไม่กินคลิก) + Esc */
+  const กล่อง = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const นอก = (e: MouseEvent) => { if (กล่อง.current && !กล่อง.current.contains(e.target as Node)) setOpen(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', นอก)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', นอก); document.removeEventListener('keydown', esc) }
+  }, [open])
   return (
-    <span className="relative inline-block">
+    <span ref={กล่อง} className="relative inline-block">
       {label
         ? (
           <button type="button" aria-expanded={open}
@@ -671,8 +684,6 @@ export function RowMenu({ items, label }: {
         )}
       {open && (
         <>
-          {/* คลิกที่ไหนก็ได้เพื่อปิด — ไม่งั้นเมนูค้างจนกว่าจะกดปุ่มเดิมซ้ำ */}
-          <span className="fixed inset-0 z-10" onClick={(e) => { e.stopPropagation(); setOpen(false) }} />
           <span className={`absolute ${label ? 'left-0 top-9' : 'right-0 top-7'} z-20 bg-white border border-gray-200 rounded-md shadow-lg py-1 min-w-[150px] block`}>
             {items.map((it) => (
               it.disabled
