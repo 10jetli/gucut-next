@@ -223,7 +223,7 @@ function เนื้อ() {
           {ผิด && <p className="text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}{/* 18 ธ.ค. ย้ายขึ้นแถวหัว: เห็นเสมอเหมือนเดิม แต่ไม่ดันผังหน้าลง */}
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
-          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการขาย{ลูกศรลง}</span>
+          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed !px-[11px]`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการขาย{ลูกศรลง}</span>
           <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการซื้อ{ลูกศรลง}</span>
           {/* ตรวจ 06:34 P2: หน้าแก้ไขมีเฉพาะ PEAK (หน้านั้นเขียน PEAK ตายตัว) ⇒ บัญชีอื่นกดไม่ได้ */}
           {(ชื่อ || 'PEAK') === 'PEAK'
