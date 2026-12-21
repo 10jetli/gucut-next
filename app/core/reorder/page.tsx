@@ -25,6 +25,79 @@ import { TH_NO, PageHead, BtnGhost, TableWrap, TH, THR, TD, TDR, Pill, EmptyStat
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import ExportButton from '@/components/zort/ExportButton'
 import LinkStock from '@/components/zort/LinkStock'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
+
+/* ── ผัง ZORT /ReorderPoint (ภาพ 20261129/39 · จอ 1440×900) ─────────────────────
+   📏 หัวจอ y97 · การ์ดขั้นตอน x230-1410 y140-292 (สูง 152) · หัวการ์ด 17 หนา y169
+      วงไอคอน 46 กลาง y223 · ป้าย 14 เทา y265 · กลางคอลัมน์ x531/808/1096 · ลูกศร x675/940
+      แถว "โกดัง" ห่างการ์ด 30 (กล่องเลือก x1260-1410 y322-362) · ปุ่ม AI x230-415 y382-424 กลมเต็ม
+   🔑 ของเราที่ร้านใช้จริง (ตารางของจะหมดเมื่อไหร่ · ส่งออก · ข้อต่อ) **ไม่ลบ** — ย้ายไปส่วนล่าง
+      ซ่อนหลัง ⓘ (.zort-note) และปุ่ม "วิเคราะห์ด้วย AI" กดแล้วกางส่วนนั้นพร้อมเลื่อนลงไปหา */
+function ไอคอนขั้น({ k }: { k: 0 | 1 | 2 }) {
+  const p = { fill: 'none', stroke: '#4165ed', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
+      {k === 0 && <><circle cx="12" cy="12" r="9" {...p} /><path d="M12 7v5l3 2" {...p} /></>}
+      {k === 1 && <><path d="M4 5h16v11H9l-5 4z" {...p} /><path d="M8 9h8M8 12h6" {...p} /></>}
+      {k === 2 && <><path d="M6 3h8l4 4v14H6z" {...p} /><path d="M14 3v4h4" {...p} /><path d="M9 16c1.5-1 3-4 3-6s-1 1 0 3 3 3 4 3" {...p} /></>}
+    </svg>
+  )
+}
+
+function เปิดส่วนของเรา() {
+  document.body.classList.add('show-notes')
+  requestAnimationFrame(() => document.getElementById('reorder-ours')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+}
+
+function ผังZORT() {
+  const ขั้น = ['ตั้งค่า Lead Time', 'วางแผนซื้อซ้ำ', 'ส่งไฟล์ให้ผู้จัดจำหน่าย']
+  return (
+    <>
+      <PageHead title="วางแผนสั่งซื้อซ้ำ" />
+      <div className="bg-white rounded-[4px] pt-[18px] pb-[17px] px-4" data-zone="การ์ดขั้นตอนวางแผนซื้อซ้ำ (ผัง ZORT)">
+        <p className="text-center text-[17px] leading-[24px] font-semibold text-[#3e3e3e]">ขั้นตอนวางแผนซื้อซ้ำ</p>
+        <div className="flex items-start justify-center gap-x-[86px] gap-y-3 flex-wrap mt-[18px]">
+          {ขั้น.map((t, i) => (
+            <div key={t} className="contents">
+              {i > 0 && <span className="w-4 text-center text-[#c4c4c4] text-[18px] leading-none mt-[16px]" aria-hidden>→</span>}
+              <div className="flex flex-col items-center">
+                {/* ขั้นแรกพาไปจอกลุ่ม Lead Time ของเราที่มีอยู่จริง · ขั้นที่ 2-3 เป็นป้ายเฉย ๆ แบบ ZORT */}
+                {i === 0
+                  ? <Link href="/core/leadtime" className="inline-flex w-[46px] h-[46px] rounded-full bg-[#d0daff] items-center justify-center" title="ไปที่กลุ่ม Lead Time"><ไอคอนขั้น k={0} /></Link>
+                  : <span className="inline-flex w-[46px] h-[46px] rounded-full bg-[#d0daff] items-center justify-center"><ไอคอนขั้น k={i as 1 | 2} /></span>}
+                <p className="text-[14px] leading-[20px] text-[#868e96] mt-[9px] whitespace-nowrap">{t}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-3 flex-wrap mt-[30px]">
+        {/* ZORT เขียนชื่อคลังที่เลือก · ของเราสต็อกรวมทุกคลัง (API ZORT ไม่แยกรายคลัง) ⇒ เขียนตามจริง */}
+        <h2 className="text-[24px] leading-[32px] font-semibold text-[#3e3e3e]">ทุกคลังรวมกัน</h2>
+        <label className="flex items-center gap-[10px]">
+          <span className="text-[14px] font-semibold text-[#3e3e3e]">คลังสินค้า/สาขา</span>
+          {/* 🔴 ไม่ทำกล่องเลือกที่กดได้ — เปลี่ยนคลังแล้วตัวเลขไม่เปลี่ยน = ของหลอก (ดูคอมเมนต์ ?zortwarehouse ข้างล่าง) */}
+          <select disabled title="แยกรายคลังไม่ได้ — API ของ ZORT ไม่ส่งจำนวนสินค้ารายคลัง ตัวเลขจอนี้คือทุกคลังรวมกัน"
+            className="w-[150px] h-10 border border-[#ced4da] rounded-[3px] px-3 text-[13px] text-[#495057] bg-white opacity-100 cursor-not-allowed">
+            <option>ทุกคลังรวมกัน</option>
+          </select>
+        </label>
+      </div>
+
+      <button type="button" onClick={เปิดส่วนของเรา}
+        title="เปิดผลวิเคราะห์ของเรา — คิดจากยอดขายจริงว่าอะไรจะหมดเมื่อไหร่ (อยู่ส่วนล่างของจอ)"
+        className="mt-5 inline-flex items-center gap-1.5 h-[42px] w-[185px] justify-center rounded-full bg-[#4165ed] text-white text-[15px] font-medium hover:brightness-105">
+        <svg width="20" height="18" viewBox="0 0 20 18" aria-hidden fill="currentColor">
+          <rect x="3" y="5" width="14" height="11" rx="2" /><rect x="9" y="1" width="2" height="4" /><circle cx="10" cy="1.5" r="1.5" />
+          <rect x="0" y="8" width="2" height="5" rx="1" /><rect x="18" y="8" width="2" height="5" rx="1" />
+          <circle cx="7.5" cy="10" r="1.4" fill="#4165ed" /><circle cx="12.5" cy="10" r="1.4" fill="#4165ed" />
+        </svg>
+        วิเคราะห์ด้วย AI
+      </button>
+    </>
+  )
+}
 
 interface Row {
   sku: string
@@ -109,10 +182,10 @@ export default function ReorderPage() {
   const rows = onlyChain ? all.filter((r) => r.teethPerRoll) : all
   const urgent = rows.filter((r) => typeof r.daysLeft === 'number' && (r.daysLeft as number) <= 7).length
 
-  return (
-    <div className="p-4 md:p-6">
+  const ส่วนของเรา = (
+    <>
       <PageHead
-        title="วางแผนสั่งซื้อซ้ำ"
+        title={เหมือนZORT ? <span className="text-[22px]">ของจะหมดเมื่อไหร่ — คิดจากยอดขายจริง</span> : 'วางแผนสั่งซื้อซ้ำ'}
         summary={
           <>
             {/* 🔴 ล้มเหลวแล้วห้ามค้างที่ "กำลังโหลด…" (แก้ 6 ก.ย. 2569) */}
@@ -195,8 +268,9 @@ export default function ReorderPage() {
         <>
           {/* ── ผัง ZORT ①: แถบ "ขั้นตอนวางแผนซื้อซ้ำ" 3 ขั้น (ภาพ 37) ──
               ⚠️ ข้อความในขั้นตอนเขียนตามที่ **ระบบเราทำได้จริง** ไม่ได้ลอกคำของ ZORT ทั้งดุ้น
-                 ZORT ขั้นแรกคือ "ตั้งค่า Lead Time" ซึ่งร้านไม่เคยตั้ง ⇒ เขียนตรง ๆ ว่ายังไม่มี */}
-          <div className="bg-white border border-gray-200 rounded-md px-4 py-3.5 mb-3">
+                 ZORT ขั้นแรกคือ "ตั้งค่า Lead Time" ซึ่งร้านไม่เคยตั้ง ⇒ เขียนตรง ๆ ว่ายังไม่มี
+              โหมดเหมือน ZORT: การ์ดขั้นตอนแบบ ZORT อยู่บนสุดของจอแล้ว ⇒ อันนี้ไม่วาดซ้ำ */}
+          {!เหมือนZORT && <div className="bg-white border border-gray-200 rounded-md px-4 py-3.5 mb-3">
             <p className="text-center text-[12.5px] font-semibold text-gray-700 mb-3">ขั้นตอนวางแผนซื้อซ้ำ</p>
             <div className="flex items-start justify-center gap-4 flex-wrap">
               {[
@@ -214,7 +288,7 @@ export default function ReorderPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </div>}
 
           {/* ── ผัง ZORT ②: หัวการ์ด "โกดัง" + ตัวเลือกคลัง/สาขาชิดขวา ──
               🔴 **ไม่ทำเป็นกล่องเลือกที่กดได้** — คลังเงาเก็บสต็อกรวมทั้งร้าน ไม่ได้แยกรายคลัง
@@ -415,6 +489,17 @@ export default function ReorderPage() {
           )}
         </>
       )}
+    </>
+  )
+
+  if (!เหมือนZORT) return <div className="p-4 md:p-6">{ส่วนของเรา}</div>
+  return (
+    <div className="p-4 md:p-6">
+      <ผังZORT />
+      {/* ส่วนล่าง: ของที่ร้านใช้จริง — ซ่อนหลัง ⓘ / ปุ่ม "วิเคราะห์ด้วย AI" · ไม่ได้ลบ */}
+      <div id="reorder-ours" className="zort-note mt-8 scroll-mt-4" data-zone="ส่วนของเรา (ของจะหมดเมื่อไหร่) — ซ่อนหลัง ⓘ">
+        {ส่วนของเรา}
+      </div>
     </div>
   )
 }
