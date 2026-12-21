@@ -261,6 +261,10 @@ function CoreStockInner() {
      🔴 ล้างที่เลือกทุกครั้งที่โหลดใหม่ — ไม่งั้นติ๊กไว้หน้า 1 แล้วเปลี่ยนตัวกรอง
         จะเหลือรหัสที่ **มองไม่เห็นบนจอ** ค้างอยู่ในคำสั่ง (คนกดพิมพ์แล้วได้ของที่ไม่ได้ตั้งใจ) */
   const [picked, setPicked] = useState<string[]>([])
+  /* ☑️ ZORT มีช่องติ๊กทุกแถว รวมแถวสินค้าไม่มีรหัส (ภาพ ZORT x_prod/s00 แถว 7–8 · 21 ธ.ค. ตรวจ2)
+     ⇒ แถวไม่มีรหัสใช้คีย์ ~z:<zortId> แทน · พิมพ์ฉลาก/คัดลอกรหัสใช้เฉพาะคีย์ที่เป็นรหัสจริง */
+  const คีย์แถว = (r: Row) => (r.noSku ? `~z:${r.zortId}` : r.sku)
+  const pickedSkus = picked.filter((k) => !k.startsWith('~z:'))
   const [copyMsg, setCopyMsg] = useState('')
   /** คัดลอกรหัสที่เลือกลงคลิปบอร์ด — **ต้องบอกผลทุกครั้ง**
    *  คลิปบอร์ดล้มได้จริง (เบราว์เซอร์ไม่อนุญาต/ไม่ใช่ https) ⇒ เงียบไว้ = คนไปวางแล้วได้ของเก่า */
@@ -952,7 +956,7 @@ function CoreStockInner() {
                     <RowCheck label="เลือกทั้งหน้า"
                       checked={rows.length > 0 && picked.length === rows.length}
                       indeterminate={picked.length > 0 && picked.length < rows.length}
-                      onChange={(v) => setPicked(v ? rows.map((r) => r.sku) : [])} />
+                      onChange={(v) => setPicked(v ? rows.map(คีย์แถว) : [])} />
                   </th>
                   {(['รหัส', 'ชื่อสินค้า'] as const).map((ชื่อ) => (
                     <th key={ชื่อ} className={TH} style={กว้างZ(กว้างหัวZ[ชื่อ])}><หัวเรียง ชื่อ={ชื่อ} /></th>
@@ -997,12 +1001,12 @@ function CoreStockInner() {
                         detail="ลองล้างคำค้น หรือเปลี่ยนแท็บ · ถ้าเพิ่งเพิ่มสินค้าที่ ZORT ต้องรอรอบซิงก์ถัดไป" />
                 )}
                 {rows.map((r, i) => (
-                  <tr key={r.sku || `z${r.zortId}`} className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${picked.includes(r.sku) ? 'bg-[#eef1fa]' : ''}`}>
+                  <tr key={r.sku || `z${r.zortId}`} className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${picked.includes(คีย์แถว(r)) ? 'bg-[#eef1fa]' : ''}`}>
                     <td className={TD_NO}>{offset + i + 1}</td>
                     <td className={TD_CHECK}>
-                      {r.noSku ? null : <RowCheck label={`เลือก ${r.sku}`}
-                        checked={picked.includes(r.sku)}
-                        onChange={(v) => setPicked((old) => (v ? [...old, r.sku] : old.filter((x) => x !== r.sku)))} />}
+                      {r.noSku && !เหมือนZORT ? null : <RowCheck label={`เลือก ${r.noSku ? 'สินค้าไม่มีรหัส' : r.sku}`}
+                        checked={picked.includes(คีย์แถว(r))}
+                        onChange={(v) => setPicked((old) => (v ? [...old, คีย์แถว(r)] : old.filter((x) => x !== คีย์แถว(r))))} />}
                     </td>
                     {/* 📐 **ย้ายความกว้างจากช่องที่ใช้ไม่หมด ไปช่องที่ไม่พอ** (15 ต.ค. 2569)
                            วัดแล้ว: คอลัมน์ `รหัส` ของเรากว้าง 141px แต่รหัสยาวสุดในร้าน ~17 ตัว (~133px)
@@ -1149,7 +1153,8 @@ function CoreStockInner() {
                     </>)}
                     <td className={TD}>
                       <span className={เหมือนZORT ? 'flex items-center justify-end gap-2 w-full' : 'inline-flex items-center gap-2'}>
-                      {r.noSku ? <span className="text-gray-400" title="ไม่มีรหัสให้จับคู่ — ไม่รู้ว่าลงขายที่ไหน (ไม่ใช่ไม่ได้ลงขาย)">—</span>
+                      {/* ภาพ ZORT x_prod/s00 แถว 7–8: แถวไม่มีรหัสไม่มีขีด มีแต่ปุ่ม Connect (21 ธ.ค. ตรวจ2) */}
+                      {r.noSku && เหมือนZORT ? null : r.noSku ? <span className="text-gray-400" title="ไม่มีรหัสให้จับคู่ — ไม่รู้ว่าลงขายที่ไหน (ไม่ใช่ไม่ได้ลงขาย)">—</span>
                         : (เหมือนZORT && Array.isArray(r.marketplaces) && r.marketplaces.length === 0) ? null /* 19 ธ.ค. ภาพคู่: แถวที่รู้แน่ว่าไม่ได้ลงขาย ZORT มีแต่ปุ่ม Connect ไม่มีขีด */
                         : <MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} />}
                       {/* ZORT มีปุ่ม Connect ทุกแถว (เชื่อมสินค้ากับร้านบนแพลตฟอร์ม = เขียนเข้า ZORT) ⇒ วาดตามผังแต่กดไม่ได้ */}
@@ -1331,11 +1336,11 @@ function CoreStockInner() {
             <BulkBar>
               <b>เลือก {picked.length.toLocaleString('th-TH')} รายการ</b>
               <span className="text-gray-500">(เฉพาะหน้านี้)</span>
-              <Link href={`/core/stock/print?sku=${encodeURIComponent(picked.join(','))}`}
+              <Link href={`/core/stock/print?sku=${encodeURIComponent(pickedSkus.join(','))}`}
                 className="font-medium text-gray-700 bg-white border border-gray-300 rounded-full px-3 py-1 hover:bg-gray-50">
                 {เหมือนZORT ? <span className="inline-block align-[-3px] mr-1"><ไอคอนZ k="🖨" size={15} /></span> : '🖨 '}พิมพ์ฉลากที่เลือก
               </Link>
-              <button type="button" onClick={() => { void copySkus(picked) }}
+              <button type="button" onClick={() => { void copySkus(pickedSkus) }}
                 className="font-medium text-gray-700 bg-white border border-gray-300 rounded-full px-3 py-1 hover:bg-gray-50">
                 คัดลอกรหัสที่เลือก
               </button>
