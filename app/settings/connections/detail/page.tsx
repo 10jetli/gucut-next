@@ -261,34 +261,39 @@ function เนื้อ() {
   }
   return (
     <div className="pt-[22px] pl-[24px] pr-[39px] pb-[29px]" title={เหตุ}>
-      <Link href="/settings/connections" className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ การเชื่อมต่อ</Link>
+      <Link href="/settings/connections" className="relative top-[2px] inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>การเชื่อมต่อ</Link>
       <div className="flex flex-wrap items-center gap-x-4 mt-[4px]">
-        <h1 className={ชื่อ === 'TikTok Shop' ? 'relative -top-[6px] ml-[9px] w-[102px] whitespace-nowrap text-[18px] leading-[36px] font-bold text-black' : 'text-[24px] leading-[36px] font-semibold text-[#3e3e3e]'}>{ชื่อ || '—'}</h1>{/* ZORT id_z: ป้ายแพลตฟอร์ม x239-341 y111-127 · ของเราเป็นตัวหนังสือ ไม่ลอกโลโก้ */}
+        {ชื่อ === 'TikTok Shop'
+          ? <h1 aria-label="TikTok Shop" className="relative -top-[6px] ml-[9px] h-[36px] flex items-center whitespace-nowrap text-black">{/* 28 ธ.ค. t5: ป้ายแพลตฟอร์มวาดเอง (โน้ตดนตรี + ตัวหนังสือ) ตามภาพ id_z x239-341 y109-128 · ไม่ใช้รูปของ ZORT/TikTok */}
+              <svg width="14" height="17" viewBox="0 0 14 17" aria-hidden="true" className="relative -top-[1px]"><path d="M8 0h3c.2 2 1.4 3.3 3 3.5v3c-1.2 0-2.2-.4-3-1v6.3A5 5 0 1 1 5.5 7v3.1A2 2 0 1 0 8 12z" fill="#111" /></svg>
+              <span className="relative top-[1px] ml-[3px] text-[16px] leading-[20px] font-bold tracking-[-0.4px]">TikTok</span><span className="relative top-[1px] ml-[4px] text-[16px] leading-[20px] font-normal">Shop</span>
+            </h1>
+          : <h1 className="text-[24px] leading-[36px] font-semibold text-[#3e3e3e]">{ชื่อ || '—'}</h1>}{/* ZORT id_z: ป้ายแพลตฟอร์ม x239-341 y111-127 · ของเราเป็นตัวหนังสือ ไม่ลอกโลโก้ */}
         {/* เห็นเสมอ: เหตุที่ทุกช่องเป็น — */}
-        <p className="text-[12px] text-amber-800">⚠️ {เหตุ}</p>
-        <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className="ml-auto inline-flex items-center gap-1 text-[14px] text-[#868e96] cursor-not-allowed">🗑 ลบการเชื่อมต่อ</span>
+        <p className="text-[12px] text-amber-800" title={เหตุ}>⚠️ ค่าอยู่ที่ ZORT</p>{/* 28 ธ.ค. t5: ย่อป้ายแบบหน้า 81/82 · ข้อความเต็มใน title */}
+        <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className="ml-auto mr-[31px] inline-flex items-center gap-[8px] font-['Kanit',sans-serif] text-[16px] leading-[20px] text-[#868e96] cursor-not-allowed"><ไอคอนZ k="🗑" size={16} color="#868e96" />ลบการเชื่อมต่อ</span>{/* ภาพ id_z: x1245-1363 · ไอคอนเส้นเทา · ยังกดไม่ได้ */}
       </div>
       {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
       {/* 9 ธ.ค. ภาพคู่ 12:42: แถบชื่อ ZORT ลงกว่า 11 ตัว 18 · แถบหมายเหตุสูง 54 ตัว 15 · ระยะห่างการ์ด 21 */}
-      <div className="mt-[27px] bg-white rounded-[6px] px-[20px] h-[46px] flex items-center text-[18px] font-semibold text-[#3e3e3e]">({ป้ายชื่อ})</div>
+      <div className="mt-[27px] bg-white rounded-[6px] px-[12px] h-[46px] flex items-center font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">({ป้ายชื่อ})</div>
       {/* t5 21 ธ.ค.: ZORT id_z แถบหมายเหตุ = ข้อความคงที่ "*หมายเหตุ : SKU ของสินค้าที่ Tiktok Shop ต้องเหมือนรหัสสินค้าใน ZORT" สีชมพูเดียวกับจอแก้ไข · เจ้าอื่นยังไม่มีภาพ ⇒ — */}
-      <p className="mt-[19px] rounded-[6px] bg-[#fff4e5] px-[20px] py-[16px] text-[16px] leading-[22px] text-[#ff8181]">{ชื่อ === 'TikTok Shop' ? '*หมายเหตุ : SKU ของสินค้าที่ Tiktok Shop ต้องเหมือนรหัสสินค้าใน ZORT' : 'หมายเหตุ : —'}</p>
-      <div className="mt-[21px] grid lg:grid-cols-2 gap-x-[20px] gap-y-[30px]">
+      <p className="mt-[20px] rounded-[4px] border border-[#faebcc] bg-[#fcf8e3] px-[19px] py-[15px] text-[16px] leading-[23px] text-[#ff8181]">{ชื่อ === 'TikTok Shop' ? '*หมายเหตุ : SKU ของสินค้าที่ Tiktok Shop ต้องเหมือนรหัสสินค้าใน ZORT' : 'หมายเหตุ : —'}</p>
+      <div className="mt-[20px] grid lg:grid-cols-2 gap-x-[30px] gap-y-[30px]">
         {การ์ด.map((t) => (
           <div key={t} className="bg-white rounded-[6px] px-[20px] pt-[18px] pb-[52px]">{/* ZORT การ์ดสูง 210 */}
             <div className="flex items-center justify-between mb-[17px]">
               <หัว รูป="⇄">{t}</หัว>
-              <span title="ซิงค์ต้องสั่งที่ ZORT" className="h-[30px] px-3 inline-flex items-center gap-1 border border-[#adb5bd] rounded-[4px] text-[13px] text-[#3e3e3e] cursor-not-allowed">⟳ อัพเดท</span>{/* ป้ายปุ่มตาม ZORT (ภาพ 9 ธ.ค.) */}
+              <span title="ซิงค์ต้องสั่งที่ ZORT" className="relative top-[2px] mr-[4px] h-[28px] px-[10px] inline-flex items-center gap-1 border border-[#adb5bd] rounded-[4px] text-[13px] text-[#3e3e3e] cursor-not-allowed">⟳ อัพเดท</span>{/* ป้ายปุ่มตาม ZORT (ภาพ 9 ธ.ค.) */}
             </div>
             {['วันที่ดึงข้อมูล', 'ตั้งค่าสถานะรายการทั่วไป', 'หมายเหตุ'].map((r) => ( // ป้ายแถวที่ 2 ตาม ZORT ภาพ 9 ธ.ค. (เดิมเขียน ตั้งค่าตามเวลาที่กำหนดไว้)
               <div key={r} className="flex items-center min-h-[31px] text-[16px] text-[#3e3e3e]">
-                <span className="w-[201px] shrink-0">{r}</span><span className="text-[#868e96]" title={เหตุ}>—</span>
+                <span className="w-[187px] shrink-0">{r}</span><span className="text-[#868e96]" title={เหตุ}>—</span>
               </div>
             ))}
           </div>
         ))}
       </div>
-      <div className="mt-[56px] h-[22px] flex items-center justify-between">{/* ZORT: หัวข้อ y820 (ใต้การ์ด 58) · การ์ดตั้งค่าเริ่ม 875 สูง 556 · แถบว่าง 41 */}
+      <div className="mt-[58px] h-[22px] flex items-center justify-between">{/* ZORT: หัวข้อ y820 (ใต้การ์ด 58) · การ์ดตั้งค่าเริ่ม 875 สูง 556 · แถบว่าง 41 */}
         <p className="font-['Kanit',sans-serif] text-[20px] leading-[22px] font-medium text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
         {ชื่อ === 'PEAK'
           /* 6 ธ.ค.: PEAK มีหน้าตั้งค่าแบบ ZORT /Integration/EditAccounting (ทุกช่องไม่เลือก — ZORT ไม่เปิด API) */
@@ -297,7 +302,7 @@ function เนื้อ() {
             ? <Link href={`/settings/connections/detail?group=${encodeURIComponent(กลุ่ม)}&name=${encodeURIComponent(ชื่อ)}&edit=1`} className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] text-[#868e96] hover:underline">✎ แก้ไข</Link>
             : <span title="แก้การตั้งค่าต้องทำที่ ZORT" className="inline-flex items-center gap-1 text-[14px] text-[#868e96] cursor-not-allowed">✎ แก้ไข</span>}
       </div>
-      <div className="mt-[35px] bg-white rounded-[6px] px-[20px] pt-[40px] pb-[26px] min-h-[556px]">
+      <div className="mt-[33px] bg-white rounded-[6px] px-[20px] pt-[40px] pb-[26px] min-h-[556px]">
         {['รายการสินค้าอัตโนมัติ', 'รายการขายอัตโนมัติ'].map((t, i) => (
           <div key={t} className={i === 0 ? 'min-h-[164px]' : ''}>
             <หัว รูป="▤">{t}</หัว>
