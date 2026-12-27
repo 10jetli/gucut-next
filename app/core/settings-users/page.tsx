@@ -109,7 +109,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
         <button type="submit" className="sr-only">ค้นหา</button>
         {/* <details> ใช้ได้โดยไม่ต้องมี JS — จอนี้เป็น server component */}
         <details className="relative">
-          <summary className="list-none cursor-pointer text-[12.5px] text-blue-600 hover:underline">ค้นหาขั้นสูง</summary>
+          <summary className={`list-none cursor-pointer hover:underline ${เหมือนZORT ? "ml-[5px] font-['Kanit',sans-serif] text-[13px] text-[#337ab7]" : 'text-[12.5px] text-blue-600'}`}>ค้นหาขั้นสูง</summary>{/* 28 ธ.ค. t5: ภาพ z57 x647-703 Kanit 13 #337ab7 */}
           <div className="absolute z-10 mt-2 right-0 w-[320px] max-w-[calc(100vw-32px)] bg-white border border-gray-200 rounded-md shadow-lg p-3 space-y-2">
             {/* 📐 ลำดับตาม DOM ZORT: อีเมล ก่อน ชื่อ (อ่านแผง #searchAdvance 20 ต.ค. 2569) · เหตุที่ปิดต้องเห็นบนจอ ไม่ใช่แค่ title (CEO 19 ต.ค.) */}
             <label className="block text-[12.5px] text-gray-300" title="ผู้ใช้ของเราไม่มีอีเมล — เข้าระบบด้วยรหัสผ่านที่ตั้งใน Netlify/หน้าเว็บ ⇒ ไม่มีอะไรให้ค้น">อีเมล
@@ -234,10 +234,20 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
       </div>
 
       {/* แถบล่างตามผัง — เลขหน้าล็อกไว้เพราะผู้ใช้มีไม่ถึงหน้าเดียว (โชว์ตามผัง ไม่แกล้งกดได้) */}
+      {เหมือนZORT ? (
+        /* 28 ธ.ค. t5: ภาพ z57 — ปุ่ม 1 กว้าง 25 สูง 27 พื้น #dee2e6 · ขวา "จำนวน N รายการ | จำนวนต่อหน้า" + กล่องเลือก 20 (60×28) · ผู้ใช้ไม่ถึงหน้าเดียว ⇒ กล่องเลือกปิดไว้ */
+        <div className="mt-5 flex items-center justify-between">
+          <span className="w-[25px] h-[27px] inline-flex items-center justify-center rounded-[3px] border border-[#adb5bd] bg-[#dee2e6] text-[12px] text-[#3e3e3e]">1</span>
+          <span className="inline-flex items-center gap-[10px] text-[14px] text-[#868e96]">จำนวน {rows.length} รายการ | จำนวนต่อหน้า
+            <select disabled aria-label="จำนวนต่อหน้า" title="ผู้ใช้มีไม่ถึงหน้าเดียว" className="w-[60px] h-[28px] pl-[14px] rounded-[4px] border border-[#ced4da] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed disabled:opacity-100"><option>20</option></select>
+          </span>
+        </div>
+      ) : (
       <div className={แถบเลขหน้านิ่ง}>
         <span className={ปุ่มเลขหน้านิ่ง}>1</span>
         <span>จำนวน {rows.length} รายการ | จำนวนต่อหน้า 20</span>
       </div>
+      )}
 
       {legacyStaff.set && (
         <p className="text-[11.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2.5 py-1.5 mt-3 leading-relaxed">
