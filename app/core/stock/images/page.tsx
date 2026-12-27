@@ -46,11 +46,12 @@ const PER = 20
 function ImageIcon() {
   /* ไอคอนรูปภาพวาดเอง (SVG เส้นง่าย ๆ) — ไม่เอาไอคอนของ ZORT มาใช้ */
   return (
-    <svg aria-hidden width="56" height="44" viewBox="0 0 56 44" fill="none">
-      <rect x="8" y="2" width="46" height="34" rx="4" fill="#8fa0c8" />
-      <rect x="2" y="8" width="46" height="34" rx="4" fill="#4165ed" />
-      <circle cx="15" cy="18" r="4" fill="#fff" />
-      <path d="M6 38l12-12 8 8 6-6 12 10H6z" fill="#fff" />
+    /* 28 ธ.ค. c2 (ภาพ z91): ขนาด/สีเทียบภาพ ZORT — กรอบ 55×42 · หน้าเข้ม #3379b7 · หลังอ่อน #acc9e2 (วาดเองจากรูปทรงพื้นฐาน) */
+    <svg aria-hidden width="56" height="42" viewBox="0 0 56 42" fill="none">
+      <rect x="0.5" y="9.5" width="45" height="32" rx="4" fill="#acc9e2" />
+      <rect x="10.5" y="0.5" width="44" height="33" rx="4" fill="#3379b7" stroke="#fff" strokeWidth="3" paintOrder="stroke" />
+      <circle cx="20.5" cy="9.5" r="4.5" fill="#fff" />
+      <path d="M16 27V23l6-6 5 5 12-13 10 9v9z" fill="#acc9e2" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -177,7 +178,7 @@ export default function ProductImagesPage() {
                     href={r.sku ? `/core/stock/${encodeURIComponent(r.sku)}/edit` : '/core/stock'}
                     title={r.sku ? `อัปโหลด/เปลี่ยนรูปที่หน้าแก้ไขสินค้า ${r.sku} — จอนี้ยังไม่รับลากวางไฟล์`
                       : 'สินค้านี้ไม่มีรหัสใน ZORT — เราจึงไม่มีหน้าแก้ไขรูปให้'}
-                    className={`block bg-white rounded p-5 ${เหมือนZORT ? "pb-[26.5px] float-left w-[269px] ml-[30px] mb-[20px]" : ""} hover:shadow-md transition-shadow`}
+                    className={`block bg-white rounded p-5 ${เหมือนZORT ? "pb-[23.5px] float-left w-[269px] ml-[30px] mb-[20px]" : ""} hover:shadow-md transition-shadow`}
                     style={{ boxShadow: '0 3px 6px rgba(65,101,237,.1)' }}
                   >
                     <span className="grid place-items-center h-[230px] border border-dashed border-[#ced4da] rounded-[3px] overflow-hidden">
@@ -185,7 +186,7 @@ export default function ProductImagesPage() {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={src} alt={r.name || r.sku} loading="lazy" className="max-w-full max-h-full object-contain" />
                       ) : (
-                        <span className="flex flex-col items-center gap-3"
+                        <span className={`flex flex-col items-center ${เหมือนZORT ? "gap-[7px]" : "gap-3"}`}
                           title={why === 'zort-none' ? 'ZORT ไม่มีรูปของรหัสนี้ — ต้องถ่ายรูปเพิ่ม'
                             : why === 'not-thumbed' ? 'ZORT มีรูปแล้ว แต่ยังไม่ได้ย่อลงถังเรา — ดูรูปได้ที่หน้าสินค้า'
                               : 'ยังไม่รู้ว่ามีรูปไหม'}>
@@ -195,8 +196,8 @@ export default function ProductImagesPage() {
                       )}
                     </span>
                     {/* ZORT: การ์ดสินค้าไม่มีรหัส ไม่มีบรรทัดรหัส (การ์ดเตี้ยกว่า) — ถ่ายคู่ 18 ธ.ค. */}
-                    {(r.sku || !เหมือนZORT) && <span className={`block ${เหมือนZORT ? "mt-8 -mx-[7px]" : "mt-6"} text-[15px] text-[#3e3e3e] truncate`}>{r.sku}</span>}
-                    <span className={`block ${r.sku || !เหมือนZORT ? "mt-1.5" : "mt-[37.5px]"} ${เหมือนZORT ? "-mx-[7px]" : ""} text-[13px] text-[#868e96] truncate`}>{/* ไม่มีรหัส: ZORT การ์ดเตี้ยกว่า 23px (356→333) */}
+                    {(r.sku || !เหมือนZORT) && <span className={`block ${เหมือนZORT ? "mt-[31px] -mx-[7px]" : "mt-6"} text-[15px] text-[#3e3e3e] truncate`}>{r.sku}</span>}
+                    <span className={`block ${r.sku || !เหมือนZORT ? (เหมือนZORT ? "mt-[10px]" : "mt-1.5") : "mt-[40.5px]"} ${เหมือนZORT ? "-mx-[7px]" : ""} text-[13px] text-[#868e96] truncate`}>{/* ไม่มีรหัส: ZORT การ์ดเตี้ยกว่า 23px (356→333) */}
                       {r.name || '— ท่อไม่ส่งชื่อมา'}
                     </span>
                   </Link>
@@ -205,7 +206,7 @@ export default function ProductImagesPage() {
             </div>
           )}
 
-          <div className={`flex flex-wrap items-center justify-between gap-3 ${เหมือนZORT ? 'mt-[1.5px] mr-[15px]' : 'mt-5'}`}>
+          <div className={`flex flex-wrap items-center justify-between gap-3 ${เหมือนZORT ? 'mt-[1.5px] mr-[15px] mb-[24px]' : 'mt-5'}`}>
             {/* 21 ธ.ค. c1 วัดพิกัด z20_apl: ZORT แถบเลขหน้าห่างการ์ดล่าง 22px (y2461) ขวาจบตรงการ์ด x1394 · เดิมเรา y2477 ขวา x1409 */}
             {/* 20 ธ.ค. c1 (ภาพ ZORT z20_apl): ZORT ไม่มีบรรทัด แสดง… ⇒ โหมด ZORT ใช้ผังเลขหน้าซ้าย + 'จำนวน N รายการ | จำนวนต่อหน้า' ขวา (PageNav ผังZORT) · คำบอกอัปรูปอยู่ใน title การ์ดแล้ว */}
             {!เหมือนZORT && <span className="text-[12.5px] text-gray-500">
