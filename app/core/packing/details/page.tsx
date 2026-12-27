@@ -16,10 +16,15 @@ import { useSearchParams } from 'next/navigation'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
 import { fmtNum } from '@/lib/format'
 
-interface Order { id?: string; number?: string; warehouse_code?: string | null; status?: string }
+interface Order { id?: string; number?: string; warehouse_code?: string | null; status?: string; ship_date?: string | null }
 interface Item { line?: number; sku?: string; name?: string; qty?: number }
 
 const KANIT = "font-['Kanit',sans-serif]"
+/** 'YYYY-MM-DD…' ⇒ 'DD/MM/พ.ศ.' แบบช่องวันที่ของ ZORT · ไม่รู้ = ว่าง */
+const วันไทย = (v?: string | null) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v ?? '')
+  return m ? `${m[3]}/${m[2]}/${Number(m[1]) + 543}` : ''
+}
 const TH = `${KANIT} text-[14px] leading-5 font-normal text-left px-2 py-3`
 const TD = 'text-[14px] leading-5 text-[#3e3e3e] p-2 align-top break-all' // ภาพ z21_ppd: ชื่อสินค้าตัดกลางคำ (KINGKO|NG)
 
@@ -73,6 +78,8 @@ function PackDetails() {
   const [code, setCode] = useState('')
   const [qty, setQty] = useState(1)
   const [scanMsg, setScanMsg] = useState('')
+  /* ชื่อคลังจากทะเบียนคลัง (list=warehouses) — ZORT ขึ้นชื่อ (โกดัง) ไม่ใช่รหัส (NEW) · ดึงไม่ได้ = ถอยไปแสดงรหัส */
+  const [ชื่อคลัง, setชื่อคลัง] = useState<Record<string, string>>({})
 
   const load = useCallback(async () => {
     setLoading(true); setError('')
@@ -97,6 +104,13 @@ function PackDetails() {
       if (typeof d?.skip === 'string') throw new Error(SKIP + d.skip)
       if (!d?.order || !Array.isArray(d?.items)) throw new Error('เซิร์ฟเวอร์ตอบมาไม่ครบ (ไม่มี order/items)')
       setOrder(d.order); setItems(d.items); setPacked({})
+      if (d.order?.warehouse_code) {
+        fetch('/api/web/core?list=warehouses').then((r) => (r.ok ? r.json() : null)).then((w) => {
+          const m: Record<string, string> = {}
+          for (const x of (Array.isArray(w?.warehouses) ? w.warehouses : []) as { code?: string; name?: string }[]) if (x?.code && x?.name) m[x.code] = x.name
+          setชื่อคลัง(m)
+        }).catch(() => { /* ไม่มีชื่อ = แสดงรหัสต่อ */ })
+      }
     } catch (e) {
       setError(String(e instanceof Error ? e.message : e))
     } finally { setLoading(false) }
@@ -127,9 +141,9 @@ function PackDetails() {
             <div className="grid md:grid-cols-3 gap-x-[30px] gap-y-3">
               <div>
                 <label className="block text-[16px] leading-[23px] font-medium mb-2">เลือกคลัง/สาขา</label>
-                <select disabled value={order?.warehouse_code ?? ''} title={order?.warehouse_code ? 'คลังของใบนี้ (จอนี้ไม่ตัดคลัง)' : 'ท่อไม่ส่งคลังของใบนี้ — ไม่รู้ ไม่ใช่ไม่มีคลัง'}
+                <select disabled value={order?.warehouse_code ?? ''} title={order?.warehouse_code ? `คลังของใบนี้ รหัส ${order.warehouse_code} (จอนี้ไม่ตัดคลัง)` : 'ท่อไม่ส่งคลังของใบนี้ — ไม่รู้ ไม่ใช่ไม่มีคลัง'}
                   className="w-full h-10 text-[14px] text-[#3e3e3e] bg-white border border-[#adb5bd] rounded px-3 disabled:opacity-100">
-                  <option value={order?.warehouse_code ?? ''}>{order?.warehouse_code || '—'}</option>
+                  <option value={order?.warehouse_code ?? ''}>{(order?.warehouse_code && ชื่อคลัง[order.warehouse_code]) || order?.warehouse_code || '—'}</option>
                 </select>
                 <label className="flex items-center mt-2 text-[16px] leading-[23px] font-medium" title="บันทึกเข้า ZORT — จอนี้ไม่บันทึก">
                   <input type="checkbox" disabled className="mr-2 w-[13px] h-[13px]" />บันทึกอัตโนมัติเมื่อแพ็คครบ
@@ -137,11 +151,14 @@ function PackDetails() {
               </div>
               <div>
                 <label className="block text-[16px] leading-[23px] font-medium mb-2">วันส่งสินค้า</label>
-                <div className="flex h-[34px] text-[14px] text-[#555]" title="วันส่งบันทึกเข้า ZORT — จอนี้ไม่บันทึก">
-                  <input disabled aria-label="วันส่งสินค้า" className="w-[200px] h-full bg-[#eee] border border-[#ccc] rounded-l px-3" />
-                  <span className="w-10 h-full bg-[#eee] border border-l-0 border-[#ccc] flex items-center justify-center" aria-hidden>✕</span>
+                {/* วันส่งของใบนี้จากท่อ (ship_date มีแต่วัน ไม่มีเวลา ⇒ ไม่เติมเวลาเอง) · จอนี้ไม่บันทึกวันส่ง */}
+                <div className="flex h-[34px] text-[14px] text-[#555]" title={`วันส่งของใบนี้${order?.ship_date ? '' : ' (ท่อไม่ส่งมา)'} · ท่อส่งแต่วัน ไม่มีเวลา · บันทึกวันส่งเข้า ZORT — จอนี้ไม่บันทึก`}>
+                  <input disabled aria-label="วันส่งสินค้า" value={วันไทย(order?.ship_date)} readOnly className="w-[200px] h-full bg-[#eee] border border-[#ccc] rounded-l px-3 text-[#555]" />
+                  <span className="w-10 h-full bg-[#eee] border border-l-0 border-[#ccc] flex items-center justify-center" aria-hidden>
+                    <svg width="12" height="12" viewBox="0 0 12 12" stroke="#333" strokeWidth="3" strokeLinecap="round"><path d="M2 2l8 8M10 2l-8 8" /></svg>
+                  </span>
                   <span className="w-[39px] h-full bg-[#eee] border border-l-0 border-[#ccc] rounded-r flex items-center justify-center" aria-hidden>
-                    <svg width="13" height="13" viewBox="0 0 13 13" fill="#555"><rect x="0" y="2" width="13" height="11" rx="1" /><rect x="1.5" y="5" width="10" height="6.5" fill="#eee" /><rect x="3" y="0" width="1.5" height="3" /><rect x="8.5" y="0" width="1.5" height="3" /></svg>
+                    <svg width="13" height="14" viewBox="0 0 13 14" fill="#333"><rect x="0" y="2" width="13" height="12" rx="1" /><path d="M0 5.2h13M0 8.2h13M0 11.2h13M3.25 5.2v9M6.5 5.2v9M9.75 5.2v9" stroke="#eee" strokeWidth="0.9" /><rect x="2.5" y="0" width="2" height="3.5" /><rect x="8.5" y="0" width="2" height="3.5" /></svg>
                   </span>
                 </div>
               </div>
@@ -157,8 +174,8 @@ function PackDetails() {
                     <input type="number" min={0} value={qty} onChange={(e) => setQty(Number(e.target.value) || 0)} aria-label="จำนวน"
                       className="w-[70px] h-10 text-[14px] text-right text-[#555] border border-[#ccc] rounded-l px-3 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" />
                     <div className="flex flex-col w-[18px]">
-                      <button type="button" onClick={() => setQty((q) => q + 1)} aria-label="เพิ่ม" className="h-[20px] border border-l-0 border-[#ccc] rounded-tr bg-white text-[8px] leading-none">▲</button>
-                      <button type="button" onClick={() => setQty((q) => Math.max(0, q - 1))} aria-label="ลด" className="h-[20px] border border-l-0 border-t-0 border-[#ccc] rounded-br bg-white text-[8px] leading-none">▼</button>
+                      <button type="button" onClick={() => setQty((q) => q + 1)} aria-label="เพิ่ม" className="h-[20px] border border-l-0 border-[#ccc] rounded-tr bg-white text-[10px] text-[#222] leading-none">▲</button>
+                      <button type="button" onClick={() => setQty((q) => Math.max(0, q - 1))} aria-label="ลด" className="h-[20px] border border-l-0 border-t-0 border-[#ccc] rounded-br bg-white text-[10px] text-[#222] leading-none">▼</button>
                     </div>
                   </div>
                 </form>
@@ -181,8 +198,7 @@ function PackDetails() {
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-[9px]">
-            {/* ⚠️ คำเตือนบังคับ: ต้องเห็นบนจอเสมอ (ปุ่มสองปุ่มของ ZORT คือการบันทึกเข้าระบบ) */}
-            <p className="mr-auto max-w-[420px] text-[12px] leading-[18px] text-amber-700">⚠️ จอนี้เช็คของเท่านั้น ไม่บันทึกสถานะแพ็ค วันส่ง หรือเลขพัสดุ — ปิดกล่องแล้วต้องไปกดแพ็คที่ ZORT</p>
+            {/* ⚠️ คำเตือนบังคับย้ายไปการ์ด สถานะบันทึก (ยังเห็นบนจอเสมอ · ZORT ไม่มีบรรทัดใต้การ์ดตรงนี้) */}
             <button type="button" disabled title="บันทึกเข้า ZORT — จอนี้ทำไม่ได้" className={`${KANIT} h-[42px] px-[30px] rounded-[24px] border border-[#adb5bd] bg-white text-[16px] leading-6 cursor-not-allowed`}>แพ็คสินค้า</button>
             <button type="button" disabled title="บันทึกเข้า ZORT — จอนี้ทำไม่ได้" className={`${KANIT} h-[42px] px-[30px] rounded-[24px] border border-[#4165ed] bg-[#4165ed] text-white text-[16px] leading-6 cursor-not-allowed`}>แพ็คสินค้า + Tracking No</button>
           </div>
@@ -192,6 +208,8 @@ function PackDetails() {
           <h2 className={`${KANIT} text-[20px] leading-[22px] font-medium mb-3`}>สถานะบันทึก</h2>
           {/* จริง: จอนี้ไม่เคยบันทึก ⇒ ไม่มีรายการเสมอ */}
           <div className="text-[14px] leading-5 text-[#868e96]">ยังไม่มีรายการ</div>
+          {/* ⚠️ คำเตือนบังคับ: ต้องเห็นบนจอเสมอ (ปุ่มสองปุ่มของ ZORT คือการบันทึกเข้าระบบ) */}
+          <p className="mt-2 text-[12px] leading-[18px] text-amber-700 cursor-help" title="จอนี้เช็คของเท่านั้น ไม่บันทึกสถานะแพ็ค วันส่ง หรือเลขพัสดุ — ปิดกล่องแล้วต้องไปกดแพ็คที่ ZORT">⚠️ จอนี้ไม่บันทึกเข้า ZORT ⓘ</p>
         </div>
       </div>
     </div>

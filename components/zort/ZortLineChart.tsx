@@ -18,7 +18,9 @@ export default function ZortLineChart({ points, legend, xTitle = 'ช่วง�
   /** ความกว้าง viewBox — ZORT /Dashboard/BuyReport svg 528×300 (วัด 1 ธ.ค.) · ค่าตั้งต้น 449 = SalesReport · สูงคงที่ 300 */
   กว้างวิว?: number
   /** ผังแกนวัดจากภาพ ZORT รายจอ (ไม่ส่ง = ผังเดิม) · แบบแถบ: จุดอยู่กลางช่องเท่า ๆ กัน (Chart.js category offset) · R เกินกล่องได้ (ZORT ล้นกรอบ) */
-  ผัง?: { L: number; R: number; T: number; B: number; แบบแถบ?: boolean; ชื่อY?: number; ป้ายเลื่อน?: number; ป้ายขนาด?: number }
+  ผัง?: { L: number; R: number; T: number; B: number; แบบแถบ?: boolean; ชื่อY?: number; ป้ายเลื่อน?: number; ป้ายขนาด?: number
+    /** ไม่ส่ง = ค่าเดิมทุกตัว · BuyReport ภาพ 19 ธ.ค.: เส้นหลัก #ccc + เส้นครึ่งขั้น #ebebeb · ป้ายแกน X ใหญ่กว่า · ชื่อแกนหนา · ป้าย Y ห่างแกน 13 */
+    สีเส้น?: string; เส้นครึ่ง?: string; ป้ายXขนาด?: number; ชื่อขนาด?: number; ชื่อหนา?: boolean; ป้ายYห่าง?: number; ตัวป้ายเลื่อน?: number }
 }) {
   const W = กว้างวิว, H = 300
   const { L, R, T, B } = ผัง ?? { L: 72, R: กว้างวิว - 6, T: 59, B: 243 }
@@ -38,21 +40,22 @@ export default function ZortLineChart({ points, legend, xTitle = 'ช่วง�
       {/* ผัง.ป้ายเลื่อน/ป้ายขนาด: ตำแหน่ง/ขนาดป้ายเส้นต่อจอ (ค่าเดิม = ไม่ส่ง) · BuyReport ภาพปล่อย POST 7 ธ.ค.: ซ้ายกว่า 25 ตัว 14 */}
       <line x1={82 + (ผัง?.ป้ายเลื่อน ?? 0)} x2={112 + (ผัง?.ป้ายเลื่อน ?? 0)} y1={34} y2={34} stroke="#97adfd" strokeWidth={2} />
       {จุด && <circle cx={97 + (ผัง?.ป้ายเลื่อน ?? 0)} cy={34} r={3.5} fill="#97adfd" />}
-      <text x={116 + (ผัง?.ป้ายเลื่อน ?? 0)} y={38} fontSize={ผัง?.ป้ายขนาด ?? 11} fill="#222">{legend}</text>
+      <text x={116 + (ผัง?.ป้ายเลื่อน ?? 0) + (ผัง?.ตัวป้ายเลื่อน ?? 0)} y={38} fontSize={ผัง?.ป้ายขนาด ?? 11} fill="#222">{legend}</text>
       {ขีด.map((v, i) => (
         <g key={v}>
-          <line x1={L} x2={R} y1={y(v)} y2={y(v)} stroke={i === 0 ? '#333' : '#e6e6e6'} strokeWidth={1} />
-          <text x={L - 8} y={y(v) + 4} fontSize={11} fill="#444" textAnchor="end">{ย่อเลข(v)}</text>
+          <line x1={L} x2={R} y1={y(v)} y2={y(v)} stroke={i === 0 ? '#333' : (ผัง?.สีเส้น ?? '#e6e6e6')} strokeWidth={1} />
+          {ผัง?.เส้นครึ่ง && i > 0 && <line x1={L} x2={R} y1={y(v - ขั้น / 2)} y2={y(v - ขั้น / 2)} stroke={ผัง.เส้นครึ่ง} strokeWidth={1} />}
+          <text x={L - (ผัง?.ป้ายYห่าง ?? 8)} y={y(v) + 4} fontSize={11} fill="#444" textAnchor="end">{ย่อเลข(v)}</text>
         </g>
       ))}
       <path d={points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')}
         fill="none" stroke="#97adfd" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
       {จุด && points.map((p, i) => <circle key={`c${i}`} cx={x(i)} cy={y(p.value)} r={3.5} fill="#97adfd" />)}
       {points.map((p, i) => i % ทุก === 0 && (
-        <text key={i} x={x(i)} y={B + 18} fontSize={11} fill="#222" textAnchor={n <= 6 ? 'middle' : 'end'}
+        <text key={i} x={x(i)} y={B + 18} fontSize={ผัง?.ป้ายXขนาด ?? 11} fill="#222" textAnchor={n <= 6 ? 'middle' : 'end'}
           transform={n <= 6 ? undefined : `rotate(-30 ${x(i)} ${B + 14})`}>{p.label}</text>
       ))}
-      <text x={(L + R) / 2} y={n <= 6 && ผัง?.ชื่อY ? ผัง.ชื่อY : H - 4} fontSize={11} fill="#222" textAnchor="middle" fontStyle="italic">{xTitle}</text>
+      <text x={(L + R) / 2} y={n <= 6 && ผัง?.ชื่อY ? ผัง.ชื่อY : H - 4} fontSize={ผัง?.ชื่อขนาด ?? 11} fontWeight={ผัง?.ชื่อหนา ? 600 : undefined} fill="#222" textAnchor="middle" fontStyle="italic">{xTitle}</text>
     </svg>
   )
 }
