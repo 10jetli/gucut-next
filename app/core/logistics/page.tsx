@@ -145,7 +145,13 @@ export default function LogisticsPage() {
 
   /* ⚠️ รับ "จำนวนต่อหน้า" เป็นพารามิเตอร์ ห้ามอ่านจาก state ในนี้
      (setState ยังไม่มีผลในรอบเดียวกัน — ด่าน check-stale-state-load จับเคสนี้มาแล้ววันนี้) */
+  /* 🔴 ตรวจ3 28 ธ.ค.: คำขอรอบเก่าที่พัง (ท่อหมดเวลา 500 ตัวว่าง) มาถึงทีหลังรอบใหม่ที่สำเร็จ
+     ⇒ ตารางขึ้นครบ แต่หัวจอ "ดึงข้อมูลไม่สำเร็จ" + กล่องแดงค้าง (เจอบน dev ที่ effect วิ่งสองรอบ · เกิดได้ตอนกดแท็บ/ค้นหาเร็ว ๆ ด้วย)
+     ⇒ นับรอบ ทิ้งผลของรอบที่ไม่ใช่ล่าสุด */
+  const รอบโหลด = useRef(0)
   const load = useCallback(async (off = 0, onlyId = only, adv?: { from: string; to: string; carrier: string }, ขนาด?: number) => {
+    const ของฉัน = ++รอบโหลด.current
+    const เก่า = () => ของฉัน !== รอบโหลด.current
     setLoading(true)
     setError('')
     try {
@@ -158,15 +164,16 @@ export default function LogisticsPage() {
       if (a.to) qs.set('to', a.to)
       if (a.carrier) qs.set('carrier', a.carrier)
       const res = await fetch(`/api/web/core?${qs}`)
-      const j = await res.json()
-      if (!res.ok || j?.error) throw new Error(j?.error ?? `HTTP ${res.status}`)
+      const j = await res.json().catch(() => null) /* 500 ตัวว่าง ⇒ บอกรหัส ไม่ใช่ "Unexpected end of JSON input" */
+      if (เก่า()) return
+      if (!res.ok || !j || j?.error) throw new Error(j?.error ?? `HTTP ${res.status}`)
       setData(j)
       if (!j?.applied?.carrier && Array.isArray(j?.carrierGroups)) setCarrierOpts(j.carrierGroups)
       setOffset(off); perRef.current = ต่อหน้า
     } catch (e) {
-      setError(String(e instanceof Error ? e.message : e))
+      if (!เก่า()) setError(String(e instanceof Error ? e.message : e))
     } finally {
-      setLoading(false)
+      if (!เก่า()) setLoading(false)
     }
   }, [only, q, fFrom, fTo, fCarrier])
 
