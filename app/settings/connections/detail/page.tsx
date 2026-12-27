@@ -7,6 +7,7 @@
 // 🔴 CEO ใบ 1206-010625 (กวาด API ทางการแล้ว Integration/Channel/SalesChannel/Marketplace = 404 ทุกเส้น):
 //    ZORT ไม่เปิดข้อมูลการ์ดสถานะ/การตั้งค่าทาง API ⇒ **ขึ้น "—" ทั้งหมด** · ห้ามเอาข้อมูลตัวซิงก์ของเราใส่แทน (ความหมายคนละอย่าง)
 //    ของเราที่มีจริง (?connections=1 ยิงตรวจสด) วางหลัง ⓘ พร้อมป้าย "สถานะการเชื่อมต่อของระบบเรา ไม่ใช่ของ ZORT"
+import PeakMark from "@/components/zort/PeakMark"
 import ไอคอนZ from '@/components/zort/ZortIcon'
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -139,17 +140,17 @@ function เนื้อ() {
     return (
       <div className="pt-[22px] pl-[24px] pr-[24px] pb-[32px]">
         <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}`} className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>
-        <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
+        <div className="flex flex-wrap items-center gap-x-4 mt-[2px]">
           <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">ตั้งค่า {ป้ายชื่อ}</h1>
           {/* 11 ธ.ค.: ZORT วางป้าย LINE Official Account ข้างหัว (ภาพ iem.png x108 y57) · คำเตือนย้ายไปอยู่ในการ์ดตรงช่องที่ไม่รู้ค่า */}
           {/line/i.test(ชื่อ) && (
-            <span className="inline-flex items-center gap-[5px] ml-[4px]" aria-label="LINE Official Account">
-              <span className="w-[28px] h-[28px] rounded-[7px] bg-[#06c755] text-white text-[18px] leading-[28px] text-center font-bold">L</span>
-              <span className="text-[9px] leading-[10px] font-semibold text-[#06c755]">LINE<br />Official<br />Account</span>
+            <span className="relative top-[3px] inline-flex items-center gap-[8px] ml-[4px]" aria-label="LINE Official Account">{/* 27 ธ.ค. t5: โล่วาดเองแบบหน้า 82 ตามภาพ epm_z (x435 y116 สูง 30) */}
+              <svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M13 0C20 0 26 1.5 26 3.5V17C26 23.5 19.5 27.5 13 30 6.5 27.5 0 23.5 0 17V3.5C0 1.5 6 0 13 0Z" fill="#23af14" /><path d="M9 7h3.5v10H18v3H9z" fill="#fff" /></svg>
+              <span className="text-[9px] leading-[9px] font-bold text-[#23af14]">LINE<br />Official<br />Account</span>
             </span>
           )}
         </div>
-        <div className="mt-[25px] bg-white rounded-[6px] px-[40px] pt-[36px] pb-[44px] min-h-[317px]">
+        <div className="mt-[24px] bg-white rounded-[6px] px-[40px] pt-[36px] pb-[44px] min-h-[317px]">
           <p className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">ตั้งค่าคลังสินค้า/สาขา</p>
           <select disabled title={เหตุ} className="mt-[17px] w-[200px] h-[40px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#868e96] cursor-not-allowed"><option>—</option></select>
           <p className="mt-[25px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">กำหนดผู้ใช้งาน</p>
@@ -180,8 +181,8 @@ function เนื้อ() {
           <p className="text-[12px] text-amber-800" title={เหตุ}>⚠️ ค่าอยู่ที่ ZORT</p>{/* 20 ธ.ค. c1: สั้นลงอีก (คำเตือนยังเป็นจุดต่างใหญ่สุดที่เหลือ ~0.9) · ข้อความเต็มใน title */}
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
-          <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}&edit=1`} className={ปุ่ม.replace('cursor-not-allowed', 'hover:bg-gray-50')}>✎ แก้ไข</Link>
-          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={`${ปุ่ม} text-[#868e96]`}>🗑 ลบ</span>
+          <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}&edit=1`} className={ปุ่ม.replace('cursor-not-allowed', 'hover:bg-gray-50')}><ไอคอนZ k="✎" size={16} color="#3e3e3e" />แก้ไข</Link>
+          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={ปุ่ม}><ไอคอนZ k="🗑" size={16} color="#3e3e3e" />ลบ</span>{/* 27 ธ.ค. t5: ไอคอนเส้นแบบหน้า 81 ตามภาพ dpm_z2 · ยังกดไม่ได้ (span ไม่มีคำสั่ง) */}
         </div>
         <div className="mt-[25px] bg-white rounded-[6px] px-[40px] pt-[38px] pb-[44px] min-h-[319px]">{/* ภาพ ZORT: การ์ดสูง 319 (รายชื่อผู้ใช้ 3 แถว) · เราไม่รู้ว่าติ๊กใคร ⇒ "—" แต่คงความสูงเท่า ZORT */}
           <p className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">ตั้งค่าคลังสินค้า/สาขา</p>
@@ -206,7 +207,7 @@ function เนื้อ() {
     const ลูกศรลง = <svg width="8" height="5" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
     const กลุ่มตัวเลือก = (หัวข้อ: string, ตัวเลือก: string[]) => (
       <fieldset disabled title={เหตุ}>
-        <legend className="text-[22px] font-semibold !text-[#3e3e3e] mb-[10px]">{หัวข้อ}</legend>
+        <legend className="font-[Kanit,sans-serif] text-[20px] leading-[30px] font-medium !text-[#3e3e3e] mb-[13px]">{หัวข้อ}</legend>
         {ตัวเลือก.map((t) => (
           <label key={t} className="flex items-center gap-[12px] h-[27.5px] text-[16px] font-medium !text-[#3e3e3e] !opacity-100">{/* 9 ธ.ค. ภาพคู่ 11:19: ป้ายตัวเลือก ZORT ใหญ่/เข้มกว่า */}
             <input type="radio" name={หัวข้อ} className="w-[13px] h-[13px]" />{t}
@@ -219,8 +220,9 @@ function เนื้อ() {
         <Link href="/settings/connections" className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>
         <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
           <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">ตั้งค่า {ป้ายชื่อ}</h1>
+          {/PEAK/i.test(ป้ายชื่อ) && <PeakMark className="relative top-[4px] -ml-[10px]" />}
           {/* เห็นเสมอ: เหตุที่ไม่มีตัวเลือกไหนถูกติ๊ก */}
-          <p className="text-[12px] text-amber-800">⚠️ {เหตุ} — ตัวเลือกด้านล่างจึงไม่ติ๊ก (ไม่รู้ ≠ เลือก)</p>
+          <p className="text-[12px] text-amber-800" title={`${เหตุ} — ตัวเลือกด้านล่างจึงไม่ติ๊ก (ไม่รู้ ≠ เลือก)`}>⚠️ ค่าอยู่ที่ ZORT</p>{/* 27 ธ.ค. t5: ป้ายยาวเป็นก้อนต่าง 2.21% ⇒ สั้นแบบ 869efaf9 · ข้อความเต็มใน title */}
           {ผิด && <p className="text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}{/* 18 ธ.ค. ย้ายขึ้นแถวหัว: เห็นเสมอเหมือนเดิม แต่ไม่ดันผังหน้าลง */}
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
@@ -233,15 +235,15 @@ function เนื้อ() {
           <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}><ไอคอนZ k="🗑" size={16} color="#3e3e3e" />ลบ</span>
         </div>
         <div className="mt-[25px] bg-white rounded-[6px]">
-          <div className="flex gap-[2px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">
+          <div className="flex gap-[2px] h-[47px] items-end font-[Kanit,sans-serif] text-[16px]">{/* 27 ธ.ค. t5: แบบหน้า 85 (ZORT ไม่มีเส้นเทาใต้แถบ · ตัวอักษรต่ำลง 2) */}
             {/* ตรวจ5: แท็บสลับได้แบบหน้าแก้ไข PEAK (85) — แท็บอื่นแสดงข้อความว่าง ไม่เขียนอะไร */}
             {['ทั่วไป', 'ใบเสร็จรับเงินและรายจ่าย', 'ใบแจ้งหนี้และบันทึกรายจ่าย', 'รายการถูก Masking ข้อมูล', 'การส่งข้อมูล'].map((t) => (
               <button key={t} type="button" onClick={() => setแท็บบัญชี(t)}
-                className={แท็บบัญชี === t ? 'px-[16px] pb-[10px] border-b-[3px] border-[#4165ed] text-[#4165ed] -mb-px' : 'px-[16px] pb-[12px] text-[#adb5bd] hover:text-[#495057]'}>{t}</button>
+                className={แท็บบัญชี === t ? 'px-[16px] pb-[9px] border-b-[3px] border-[#4165ed] text-[#4165ed]' : 'px-[16px] pb-[11px] text-[#adb5bd] hover:text-[#495057]'}>{t}</button>
             ))}
           </div>
           {แท็บบัญชี !== 'ทั่วไป' ? <p className="px-[20px] py-10 text-[13px] text-[#868e96]">แท็บ{แท็บบัญชี}ของ ZORT — — ({เหตุ})</p> :
-          <div className="px-[20px] pt-[16px] pb-[22px] space-y-[32px]">
+          <div className="px-[20px] pt-[15px] pb-[22px] space-y-[32px]">
             {กลุ่มตัวเลือก('การอัพเดทข้อมูลเอกสารอัตโนมัติ', ['ไม่มีการอัพเดท', `อัพเดทข้อมูลรายวันไป ${ป้ายชื่อ}`, `อัพเดทข้อมูลรายเดือนไป ${ป้ายชื่อ}`, `อัพเดทข้อมูลรายชั่วโมงไป ${ป้ายชื่อ}`])}
             {กลุ่มตัวเลือก('กำหนดหมายเลขรายการโดย', ['ZORT', ป้ายชื่อ])}
           </div>}

@@ -4,6 +4,7 @@
 //   แท็บทั่วไป: "การอัพเดทข้อมูลเอกสารอัตโนมัติ" วิทยุ 4 ตัว · "กำหนดหมายเลขรายการโดย" ZORT/PEAK · ปุ่มบันทึก
 // 🔴 ZORT ไม่เปิดข้อมูลการตั้งค่าการเชื่อมต่อทาง API (CEO ใบ 1206-010625 · Integration = 404 ทุกเส้น)
 //    ⇒ ไม่เลือกตัวเลือกใด (ไม่เดา) · ทุกช่องปิด + บอกเหตุบนจอ · สะพาน PEAK ของระบบเราเป็นคนละเรื่อง (ไม่เอามาใส่แทน)
+import PeakMark from "@/components/zort/PeakMark"
 import { useState } from 'react'
 import Link from 'next/link'
 
@@ -23,9 +24,10 @@ export default function PeakSettings() {
   return (
     <div className="pt-[22px] pl-[24px] pr-[24px] pb-[58px]" title={เหตุ}>{/* ภาพ ZORT 19 ธ.ค. 15:3x (อ่านอย่างเดียว): การ์ดจบขวา x1410 ⇒ เว้นขวา 24 · แท็บแรกเริ่ม x247 */}
       {/* 9 ธ.ค. ภาพ ZORT /Integration/EditAccounting (20261206/iea.png): แท็บ/ตัวเลือกชุดใหม่ของ ZORT · ระยะเดียวกับหน้า DetailAccounting */}
-      <Link href="/settings/connections/detail?group=accounting&name=PEAK" className="inline-flex items-center gap-[6px] text-[14px] text-[#337ab7] hover:underline"><span>‹</span><span>กลับ</span></Link>
+      <Link href="/settings/connections/detail?group=accounting&name=PEAK" className="relative top-[3px] inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>{/* 27 ธ.ค. t5: ลูกศร/ตัวอักษรแบบหน้า 81 (ภาพ ZORT ea_z ตรงกัน) */}
       <div className="flex flex-wrap items-center gap-x-4 mt-[2px] -mb-[1px]">
         <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">ตั้งค่า PEAK</h1>
+          <PeakMark className="relative top-[3px] -ml-[10px]" />
         {/* เห็นเสมอ: เหตุที่ไม่มีตัวเลือกถูกเลือก · ตรวจ5: ย่อเหลือป้ายสั้นแบบหน้า DetailPermissionMessenger — ข้อความเต็มอยู่ใน title */}
         <p className="text-[12px] text-amber-800" title={`${เหตุ} · ไม่มีตัวเลือกถูกเลือก = ไม่รู้ค่าที่ตั้งไว้ (ไม่ใช่ว่าไม่ได้ตั้ง)`}>⚠️ ค่าอยู่ที่ ZORT</p>
       </div>
