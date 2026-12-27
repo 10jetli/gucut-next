@@ -11,7 +11,7 @@
 //    ของเราไม่เขียนอะไรกลับไปที่ไหนเลย ⇒ ปุ่มบันทึกปิดไว้ และคำเตือนต้องเห็นบนจอเสมอ
 //    สิ่งที่ทำได้จริงบนจอนี้: ยิงรหัสสินค้า + จำนวน เพื่อย้ายของจากกอง "ยังไม่ได้แพ็ค" ไป "แพ็คแล้ว" (เช็คของในเครื่องเท่านั้น)
 // ค่า: /api/web/core?order=<id> (ชุดเดียวกับหน้ารายละเอียดขาย) · ?no=<เลขที่ใบ> ค้นด้วย list=orders ก่อน (ต้องเจอใบเดียว)
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
 import { fmtNum } from '@/lib/format'
@@ -81,7 +81,12 @@ function PackDetails() {
   /* ชื่อคลังจากทะเบียนคลัง (list=warehouses) — ZORT ขึ้นชื่อ (โกดัง) ไม่ใช่รหัส (NEW) · ดึงไม่ได้ = ถอยไปแสดงรหัส */
   const [ชื่อคลัง, setชื่อคลัง] = useState<Record<string, string>>({})
 
+  /* 🔴 ตรวจ3 28 ธ.ค.: dev เรียก effect สองรอบ (StrictMode) — รอบแรกท่อหมดเวลา (500 ตัวว่าง) มาทีหลังรอบที่สำเร็จ
+     ⇒ จอขึ้นใบครบ แต่มีกล่องแดง "เปิดใบไม่ได้" ค้าง · ผลของรอบเก่าต้องทิ้ง ให้รอบล่าสุดเป็นคนตัดสิน */
+  const รอบ = useRef(0)
   const load = useCallback(async () => {
+    const ของฉัน = ++รอบ.current
+    const เก่า = () => ของฉัน !== รอบ.current
     setLoading(true); setError('')
     try {
       let id = idParam
@@ -89,8 +94,9 @@ function PackDetails() {
         const to = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
         const from = new Date(Date.now() - 120 * 86400e3).toISOString().slice(0, 10)
         const r = await fetch(`/api/web/core?list=orders&q=${encodeURIComponent(noParam)}&from=${from}&to=${to}&limit=10`)
-        const d = await r.json()
-        if (!r.ok || d?.error) throw new Error(d?.error || `ท่อตอบ ${r.status}`)
+        const d = await r.json().catch(() => null) /* 500 ตัวว่าง = บอกรหัสท่อ ไม่ใช่ "Unexpected end of JSON input" */
+        if (เก่า()) return
+        if (!r.ok || !d || d?.error) throw new Error(d?.error || `ท่อตอบ ${r.status}`)
         if (typeof d?.skip === 'string') throw new Error(SKIP + d.skip)
         const hit = Array.isArray(d?.rows) ? d.rows.filter((x: Order) => x?.number === noParam && x?.id) : []
         /* เลขที่ใบซ้ำข้ามร้านได้จริง (พิสูจน์ 15 ก.ย.) ⇒ ไม่เดาใบแรก */
@@ -99,8 +105,9 @@ function PackDetails() {
       }
       if (!id) throw new Error('ไม่ได้ระบุใบ — เปิดจากหน้ารายการขาย (ต้องมี ?id=)')
       const res = await fetch(`/api/web/core?order=${encodeURIComponent(id)}`)
-      const d = await res.json()
-      if (!res.ok || d?.error) throw new Error(d?.error || `ท่อตอบ ${res.status}`)
+      const d = await res.json().catch(() => null)
+      if (เก่า()) return
+      if (!res.ok || !d || d?.error) throw new Error(d?.error || `ท่อตอบ ${res.status}`)
       if (typeof d?.skip === 'string') throw new Error(SKIP + d.skip)
       if (!d?.order || !Array.isArray(d?.items)) throw new Error('เซิร์ฟเวอร์ตอบมาไม่ครบ (ไม่มี order/items)')
       setOrder(d.order); setItems(d.items); setPacked({})
@@ -112,8 +119,8 @@ function PackDetails() {
         }).catch(() => { /* ไม่มีชื่อ = แสดงรหัสต่อ */ })
       }
     } catch (e) {
-      setError(String(e instanceof Error ? e.message : e))
-    } finally { setLoading(false) }
+      if (!เก่า()) setError(String(e instanceof Error ? e.message : e))
+    } finally { if (!เก่า()) setLoading(false) }
   }, [idParam, noParam])
   useEffect(() => { load() }, [load])
 
@@ -153,7 +160,8 @@ function PackDetails() {
                 <label className="block text-[16px] leading-[23px] font-medium mb-2">วันส่งสินค้า</label>
                 {/* วันส่งของใบนี้จากท่อ (ship_date มีแต่วัน ไม่มีเวลา ⇒ ไม่เติมเวลาเอง) · จอนี้ไม่บันทึกวันส่ง */}
                 <div className="flex h-[34px] text-[14px] text-[#555]" title={`วันส่งของใบนี้${order?.ship_date ? '' : ' (ท่อไม่ส่งมา)'} · ท่อส่งแต่วัน ไม่มีเวลา · บันทึกวันส่งเข้า ZORT — จอนี้ไม่บันทึก`}>
-                  <input disabled aria-label="วันส่งสินค้า" value={วันไทย(order?.ship_date)} readOnly className="w-[200px] h-full bg-[#eee] border border-[#ccc] rounded-l px-3 text-[#555]" />
+                  {/* ช่องนี้แสดงอย่างเดียว (จอนี้ไม่บันทึกวันส่ง) ⇒ เป็นกล่องข้อความ ไม่ใช่ช่องกรอก */}
+                  <div role="textbox" aria-readonly aria-label="วันส่งสินค้า" className="w-[200px] h-full bg-[#eee] border border-[#ccc] rounded-l px-3 text-[#555] flex items-center cursor-not-allowed">{วันไทย(order?.ship_date)}</div>
                   <span className="w-10 h-full bg-[#eee] border border-l-0 border-[#ccc] flex items-center justify-center" aria-hidden>
                     <svg width="12" height="12" viewBox="0 0 12 12" stroke="#333" strokeWidth="3" strokeLinecap="round"><path d="M2 2l8 8M10 2l-8 8" /></svg>
                   </span>
