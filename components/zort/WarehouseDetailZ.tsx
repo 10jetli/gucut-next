@@ -128,22 +128,22 @@ export function WarehouseMovesZ({ code }: { code: string }) {
         </select>
       </div>
       {/* ขอบเขตเห็นเสมอ: ร้านที่ท่อตีความ · โอน/ปรับ/ยอดยกมามีแต่หัวใบ */}
-      <p className="px-5 pb-2 text-[11.5px] text-amber-800">⚠️ {d?.ร้าน ? <>คลังนี้ของร้าน <b>{d.ร้าน}</b> · </> : null}รวมใบยกเลิก (ดูสถานะ) · โอน/ปรับ/ยอดยกมา มีแต่หัวใบ ⇒ รหัส/ชื่อ/จำนวนเป็น &ldquo;—&rdquo; (ไม่ใช่ 0) · วันที่ = วันของใบ</p>
+      <p className={`px-5 text-[11.5px] text-amber-800 ${เหมือนZORT ? 'pb-[14px]' : 'pb-2'}`}>{/* ภาพ ZORT wd_z: หัวตารางเริ่ม y1394 · การ์ดเราเริ่มสูงกว่า 19 (การ์ดขายดีเตี้ยกว่าตามข้อมูล) ⇒ เว้นใต้คำเตือนให้หัวตารางตรง ZORT */}⚠️ {d?.ร้าน ? <>คลังนี้ของร้าน <b>{d.ร้าน}</b> · </> : null}รวมใบยกเลิก (ดูสถานะ) · โอน/ปรับ/ยอดยกมา มีแต่หัวใบ ⇒ รหัส/ชื่อ/จำนวนเป็น &ldquo;—&rdquo; (ไม่ใช่ 0) · วันที่ = วันของใบ</p>
       {เหตุ ? <p className="px-5 py-5 text-[12.5px] text-amber-800">⚠️ ยังดึงส่วนนี้ไม่ได้ — {เหตุ} · <b>ไม่ใช่ว่าไม่มีข้อมูล</b></p>
         : !d ? <p className="px-5 py-5 text-[12.5px] text-gray-400">กำลังโหลด…</p>
         : d.rows.length === 0 ? <p className="px-5 py-5 text-[12.5px] text-gray-500">{หน้า > 0 ? 'หน้านี้เลยท้ายรายการแล้ว (ข้อมูลอาจเปลี่ยนระหว่างเปิดดู) — กดหน้าก่อน' : `ไม่มีรายการเคลื่อนไหว${ประเภท ? `ประเภท${ชนิด[ประเภท]}` : ''}ของคลังนี้`}</p>
         : (
           <div className="overflow-x-auto">
             <table className={`w-full min-w-[980px] table-fixed text-[14px] text-[#3e3e3e] ${เหมือนZORT ? 'leading-[20px]' : ''}`}>{/* ภาพ wd_z: ชื่อ 2 บรรทัดห่าง 20 (ของเรา 21) */}
-              {/* ภาพ ZORT wd_z: ขอบซ้ายคอลัมน์ 0/139/256/373/633/722/964/1048 (การ์ดกว้าง 1165) · หัว 42 Kanit 15/500 */}
+              {/* ภาพ ZORT wd_z: ขอบซ้ายคอลัมน์ 0/139/256/373/633/722/964/1048 (การ์ดกว้าง 1165) · หัว 44 Kanit 15/500 */}
               <colgroup><col className="w-[139px]" /><col className="w-[117px]" /><col className="w-[117px]" /><col className="w-[260px]" /><col className="w-[89px]" /><col className="w-[242px]" /><col className="w-[84px]" /><col /></colgroup>
-              <thead className="bg-[#e8ecef]"><tr className="h-[42px] text-left [&>th]:font-['Kanit',sans-serif] [&>th]:!font-medium [&>th]:text-[15px]">{/* ภาพ ZORT 7 ธ.ค.: หัวตารางพื้นเทา */}
+              <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-left [&>th]:font-['Kanit',sans-serif] [&>th]:!font-medium [&>th]:text-[15px]">{/* ภาพ ZORT 7 ธ.ค.: หัวตารางพื้นเทา */}
                 {['วันที่', 'ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า'].map((t) => <th key={t} className="px-2 font-normal">{t}</th>)}
                 <th className="px-2 font-normal text-right">จำนวน</th><th className="px-2 font-normal">รายการ</th><th className="px-2 font-normal">สถานะ</th><th className="px-2 pr-5 font-normal">จาก/ไป</th>
               </tr></thead>
               <tbody>
                 {d.rows.map((r, i) => (
-                  <tr key={`${r.ref}-${r.sku}-${i}`} className="border-b border-[#e8ecf8] align-top">
+                  <tr key={`${r.ref}-${r.sku}-${i}`} className={`align-top ${เหมือนZORT ? 'even:bg-[#f8f9fa] [&>td]:!py-[8px]' : 'border-b border-[#e8ecf8]'}`}>{/* ภาพ ZORT wd_z: แถว 56 สลับพื้น #f8f9fa ไม่มีเส้น (ของเรา 59 มีเส้น) */}
                     <td className="px-2 py-[9px] whitespace-nowrap" title={r.day ?? undefined}>{r.day ? relDay(r.day.slice(0, 10)) : '—'}</td>{/* ZORT: วันนี้/เมื่อวานนี้ (relDay คิดวันไทย) */}
                     <td className="px-2 py-[9px]">{ชนิด[r.type] ?? r.type}</td>
                     <td className="px-2 py-[9px] text-[#4165ed]">{ขีด(r.sku)}</td>
