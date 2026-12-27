@@ -649,6 +649,7 @@ export default function CoreTransfersPage() {
                    ถ้าใส่แต่ชื่อ แล้ววันไหนดึงชื่อไม่ได้ ไฟล์จะมีแต่รหัสดิบโดยไม่มีใครรู้
                    ถ้าใส่แต่รหัส คนอ่านไฟล์นอกทีมก็ไม่รู้ว่าคืออะไร ⇒ ใส่ทั้งคู่ */}
             <ExportButton
+              เมนูZORT /* ZORT: "Export to Excel ▾" เมนู แบบสรุป / แบบละเอียด (ภาพส้ม tlexp_1 21 ธ.ค.) */
               label="📗 Export to Excel"
               disabled={loading}
               spec={{
