@@ -166,7 +166,9 @@ const วันครบ = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && Numbe
 const หัวฟ้า = เหมือนZORT ? '!text-[#337ab7]' : ''
 
 /* วัดภาพ ZORT /Dashboard/BuyReport 6 ธ.ค. (กราฟอยู่ x848): แกน 0 y521 จาก x905–1382 · ขีด 40 y337 · จุดกลางช่อง 4 ช่อง */
-const ผังกราฟZ = { L: 57, R: 534, T: 58, B: 242, แบบแถบ: true, ชื่อY: 285, ป้ายเลื่อน: -25, ป้ายขนาด: 14 } /* ป้ายเส้น: ภาพปล่อย POST 7 ธ.ค. 18:47 */
+const ผังกราฟZ = { L: 57, R: 534, T: 58.5, B: 242.5, แบบแถบ: true, ชื่อY: 285, ป้ายเลื่อน: -25, ป้ายขนาด: 14,
+  /* ภาพ ZORT 19 ธ.ค. (20261219/03.png): เส้นตรงพิกเซล (+0.5) · เส้นหลัก #ccc เส้นครึ่ง #ebebeb · ป้ายเดือนกว้างกว่า 14% · ป้าย Y ซ้ายกว่า 5 · คำว่า ยอดซื้อรวม ซ้ายกว่า 5 */
+  สีเส้น: '#cccccc', เส้นครึ่ง: '#ebebeb', ป้ายXขนาด: 12.5, ชื่อขนาด: 12.5, ชื่อหนา: true, ป้ายYห่าง: 13, ตัวป้ายเลื่อน: -5 } /* ป้ายเส้น: ภาพปล่อย POST 7 ธ.ค. 18:47 */
 
 const zw3 = (n: number) => (เหมือนZORT ? { width: n } : undefined)  // ความกว้างคอลัมน์ตามภาพ ZORT /Dashboard/BuyReport
 
@@ -522,7 +524,7 @@ export default function BuyReportPage() {
                   value={chartView}
                   onChange={(e) => setChartView(e.target.value === 'cat' ? 'cat' : 'total')}
                   /* 📏 วัด DOM /Dashboard/BuyReport 20 ต.ค. 2569: Boon 14 สูง 40 กว้าง 149 */
-                  className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white text-gray-700 max-w-full min-w-0", 'w-[149px] max-w-full')}
+                  className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white text-gray-700 max-w-full min-w-0", 'w-[149px] max-w-full relative top-[9px]')}
                 >
                   <option value="total">ยอดซื้อรวม</option>
                   <option value="cat">ยอดซื้อตามหมวดหมู่</option>
@@ -581,7 +583,7 @@ export default function BuyReportPage() {
 
           {/* ── ตารางยอดซื้อรายสินค้าแบบ ZORT ── */}
           <Card padded={false} className={เหมือนZORT ? 'mt-[42px]' : 'mt-4'}>
-            <div className={`flex flex-wrap items-center gap-3 px-4 md:px-5 ${เหมือนZORT ? 'pt-[20px] pb-[20px] md:!pr-[32px]' : 'pt-4 pb-2'}`}>{/* 6 ธ.ค. ภาพ ZORT: ตัวเลือก/ช่องค้นหาเริ่มซ้ายกว่าเรา 12 */}
+            <div className={`flex flex-wrap items-center gap-3 px-4 md:px-5 ${เหมือนZORT ? 'pt-[20px] pb-[20px] md:!pr-[20px]' : 'pt-4 pb-2'}`}>{/* 6 ธ.ค. ภาพ ZORT: ตัวเลือก/ช่องค้นหาเริ่มซ้ายกว่าเรา 12 */}
               {เหมือนZORT ? <div className="mr-auto flex items-center gap-[6px]"><ZortCardTitle รูป="▥">ยอดซื้อ</ZortCardTitle>
                 {/* ZORT มีปุ่มรีเฟรชหลังชื่อการ์ด — ของเราโหลดข้อมูลทั้งจอใหม่ (GET อย่างเดียว) */}
                 <button type="button" onClick={() => load()} disabled={loading} title="โหลดยอดซื้อใหม่" aria-label="โหลดยอดซื้อใหม่"
@@ -611,10 +613,10 @@ export default function BuyReportPage() {
                 <option value="user" disabled>ผู้ใช้งาน (กระจกใบซื้อไม่เก็บผู้สร้างใบ)</option>
                 <option value="warehouse">คลัง/สาขา</option>
               </select>
-              <span className="relative inline-block">
-                {เหมือนZORT && <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#adb5bd" strokeWidth="2" className="absolute left-3.5 top-1/2 -translate-y-1/2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>}
+              <span className={`relative inline-block ${เหมือนZORT ? 'ml-[12px]' : ''}`}>{/* ภาพ 19 ธ.ค.: ช่องค้นหาจบ x1390 ห่างตัวเลือก 24 สูง 40 ตัว 14 */}
+                {เหมือนZORT && <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#adb5bd" strokeWidth="2" className="absolute left-[20px] top-1/2 -translate-y-1/2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>}
                 <input value={itemQ} onChange={(e) => setItemQ(e.target.value)} placeholder="พิมพ์คำค้นหา"
-                  className={`text-[12.5px] border border-gray-300 w-[200px] ${เหมือนZORT ? 'rounded-full pl-9 pr-3 py-2' : 'rounded px-2.5 py-1.5'}`} />
+                  className={`text-[12.5px] border border-gray-300 w-[200px] ${เหมือนZORT ? 'rounded-full pl-[42px] pr-3 h-10 !text-[14px] !border-[#adb5bd]' : 'rounded px-2.5 py-1.5'}`} />
               </span>
             </div>
 
@@ -665,7 +667,7 @@ export default function BuyReportPage() {
 
             <TableWrap>
               <table className="w-full min-w-[760px]">
-                <thead className="bg-white border-b border-gray-200">
+                <thead className={เหมือนZORT ? 'bg-white' : 'bg-white border-b border-gray-200'}>{/* ZORT หัวตารางสูง 44 ไม่มีเส้นใต้ */}
                   <tr>
                     {/* หัวคอลัมน์เปลี่ยนตามการจัดกลุ่ม — ไม่งั้นคนอ่านว่า "รหัสสินค้า" แต่เห็นชื่อหมวด */}
                     <th className={`${TH_KANIT} ${หัวฟ้า}`} style={zw3(264)}>{
@@ -681,7 +683,11 @@ export default function BuyReportPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {itemRows.length === 0 && (
+                  {/* ZORT: แถวว่างคำว่า ไม่มีข้อมูล ตัว 14 สีเข้ม ใต้หัว 33 (ภาพ 19 ธ.ค.) · ดึงพังยังใช้กล่องเตือนเดิม */}
+                  {itemRows.length === 0 && เหมือนZORT && !itemsErr && (
+                    <tr><td colSpan={6} className="pt-[33px] pb-[66px] text-center text-[14px] leading-5 text-[#3e3e3e]">{loading ? 'กำลังโหลด…' : 'ไม่มีข้อมูล'}</td></tr>
+                  )}
+                  {itemRows.length === 0 && !(เหมือนZORT && !itemsErr) && (
                     <EmptyState
                       cols={เหมือนZORT ? 6 : 5}
                       icon={itemsErr ? '⚠️' : เหมือนZORT ? '' : '📦'}
@@ -732,7 +738,7 @@ export default function BuyReportPage() {
               </table>
             </TableWrap>
             {เหมือนZORT && (
-              <div className="flex justify-end px-5 pb-[18px] -mt-[16px] relative">{/* ZORT: Download Excel ขวาล่างในการ์ดรายสินค้า (ภาพ /Dashboard/BuyReport 29 พ.ย.) */}
+              <div className="flex justify-end px-5 pb-[25px] -mt-[16px] relative">{/* ZORT: Download Excel ขวาล่างในการ์ดรายสินค้า (ภาพ /Dashboard/BuyReport 29 พ.ย.) */}
                 <button onClick={downloadItemsExcel} disabled={loading || !!itemsErr} className={`${ZORT_EXPORT_BTN} disabled:cursor-not-allowed`} title={itemsErr ? 'ดึงรายการสินค้าไม่สำเร็จ — ส่งออกไม่ได้ (ไฟล์จะอ่านเหมือนไม่มีการซื้อ)' : loading ? 'กำลังโหลด…' : itemRows.length === 0 ? 'ยังไม่มีแถว — ไฟล์จะมีแค่หัวคอลัมน์' : undefined}><ไอคอนไฟล์ />Download Excel</button>
               </div>
             )}

@@ -18,6 +18,7 @@ import { เหมือนZORT } from '@/lib/โหมดเหมือนzort
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import ZortCardTitle from '@/components/zort/ZortCardTitle'
 import ZortPie from '@/components/zort/ZortPie'
+import ExportButton from '@/components/zort/ExportButton'
 import { ขั้นแกน, ย่อเลข } from '@/components/zort/ZortBarChart'
 import { คลาสตัวเลือก, คลาสช่องค้น, แว่นช่องค้น } from '@/components/zort/formCtl'
 import {
@@ -132,8 +133,8 @@ function TrendChart({ rows, by = 'people' }: { rows: MonthlyRow[]; by?: 'people'
   return (
     <div>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] mb-1">
-        <span><span className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1" style={{ background: '#8ea8f8' }} />ลูกค้าใหม่ (คน)</span>
-        <span><span className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1" style={{ background: '#f2938c' }} />ซื้อซ้ำ (คน)</span>
+        <span><span className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1" style={{ background: สีใหม่ }} />ลูกค้าใหม่ (คน)</span>
+        <span><span className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1" style={{ background: สีซ้ำ }} />ซื้อซ้ำ (คน)</span>
         <span><span className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1 bg-gray-400" />ไม่ระบุชื่อ (<b>ใบ</b> — แกนขวา)</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="แนวโน้มลูกค้ารายเดือน">
@@ -141,8 +142,8 @@ function TrendChart({ rows, by = 'people' }: { rows: MonthlyRow[]; by?: 'people'
           <line key={f2} x1={padL} x2={W - padR} y1={yP(maxP * f2)} y2={yP(maxP * f2)} stroke="#eef1f7" />
         ))}
         <path d={line((r) => Number(r.unnamedOrders) || 0, yU)} fill="none" stroke="#9ca3af" strokeWidth="1.5" strokeDasharray="4 3" />
-        <path d={line((r) => Number(r.newCustomers) || 0, yP)} fill="none" stroke="#8ea8f8" strokeWidth="2" />
-        <path d={line((r) => Number(r.repeatCustomers) || 0, yP)} fill="none" stroke="#f2938c" strokeWidth="2" />
+        <path d={line((r) => Number(r.newCustomers) || 0, yP)} fill="none" stroke={สีใหม่} strokeWidth="2" />
+        <path d={line((r) => Number(r.repeatCustomers) || 0, yP)} fill="none" stroke={สีซ้ำ} strokeWidth="2" />
         {rows.map((r, i) => (
           <text key={r.month} x={x(i)} y={H - 6} textAnchor="middle" className="fill-gray-400 text-[10px]">{mLabel(r.month)}</text>
         ))}
@@ -159,12 +160,13 @@ function TrendChart({ rows, by = 'people' }: { rows: MonthlyRow[]; by?: 'people'
  *  เส้น "ไม่รู้วันซื้อครั้งแรก" โผล่เฉพาะเดือนที่ท่อส่งเกินศูนย์ — ท่อกำชับว่าถ้ามีแปลว่า JOIN เพี้ยน **อย่าซ่อน** */
 function TrendSalesChart({ rows }: { rows: MonthlyRow[] }) {
   /* 5 ธ.ค. ภาพ ZORT: ป้ายเส้น→ป้ายแกนเวลา 220 ⇒ โหมด ZORT สูงขึ้น */
-  const W = 460; const H = เหมือนZORT ? 205 : 180; const padL = 44; const padR = 14; const padY = 22
+  /* 📐 ภาพ ZORT 21 ธ.ค.: พื้นที่กราฟชิดขวาเกือบถึงขอบการ์ด (เหลือ 20) ⇒ โหมด ZORT ไม่เว้นขวา · กว้าง 476 สูง 212 ให้สูงจริงเท่าเดิม */
+  const W = เหมือนZORT ? 476 : 460; const H = เหมือนZORT ? 212 : 180; const padL = 44; const padR = เหมือนZORT ? 0 : 14; const padY = 22
   const n = rows.length
   const มีไม่รู้ = rows.some((r) => typeof r.unknownSales === 'number' && r.unknownSales > 0)
   const เส้น: { key: keyof MonthlyRow; label: string; color: string; dash?: string }[] = [
-    { key: 'newSales', label: 'ลูกค้าใหม่', color: '#8ea8f8' },
-    { key: 'repeatSales', label: เหมือนZORT ? 'ลูกค้าซื้อซ้ำ' : 'ซื้อซ้ำ', color: '#f2938c' },
+    { key: 'newSales', label: 'ลูกค้าใหม่', color: สีใหม่ },
+    { key: 'repeatSales', label: เหมือนZORT ? 'ลูกค้าซื้อซ้ำ' : 'ซื้อซ้ำ', color: สีซ้ำ },
     /* 📐 โหมดเหมือน ZORT: เส้นไม่ระบุเป็นน้ำเงินทึบ (#2f8dde สีเดียวกับชิ้นในวงกลมของเรา) · เดิมเทาประ = คนละสีกับวงกลมบนจอเดียวกัน */
     { key: 'unnamedSales', label: เหมือนZORT ? 'ไม่ระบุ' : 'ไม่ระบุชื่อ', color: เหมือนZORT ? '#2f8dde' : '#9ca3af', dash: เหมือนZORT ? undefined : '4 3' },
     ...(มีไม่รู้ ? [{ key: 'unknownSales' as const, label: 'ไม่รู้วันซื้อครั้งแรก', color: '#d97706', dash: '2 2' }] : []),
@@ -177,13 +179,14 @@ function TrendSalesChart({ rows }: { rows: MonthlyRow[] }) {
   const ขั้น = ขั้นแกน(maxจริง, 3)
   const max = เหมือนZORT ? Math.ceil(maxจริง / ขั้น) * ขั้น : maxจริง
   const ขีด = เหมือนZORT ? Array.from({ length: Math.round(max / ขั้น) + 1 }, (_, i) => i * ขั้น) : []
-  const x = (i: number) => padL + (n === 1 ? (W - padL - padR) / 2 : (i * (W - padL - padR)) / (n - 1))
+  /* 📐 ZORT (ภาพ 21 ธ.ค.): จุดเดือนอยู่กลางช่อง (เว้นครึ่งช่องหัวท้าย) ไม่ชนขอบแกน */
+  const x = (i: number) => padL + (เหมือนZORT ? ((i + 0.5) * (W - padL - padR)) / Math.max(1, n) : (n === 1 ? (W - padL - padR) / 2 : (i * (W - padL - padR)) / (n - 1)))
   const y = (v: number) => H - padY - (v / max) * (H - padY * 2)
   const ย่อ = (v: number) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)} ล.` : v >= 1e3 ? `${Math.round(v / 1e3)}k` : String(Math.round(v)))
   return (
     <div>
       {/* โหมด ZORT: ป้ายเป็นเส้น+จุดแบบ ZORT · หน่วยบาทอยู่ใน title (ทุกเส้นหน่วยเดียวกัน) */}
-      <div className={`flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] ${เหมือนZORT ? 'mt-[14px] mb-2 ml-[40px] text-[#3e3e3e]' : 'mb-1'}`}>
+      <div className={`flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] ${เหมือนZORT ? 'mt-[32px] -mb-[10px] ml-[46px] text-[13px] text-[#3e3e3e]' : 'mb-1'}`}>
         {เส้น.map((l) => (
           เหมือนZORT
             ? <span key={l.key} title={`${l.label} (บาท)`} className="inline-flex items-center gap-1.5"><svg width="22" height="8" aria-hidden><line x1="0" x2="22" y1="4" y2="4" stroke={l.color} strokeWidth="2" strokeDasharray={l.dash} /><circle cx="11" cy="4" r="3" fill={l.color} /></svg>{l.label}</span>
@@ -194,8 +197,10 @@ function TrendSalesChart({ rows }: { rows: MonthlyRow[] }) {
         {เหมือนZORT
           ? ขีด.map((v) => (
             <g key={v}>
-              <line x1={padL} x2={W - padR} y1={y(v)} y2={y(v)} stroke={v === 0 ? '#3e3e3e' : '#e5e7eb'} />
-              <text x={padL - 6} y={y(v) + 4} textAnchor="end" className="fill-[#3e3e3e] text-[10px]">{ย่อเลข(v)}</text>
+              {/* ZORT มีเส้นรองจาง ๆ กลางขั้น */}
+              {v > 0 && <line x1={padL} x2={W - padR} y1={y(v - ขั้น / 2)} y2={y(v - ขั้น / 2)} stroke="#ebebeb" />}
+              <line x1={padL} x2={W - padR} y1={y(v)} y2={y(v)} stroke={v === 0 ? '#333333' : '#cccccc'} />
+              <text x={padL - 6} y={y(v) + 4} textAnchor="end" className="fill-[#3e3e3e] text-[11px]">{ย่อเลข(v)}</text>
             </g>
           ))
           : [0.5, 1].map((f2) => (
@@ -206,11 +211,11 @@ function TrendSalesChart({ rows }: { rows: MonthlyRow[] }) {
             fill="none" stroke={l.color} strokeWidth={l.dash ? 1.5 : 2} strokeDasharray={l.dash} />
         ))}
         {rows.map((r, i) => (
-          <text key={r.month} x={x(i)} y={H - 6} textAnchor="middle" className="fill-gray-400 text-[10px]">{mLabel(r.month)}</text>
+          <text key={r.month} x={x(i)} y={H - 6} textAnchor="middle" className={เหมือนZORT ? 'fill-[#3e3e3e] text-[11px]' : 'fill-gray-400 text-[10px]'}>{mLabel(r.month)}</text>
         ))}
         {!เหมือนZORT && <text x={2} y={y(max) + 4} className="fill-gray-400 text-[10px]">{ย่อ(max)} ฿</text>}
       </svg>
-      <p className="text-center text-[11px] text-gray-400 -mt-1">ช่วงเวลา</p>
+      <p className={เหมือนZORT ? 'text-center text-[12px] italic font-semibold text-[#3e3e3e] mt-[2px]' : 'text-center text-[11px] text-gray-400 -mt-1'}>ช่วงเวลา</p>
       {/* ตารางตัวเลขใต้กราฟ — เส้นบอกทิศ ตัวเลขบอกขนาด · คอลัมน์รวมมาจาก totalSales ของท่อ ไม่ได้บวกเอง
           📐 โหมดเหมือน ZORT: ZORT ไม่มีตารางนี้ ⇒ พับไว้ (ตัวเลขยังเปิดอ่านได้) */}
       {/* โหมดเหมือน ZORT: ZORT ไม่มีตารางนี้ ⇒ พับหลังปุ่ม ⓘ (ซ่อนได้) · นอกโหมดแสดงเต็มเหมือนเดิม */}
@@ -239,6 +244,9 @@ function TrendSalesChart({ rows }: { rows: MonthlyRow[] }) {
   )
 }
 
+/* 📐 สีกลุ่มโหมดเหมือน ZORT (วัดพิกเซลภาพ /Dashboard/ContactReport 21 ธ.ค.: ใหม่ #97adfd · ซื้อซ้ำ #ff8373) · นอกโหมดคงสีเดิม */
+const สีใหม่ = เหมือนZORT ? '#97adfd' : '#8ea8f8'
+const สีซ้ำ = เหมือนZORT ? '#ff8373' : '#f2938c'
 const ZORTต่างฐาน = 'ZORT นับตามรหัสผู้ติดต่อและไม่นับใบที่ไม่ระบุผู้ติดต่อ จึงได้สัดส่วนต่างกัน'
 
 export default function CoreCustomersPage() {
@@ -250,7 +258,8 @@ export default function CoreCustomersPage() {
      — ของเราเก็บไว้เป็นตัวเลือกเพิ่ม · อ่านจอจริง 16 ต.ค. 2569) */
   const [tab, setTab] = useState<'all' | 'a' | 'b' | 'mk'>('a')
   const [page, setPage] = useState(0)
-  const [PER_PAGE, setPerPage] = useState(PER_PAGE_เริ่มต้น)
+  /* 📐 โหมดเหมือน ZORT: ตารางลูกค้าหน้าละ 10 (ภาพ ZORT /Dashboard/ContactReport 21 ธ.ค.: 10 แถว + เลขหน้า 1–5 … 60) */
+  const [PER_PAGE, setPerPage] = useState(เหมือนZORT ? 10 : PER_PAGE_เริ่มต้น)
 
   const [people, setPeople] = useState<Person[]>([])
   const [scanned, setScanned] = useState(0)
@@ -494,7 +503,8 @@ export default function CoreCustomersPage() {
   )
 
   return (
-    <div className="p-4 md:p-6">
+    /* 📐 โหมดเหมือน ZORT: จอ ContactReport ของ ZORT การ์ดจบที่ x=1395 (จออื่นจบ 1410 · วัดภาพ 21 ธ.ค. 1440 กว้าง) ⇒ ขวาเผื่อเพิ่ม 15 · ใต้การ์ดสุดท้ายถึงบรรทัด Copyright 99 (จอเรา 68) ⇒ ล่างเผื่อเพิ่ม 31 */
+    <div className={เหมือนZORT ? "p-4 md:p-6 md:pr-[39px] md:pb-[55px]" : "p-4 md:p-6"}>
       {/* 📐 โหมดเหมือน ZORT: หัวจอ ZORT ไม่มีบรรทัดสรุปใต้ชื่อ ⇒ บรรทัด "แสดง N จาก M" ย้ายไปอยู่เหนือการ์ดตารางลูกค้า (ยังเห็นบนจอ — กฎข้อ 4)
            · ดึงไม่ได้/ข้าม ยังขึ้นที่หัวจอเหมือนเดิม (ต้องเห็นก่อนอย่างอื่น) */}
       <PageHead
@@ -580,7 +590,7 @@ export default function CoreCustomersPage() {
                  คนที่ซื้อครั้งแรกเมื่อปีก่อนแล้วกลับมาซื้อใบเดียวในช่วงนี้ ZORT นับซื้อซ้ำ เรานับครั้งเดียว
                  **ต้องเขียนนิยามบนจอ** ไม่งั้นคนเทียบสองจอแล้วงงว่าทำไมเลขไม่ตรง */}
           <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] mb-[30px] pt-2' : 'grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4'}>{/* 5 ธ.ค. ภาพ ZORT: การ์ดคู่ y203 สูง 438 */}
-            <div className={เหมือนZORT ? 'bg-white rounded-[6px] p-6 min-h-[438px]' : 'bg-white border border-gray-200 rounded-md p-4'}>
+            <div className={เหมือนZORT ? 'bg-white rounded-[6px] p-6 pt-5 min-h-[438px]' : 'bg-white border border-gray-200 rounded-md p-4'}>
               {/* หัวการ์ด + ตัวสลับมุมมอง — ผังเดียวกับ dropdown `typeoption` ของ ZORT
                   (กดอ่านจากจอจริง 16 ก.ย. 2569: จำนวนลูกค้า ⇒ 2 แถว · ยอดขาย ⇒ 3 แถว มี "ไม่ระบุ" เพิ่ม) */}
               <div className="flex items-center justify-between gap-3 mb-3">
@@ -661,17 +671,17 @@ export default function CoreCustomersPage() {
                       <div>
                       <div className={เหมือนZORT ? 'flex flex-wrap md:flex-nowrap items-start gap-6 md:gap-12 md:mt-[63px] md:ml-[26px]' : ''}>
                       {เหมือนZORT && <ZortPie ขนาด={219} ป้าย="สัดส่วนยอดขายตามกลุ่มลูกค้า" ชิ้น={[
-                        { ค่า: salesNew, สี: '#8ea8f8' },
-                        { ค่า: salesRep, สี: '#f2938c' },
+                        { ค่า: salesNew, สี: สีใหม่ },
+                        { ค่า: salesRep, สี: สีซ้ำ },
                         { ค่า: salesUnk, สี: '#d1d5db' },
                         { ค่า: salesNoName, สี: สีไม่ระบุ },
                         { ค่า: rest ?? 0, สี: '#fcd34d' },
                       ]} />}
                       <div className={เหมือนZORT ? "font-['Arial','Boon',sans-serif] text-[12px] leading-[16px] text-[#3e3e3e] space-y-[3px] min-w-0 -mt-px" : 'text-[12.5px] space-y-2 min-w-0'}>
-                        <p><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: '#8ea8f8' }} />
-                          {LAB_A} <b>{fmtMoney(salesNew)}</b> บาท {!เหมือนZORT && bar(salesNew, '#8ea8f8')}</p>
-                        <p><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: '#f2938c' }} />
-                          {LAB_B} <b>{fmtMoney(salesRep)}</b> บาท {!เหมือนZORT && bar(salesRep, '#f2938c')}</p>
+                        <p><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีใหม่ }} />
+                          {LAB_A} <b>{fmtMoney(salesNew)}</b> บาท {!เหมือนZORT && bar(salesNew, สีใหม่)}</p>
+                        <p><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีซ้ำ }} />
+                          {LAB_B} <b>{fmtMoney(salesRep)}</b> บาท {!เหมือนZORT && bar(salesRep, สีซ้ำ)}</p>
                         {/* กอง "ไม่รู้วันซื้อครั้งแรก" — ท่อกำชับห้ามตัดทิ้ง (0 วันนี้ ไม่ใช่ 0 ตลอดไป) ⇒ มี groupTotals ให้โชว์เสมอ */}
                         {(salesUnk > 0 || gt) && (
                           <p className="text-gray-600"><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5 bg-gray-300" />
@@ -701,15 +711,16 @@ export default function CoreCustomersPage() {
                   if (เหมือนZORT) {
                     return (
                       <div>
-                        <div className="flex flex-wrap md:flex-nowrap items-start gap-6 md:gap-12 md:mt-[63px] md:ml-[26px]">
+                        {/* 📐 ภาพ 21 ธ.ค.: วงกลมเริ่ม x=307 y=345 ของจอ · คำอธิบายสีเริ่ม x=594 y=343 */}
+                        <div className="flex flex-wrap md:flex-nowrap items-start gap-6 md:gap-[73px] md:mt-[75px] md:ml-[49px]">
                           <ZortPie ขนาด={219} ป้าย="สัดส่วนจำนวนลูกค้าใหม่/ซื้อซ้ำ" ชิ้น={[
-                            { ค่า: nNew, สี: '#8ea8f8' },
-                            { ค่า: nRep, สี: '#f2938c' },
+                            { ค่า: nNew, สี: สีใหม่ },
+                            { ค่า: nRep, สี: สีซ้ำ },
                           ]} />
                           <div className="font-['Arial','Boon',sans-serif] text-[12px] leading-[16px] text-[#3e3e3e] space-y-[3px] min-w-0 -mt-px">
-                            <p><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: '#8ea8f8' }} />{LAB_A}
+                            <p><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีใหม่ }} />{LAB_A}
                               <span className="zort-note-inline"> <b>{nNew.toLocaleString('th-TH')}</b> ราย ({pctNew}%)</span></p>
-                            <p><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: '#f2938c' }} />{LAB_B}
+                            <p><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีซ้ำ }} />{LAB_B}
                               <span className="zort-note-inline"> <b>{nRep.toLocaleString('th-TH')}</b> ราย ({pctRep}%)</span></p>
                           </div>
                         </div>
@@ -720,9 +731,12 @@ export default function CoreCustomersPage() {
                             <p className="text-amber-700">นับจาก {named.length.toLocaleString('th-TH')} รายที่โหลดมาเท่านั้น
                               {distinctNames !== null && <> (ทั้งช่วงมี {distinctNames.toLocaleString('th-TH')} ราย)</>} — ZORT โชว์ตัวเลขของทั้งชุด เทียบกันตรง ๆ ไม่ได้</p>
                           )}
-                          <p className="text-amber-700">{ZORTต่างฐาน}</p>
+                          {/* ZORT ไม่มีโน้ตใต้วงกลม ⇒ คำเตือนสองข้อย่อเป็นธงบรรทัดเดียว (ยังเห็นบนจอ · ข้อความเต็มใน title และในโน้ต) */}
+                          <p className="text-amber-700 cursor-help" title={`${ZORTต่างฐาน}${hasZortDef && historyFrom ? ` · ข้อมูลย้อนได้ถึง ${thaiDate(historyFrom)} — คนที่เคยซื้อก่อนหน้านั้นจะถูกนับเป็น "ใหม่" เกินจริง` : ''}`}>
+                            ⚠️ นับต่างฐานกับ ZORT{hasZortDef && historyFrom ? ` · ประวัติถึง ${thaiDate(historyFrom)}` : ''} ⓘ</p>
+                          <p className="zort-note text-amber-700">{ZORTต่างฐาน}</p>
                           {hasZortDef
-                            ? <p className={historyFrom ? '' : 'zort-note'}>นิยามของเรา (นับตามชื่อลูกค้า): &ldquo;ใหม่&rdquo; = ซื้อครั้งแรก(ทั้งประวัติ)อยู่ในช่วงที่เลือก{historyFrom && <> · <b className="text-amber-700">ข้อมูลย้อนได้ถึง {thaiDate(historyFrom)}</b> — คนที่เคยซื้อก่อนหน้านั้นจะถูกนับเป็น &ldquo;ใหม่&rdquo; เกินจริง</>}</p>
+                            ? <p className="zort-note">นิยามของเรา (นับตามชื่อลูกค้า): &ldquo;ใหม่&rdquo; = ซื้อครั้งแรก(ทั้งประวัติ)อยู่ในช่วงที่เลือก{historyFrom && <> · <b className="text-amber-700">ข้อมูลย้อนได้ถึง {thaiDate(historyFrom)}</b> — คนที่เคยซื้อก่อนหน้านั้นจะถูกนับเป็น &ldquo;ใหม่&rdquo; เกินจริง</>}</p>
                             : <p>นับเฉพาะช่วงที่เลือก — ZORT นับ &ldquo;ใหม่/ซื้อซ้ำ&rdquo; จากประวัติทั้งหมด จึงเทียบตัวเลขกันตรง ๆ ไม่ได้ (นิยามคนละช่วงเวลา)</p>}
                         </div>
                       </div>
@@ -732,15 +746,15 @@ export default function CoreCustomersPage() {
                   return (
                     <div className="flex items-center gap-6 flex-wrap">
                       <svg viewBox="0 0 100 100" className="w-36 h-36 -rotate-90">
-                        <circle cx="50" cy="50" r="42" fill="none" stroke="#8ea8f8" strokeWidth="16" />
-                        <circle cx="50" cy="50" r="42" fill="none" stroke="#f2938c" strokeWidth="16"
+                        <circle cx="50" cy="50" r="42" fill="none" stroke={สีใหม่} strokeWidth="16" />
+                        <circle cx="50" cy="50" r="42" fill="none" stroke={สีซ้ำ} strokeWidth="16"
                           strokeDasharray={`${(nRep / total) * C} ${C}`} />
                       </svg>
                       <div className="text-[12.5px] space-y-1.5">
-                        <p><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: '#8ea8f8' }} />
+                        <p><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีใหม่ }} />
                           {LAB_A}{' '}
                           <b>{nNew.toLocaleString('th-TH')}</b> ราย ({pctNew}%)</p>
-                        <p><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: '#f2938c' }} />
+                        <p><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีซ้ำ }} />
                           {LAB_B}{' '}
                           <b>{nRep.toLocaleString('th-TH')}</b> ราย ({pctRep}%)</p>
                         {(nUnk > 0 || gt) && (
@@ -782,7 +796,7 @@ export default function CoreCustomersPage() {
                   )
                 })()}
             </div>
-            <div className={เหมือนZORT ? 'bg-white rounded-[6px] p-6 min-h-[438px]' : 'bg-white border border-gray-200 rounded-md p-4'}>
+            <div className={เหมือนZORT ? 'bg-white rounded-[6px] p-6 pt-5 min-h-[438px]' : 'bg-white border border-gray-200 rounded-md p-4'}>
               <div className="flex items-center justify-between gap-3 mb-3">
                 {เหมือนZORT ? <ZortCardTitle รูป="↗">แนวโน้ม</ZortCardTitle> : <p className="text-[15px] font-semibold text-gray-900">📈 แนวโน้ม</p>}
                 <select
@@ -814,7 +828,7 @@ export default function CoreCustomersPage() {
                   return (
                     <>
                       <TrendChart rows={rows} by={ยอด ? 'sales' : 'people'} />
-                      <div className="flex justify-end mt-2">
+                      <div className={`flex justify-end ${เหมือนZORT ? 'mt-[33px]' : 'mt-2'}`}>
                         <div className="inline-flex border border-gray-300 rounded overflow-hidden text-[12px]">
                           {ปุ่ม.map((b) => (
                             <button key={b.k} type="button" disabled={!b.ใช้ได้}
@@ -858,8 +872,9 @@ export default function CoreCustomersPage() {
               ท่อนับให้ฝั่งเซิร์ฟเวอร์ (3841b6f7): ที่อยู่ส่งของก่อน ถอยไปที่อยู่ลูกค้า · ไม่มีทั้งคู่ = แถว (ไม่ระบุ) แยกไว้
               🔴 provinces = null ⇒ เขียนเหตุจากท่อ "ยังไม่มีข้อมูล" ห้ามโชว์ตารางว่าง (ร้าน z2 ยังไม่มีจังหวัดเลย)
               ⚠️ เลข (ไม่ระบุ) ของ ZORT กับของเรานับคนละแบบ (อ่านจอ 16 ต.ค.: ZORT 215 ราย · ของเรานับเฉพาะชื่อ) ⇒ ไม่อ้างว่าตรง */}
-          <div className="bg-white border border-gray-200 rounded-md mb-4">
-            <div className="flex flex-wrap items-center gap-3 px-4 pt-4 pb-2">
+          {/* 📐 โหมดเหมือน ZORT (ภาพ 21 ธ.ค.): การ์ดช่องใน 20 · ตารางเยื้องเข้า 20 ไม่ชนขอบ · แถวสูง 36 · เลขหน้าแบบรายงานห่างตาราง 20 · การ์ดถัดไปห่าง 30 */}
+          <div className={เหมือนZORT ? 'bg-white rounded-[6px] mb-[30px] px-5 pt-5 pb-[42px]' : 'bg-white border border-gray-200 rounded-md mb-4'}>
+            <div className={เหมือนZORT ? 'mb-4' : 'flex flex-wrap items-center gap-3 px-4 pt-4 pb-2'}>
               {/* 📐 โหมดเหมือน ZORT (ภาพ 29 พ.ย. 2569): การ์ดนี้ไม่มีหัวการ์ด — เริ่มที่กล่องเลือกชิดซ้ายเหนือตาราง (หัวคอลัมน์ 'จังหวัด' บอกอยู่แล้ว) */}
               {!เหมือนZORT && <p className="text-[15px] font-semibold text-gray-900 mr-auto">📍 จังหวัด</p>}
               <select value={provBy} onChange={(e) => { setProvBy(e.target.value as 'customers' | 'orders' | 'sales'); setProvPage(0) }}
@@ -883,18 +898,19 @@ export default function CoreCustomersPage() {
               const หัว = provBy === 'customers' ? 'จำนวนลูกค้า' : provBy === 'orders' ? 'จำนวนรายการ' : 'มูลค่ารายการ'
               return (
                 <>
+                  <div className={เหมือนZORT ? '[&_tbody_tr]:!h-[36px]' : undefined}>
                   <TableWrap>
                     <table className="w-full">
-                      <thead className="bg-white border-b border-gray-200">
+                      <thead className={เหมือนZORT ? 'bg-white' : 'bg-white border-b border-gray-200'}>
                         <tr><th className={TH_KANIT}>จังหวัด</th><th className={THR_KANIT}>{หัว}</th></tr>
                       </thead>
                       <tbody>
                         {rows.slice(pg * PROV_PER_PAGE, (pg + 1) * PROV_PER_PAGE).map((r) => (
                           <tr key={r.province} className="border-b border-[#e8ecf8] last:border-0">
                             <td className={TD}>{r.province === '(ไม่ระบุ)' ? 'ไม่ระบุ' : r.province}</td>
-                            <td className={TDR}>
+                            <td className={TDR} title={เหมือนZORT && provBy === 'customers' && (r.unnamedOrders ?? 0) > 0 ? `+ ใบไม่ระบุชื่อ ${(r.unnamedOrders ?? 0).toLocaleString('th-TH')} ใบ (นับเป็นคนไม่ได้)` : undefined}>
                               {provBy === 'sales' ? fmtMoney(r.sales) : (typeof r[provBy] === 'number' ? (r[provBy] as number).toLocaleString('th-TH') : '—')}
-                              {provBy === 'customers' && (r.unnamedOrders ?? 0) > 0 && (
+                              {!เหมือนZORT && provBy === 'customers' && (r.unnamedOrders ?? 0) > 0 && (
                                 <span className="block text-[11px] text-gray-400">+ ใบไม่ระบุชื่อ {(r.unnamedOrders ?? 0).toLocaleString('th-TH')} ใบ (นับเป็นคนไม่ได้)</span>
                               )}
                             </td>
@@ -903,6 +919,13 @@ export default function CoreCustomersPage() {
                       </tbody>
                     </table>
                   </TableWrap>
+                  </div>
+                  {เหมือนZORT ? (
+                    <div className="mt-5" title={`${rows.length.toLocaleString('th-TH')} จังหวัด · หน้า ${pg + 1}/${pages}`}>
+                      <PageNav ผังZORT ผังรายงาน offset={pg * PROV_PER_PAGE} perPage={PROV_PER_PAGE} total={rows.length}
+                        rowsOnPage={Math.min(PROV_PER_PAGE, rows.length - pg * PROV_PER_PAGE)} onGo={(off) => setProvPage(Math.floor(off / PROV_PER_PAGE))} />
+                    </div>
+                  ) : (
                   <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-t border-gray-100 text-[12px] text-gray-500">
                     <span>{rows.length.toLocaleString('th-TH')} จังหวัด · หน้า {pg + 1}/{pages}</span>
                     <span className="flex gap-2">
@@ -910,9 +933,10 @@ export default function CoreCustomersPage() {
                       <button type="button" disabled={pg >= pages - 1} onClick={() => setProvPage(pg + 1)} className="px-2 py-0.5 rounded border border-gray-300 disabled:opacity-40">ถัดไป →</button>
                     </span>
                   </div>
+                  )}
                   {/* โหมดเหมือน ZORT: ที่มาของจังหวัดพับหลังปุ่ม ⓘ · ⚠️ คำเตือนว่าใบก่อนวันที่มีข้อมูลไปอยู่แถว ไม่ระบุ (เลขผิดได้) ยังขึ้นบนจอเสมอ */}
                   {เหมือนZORT && range.from && range.from < จังหวัดมีตั้งแต่ && (
-                    <p className="px-4 pb-2 text-[11.5px] text-amber-700">⚠️ ข้อมูลจังหวัดมีตั้งแต่ {thaiDate(จังหวัดมีตั้งแต่)} ⇒ ใบก่อนนั้นอยู่แถว ไม่ระบุ</p>
+                    <p className="pt-2 text-[11.5px] text-amber-700">⚠️ ข้อมูลจังหวัดมีตั้งแต่ {thaiDate(จังหวัดมีตั้งแต่)} ⇒ ใบก่อนนั้นอยู่แถว ไม่ระบุ</p>
                   )}
                   <p className={`px-4 pb-3 text-[11.5px] text-gray-400 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
                     {provSource && <>ที่มาของจังหวัด: {Object.entries(provSource).map(([k, v]) => `${k} ${Number(v).toLocaleString('th-TH')} ใบ`).join(' · ')} · </>}
@@ -943,8 +967,9 @@ export default function CoreCustomersPage() {
                  ถ้าไม่มี ต้องใช้คำของเราเอง ไม่ใช่แปะคำ ZORT ทับนิยามที่ไม่ตรง
               ⚠️ คนที่ "ไม่ทราบสถานะ" อยู่ในแท็บทั้งหมดเท่านั้น ⇒ สองแท็บล่างบวกกันไม่เท่าแท็บแรก
                  (บอกไว้ใต้แท็บ ไม่ใช่ปล่อยให้คนบวกเอง) */}
-          {เหมือนZORT && !error && <div className="font-['Kanit','Boon',sans-serif] text-[14px] text-[#3e3e3e] mb-2">{สรุปหัวจอ}</div>}
-          {เหมือนZORT && truncated && กล่องตัด500}
+          {/* 📐 ZORT ไม่มีบรรทัดสรุปเหนือการ์ด ⇒ ย้ายเป็นโน้ต (เปิดดูได้) · "แสดง N จาก M" ยังเห็นบนจอเป็นธงในแถวเลขหน้า (กฎข้อ 4) */}
+          {เหมือนZORT && !error && <div className="zort-note font-['Kanit','Boon',sans-serif] text-[14px] text-[#3e3e3e] mb-2">{สรุปหัวจอ}</div>}
+          {เหมือนZORT && truncated && <div className="zort-note">{กล่องตัด500}</div>}
           {/* 📐 โหมดเหมือน ZORT (REA + DOM /Dashboard/ContactReport 20 ต.ค. 2569): การ์ด "ลูกค้า" หัวการ์ดมี
                  ตัวเลือก `tableoption` (ลูกค้าใหม่ · ลูกค้าซื้อซ้ำ · Marketplace Username · 200×40) + ช่องค้นหาแคปซูล ชิดขวา — ไม่มีแท็บ
               🔑 "ทั้งหมด" ZORT ไม่มี แต่ของเราเก็บไว้เป็นตัวเลือกท้ายสุด (ซ่อน ไม่ลบ) · คำอธิบายใต้แท็บย้ายไปเป็น title ของตัวเลือก */}
@@ -990,6 +1015,93 @@ export default function CoreCustomersPage() {
             {tab === 'mk' && <> แท็บ <b>Marketplace Username</b> แสดงชื่อผู้ใช้มาร์เก็ตเพลสของรายที่โหลดมา{truncated ? ' (ไม่ใช่ทุกรายในช่วง — ดูบรรทัดบน)' : ''} · ZORT แยกแถวต่อชื่อผู้ใช้ ของเราแยกต่อชื่อลูกค้า ⇒ คนที่มีหลายชื่อผู้ใช้อยู่แถวเดียว</>}
           </p>}
 
+          {/* 📐 โหมดเหมือน ZORT (ภาพ /Dashboard/ContactReport 21 ธ.ค.): 3 คอลัมน์ ลูกค้า · ยอดขาย (บาท) · ยอดขาย (%) แถบฟ้า
+                 แถวสูง 41 · หน้าละ 10 · ใต้ตาราง: เลขหน้าแบบรายงาน (ซ้าย) + Download Excel (ขวา) · แถวเลขหน้าสูง 72
+              🔑 ช่องทาง/จำนวนใบ/ซื้อล่าสุด ZORT ไม่มีบนจอ ⇒ ไม่ทิ้ง: อยู่ใน title ของชื่อ และอยู่ครบในไฟล์ Download Excel */}
+          {เหมือนZORT ? (
+            <>
+              <div className="[&_tbody_tr]:!h-[41px]">
+              <TableWrap>
+                <table className="w-full">
+                  <thead className="bg-white">
+                    <tr>
+                      <th className={`${TH_KANIT} !text-[#337ab7]`}>ลูกค้า</th>
+                      <th className={`${THR_KANIT} !text-[#337ab7]`}
+                        title={ร้อยละในกลุ่ม ? `ยอด % = ร้อยละของยอดขายกลุ่ม${tab === 'a' ? 'ลูกค้าใหม่' : 'ลูกค้าซื้อซ้ำ'}ในช่วงนี้ ${fmtMoney(ยอดกลุ่ม as number)} บาท (แบบ ZORT)` : undefined}>ยอดขาย (บาท)</th>
+                      <th className={`${TH_KANIT} w-[200px] !pr-5`}
+                        title={ร้อยละในกลุ่ม ? `ร้อยละของยอดขายกลุ่ม${tab === 'a' ? 'ลูกค้าใหม่' : 'ลูกค้าซื้อซ้ำ'}ในช่วงนี้ (แบบ ZORT)` : ร้อยละของทั้งช่วง ? 'ร้อยละของยอดขายทั้งช่วง (ท่อนับทุกใบ ไม่ใช่เฉพาะรายที่แสดง)' : 'ร้อยละของยอดรวมเฉพาะรายที่แสดง — ท่อไม่ได้ส่งยอดทั้งช่วงมา'}>ยอดขาย (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {shown.length === 0 && (
+                      <EmptyState cols={3} icon="👥" title="ไม่พบลูกค้าในเงื่อนไขนี้"
+                        detail="รายชื่อลูกค้ารวมจากใบขาย — ถ้าเพิ่งมีออเดอร์ใหม่ ต้องรอรอบซิงก์ถัดไป" />
+                    )}
+                    {shown.map((p) => {
+                      const ส่วน = ตัวหารร้อยละ > 0 ? (p.amount / ตัวหารร้อยละ) * 100 : null
+                      const รายละเอียด = `${p.channels && p.channels.length > 0 ? p.channels.map((c) => `${c.channel} (${c.orders})`).join(' · ') : 'ไม่รู้ช่องทาง'} · ${p.orders.toLocaleString('th-TH')} ใบ · ซื้อล่าสุด ${thaiDate(p.last)}`
+                      return (
+                        <tr key={p.name} className="hover:bg-[#eef1fa]">
+                          <td className={TD} title={รายละเอียด}>
+                            {!p.name ? (
+                              <span className="text-gray-300">—</span>
+                            ) : p.name === NO_NAME ? (
+                              <span className="text-gray-900" title="หลายคนรวมกัน — เปิดดูรายคนไม่ได้">{p.name}</span>
+                            ) : (
+                              <Link href={`/core/customers/detail?name=${encodeURIComponent(p.name)}`}
+                                className="text-[#337ab7] hover:underline">{tab === 'mk' ? (p.marketplaceNames ?? []).join(' · ') : p.name}</Link>
+                            )}
+                          </td>
+                          <td className={`${TDR} !text-[#337ab7]`}>{fmtMoney(p.amount)}</td>
+                          <td className={`${TD} !pr-5`}>
+                            {ส่วน === null ? <span className="text-gray-300">—</span> : (
+                              <span className="relative inline-flex items-center h-[24px] text-[11.5px]">
+                                <span aria-hidden className="absolute left-0 top-0 h-full rounded-[3px] bg-[#9ccaf5]" style={{ width: `${Math.max(4, Math.min(200, ส่วน * 2))}px` }} />
+                                <span className="relative pl-[3px]">{+ส่วน.toFixed(2)}%</span>
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </TableWrap>
+              </div>
+              <div className="flex items-center gap-3 px-5 pt-5 pb-[22px] bg-white rounded-b-[6px]">
+                <div className="min-w-0 flex-1">
+                  <PageNav ผังZORT ผังรายงาน offset={page * PER_PAGE} perPage={PER_PAGE} total={filtered.length} rowsOnPage={shown.length}
+                    onGo={(off) => setPage(Math.max(0, Math.floor(off / PER_PAGE)))} />
+                </div>
+                {truncated && (
+                  <span className="text-[11.5px] text-amber-700 cursor-help whitespace-nowrap"
+                    title={`ช่วงนี้มีลูกค้ามากกว่า 500 ราย — ตารางแสดง 500 รายที่ยอดสูงสุดเท่านั้น ไม่ใช่ทั้งหมด · ยอดรวมของรายที่แสดง ${fmtMoney(totalAmount)} บาท`}>
+                    ⚠️ แสดง {people.length.toLocaleString('th-TH')}{distinctNames !== null ? ` จาก ${distinctNames.toLocaleString('th-TH')}` : ''} ราย ⓘ
+                  </span>
+                )}
+                {ร้อยละในกลุ่ม && historyFrom && (
+                  <span className="text-[11.5px] text-amber-700 cursor-help whitespace-nowrap"
+                    title={`ประวัติย้อนได้ถึง ${thaiDate(historyFrom)} — คนที่ซื้อก่อนนั้นจะนับเป็นลูกค้าใหม่เกินจริง`}>⚠️ ประวัติถึง {thaiDate(historyFrom)} ⓘ</span>
+                )}
+                <ExportButton label="Download Excel" spec={{
+                  filename: `ลูกค้า-${tab === 'a' ? LAB_A : tab === 'b' ? LAB_B : tab === 'mk' ? 'Marketplace Username' : 'ทั้งหมด'}`,
+                  title: `ลูกค้า (${tab === 'a' ? LAB_A : tab === 'b' ? LAB_B : tab === 'mk' ? 'Marketplace Username' : 'ทั้งหมด'})`,
+                  scope: `ช่วง ${thaiDate(range.from)} – ${thaiDate(range.to)}${q.trim() ? ` · ค้นหา "${q.trim()}"` : ''}`,
+                  note: truncated ? 'ท่อส่งมา 500 รายที่ยอดสูงสุดเท่านั้น — ไม่ใช่ลูกค้าทั้งหมดในช่วง' : undefined,
+                  header: ['ลูกค้า', 'ช่องทางที่ซื้อ', 'จำนวนใบ', 'ยอดขาย (บาท)', 'ยอดขาย (%)', 'ซื้อล่าสุด'],
+                  fetchPage: async () => ({ rows: filtered, total: truncated ? null : filtered.length, done: true }),
+                  toRow: (p: Person) => [
+                    (tab === 'mk' ? (p.marketplaceNames ?? []).join(' · ') : p.name) || null,
+                    p.channels && p.channels.length > 0 ? p.channels.map((c) => `${c.channel} (${c.orders})`).join(' · ') : null,
+                    p.orders,
+                    p.amount,
+                    ตัวหารร้อยละ > 0 ? Math.round((p.amount / ตัวหารร้อยละ) * 10000) / 100 : null,
+                    p.last || null,
+                  ],
+                }} />
+              </div>
+            </>
+          ) : (
           <TableWrap>
             <table className="w-full min-w-[720px]">
               <thead className="bg-white border-b border-gray-200">
@@ -1079,8 +1191,9 @@ export default function CoreCustomersPage() {
                 onPerPage={(n) => { setPerPage(n); setPage(0) }} />
             </div>
           </TableWrap>
+          )}
 
-          <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
+          <p className={`text-[11.5px] text-gray-400 mt-3 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
             ⚠️ ZORT มีคอลัมน์ <b>เลขประจำตัวผู้เสียภาษี · เบอร์โทรศัพท์ · อีเมล</b> แต่คลังเงาของเรา
             <b> ไม่ได้เก็บสามอย่างนี้ไว้</b> จึงไม่ใส่คอลัมน์เปล่าให้ดูเหมือนมีข้อมูล ·
             และจับลูกค้าด้วย<b>ชื่อที่บันทึกในออเดอร์</b> ไม่ใช่เบอร์โทร — ชื่อสะกดต่างกันจะนับเป็นคนละคน
