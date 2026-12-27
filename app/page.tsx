@@ -640,7 +640,7 @@ export default function DashboardPage() {
   })()
 
   return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'space-y-[30px]' : 'space-y-4 md:space-y-5'}`}>{/* 5 ธ.ค. ภาพ ZORT /Dashboard/Main: การ์ดห่างกัน 30 ทุกทิศ */}
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'space-y-[30px] md:pb-[54px]' : 'space-y-4 md:space-y-5'}`}>{/* 28 ธ.ค. ภาพ z15: การ์ดท้ายถึงบรรทัด Copyright ZORT 99 · เรา 69 ⇒ ท้ายหน้า +30 */}{/* 5 ธ.ค. ภาพ ZORT /Dashboard/Main: การ์ดห่างกัน 30 ทุกทิศ */}
       <PageHead
         /* 🎯 โหมดเหมือน ZORT: ชื่อหัวจอ "ภาพรวม" ตามเมนู ZORT · บรรทัดสรุปเหลือ "รวม N ร้าน" (บอกว่าทำไมเลขต่างจาก ZORT ที่ดูทีละร้าน — ไม่ซ่อน) + ⓘ */
         title={เหมือนZORT ? 'ภาพรวม' : 'ภาพรวมร้าน'}

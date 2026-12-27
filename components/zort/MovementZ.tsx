@@ -104,8 +104,9 @@ export default function MovementZ({ days, warehouse, perPage = ต่อหน�
             </tbody>
             </>) : (<>
             {/* 📐 11 ธ.ค. zrows ZORT /Dashboard/Main: คอลัมน์กว้าง 117 · 350 · 116 · 117 · 116 · 117 · 117 · ที่เหลือ (รหัสยาวขึ้นบรรทัดใหม่)
+                  28 ธ.ค. ภาพ z15: ขอบขวาตัวเลข ZORT 582 · 700 · 818 · 936 · 1054 · 1172 (ห่าง 118 ทุกช่อง) ⇒ 118 · 354 · 118 ×5 · ที่เหลือ
                   หัว Kanit 14/400 พื้น #e8ecef · เข้า/ออก/เปลี่ยนแปลง เป็นลิงก์สี #337ab7 · รหัส/ชื่อ #337ab7 */}
-            <colgroup><col className="w-[117px]" /><col className="w-[350px]" /><col className="w-[116px]" /><col className="w-[117px]" /><col className="w-[116px]" /><col className="w-[117px]" /><col className="w-[117px]" /><col /></colgroup>
+            <colgroup><col className="w-[118px]" /><col className="w-[354px]" /><col className="w-[118px]" /><col className="w-[118px]" /><col className="w-[118px]" /><col className="w-[118px]" /><col className="w-[118px]" /><col /></colgroup>
             <thead>
               <tr className="bg-[#e8ecef] [&>th]:h-[44px] [&>th]:font-['Kanit',sans-serif] [&>th]:font-normal">
                 <th className={`${TH} text-left pl-2`}>รหัสสินค้า</th><th className={`${TH} text-left`}>ชื่อสินค้า</th>
@@ -132,12 +133,12 @@ export default function MovementZ({ days, warehouse, perPage = ต่อหน�
           </table>
         </div>
       )}
-      <div className={`flex items-center justify-between px-4 md:px-5 ${warehouse ? 'pt-4 pb-[17px]' : 'py-4'}`}>{/* ภาพ ZORT wd_z (คลัง): ปุ่มเลขหน้า 25×27 ห่าง 8 */}
-        <div className={`flex ${warehouse ? 'gap-[8px]' : 'gap-1'}`}>
+      <div className={`flex items-center justify-between px-4 md:px-5 ${warehouse ? 'pt-4 pb-[17px]' : 'pt-[20px] pb-[24px]'}`}>{/* ภาพ ZORT wd_z (คลัง): ปุ่มเลขหน้า 25×27 ห่าง 8 · ภาพ z15 (หน้าแรก): ปุ่ม 24×28 ห่าง 9 · แถวท้ายถึงปุ่ม 20 · ปุ่มถึงขอบการ์ด 24 */}
+        <div className={`flex ${warehouse ? 'gap-[8px]' : 'gap-[9px]'}`}>
           {ปุ่มหน้า.map((i, k) => (
-            <span key={i} className={`flex ${warehouse ? 'gap-[8px]' : 'gap-1'}`}>
+            <span key={i} className={`flex ${warehouse ? 'gap-[8px]' : 'gap-[9px]'}`}>
               {k > 0 && i - ปุ่มหน้า[k - 1] > 1 && <span className="px-1 text-[12px] text-gray-400">…</span>}
-              <button type="button" onClick={() => setหน้า(i)} className={`${warehouse ? 'min-w-[25px] h-[27px]' : 'min-w-[24px] h-[24px]'} px-1 text-[12px] border border-[#ced4da] rounded-[3px] ${i === หน้า ? 'bg-[#e9ecef]' : 'bg-white'}`}>{i + 1}</button>
+              <button type="button" onClick={() => setหน้า(i)} className={`${warehouse ? 'min-w-[25px] h-[27px] border-[#ced4da]' : 'min-w-[24px] h-[28px] border-[#b7bfc6] text-[#3e3e3e]'} px-1 text-[12px] border rounded-[3px] ${i === หน้า ? (warehouse ? 'bg-[#e9ecef]' : 'bg-[#dee2e6]') : 'bg-white'}`}>{i + 1}</button>
             </span>
           ))}
         </div>
