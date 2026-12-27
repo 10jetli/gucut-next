@@ -257,7 +257,8 @@ export default function ProductCostPage() {
       </TableWrap>
       {/* 20 ธ.ค. ค่ำ c2: ZORT มีแถบเลขหน้าใต้ตาราง (ภาพ z20_gec ปุ่มเลข y4496–4523 · ห่างตาราง 20 · ไม่มีข้อความจำนวนรายการด้านขวา)
           ⇒ ใช้ PageNav ผังZORT เลขหน้าจริงจาก total ของท่อ (กดไปหน้าอื่นได้จริง) · ซ่อนข้อความขวา · เว้นล่าง 28 ให้ท้ายหน้าตรง ZORT */}
-      <div className="mt-[20px] mb-[28px] min-h-[28px] [&>div>span]:hidden">
+      {/* 28 ธ.ค. c5: ระยะปุ่มเลขหน้าตามภาพ ZORT r2112/z96 — ปุ่มกว้าง 25 (หน้าปัจจุบันก็ 25 ไม่กว้างกว่า) · ปุ่มถัดไปทุก 33.33px (ห่าง ~8.33) · ... กินที่ 25 ระหว่างปุ่ม (ของเดิมห่าง 4 ปุ่มแรก 29) */}
+      <div className="mt-[20px] mb-[28px] min-h-[28px] [&>div>span]:hidden [&>div>div:first-child]:!gap-[8.33px] xl:[&>div>div:first-child>button]:!px-2 [&>div>div:first-child>span]:px-[0.67px]">
         <PageNav ผังZORT offset={zOff} perPage={100} total={zTotal} rowsOnPage={zRows.length} disabled={zLoading}
           onGo={(off) => void loadZ(zq, off)} />
       </div>
