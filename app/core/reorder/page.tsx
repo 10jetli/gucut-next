@@ -75,13 +75,13 @@ function ผังZORT() {
 
       <div className="flex items-center justify-between gap-3 flex-wrap mt-[30px]">
         {/* ZORT เขียนชื่อคลังที่เลือก · ของเราสต็อกรวมทุกคลัง (API ZORT ไม่แยกรายคลัง) ⇒ เขียนตามจริง */}
-        <h2 className="text-[24px] leading-[32px] font-semibold text-[#3e3e3e]">ทุกคลังรวมกัน</h2>
+        <h2 className="text-[24px] leading-[32px] font-semibold text-[#3e3e3e]">ทุกคลัง</h2>
         <label className="flex items-center gap-[10px]">
           <span className="text-[14px] font-semibold text-[#3e3e3e]">คลังสินค้า/สาขา</span>
           {/* 🔴 ไม่ทำกล่องเลือกที่กดได้ — เปลี่ยนคลังแล้วตัวเลขไม่เปลี่ยน = ของหลอก (ดูคอมเมนต์ ?zortwarehouse ข้างล่าง) */}
           <select disabled title="แยกรายคลังไม่ได้ — API ของ ZORT ไม่ส่งจำนวนสินค้ารายคลัง ตัวเลขจอนี้คือทุกคลังรวมกัน"
             className="w-[150px] h-10 border border-[#ced4da] rounded-[3px] px-3 text-[13px] text-[#495057] bg-white opacity-100 cursor-not-allowed">
-            <option>ทุกคลังรวมกัน</option>
+            <option>ทุกคลัง</option>
           </select>
         </label>
       </div>
