@@ -643,8 +643,10 @@ export function ลูกศรลง() {
     : <> ▾</>
 }
 
-export function RowMenu({ items, label, กว้าง, แถวคั่น }: {
+export function RowMenu({ items, label, กว้าง, แถวคั่น, จุดหนา }: {
   items: RowMenuItem[]
+  /** โหมด ZORT: วาด ⋮ เป็นจุดกลม 3px ห่าง 4px แบบไอคอน ZORT แทนตัวอักษร ⋮ (จุด 2px ห่าง ~5) · วัด 22.png แถวโอนสินค้า (ตรวจ2 27 ธ.ค.) */
+  จุดหนา?: boolean
   /** โหมด ZORT: กว้างเมนู (px) แทน 246 · เช่นเมนู ⋮ แถวคลัง/แถวโอนของ ZORT กว้าง 160 */
   กว้าง?: number
   /** โหมด ZORT: ทุกรายการสูง 45 มีเส้นคั่นทุกบรรทัด (เมนู ⋮ แถวโอนสินค้า ZORT ภาพ x_t2b/tlmenu_1) */
@@ -685,7 +687,10 @@ export function RowMenu({ items, label, กว้าง, แถวคั่น }
             className={เหมือนZORT ? "w-6 h-5 rounded text-[#333] font-normal font-['Boon',sans-serif] text-[14px] hover:bg-gray-100 leading-none" : 'w-6 h-6 rounded text-gray-400 hover:bg-gray-100 hover:text-gray-600 leading-none'}
             title="เมนูลัด"
           >
-            ⋮
+            {เหมือนZORT && จุดหนา
+              /* ตัว ⋮ ล่องหนคงความสูงแถวเดิม (svg แบบ block ดันแถวสูงขึ้น 0.7px/แถว) · จุดวาดทับตรงกลางปุ่ม */
+              ? <span className="relative inline-block"><span className="invisible">⋮</span><svg aria-hidden width="6" height="14" viewBox="0 0 6 14" fill="#333" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"><circle cx={2.3} cy={3.8} r={1.5} /><circle cx={2.3} cy={7.7} r={1.5} /><circle cx={2.3} cy={11.8} r={1.5} /></svg></span>
+              : '⋮'}
           </button>
         )}
       {open && (

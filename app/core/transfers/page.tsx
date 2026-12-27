@@ -384,8 +384,8 @@ export default function CoreTransfersPage() {
           {/* 📐 โหมดเหมือน ZORT (ภาพ /Quotation/list · /Sell/list 19 ต.ค. 2569): แถบแท็บอยู่บนการ์ดขาวเดียวกับตาราง ไม่มีช่องซ้าย (วัด DOM: ระยะเยื้องมาจากช่องในของปุ่มแท็บเอง) (ใบเสนอราคา 29.0 → 15.2) */}
           <div className={เหมือนZORT ? 'flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 bg-white pr-4' : 'flex items-end justify-between gap-3'}>
             {/* 🔴 แท็บห้ามถูกบีบจนตกขอบ ⇒ shrink-0 (บทเรียนจอใบซื้อ 19 ต.ค. 2569) */}
-            <div className={เหมือนZORT ? 'min-w-0 max-w-full overflow-x-auto lg:shrink-0 lg:max-w-none lg:overflow-visible [&_[role=tab]]:!py-[10px]' : 'contents'}>{/* DOM ZORT 6 ธ.ค.: แท็บสูง 47 */}
-            <Tabs
+            <div className={เหมือนZORT ? 'min-w-0 max-w-full overflow-x-auto lg:shrink-0 lg:max-w-none lg:overflow-visible [&_[role=tab]]:!pt-[10px] [&_[role=tab]]:!pb-[9px]' : 'contents'}>{/* DOM ZORT 6 ธ.ค.: แท็บสูง 47 */}
+            <Tabs แถบขาว /* ZORT: แท็บช่องข้าง 16 ขีดใต้ 3px (ภาพ 22.png ตรวจ2 27 ธ.ค.) */
               // ZORT โชว์ ทั้งหมด · รอโอน (2) · สำเร็จ — แท็บที่เป็น 0 ก็ต้องโชว์
               tabs={[
                 /* 🔴 **บั๊กที่ทดสอบเจอเอง 18 ก.ย. 2569 ตอนต่อตัวกรองสถานะของท่อ**
@@ -438,9 +438,12 @@ export default function CoreTransfersPage() {
             )}
             <button onClick={() => load(0)} disabled={loading} aria-label="โหลดใหม่"
               title="โหลดใหม่"
-              className={`${เหมือนZORT ? '' : 'mb-2 '}shrink-0 w-7 h-7 grid place-items-center rounded border border-gray-300
-                bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed`}>
-              {loading ? '⏳' : '⟳'}
+              /* ZORT (ภาพ 22.png ตรวจ2 27 ธ.ค.): กรอบ 26×22 มุม 5 ขอบขวาห่าง 19 · ลูกศรวนเล็ก 9px สีเข้ม */
+              className={`${เหมือนZORT ? 'w-[26px] h-[22px] rounded-[5px] mr-[3px] text-[#495057]' : 'mb-2 w-7 h-7 rounded text-gray-500'} shrink-0 grid place-items-center border border-gray-300
+                bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed`}>
+              {loading ? '⏳' : เหมือนZORT
+                ? <svg aria-hidden width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round"><path d="M8.6 5.2A3.6 3.6 0 1 1 7.4 2.3" /><path d="M8.4 0.9v2.2H6.2" /></svg>
+                : '⟳'}
             </button>
           </div>
 
@@ -583,9 +586,9 @@ export default function CoreTransfersPage() {
                     <td className={`${TD} ${เหมือนZORT ? '' : 'text-gray-700'}`}>{typeTh(r.kind)}</td>
                     <td className={TD}>{wh(r.from_wh)}</td>
                     <td className={TD}>{wh(r.to_wh)}</td>
-                    <td className={เหมือนZORT ? TD : TDC}><Pill tone={statusTone(r.status)}>{statusTh(r.status)}</Pill></td>{/* ZORT: สถานะชิดซ้าย (วัด 30 พ.ย.) */}
+                    <td className={เหมือนZORT ? TD : TDC}>{เหมือนZORT ? <span className="inline-block ml-px">{/* ZORT ป้ายสถานะ x1253 เราได้ 1252 (ภาพ 22.png ตรวจ2 27 ธ.ค.) */}<Pill tone={statusTone(r.status)}>{statusTh(r.status)}</Pill></span> : <Pill tone={statusTone(r.status)}>{statusTh(r.status)}</Pill>}</td>{/* ZORT: สถานะชิดซ้าย (วัด 30 พ.ย.) */}
                     <td className={`${TD} ${เหมือนZORT ? 'text-left' : 'text-right'}`}>
-                      <RowMenu กว้าง={160} แถวคั่น
+                      <RowMenu กว้าง={160} แถวคั่น จุดหนา
                         items={[
                           ...(เหมือนZORT ? [] : [{ label: 'คัดลอกเลขที่ใบ', onClick: () => { navigator.clipboard?.writeText(r.number).catch(() => {}) } }]),
                           /* ⛔ เมนู ⋮ ของ ZORT จอโอนสินค้า (อ่าน `<ul>` แถวจริงบน /Warehouse/Transferlist 15 ต.ค. 2569 23:0x · อ่านอย่างเดียว)
@@ -643,7 +646,7 @@ export default function CoreTransfersPage() {
           )}
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) · DOM 6 ธ.ค.: เลขหน้า→Export 52 */}
-          <div className={`${เหมือนZORT ? 'mt-[24px] mb-[6px]' : 'mt-3'} flex items-center gap-2`}>
+          <div className={`${เหมือนZORT ? 'mt-[21px] mb-[9px]' : 'mt-3'} flex items-center gap-2`}>
             {/* 📤 ส่งออกตามตัวกรองที่เลือกอยู่ ครบทุกหน้า
                 ⚠️ ไฟล์ใส่ **ทั้งรหัสคลังและชื่อคลัง** — ท่อส่งรหัส (NEW · KLD · ANJ)
                    ถ้าใส่แต่ชื่อ แล้ววันไหนดึงชื่อไม่ได้ ไฟล์จะมีแต่รหัสดิบโดยไม่มีใครรู้

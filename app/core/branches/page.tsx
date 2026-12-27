@@ -265,16 +265,22 @@ export default function CoreBranchesPage() {
               <span className="zort-note-inline text-gray-400 cursor-help text-[14px]"
                 title="มูลค่าสินค้าคงเหลือรายคลังคัดมาจากจอ ZORT ไม่ใช่คิดจากคลังเงา (เวลาไทย) · ตัวคัดวิ่งทุกชั่วโมง ⇒ ซื้อของเข้าหรือโอนของระหว่างรอบ เลขจะเก่ากว่าจอ ZORT เล็กน้อยเสมอ">ⓘ</span>
               {/* โหมดเหมือน ZORT: คำเตือนอยู่บรรทัดเดียวกัน (ไม่ดันกล่องสูงขึ้น — แบบ block ทำให้ทั้งตารางเลื่อนลง พิกเซล 17.9 → 25.1 บน preview 7a9a0004)
-                  · ข้อเท็จจริงหลัก (ค้างกี่ชม. · ปกติทุกชั่วโมง) ยังเห็นบนจอ · ผลที่ตามมาอยู่ใน title */}
+                  · ข้อเท็จจริงหลัก (ค้างกี่ชม.) ยังเห็นบนจอ · รอบปกติและผลที่ตามมาอยู่ใน title (27 ธ.ค.) */}
               {คัดค้าง && (
-                <span className="text-[13px] text-amber-800 ml-2" title="รอบคัดหลังจากนั้นไม่เข้ามา ⇒ มูลค่าอาจต่างจากจอ ZORT ตอนนี้มาก">
-                  ⚠️ ค้าง {Math.floor(อายุคัดชม as number).toLocaleString('th-TH')} ชม. — ปกติคัดทุกชั่วโมง
+                /* ส้มอนุมัติ 27 ธ.ค. (แนวป้าย PEAK 869efaf9): บนจอคงข้อเท็จจริงหลัก "ค้างกี่ชม." · คำอธิบายรอบปกติย้ายไป title · ห้ามซ่อนป้ายทั้งอัน */
+                <span className="text-[13px] text-amber-800 ml-2 cursor-help" title="ปกติคัดทุกชั่วโมง · รอบคัดหลังจากนั้นไม่เข้ามา ⇒ มูลค่าอาจต่างจากจอ ZORT ตอนนี้มาก">
+                  ⚠️ ค้าง {Math.floor(อายุคัดชม as number).toLocaleString('th-TH')} ชม.
                 </span>
               )}
               </span>
               {/* ZORT มีปุ่ม "อัพเดท" (สั่งให้ ZORT คำนวณมูลค่าใหม่) — ของเราสั่ง ZORT ไม่ได้ ⇒ สีเทาพร้อมเหตุ ไม่ใช่ปุ่มหลอก */}
-              <span title="ยังทำไม่ได้ — สั่งให้ ZORT คำนวณมูลค่าใหม่ต้องกดที่ ZORT · ของเรารอรอบคัดถัดไป (ทุกชั่วโมง)"
-                className="inline-flex items-center bg-white border border-[#ced4da] rounded-[3px] px-2 h-[27px] text-[13px] font-bold font-['Lato',sans-serif] text-gray-400 cursor-not-allowed shrink-0">⟳ อัพเดท</span>
+              {/* 📏 ZORT (ภาพ 21.png ตรวจ2 27 ธ.ค.): กรอบ 75×28 มุม 4 · ไอคอนลูกศรวนคู่ 13px · Kanit 14 สีเข้ม
+                  ปุ่มนี้ยังกดไม่ได้ ⇒ หน้าตาเท่าของ ZORT แต่บอกเหตุด้วย title + เคอร์เซอร์ห้าม + aria-disabled (แนวเดียวกับแท็บปิดที่ CEO รับ 20:26) */}
+              <span role="button" aria-disabled="true" title="ยังทำไม่ได้ — สั่งให้ ZORT คำนวณมูลค่าใหม่ต้องกดที่ ZORT · ของเรารอรอบคัดถัดไป (ทุกชั่วโมง)"
+                className="relative -top-[2px] left-[4px] inline-flex items-center gap-[6px] bg-white border border-[#ced4da] rounded-[4px] pl-[12px] pr-[8px] h-[28px] text-[12px] font-normal font-['Kanit',sans-serif] text-[#3e3e3e] cursor-not-allowed shrink-0">
+                <svg aria-hidden width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M13.6 6.6A5.6 5.6 0 0 0 3.1 4.4" /><path d="M2.4 9.4a5.6 5.6 0 0 0 10.5 2.2" /><path d="M13.7 1.8v4.8H8.9" /><path d="M2.3 14.2V9.4h4.8" /></svg>
+                อัพเดท
+              </span>
             </div>
           ) : (
           <div className="bg-gray-50 border border-gray-200 rounded-md px-3.5 py-2.5 mb-3 text-[12.5px] text-gray-700">
@@ -404,8 +410,8 @@ export default function CoreBranchesPage() {
                           : <span className="text-gray-300" title="ท่อยังไม่ได้ส่งวันเคลื่อนไหวของคลังนี้มา">—</span>}
                       </td>
                       {/* ⚠️ ระหว่างรอ ห้ามโชว์ 0 — 0 แปลว่า "ขายไม่ได้เลย" ซึ่งคนละเรื่องกับ "ยังไม่รู้" */}
-                      <td className={`${TD} text-right`}>
-                        <RowMenu กว้าง={160}
+                      <td className={`${TD} ${เหมือนZORT ? 'text-left' : 'text-right'}`}>{/* ZORT ⋮ ชิดซ้ายช่อง x1380 (ภาพ 21.png ตรวจ2 27 ธ.ค.) เดิมชิดขวาได้ 1388 */}
+                        <RowMenu กว้าง={160} จุดหนา
                           items={[
                             /* โหมด ZORT: เมนู ⋮ แถวคลังของ ZORT (ภาพส้ม x_t2b/whmenu_1 21 ธ.ค. 2569) 3 กลุ่ม
                                ดูภาพรวม | โอนสินค้าเข้า · โอนสินค้าออก · โอนสินค้าออกทั้งหมด | แก้ไข · ลบ
