@@ -461,8 +461,8 @@ export default function ConnectionsRegistryPage() {
                             {เหมือนZORT && !ดู && <span data-zone="กรอบโลโก้แพลตฟอร์ม (ZORT ใช้รูปโลโก้ · เราไม่ดึงรูป — CEO 10:25)" className="inline-block w-[16px] h-[16px] mr-[6px] align-[-3px]" />}
                             {/* 6 ธ.ค.: ชื่อเป็นลิงก์ไปหน้ารายละเอียดแบบ ZORT (/Integration/Detail · ทุกช่อง — ตาม CEO 1206-010625)
                                 ตรวจ 01:33 P3: ลิงก์เฉพาะโหมด ZORT + แถวที่ยังใช้และมีชื่อใน ZORT · ส่งกลุ่มไปด้วยกันชื่อซ้ำ */}{เหมือนZORT && !c.retired && typeof c.zortName === 'string' && c.zortName.trim()
-                              ? <Link href={`/settings/connections/detail?group=${encodeURIComponent(g.key)}&name=${encodeURIComponent(c.name)}`} className="hover:underline"><span className={c.retired ? 'text-gray-500 line-through' : เหมือนZORT ? 'text-[#2f8dde]' : 'text-blue-600'} title={เหมือนZORT && c.zortName ? c.name : undefined}>{เหมือนZORT && typeof c.zortName === 'string' && c.zortName.trim() ? c.zortName : c.name}</span></Link>
-                              : <span className={c.retired ? 'text-gray-500 line-through' : เหมือนZORT ? 'text-[#2f8dde]' : 'text-blue-600'} title={เหมือนZORT && c.zortName ? c.name : undefined}>{เหมือนZORT && typeof c.zortName === 'string' && c.zortName.trim() ? c.zortName : c.name}</span>}
+                              ? <Link href={`/settings/connections/detail?group=${encodeURIComponent(g.key)}&name=${encodeURIComponent(c.name)}`} className="hover:underline"><span className={c.retired ? 'text-gray-500 line-through' : เหมือนZORT ? 'text-[#2f8dde] relative top-[-2px]' : 'text-blue-600'} title={เหมือนZORT && c.zortName ? c.name : undefined}>{เหมือนZORT && typeof c.zortName === 'string' && c.zortName.trim() ? c.zortName : c.name}</span></Link>
+                              : <span className={c.retired ? 'text-gray-500 line-through' : เหมือนZORT ? 'text-[#2f8dde] relative top-[-2px]' : 'text-blue-600'} title={เหมือนZORT && c.zortName ? c.name : undefined}>{เหมือนZORT && typeof c.zortName === 'string' && c.zortName.trim() ? c.zortName : c.name}</span>}
                             {แสดงเต็ม && c.detail && <span className="block text-[11.5px] text-gray-400">{c.detail}</span>}
                             {แสดงเต็ม && <TokenExpiry at={c.tokenExpiresAtUtc} expired={c.tokenExpired} />}
                             {แสดงเต็ม && (() => {
@@ -501,7 +501,7 @@ export default function ConnectionsRegistryPage() {
                               : null}
                           </td>
                           {!แสดงเต็ม ? (
-                            <td className={`${TD} text-right !pr-4`}>
+                            <td className={`${TD} text-right !pr-[7px]`}>
                               <button type="button" onClick={() => setดู(true)} title="ดูสถานะ/รายละเอียดของการเชื่อมต่อนี้" aria-label={`รายละเอียด ${c.name}`}
                                 className={`px-1 text-[16px] leading-none ${เตือนแถว(c) ? 'text-amber-700' : 'text-[#333]'}`}>⋮</button>
                             </td>
@@ -547,7 +547,7 @@ export default function ConnectionsRegistryPage() {
                       {/* 🔗 ทางเข้า จอ API Reference `/settings/connections/api` (ผัง ZORT /Integration/ApiReference · คีย์เป็นจุดตายตัว) — หน้าตาเท่าเดิม */}
                       <td className={TD}><Link href="/settings/connections/api" className="text-gray-400" title="ดู API Reference — คีย์ไม่แสดงโดยตั้งใจ">—</Link></td>
                       <td className={TD}><span className="text-gray-400">—</span></td>
-                      <td className={`${TD} text-right !pr-4`}><span className="px-1 text-[16px] leading-none text-gray-300" aria-hidden>⋮</span></td>
+                      <td className={`${TD} text-right !pr-[7px]`}><span className="px-1 text-[16px] leading-none text-gray-300" aria-hidden>⋮</span></td>
                     </tr>
                     <tr className="[&>td]:!py-[9px]">
                       <td className={`${TD} text-[12px] text-amber-800`} colSpan={4}>⚠️ ZORT ไม่เปิดรายการคีย์ API ให้อ่านทาง API — จำนวน/ชื่อร้านจึงขึ้น — · ไม่แสดงคีย์บนจอโดยตั้งใจ</td>
