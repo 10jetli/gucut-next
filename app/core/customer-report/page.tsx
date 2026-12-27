@@ -474,7 +474,10 @@ export default function CoreCustomersPage() {
 
   /** กล่องพับ "ช่วงที่ใช้จริง" และ "ตารางแสดง 500" — ตัวเดียว วางได้สองที่ตามโหมด (ไม่เขียนซ้ำ) */
   const กล่องช่วง = (
-        <ZortLookFold tone="gray" สรุป={<>ช่วงที่ใช้จริง {thaiDate(range.from)} – {thaiDate(range.to)}{ช่วงมาจาก && ช่วงมาจาก.startsWith('from/to') ? <span className="text-amber-700"> · ⚠️ แบ่งกลุ่มลูกค้ายังไม่ตรง ZORT</span> : null}</>}>
+        <ZortLookFold tone="gray" สรุป={เหมือนZORT
+          /* ตรวจ3 28 ธ.ค.: โหมด ZORT หัวจอบอกช่วงวันอยู่แล้ว (บรรทัด ย้อนหลัง N เดือน) ⇒ บรรทัดพับเหลือแค่คำเตือนสั้น (ยังเห็นบนจอ · กดกางเนื้อเต็ม) */
+          ? <span className="text-amber-700">{ช่วงมาจาก && ช่วงมาจาก.startsWith('from/to') ? '⚠️ กลุ่มลูกค้าไม่ตรง ZORT' : '⚠️ ช่วงนับคนละแบบ ZORT'}</span>
+          : <>ช่วงที่ใช้จริง {thaiDate(range.from)} – {thaiDate(range.to)}{ช่วงมาจาก && ช่วงมาจาก.startsWith('from/to') ? <span className="text-amber-700"> · ⚠️ แบ่งกลุ่มลูกค้ายังไม่ตรง ZORT</span> : null}</>}>
         <p className="text-[11.5px] text-gray-500 -mt-1 mb-3">
           ช่วงที่ใช้จริง <b>{thaiDate(range.from)} – {thaiDate(range.to)}</b>
           <span className="text-gray-400">
