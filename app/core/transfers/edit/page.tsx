@@ -97,13 +97,13 @@ function เนื้อ() {
                   <td className="px-1 pt-[8px]"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></td>
                   <td className="px-1 pt-[8px]"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full`} /></td>
                   <td className="px-1 pt-[8px]">{/* ภาพ ZORT 28 ธ.ค.: ช่องจำนวน 204 ขอบ #ccc · ปุ่ม ▲ ▼ 34×39 ใต้ช่อง ห่าง 4 · หน่วยชิดขวาใต้ปุ่ม — ของเรากดไม่ได้ (ไม่แก้ใบใน ZORT) */}
-                    <input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toFixed(2) : '—'} title={เหตุ} className={`${ช่อง} block w-[204px] text-right !border-[#cccccc] !rounded-none`} />
+                    <input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toFixed(2) : '—'} title={เหตุ} className={`${ช่อง} block w-[204px] text-right !text-[16px] !border-[#cccccc] !rounded-none`} />
                     <div aria-hidden className="flex gap-[4px] -mt-px">
                       {['M0 5 4.5 0 9 5z', 'M0 0 4.5 5 9 0z'].map((p) => <span key={p} title={เหตุ} className="w-[34px] h-[39px] grid place-items-center border border-[#cccccc] bg-white cursor-not-allowed"><svg width="9" height="5" viewBox="0 0 9 5" fill="#333333"><path d={p} /></svg></span>)}
                     </div>
-                    <p className="text-right text-[11px] text-[#868e96] mt-[3px]">{l.unit || ''}</p>
+                    <p className="text-right text-[11px] text-[#868e96] mt-[3px] -mr-[3px]">{l.unit || ''}</p>
                   </td>
-                  <td className="pt-[18px] text-center font-bold text-[#337ab7]" aria-hidden>✕</td>
+                  <td className="pt-[18px] pr-[9px] text-center text-[15px] font-bold text-[#337ab7]" aria-hidden>✕</td>
                 </tr>
               ))}
               {d && บรรทัด.length === 0 && <tr><td colSpan={6} className="py-6 text-center text-[#868e96]">{Array.isArray(d.lines) ? 'ใบนี้ไม่มีรายการสินค้า' : 'ท่อไม่ส่งรายการสินค้าของใบนี้ — ไม่ใช่ว่าไม่มีสินค้า'}</td></tr>}
