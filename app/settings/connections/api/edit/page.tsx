@@ -62,8 +62,8 @@ export default function ZortApiSettings() {
   const [เปิด, setเปิด] = useState<(typeof แท็บ)[number]>('ทั่วไป')
   return (
     <div className="pt-[22px] pl-[24px] pr-[24px] pb-[55px]">{/* ระยะหัวจอเดียวกับหน้า PEAK (/Integration/EditAccounting) ซึ่งวัดผ่านแล้ว */}
-      <Link href="/settings/connections" className="inline-flex items-center gap-[6px] text-[14px] text-[#337ab7] hover:underline"><span>‹</span><span>กลับ</span></Link>
-      <h1 className="mt-[2px] -mb-[1px] text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">ตั้งค่า ZORT API</h1>
+      <Link href="/settings/connections" className="relative top-[3px] inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>{/* 28 ธ.ค. t5: ลูกศรเส้น + Kanit แบบหน้า 85 (ภาพ z21m_editapi x230-268) */}
+      <h1 className="mt-[2px] -mb-[1px] text-[30px] leading-[44px] font-medium text-[#3e3e3e]">ตั้งค่า ZORT API</h1>
       <div className="mt-[22px] bg-white rounded-[6px]">
         <div className="flex gap-[4px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">
           {แท็บ.map((t) => (
@@ -84,10 +84,10 @@ export default function ZortApiSettings() {
               <p className="mt-[7px] text-[14px] leading-[20px] text-[#868e96]" title={เหตุ}>—</p>
             </div>
             <div className="relative mt-[26px] h-[20px] flex items-center justify-end">
-              <span className="absolute left-1/2 -translate-x-1/2 flex gap-[4px]" aria-hidden>
-                <span className="w-[6px] h-[6px] rounded-full bg-[#4165ed]" /><span className="w-[6px] h-[6px] rounded-full bg-[#adb5bd]" /><span className="w-[6px] h-[6px] rounded-full bg-[#d0daff]" />
+              <span className="absolute left-[452px] flex gap-[5px]" aria-hidden>{/* 28 ธ.ค. t5: ภาพ ZORT จุด 6px ที่ x702/713/724 y597 (ไม่ใช่กึ่งกลางการ์ด) */}
+                <span className="w-[6px] h-[6px] rounded-full bg-[#4667e1]" /><span className="w-[6px] h-[6px] rounded-full bg-[#a3adce]" /><span className="w-[6px] h-[6px] rounded-full bg-[#d0d9fb]" />
               </span>
-              <span className="text-[15px] text-[#337ab7] underline cursor-not-allowed" title={เหตุ}>API Log</span>
+              <span className="relative -top-[2px] text-[16px] text-[#337ab7] underline cursor-not-allowed" title={เหตุ}>API Log</span>
             </div>
             <div className="mt-[19px] border-t border-[#e9ecef]" />
             <หัวในการ์ด className="mt-[16px]">คลัง/สาขา</หัวในการ์ด>
