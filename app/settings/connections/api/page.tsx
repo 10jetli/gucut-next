@@ -48,7 +48,7 @@ function วงกลม({ children }: { children: ReactNode }) {
 function ปุ่มเทา({ กว้าง, children }: { กว้าง: number; children: ReactNode }) {
   return (
     <button type="button" disabled title={เหตุปุ่ม} style={{ width: กว้าง }}
-      className="h-[39px] shrink-0 inline-flex items-center justify-center gap-[8px] rounded-[4px] border border-[#adb5bd] bg-white text-[14px] text-[#3e3e3e] opacity-50 cursor-not-allowed">
+      className="h-[39px] shrink-0 inline-flex items-center justify-center gap-[8px] rounded-[4px] border border-[#adb5bd] bg-white text-[14px] text-[#3e3e3e] cursor-not-allowed">{/* 28 ธ.ค. t5: ยัง disabled แต่สีเต็มแบบ ZORT (เหมือนปุ่มบันทึก 84/86) */}
       {children}
     </button>
   )
@@ -78,8 +78,8 @@ export default function ApiReference() {
     <div className="pt-[20px] pl-[9px] pr-[24px] pb-[58px]">{/* วัด3 r8: พื้นที่เนื้อหาเริ่ม x206 ⇒ ซ้าย 9 = การ์ด x215 · ขวา 24 = 1410 · หัวจอเยื้องเข้าอีก 15 (x230 ถึง 1395) · pb 58 ⇒ ท้ายจอ (footer) ลงที่เดียวกับ ZORT y930 */}
       <div className="flex items-start justify-between pl-[15px] pr-[15px]">
         <div>
-          <Link href="/settings/connections" className="inline-flex items-center gap-[6px] text-[16px] leading-[20px] text-[#337ab7] hover:underline"><span>‹</span><span>การเชื่อมต่อ</span></Link>
-          <h1 className="-mt-[4px] -mb-[1px] text-[30px] leading-[44px] font-semibold text-[#3e3e3e]">API Reference</h1>
+          <Link href="/settings/connections" className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>การเชื่อมต่อ</Link>{/* 28 ธ.ค. t5: ลูกศรเส้น Kanit แบบหน้า 80/85 */}
+          <h1 className="-mt-[4px] -mb-[1px] text-[30px] leading-[44px] font-medium text-[#3e3e3e]">API Reference</h1>
         </div>
         <div className="flex gap-[8px] pt-[4px]">{/* แคปซูล 993-1157 · 1165-1395 · สูง 42 */}
           {[['API Document', 165], ['Download Postman File', 230]].map(([t, w]) => (
@@ -101,9 +101,9 @@ export default function ApiReference() {
           <div className="pl-[44px] pr-[40px] pt-[39px] pb-[21px]">
             {/* หัว Endpoint Url · ปุ่มปิดใช้งาน 1266-1369 y249-287 */}
             <div className="flex items-start justify-between h-[38px]">
-              <div className="flex items-center h-[27px] mt-[1px]">
+              <div className="flex items-center h-[27px] mt-[2px]">
                 <วงกลม><rect x="1.5" y="2.5" width="11" height="9" rx="1" /><path d="M1.5 5h11" /></วงกลม>
-                <span className="ml-[12px] w-[126px] shrink-0 font-[Kanit,sans-serif] text-[20px] leading-[27px] font-semibold text-[#3e3e3e]">Endpoint Url :</span>
+                <span className="ml-[12px] w-[126px] shrink-0 font-[Kanit,sans-serif] text-[20px] leading-[27px] font-medium text-[#3e3e3e]">Endpoint Url :</span>
                 <จุด n={33} ระยะ={6.2} ขนาด={5.2} สูง={8} />
                 <ไอคอนคัดลอก className="ml-[18px]" />
               </div>
@@ -120,13 +120,13 @@ export default function ApiReference() {
             {/* Request Limit y576 · คลังสินค้า y652 · ช่องทางการขาย y723 */}
             <div className="mt-[22px] flex items-center h-[27px]" title={เหตุจด}>
               <วงกลม><path d="M2 10a5 5 0 1 1 10 0" /><path d="M7 10l2.5-3" /></วงกลม>
-              <span className="ml-[17px] font-[Kanit,sans-serif] text-[20px] leading-[27px] font-semibold text-[#3e3e3e]">Request Limit ต่อวัน : ดูที่ ZORT</span>
+              <span className="ml-[17px] font-[Kanit,sans-serif] text-[20px] leading-[27px] font-medium text-[#3e3e3e]">Request Limit ต่อวัน : ดูที่ ZORT</span>
             </div>
             {([['คลังสินค้า/สาขา', 49], ['ช่องทางการขาย', 32]] as const).map(([ป้าย, mt]) => (
               <div key={ป้าย} className="flex items-start justify-between h-[39px]" style={{ marginTop: mt }}>
                 <div className="flex items-center h-[27px]" title={เหตุจด}>
                   <วงกลม>{ป้าย === 'คลังสินค้า/สาขา' ? <><path d="M1.5 5L7 2l5.5 3v7h-11z" /><path d="M5 12V8h4v4" /></> : <><path d="M2 5h10l-1 7H3z" /><path d="M5 5a2 2 0 0 1 4 0" /></>}</วงกลม>
-                  <span className="ml-[12px] font-[Kanit,sans-serif] text-[20px] leading-[27px] font-semibold text-[#3e3e3e]">{ป้าย} : ทั้งหมด</span>
+                  <span className="ml-[12px] font-[Kanit,sans-serif] text-[20px] leading-[27px] font-medium text-[#3e3e3e]">{ป้าย} : ทั้งหมด</span>
                 </div>
                 <ปุ่มเทา กว้าง={83}>{ไอคอนเฟือง}ตั้งค่า</ปุ่มเทา>
               </div>
