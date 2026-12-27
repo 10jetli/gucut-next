@@ -657,12 +657,17 @@ export default function DashboardPage() {
         )}
         /* 📐 โหมดเหมือน ZORT: ZORT /Dashboard/Main ไม่มีปุ่มรีเฟรช (จอรายงานอื่นถอดไปตั้งแต่ 16 ต.ค. 2569) ⇒ ไม่วาด · โหลดใหม่ด้วยการเปิดหน้าใหม่ได้เหมือน ZORT */
         actions={เหมือนZORT ? (
+          /* 📐 28 ธ.ค. (ภาพ z15): แถบเตือนดันสต็อกย้ายขึ้นมาอยู่ใต้บรรทัดนี้ในแถวหัวจอ (ตัวแดงชิดขวา) — เดิมเป็นกล่องเต็มแถวดันการ์ดลง 70px
+             -mb ชดเชยบรรทัดที่สอง ⇒ การ์ดแถวแรกอยู่ที่เดิมตาม ZORT · คำเตือนยังเห็นก่อนการ์ดเหมือนเดิม */
+          <div className="flex flex-col items-end -mb-[12px]">
           <span suppressHydrationWarning data-zone-ink="รวม N ร้าน ของเรา (บอกเหตุเลขต่างจาก ZORT ที่ดูทีละร้าน)" className="cursor-help font-['Kanit','Boon',sans-serif] text-[14px] text-[#868e96]"
             title={`ตัวเลขจากคลังของเราเอง (ไม่ได้ยิง ZORT) · อัพเดต ${refreshed.toLocaleTimeString('th-TH')}`}>
             {/* 6 ธ.ค.: 'รวม N ร้าน' ย้ายไปโหมดของเรา · โหมด ZORT ดู z1 ร้านเดียว — คงบรรทัดบอกว่าเดือน/ปียังต่างจาก ZORT
                 (ZORT ตัดใบ Pending บางกลุ่มที่ยังไม่รู้กติกา · CEO ใบ 1206-065234) */}
             <span data-zone-ink="บรรทัดบอกเหตุเลขต่าง ZORT (CEO 1206-065234)">ร้านศีตกาล (z1) · ยอดเดือน/ปียังต่างจาก ZORT (กติกาใบรอดำเนินการของ ZORT ยังไม่รู้) </span><span className="text-gray-400">ⓘ</span>
           </span>
+          <StockPushAlert ในหัวจอ />
+          </div>
         ) :
           <BtnGhost onClick={load} disabled={loading}>
             {loading ? 'กำลังโหลด…' : 'รีเฟรช'}
@@ -671,7 +676,7 @@ export default function DashboardPage() {
       />
 
       {/* 🚨 ดันสต็อกไปแพลตฟอร์มหยุด — ใต้หัวจอทันที (คำเตือนที่ต้องเลื่อนถึงเห็นคือวางผิดที่) · ดึงครั้งเดียว ไม่ poll */}
-      <StockPushAlert />
+      {!เหมือนZORT && <StockPushAlert />}
 
       {loading && <LoadingState />}
 

@@ -13,7 +13,9 @@ import { อ่านสถานะดันสต็อก, ชื่อช่
 import { thaiDayTime } from '@/components/zort/DataFreshness'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
-export default function StockPushAlert() {
+/** ในหัวจอ (โหมดเหมือน ZORT หน้าแรก): วาดเป็นบรรทัดตัวอักษรแดงชิดขวาในแถวหัวจอ ไม่มีกล่อง
+ *  ⇒ ยังแดง ยังอยู่เหนือการ์ด ยังเห็นโดยไม่ต้องเลื่อน · แต่ไม่ดันทั้งหน้าลง 70px (ZORT /Dashboard/Main ไม่มีแถบนี้ การ์ดเริ่ม y140) */
+export default function StockPushAlert({ ในหัวจอ = false }: { ในหัวจอ?: boolean } = {}) {
   const [r, setR] = useState<ผลดันสต็อก | null>(null)
   useEffect(() => {
     let ยัง = true
@@ -28,7 +30,7 @@ export default function StockPushAlert() {
     /* 📐 โหมดเหมือน ZORT: ถ้อยคำเตือนเหมือนเดิมทุกคำ แต่รวมเป็นบรรทัดเดียว (ลิงก์ต่อท้าย · ที่มาของข้อมูลอยู่ใน title)
        ⇒ ยังแดง ยังเห็นก่อนการ์ด แต่ไม่ดันทั้งหน้าลงสองบรรทัด */
     return (
-      <div className="rounded-md border border-red-300 bg-red-50 px-4 py-2 text-[12.5px] text-red-800 leading-relaxed">
+      <div className={ในหัวจอ ? 'text-right text-[12.5px] leading-[18px] text-red-800' : 'rounded-md border border-red-300 bg-red-50 px-4 py-2 text-[12.5px] text-red-800 leading-relaxed'}>
         {r.ราย.filter((x) => x.หยุด).map((x, i, a) => (
           <span key={x.ช่องทาง}>
             🔴 <b>สต็อกบน {ชื่อช่องทาง(x.ช่องทาง)} หยุดอัปเดตมา {Math.floor((x.ชม as number) / 24).toLocaleString('th-TH')} วัน</b>
@@ -59,7 +61,7 @@ export default function StockPushAlert() {
   }
   if (r.สถานะ === 'ไม่รู้') {
     return (
-      <p className="rounded-md border border-gray-200 bg-gray-50 px-4 py-2 text-[12.5px] text-gray-600">
+      <p className={ในหัวจอ ? 'text-right text-[12.5px] leading-[18px] text-gray-600' : 'rounded-md border border-gray-200 bg-gray-50 px-4 py-2 text-[12.5px] text-gray-600'}>
         ⚪ <b>ยังไม่รู้</b>ว่าการดันสต็อกไปแพลตฟอร์มทำงานปกติไหม — {r.เหตุไม่รู้ ?? 'ตัดสินไม่ได้รอบนี้'}{กำกับ}
       </p>
     )
