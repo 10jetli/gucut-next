@@ -689,7 +689,7 @@ export function RowMenu({ items, label, กว้าง, แถวคั่น, 
           >
             {เหมือนZORT && จุดหนา
               /* ตัว ⋮ ล่องหนคงความสูงแถวเดิม (svg แบบ block ดันแถวสูงขึ้น 0.7px/แถว) · จุดวาดทับตรงกลางปุ่ม */
-              ? <span className="relative inline-block"><span className="invisible">⋮</span><svg aria-hidden width="6" height="14" viewBox="0 0 6 14" fill="#333" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"><circle cx={2.3} cy={3.8} r={1.5} /><circle cx={2.3} cy={7.7} r={1.5} /><circle cx={2.3} cy={11.8} r={1.5} /></svg></span>
+              ? <span className="relative inline-block"><span className="invisible">⋮</span><svg aria-hidden width="6" height="14" viewBox="0 0 6 14" fill="#333" className="absolute left-[50%] top-[50%] -translate-x-[50%] -translate-y-[50%]"><circle cx={2.3} cy={3.8} r={1.5} /><circle cx={2.3} cy={7.7} r={1.5} /><circle cx={2.3} cy={11.8} r={1.5} /></svg></span>
               : '⋮'}
           </button>
         )}
