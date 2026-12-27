@@ -140,17 +140,17 @@ function เนื้อ() {
     return (
       <div className="pt-[22px] pl-[24px] pr-[24px] pb-[32px]">
         <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}`} className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>
-        <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
+        <div className="flex flex-wrap items-center gap-x-4 mt-[2px]">
           <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">ตั้งค่า {ป้ายชื่อ}</h1>
           {/* 11 ธ.ค.: ZORT วางป้าย LINE Official Account ข้างหัว (ภาพ iem.png x108 y57) · คำเตือนย้ายไปอยู่ในการ์ดตรงช่องที่ไม่รู้ค่า */}
           {/line/i.test(ชื่อ) && (
-            <span className="inline-flex items-center gap-[5px] ml-[4px]" aria-label="LINE Official Account">
-              <span className="w-[28px] h-[28px] rounded-[7px] bg-[#06c755] text-white text-[18px] leading-[28px] text-center font-bold">L</span>
-              <span className="text-[9px] leading-[10px] font-semibold text-[#06c755]">LINE<br />Official<br />Account</span>
+            <span className="relative top-[3px] inline-flex items-center gap-[8px] ml-[4px]" aria-label="LINE Official Account">{/* 27 ธ.ค. t5: โล่วาดเองแบบหน้า 82 ตามภาพ epm_z (x435 y116 สูง 30) */}
+              <svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M13 0C20 0 26 1.5 26 3.5V17C26 23.5 19.5 27.5 13 30 6.5 27.5 0 23.5 0 17V3.5C0 1.5 6 0 13 0Z" fill="#23af14" /><path d="M9 7h3.5v10H18v3H9z" fill="#fff" /></svg>
+              <span className="text-[9px] leading-[9px] font-bold text-[#23af14]">LINE<br />Official<br />Account</span>
             </span>
           )}
         </div>
-        <div className="mt-[25px] bg-white rounded-[6px] px-[40px] pt-[36px] pb-[44px] min-h-[317px]">
+        <div className="mt-[24px] bg-white rounded-[6px] px-[40px] pt-[36px] pb-[44px] min-h-[317px]">
           <p className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">ตั้งค่าคลังสินค้า/สาขา</p>
           <select disabled title={เหตุ} className="mt-[17px] w-[200px] h-[40px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#868e96] cursor-not-allowed"><option>—</option></select>
           <p className="mt-[25px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">กำหนดผู้ใช้งาน</p>
@@ -181,8 +181,8 @@ function เนื้อ() {
           <p className="text-[12px] text-amber-800" title={เหตุ}>⚠️ ค่าอยู่ที่ ZORT</p>{/* 20 ธ.ค. c1: สั้นลงอีก (คำเตือนยังเป็นจุดต่างใหญ่สุดที่เหลือ ~0.9) · ข้อความเต็มใน title */}
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
-          <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}&edit=1`} className={ปุ่ม.replace('cursor-not-allowed', 'hover:bg-gray-50')}>✎ แก้ไข</Link>
-          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={`${ปุ่ม} text-[#868e96]`}>🗑 ลบ</span>
+          <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}&edit=1`} className={ปุ่ม.replace('cursor-not-allowed', 'hover:bg-gray-50')}><ไอคอนZ k="✎" size={16} color="#3e3e3e" />แก้ไข</Link>
+          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={ปุ่ม}><ไอคอนZ k="🗑" size={16} color="#3e3e3e" />ลบ</span>{/* 27 ธ.ค. t5: ไอคอนเส้นแบบหน้า 81 ตามภาพ dpm_z2 · ยังกดไม่ได้ (span ไม่มีคำสั่ง) */}
         </div>
         <div className="mt-[25px] bg-white rounded-[6px] px-[40px] pt-[38px] pb-[44px] min-h-[319px]">{/* ภาพ ZORT: การ์ดสูง 319 (รายชื่อผู้ใช้ 3 แถว) · เราไม่รู้ว่าติ๊กใคร ⇒ "—" แต่คงความสูงเท่า ZORT */}
           <p className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">ตั้งค่าคลังสินค้า/สาขา</p>
