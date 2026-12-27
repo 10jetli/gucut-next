@@ -217,9 +217,12 @@ function การ์ดบริษัทZORT({ d }: { d: Resp | null }) {
     <div className="flex-1 min-w-0 bg-white">
       <h2 className="px-[30px] py-[12px] text-[14px] leading-[15px] font-normal font-['Kanit',sans-serif] text-[#3e3e3e] border-b border-[#e8ecf8]">บริษัท / ร้านค้า</h2>
       <div className="relative pl-[15px] pr-[30px] pb-[30px]">
-        <div className="flex items-center gap-[10px] pt-[21px] pb-[20px] pl-[15px]">
-          <span className="w-[30px] h-[30px] rounded-full bg-[#d0daff] grid place-items-center text-[#4165ed] text-[13px]">🏢</span>
-          <span className="text-[20px] font-medium font-['Kanit',sans-serif] text-[#3e3e3e]">ข้อมูลบริษัท/ร้านค้า</span>
+        {/* 📐 หัวการ์ดตามพิกเซล ZORT 20261219/42: วง x464 y203 · ตัวหนังสือ x504 y205 · ไอคอนตึกเส้น 16×14 น้ำเงิน (เดิมอีโมจิเทา) · สูงรวมเท่าเดิม 71 */}
+        <div className="flex items-center gap-[9px] pt-[23px] pb-[18px] pl-[19px]">
+          <span className="w-[30px] h-[30px] rounded-full bg-[#d0daff] grid place-items-center">
+            <svg aria-hidden width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="#4165ed" strokeWidth="1.6"><rect x="0.8" y="0.8" width="14.4" height="12.4" /><path d="M4 3.2v1.6M7 3.2v1.6M10 3.2v1.6M4 6v1.6M7 6v1.6M10 6v1.6" /><path d="M6.5 13v-3h3v3" /></svg>
+          </span>
+          <span className="relative -top-[4px] text-[20px] font-medium font-['Kanit',sans-serif] text-[#3e3e3e]">ข้อมูลบริษัท/ร้านค้า</span>
         </div>
         <แถวZ ป้าย="บริษัท/ร้านค้า" ค่า={s?.name} />
         <แถวZ ป้าย="เลขผู้เสียภาษี" ค่า={s?.taxId} />
