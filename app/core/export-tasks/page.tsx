@@ -10,15 +10,15 @@ const เหตุ = 'ZORT ไม่เปิดรายการงาน (Tas
 //   แบ่งหน้า ห่างการ์ด 20 · กล่อง 25×27 ขอบ #adb5bd พื้นหน้าที่เลือก #dee2e6
 export default function ExportTasks() {
   return (
-    <div className="pt-[22px] pl-[24px] pr-[24px] pb-10">{/* ขวา 24 + main pr 6 = 30 เท่าขอบการ์ด ZORT (1410) */}
+    <div className="pt-[22px] pl-[24px] pr-[39px] pb-10">{/* ขวา 39 ⇒ การ์ดจบ x1395 ตามภาพ ZORT z115 (28 ธ.ค.) */}
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[2px]" title={เหตุ}>การจัดการ Task</h1>
         {/* ZORT ไม่มีข้อความข้างหัว (ภาพ vae) ⇒ เหตุที่ตารางว่างย้ายไปเป็น title ของหัว · แถวว่างในตารางยังบอก "ดูรายการ Task ที่ ZORT" ให้เห็นเสมอ (ซ่อน ไม่ใช่ลบ) */}
       </div>
       <div className="mt-[28px] bg-white shadow-[0_0_3px_rgba(0,0,0,0.06)] overflow-x-auto">{/* การ์ดบน 140 = 58+22+32+28 */}
         <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
-          <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-left [&>th]:font-medium [&>th]:pl-[8px]">
-            <th className="w-[261px]">วันที่</th><th className="w-[368px]">ประเภท</th><th className="w-[145px]">ไฟล์</th><th className="w-[200px]">สถานะ</th><th aria-hidden />
+          <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-left [&>th]:font-medium [&>th]:pl-[8px] [&>th]:pb-[5px]">
+            <th className="w-[226px]">วันที่</th><th className="w-[387px]">ประเภท</th><th className="w-[140px]">ไฟล์</th><th className="w-[200px]">สถานะ</th><th aria-hidden />
           </tr></thead>
           <tbody>
             <tr className="h-[48px]"><td colSpan={5} className="text-center text-[13px] text-[#868e96]" title={เหตุ}>ไม่มีรายการให้แสดง — ดูรายการ Task ที่ ZORT</td></tr>
