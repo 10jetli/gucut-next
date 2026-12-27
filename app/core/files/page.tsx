@@ -161,8 +161,8 @@ export default function FilesPage() {
           ? <span className="text-gray-500">ยังไม่ได้เก็บไฟล์ประเภท {แท็บ} จาก ZORT</span>
           : total !== null
           ? <span>จำนวน <b className={เหมือนZORT ? 'font-normal' : undefined}>{fmtNum(total)}</b> รายการ{คำค้น && typeof data?.totalAll === 'number' ? ` (จากทั้งหมด ${fmtNum(data.totalAll)})` : ''}
-              {/* ตรวจ 06:38 P3: บอกขอบเขตบนหัวจอ (คำอธิบายเต็มอยู่หลัง ⓘ) — ไม่ให้เข้าใจว่าเป็นไฟล์ทั้งหมดของ ZORT */}
-              {เหมือนZORT && <span className="ml-1 text-[12px] text-amber-800">(เฉพาะไฟล์แนบของรายการขาย)</span>}
+              {/* ตรวจ 06:38 P3: บอกขอบเขตบนหัวจอ (คำอธิบายเต็มอยู่หลัง ⓘ) · ตรวจ4 27 ธ.ค.: ZORT ไม่มีข้อความนี้ ⇒ ซ่อนในโหมด ZORT เปิดดูได้ด้วยปุ่มโน้ต (show-notes) */}
+              {เหมือนZORT && <span className="zort-note-inline ml-1 text-[12px] text-amber-800">(เฉพาะไฟล์แนบของรายการขาย)</span>}
               {/* 📐 โหมดเหมือน ZORT: "| Export Excel" เป็นลิงก์สีฟ้าต่อท้ายบรรทัดสรุป */}
               {เหมือนZORT && (
                 <>
