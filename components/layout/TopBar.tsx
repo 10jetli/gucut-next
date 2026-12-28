@@ -57,11 +57,11 @@ export default function TopBar({ mainMl, anim }: TopBarProps) {
       /* 🔴 ต้องมี left-0 — ของเดิมมีแค่ right-0 ⇒ แถบหดเท่าเนื้อหาแล้วไปเกาะขวา (วัดได้ x=870 กว้าง 401 ที่จอ 1280)
          📏 ZORT (วัด DOM 17 ต.ค. 2569): แถบบนเต็มความกว้าง · ชื่อบริษัทเริ่ม x=258 = Kanit 16 น้ำหนัก 400 สี #3e3e3e
          ของเรา: margin 206 + pl 27 + โลโก้ 17 + ช่อง 8 = 258 */
-      className={`hidden md:flex fixed top-0 left-0 ${mainMl} right-0 h-[52px] bg-white border-b border-gray-200 items-center justify-between ${เหมือนZORT ? 'pl-[14px]' : 'pl-[27px]'} pr-5 z-20 ${anim}`}
+      className={`hidden md:flex fixed top-0 left-0 ${mainMl} right-0 h-[52px] bg-white border-b border-gray-200 items-center justify-between ${เหมือนZORT ? 'pl-[10px]' : 'pl-[27px]'} pr-5 z-20 ${anim}`}
     >
-      <div data-zone-ink="1" data-zone="ชื่อบริษัท+โลโก้แถบบน (ท่านอนุมัติ: ของเรา · ย่อเหลือหมึก แทนกรอบกว้าง 520 เดิม)" className="flex items-center gap-2 min-w-0">
-        {/* แถบบน ZORT ปัจจุบัน (ภาพ REA ev_df0834fd 1 ธ.ค. 07:52): ไม่มีโลโก้หน้าชื่อบริษัทแล้ว ⇒ โหมด ZORT ไม่วาด */}
-        {!เหมือนZORT && <StMark size={17} />}
+      <div data-zone-ink="1" data-zone="ชื่อบริษัท+โลโก้แถบบน (ท่านอนุมัติ: ของเรา · ย่อเหลือหมึก แทนกรอบกว้าง 520 เดิม)" className={`flex items-center ${เหมือนZORT ? 'gap-[16px]' : 'gap-2'} min-w-0`}>
+        {/* ภาพ ZORT ชุด z2812c (28 ธ.ค. · ครบ 50 ภาพ): โลโก้ร้านกลับมาอยู่หน้าชื่อบริษัท x216 ชื่อเริ่ม x258 ⇒ โหมด ZORT วาดโลโก้ ST ของเราอีกครั้ง (ไม่ใช้รูปของ ZORT) */}
+        {เหมือนZORT ? <StMark size={26} /> : <StMark size={17} />}
         <p className="font-['Kanit','Boon',sans-serif] text-[16px] font-normal text-[#3e3e3e] truncate">{เหมือนZORT ? ย่อนิติบุคคล(company) : company}</p>
       </div>
 
@@ -75,8 +75,8 @@ export default function TopBar({ mainMl, anim }: TopBarProps) {
               <span className="text-[10px] text-[#868e96] leading-none mb-[3px]">จำนวนรายการเดือนนี้</span>
               <span data-zone-ink="1" data-zone="ค่าจำนวนรายการเดือนนี้ (โควตาแพ็กเกจบัญชี ZORT — ท่านสั่งข้ามเรื่องแพ็กเกจ · CEO อนุมัติ 01:17)" className="relative w-[76px] h-[14px] rounded-[3px] bg-[#e9ecef] text-[10px] leading-[14px] text-[#666] text-center">— / —</span>
             </span>
-            <span className="w-px h-6 bg-gray-200 mr-2" />
-            <Link href="/core/logistics" className="flex items-center gap-1.5 h-[30px] pl-[10px] pr-3 mr-[6px] rounded-full border border-[#029cf2] font-['Kanit',sans-serif] text-[14px] font-normal text-[#029cf2] hover:bg-[#eaf6fe]">
+            <span className="w-px h-6 mr-2" />{/* ภาพ z2812c ไม่มีเส้นคั่นตรงนี้ · คงช่องไว้ให้ปุ่มอยู่ x1043 */}
+            <Link href="/core/logistics" className="flex items-center gap-1.5 h-[30px] pl-[10px] pr-3 mr-[6px] rounded-full border border-[#029cf2] font-['Kanit',sans-serif] text-[14px] font-normal text-[#868e96] hover:bg-[#eaf6fe]">
               <span className="inline-grid place-items-center w-[18px] h-[18px] rounded-full border border-[#029cf2] bg-[#029cf2] shadow-[inset_0_0_0_1.5px_white] text-white text-[10px] font-medium">L</span>
               Shipping Point
             </Link>
