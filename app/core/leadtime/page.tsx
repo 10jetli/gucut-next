@@ -105,29 +105,31 @@ export default function LeadTimeGroupPage() {
         ใช้คำนวณว่า <b>ต้องสั่งของก่อนหมดกี่วัน</b> จึงจะไม่ขาดสต็อก
       </div>
 
-      {เหมือนZORT && <div className="h-[30px]" aria-hidden />}
+      {/* 📏 เทียบ z2812c/z54 VH900 (28 ธ.ค. 2569): หัวตาราง y190 สูง 47 · ท้องตาราง y432 · บรรทัดจำนวน/ท้ายหน้าตรงตำแหน่งเดิม */}
+      {เหมือนZORT && <div className="h-[26px]" aria-hidden />}
       <TableWrap>
         <table className="w-full min-w-[900px]">
           <thead className="bg-white border-b border-gray-200">
-            <tr>
+            <tr style={เหมือนZORT ? { height: 47 } : undefined}>
               {/* ⚠️ ZORT มีช่องติ๊กหน้าแถว — ของเราไม่ทำ เพราะยังไม่มีคำสั่งหมู่ที่ทำงานจริง
                   ช่องติ๊กที่ติ๊กแล้วทำอะไรไม่ได้คือของหลอก (กติกาเดิมของโปรเจกต์) */}
               {/* ZORT มีช่องติ๊กหน้าแถว — ตารางว่าง ⇒ หัวช่องอย่างเดียว (ไม่มีแถวให้ติ๊ก จึงไม่ใช่ของหลอก) */}
               {เหมือนZORT && <th className={TH_NO} style={{ width: 30 }}><input type="checkbox" readOnly checked={false} aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>}
-              <th className={TH_NO} style={{ width: 44 }}>#</th>
-              <th className={TH}>ชื่อกลุ่ม</th>
+              {/* 📏 โหมด ZORT: กว้างคอลัมน์ตามภาพ z2812c/z54 (ตาราง x230–1410): # x286 · ชื่อกลุ่ม x310 · คู่ค้า x399 · ขวาจบ 733/951/1175/1375 */}
+              <th className={TH_NO} style={เหมือนZORT ? { width: 42, paddingLeft: 26 } : { width: 44 }}>#</th>
+              <th className={TH} style={เหมือนZORT ? { width: 89 } : undefined}>ชื่อกลุ่ม</th>
               <th className={TH}>คู่ค้า</th>
-              <th className={THR}>ต้องการขายให้หมดภายใน (วัน)</th>
-              <th className={THR}>Lead Time เฉลี่ย (วัน)</th>
-              <th className={THR}>Lead Time สูงสุด (วัน)</th>
-              <th className={THR}>จำนวนรายการสินค้า</th>
-              {เหมือนZORT && <th aria-hidden style={{ width: 32 }} />}
+              <th className={THR} style={เหมือนZORT ? { width: 250 } : undefined}>ต้องการขายให้หมดภายใน (วัน)</th>
+              <th className={THR} style={เหมือนZORT ? { width: 218 } : undefined}>Lead Time เฉลี่ย (วัน)</th>
+              <th className={THR} style={เหมือนZORT ? { width: 224 } : undefined}>Lead Time สูงสุด (วัน)</th>
+              <th className={THR} style={เหมือนZORT ? { width: 200 } : undefined}>จำนวนรายการสินค้า</th>
+              {เหมือนZORT && <th aria-hidden style={{ width: 27 }} />}
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td colSpan={เหมือนZORT ? 9 : 7} className={เหมือนZORT ? "pt-[32px] pb-[20px] text-center" : "py-14 text-center"}>
-                {เหมือนZORT ? <div><รูปโฟลเดอร์ว่าง /><p className="font-['Boon',sans-serif] text-[14px] text-[#868e96] mt-[25px]">ไม่มีข้อมูล</p></div> : <span className="text-[34px] block opacity-60">🗂️</span>}
+              <td colSpan={เหมือนZORT ? 9 : 7} className={เหมือนZORT ? "pt-[37px] pb-[31px] text-center" : "py-14 text-center"}>
+                {เหมือนZORT ? <div><รูปโฟลเดอร์ว่าง /><p className="font-['Boon',sans-serif] text-[14px] text-[#868e96] mt-[21px]">ไม่มีข้อมูล</p></div> : <span className="text-[34px] block opacity-60">🗂️</span>}
                 <div className={เหมือนZORT ? 'zort-note' : undefined}>
                 <p className="text-[14px] text-gray-800 mt-2">
                   {/* หลักฐาน+วันที่ยิงตรวจมาจากทะเบียน lib/zort-menu.ts และแสดงในกล่อง "หลักฐาน:" บนจอ (14 ก.ย. 2569) */}
@@ -198,7 +200,7 @@ export default function LeadTimeGroupPage() {
       {/* มุมขวาล่างของตาราง ZORT เขียน "จำนวน 0 รายการ" ซ้ำอีกครั้ง
           ⚠️ ของเราเขียนเป็น "ยังไม่ได้ดึงข้อมูล" ด้วยเหตุผลเดียวกับหัวจอ */}
       {/* 📏 วัดภาพอ้างอิง 29 พ.ย. (แถวตัวหนังสือ): ไม่มีข้อมูล +8 · บรรทัดจำนวนห่างตาราง 31 · ท้ายหน้าห่าง 100 (จอไม่มีปุ่ม Export) */}
-      <div className={`flex justify-end ${เหมือนZORT ? 'mt-[31px] mb-[21px]' : 'mt-3'}`}>
+      <div className={`flex justify-end ${เหมือนZORT ? 'mt-[21px] mb-[25px]' : 'mt-3'}`}>
         {เหมือนZORT
           ? <span className="text-[14px] font-light text-[#868e96]" title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thai(CHECKED_AT)} — ไม่ใช่การนับสด`}>จำนวน 0 รายการ</span>
           : <>
