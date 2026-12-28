@@ -149,8 +149,10 @@ const ROW_MAPS: Record<string, (r: Record<string, unknown>) => ช่อง[]> =
 export default function LedgerScreen({
   title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, ช่องติ๊กหลังเลข, ช่องว่างหลังเลข, ติ๊กก่อนช่องว่าง, ท้ายหน้าเว้นเพิ่ม, ป๊อปอัปสร้าง, ป๊อปอัปนำเข้า, purpose, meanwhile,
   emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT, ปุ่มคอลัมน์,
-  ลิงก์กลับZORT, ไม่มีเลขลำดับZORT, ไม่มีแถบเลขหน้าZORT,
+  ลิงก์กลับZORT, ไม่มีเลขลำดับZORT, ไม่มีแถบเลขหน้าZORT, หัวตารางเว้นเพิ่ม,
 }: {
+  /** โหมด ZORT: เว้นเพิ่มเหนือตาราง (px) — จอที่ ZORT ตารางเริ่มต่ำกว่าของเรา (วัดจากภาพ) · ไม่ส่ง = ไม่เปลี่ยน */
+  หัวตารางเว้นเพิ่ม?: number
   /** ลิงก์ '‹ หน้าก่อน' เหนือหัวจอ (ZORT_BACK_LINK) — อยู่ในกรอบเดียวกับหัวจอ */
   ลิงก์กลับZORT?: { label: string; href: string }
   /** โหมด ZORT: จอนี้ไม่มีคอลัมน์ # (เช่น /Dropship/CommissionTemplatelist) */
@@ -738,6 +740,7 @@ export default function LedgerScreen({
 
       {/* 📏 กรอบแคบ (เซลเพจ): ZORT ตารางห่างบรรทัดจำนวน 9px มากกว่าของเรา · แถวว่างสูง 28 (ภาพ 29 พ.ย.) */}
       {กรอบแคบ && <div aria-hidden className="h-[7px]" />}
+      {เหมือนZORT && !!หัวตารางเว้นเพิ่ม && <div aria-hidden style={{ height: หัวตารางเว้นเพิ่ม }} />}
       <TableWrap>
         <table className="w-full min-w-[720px]">
           <thead className={`bg-white ${เหมือนZORT && !กรอบแคบ ? '' : 'border-b border-gray-200'} ${กรอบแคบ ? '[&_th]:!font-bold [&_th]:!text-[#222] [&_th]:!py-[13.5px] [&_th]:!text-[14px]' : ''}`}>
