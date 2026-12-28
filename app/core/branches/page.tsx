@@ -313,8 +313,9 @@ export default function CoreBranchesPage() {
               🔴 ดึงยอดขาย 30 วันไม่สำเร็จ — ช่องที่ขึ้น <span className="font-semibold text-red-600">?</span> คือยังไม่รู้ยอด <b>ไม่ใช่ว่าไม่มียอด</b>
             </p>
           )}
-          <TableWrap ล้นได้={เหมือนZORT}>
-            {/* 📏 โหมด ZORT: th วัดจาก /Warehouse/list ที่ 1440 (30 พ.ย.) · แถวสูง 38 · หัวไม่มีเส้นใต้ */}
+          <TableWrap ล้นได้={เหมือนZORT} แถว38>
+            {/* 📏 โหมด ZORT: th วัดจาก /Warehouse/list ที่ 1440 (30 พ.ย.) · แถวสูง 38 · หัวไม่มีเส้นใต้
+                · ภาพ ZORT z35 (28 ธ.ค.): แถวห่าง 38 (344/382/420/458) แต่ TableWrap บังคับ 41.3 ชนะ h-[38px] ของตาราง ⇒ ส่ง แถว38 */}
             <table className={`w-full min-w-[820px] ${เหมือนZORT ? '[&_tbody_tr]:h-[38px]' : ''}`}>
               <thead className={เหมือนZORT ? 'bg-white' : 'bg-white border-b border-gray-200'}>
                 <tr>
@@ -446,25 +447,25 @@ export default function CoreBranchesPage() {
               ⚠️ ส่งออกจากแถวที่ดึงมาแล้วทั้งชุด (ท่อส่งคลังมาครบในคำขอเดียว) · มูลค่าที่ยังไม่เคยคัด = เว้นว่าง ห้ามเป็น 0 */}
           {/* 📐 โหมดเหมือน ZORT: แถบหน้า [1] ซ้าย · จำนวน N รายการ | จำนวนต่อหน้า ขวา — ก่อนปุ่ม Export (ภาพ /Warehouse/list 21 ต.ค. 2569) */}
           {เหมือนZORT && (
-            <div className="mt-3 flex items-center justify-between gap-3">
+            <div className="mt-[20px] flex items-center justify-between gap-3">{/* ภาพ ZORT z35 (28 ธ.ค.): แถบหน้าห่างตาราง 20 · ปุ่มเลขหน้า/กล่องเลือกสูง 28 · ปุ่ม 25 · ตัวหนังสือ 15 */}
               <div className="flex items-center gap-1">
                 {Array.from({ length: จำนวนหน้า }, (_, p) => (
                   <button key={p} type="button" onClick={() => setหน้า(p)} aria-current={p === หน้าปัจจุบัน ? 'page' : undefined}
-                    className={`min-w-[30px] h-[34px] px-2 text-[14px] rounded border ${p === หน้าปัจจุบัน ? 'bg-[#e9ecef] border-[#adb5bd] text-[#3e3e3e]' : 'bg-white border-[#ccc] text-[#337ab7] hover:bg-gray-50'}`}>
+                    className={`min-w-[25px] h-[28px] px-[7px] text-[14px] rounded border ${p === หน้าปัจจุบัน ? 'bg-[#e9ecef] border-[#adb5bd] text-[#3e3e3e]' : 'bg-white border-[#ccc] text-[#337ab7] hover:bg-gray-50'}`}>
                     {p + 1}
                   </button>
                 ))}
               </div>
-              <label className="flex items-center gap-2 text-[14px] text-[#868e96]">
+              <label className="flex items-center gap-2 text-[15px] text-[#868e96]">
                 จำนวน {list.length.toLocaleString('th-TH')} รายการ | จำนวนต่อหน้า
                 <select value={ต่อหน้า} onChange={(e) => { setต่อหน้า(Number(e.target.value)); setหน้า(0) }}
-                  aria-label="จำนวนต่อหน้า" className="h-[34px] border border-[#ccc] rounded px-2 text-[14px] text-[#3e3e3e] bg-white">
+                  aria-label="จำนวนต่อหน้า" className="h-[28px] border border-[#ccc] rounded px-2 text-[14px] text-[#3e3e3e] bg-white">
                   {[10, 20, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
                 </select>
               </label>
             </div>
           )}
-          <div className={`${เหมือนZORT ? 'mt-[17px]' : 'mt-3'} flex items-center gap-2`}>{/* ZORT: Export ห่างแถบเลขหน้า (วัดภาพ 30 พ.ย.) */}
+          <div className={`${เหมือนZORT ? 'mt-[24px]' : 'mt-3'} flex items-center gap-2`}>{/* ZORT: Export ห่างแถบเลขหน้า (วัดภาพ 30 พ.ย. · z35 28 ธ.ค.: แถบหน้าเตี้ยลง 6 ⇒ 24 ให้ปุ่มอยู่ y530 เท่าเดิม) */}
             <ExportButton
               disabled={loading || rows.length === 0}
               label="📗 Export to Excel"
