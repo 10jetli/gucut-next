@@ -814,9 +814,10 @@ export default function LedgerScreen({
                 {!แถวเตี้ย && (เหมือนZORT ? <รูปโฟลเดอร์ว่าง /> : <span className="text-[34px] block opacity-60">🗂️</span>)}
                 {เหมือนZORT && ว่างZORT && !zLoading && ((!zUnknown && !zErr) || (sumสั้นZORT && sumSeenAt)) ? (
                   /* 📏 วัด DOM ZORT /Fin/Transferlist 30 พ.ย.: ลิงก์ y410 สูง 23 · คำอธิบาย 14px y438 */
-                  <div className={`${แถวเตี้ย ? (ว่างZORT[0] === 'ไม่มีข้อมูล' ? 'pt-[4px] pb-[19px]' : '') : 'mt-[18px]'} font-['Boon',sans-serif]`}>{/* 📏 แถวเตี้ย 'ไม่มีข้อมูล': ZORT ข้อความ y325 · แถบเลขหน้า y404 (ของเรา 321/381) */}
+                  <div className={`${แถวเตี้ย ? (ว่างZORT[0] === 'ไม่มีข้อมูล' ? 'pt-[15px] pb-[8px]' : '') : 'mt-[18px]'} font-['Boon',sans-serif]`}>{/* 📏 แถวเตี้ย 'ไม่มีข้อมูล': ZORT ข้อความ y325 · แถบเลขหน้า y404 (ของเรา 321/381)
+                      28 ธ.ค. t1 ภาพ z2812c/z69: ข้อความ y325–341 กว้าง 56 สีเข้ม #3e3e3e (ของเรา y315–329 กว้าง 48 สีเทา) ⇒ Boon 16 สีเข้ม เลื่อนลง 11 ความสูงแถวเท่าเดิม */}
                     {/* 'ไม่มีข้อมูล' เฉย ๆ ของ ZORT = ตัวเทา Boon 14 (/Contact/CommissionList 1 ธ.ค.) · ลิงก์ชวนสร้างคงฟ้า Kanit 16 */}
-                    <p className={ว่างZORT[0] === 'ไม่มีข้อมูล' ? 'text-[14px] leading-[20px] text-[#868e96]' : "font-['Kanit',sans-serif] text-[16px] leading-[23px] text-[#337ab7]"}>{ว่างZORT[0]}</p>
+                    <p className={ว่างZORT[0] === 'ไม่มีข้อมูล' ? 'text-[16px] leading-[20px] text-[#3e3e3e]' : "font-['Kanit',sans-serif] text-[16px] leading-[23px] text-[#337ab7]"}>{ว่างZORT[0]}</p>
                     <p className="text-[14px] leading-[20px] text-[#868e96] mt-[5px]">{ว่างZORT[1]}</p>
                     <p className="zort-note text-[11px] text-gray-300 mt-2">{zortAnswered ? 'ZORT ตอบแล้วว่าไม่มีรายการ' : 'อ่านจาก ZORT ตรง ๆ ไม่ได้ — ดูหลักฐานข้างล่าง'}</p>
                   </div>
