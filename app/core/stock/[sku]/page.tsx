@@ -803,8 +803,10 @@ export default function ProductDetailPage() {
               ? <div className="flex items-center justify-between mb-2"><div className="relative -top-[5px]"><ZortCardTitle รูป="▦" วงฟอร์ม>จำนวนสินค้าคงเหลือ รายคลัง</ZortCardTitle></div>
                   <button type="button" disabled title="ยังไม่มีข้อมูลแยกรายคลัง" className="h-[28px] px-2 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed">รายละเอียด</button></div>
               : <p className="text-[15px] font-semibold text-gray-900 mb-2">จำนวนสินค้าคงเหลือ รายคลัง</p>}
-            {/* โหมด ZORT: บรรทัดเดียว 'ยังไม่มีข้อมูลแยกรายคลัง' (เห็นเสมอ) · เหตุยาว + ปุ่มตรวจซ้ำ หลัง ⓘ */}
-            {เหมือนZORT && <p className="text-center text-[14px] text-amber-800 mt-4">⚠️ ยังไม่มีข้อมูลแยกรายคลัง — ZORT เมินตัวกรองคลังของสินค้า (ไม่ใช่ว่าไม่มีของ)</p>}
+            {/* โหมด ZORT: 'ไม่มีข้อมูล' + คำเตือนแยกรายคลัง (เห็นเสมอ) · เหตุยาว + ปุ่มตรวจซ้ำ หลัง ⓘ */}
+            {/* ภาพ ZORT z93 (28 ธ.ค.): ZORT เขียน 'ไม่มีข้อมูล' กลางการ์ด 16px (กว้าง 56 ที่ y723) ⇒ บรรทัดแรกเหมือน ZORT · คำเตือนคงไว้ครบใจความ (บีบเป็นบรรทัดเล็กใต้) */}
+            {เหมือนZORT && <><p className="text-center text-[16px] leading-[20px] text-[#3e3e3e] mt-[15px]">ไม่มีข้อมูล</p>
+              <p className="text-center text-[11.5px] leading-[15px] text-amber-800 mt-1">⚠️ ยังไม่มีข้อมูลแยกรายคลัง — ZORT เมินตัวกรองคลังของสินค้า (ไม่ใช่ว่าไม่มีของ)</p></>}
             <div className={`flex flex-col items-center justify-center py-8 text-center ${เหมือนZORT ? 'zort-note' : ''}`}>
               <span className="text-[30px] opacity-60">🏬</span>
               <p className="text-[12.5px] text-gray-700 mt-2">ยังไม่มีข้อมูลแยกรายคลัง</p>
