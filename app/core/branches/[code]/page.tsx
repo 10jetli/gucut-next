@@ -318,7 +318,7 @@ export default function BranchDetailPage() {
           <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] items-start !mt-[31px]' /* ภาพ ZORT wd_z: การ์ดคู่ห่างการ์ดบน 31 (ของเรา 28) */ : ''}>
           {เหมือนZORT && <WarehouseCatPieZ code={wh.code} />}
           <Card padded={false}>
-            <div className="flex flex-wrap items-center gap-3 px-4 md:px-5 pt-4 pb-2">
+            <div className={`flex flex-wrap items-center gap-3 px-4 md:px-5 pt-4 ${เหมือนZORT ? 'pb-0' : 'pb-2'}`}>
               {เหมือนZORT
                 ? <div className="mr-auto"><ZortCardTitle รูป="↗">สินค้าขายดีย้อนหลัง {ขายดีช่วง === 1 ? 'วันนี้' : `${ขายดีช่วง} วัน`}</ZortCardTitle></div>
                 : <p className="text-[14px] font-semibold text-gray-900 mr-auto">สินค้าขายดีย้อนหลัง {ขายดีช่วง === 1 ? 'วันนี้' : `${ขายดีช่วง} วัน`}</p>}
@@ -334,31 +334,36 @@ export default function BranchDetailPage() {
               : !ขายดี ? <div className="px-4 pb-4"><LoadingState text="กำลังถามสินค้าขายดี…" /></div>
               : (
                 <>
-                  <p className="px-4 md:px-5 pb-2 text-[11.5px] text-gray-500">ช่วง {thaiDate(ขายดี.from)} – {thaiDate(ขายดี.to)} · คิดจากบรรทัดสินค้าในใบขายที่ตัดของจากคลังนี้
+                  <p className={`px-4 md:px-5 text-[11.5px] text-gray-500 ${เหมือนZORT ? 'leading-[16px] pb-[4px]' : 'pb-2'}`}>{/* ภาพ ZORT z111: หัวการ์ด→หัวตาราง 76 (ZORT ไม่มีบรรทัดช่วงวัน · เราคงไว้ แต่บีบให้ระยะรวมเท่า ZORT) */}ช่วง {thaiDate(ขายดี.from)} – {thaiDate(ขายดี.to)} · คิดจากบรรทัดสินค้าในใบขายที่ตัดของจากคลังนี้
                     {/* 🔑 เรียงตามยอดขายแบบ ZORT ด้วย sort=amount (ท่อเพิ่มให้ 16 ต.ค. 2569 · มีตัวตัดสินเสมอกัน ⇒ ไล่หน้าไม่ซ้ำ/ไม่หาย)
                         ท่อตอบว่าเรียงอย่างอื่น ⇒ บอกตรง ๆ ไม่เรียงเองในหน้าเดียว (จะผิดข้ามหน้า) */}
                     {' '}· {ขายดี.เรียง === 'amount'
                       ? <span>เรียงตามยอดขาย</span>
                       : <span className="text-amber-700">เรียงตาม{ขายดี.เรียง === 'qty' ? 'จำนวนที่ขายได้' : 'ค่าที่ท่อไม่ได้บอก'} (ZORT เรียงตามยอดขาย — ท่อรอบนี้ไม่ได้เรียงตามยอดเงิน)</span>}</p>
-                  <TableWrap>
-                    <table className="w-full min-w-[520px]">
-                      <thead className="bg-white border-b border-gray-200">
-                        <tr><th className={TH}>ชื่อสินค้า</th><th className={THR}>จำนวนที่ขายได้</th><th className={THR}>ยอดขาย</th></tr>
+                  {/* 📐 ภาพ ZORT z111 (28 ธ.ค. zmask ปัจจุบัน): ตารางขายดีเว้นขอบการ์ด 20 · คอลัมน์ ชื่อ | 84 | 61 · หัวพื้น #e8ecef สูง 64 (หัวตัด 2 บรรทัด ชิดล่าง)
+                        · แถว 36/56 (บรรทัดละ 20) สลับพื้น · ชื่อ/ยอดตัดกลางคำ · ยอดขายสีลิงก์ ⇒ โหมด ZORT ไม่ใช้ TableWrap (แถวขั้นต่ำ 41.3) */}
+                  {(() => { const ตาราง = (
+                    <table className={เหมือนZORT ? 'w-full table-fixed text-[14px] text-[#3e3e3e] leading-[20px]' : 'w-full min-w-[520px]'}>
+                      {เหมือนZORT && <colgroup><col /><col className="w-[84px]" /><col className="w-[61px]" /></colgroup>}
+                      <thead className={เหมือนZORT ? 'bg-[#e8ecef]' : 'bg-white border-b border-gray-200'}>
+                        {เหมือนZORT
+                          ? <tr className="[&>th]:px-2 [&>th]:py-[12px] [&>th]:align-bottom [&>th]:font-['Kanit',sans-serif] [&>th]:text-[15px] [&>th]:!font-medium"><th className="text-left">ชื่อสินค้า</th><th className="text-right">จำนวนที่ขายได้</th><th className="text-right">ยอดขาย</th></tr>
+                          : <tr><th className={TH}>ชื่อสินค้า</th><th className={THR}>จำนวนที่ขายได้</th><th className={THR}>ยอดขาย</th></tr>}
                       </thead>
                       <tbody>
                         {ขายดี.items.length === 0 && (
                           <tr><td colSpan={3} className="px-3 py-6 text-center text-[12.5px] text-gray-400">ช่วงนี้ไม่มีใบขายที่ตัดของจากคลังนี้</td></tr>
                         )}
                         {ขายดี.items.map((r) => (
-                          <tr key={r.sku} className="border-b border-[#e8ecf8] last:border-0">
-                            <td className={TD}><Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{(เหมือนZORT && r.zortName) || r.name || r.sku}</Link>{/* โหมด ZORT: ชื่อตามทะเบียน ZORT ถ้าท่อส่ง zortName (ใบ 1207-174926) */}</td>
-                            <td className={TDR}>{fmtNum(r.qty)}</td>
-                            <td className={TDR}>{typeof r.amount === 'number' ? fmtMoney(r.amount) : <span className="text-gray-300" title="ท่อไม่ส่งยอดเงินของบรรทัดนี้">—</span>}</td>
+                          <tr key={r.sku} className={เหมือนZORT ? 'even:bg-[#f8f9fa] [&>td]:px-2 [&>td]:py-[8px] [&>td]:align-top [&>td]:break-all' : 'border-b border-[#e8ecf8] last:border-0'}>
+                            <td className={เหมือนZORT ? '' : TD}><Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{(เหมือนZORT && r.zortName) || r.name || r.sku}</Link>{/* โหมด ZORT: ชื่อตามทะเบียน ZORT ถ้าท่อส่ง zortName (ใบ 1207-174926) */}</td>
+                            <td className={เหมือนZORT ? 'text-right' : TDR}>{fmtNum(r.qty)}</td>
+                            <td className={เหมือนZORT ? 'text-right text-[#337ab7]' : TDR}>{typeof r.amount === 'number' ? fmtMoney(r.amount) : <span className="text-gray-300" title="ท่อไม่ส่งยอดเงินของบรรทัดนี้">—</span>}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
-                  </TableWrap>
+                  ); return เหมือนZORT ? <div className="px-5">{ตาราง}</div> : <TableWrap>{ตาราง}</TableWrap> })()}
                   {เหมือนZORT && ขายดี.items.length > 0 && (
                     <div className="px-4 md:px-5 pt-3">
                       <PageNav ผังZORT ผังรายงาน offset={ขายดี.offset} perPage={6} total={ขายดี.totalSkus} rowsOnPage={ขายดี.items.length} onGo={(off) => { void โหลดขายดี(ขายดีช่วง, off) }} />
@@ -379,7 +384,7 @@ export default function BranchDetailPage() {
                   )}
                   {/* 📤 Download Excel ใต้ตารางสินค้าขายดีแบบ ZORT (REA อ่าน /Warehouse/Details 20 ต.ค. 2569)
                       ยิงเองครบทุกหน้าด้วยคลัง/ช่วง/การเรียงเดียวกับตาราง · ท่อต้องยืนยันคลังทุกหน้า ไม่งั้นหยุด (กันยอดทั้งร้านปนเป็นยอดคลัง) */}
-                  <div className={เหมือนZORT && ขายดี.items.length > 0 ? 'px-4 md:px-5 pb-3 pt-1 md:-mt-[33px] md:flex md:justify-end' : 'px-4 md:px-5 pb-3 pt-1'}>{/* 9 ธ.ค. ภาพคู่ 12:05: ZORT ปุ่มอยู่บรรทัดเดียวกับเลขหน้า ชิดขวา */}
+                  <div className={เหมือนZORT && ขายดี.items.length > 0 ? 'px-4 md:px-5 pb-[37px] pt-1 md:-mt-[33px] md:flex md:justify-end' /* ภาพ ZORT z111: การ์ดขายดีจบ y1284 (ใต้เลขหน้าเว้นถึงขอบ ~44) */ : 'px-4 md:px-5 pb-3 pt-1'}>{/* 9 ธ.ค. ภาพคู่ 12:05: ZORT ปุ่มอยู่บรรทัดเดียวกับเลขหน้า ชิดขวา */}
                     <ExportButton
                       label="Download Excel"
                       disabled={ขายดี.items.length === 0}

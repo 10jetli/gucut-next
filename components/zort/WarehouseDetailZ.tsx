@@ -119,7 +119,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
   const ขีด = (v: string | null | undefined) => (v ? v : '—')
   return (
     <div className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
-      <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
+      <div className={`flex items-center justify-between gap-3 px-5 pt-4 ${เหมือนZORT ? 'pb-[6px]' : 'pb-3'}`}>
         <ZortCardTitle รูป="▦">สินค้าเคลื่อนไหวทั้งหมด</ZortCardTitle>
         <select value={ประเภท} onChange={(e) => setประเภท(e.target.value)} aria-label="ประเภทการเคลื่อนไหว"
           className="h-10 w-[190px] border border-[#ccc] rounded px-2.5 text-[14px] bg-white text-[#555]">
@@ -128,7 +128,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
         </select>
       </div>
       {/* ขอบเขตเห็นเสมอ: ร้านที่ท่อตีความ · โอน/ปรับ/ยอดยกมามีแต่หัวใบ */}
-      <p className={`px-5 text-[11.5px] text-amber-800 ${เหมือนZORT ? 'pb-[14px]' : 'pb-2'}`}>{/* ภาพ ZORT wd_z: หัวตารางเริ่ม y1394 · การ์ดเราเริ่มสูงกว่า 19 (การ์ดขายดีเตี้ยกว่าตามข้อมูล) ⇒ เว้นใต้คำเตือนให้หัวตารางตรง ZORT */}⚠️ {d?.ร้าน ? <>คลังนี้ของร้าน <b>{d.ร้าน}</b> · </> : null}รวมใบยกเลิก (ดูสถานะ) · โอน/ปรับ/ยอดยกมา มีแต่หัวใบ ⇒ รหัส/ชื่อ/จำนวนเป็น &ldquo;—&rdquo; (ไม่ใช่ 0) · วันที่ = วันของใบ</p>
+      <p className={`px-5 text-[11.5px] text-amber-800 ${เหมือนZORT ? 'leading-[16px] pb-0' : 'pb-2'}`}>{/* ภาพ ZORT z111 (28 ธ.ค.): ขอบการ์ด→หัวตาราง 80 · คำเตือนคงไว้ บีบระยะรอบ ๆ แทน */}⚠️ {d?.ร้าน ? <>คลังนี้ของร้าน <b>{d.ร้าน}</b> · </> : null}รวมใบยกเลิก (ดูสถานะ) · โอน/ปรับ/ยอดยกมา มีแต่หัวใบ ⇒ รหัส/ชื่อ/จำนวนเป็น &ldquo;—&rdquo; (ไม่ใช่ 0) · วันที่ = วันของใบ</p>
       {เหตุ ? <p className="px-5 py-5 text-[12.5px] text-amber-800">⚠️ ยังดึงส่วนนี้ไม่ได้ — {เหตุ} · <b>ไม่ใช่ว่าไม่มีข้อมูล</b></p>
         : !d ? <p className="px-5 py-5 text-[12.5px] text-gray-400">กำลังโหลด…</p>
         : d.rows.length === 0 ? <p className="px-5 py-5 text-[12.5px] text-gray-500">{หน้า > 0 ? 'หน้านี้เลยท้ายรายการแล้ว (ข้อมูลอาจเปลี่ยนระหว่างเปิดดู) — กดหน้าก่อน' : `ไม่มีรายการเคลื่อนไหว${ประเภท ? `ประเภท${ชนิด[ประเภท]}` : ''}ของคลังนี้`}</p>
