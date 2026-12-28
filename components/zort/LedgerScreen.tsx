@@ -147,7 +147,7 @@ const ROW_MAPS: Record<string, (r: Record<string, unknown>) => ช่อง[]> =
 }
 
 export default function LedgerScreen({
-  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, ช่องติ๊กหลังเลข, ช่องว่างหลังเลข, ท้ายหน้าเว้นเพิ่ม, ป๊อปอัปสร้าง, ป๊อปอัปนำเข้า, purpose, meanwhile,
+  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, ช่องติ๊กหลังเลข, ช่องว่างหลังเลข, ติ๊กก่อนช่องว่าง, ท้ายหน้าเว้นเพิ่ม, ป๊อปอัปสร้าง, ป๊อปอัปนำเข้า, purpose, meanwhile,
   emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT, ปุ่มคอลัมน์,
   ลิงก์กลับZORT, ไม่มีเลขลำดับZORT, ไม่มีแถบเลขหน้าZORT,
 }: {
@@ -223,6 +223,8 @@ export default function LedgerScreen({
   ช่องติ๊กหลังเลข?: number
   /** โหมด ZORT: คอลัมน์ว่างต่อจาก # (กว้าง px) — เช่น /Contact/Agentlist มีช่องว่าง 132 */
   ช่องว่างหลังเลข?: number
+  /** โหมด ZORT: วางช่องว่างหลังเลขไว้ต่อจากช่องติ๊ก (# → ติ๊ก → ว่าง) — ภาพ z2812c/z39 /Contact/Agentlist ติ๊กอยู่ชิด # */
+  ติ๊กก่อนช่องว่าง?: boolean
   /** โหมด ZORT: เว้นเพิ่มก่อนท้ายหน้า (px) — จอที่ ZORT ท้ายหน้าห่างกว่าปกติ */
   ท้ายหน้าเว้นเพิ่ม?: number
   /** จอ ZORT คู่นี้ (ที่เราอ่านข้อมูลไม่ได้) มีปุ่ม Export to Excel */
@@ -745,8 +747,9 @@ export default function LedgerScreen({
                 ? <th className={TH_NO} style={{ width: 46 }}><input type="checkbox" readOnly checked={false} className="w-5 h-5 align-middle" aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>
                 : <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : กว้างเลขลำดับ ? '!text-center' : ''}`} style={{ width: กว้างเลขลำดับ ?? 44 }}>#</th>}
               {/* 📐 ZORT บางจอมีช่องติ๊กต่อจาก # (/Sell/list?&sttype=1 วัด th 30 พ.ย.: # 33 + ช่องติ๊ก 22) — กดเลือกทั้งหมดไม่ได้ (ไม่มีงานกลุ่ม) */}
-              {เหมือนZORT && !!ช่องว่างหลังเลข && <th aria-hidden style={{ width: ช่องว่างหลังเลข }} />}
+              {เหมือนZORT && !!ช่องว่างหลังเลข && !ติ๊กก่อนช่องว่าง && <th aria-hidden style={{ width: ช่องว่างหลังเลข }} />}
               {เหมือนZORT && !!ช่องติ๊กหลังเลข && <th className="!p-0 text-center" style={{ width: ช่องติ๊กหลังเลข }}><input type="checkbox" disabled checked={false} readOnly className="w-[13px] h-[13px] align-middle" aria-label="เลือกทั้งหมด (ยังไม่มีงานกลุ่ม)" /></th>}
+              {เหมือนZORT && !!ช่องว่างหลังเลข && !!ติ๊กก่อนช่องว่าง && <th aria-hidden style={{ width: ช่องว่างหลังเลข }} />}
               {cols.map((c) => <th key={c.label} className={`${c.right ? THR : TH} ${เหมือนZORT && c.เรียงได้ ? '!text-[#337ab7]' : ''} ${เหมือนZORT && c.กลาง ? '!text-center' : ''}`} style={c.กว้าง ? { width: c.กว้าง } : undefined}>{c.label}</th>)}
               {เหมือนZORT && !!คอลัมน์ท้ายว่าง && (ปุ่มคอลัมน์
                 ? <th style={{ width: คอลัมน์ท้ายว่าง }} className="text-left align-middle !py-3 !pl-2">{/* ZORT: ปุ่ม 28×25 ที่ x+8 · หัวตารางสูง 49 (DOM /Contact/Agentlist 1 ธ.ค.) */}
@@ -765,8 +768,9 @@ export default function LedgerScreen({
               return (
                 <tr key={i} className="border-b border-[#e8ecf8] last:border-0 bg-white">
                   {!(เหมือนZORT && ไม่มีเลขลำดับZORT) && <td className={TD_NO}>{i + 1}</td>}
-                  {เหมือนZORT && !!ช่องว่างหลังเลข && <td aria-hidden />}
+                  {เหมือนZORT && !!ช่องว่างหลังเลข && !ติ๊กก่อนช่องว่าง && <td aria-hidden />}
                   {เหมือนZORT && !!ช่องติ๊กหลังเลข && <td className="!p-0 text-center"><input type="checkbox" disabled readOnly checked={false} className="w-[13px] h-[13px] align-middle" aria-label="เลือกแถว (ยังไม่มีงานกลุ่ม)" /></td>}
+                  {เหมือนZORT && !!ช่องว่างหลังเลข && !!ติ๊กก่อนช่องว่าง && <td aria-hidden />}
                   {cols.map((c, j) => (
                     <td key={c.label} className={c.right ? TDR : TD}>
                       {/* ⚠️ ฟิลด์หาย = "—" **ห้ามเดาค่า** (ยังไม่เคยเห็นรูปแถวจริงของ ZORT) */}
