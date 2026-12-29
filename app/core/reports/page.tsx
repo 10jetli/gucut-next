@@ -800,9 +800,9 @@ export default function CoreProductReportPage() {
                 <table className="w-full min-w-[560px] text-[14px] text-[#3e3e3e]">
                   <thead className="bg-[#e8ecef]">
                     <tr className="h-[44px] text-[#337ab7]">
-                      <th className="text-left pl-2 font-semibold w-[185px]">รหัสสินค้า</th>
-                      <th className="text-left px-2 font-semibold">สินค้า</th>
-                      <th className="text-right pr-2 font-semibold">จำนวนคงเหลือ</th>
+                      <th className="text-left pl-2 font-normal font-['Kanit','Boon',sans-serif] w-[167px]">รหัสสินค้า</th>{/* 29 ธ.ค. c5 ภาพ z18 เต็มหน้า: ชื่อสินค้าเริ่ม x405 (ของเรา 424) · หัวคอลัมน์ตัวบาง Kanit แบบหัวตารางสินค้าจม */}
+                      <th className="text-left px-2 font-normal font-['Kanit','Boon',sans-serif]">สินค้า</th>
+                      <th className="text-right pr-2 font-normal font-['Kanit','Boon',sans-serif]">จำนวนคงเหลือ</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -813,7 +813,7 @@ export default function CoreProductReportPage() {
                         <td className="pl-2 py-2 h-[56px] text-[#337ab7] whitespace-nowrap align-top">{r.sku ?? '—'}</td>
                         <td className="px-2 py-2 align-top">
                           {r.sku ? <Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{r.name}</Link> : r.name}
-                          {r.category && <span className="block text-[11.5px] font-semibold text-[#3e3e3e]">หมวดหมู่: {r.category}</span>}
+                          {r.category && <span className="block text-[12px] font-normal text-[#3e3e3e]">หมวดหมู่: {r.category}</span>}{/* 29 ธ.ค. z18: ZORT บรรทัดหมวดหมู่ตัวบาง 12 */}
                         </td>
                         <td className="pr-2 py-2 text-right align-top">{fmtNum(r.onhand)}</td>
                       </tr>
