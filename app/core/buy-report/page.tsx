@@ -382,7 +382,7 @@ export default function BuyReportPage() {
   const newest = (rows ?? []).reduce((a: string, r) => (r.po_date && r.po_date > a ? r.po_date : a), '')
 
   return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'md:pb-[45px]' : ''}`}>{/* ZORT: การ์ดสุดท้าย→ท้ายหน้าห่าง 87 */}
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'md:pb-[45px] md:!pr-[39px]' : ''}`}>{/* ZORT: การ์ดสุดท้าย→ท้ายหน้าห่าง 87 */}{/* 29 ธ.ค. c2 (ภาพ z2812c/z17 VH1160): ZORT ทุกการ์ดจบขวา x1395 (เรา 1410) ⇒ ขวา 24+15 — น่าจะเป็นช่องแถบเลื่อนของ ZORT ในภาพนี้ */}
       <PageHead
         title="ยอดซื้อ"
         /* 🔁 ปุ่ม "รีเฟรช" เอาออก 16 ต.ค. 2569 — จอ ZORT /Dashboard/BuyReport ไม่มี (ภาพที่เก็บไว้) */
@@ -486,7 +486,7 @@ export default function BuyReportPage() {
                       {fmtMoney(หัวยอด)}<span className="text-[15px] text-gray-500 font-normal"> บาท</span>
                     </p>
                   )
-                  : <p className={`${เหมือนZORT ? "font-['Lato'] text-[36px] font-semibold text-[#337ab7] leading-[44px] -mt-[6.5px] mb-[5px]" : "text-[30px] font-bold text-blue-600 leading-none"}`}>ไม่มียอดซื้อ</p>}
+                  : <p className={`${เหมือนZORT ? "font-['Lato'] text-[36px] font-semibold text-[#337ab7] leading-[44px] -mt-[8.5px] mb-[7px]" : "text-[30px] font-bold text-blue-600 leading-none"}`}>ไม่มียอดซื้อ</p>}{/* 29 ธ.ค. c2 (ภาพ z2812c/z17): หมึก ZORT เริ่ม y394 เรา 396 ⇒ ขึ้น 2 · mb ชดเชยให้ปุ่มอยู่ที่เดิม (ตรงแล้ว) */}
                 {/* โหมดเหมือน ZORT: การ์ดมีแค่ยอด — บรรทัดนับใบอยู่หลังปุ่ม ⓘ · มีคำเตือนเมื่อไหร่โชว์เสมอ */}
                 <p className={`text-[12.5px] text-gray-500 mt-2 ${เหมือนZORT && !cutRows && !(voided.length > 0 && !หักยกเลิกได้) ? 'zort-note' : ''}`}>
                   {fmtNum(จำนวนใบหัว)} ใบ ในช่วงที่เลือก
