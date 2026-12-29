@@ -77,15 +77,16 @@ export default function MkpReconZ() {
     : 'ยังไม่มีรอบบัญชีของ Lazada ในกระจก (ย้อนสองสัปดาห์)'
   const หัวการ์ด = (ชื่อการ์ด: string, รอง?: string) => (
     /* 18 ธ.ค. วัดหน้า ZORT ที่โหลดครบ: หัว→หัวตาราง การ์ดโอนเงิน 76 · การ์ดค่าส่ง 55 */
-    <div className={`flex flex-wrap items-center gap-3 px-5 pt-[17px] ${รอง !== undefined ? 'pb-4' : 'pb-[19px]'}`}>
-      <div className="mr-auto flex items-center gap-2">
+    /* 29 ธ.ค. c10 ภาพ z2912/z73: การ์ดโอนเงิน หัวสูง 94 กล่องรอบบัญชีชิดล่างแนวบรรทัดรอง (y879–919) โลโก้อยู่แนวบรรทัดชื่อ · การ์ดค่าส่ง หัวสูง 80 (บน/ล่าง 20) */
+    <div className={`flex flex-wrap gap-3 px-5 ${รอง !== undefined ? 'items-end pt-[17px] pb-[22px]' : 'items-center pt-[20px] pb-[20px]'}`}>
+      <div className={`mr-auto flex gap-2 ${รอง !== undefined ? 'items-start' : 'items-center'}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={ร้านนี้.logo} alt="" className="w-[30px] h-[30px] rounded-full object-contain" />
+        <img src={ร้านนี้.logo} alt="" className={`w-[30px] h-[30px] rounded-full object-contain ${รอง !== undefined ? 'mt-[3px]' : ''}`} />
         <div>
           <p className="text-[20px] font-medium text-[#3e3e3e] font-['Kanit',sans-serif] leading-[30px]">{ชื่อการ์ด}
             {/* 18 ธ.ค. ภาพคู่: คำเตือนกระจกย้ายมาท้ายหัวบรรทัดเดียวกัน (ยังเห็นบนจอ) — ไม่ดันการ์ดสูงกว่า ZORT */}
             {ตัดหน้า && <span className="ml-2 align-middle text-[11.5px] font-normal font-['Boon',sans-serif] text-amber-700" title="กระจกการเงิน Lazada: ซิงก์ล่าสุดไม่ครบช่วง หรือยังไม่รู้ (mirrorTruncated) ⇒ รอบ/เลขออเดอร์อาจยังไม่ครบ">⚠️ กระจกอาจยังไม่ครบ ⓘ</span>}</p>
-          {รอง !== undefined && <p className="text-[15px] text-[#3e3e3e] mt-[5px]" data-zone={โซน}>{รอง}</p>}
+          {รอง !== undefined && <p className="text-[15px] text-[#3e3e3e] mt-[2px]" data-zone={โซน}>{รอง}</p>}
           {แถวเสีย > 0 && <p className="text-[11.5px] text-amber-700">⚠️ ข้ามรอบรูปแบบผิด {แถวเสีย.toLocaleString('th-TH')} รอบ</p>}
         </div>
       </div>
@@ -101,8 +102,8 @@ export default function MkpReconZ() {
     </div>
   )
   const ท้าย = (
-    <div className="px-5 pt-4 pb-5">
-      <span className="inline-grid place-items-center w-[24px] h-[26px] border border-[#ced4da] rounded-[3px] bg-[#e9ecef] text-[12px] text-[#3e3e3e]" aria-hidden>1</span>
+    <div className="px-5 pt-4 pb-[24px]">{/* 29 ธ.ค. c10 ภาพ z2912/z73: ปุ่ม 1 กว้าง 25 สูง 28 ขอบ #adb5bd พื้น #dee2e6 · ใต้ปุ่มถึงขอบการ์ด 24 */}
+      <span className="inline-grid place-items-center w-[25px] h-[28px] border border-[#adb5bd] rounded-[3px] bg-[#dee2e6] text-[12px] text-[#3e3e3e]" aria-hidden>1</span>
     </div>
   )
   return (
@@ -142,7 +143,7 @@ export default function MkpReconZ() {
         {ท้าย}
       </section>
 
-      <section className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a] !mt-[44px] !mb-[45px]">{/* 18 ธ.ค. ZORT: การ์ดค่าส่งห่างการ์ดบน +11 · ท้ายหน้าห่าง +41 */}
+      <section className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a] !mb-[31px]">{/* 29 ธ.ค. c10 ภาพ z2912/z73: การ์ดค่าส่งห่างการ์ดบน 30 เท่าการ์ดอื่น (เลิก +14 ที่ชดเชยแถวข้อมูลสั้น) · ขอบล่างการ์ด→Copyright 97 */}
         {หัวการ์ด('รายงานค่าส่ง')}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
