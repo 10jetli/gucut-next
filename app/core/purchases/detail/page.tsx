@@ -630,7 +630,7 @@ function Inner() {
                           /* ภาพ ZORT /Buy/Details 19 ธ.ค. (อ่านอย่างเดียว): รูปสินค้า 50px หน้าชื่อ ชื่อชิดบน · ไม่มีรูป ⇒ ไม่วาดกล่อง */
                           <span className="flex items-start gap-[10px]">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={pickImage(imgOf(l.sku), null, 128, false) as string} alt="" loading="lazy" className={`w-[50px] h-[50px] object-cover bg-white shrink-0 ${เหมือนZORT ? 'relative left-[6px] -top-[2px]' : ''}`} />{/* 29 ธ.ค. วัด3: ZORT กล่องรูป @374,722 เรา @368,724 ⇒ ขวา 6 ขึ้น 2 (ชื่อไม่ขยับ) */}
+                            <img src={pickImage(imgOf(l.sku), null, 128, false) as string} alt="" loading="lazy" className={`w-[50px] h-[50px] object-cover bg-white shrink-0 ${เหมือนZORT ? 'relative left-[6px] -top-[2px]' : ''}`} />{/* 29 ธ.ค. วัด3: ZORT กล่องรูปอยู่ขวากว่าเรา 6 และสูงกว่า 2 ⇒ ขวา 6 ขึ้น 2 (ชื่อไม่ขยับ) */}
                             <span>{l.name ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.name}</Link> : '—'}</span>
                           </span>
                         ) : เหมือนZORT && l.sku && l.name ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.name}</Link> : (l.name || '—')}</td>
