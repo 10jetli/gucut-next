@@ -5,7 +5,6 @@
 // ⚠️ ท่อจงใจ**ไม่เลือกช่องเงินให้** (ส่งทุกช่องที่มีค่า) — จอก็แสดงตามนั้น ไม่ตีความแทน
 //   (บทเรียนใบราคา ฿0: การตีความให้เรียบร้อยเคยปิดบังโครงสร้างจริงจนไล่ปัญหาไม่ได้)
 // ⚠️ ห้าม log/ส่งต่อเนื้อหาใบ — มีชื่อ/เบอร์ลูกค้าจริง
-import AttachLinkOff from '@/components/zort/AttachLinkOff'
 import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
@@ -122,7 +121,13 @@ function Inner() {
         ) : undefined}
         summary={เหมือนZORT
           /* 📐 โหมดเหมือน ZORT: แนบไฟล์อยู่ใต้หัวจอ (ไม่ใช่ท้ายแถวปุ่ม) */
-          ? <><AttachLinkOff /><span className="text-gray-400 cursor-help text-[14px]" title="ดึงสดจาก ZORT รายใบ · จอแสดงช่องตามที่ ZORT ส่งจริง ไม่ตีความแทน">ⓘ</span></>
+          /* 29 ธ.ค. วัด3 (ส้ม · ภาพ ZORT v2215/z98): ZORT ใต้หัวจอมีแค่ไอคอนไฟล์มีบวก + คำว่าแนบไฟล์ (ไม่มี ⓘ) · อีโมจิ 📎 ของตัวกลางไม่ขึ้น
+             ⇒ วาดไอคอนเองแบบจอ /Buy/Details · ที่มาของข้อมูลย้ายเข้า title ของบรรทัดเดียวกัน · ยังกดไม่ได้เหมือนเดิม */
+          ? <span title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ · ดึงสดจาก ZORT รายใบ · จอแสดงช่องตามที่ ZORT ส่งจริง ไม่ตีความแทน"
+              className="inline-flex items-center gap-[4px] font-['Kanit',sans-serif] text-[12px] text-[#868e96] cursor-not-allowed mr-3">
+              <svg aria-hidden width="10" height="13" viewBox="0 0 10 13" fill="none" stroke="currentColor" strokeWidth="1" strokeLinejoin="round">
+                <path d="M.5.5h6l3 3v9h-9z" /><path d="M6.5.5v3h3" /><path d="M5 6v4.5M2.75 8.25h4.5" />
+              </svg>แนบไฟล์</span>
           : <span className="text-gray-400">ดึงสดจาก ZORT รายใบ · จอแสดงช่องตามที่ ZORT ส่งจริง ไม่ตีความแทน</span>}
         /* 🔁 ปุ่ม "รีเฟรช" เอาออก 16 ต.ค. 2569 — ZORT /Quotation/Details ไม่มี · แถบปุ่มแบบ ZORT อยู่ข้างล่าง */ />
 
