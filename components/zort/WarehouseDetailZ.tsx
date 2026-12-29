@@ -271,7 +271,29 @@ export function CategoryWarehousePieZ({ category }: { category: string }) {
         : รู้.length === 0 ? (ไม่รู้.length
           ? <p className="mt-[100px] text-center text-[12.5px] text-amber-800">⚠️ ยังไม่รู้มูลค่าของหมวดนี้รายคลัง ({ไม่รู้.map((r) => r.name).join(' · ')}) — ไม่ใช่ว่ามูลค่าเป็นศูนย์{ศูนย์.length ? ` · เป็น 0 ที่ ${ศูนย์.map((r) => r.name).join(' · ')}` : ''}{ติดลบ.length ? ` · ติดลบ: ${ติดลบ.map((r) => `${r.name} ${fmtMoney(r.value as number)}`).join(' · ')}` : ''}</p>
           : <p className="mt-[100px] text-center text-[12.5px] text-gray-600">มูลค่าคงเหลือของหมวดนี้{ศูนย์.length ? ` เป็น 0 ที่ ${ศูนย์.map((r) => r.name).join(' · ')}` : ''}{ติดลบ.length ? ` · ติดลบที่ ${ติดลบ.map((r) => `${r.name} ${fmtMoney(r.value as number)}`).join(' · ')}` : ''} — ไม่มีส่วนบวกให้วาดวงกลม</p>)
-        : (
+        : เหมือนZORT ? (
+          <>
+            {/* 29 ธ.ค. c6 (ภาพ ZORT ปิดข้อมูล z92 VH2873): วงโดนัท + ป้ายคลังของ ZORT เป็นภาพกราฟก้อนเดียว x848 y843 528×260 ⇒ ตัวปิดข้อมูลปิดทั้งก้อน
+                ของเราเดิมเป็นวง <svg> 165 + ป้ายเป็นตัวหนังสือ ⇒ ปิดแค่วง · วาดเป็น <svg> ก้อนเดียวขนาด/ตำแหน่งเท่า ZORT (วง x970 y897 · ป้าย x1180 ที่เดิม) */}
+            <svg width={528} height={260} className="block mt-[13px] -ml-[7px]" role="img" aria-label="สัดส่วนมูลค่าคงเหลือของหมวดรายคลัง พร้อมป้ายคลัง">
+              <g transform="translate(122 54)">
+                <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือของหมวดรายคลัง" ขนาด={165} รู={0.4} ไม่เขียนเปอร์เซ็นต์ ชิ้น={รู้.map((r, i) => ({ ค่า: r.value as number, สี: สีวงที่(i) }))} />
+              </g>
+              <g fontFamily="Arial, sans-serif" fontSize={12} fill="#3e3e3e">
+                {รู้.map((r, i) => <g key={r.code}>
+                  <title>{`${r.name}: ${fmtMoney(r.value as number)} บาท (${((r.value as number) / รวม * 100).toFixed(1)}%)`}</title>
+                  <circle cx={338} cy={54 + i * 20 + 10} r={6} fill={สีวงที่(i)} />
+                  <text x={350} y={54 + i * 20 + 14}>{r.name}</text>
+                </g>)}
+              </g>
+            </svg>
+            <div className="ml-[115px] mt-[5px] space-y-[45px] empty:hidden">
+              {ไม่รู้.length > 0 && <p className="text-[11.5px] text-amber-800">⚠️ ไม่รู้มูลค่าของคลัง {ไม่รู้.map((r) => r.name).join(' · ')} (ไม่อยู่ในวง · ไม่ใช่ 0)</p>}
+              {ศูนย์.length > 0 && <p className="text-[11.5px] text-gray-600">มูลค่าเป็น 0 ที่ {ศูนย์.map((r) => r.name).join(' · ')} (ไม่อยู่ในวง)</p>}
+              {ติดลบ.length > 0 && <p className="text-[11.5px] text-amber-800">⚠️ มูลค่าติดลบ (ไม่อยู่ในวง): {ติดลบ.map((r) => `${r.name} ${fmtMoney(r.value as number)}`).join(' · ')}</p>}
+            </div>
+          </>
+        ) : (
           <div className="flex flex-wrap items-start gap-[45px] mt-[68px] ml-[115px]">{/* ภาพ ZORT /Product/CategoryDetail 9 ธ.ค.: วงโดนัท นอก 158 รู 40% ไม่เขียน % · ป้ายคลังชิดบนขวาของวง */}
             <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือของหมวดรายคลัง" ขนาด={165} รู={0.4} ไม่เขียนเปอร์เซ็นต์ ชิ้น={รู้.map((r, i) => ({ ค่า: r.value as number, สี: สีวงที่(i) }))} />
             <div className="font-['Arial',sans-serif] text-[12px] leading-[20px] text-[#3e3e3e]">

@@ -318,8 +318,12 @@ function Inner() {
                   <div className={เหมือนZORT ? 'relative md:pl-[124px] md:pr-[118px] pt-[27px]' : ''}>{/* 7 ธ.ค. ภาพคู่: แท่ง/แกนของเราซ้าย 12 สูง 8 */}
                   {/* ‹ เลื่อนเดือนของ ZORT — ท่อยังไม่มีชุดเดือนก่อนหน้า ⇒ ปุ่มเทาที่กดไม่ได้ (กติกา CEO: ปุ่มเทานับว่ามี · 9 ธ.ค. ภาพคู่ 09:10 ลูกศร x~273 กลางกราฟ) */}
                   <button type="button" disabled aria-label="เดือนก่อนหน้า (ยังไม่มีข้อมูลเดือนก่อนหน้า)" title="ยังเลื่อนดูเดือนก่อนหน้าไม่ได้ — ท่อส่งมาแค่ 4 เดือนล่าสุด" className="hidden md:block absolute left-[20px] top-[128px] text-[#8fb0f5] cursor-not-allowed"><svg width="14" height="24" viewBox="0 0 14 24" aria-hidden><path d="M12 2 2 12l10 10" fill="none" stroke="currentColor" strokeWidth="2" /></svg></button>
-                  <ZortBarChart legend={catName || '—'} สูง={เหมือนZORT ? 165 : 240}
+                  {/* 29 ธ.ค. c6 (ภาพ ZORT ปิดข้อมูล z92 VH2873): กราฟ ZORT เป็น svg ก้อนเดียว x359 y444 908×265 ⇒ วาดเป็นภาพก้อนเดียวขนาด/ตำแหน่งเท่ากัน
+                      (ผังข้างในเท่าเดิม: มุมผังเดิม x374 y462 = ขอบซ้าย 15 ขอบบน 18 · -mb 4 ให้ของใต้กราฟอยู่ที่เดิม) */}
+                  <div className="-mt-[18px] -ml-[15px] -mb-[4px]">
+                  <ZortBarChart legend={catName || '—'} สูง={เหมือนZORT ? 165 : 240} ภาพเดียว={{ w: 908, h: 265, ขอบซ้าย: 15, ขอบบน: 18 }}
                     points={รายเดือน.map((m) => ({ label: `${TH_M[Number(m.month.slice(5, 7)) - 1]}/${Number(m.month.slice(0, 4)) + 543}`, value: m.amount }))} />
+                  </div>
                   </div>
                   {/* ที่มาของยอด = คำเตือนว่ายอดอาจสูงกว่า ZORT ⇒ ต้องเห็นเสมอ · ZORT ไม่มีบรรทัดนี้ ⇒ โซนชั้นอนุมัติล่วงหน้า (กรอบ = บรรทัด) */}
                   <p className="text-[11px] text-gray-400 mt-2" data-zone="คำเตือนที่มายอดรายเดือนของเรา (ZORT ไม่มี · ชั้นอนุมัติล่วงหน้า · 7 ธ.ค.)">{ที่มายอดรายเดือน}</p>
