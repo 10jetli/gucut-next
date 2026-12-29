@@ -50,7 +50,7 @@ export default function SettingsProfilePage() {
   const role = w?.role ?? null
 
   return (
-    <div className={`p-4 md:p-6 ${เหมือนZORT ? "md:pb-[27px]" : ""}`}>
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? "md:pb-[27px] xl:pr-[39px]" : ""}`}>{/* 29 ธ.ค. c11: z2812b/z55 การ์ด ZORT จบ x1395 (ของเรา 1410) */}
       <PageHead
         title="ข้อมูลส่วนตัว"
         /* มติ CEO 30 พ.ย. 2569: ต้องบอกบนจอว่าเป็นบัญชีหลังร้านของเรา ไม่ใช่บัญชี ZORT */
@@ -79,7 +79,7 @@ export default function SettingsProfilePage() {
            แถว y301/361/408/455 · หัวตอน y253/537 · ปุ่มบันทึกกลาง y702 · ค่าในช่องเป็นบัญชีหลังร้านเรา (data-zone — ต่างโดยตั้งใจ) */
         <div className="pt-[12px] pb-[2px]">{/* ถ่ายคู่ 8 ธ.ค. 16:11: การ์ด ZORT เริ่ม y140 ของเรา y128 · เนื้อในตรงแล้ว ⇒ เลื่อนขอบการ์ด ไม่เลื่อนเนื้อ */}<div className={`${การ์ด} !mt-0 font-['Kanit','Boon',sans-serif]`}>
           {/* 📐 พิกัดของ ZORT ใช้เฉพาะจอกว้าง (xl) — จอแคบหดตามจอ ไม่ล้นการ์ด (ผู้ตรวจ 20:07 ข้อ 2) */}
-          <div className="relative pl-4 xl:pl-[244px] pr-4 xl:pr-6 pt-[22px] pb-[9px] text-[#3e3e3e]">{/* 📏 ZORT ปัจจุบัน (DOM 1 ธ.ค.): ป้าย x498 กว้าง 172 · ช่อง x670 · ลบรูป y201 · หัวตอน y251 */}
+          <div className="relative pl-4 xl:pl-[236px] pr-4 xl:pr-6 pt-[22px] pb-[9px] text-[#3e3e3e]">{/* 📏 ZORT ปัจจุบัน (DOM 1 ธ.ค.): ป้าย x498 กว้าง 172 · ช่อง x670 · ลบรูป y201 · หัวตอน y251 */}
             <div className="w-full xl:w-[615px] xl:ml-[16px] text-center">
               {/* ZORT ปัจจุบัน (REA ev_7b7ec09e 1 ธ.ค.): ไม่มีรูปโปรไฟล์ ⇒ ไม่มีกล่องรูป เหลือลิงก์ 'ลบรูปภาพ' · โซนกรอบรูปเดิมถอดแล้ว (CEO 08:36) */}
               <div aria-hidden title="ระบบเรายังไม่เก็บรูปบัญชี" className="mx-auto mt-[8px] -mb-[30px] w-[100px] h-[100px] bg-[#d9d9d9]" />{/* 29 ธ.ค. c11: ภาพ z2812b/z55 ZORT มีกรอบรูป 100×100 ที่ y170 (การ์ด+30) ⇒ กรอบเปล่า (ยังไม่มีรูปบัญชี ไม่ใส่รูปปลอม) */}<span className="inline-flex items-center gap-[5px] mt-[13px] text-[14px] text-[#337ab7] cursor-not-allowed" aria-disabled="true" title="ระบบเรายังไม่เก็บรูปบัญชี">{/* 9 ธ.ค. ภาพคู่ 11:26: ZORT สูงกว่า 2px แคบกว่า 7px ⇒ ถังขยะเส้นบาง (วาดเอง) แทนอีโมจิ */}<svg aria-hidden width="11" height="13" viewBox="0 0 11 13"><path d="M1 3h9M4 3V1.5h3V3M2 3l.7 9h5.6L9 3M4.5 5.5v4.5M6.5 5.5v4.5" fill="none" stroke="currentColor" strokeWidth="1.1" /></svg>ลบรูปภาพ</span>
