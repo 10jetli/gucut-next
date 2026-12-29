@@ -822,7 +822,7 @@ export default function CoreProductReportPage() {
                 </table>
               </TableWrap>
               {ใกล้หมด && ใกล้หมด.length > 0 && (
-                <div className="flex items-center gap-3 px-5 py-[22px]">{/* ภาพ 7 ธ.ค.: แถวเลขหน้า 72 */}
+                <div className="flex items-center gap-3 px-5 pt-[20px] pb-[22px]">{/* ภาพ 7 ธ.ค.: แถวเลขหน้า 72 · v2120/z18: ปุ่มเลขหน้าห่างแถวสุดท้าย 20 */}
                   <div className="min-w-0 flex-1">
                     <PageNav ผังZORT ผังรายงาน offset={ใกล้หมดหน้า} perPage={10} total={ใกล้หมด.length} rowsOnPage={Math.min(10, ใกล้หมด.length - ใกล้หมดหน้า)} onGo={setใกล้หมดหน้า} />
                   </div>
@@ -853,10 +853,11 @@ export default function CoreProductReportPage() {
                 </select>
               </div>
               <TableWrap>
-                <table className="w-full min-w-[560px] text-[14px] text-[#3e3e3e]">
-                  <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#337ab7]">
-                    <th className="text-left pl-2 font-semibold">ล็อต</th><th className="text-left px-2 font-semibold">สินค้า</th>
-                    <th className="text-left px-2 font-semibold">วันหมดอายุ</th><th className="text-right pr-5 font-semibold">จำนวนคงเหลือ</th>
+                {/* ZORT (v2120/z18): th 4 คอลัมน์กว้างเท่ากัน 291 · สี #3e3e3e ตัวปกติ 14px สูง 44 */}
+                <table className="w-full min-w-[560px] table-fixed text-[14px] text-[#3e3e3e]">
+                  <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#3e3e3e]">
+                    <th className="w-1/4 text-left pl-2 font-normal">ล็อต</th><th className="w-1/4 text-left px-2 font-normal">สินค้า</th>
+                    <th className="w-1/4 text-left px-2 font-normal">วันหมดอายุ</th><th className="w-1/4 text-right pr-5 font-normal">จำนวนคงเหลือ</th>
                   </tr></thead>
                   <tbody><tr><td colSpan={4} className="h-[80px] text-center text-[14px] text-[#3e3e3e]"
                     title="ตารางนี้ว่างเพราะระบบเรายังไม่เก็บข้อมูลล็อต/วันหมดอายุ ไม่ได้แปลว่าตรวจแล้วไม่มี (ฝั่ง ZORT ขึ้น ไม่มีข้อมูล เช่นกัน · ภาพ 7 ธ.ค.)">ไม่มีข้อมูล <span className="text-[12px] text-amber-700">(ระบบเรายังไม่เก็บล็อต ⓘ)</span></td></tr></tbody>
