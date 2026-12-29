@@ -17,8 +17,8 @@ export default function ExportTasks() {
       </div>
       <div className="mt-[28px] bg-white shadow-[0_0_3px_rgba(0,0,0,0.06)] overflow-x-auto">{/* การ์ดบน 140 = 58+22+32+28 */}
         <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
-          <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-left [&>th]:font-medium [&>th]:text-[15px] [&>th]:pl-[8px] [&>th]:pb-[5px]">
-            <th className="w-[276px]">วันที่</th><th className="w-[367px]">ประเภท</th><th className="w-[131px]">ไฟล์</th><th className="w-[200px]">สถานะ</th><th aria-hidden />
+          <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-left [&>th]:font-normal [&>th]:font-['Kanit','Boon',sans-serif] [&>th]:text-[14px] [&>th]:pl-[8px] [&>th]:pb-[3px]">{/* 29 ธ.ค. t1 ภาพ zc1d/z115 (zmask-c1): หัวคอลัมน์ ZORT Kanit 14 ปกติ (แบบ TH ใน components/zort) · ข้อความหัวเริ่ม x238/463/850/997 ⇒ วันที่ 225 · ประเภท 387 · ไฟล์ 147 (ZORT จัดกว้างตามข้อมูลในตาราง ภาพ 28 ธ.ค. เป็น 276/367/131) */}
+            <th className="w-[225px]">วันที่</th><th className="w-[387px]">ประเภท</th><th className="w-[147px]">ไฟล์</th><th className="w-[200px]">สถานะ</th><th aria-hidden />
           </tr></thead>
           <tbody>
             <tr className="h-[48px]"><td colSpan={5} className="text-center text-[13px] text-[#868e96]" title={เหตุ}>ไม่มีรายการให้แสดง — ดูรายการ Task ที่ ZORT</td></tr>
