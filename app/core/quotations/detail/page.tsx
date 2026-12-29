@@ -108,7 +108,7 @@ function Inner() {
         party={[['ลูกค้า', d.customer ?? '']]} rows={แถวพิมพ์} money
         totals={named ? [['ส่วนลด', fmtMoney2(d.discountAmount ?? null)], ['ค่าส่ง', fmtMoney2(d.shippingAmount ?? null)], ['ภาษีมูลค่าเพิ่ม', fmtMoney2(d.vatAmount ?? null)], ['มูลค่ารวมสุทธิ', fmtMoney2(d.amount ?? null)]] : [['มูลค่ารวมสุทธิ', '—']]} />
     )}
-    <div className={`p-4 md:p-6 print:hidden ${เหมือนZORT ? 'md:pr-[39px]' : 'max-w-[860px]'}`}>{/* ภาพ ZORT dep0700/z98: การ์ดจบ x1394 (ขอบขวา 45) ของเราจบ 1409 ⇒ ขอบขวา 24→39 */}
+    <div className={`p-4 md:p-6 print:hidden ${เหมือนZORT ? '' : 'max-w-[860px]'}`}>{/* 30 ธ.ค. ภาพ ZORT v2245/z98 (zmask-c1 VH1475): การ์ดจบ x1410 เท่าขอบขวา 24 เดิม · ภาพ dep0700 เก่าจบ 1394 (น่าจะติดแถบเลื่อน 15px) ⇒ เลิก pr-39 */}
       {/* 📐 โหมดเหมือน ZORT (วัด /Quotation/Details 19 ต.ค. 2569 · ใบ QT-202506001): ลิงก์กลับ Kanit 14 · จอกว้างเต็ม */}
       <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-[1px]" : 'text-[12.5px] mb-2'}><Link href="/core/quotations" className="text-[#337ab7] hover:underline">‹ ใบเสนอราคา</Link></p>
       {/* ⚠️ ห้ามเอา number ขึ้นหัวเรื่องตอนท่อส่งผิดชั้น — มันคือจำนวนสินค้า ไม่ใช่เลขที่ใบ */}
