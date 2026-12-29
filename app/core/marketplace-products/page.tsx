@@ -456,14 +456,6 @@ export default function MarketplaceProductsPage() {
               ปิดไว้: เหตุไม่รู้(p.id) ? `${p.label}: ${เหตุไม่รู้(p.id)} — ยังไม่รู้ว่าลงขายอยู่กี่ตัว` : undefined }))}
             active={รอเลือกร้าน ? '' : tab} /* ZORT: ยังไม่เลือกร้าน = ไม่มีแท็บไหนขีดเส้น */
             onChange={goTab}
-            /* 📐 ZORT มีกล่องเลือกร้านมุมขวาของแถบ · ของเราไม่มีตัวกรองรายร้าน (ท่อกรองได้แค่รายช่องทาง) ⇒ วาดไว้แต่กดไม่ได้พร้อมเหตุ */
-            right={<select aria-label="เลือกร้าน" value={เลือกร้านแล้ว[tab] ? tab : ''}
-              onChange={(e) => setเลือกร้านแล้ว((o) => ({ ...o, [tab]: e.target.value !== '' }))}
-              title="เลือกร้านเพื่อแสดงสินค้า (ช่องทางละหนึ่งร้าน — ท่อกรองได้รายช่องทาง)"
-              className="h-[34px] w-[46px] border border-[#ced4da] rounded bg-white text-[12px] relative left-[7px]">
-              <option value="">{''}</option>
-              <option value={tab}>{PLATFORMS.find((p) => p.id === tab)?.label ?? tab}</option>
-            </select>}
           />
           ) : (
           <Tabs
@@ -496,6 +488,20 @@ export default function MarketplaceProductsPage() {
 
           {/* 📏 โหมด ZORT: หัวตาราง y269 ทับเส้นใต้แถบแท็บ (DOM 1 ธ.ค.) ⇒ ขึ้น 3px */}
           <div className={เหมือนZORT ? '-mt-[3px] relative' : ''}>
+          {/* 📐 ZORT (ภาพ ledger แถว 44): กล่องเลือกร้านอยู่แถวของตัวเองใต้แถบแท็บ ชิดซ้าย 46×40 ขอบ #adb5bd
+              แล้วหัวตารางเริ่มใต้กล่องพอดี (y309) · ของเราไม่มีตัวกรองรายร้าน (ท่อกรองได้แค่รายช่องทาง)
+              ⇒ เลือกได้แค่ช่องทางของแท็บนั้น พร้อมเหตุใน title */}
+          {เหมือนZORT && (
+            <div className="bg-white h-[40px]">
+              <select aria-label="เลือกร้าน" value={เลือกร้านแล้ว[tab] ? tab : ''}
+                onChange={(e) => setเลือกร้านแล้ว((o) => ({ ...o, [tab]: e.target.value !== '' }))}
+                title="เลือกร้านเพื่อแสดงสินค้า (ช่องทางละหนึ่งร้าน — ท่อกรองได้รายช่องทาง)"
+                className="block h-[40px] w-[46px] border border-[#adb5bd] rounded bg-white text-[12px]">
+                <option value="">{''}</option>
+                <option value={tab}>{PLATFORMS.find((p) => p.id === tab)?.label ?? tab}</option>
+              </select>
+            </div>
+          )}
           <TableWrap>
             <table className="w-full min-w-[760px]">
               <thead className="bg-white border-b border-gray-200">
