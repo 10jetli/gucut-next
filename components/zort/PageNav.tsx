@@ -14,6 +14,7 @@
  *       เหลือแค่ปุ่มก่อนหน้า/ถัดไป + เขียนตรง ๆ ว่ายังไม่รู้ว่ามีกี่หน้า
  */
 'use client'
+import { Fragment } from 'react'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 type Props = {
@@ -95,13 +96,53 @@ function pagesรายงาน(cur: number, last: number, total: number, perPa
   return out
 }
 
-export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPerPage, disabled, ผังZORT, ผังรายงาน, ไม่มีคำว่าจำนวน }: Props & { /** ZORT บางจอ (/FileUpload/list ภาพ 19 ธ.ค.) ขึ้น N รายการ | จำนวนต่อหน้า ไม่มีคำว่า จำนวน นำหน้า */ ไม่มีคำว่าจำนวน?: boolean } & { /** การ์ดตารางในจอรายงาน ZORT: บล็อกแรก 5 หน้า · ไม่มีบรรทัด จำนวน N รายการ | จำนวนต่อหน้า */ ผังรายงาน?: boolean } & { /** โหมด ZORT แบบเต็ม: เลขหน้าซ้าย (ไม่มีลูกศร) · ขวา 'จำนวน N รายการ | จำนวนต่อหน้า [ ]' (วัด /Buy/list 30 พ.ย.) — เลือกใช้ทีละจอ */ ผังZORT?: boolean }) {
+export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPerPage, disabled, ผังZORT, ผังรายงาน, ไม่มีคำว่าจำนวน, โครงZORT }: Props & { /** โครงแถบเลขหน้าแบบ ZORT ตรงตัว (DOM /Sell/list zc1f/dom21 29 ธ.ค.): ปุ่ม inline-block ขวา 4 ล่าง 4 คั่นด้วยช่องว่างจริง · ... เป็นข้อความเปล่า · ป้ายขวาหดขึ้นบรรทัดใหม่ — เลือกใช้ทีละจอ */ โครงZORT?: boolean } & { /** ZORT บางจอ (/FileUpload/list ภาพ 19 ธ.ค.) ขึ้น N รายการ | จำนวนต่อหน้า ไม่มีคำว่า จำนวน นำหน้า */ ไม่มีคำว่าจำนวน?: boolean } & { /** การ์ดตารางในจอรายงาน ZORT: บล็อกแรก 5 หน้า · ไม่มีบรรทัด จำนวน N รายการ | จำนวนต่อหน้า */ ผังรายงาน?: boolean } & { /** โหมด ZORT แบบเต็ม: เลขหน้าซ้าย (ไม่มีลูกศร) · ขวา 'จำนวน N รายการ | จำนวนต่อหน้า [ ]' (วัด /Buy/list 30 พ.ย.) — เลือกใช้ทีละจอ */ ผังZORT?: boolean }) {
   const cur = Math.floor(offset / perPage) + 1
   const รู้จำนวนทั้งชุด = typeof total === 'number'
   const last = รู้จำนวนทั้งชุด ? Math.max(1, Math.ceil((total as number) / perPage)) : null
   /* ไม่รู้ total ⇒ เดาไม่ได้ว่าหน้านี้เป็นหน้าสุดท้ายไหม
      ใช้หลักฐานที่มี: ได้แถวเต็มหน้า = น่าจะยังมีต่อ · ไม่เต็ม = จบแล้ว */
   const มีหน้าถัดไป = รู้จำนวนทั้งชุด ? cur < (last as number) : rowsOnPage >= perPage
+
+  /* 📏 29 ธ.ค. DOM ZORT /Sell/list (zc1f/dom21): กล่องเลขหน้า block nowrap ฟอนต์ 16 · ปุ่ม b/a inline-block
+        margin 0 4 4 0 · padding 4 8 (หน้าปัจจุบันก็ 8) · ระหว่างปุ่มมีช่องว่างจริง ⇒ ระยะปุ่ม = กว้าง+4+ช่องว่าง
+        "..." เป็นข้อความเปล่าคั่นด้วยช่องว่าง (ไม่ใช่ปุ่ม) · กล่องขวา span 'จำนวน N รายการ |' + label + select (ห่างซ้าย 5)
+        กล่องเลขหน้าไม่หด ⇒ เลขหน้ายาว ป้ายขวาหดขึ้นบรรทัดใหม่ ('จำนวนต่อหน้า [ ]' ลงบรรทัดสอง) */
+  if (เหมือนZORT && ผังZORT && โครงZORT && !ผังรายงาน) {
+    const IB = 'inline-block mr-[4px] mb-[4px]'
+    const HERE8 = `${BTN} bg-[#dee2e6] border-[#adb5bd] text-[#3e3e3e] disabled:!opacity-100`
+    return (
+      <div className="flex w-full items-start">
+        <div className="shrink-0">
+          <div className="overflow-hidden whitespace-nowrap text-[16px]">
+            {/* "..." ของ ZORT ติดปุ่มทั้งสองข้าง ไม่มีช่องว่าง (ระยะปุ่มข้าม ... = 101 = กว้าง 53 + ขวา 4 + ข้อความ 44) */}
+            {last !== null && total !== 0 && pagesZORT(cur, last).map((p, i, all) => (
+              p === '…'
+                ? <Fragment key={`gap${i}`}>...</Fragment>
+                : <Fragment key={p}><button type="button" className={`${p === cur ? HERE8 : PLAIN} ${IB}`} aria-current={p === cur ? 'page' : undefined}
+                    disabled={disabled || p === cur} onClick={() => onGo((p - 1) * perPage)}>{p}</button>{all[i + 1] === '…' ? null : ' '}</Fragment>
+            ))}
+            {last === null && <>
+              <button type="button" className={`${PLAIN} ${IB}`} disabled={disabled || cur === 1} onClick={() => onGo(Math.max(0, offset - perPage))} aria-label="หน้าก่อนหน้า">‹</button>{' '}
+              <button type="button" className={`${HERE8} ${IB}`} disabled aria-current="page">{cur.toLocaleString('th-TH')}</button>{' '}
+              <button type="button" className={`${PLAIN} ${IB}`} disabled={disabled || !มีหน้าถัดไป} onClick={() => onGo(offset + perPage)} aria-label="หน้าถัดไป">›</button>
+            </>}
+          </div>
+        </div>
+        <div className="min-w-0 font-['Kanit','Boon',sans-serif] text-[14px] font-light text-[#868e96]">
+          <span>{ไม่มีคำว่าจำนวน ? '' : 'จำนวน '}{รู้จำนวนทั้งชุด ? (total as number).toLocaleString('th-TH') : '—'} รายการ |</span>{' '}
+          <span className="inline-block whitespace-nowrap">จำนวนต่อหน้า
+            {onPerPage && (
+              <select value={perPage} disabled={disabled} aria-label="จำนวนต่อหน้า" onChange={(e) => onPerPage(Number(e.target.value))}
+                className="ml-[5px] font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white">
+                {PAGE_CHOICES.map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            )}
+          </span>
+        </div>
+      </div>
+    )
+  }
 
   if (เหมือนZORT && ผังZORT) return (
     <div className="flex w-full items-center justify-between gap-3">

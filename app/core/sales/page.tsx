@@ -1867,7 +1867,7 @@ export default function CoreSalesPage() {
                 ขวา 'จำนวน 2,328 รายการ | จำนวนต่อหน้า [20]' · ใช้ผังเดียวกับ /Buy/list (PageNav ผังZORT) */}
           {เหมือนZORT && data.total > 0 && (
             <div className="mt-[20px]">
-              <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={rows.length}
+              <PageNav ผังZORT โครงZORT offset={offset} perPage={perPage} rowsOnPage={rows.length}
                 total={typeof data.total === 'number' ? data.total : null}
                 disabled={loading} onGo={(off) => load(off)}
                 onPerPage={(n) => { setPerPage(n); load(0, { size: n }) }} />
