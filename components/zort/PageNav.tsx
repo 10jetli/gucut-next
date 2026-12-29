@@ -121,7 +121,7 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
           <button type="button" className={PLAIN} disabled={disabled || !มีหน้าถัดไป} onClick={() => onGo(offset + perPage)} aria-label="หน้าถัดไป">›</button>
         </>}
       </div>
-      {!ผังรายงาน && <span className="flex items-center gap-2 font-['Kanit','Boon',sans-serif] text-[14px] font-light text-[#868e96]">{/* ZORT: Kanit 14/300 (DOM /ZDocument/list 1 ธ.ค.) */}
+      {!ผังรายงาน && <span className="flex shrink-0 whitespace-nowrap items-center gap-2 font-['Kanit','Boon',sans-serif] text-[14px] font-light text-[#868e96]">{/* ZORT: Kanit 14/300 (DOM /ZDocument/list 1 ธ.ค.) */}
         {ไม่มีคำว่าจำนวน ? '' : 'จำนวน '}{รู้จำนวนทั้งชุด ? (total as number).toLocaleString('th-TH') : '—'} รายการ | จำนวนต่อหน้า
         {onPerPage && (
           <select value={perPage} disabled={disabled} aria-label="จำนวนต่อหน้า" onChange={(e) => onPerPage(Number(e.target.value))}

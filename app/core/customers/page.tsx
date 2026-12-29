@@ -653,7 +653,7 @@ export default function CoreContactsPage() {
               </div>}
             </TableWrap>
             {เหมือนZORT && (
-              <div className="mt-[20px]">
+              <div className="mt-[14px]">{/* 29 ธ.ค. zc1e/z37: แถวสุดท้าย→เลขหน้า ZORT ห่าง 45 ของเรา 54 */}
                 <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={rows.length}
                   total={typeof data.total === 'number' ? data.total : null}
                   disabled={loading} onGo={(off) => load(off)}
@@ -678,7 +678,7 @@ export default function CoreContactsPage() {
           })()}
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) */}
-          <div className={`mt-3 flex items-center gap-2 ${เหมือนZORT ? 'mb-[14px]' : ''}`}>{/* 29 ธ.ค. zc1b/z37: Copyright ZORT y1293 ของเรา 1279 */}
+          <div className={`flex items-center gap-2 ${เหมือนZORT ? 'mt-[24px] mb-[8px]' /* zc1e/z37: เลขหน้า→ปุ่มส่งออก ZORT ห่าง 25 */ : 'mt-3'}`}>{/* 29 ธ.ค. zc1b/z37: Copyright ZORT y1293 ของเรา 1279 */}
             {/* 📤 **ส่งออกได้เมื่อไหร่ — และทำไมบางทีกดไม่ได้**
                 ท่อมีตาข่ายกันไล่ดึงทั้งฐาน: เดินลึกเกินแถวที่ 500 โดยไม่ค้นหา ⇒ ตอบ `needQuery`
                 ⇒ ชุดที่ใหญ่กว่า 500 แถวและไม่ได้ค้นอะไรเลย **ไล่ให้ครบไม่ได้จริง ๆ**
