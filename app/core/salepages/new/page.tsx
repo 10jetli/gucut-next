@@ -141,12 +141,12 @@ export default function SalePageCreate() {
         </div>
         <div className="mt-[24px] h-[245px] bg-[#eff2f9]" />
         <div className="mt-[62px] h-[20px] bg-[#f8f8f8]" />
-        {/* CEO ใบ 1207-055216: โลโก้ร้าน = ข้อมูลบัญชีร้าน (แบบชื่อบริษัทแถบบน) ⇒ data-zone เฉพาะกรอบโลโก้ · กรอบ 60×60 ตำแหน่งตรงภาพ ZORT (x1020 · ชื่อบริษัท x1100) */}
-        <div className="flex items-start gap-5 mt-[29px]">
-          <span data-zone="โลโก้ร้าน — ข้อมูลบัญชีร้าน (CEO ใบ 1207-055216)" className="w-[60px] h-[60px] shrink-0 rounded bg-[#e9ecef] grid place-items-center text-[16px] font-bold text-[#4165ed]">ST</span>
+        {/* CEO ใบ 1207-055216: โลโก้ร้าน = ข้อมูลบัญชีร้าน (แบบชื่อบริษัทแถบบน) ⇒ data-zone เฉพาะกรอบโลโก้ · กรอบ 64×64 ตำแหน่งตรงภาพ ZORT (x1020 y512 · ชื่อบริษัท x1100 ⇒ ห่าง 16) · 29 ธ.ค. วัด3 zc1h/z42: กล่องโลโก้ ZORT 64×64 (เดิมเรา 60) · Buy Now ขยับขึ้น 4 คงตำแหน่งเดิม */}
+        <div className="flex items-start gap-4 mt-[29px]">
+          <span data-zone="โลโก้ร้าน — ข้อมูลบัญชีร้าน (CEO ใบ 1207-055216)" className="w-[64px] h-[64px] shrink-0 rounded bg-[#e9ecef] grid place-items-center text-[16px] font-bold text-[#4165ed]">ST</span>
           <span className="text-[16px] leading-[24px] font-medium text-[#3b4fc4] mt-0">{บริษัท ? ย่อนิติบุคคล(บริษัท) : ''}</span>
         </div>
-        <div className="mt-[35px] h-[48px] rounded-[6px] bg-[#3821C6] text-white text-[18px] font-semibold grid place-items-center">Buy Now</div>
+        <div className="mt-[31px] h-[48px] rounded-[6px] bg-[#3821C6] text-white text-[18px] font-semibold grid place-items-center">Buy Now</div>
       </aside>
     </div>
   )
