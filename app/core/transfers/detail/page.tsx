@@ -5,7 +5,7 @@
 // ⚠️ สามสถานะบรรทัดสินค้า: null = ZORT ไม่ส่งช่องบรรทัดมา · [] = ใบนี้ไม่มีของ — คนละคำ
 import ZortChatCard from '@/components/zort/ZortChatCard'
 import ZortCardTitle, { ลายในวง } from '@/components/zort/ZortCardTitle'
-import { useSkuImages, pickImage } from '@/lib/sku-images'
+import { useSkuImages, pickImage, type SkuImageFields } from '@/lib/sku-images'
 import AttachLinkOff from '@/components/zort/AttachLinkOff'
 import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
 import PrintSheet, { PrintBlocked } from '@/components/zort/PrintSheet'
@@ -59,6 +59,19 @@ function Inner() {
      ⚠️ ดึงชื่อไม่ได้ = โชว์รหัสดิบ **แต่ต้องบอกว่านี่คือรหัส** ไม่ใช่ปล่อยให้อ่านเป็นชื่อ */
   const [names, setNames] = useState<Record<string, string>>({})
   const [whErr, setWhErr] = useState(false)
+  /* 🖼️ รูปสินค้าในแถว — แผนที่ sku-images.json ไม่มีทุก SKU (เช่น Bar NW 18) ⇒ ถามแถวสต็อกของ SKU นั้น (imageFile ย่อในถังเรา เส้นเดียวกับจอสินค้า)
+     ZORT วางรูปข้างชื่อสินค้า (ภาพ z2812b/z114 28 ธ.ค.) · ถามไม่ได้/ไม่มีรูป = ไม่วาดรูป (ไม่ใส่รูปอื่นแทน) */
+  const [รูปสต็อก, setรูปสต็อก] = useState<Record<string, SkuImageFields>>({})
+  useEffect(() => {
+    const skus = Array.from(new Set((d?.lines ?? []).map((l) => String(l.sku ?? '').trim()).filter(Boolean))).filter((s) => !imgOf(s)).slice(0, 30)
+    if (!skus.length) return
+    let alive = true
+    Promise.all(skus.map((s) => fetch(`/api/web/core?list=stock&q=${encodeURIComponent(s)}&limit=20`).then((r) => r.json()).catch(() => null)
+      .then((j) => { const rows: (SkuImageFields & { sku?: string })[] = Array.isArray(j?.rows) ? j.rows : []; return [s, rows.find((r) => r.sku === s) ?? null] as const })))
+      .then((คู่) => { if (alive) setรูปสต็อก(Object.fromEntries(คู่.filter(([, r]) => r).map(([s, r]) => [s, r as SkuImageFields]))) })
+    return () => { alive = false }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d])
 
   const load = useCallback(async () => {
     if (!id) { setError('ไม่ได้ระบุใบ (ต้องเปิดจากจอรายการโอน)'); setLoading(false); return }
@@ -105,9 +118,9 @@ function Inner() {
         party={([['จาก', d.from], ['ไป', d.to]] as const).map(([k, c]) => { const r = String(c ?? '').trim(); return [k, r ? (names[r] ? `${names[r]} (${r})` : r) : ''] as [string, string] })} money={false} note={d.note ?? null}
         rows={d.lines.map((l) => ({ sku: l.sku ?? null, name: l.name ?? null, unit: l.unit ?? null, qty: typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH') : '—' }))} />
     )}
-    <div className={`p-4 md:p-6 print:hidden ${เหมือนZORT ? '' : 'max-w-[860px]'}`}>
+    <div className={`p-4 md:p-6 print:hidden ${เหมือนZORT ? 'md:!pr-[39px]' : 'max-w-[860px]'}`}>{/* ภาพ z2812b/z114 28 ธ.ค.: การ์ด ZORT จบที่ x1395 ของเรา x1410 */}
       {/* 📐 โหมดเหมือน ZORT (วัดเทียบ /Warehouse/TransferDetails 19 ต.ค. 2569 · TF-202610025): ลิงก์กลับ Kanit 14 · จอกว้างเต็ม */}
-      <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-1" : 'text-[12.5px] mb-2'}><Link href="/core/transfers" className="text-[#337ab7] hover:underline">‹ รายการโอนสินค้า</Link></p>
+      <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] pt-px mb-[1px]" : 'text-[12.5px] mb-2'}><Link href="/core/transfers" className="text-[#337ab7] hover:underline"><span className={เหมือนZORT ? 'mr-[5px]' : ''}>‹</span> รายการโอนสินค้า</Link>{/* ภาพ z2812b/z114: ลิงก์กลับ y86 ตัวหนังสือเริ่ม x244 · หัวจอ y105 */}</p>
       {/* หัวจอตาม ZORT: "รายละเอียดรายการโอนสินค้า" · เลขที่ใบอยู่ในช่อง "รายการ" ข้างล่าง (อ่านจอจริง 16 ต.ค. 2569) */}
       <PageHead title="รายละเอียดรายการโอนสินค้า"
         summary={เหมือนZORT
@@ -122,7 +135,7 @@ function Inner() {
       {/* 🧰 แถบปุ่มแบบ ZORT /Warehouse/TransferDetails (อ่านปุ่ม+เมนูจาก HTML 16 ต.ค. 2569 · ไม่ได้กด)
           คำสั่ง ▾ (คัดลอก · เพิ่ม Tag · แก้ไข · ยกเลิกรายการ) · พิมพ์เอกสาร — ทุกข้อต้องเขียนกลับ ZORT หรือยังไม่มีหน้าพิมพ์ ⇒ สีเทาพร้อมเหตุ */}
       {d && !wrongLevel && (
-        <div className={`flex flex-wrap items-center gap-2 mb-4 ${เหมือนZORT ? 'mt-[25px]' : ''}`} /* 📐 โหมดเหมือน ZORT: แถบปุ่มที่ y=194 เท่า ZORT (วัด DOM 19 ต.ค. 2569 · margin ยุบรวมกับ mb หัวจอ ⇒ ใส่ระยะเต็ม) */>
+        <div className={`flex flex-wrap items-center gap-2 mb-4 ${เหมือนZORT ? 'mt-[27px] [&>span:first-child>button]:!pr-[9px]' : ''}`} /* 📐 โหมดเหมือน ZORT: แถบปุ่มที่ y=194 เท่า ZORT (วัด DOM 19 ต.ค. 2569 · margin ยุบรวมกับ mb หัวจอ ⇒ ใส่ระยะเต็ม) */>
           <RowMenu label="คำสั่ง" แถวคั่น กว้าง={160} items={([
             ['คัดลอก', 'ยังทำไม่ได้ — สร้างใบโอนใหม่จากใบนี้ยังไม่มี'],
             ['เพิ่ม Tag', 'ยังทำไม่ได้ — ต้องเขียนกลับ ZORT'],
@@ -133,9 +146,10 @@ function Inner() {
             ? { label, onClick: () => { window.location.href = `/core/transfers/edit?id=${encodeURIComponent(id)}` } }
             : { label, disabled })} />
           {/* 📏 โหมดเหมือน ZORT: ปุ่มขนาดเดียวกับ คำสั่ง (DOM 20 ต.ค. 2569: สูง 39 Kanit 14 ช่องใน 8/12 ขอบ 0.8 #adb5bd) แต่ตัวจาง = กดไม่ได้ */}
+          {/* ภาพ z2812b/z114 28 ธ.ค.: ปุ่ม คำสั่ง x230–299 · พิมพ์เอกสาร x308–423 */}
           {/* 🖨 CEO ใบ 1208-004802: พิมพ์ใบโอนจากข้อมูลที่จออ่านแล้ว (PrintSheet · ไม่มีราคา) */}
           {d && !wrongLevel && Array.isArray(d.lines)
-            ? <button type="button" onClick={() => window.print()} title="พิมพ์ใบโอนสินค้าจากข้อมูลที่จออ่านมา" className={DETAIL_BTN}>🖨 พิมพ์เอกสาร</button>
+            ? <button type="button" onClick={() => window.print()} title="พิมพ์ใบโอนสินค้าจากข้อมูลที่จออ่านมา" className={`${DETAIL_BTN} ${เหมือนZORT ? '!pl-[10px] !pr-[13px]' : ''}`}><span className={เหมือนZORT ? '-mr-[1px]' : ''}>🖨</span> พิมพ์เอกสาร</button>
             : <span title="พิมพ์ไม่ได้ — ยังอ่านใบ/บรรทัดสินค้าไม่สำเร็จ (ไม่รู้ ≠ ไม่มีสินค้า)" className={DETAIL_BTN_OFF}>🖨 พิมพ์เอกสาร</span>}
           <span title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
             className={DETAIL_BTN_OFF}>ดูกิจกรรมของรายการ</span>
@@ -270,7 +284,7 @@ function Inner() {
           {/* 📐 โหมดเหมือน ZORT: หัวการ์ด "สินค้า" Kanit 20 เหนือตาราง */}
           <กล่องสินค้า>
           {เหมือนZORT && (
-            <div className="flex items-center gap-3 mb-3">
+            <div className="flex items-center gap-3 mb-[11px]">{/* ภาพ z2812b/z114: หัวตาราง ZORT y661 ของเรา 662 */}
               <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ลายในวง><ไอคอนZ k="📦" size={17} color="#4165ed" /></ลายในวง></span>
               <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">สินค้า</h2>
             </div>
@@ -285,9 +299,9 @@ function Inner() {
           ) : (
             <TableWrap>
               <table className="w-full min-w-[480px]">
-                <thead className="bg-white border-b border-gray-200">
+                <thead className={`bg-white ${เหมือนZORT ? '' : 'border-b border-gray-200'}`}>{/* ZORT หัวตารางสูง 44 ไม่มีเส้นใต้ (ภาพ z2812b/z114) */}
                   {/* 📐 ผัง ZORT `/Warehouse/TransferDetails` (อ่าน 16 ต.ค. 2569): # · รหัสสินค้า · ชื่อสินค้า · จำนวน + บรรทัด จำนวนทั้งหมด */}
-                  <tr><th className={เหมือนZORT ? `${TH_NO} w-[50px] !px-[5px] !text-center` : TH}>#</th>{/* ภาพคู่ 06:21: # กึ่งกลาง x35 · รหัสเริ่ม x68 ⇒ กว้าง 50 */}<th className={TH}>รหัสสินค้า</th><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right`}>จำนวน</th></tr>
+                  <tr><th className={เหมือนZORT ? `${TH_NO} w-[43px] !px-[5px] !text-center` : TH}>#</th>{/* ภาพคู่ 06:21: # กึ่งกลาง x35 · รหัสเริ่ม x68 ⇒ กว้าง 50 */}<th className={TH}>รหัสสินค้า</th><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right`}>จำนวน</th></tr>
                 </thead>
                 <tbody>
                   {d.lines.map((l, i) => (
@@ -295,10 +309,10 @@ function Inner() {
                       <td className={เหมือนZORT ? TD_NO : `${TD} text-gray-400`}>{i + 1}</td>
                       <td className={เหมือนZORT ? TD : `${TD} font-mono text-[12.5px]`}>{เหมือนZORT && l.sku ? <Link href={`/core/stock/${encodeURIComponent(l.sku)}`} className="text-[#337ab7] hover:underline">{l.sku}</Link> : (l.sku || '—')}</td>
                       <td className={TD}>
-                        <span className="flex items-center gap-2.5">
-                          {l.sku && pickImage(imgOf(l.sku), null, 128, false) && (
+                        <span className={`flex gap-2.5 ${เหมือนZORT ? 'items-start' : 'items-center'}`}>{/* ภาพ z2812b/z114: ZORT ชื่อชิดบนระดับเดียวกับช่องอื่น · รูป 50 ลงจากขอบแถว 7 · แถวสูง 86 */}
+                          {l.sku && pickImage(imgOf(l.sku), รูปสต็อก[l.sku] ?? null, 128, false) && (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={pickImage(imgOf(l.sku), null, 128, false) as string} alt="" loading="lazy" className="w-12 h-12 border border-gray-200 object-cover bg-white shrink-0" />
+                            <img src={pickImage(imgOf(l.sku), รูปสต็อก[l.sku] ?? null, 128, false) as string} alt="" loading="lazy" className={`${เหมือนZORT ? 'w-[50px] h-[50px] -mt-[2px] mb-[8px]' : 'w-12 h-12'} border border-gray-200 object-cover bg-white shrink-0`} />
                           )}
                           <span>{เหมือนZORT && l.sku && l.name ? <Link href={`/core/stock/${encodeURIComponent(l.sku)}`} className="text-[#337ab7] hover:underline">{l.name}</Link> : (l.name || '—')}</span>{/* ZORT: ชื่อสินค้าเป็นลิงก์ฟ้า */}
                         </span>
@@ -314,14 +328,14 @@ function Inner() {
                 const รวม = d.lines.reduce((a, l) => a + (typeof l.qty === 'number' ? l.qty : 0), 0)
                 /* 📐 โหมด ZORT (ภาพ /Warehouse/TransferDetails 5 ธ.ค.): ใต้ตาราง หมายเหตุ (ซ้าย) · จำนวนทั้งหมด ตัว 16 (ขวา) */
                 if (เหมือนZORT) return (
-                  <div className="flex items-start justify-between px-1 pt-5 mt-[14px] border-t border-[#e9ecef] font-['Boon',sans-serif]">
+                  <div className="flex items-start justify-between pt-5 mt-[14px] border-t border-[#e9ecef] font-['Boon',sans-serif]">{/* ภาพ z2812b/z114: หมายเหตุ ZORT ชิดซ้ายตาราง x250 · เลขรวมจบ x1361 */}
                     {/* 6 ธ.ค. ภาพ ZORT: หมายเหตุ 14 เทา · ค่าหมายเหตุ 16 เทา · จำนวนทั้งหมด 16 เริ่ม x≈1017 */}
                     <div><p className="text-[14px] text-[#868e96]">หมายเหตุ</p>{typeof d.note !== 'string'
                       ? <p className="text-[16px] text-gray-400" title="ท่อไม่ได้ส่งหมายเหตุของใบนี้ — ไม่รู้ (ไม่ใช่ว่าไม่มี)">—</p>
                       : d.note.trim() === ''
                         ? <p className="text-[14px] text-[#868e96] min-h-[21px]" title="ใบนี้ไม่มีหมายเหตุใน ZORT" />
                         : <p className="text-[14px] text-[#868e96] whitespace-pre-wrap">{d.note}</p>}</div>
-                    <div className="flex items-center gap-6 xl:gap-[270px] mr-1 text-[#3e3e3e]"><span className="text-[16px]">จำนวนทั้งหมด</span>
+                    <div className="flex items-center gap-6 xl:gap-[270px] mr-[12px] text-[#3e3e3e]"><span className="text-[16px]">จำนวนทั้งหมด</span>
                       <span className="text-[16px] tabular-nums">{รวม.toLocaleString('th-TH')}{ไม่รู้ > 0 && <span className="block text-[11.5px] text-amber-800">(ไม่รวม {ไม่รู้} บรรทัดที่ไม่รู้จำนวน)</span>}</span></div>
                   </div>
                 )
@@ -339,16 +353,16 @@ function Inner() {
           {/* 📐 โหมด ZORT: การ์ด "การโอนสินค้า" (ป้ายสถานะ · แถบเทาวันที่ + ปุ่มพิมพ์ปิด) → การ์ดพูดคุย */}
           {เหมือนZORT && (
             <>
-              <section className="bg-white rounded-[6px] px-[50px] pt-5 pb-[19px] mb-[30px]">{/* 6 ธ.ค. ขอบภาพ ZORT: สูง 176 · เนื้อในเยื้อง 50 ทั้งสองข้าง (ภาพ 22:00) */}
+              <section className="bg-white rounded-[6px] px-[50px] pt-5 pb-[20px] mb-[30px]">{/* 6 ธ.ค. ขอบภาพ ZORT: สูง 176 · เนื้อในเยื้อง 50 ทั้งสองข้าง (ภาพ 22:00) */}
                 <span className="block relative -top-[6px]"><ZortCardTitle รูป="⇄" วงเล็ก>การโอนสินค้า</ZortCardTitle></span>{/* ภาพคู่ 03:38: หัวการ์ด ZORT สูงกว่า 6 (ป้ายสถานะคงที่) */}
                 {/* ตรวจ 22:33 P3: สำเร็จ=เขียว · ยกเลิก=แดง · ไม่มีสถานะ=เทา · อื่น=ส้ม */}
-                <span className={`inline-block mt-4 rounded-[24px] px-3 py-0.5 text-[14px] ${PILL_ZORT_CLASS(d.status === 'Success' ? 'green' : !d.status ? 'gray' : /void|cancel/i.test(d.status) ? 'red' : 'orange')}`}>{zortWord(TRANSFER_STATUS, d.status).text || '—'}</span>
-                <div className="flex items-center justify-between mt-[10px] h-[52px] pl-2 pr-2 bg-[#e9ecef] rounded text-[14px] text-[#3e3e3e]">
-                  <span className="font-semibold">{d.date ? thaiDate(d.date, 'เต็ม') : '—'} <svg aria-hidden width="8" height="5" viewBox="0 0 8 5" className="inline-block align-middle" fill="none" stroke="#3e3e3e" strokeWidth="1.3"><path d="M1 1l3 3 3-3" /></svg></span>{/* ZORT: "4 ธันวาคม 2569 ˅" */}
-                  <button type="button" disabled title="พิมพ์ใบโอนรายครั้ง — ยังไม่มีในจอนี้" className="h-[26px] px-[10px] border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">พิมพ์</button>
+                <span className={`inline-block mt-[14px] rounded-[24px] px-3 py-0.5 text-[14px] ${PILL_ZORT_CLASS(d.status === 'Success' ? 'green' : !d.status ? 'gray' : /void|cancel/i.test(d.status) ? 'red' : 'orange')}`}>{zortWord(TRANSFER_STATUS, d.status).text || '—'}</span>
+                <div className="flex items-center justify-between mt-[11px] h-[52px] pl-2 pr-2 bg-[#e9ecef] rounded text-[14px] text-[#3e3e3e]">{/* ภาพ z2812b/z114: แถบเทา y1020–1072 · วันที่ลงจากกึ่งกลาง 5 · ปุ่มพิมพ์สูง 27 */}
+                  <span className="font-semibold relative top-[5px]">{d.date ? thaiDate(d.date, 'เต็ม') : '—'} <svg aria-hidden width="8" height="5" viewBox="0 0 8 5" className="inline-block align-middle" fill="none" stroke="#3e3e3e" strokeWidth="1.3"><path d="M1 1l3 3 3-3" /></svg></span>{/* ZORT: "4 ธันวาคม 2569 ˅" */}
+                  <button type="button" disabled title="พิมพ์ใบโอนรายครั้ง — ยังไม่มีในจอนี้" className="h-[27px] px-[10px] border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">พิมพ์</button>
                 </div>
               </section>
-              <ZortChatCard ห่างบน={90} ห่างล่าง={22} หัวลง={3} เส้นถึงช่อง={21} /><div className="h-[16px]" aria-hidden />{/* ภาพ ZORT 9 ธ.ค. 01:4x: หัวลง 3 · เส้นคั่นลง 10 · ช่องพิมพ์ลง 3 */}{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดพูดคุยสูง 240 · ท้ายเว็บห่าง 163 */}{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 */}
+              <div className="[&>section]:!pb-[15px]"><ZortChatCard ห่างบน={90} ห่างล่าง={23} หัวลง={3} เส้นถึงช่อง={20} /></div><div className="h-[19px]" aria-hidden />{/* ภาพ z2812b/z114: เส้นคั่น y1302 · ช่องพิมพ์ y1323 · การ์ดพูดคุยจบ y1422 (เดิม 1425) */}{/* ภาพ ZORT 9 ธ.ค. 01:4x: หัวลง 3 · เส้นคั่นลง 10 · ช่องพิมพ์ลง 3 */}{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดพูดคุยสูง 240 · ท้ายเว็บห่าง 163 */}{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 */}
             </>
           )}
         </>
@@ -360,7 +374,8 @@ function Inner() {
 
 /** 📐 โหมดเหมือน ZORT: ส่วน "สินค้า" อยู่ในกล่องขาวแบบกล่องข้อมูล (ภาพ /Warehouse/TransferDetails 20 ต.ค. 2569) · โหมดเดิมไม่ห่อ */
 function กล่องสินค้า({ children }: { children: React.ReactNode }) {
-  return เหมือนZORT ? <section className="bg-white rounded-[6px] p-5 pb-[32px] mb-[30px]">{children}</section> : <>{children}</>
+  /* ภาพ z2812b/z114 28 ธ.ค.: ตารางสินค้าอยู่ในการ์ดขาวเดียวกัน ไม่มีเงากล่องตาราง */
+  return เหมือนZORT ? <section className="bg-white rounded-[6px] p-5 pb-[32px] mb-[30px] [&_.zort-table]:!shadow-none">{children}</section> : <>{children}</>
 }
 
 export default function TransferDetailPage() {
