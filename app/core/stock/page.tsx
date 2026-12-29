@@ -607,7 +607,7 @@ function CoreStockInner() {
                   /* โหมดเหมือน ZORT: ตอนไม่กรองอะไร หัวจอใช้ยอดของ ZORT เอง (ฝั่งท่อยืนยัน 29 พ.ย. 2569: zortTotal รวมสินค้าไม่มีรหัส
                      ซึ่งตารางเรายังไม่มีแถว ⇒ บอกไว้ใน title และหลังปุ่ม ⓘ) */
                   ? เหมือนZORT && typeof data.zortTotal === 'number' && !category && !q.trim() && tab === 'all' && kind === 'all'
-                    ? <span title={`ยอดของ ZORT · ตารางแสดง ${data.total.toLocaleString('th-TH')} รายการที่มีรหัส`}>จำนวน {data.zortTotal.toLocaleString('th-TH')} รายการ
+                    ? <span title={`ยอดของ ZORT · ตารางแสดง ${data.total.toLocaleString('th-TH')} รายการที่มีรหัส`}>{/* ข้อความนับอยู่ในกล่องของตัวเอง (ไม่ปนกับหมายเหตุซ่อน) — แบบ ZORT ที่ "จำนวน N รายการ" เป็นข้อความเดี่ยว (วัดแถว 30 v0145) */}<span>จำนวน {data.zortTotal.toLocaleString('th-TH')} รายการ</span>
                         <span className="zort-note-inline text-gray-400 text-[13px]"> (ตารางมี {data.total.toLocaleString('th-TH')} ที่มีรหัส)</span></span>
                     : <>จำนวน {data.total.toLocaleString('th-TH')} รายการ</>
                   : <>จำนวน {inTab.toLocaleString('th-TH')} รายการ{' '}
@@ -664,11 +664,11 @@ function CoreStockInner() {
               {/* 🔗 สองลิงก์บนบรรทัดสรุปแบบ ZORT — "จำนวน N รายการ | จัดการรูปภาพสินค้า | ปรับต้นทุนสินค้า"
                   (อ่านข้อความหัวจอ /Product/list จริง 17 ต.ค. 2569 · 16 ต.ค. เราย้ายลงใต้ตารางเพราะอ่านแค่ #tabledesc ⇒ พลาดสองลิงก์ที่อยู่ข้างกัน)
                   จัดการรูปภาพ: เรายังไม่มีหน้าอัปหลายรหัส ⇒ พาไปคำอธิบายใต้ตาราง ไม่พาไปหน้าหลอก */}
-              <span className="font-light">{' | '}</span>
+              {' '}<span className="font-light">|</span>{' '}
               {เหมือนZORT
                 ? <Link href="/core/stock/images" className="text-[#337ab7] hover:underline">จัดการรูปภาพสินค้า</Link>
                 : <a href="#product-image-note" className="text-[#337ab7] hover:underline">จัดการรูปภาพสินค้า</a>}
-              <span className="font-light">{' | '}</span>
+              {' '}<span className="font-light">|</span>{' '}
               <Link href="/core/stock/cost" className="text-[#337ab7] hover:underline">ปรับต้นทุนสินค้า</Link>
               {/* 🔴 มีของแต่ไม่มีรหัส = **สต็อกที่ระบบเราตามไม่ได้เลย** ต้องเห็นชัด ไม่ใช่ในวงเล็บสีเทา */}
               {Number(data.noSkuWithStock) > 0 && (
@@ -723,7 +723,10 @@ function CoreStockInner() {
         zortPlaceholder="ค้นหา" /* คำในช่องของ ZORT (REA 20 ต.ค. 2569) */
         /* ผัง ZORT ข้างช่องค้นมีแค่ลิงก์ "ค้นหาขั้นสูง" (ลิงก์ "ค้นหา ·" ของเราเอาออก 16 ต.ค. 2569 — กด Enter ในช่องค้นแทน) */
         advanced={Array.isArray(data?.advancedFiltersSupported)
-          ? <LinkText onClick={() => setAdvOpen((v) => !v)}>{advOpen ? 'ปิดค้นหาขั้นสูง' : 'ค้นหาขั้นสูง'}</LinkText>
+          ? (เหมือนZORT
+            /* โหมด ZORT: ลิงก์ ค้นหาขั้นสูง ของ ZORT เป็น Kanit สี #337ab7 (ภาพ r2112 x447–503) — ทำในหน้านี้ ไม่แตะ LinkText กลาง */
+            ? <button type="button" onClick={() => setAdvOpen((v) => !v)} className="ml-1 font-['Kanit',sans-serif] text-[12px] text-[#337ab7] hover:underline">{advOpen ? 'ปิดค้นหาขั้นสูง' : 'ค้นหาขั้นสูง'}</button>
+            : <LinkText onClick={() => setAdvOpen((v) => !v)}>{advOpen ? 'ปิดค้นหาขั้นสูง' : 'ค้นหาขั้นสูง'}</LinkText>)
           : undefined}
         /* โหมดเหมือน ZORT: ZORT ไม่มีดรอปดาวน์เรียงตรงนี้ ⇒ อยู่ใน ค้นหาขั้นสูง */
         right={เหมือนZORT && !advOpen ? undefined :
@@ -884,16 +887,17 @@ function CoreStockInner() {
                 🔴 เดิมชี้ /core/channels (เขียนไว้ก่อนมีจอ /core/marketplace) ⇒ ชื่อเดียวกับเมนูซ้ายแต่พาไปคนละหน้า
                 ⇒ ปลายทางต้องตรงกับเมนูที่ใช้ชื่อเดียวกัน (lib/nav-config.ts) */}
             <Link href="/core/marketplace"
-              className={เหมือนZORT ? "inline-flex items-center h-[26px] px-[8px] font-['Kanit',sans-serif] text-[13px] font-normal text-[#3e3e3e] bg-white border border-[#ced4da] rounded-[4px] hover:bg-gray-50" : 'text-[12.5px] text-gray-700 bg-white border border-gray-300 rounded px-2.5 py-1 hover:bg-gray-50'}>
+              /* โหมด ZORT: ปุ่มกว้างคงที่ 144 เท่า ZORT (ภาพ r2112 กับ v0145: ZORT กว้าง 144 ทั้งตอนมีและไม่มีข้อความ) */
+              className={เหมือนZORT ? "inline-flex items-center justify-center w-[144px] h-[26px] px-[8px] font-['Kanit',sans-serif] text-[13px] font-normal text-[#3e3e3e] bg-white border border-[#ced4da] rounded-[4px] hover:bg-gray-50" : 'text-[12.5px] text-gray-700 bg-white border border-gray-300 rounded px-2.5 py-1 hover:bg-gray-50'}>
               Marketplace Dashboard
             </Link>
             {/* ⚠️ ZORT มีไอคอนสลับ "มุมมองรายการ / มุมมองตาราง" — เรามีแต่มุมมองรายการ
                 ⇒ โชว์ตามผังแต่ล็อกไว้พร้อมเหตุผล · ทำปุ่มที่กดแล้วไม่เปลี่ยนอะไรคือปุ่มหลอก
                    และซ่อนทิ้งก็ไม่ได้ เพราะคนที่ชิน ZORT จะหาแล้วไม่เจอ แล้วนึกว่าระบบเราทำไม่ได้ */}
             <span title="มุมมองรายการ — จอนี้มีมุมมองเดียว"
-              className={เหมือนZORT ? 'text-[12.5px] leading-none px-1 py-1 text-[#4165ed]' : 'text-[12.5px] leading-none px-2 py-1 rounded border border-gray-300 bg-gray-100 text-gray-600'}>{เหมือนZORT ? <svg aria-hidden width="18" height="16" viewBox="0 0 18 16" className="inline-block align-[-3px]" fill="currentColor">{/* ภาพ REA 1 ธ.ค.: ไอคอนรายการ = จุด+เส้น 3 แถว */}{[2, 8, 14].map((y) => <g key={y}><circle cx="2" cy={y} r="1.6" /><rect x="6" y={y - 1} width="12" height="2" rx="1" /></g>)}</svg> : '☰'}</span>
+              className={เหมือนZORT ? 'text-[12.5px] leading-none pl-2 pr-1 py-1 text-[#4165ed]' : 'text-[12.5px] leading-none px-2 py-1 rounded border border-gray-300 bg-gray-100 text-gray-600'}>{เหมือนZORT ? <svg aria-hidden width="18" height="16" viewBox="0 0 18 16" className="inline-block align-[-3px]" fill="currentColor">{/* ภาพ REA 1 ธ.ค.: ไอคอนรายการ = จุด+เส้น 3 แถว */}{[2, 8, 14].map((y) => <g key={y}><circle cx="2" cy={y} r="1.6" /><rect x="6" y={y - 1} width="12" height="2" rx="1" /></g>)}</svg> : '☰'}</span>
             <span title="มุมมองตารางรูป — ยังไม่ได้ทำ (ไม่ใช่ทำไม่ได้) · ตอนนี้ดูรูปได้ในหน้ารายละเอียดสินค้า"
-              className={เหมือนZORT ? 'text-[12.5px] leading-none px-1 py-1 text-[#9aa5b1] cursor-not-allowed' : 'text-[12.5px] leading-none px-2 py-1 rounded border border-gray-200 bg-gray-50 text-gray-300 cursor-not-allowed'}>{เหมือนZORT ? <svg aria-hidden width="17" height="16" viewBox="0 0 17 16" className="inline-block align-[-3px]" fill="currentColor">{/* ภาพ REA 1 ธ.ค.: ไอคอนตาราง = จุดสี่เหลี่ยม 3×3 */}{[0, 6, 12].flatMap((y) => [0, 6, 12].map((x) => <rect key={`${x}-${y}`} x={x} y={y} width="4.5" height="4" rx="0.8" />))}</svg> : '▦'}</span>
+              className={เหมือนZORT ? /* ระยะไอคอนตาม ZORT (ภาพ v0145: รายการ x1351–1367 · ตาราง x1379–1397) */ 'text-[12.5px] leading-none pl-[1px] pr-1 -mr-[6px] py-1 text-[#9aa5b1] cursor-not-allowed' : 'text-[12.5px] leading-none px-2 py-1 rounded border border-gray-200 bg-gray-50 text-gray-300 cursor-not-allowed'}>{เหมือนZORT ? <svg aria-hidden width="17" height="16" viewBox="0 0 17 16" className="inline-block align-[-3px]" fill="currentColor">{/* ภาพ REA 1 ธ.ค.: ไอคอนตาราง = จุดสี่เหลี่ยม 3×3 */}{[0, 6, 12].flatMap((y) => [0, 6, 12].map((x) => <rect key={`${x}-${y}`} x={x} y={y} width="4.5" height="4" rx="0.8" />))}</svg> : '▦'}</span>
           </div>
 
           <Tabs
