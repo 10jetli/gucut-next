@@ -12,7 +12,12 @@ export const ปิด = 'w-full border border-gray-200 rounded px-3 py-2 text-[
 /** แถวป้ายซ้าย-ช่องขวา · ค่าตั้งต้นเดิม (ป้าย 150 · ห่าง 12) ใช้ร่วม 06/12/41
  *  ป้ายกว้าง/ช่องกว้าง/ห่างล่าง = ผังรายจอ (จอเพิ่มสินค้า /Product/CreateMainProduct ภาพ 29 พ.ย.: ป้าย 128 · ห่าง 20 · ช่องกว้างไม่เท่ากัน)
  *  hint: เห็นเสมอ (ตรวจ 20:01 P2 — บางคำช่วยเป็นเงื่อนไขส่งผ่าน เช่น ประตูรูป/หมวดต้องมีอยู่จริง) */
-export function แถวZ({ label, required, hint, children, ป้ายกว้าง, ช่องกว้าง, ห่างล่าง, ป้ายลง = 0 }: { ป้ายลง?: number; label: string; required?: boolean; hint?: string; children: ReactNode; ป้ายกว้าง?: number; ช่องกว้าง?: number; ห่างล่าง?: number }) {
+/** ห่อ: ห่อแถวด้วย div อีกชั้น (แถวไม่เป็นพี่น้องกันตรง ๆ แบบ ZORT ที่แต่ละแถวเป็น .form-group ของตัวเอง)
+ *  ⇒ ตัวปิดข้อมูลตอนวัด (zmask: ป้ายที่ตรง อีเมล/เบอร์ ⇒ ปิด "พี่น้องถัดไป") ไม่ไปปิดทั้งแถวถัดไปที่ ZORT ไม่โดน · หน้าตา/การกดป้ายเหมือนเดิม */
+export function แถวZ({ ห่อ, ...p }: Parameters<typeof แถวZเดี่ยว>[0] & { ห่อ?: boolean }) {
+  return ห่อ ? <div><แถวZเดี่ยว {...p} /></div> : <แถวZเดี่ยว {...p} />
+}
+function แถวZเดี่ยว({ label, required, hint, children, ป้ายกว้าง, ช่องกว้าง, ห่างล่าง, ป้ายลง = 0 }: { ป้ายลง?: number; label: string; required?: boolean; hint?: string; children: ReactNode; ป้ายกว้าง?: number; ช่องกว้าง?: number; ห่างล่าง?: number }) {
   return (
     <label className={`grid ${ป้ายกว้าง ? 'sm:grid-cols-[var(--ป้าย)_1fr]' : 'sm:grid-cols-[150px_1fr]'} items-start gap-x-3 gap-y-1 ${ห่างล่าง === undefined ? 'mb-3' : ''}`}
       style={{ ...(ป้ายกว้าง ? { ['--ป้าย' as string]: `${ป้ายกว้าง - 12}px` } : {}), ...(ห่างล่าง !== undefined ? { marginBottom: ห่างล่าง } : {}) }}>
@@ -46,7 +51,7 @@ function รูปช่องปิด({ label, ชนิด, วันนี�
 }
 
 /** `วันนี้` = ช่องวันที่โชว์วันนี้ (ZORT บันทึกวันนี้เมื่อไม่ส่ง · CEO ใบ 1208-145743) · `จาง` = ข้อความจางแทนค่า (เช่นเลขเอกสารที่ ZORT ออกให้) */
-export function ยังส่งไม่ได้({ label, ชนิด = 'ช่อง', วันนี้, จาง, ...ผัง }: { label: string; ชนิด?: ชนิดช่องZ; วันนี้?: boolean; จาง?: string; ป้ายกว้าง?: number; ช่องกว้าง?: number; ห่างล่าง?: number; ป้ายลง?: number; /** ZORT ติด * ที่ป้าย */ required?: boolean }) {
+export function ยังส่งไม่ได้({ label, ชนิด = 'ช่อง', วันนี้, จาง, ...ผัง }: { label: string; ชนิด?: ชนิดช่องZ; วันนี้?: boolean; จาง?: string; ป้ายกว้าง?: number; ห่อ?: boolean; ช่องกว้าง?: number; ห่างล่าง?: number; ป้ายลง?: number; /** ZORT ติด * ที่ป้าย */ required?: boolean }) {
   /* 📐 โหมดเหมือน ZORT (คำสั่งท่านประธาน 30 พ.ย. 2569 'หน้าตาเหมือนก่อน'): ช่องหน้าตาเหมือนช่องกรอกของ ZORT (พื้นขาว ไม่มีคำในช่อง)
      แต่ยังกรอกไม่ได้ — ท่อยังไม่รับช่องนี้ เหตุอยู่ใน title (ชี้ค้าง) · ห้ามเปิดให้กรอกแล้วทิ้งค่าเงียบ ๆ */
   if (เหมือนZORT) return <แถวZ label={label} {...ผัง}><รูปช่องปิด label={label} ชนิด={ชนิด} วันนี้={วันนี้} จาง={จาง} /></แถวZ>

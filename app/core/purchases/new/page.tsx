@@ -223,10 +223,10 @@ function NewPurchaseOrderInner() {
               <span className="flex gap-[6px]"><input value={vendor} onChange={(e) => setVendor(e.target.value)} placeholder="พิมพ์ ชื่อ,รหัส" className={`${FORM_INPUT} !w-[223px]`} />
                 {['ค้นจากรายชื่อผู้ติดต่อ', 'เพิ่มผู้ติดต่อใหม่'].map((t, i) => <button key={t} type="button" disabled title={`${t} — ยังไม่มีในจอนี้ พิมพ์ชื่อในช่องได้เลย`} aria-label={t}
                   className="w-[40px] h-[40px] shrink-0 inline-flex items-center justify-center border border-[#ced4da] rounded-[4px] bg-[#f1f3f5] text-[#adb5bd] cursor-not-allowed"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden>{i ? <><path d="M3 1.5h7l3 3v10H3z" /><path d="M5.5 7h5M5.5 9.5h3" /></> : <><rect x="2.5" y="1.5" width="11" height="13" rx="1.5" /><circle cx="8" cy="6.5" r="2" /><path d="M4.8 11.5c.6-1.5 1.8-2.2 3.2-2.2s2.6.7 3.2 2.2" /></>}</svg></button>)}</span></แถวZ>
-            <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={20} ช่องกว้าง={315} label="รหัสผู้ติดต่อ" />
-            <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={20} ช่องกว้าง={315} label="เบอร์โทรศัพท์ผู้ติดต่อ" />
-            <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={20} ช่องกว้าง={315} label="อีเมลผู้ติดต่อ" />
-            <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={19} ช่องกว้าง={315} label="ที่อยู่ผู้ติดต่อ" ชนิด="ข้อความยาว" />
+            <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={20} ช่องกว้าง={315} ห่อ label="รหัสผู้ติดต่อ" />
+            <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={20} ช่องกว้าง={315} ห่อ label="เบอร์โทรศัพท์ผู้ติดต่อ" />
+            <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={20} ช่องกว้าง={315} ห่อ label="อีเมลผู้ติดต่อ" />
+            <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={19} ช่องกว้าง={315} ห่อ label="ที่อยู่ผู้ติดต่อ" ชนิด="ข้อความยาว" />
           </div>
           </section>
           <p className="zort-note mt-2 text-[11.5px] text-gray-500">ช่องสีเทา = ยังส่งไม่ได้ · {เหตุช่องใบซื้อ} · ช่องทางจัดส่ง/วันที่ส่งสินค้า/Tracking No./ส่วนลด/ภาษีมูลค่าเพิ่ม ของ ZORT ก็ยังส่งไม่ได้ด้วยเหตุเดียวกัน</p>
@@ -268,17 +268,21 @@ function NewPurchaseOrderInner() {
                 const q = Number(l.qty), pr = Number(l.price)
                 const รวมบรรทัด = l.qty.trim() && l.price.trim() && Number.isFinite(q) && Number.isFinite(pr) ? q * pr : null
                 return (
-                  <tr key={i} className="h-[58px]">
-                    <td className="pl-[14px] pr-0 text-left text-[12px] text-[#868e96]">{i + 1}</td>
+                  <tr key={i} className="h-[58px] align-top [&>td]:pt-[8px] [&>td]:pb-[10px]">{/* ZORT: ช่องชิดบน · ใต้ช่องจำนวนมีปุ่ม ▲▼ เลื่อนบรรทัด ⇒ แถวสูง ~96 · เลขลำดับอยู่กลางแถว */}
+                    <td className="pl-[14px] pr-0 text-left text-[12px] text-[#868e96] !align-middle">{i + 1}</td>
                     <td className="pl-[16px] pr-0"><button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้" className="h-[30px] w-[43px] px-0 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">เลือก</button></td>
                     <td className="px-1"><input value={l.sku} onChange={(e) => setLines((v) => v.map((x, j) => j === i ? { ...x, sku: e.target.value } : x))} className={`${FORM_INPUT} !h-[40px]`} aria-label="รหัสสินค้า" /></td>
                     <td className="px-1"><input value={l.name} onChange={(e) => setLines((v) => v.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} className={`${FORM_INPUT} !h-[40px]`} title="ไม่ใส่ = ใช้ชื่อใน ZORT" aria-label="ชื่อสินค้า" />{/* ภาพ ZORT: ช่องชื่อว่าง ไม่มีข้อความจาง — คำแนะนำย้ายไป title */}</td>
-                    <td className="px-1"><input value={l.qty} inputMode="numeric" onChange={(e) => setLines((v) => v.map((x, j) => j === i ? { ...x, qty: e.target.value } : x))} className={`${FORM_INPUT} !h-[40px] text-right`} placeholder="0.00" aria-label="จำนวน" /></td>
+                    <td className="px-1"><input value={l.qty} inputMode="numeric" onChange={(e) => setLines((v) => v.map((x, j) => j === i ? { ...x, qty: e.target.value } : x))} className={`${FORM_INPUT} !h-[40px] text-right`} placeholder="0.00" aria-label="จำนวน" />
+                      <div className="flex gap-[5px] mt-[2px]">{([[-1, "เลื่อนบรรทัดขึ้น"], [1, "เลื่อนบรรทัดลง"]] as const).map(([d, t]) => (
+                        <button key={d} type="button" aria-label={t} title={t} onClick={() => setLines((v) => { const j = i + d; if (j < 0 || j >= v.length) return v; const n = [...v]; [n[i], n[j]] = [n[j], n[i]]; return n })}
+                          className="flex items-center justify-center w-[34px] h-[36px] border border-[#ced4da] rounded-[4px] bg-white">
+                          <span aria-hidden className={`w-0 h-0 border-x-[4px] border-x-transparent ${d < 0 ? "border-b-[5px] border-b-[#343a40]" : "border-t-[5px] border-t-[#343a40]"}`} /></button>))}</div></td>
                     <td className="px-1"><input value={l.price} inputMode="decimal" onChange={(e) => setLines((v) => v.map((x, j) => j === i ? { ...x, price: e.target.value } : x))} className={`${FORM_INPUT} !h-[40px] text-right`} placeholder="0.00" aria-label="มูลค่าต่อหน่วย" /></td>
                     <td className="px-1"><input disabled title="ส่วนลดต่อหน่วย — ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้" aria-label="ส่วนลดต่อหน่วย (ยังส่งไม่ได้)" placeholder="จำนวนเงิน หรือ %" className="w-full h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 cursor-not-allowed" /></td>
                     {/* บรรทัดกรอกไม่ครบ = '—' ห้าม 0 (0 อ่านว่าของฟรี) */}
-                    <td className="px-1 text-right tabular-nums">{รวมบรรทัด === null ? (Object.values(l).every((v) => typeof v !== 'string' || !v.trim()) ? <span title="บรรทัดว่าง = 0 แบบ ZORT">0.00</span> : <span title="ใส่ทั้งจำนวนและมูลค่าต่อหน่วยก่อน">—</span>) : fmtMoney(รวมบรรทัด)}</td>
-                    <td className="pl-[9px] pr-0 text-left"><button type="button" onClick={() => setLines((v) => v.length <= 1 ? [{ ...BLANK }] : v.filter((_, j) => j !== i))}
+                    <td className="px-1 !pt-[18px] text-right tabular-nums">{รวมบรรทัด === null ? (Object.values(l).every((v) => typeof v !== 'string' || !v.trim()) ? <span title="บรรทัดว่าง = 0 แบบ ZORT">0.00</span> : <span title="ใส่ทั้งจำนวนและมูลค่าต่อหน่วยก่อน">—</span>) : fmtMoney(รวมบรรทัด)}</td>
+                    <td className="pl-[9px] pr-0 !pt-[16px] text-left"><button type="button" onClick={() => setLines((v) => v.length <= 1 ? [{ ...BLANK }] : v.filter((_, j) => j !== i))}
                       className="text-[16px] text-[#4165ed] disabled:opacity-30" aria-label="ลบบรรทัด" title={lines.length <= 1 ? 'ล้างบรรทัดนี้ (ต้องมีอย่างน้อย 1 บรรทัด)' : 'ลบบรรทัด'}>✕</button></td>
                   </tr>
                 )
