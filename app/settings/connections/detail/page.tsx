@@ -118,9 +118,8 @@ function เนื้อ() {
       <div className="pt-[22px] pl-[24px] pr-[39px] pb-[33px]">{/* ท้าย 33: ปุ่มบันทึก→Copyright ห่างเท่า ZORT (วัด 20 ธ.ค. dev: Copyright เรา 2344 ZORT 2350 · หน้าสั้นกว่า 7) */}
         <div className="flex flex-wrap items-center gap-x-4 min-h-[36px]">
           <Link href={`/settings/connections/detail?group=${encodeURIComponent(กลุ่ม)}&name=${encodeURIComponent(ชื่อ)}`} className="text-[16px] font-semibold text-[#3e3e3e] hover:underline">{ชื่อ === 'TikTok Shop'
-            ? <span aria-label="TikTok Shop" className="ml-[9px] flex items-center whitespace-nowrap text-black">{/* 29 ธ.ค. c12 z20_ie: ป้ายแพลตฟอร์มวาดเองแบบหน้า 80 (ZORT x239–341 y88–104) · ยังเป็นลิงก์กลับหน้ารายละเอียด */}
-                <svg width="14" height="17" viewBox="0 0 14 17" aria-hidden="true" className="relative -top-[1px]"><path d="M8 0h3c.2 2 1.4 3.3 3 3.5v3c-1.2 0-2.2-.4-3-1v6.3A5 5 0 1 1 5.5 7v3.1A2 2 0 1 0 8 12z" fill="#111" /></svg>
-                <span className="relative top-[1px] ml-[3px] leading-[20px] font-bold tracking-[-0.4px]">TikTok</span><span className="relative top-[1px] ml-[4px] leading-[20px] font-normal">Shop</span>
+            ? <span aria-label="TikTok Shop" className="relative top-[1px] flex items-center">{/* 29 ธ.ค. c12 v2245/z83: ป้ายแพลตฟอร์มวาดเองรวมเป็นรูปเดียว 120×27 แบบ ZORT ที่เป็นรูปเดียว (x230–349 y82–108) · ยังเป็นลิงก์กลับหน้ารายละเอียด */}
+                <svg width="120" height="27" viewBox="0 0 120 27" aria-hidden="true"><path d="M17 5h3c.2 2 1.4 3.3 3 3.5v3c-1.2 0-2.2-.4-3-1v6.3A5 5 0 1 1 14.5 12v3.1A2 2 0 1 0 17 17z" fill="#111" /><text x="27" y="19" fontSize="16" fontWeight="700" letterSpacing="-0.4" fill="#000">TikTok</text><text x="77" y="19" fontSize="16" fill="#000">Shop</text></svg>
               </span>
             : <>‹ {แพลต}</>}</Link>
           <p className="text-[12px] text-amber-800" title={เหตุ}>⚠️ ค่าอยู่ที่ ZORT — ตัวเลือกไม่ติ๊ก (ไม่รู้ ≠ ไม่ได้ตั้ง)</p>{/* 29 ธ.ค. c12: ย่อแบบหน้า 80/82 · ข้อความเต็มใน title */}
