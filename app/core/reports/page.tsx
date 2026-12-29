@@ -335,7 +335,7 @@ export default function CoreProductReportPage() {
   ) : null
 
   return (
-    <div className="p-4 md:p-6">
+    <div className={เหมือนZORT ? "p-4 md:p-6 md:pr-[39px]" : "p-4 md:p-6"}>{/* 29 ธ.ค. c5: ภาพ ZORT zc1h/z18 การ์ดจบขวา x1395 (ของเรา 1410) ⇒ เว้นขวา 39 แบบ ContactReport */}
       <PageHead
         title="สินค้า"
         /* 🔁 ปุ่ม "รีเฟรช" เอาออก 16 ต.ค. 2569 — จอ ZORT /Dashboard/ProductReport ไม่มี (ภาพที่เก็บไว้) */
@@ -356,7 +356,7 @@ export default function CoreProductReportPage() {
         <>
           {/* 📐 โหมดเหมือน ZORT: ตำแหน่งการ์ดคู่ตามภาพ ZORT (เริ่มต่ำกว่าหัวจอ 12 · สูงอย่างน้อย 396 · ห่างการ์ดถัดไป 30) */}
           {/* 📏 วัดซ้ำ 20 ต.ค. 2569 (ภาพ 1600): การ์ด ZORT เริ่ม y=175 ของเรา 160 — mt-3 ยุบรวมกับ mb-4 ของหัวจอ (margin collapse) ⇒ ใส่ 28 เต็ม */}
-          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] mt-[28px] [&>*]:min-h-[386px] [&>*]:!pt-[15px]' : 'grid grid-cols-1 lg:grid-cols-2 gap-4'}>
+          <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 items-start gap-[30px] mt-[28px] [&>*]:min-h-[386px] [&>*:nth-child(2)]:min-h-[396px] [&>*]:!pt-[15px]' : 'grid grid-cols-1 lg:grid-cols-2 gap-4'}>
             <Card>
               {/* 📐 โหมดเหมือน ZORT (ภาพ /Dashboard/ProductReport 19 ต.ค. 2569): การ์ดมีแค่ยอดรวมตัวใหญ่ + ปุ่ม Download Excel
                    ⇒ ใช้เฉพาะตอนมียอดสดจาก ZORT (เลขที่ตรงกับ ZORT) · เนื้อหาเดิมทั้งก้อน (เลขวิธีคิดของเรา + กล่องเตือน) พับไว้ใต้บรรทัดสรุป ไม่ถอด */}
@@ -368,7 +368,7 @@ export default function CoreProductReportPage() {
                   <p className="font-['Lato','Boon',sans-serif] text-[36px] font-semibold leading-none" style={{ color: '#337ab7' }} title={`มูลค่าสินค้าทั้งหมด · ${ยอดZORTเมื่อ}`}>
                     {/* 📏 ZORT ไม่เติมศูนย์ท้าย (16,140,723.7 · ภาพ 20 ต.ค. 2569) ⇒ ทศนิยมสูงสุด 2 ไม่บังคับ */}
                     {ยอดZORTสด!.toLocaleString('th-TH', { maximumFractionDigits: 2 })}
-                    <span className="text-[15px] text-[#3e3e3e] font-normal"> บาท</span>
+                    <span className="text-[15px] text-[#3e3e3e] font-normal ml-[7px]"> บาท</span>{/* 29 ธ.ค. c5 ภาพ z18: ตัวเลขถึง "บาท" ห่าง 11px (ของเรา 4) */}
                   </p>
                   {/* ปุ่มส่งออกค่ากลางแบบ ZORT (เดิมเดาจากภาพ Lato 13 หนา — ค่า DOM จริงคือ Kanit 12/400 · ExportButton แก้ไปแล้ว จอนี้ตกค้าง) */}
                   <button onClick={downloadStockValue} className={`mt-[38px] ${ZORT_EXPORT_BTN}`}>
@@ -482,7 +482,7 @@ export default function CoreProductReportPage() {
             <Card>
               {/* 📐 โหมด ZORT: ตัวเลือก รายคลัง/รายหมวดหมู่ อยู่มุมขวาของหัวการ์ด (DOM ZORT top 160 ระดับเดียวกับหัว)
                    เดิมอยู่ในกล่องพับใต้วงกลม ⇒ พอวาดวงกลม ตัวเลือกถูกพับหายไปด้วย */}
-              {เหมือนZORT ? <div className="mb-2 flex items-start justify-between gap-3"><ZortCardTitle รูป="▦">มูลค่าสินค้าคงเหลือรายคลัง</ZortCardTitle>{ตัวเลือกมูลค่า}</div>
+              {เหมือนZORT ? <div className="mb-2 flex items-start justify-between gap-3"><ZortCardTitle รูป="▦" วงเล็ก>มูลค่าสินค้าคงเหลือรายคลัง</ZortCardTitle><div className="mt-[5px]">{ตัวเลือกมูลค่า}</div></div>
                 : <p className="text-[15px] font-semibold text-gray-900 mb-2">มูลค่าสินค้าคงเหลือรายคลัง</p>}
               {/* 📐 โหมดเหมือน ZORT: วงกลมสัดส่วนรายคลังแบบ ZORT — **วาดเฉพาะเมื่อรู้มูลค่าครบทุกคลัง**
                    (มีคลังที่ ZORT ไม่ตอบ = null ⇒ สัดส่วนผิด ⇒ ไม่วาด ใช้ตารางตามเดิม — กฎ "ห้ามวาดจากข้อมูลที่ไม่มี") · ตารางพับไว้ใต้วงกลม */}
@@ -608,8 +608,8 @@ export default function CoreProductReportPage() {
             </Card>
           </div>
 
-          <Card padded={false} className={เหมือนZORT ? 'mt-[40px]' : 'mt-4'}>{/* ภาพปล่อย POST 7 ธ.ค.: สองการ์ดบนสูง 386 · ห่างการ์ดสินค้าจม 40 */}
-            <div className={`flex flex-wrap items-center gap-3 px-4 md:px-5 ${เหมือนZORT ? 'min-h-[80px]' : 'pt-4 pb-2'}`}>{/* ภาพ 7 ธ.ค.: หัวการ์ดสินค้าจม 80 */}
+          <Card padded={false} className={เหมือนZORT ? 'mt-[30px]' : 'mt-4'}>{/* ภาพปล่อย POST 7 ธ.ค.: สองการ์ดบนสูง 386 · ห่างการ์ดสินค้าจม 40 · 29 ธ.ค. c5 ภาพ zc1h/z18: การ์ดซ้าย 386 การ์ดขวา 396 ไม่ยืดเท่ากัน · ห่างการ์ดขวา 30 (สินค้าจมเริ่ม y566 ที่เดิม) */}
+            <div className={`flex flex-wrap items-center px-4 md:px-5 ${เหมือนZORT ? 'gap-x-[24px] gap-y-3 min-h-[80px]' : 'gap-3 pt-4 pb-2'}`}>{/* ภาพ 7 ธ.ค.: หัวการ์ดสินค้าจม 80 · 29 ธ.ค. z18: ตัวเลือกห่างช่องค้น 24 */}
               {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="▥">สินค้าจม</ZortCardTitle></div> : <p className="text-[15px] font-semibold text-gray-900 mr-auto">สินค้าจม</p>}
               <select
                 value={deadDays}
@@ -629,7 +629,7 @@ export default function CoreProductReportPage() {
             <div>{/* 7 ธ.ค. ถอดโซน POST: ภาพ ZORT ปล่อย POST (CEO ใบ 1207-060047) มีข้อมูลตารางแล้ว */}
             <TableWrap แถว36>
               <table className="w-full min-w-[760px]">
-                <thead className="bg-white border-b border-gray-200">
+                <thead className={เหมือนZORT ? 'bg-white' : 'bg-white border-b border-gray-200'}>{/* 29 ธ.ค. z18: ZORT หัวตารางไม่มีเส้นใต้ */}
                   <tr>
                     {(() => {
                       /* ↕️ กดได้เฉพาะช่องที่ท่อประกาศใน sortsSupported (ท่อรุ่นเก่าไม่ประกาศ ⇒ ตัวหนังสือทั้งหมด ไม่ทำปุ่มหลอก)
