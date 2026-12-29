@@ -14,16 +14,16 @@ import { วันที่ZORT } from '@/lib/zort-date'
 
 const เครื่องมือโอน = '/catalog/index.html#trf'
 const เหตุบันทึก = 'จอนี้ยังไม่สร้างใบโอนเอง — กดบันทึกแล้วจะพาไปเครื่องมือโอนสินค้า (สร้างใบได้จริง) · ค่าที่กรอกในจอนี้ไม่ถูกส่งไป ต้องกรอกที่นั่น'
-const ช่อง = 'h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-[14px] text-[#3e3e3e] outline-none focus:border-[#80bdff]'
-const เลือกช่อง = 'h-[34px] w-full appearance-none border border-[#ced4da] rounded-[4px] bg-white pl-3 pr-8 text-[13px] text-[#3e3e3e] outline-none focus:border-[#80bdff]'
+const ช่อง = 'h-[40px] border border-[#adb5bd] rounded-[4px] bg-white px-3 text-[14px] text-[#3e3e3e] outline-none focus:border-[#80bdff]'
+const เลือกช่อง = 'h-[34px] w-full appearance-none border border-[#cccccc] rounded-[4px] bg-white pl-3 pr-8 text-[13px] text-[#3e3e3e] outline-none focus:border-[#80bdff]'
 
 interface คลัง { code: string; name: string }
 interface บรรทัด { id: number; sku: string; name: string; qty: string; หา?: 'กำลังหา' | 'ไม่พบ' | '' }
 
-function แถว({ ป้าย, children, สูง = 60 }: { ป้าย: string; children: ReactNode; สูง?: number }) {
+function แถว({ ป้าย, children, สูง = 60, ป้ายลง = 0 }: { ป้าย: string; children: ReactNode; สูง?: number; ป้ายลง?: number }) {
   return (
     <div className="flex items-start" style={{ minHeight: สูง }}>
-      <span className="w-[188px] shrink-0 pl-[15px] text-[16px] leading-[23px] font-medium text-[#3e3e3e]">{ป้าย}</span>
+      <span style={ป้ายลง ? { paddingTop: ป้ายลง } : undefined} className="w-[188px] shrink-0 pl-[15px] text-[16px] leading-[23px] font-medium text-[#3e3e3e]">{ป้าย}</span>
       <div className="flex-1 min-w-0">{children}</div>
     </div>
   )
@@ -99,7 +99,7 @@ export default function AddTransfer() {
   }))
 
   return (
-    <div className="pt-[27px] pl-[24px] pr-[39px] pb-[49px]">{/* วัดรอบ 1 (C1_at_1 · 10.0): ทุกอย่างต่ำกว่า ZORT 8px · ท้ายหน้าสูงกว่า 9 ⇒ บนขึ้น · pb 33→49 */}
+    <div className="pt-[27px] pl-[24px] pr-[39px] pb-[53px]">{/* วัดรอบ 1 (C1_at_1 · 10.0): ทุกอย่างต่ำกว่า ZORT 8px · ท้ายหน้าสูงกว่า 9 ⇒ บนขึ้น · pb 33→49 · 29 ธ.ค. c8 z2812b: หน้าสั้นกว่า 4 ⇒ 53 */}
       <Link href="/core/transfers" className="flex w-fit items-center gap-[6px] text-[15px] leading-[20px] text-[#337ab7] hover:underline"><svg aria-hidden width="8" height="12" viewBox="0 0 8 12"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>รายการโอนสินค้า</Link>
       <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e]">สร้างรายการโอนสินค้า</h1>
 
@@ -110,12 +110,12 @@ export default function AddTransfer() {
         <แถว ป้าย="ไป"><เลือกคลัง ค่า={ไป} ตั้ง={setไป} รายชื่อ={คลังทั้งหมด} ผิด={คลังผิด} /></แถว>
         <แถว ป้าย="วันที่" สูง={54}>
           <span className="inline-flex">
-            <input readOnly value={วันนี้} title="วันที่ของใบ (ตั้งต้น = วันนี้)" className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none !bg-[#eeeeee] cursor-default`} />
-            <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] flex items-center justify-center text-[#868e96]" aria-hidden>✖</span>
-            <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] rounded-r-[4px] flex items-center justify-center text-[#868e96]" aria-hidden>▦</span>
+            <input readOnly value={วันนี้} title="วันที่ของใบ (ตั้งต้น = วันนี้)" className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none !bg-[#eeeeee] !border-[#cccccc] cursor-default`} />
+            <span className="w-[39px] h-[34px] border border-l-0 border-[#cccccc] flex items-center justify-center text-[#868e96]" aria-hidden>✖</span>
+            <span className="w-[39px] h-[34px] border border-l-0 border-[#cccccc] rounded-r-[4px] flex items-center justify-center text-[#868e96]" aria-hidden>▦</span>
           </span>
         </แถว>
-        <แถว ป้าย="อ้างอิง"><input value={อ้างอิง} onChange={(e) => setอ้างอิง(e.target.value)} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
+        <แถว ป้าย="อ้างอิง" ป้ายลง={8} /* 29 ธ.ค. c8: ZORT ป้ายกลางช่อง (ตัวอักษร y479 · เดิม 471) */><input value={อ้างอิง} onChange={(e) => setอ้างอิง(e.target.value)} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
       </div>
 
       <div className="mt-[30px] bg-white rounded-[6px] pl-[20px] pr-[20px] pt-[20px] pb-[40px]">
@@ -136,26 +136,26 @@ export default function AddTransfer() {
               <span className="w-[326px] shrink-0 ml-[8px] pr-[2px] text-right">จำนวน <span className="text-red-500">*</span></span>
             </div>
             {แถวสินค้า.map((l, i) => (
-              <div key={l.id} className="flex items-center h-[56px] pb-[2px]">
-                <span className="w-[45px] shrink-0 text-center text-[12px] text-[#868e96]">{i + 1}</span>
-                <span className="w-[76px] shrink-0 pl-[11px]">
+              <div key={l.id} className="flex items-start h-[95px] pt-[7px] pb-[8px]" /* 29 ธ.ค. c8 (z2812b/z110): แถว ZORT สูง 95 — ปุ่ม ▲▼ ของช่องจำนวนตกลงบรรทัดใต้ช่อง · # กับ เลือก อยู่กลางแถว · ช่อง/✕ ชิดบน */>
+                <span className="w-[45px] shrink-0 self-center text-center text-[12px] text-[#868e96]">{i + 1}</span>
+                <span className="w-[76px] shrink-0 self-center pl-[11px]">
                   <button type="button" onClick={() => ช่องรหัส.current[l.id]?.focus()} title="ยังไม่มีกล่องเลือกสินค้า — พิมพ์รหัสในช่องถัดไป"
                     className="h-[28px] w-[44px] inline-flex items-center justify-center border border-[#adb5bd] rounded-[3px] text-[12px]">เลือก</button>
                 </span>
                 <input ref={(el) => { ช่องรหัส.current[l.id] = el }} value={l.sku} onChange={(e) => แก้แถว(l.id, { sku: e.target.value, หา: '' })}
                   onBlur={(e) => void หาชื่อ(l.id, e.target.value)}
                   title={l.หา === 'ไม่พบ' ? 'ไม่พบรหัสนี้ในรายการสินค้า ZORT' : l.หา === 'กำลังหา' ? 'กำลังหาชื่อสินค้า…' : 'พิมพ์รหัสสินค้า แล้วชื่อจะขึ้นจากรายการสินค้าจริง'}
-                  className={`${ช่อง} w-[305px] shrink-0 ${l.หา === 'ไม่พบ' ? '!border-amber-500' : ''}`} />
-                <input value={l.name} onChange={(e) => แก้แถว(l.id, { name: e.target.value })} title={l.name} className={`${ช่อง} w-[305px] shrink-0 ml-[8px]`} />
-                <div className="flex w-[326px] shrink-0 ml-[8px]">
-                  <input inputMode="decimal" value={l.qty} onChange={(e) => แก้แถว(l.id, { qty: e.target.value.replace(/[^\d.]/g, '') })} className={`${ช่อง} w-full min-w-0 text-right !rounded-r-none`} />
-                  <span className="w-[18px] shrink-0 flex flex-col border border-l-0 border-[#ced4da] rounded-r-[4px] text-[#3e3e3e]">
-                    <button type="button" aria-label="เพิ่มจำนวน" onClick={() => ปรับจำนวน(l.id, 1)} className="flex-1 grid place-items-center border-b border-[#ced4da] text-[10px] leading-none">▲</button>
-                    <button type="button" aria-label="ลดจำนวน" onClick={() => ปรับจำนวน(l.id, -1)} className="flex-1 grid place-items-center text-[10px] leading-none">▼</button>
-                  </span>
+                  className={`${ช่อง} w-[302px] shrink-0 ${l.หา === 'ไม่พบ' ? '!border-amber-500' : ''}`} />
+                <input value={l.name} onChange={(e) => แก้แถว(l.id, { name: e.target.value })} title={l.name} className={`${ช่อง} w-[303px] shrink-0 ml-[8px]`} />
+                <div className="w-[326px] shrink-0 ml-[8px]">{/* 29 ธ.ค. c8: ZORT ช่องจำนวน x992–1195 ขอบ #ccc · ▲ x992–1026 y715–754 · ▼ x1030–1064 y716–753 (บรรทัดใต้ช่อง) */}
+                  <input inputMode="decimal" value={l.qty} onChange={(e) => แก้แถว(l.id, { qty: e.target.value.replace(/[^\d.]/g, '') })} className={`${ช่อง} block w-[204px] text-right !border-[#cccccc]`} />
+                  <div className="flex items-start">
+                    <button type="button" aria-label="เพิ่มจำนวน" onClick={() => ปรับจำนวน(l.id, 1)} className="-mt-[1px] w-[35px] h-[40px] grid place-items-center border border-[#cccccc] rounded-[4px] bg-white"><span aria-hidden className="border-x-[4px] border-b-[4px] border-x-transparent border-b-[#333333]" /></button>
+                    <button type="button" aria-label="ลดจำนวน" onClick={() => ปรับจำนวน(l.id, -1)} className="ml-[3px] w-[35px] h-[38px] grid place-items-center border border-[#cccccc] rounded-[4px] bg-white"><span aria-hidden className="border-x-[4px] border-t-[4px] border-x-transparent border-t-[#333333]" /></button>
+                  </div>
                 </div>
                 <button type="button" aria-label="ลบแถว" onClick={() => setแถวสินค้า((xs) => (xs.length > 1 ? xs.filter((x) => x.id !== l.id) : [แถวว่าง()]))}
-                  className="w-[52px] shrink-0 pl-[22px] text-left text-[#337ab7]">✕</button>
+                  className="w-[52px] h-[36px] shrink-0 pl-[22px] text-left text-[#337ab7]">✕</button>
               </div>
             ))}
           </div>
