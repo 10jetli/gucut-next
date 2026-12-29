@@ -549,8 +549,8 @@ export default function CoreContactsPage() {
                       {เหมือนZORT && ตั้งต้นZ && (
                         <button type="button" title="รีเซ็ตการเรียงลำดับข้อมูล" aria-label="รีเซ็ตการเรียงลำดับข้อมูล"
                           onClick={() => เปลี่ยนเรียง(ตั้งต้นZ as { sort: string; dir: 'asc' | 'desc' })}
-                          className="inline-grid place-items-center w-[22px] h-[22px] border border-[#ced4da] rounded-[3px] bg-white text-[#495057] hover:bg-gray-50">
-                          <svg aria-hidden width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 6h10M4 12h7M4 18h4M18 4v16M15 17l3 3 3-3" /></svg>
+                          className="inline-grid place-items-center w-[28px] h-[25px] border border-[#adb5bd] rounded-[5px] bg-white text-[#3e3e3e] hover:bg-gray-50">{/* 29 ธ.ค. zc1f/z37: ปุ่ม ZORT 28×25 ขอบ #adb5bd ไอคอนกว้าง ~16 (ลูกศรลง+เส้น+วงกลม) · วาดเอง ไม่ใช้ไอคอน ZORT */}
+                          <svg aria-hidden width="17" height="11" viewBox="0 0 17 11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M2 1v9M0.5 8.5L2 10l1.5-1.5M5 2h5M5 5.5h4M5 9h3" /><circle cx="13.5" cy="7" r="2.6" /></svg>
                         </button>
                       )}
                     </th>
