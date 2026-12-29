@@ -309,9 +309,8 @@ function Inner() {
           {/* ── ข้อมูลติดต่อ ── */}
           <section className={DL_CARD}>
             {เหมือนZORT ? (
-              <span aria-hidden className={`block w-[62px] h-[62px] rounded-full bg-[#dee2e6] overflow-hidden mb-8`}>{/* ภาพปล่อย POST 7 ธ.ค.: รูปโปรไฟล์ ZORT ~62 */}
-                <svg viewBox="0 0 80 80" width="100%" height="100%">{/* ผู้ตรวจ 2038 #1: ย่อตามกรอบ ไม่ถูกตัด */}<circle cx="40" cy="31" r="15" fill="#fff" /><path d="M14 72c3-15 13-23 26-23s23 8 26 23z" fill="#fff" /></svg>
-              </span>
+              /* 29 ธ.ค. zc1b/z70: ZORT รูปโปรไฟล์เป็น <img> สี่เหลี่ยม (วงกลมวาดในรูป) ⇒ ของเราเป็น <img> ลายเดิม · ภาพปล่อย POST 7 ธ.ค.: ~62 */
+              <img alt="" aria-hidden width={62} height={62} className="block w-[62px] h-[62px] mb-8" src={"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><circle cx='40' cy='40' r='40' fill='%23dee2e6'/><circle cx='40' cy='31' r='15' fill='white'/><path d='M14 72c3-15 13-23 26-23s23 8 26 23z' fill='white'/></svg>"} />
             ) : <h2 className="mb-2 font-['Boon',sans-serif] text-[14px] font-medium text-[#3e3e3e]">ข้อมูลติดต่อ</h2>}
             {c && เหมือนZORT ? (
               /* ช่องของ ZORT ครบ 7 ช่องเสมอ: ท่อส่งค่าว่าง = "-" แบบ ZORT · ท่อไม่ส่งช่องนั้นมาเลย = บอกตรง ๆ (ไม่ทำให้ความเงียบกลายเป็นค่าว่าง) */
@@ -383,6 +382,7 @@ function Inner() {
             const สีที่ = (i: number, k: string) => (k === '__อื่น' ? '#ced4da' : สี[i % สี.length])
             const ตัด = !หมวด && typeof d?.products?.count === 'number' && d.products.count > (d.products.rows?.length ?? 0)
             const ไม่มีข้อมูล = !d?.products || (หมวด ? !Array.isArray(d.products.byCategory) : !Array.isArray(d.products.rows))
+            const ว่างล้วน = !ไม่มีข้อมูล && rows.length === 0 && !ไม่รู้ยอด && !ไม่บวก && !ตัด /* 29 ธ.ค. zc1b/z70: ไม่มีแถวเลยจริง ⇒ ZORT เขียน ไม่มีข้อมูล ใต้หัวการ์ด */
             return (
               <section className={`${DL_CARD} min-h-[396px]`}>
                 <div className="flex items-start justify-between">{/* 18 ธ.ค. ถ่ายคู่ cid=81507707: หัวการ์ด ZORT ชิดบนแถวเดียวกับกล่องเลือก (เดิมกลาง = ต่ำกว่า 8px) */}<span className="relative -top-[5px] -left-[3px] min-w-0"><ZortCardTitle รูป="↗">{หมวด ? 'ยอดขาย รายหมวดหมู่' : 'ยอดขาย รายสินค้า'}</ZortCardTitle></span>
@@ -392,7 +392,7 @@ function Inner() {
                 {ไม่มีข้อมูล
                   ? <p className="mt-[110px] text-center text-[12.5px] text-amber-800">⚠️ ท่อยังไม่ส่งยอด{หมวด ? 'รายหมวดหมู่' : 'รายสินค้า'} — ไม่ใช่ว่าไม่มียอด</p>
                   : rows.length === 0
-                    ? <p className="mt-[110px] text-center text-[12.5px] text-gray-500">{/* ตรวจ 23:28 P3: กรณีผสมบอกครบทุกส่วน · ท่อตัด = พูดถึงเฉพาะที่ส่งมา · rows ว่างแต่ count>0 = ไม่ใช่ 'ยังไม่มียอด' */}{(() => { const ได้มา = d?.products?.rows?.length ?? 0; const ทั้งหมด = d?.products?.count ?? '—'; /* ตรวจ 00:08 P3: ไม่ใช้ ! (โหมดหมวดอาจไม่มี products) */ const ส่วน = [ไม่รู้ยอด ? `ไม่รู้ยอด ${ไม่รู้ยอด} รายการ` : '', ไม่บวก ? `ยอด 0/ติดลบ ${ไม่บวก} รายการ` : ''].filter(Boolean); if (ส่วน.length) return `${ส่วน.join(' · ')}${ตัด ? ` (จาก ${ได้มา} รายการที่ท่อส่งมา · ทั้งหมด ${ทั้งหมด})` : ''} — ไม่มีส่วนบวกให้วาดวงกลม (ไม่ใช่ว่าไม่มียอด)`; if (ตัด) return `ท่อส่งมา ${ได้มา} จาก ${ทั้งหมด} รายการ — ยังวาดวงกลมไม่ได้ (ไม่ใช่ว่าไม่มียอด)`; return 'ยังไม่มียอดขายของผู้ติดต่อนี้' })()}</p>
+                    ? <p className={ว่างล้วน ? "mt-[17px] text-center font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]" : "mt-[110px] text-center text-[12.5px] text-gray-500"}>{/* ตรวจ 23:28 P3: กรณีผสมบอกครบทุกส่วน · ท่อตัด = พูดถึงเฉพาะที่ส่งมา · rows ว่างแต่ count>0 = ไม่ใช่ 'ยังไม่มียอด' */}{(() => { const ได้มา = d?.products?.rows?.length ?? 0; const ทั้งหมด = d?.products?.count ?? '—'; /* ตรวจ 00:08 P3: ไม่ใช้ ! (โหมดหมวดอาจไม่มี products) */ const ส่วน = [ไม่รู้ยอด ? `ไม่รู้ยอด ${ไม่รู้ยอด} รายการ` : '', ไม่บวก ? `ยอด 0/ติดลบ ${ไม่บวก} รายการ` : ''].filter(Boolean); if (ส่วน.length) return `${ส่วน.join(' · ')}${ตัด ? ` (จาก ${ได้มา} รายการที่ท่อส่งมา · ทั้งหมด ${ทั้งหมด})` : ''} — ไม่มีส่วนบวกให้วาดวงกลม (ไม่ใช่ว่าไม่มียอด)`; if (ตัด) return `ท่อส่งมา ${ได้มา} จาก ${ทั้งหมด} รายการ — ยังวาดวงกลมไม่ได้ (ไม่ใช่ว่าไม่มียอด)`; return 'ไม่มีข้อมูล' })()}</p>
                     : (
                       <div className="flex flex-wrap items-center gap-[40px] mt-[74px] ml-[106px]">{/* 9 ธ.ค. ภาพคู่ 12:02: จุดกลางวงกลม ZORT ขวากว่า 66 ต่ำกว่า 34 · คำอธิบายห่างวง 40 */}
                         <ZortPie ป้าย={หมวด ? 'สัดส่วนยอดขายรายหมวดหมู่' : 'สัดส่วนยอดขายรายสินค้า'} ขนาด={185} รู={เหมือนZORT ? 0.38 : 0} ชิ้น={ชิ้น.map((r, i) => ({ ค่า: r.amount as number, สี: สีที่(i, r.key) }))} />
@@ -770,26 +770,33 @@ function Inner() {
               </section>
             )
           })()}
-          {/* ภาพ cd_z: การ์ดตารางรายสินค้ามีเสมอ (y≈1100–1350) · ไม่มีแถว ⇒ บอกตรง ๆ ไม่ใส่เลข ไม่ใส่ปุ่ม */}
+          {/* ภาพ cd_z: การ์ดตารางรายสินค้ามีเสมอ · 29 ธ.ค. zc1b/z70: ZORT การ์ดว่าง = หัว + ช่วง + ค้นหา · ไม่มีข้อมูล กลาง · Download Excel ขวาล่าง (ไม่มีหัวตาราง) */}
           {เหมือนZORT && d && !d.products?.rows?.length && (
             <section className={`${DL_CARD} md:col-span-2 !p-0`}>
-              <div className="flex items-center px-5 min-h-[80px]"><ZortCardTitle รูป="▤">ยอดขาย รายสินค้า</ZortCardTitle></div>
-              <table className="w-full text-[14px] text-[#3e3e3e]">
-                <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#337ab7]">
-                  <th className="text-left pl-2 font-semibold w-[140px]">รหัสสินค้า</th><th className="text-left px-2 font-semibold">สินค้า</th>
-                  <th className="text-right px-2 font-semibold">จำนวน</th><th className="text-right px-2 font-semibold">ยอดขาย(บาท)</th>
-                  <th className="text-left pl-2 pr-5 font-semibold w-[200px] text-[#3e3e3e]">ยอดขาย (%)</th>
-                </tr></thead>
-                <tbody><tr><td colSpan={5} className="h-[126px] text-center text-[14px] text-amber-800">
-                  {Array.isArray(d.products?.rows) ? 'ยังไม่มีรายการสินค้าที่จับคู่กับผู้ติดต่อนี้' : '⚠️ ท่อยังไม่ส่งยอดรายสินค้า — ไม่ใช่ว่าไม่มียอด'}
-                </td></tr></tbody>
-              </table>
+              <div className="flex flex-wrap items-center gap-3 px-5 min-h-[80px]">
+                <div className="mr-auto"><ZortCardTitle รูป="▤">ยอดขาย รายสินค้า</ZortCardTitle></div>
+                <select disabled title={`ช่วงตามที่ท่อส่งมา (ท่อยังไม่รับการเลือกช่วง)${d.products?.scope ? ` · ${d.products.scope}` : ''}`} className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[150px] disabled:opacity-100 cursor-not-allowed"><option>{/ทุกช่วงเวลา/.test(d.products?.scope ?? '') ? 'ทุกช่วงเวลา' : 'ตามที่ท่อส่งมา'}</option></select>
+                <input disabled placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#ced4da] px-4 text-[13px] bg-white" />
+              </div>
+              <p className={`text-center font-['Boon',sans-serif] text-[14px] pt-[30px] pb-[51px] ${Array.isArray(d.products?.rows) ? 'text-[#3e3e3e]' : 'text-amber-800'}`}>
+                {Array.isArray(d.products?.rows) ? 'ไม่มีข้อมูล' : '⚠️ ท่อยังไม่ส่งยอดรายสินค้า — ไม่ใช่ว่าไม่มียอด'}
+              </p>
+              {Array.isArray(d.products?.rows) && <div className="flex justify-end px-5 pb-5">
+                <ExportButton label="Download Excel" spec={{
+                  filename: `ยอดขายรายสินค้า-${d?.name ?? ''}`,
+                  title: `ยอดขายรายสินค้า ${d?.name ?? ''}`,
+                  scope: d.products?.scope ?? 'ตามที่ท่อส่งมา',
+                  fetchPage: async () => ({ rows: [] as ProdRow[], total: 0, done: true }),
+                  header: ['รหัสสินค้า', 'สินค้า', 'จำนวน', 'ยอดขาย(บาท)'],
+                  toRow: (r: ProdRow) => [r.sku ?? null, r.name ?? null, typeof r.qty === 'number' ? r.qty : null, typeof r.amount === 'number' ? r.amount : null],
+                }} />
+              </div>}
             </section>
           )}
         </div>
         {/* โหมดเหมือน ZORT: กล่องพับที่ย้ายลงมาจากใต้การ์ดเงิน (เนื้อเดิมครบ ไม่ลบ) */}
         {เหมือนZORT && (
-          <div className="mt-4">
+          <div className="mt-4 -mb-[31px] relative">{/* 29 ธ.ค. zc1b/z70: กล่องพับวางในช่องว่างเหนือ Copyright (ZORT ไม่มีกล่องนี้) ⇒ ท้ายจอตรง ZORT */}
               <กล่องจับคู่ note={d?.matchNote} />
               <ZortLookFold tone="gray" สรุป={<>กติกาการนับยอดเดือนนี้/ปีนี้ · ทำไมยอดค้างชำระยังคิดไม่ได้</>}>
                 <p className="mb-3 text-[11.5px] text-gray-500">
