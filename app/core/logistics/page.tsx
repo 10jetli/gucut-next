@@ -339,7 +339,7 @@ export default function LogisticsPage() {
   )
 
   return (
-    <div className="p-4 md:p-6">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'md:pr-[39px]' : ''}`}>{/* 29 ธ.ค. t1 ภาพ z23: การ์ด/ปุ่มหัวจบ x1394 (ของเรา 1409) */}
       <PageHead
         title="บริการขนส่ง"
         summary={
@@ -443,7 +443,7 @@ export default function LogisticsPage() {
             {/* ลิงก์ "ค้นหา ·" เอาออก 16 ต.ค. 2569 — ZORT /Logistics/list ข้างช่องค้นมีแค่ "ค้นหาขั้นสูง" (กด Enter ในช่องค้นแทน)
                 🔴 โชว์ลิงก์แผงเฉพาะเมื่อท่อ **สะท้อนคีย์ from กลับมา** — ท่อรุ่นก่อนเมินเงียบ
                 ⇒ ช่องที่กรอกแล้วไม่มีผลแย่กว่าไม่มีช่อง (กฎข้อ ① ของแผง) */}
-            {canAdv && <AdvancedSearchLink open={advOpen} onToggle={() => setAdvOpen((v) => !v)} />}
+            {canAdv && <span className={เหมือนZORT ? 'ml-[4px]' : undefined}><AdvancedSearchLink open={advOpen} onToggle={() => setAdvOpen((v) => !v)} /></span>}{/* 29 ธ.ค. t1 ภาพ zc1d/z23: ลิงก์ค้นหาขั้นสูงห่างช่องค้น 19 (ของเรา 15) · ไม่แก้ในคอมโพเนนต์กลางเพราะจออื่นใช้ร่วม */}
           </>
         }
       />
