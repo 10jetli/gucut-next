@@ -36,6 +36,7 @@ import {
 } from '@/components/zort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { downloadCsv, exportFilename } from '@/lib/csv-export'
+import { ไอคอนไฟล์ } from '@/components/zort/ExportButton'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { สภาพแถวชุด } from '@/lib/bundleitems'
 import ZortKpiCards from '@/components/zort/ZortKpiCards'
@@ -394,7 +395,7 @@ export default function ProductDetailPage() {
 
   return (
     <div className={`p-4 md:p-6 ${เหมือนZORT ? 'lg:!pr-[39px]' : ''}`}>{/* ภาพ ZORT /Product/Details 19 ธ.ค. 15:5x (อ่านอย่างเดียว): การ์ดจบขวา x1395 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 */}
-      <Link href="/core/stock" className={ZORT_BACK_LINK}>{เหมือนZORT ? <><svg width="7" height="11" viewBox="0 0 8 12" aria-hidden="true" className="inline-block mr-[6px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>สินค้า</> : '‹ สินค้า'}</Link>
+      <Link href="/core/stock" className={`${ZORT_BACK_LINK} ${เหมือนZORT ? 'relative -top-px' : ''}`}>{/* 29 ธ.ค. c2 (ภาพ zc1i/z93): ลิงก์สินค้า+หัวจอ ZORT สูงกว่าเรา 1px (y87/105 เรา 88/106) ⇒ ขึ้น 1 ทั้งคู่ (relative ไม่ดันของข้างล่าง) */}{เหมือนZORT ? <><svg width="7" height="11" viewBox="0 0 8 12" aria-hidden="true" className="inline-block mr-[6px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>สินค้า</> : '‹ สินค้า'}</Link>
 
       {error && <ErrorBox title="ดึงข้อมูลสินค้าไม่ได้">{error}</ErrorBox>}
       {loading && !row && <LoadingState />}
@@ -408,6 +409,7 @@ export default function ProductDetailPage() {
 
       {row && (
         <>
+          <div className={เหมือนZORT ? 'relative -top-px' : undefined}>
           <PageHead
             title={`รายละเอียดสินค้า ${row.name || sku}`}
             actions={
@@ -423,6 +425,7 @@ export default function ProductDetailPage() {
               </>
             }
           />
+          </div>
 
           {/* ⚠️ ZORT มีปุ่ม 7 ปุ่มแถวนี้ — ของเราทำได้จริงเฉพาะที่มีท่อรองรับ
               ปุ่มที่กดแล้วไม่เกิดอะไรคือปุ่มหลอก ⇒ ที่ยังไม่ได้ทำพาไปหน้าที่บอกตรง ๆ
@@ -723,7 +726,7 @@ export default function ProductDetailPage() {
               <select
                 value={chartMode}
                 onChange={(e) => setChartMode(e.target.value as 'amount' | 'qty')}
-                className={เหมือนZORT ? "font-['Boon',sans-serif] text-[14px] text-[#3e3e3e] h-[40px] w-[150px] border border-[#ced4da] rounded px-2.5 bg-white max-w-full" /* ZORT 18 ธ.ค.: กล่องเลือก 150×40 Boon 14 */ : "font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2.5 py-1 bg-white max-w-full"}
+                className={เหมือนZORT ? "font-['Boon',sans-serif] text-[16px] text-[#3e3e3e] h-[40px] w-[150px] border border-[#adb5bd] rounded pl-[14px] pr-2.5 bg-white max-w-full" /* ZORT 18 ธ.ค.: กล่องเลือก 150×40 · 29 ธ.ค. c2 ภาพ zc1i/z93: คำกว้าง 49 เริ่ม x647 (เรา 41 ที่ 643) ⇒ 16px pl 14 · ขอบ #adb5bd ตามภาพ */ : "font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2.5 py-1 bg-white max-w-full"}
               >
                 <option value="amount">{เหมือนZORT ? 'ยอดขาย' : 'ยอดขาย (บาท)'}</option>{/* ZORT เขียน ยอดขาย (x_prodd manifest · ตรวจ2 21 ธ.ค.) */}
                 <option value="qty">จำนวนที่ขายได้</option>
@@ -801,11 +804,11 @@ export default function ProductDetailPage() {
           <Card className={เหมือนZORT ? "mt-[30px]" : "mt-4"}>
             {เหมือนZORT
               ? <div className="flex items-center justify-between mb-2"><div className="relative -top-[5px]"><ZortCardTitle รูป="▦" วงฟอร์ม>จำนวนสินค้าคงเหลือ รายคลัง</ZortCardTitle></div>
-                  <button type="button" disabled title="ยังไม่มีข้อมูลแยกรายคลัง" className="h-[28px] px-2 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed">รายละเอียด</button></div>
+                  <button type="button" disabled title="ยังไม่มีข้อมูลแยกรายคลัง" className="relative -top-[3px] h-[28px] px-2 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed">รายละเอียด</button></div>
               : <p className="text-[15px] font-semibold text-gray-900 mb-2">จำนวนสินค้าคงเหลือ รายคลัง</p>}
             {/* โหมด ZORT: 'ไม่มีข้อมูล' + คำเตือนแยกรายคลัง (เห็นเสมอ) · เหตุยาว + ปุ่มตรวจซ้ำ หลัง ⓘ */}
             {/* ภาพ ZORT z93 (28 ธ.ค.): ZORT เขียน 'ไม่มีข้อมูล' กลางการ์ด 16px (กว้าง 56 ที่ y723) ⇒ บรรทัดแรกเหมือน ZORT · คำเตือนคงไว้ครบใจความ (บีบเป็นบรรทัดเล็กใต้) */}
-            {เหมือนZORT && <><p className="text-center text-[16px] leading-[20px] text-[#3e3e3e] mt-[15px]">ไม่มีข้อมูล</p>
+            {เหมือนZORT && <><p className="text-center text-[16px] leading-[20px] font-medium text-[#3e3e3e] mt-[15px]">ไม่มีข้อมูล</p>{/* 29 ธ.ค. c2: ปุ่มรายละเอียดขึ้น 3 (ขอบบน ZORT y671 เรา 674) · ไม่มีข้อมูล หนาขึ้นตามหมึกภาพ */}
               <p className="text-center text-[11.5px] leading-[15px] text-amber-800 mt-1">⚠️ ยังไม่มีข้อมูลแยกรายคลัง — ZORT เมินตัวกรองคลังของสินค้า (ไม่ใช่ว่าไม่มีของ)</p></>}
             <div className={`flex flex-col items-center justify-center py-8 text-center ${เหมือนZORT ? 'zort-note' : ''}`}>
               <span className="text-[30px] opacity-60">🏬</span>
@@ -915,7 +918,7 @@ export default function ProductDetailPage() {
                   )}
                   {เหมือนZORT && !cardLoading && !cardErr && card && แถวที่เห็น.length === 0 && (
                     /* ZORT ตารางว่าง = บรรทัดเดียว "ไม่มีข้อมูล" สูงราว 82 */
-                    <tr><td colSpan={8} className="h-[82px] text-center text-[14px] text-[#3e3e3e]" title='ไม่มีความเคลื่อนไหวของรหัสนี้ในตัวกรองที่เลือก — ลองเปลี่ยนตัวกรอง "การแสดงผล" เป็น "การเคลื่อนไหว"'>ไม่มีข้อมูล</td></tr>
+                    <tr><td colSpan={8} className="h-[81px] text-center text-[16px] text-[#3e3e3e]" title='ไม่มีความเคลื่อนไหวของรหัสนี้ในตัวกรองที่เลือก — ลองเปลี่ยนตัวกรอง "การแสดงผล" เป็น "การเคลื่อนไหว"'>ไม่มีข้อมูล</td></tr>
                   )}
                   {!(เหมือนZORT && !cardErr && card) && !cardLoading && แถวที่เห็น.length === 0 && (
                     <EmptyState
@@ -1033,7 +1036,7 @@ export default function ProductDetailPage() {
                     header: ['วันที่', 'ประเภท', 'สถานะ', 'รายการ', 'คู่ค้า', 'จำนวน'],
                     rows: แถวที่เห็น.map((m) => [m.date ? thaiDate(m.date) : '', m.kind ?? '', m.status ?? '', m.ref ?? '', m.party ?? '', Number(m.qty ?? 0)]),
                   })}
-                  className="inline-flex items-center gap-1 h-[28px] px-2 border border-[#ced4da] rounded text-[12px] font-['Kanit',sans-serif] text-[#3e3e3e] bg-white disabled:opacity-50">📄 Download Excel</button>
+                  className="inline-flex items-center gap-1 h-[28px] px-2 border border-[#ced4da] rounded text-[12px] font-['Kanit',sans-serif] text-[#3e3e3e] bg-white disabled:opacity-50"><ไอคอนไฟล์ />Download Excel</button>{/* 29 ธ.ค. c2: ไอคอนไฟล์วาดเองแบบปุ่มส่งออกอื่นในโหมด ZORT แทนอีโมจิ */}
                 <button type="button" onClick={() => setเปิดบัตรสต็อก((v) => !v)}
                   title="ZORT เปิดหน้าต่างเลือกช่วงวัน · ของเราเปิดบัตรสต็อกใต้การ์ดนี้"
                   className="h-[28px] px-2 border border-[#ced4da] rounded text-[12px] font-['Kanit',sans-serif] text-[#3e3e3e] bg-white">Export Stock Card ไฟล์ Excel</button>
