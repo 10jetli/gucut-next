@@ -232,8 +232,9 @@ export default function MarketplaceDashboardPage() {
                 <div key={p.id} className="relative bg-white rounded-[4px] p-5 min-h-[150px] flex flex-col">
                   <div className="flex items-start justify-between gap-2">
                     <span data-zone="กรอบโลโก้แพลตฟอร์ม (ZORT ใช้รูปโลโก้ · เราไม่ดึงรูป/เครื่องหมายการค้า — CEO 01:31 ก)" className={`inline-flex items-center w-[100px] h-[31px] text-[16px] font-bold whitespace-nowrap ${p.tone}`}>{p.emoji} {p.name}</span>
-                    <span title="ZORT มีจอจัดการรายร้าน — ของเรายังไม่มี (ยังไม่ได้ทำ ไม่ใช่ทำไม่ได้)" aria-disabled="true"
-                      className="inline-flex items-center justify-center w-[70px] h-[28px] rounded-full border border-[#adb5bd] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed shrink-0">จัดการร้าน</span>
+                    {/* 29 ธ.ค. (ส้มเลือก ข): ZORT เป็นปุ่มจริง ⇒ ของเราเป็น <button disabled> หน้าตาเดิม · เดิมเป็น span ไม่มีทางกดไปไหน (ไม่ได้ตัดทางใดทิ้ง) */}
+                    <button type="button" disabled title="กดไม่ได้: ZORT มีจอจัดการรายร้าน — ของเรายังไม่มี (ยังไม่ได้ทำ ไม่ใช่ทำไม่ได้)"
+                      className="inline-flex items-center justify-center w-[70px] h-[28px] rounded-full border border-[#adb5bd] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed shrink-0">จัดการร้าน</button>
                   </div>
                   <div className="flex items-end justify-between gap-2 mt-[20px]" title={typeof c?.variants === 'number' ? `คิดเป็น ${fmtNum(c.variants)} ตัวเลือก (แพลตฟอร์มขายที่ระดับตัวเลือก)` : undefined}>
                     <span className="min-w-0">
