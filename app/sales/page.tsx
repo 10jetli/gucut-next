@@ -1643,14 +1643,14 @@ export default function SalesReportPage() {
                             </td>
                             <td className={TDR}>{fmtNum(p.qty)}</td>
                             {/* ⚠️ ไม่มียอดเงินจริงให้แสดงขีด ห้ามคูณ qty × ราคาขาย ซึ่งเป็นการเดา */}
-                            <td className={เหมือนZORT ? `${TDR} text-[#337ab7]` : TDR}>{amount !== null ? fmtMoney(amount) : <span className="text-gray-300">—</span>}</td>
+                            <td className={เหมือนZORT ? TDR.replace('text-[#3e3e3e]', 'text-[#337ab7]') : TDR}>{/* 29 ธ.ค. c10: เดิมเติม text-[#337ab7] ต่อท้าย แต่ชนกับ text-[#3e3e3e] ใน TDR แล้วสีเทาชนะ (เว็บจริงออกดำ · ZORT z2812c/z16 เป็นสีลิงก์) */}{amount !== null ? fmtMoney(amount) : <span className="text-gray-300">—</span>}</td>
                             {เหมือนZORT ? (
                               /* ZORT: แถบฟ้า #9bd1ff สูง 24 มุมมน กว้าง 2px ต่อ 1% · ตัวเลขทับบนแถบ ห่างขอบแถบ 2 · ตัดศูนย์ท้าย (5.8%) */
                               <td className={`${TD} whitespace-nowrap`}>
                                 {share !== null
                                   ? <span className="relative inline-flex items-center h-6 text-[12px] text-[#3e3e3e]">
                                       <span aria-hidden className="absolute left-0 top-0 h-6 rounded bg-[#9bd1ff]" style={{ width: `${Math.max(2, share * 2)}px` }} />
-                                      <span className="relative pl-[2px]">{Number(share.toFixed(2))}%</span>
+                                      <span className="relative pl-[6px]">{Number(share.toFixed(2))}%</span>{/* 29 ธ.ค. c10: วัด z2812c/z16 ทุกแถว ตัวเลขเริ่มห่างขอบซ้ายแถบ ~8px ของเราเดิม ~4 */}
                                     </span>
                                   : <span className="text-gray-300">—</span>}
                               </td>
