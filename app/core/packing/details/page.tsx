@@ -177,13 +177,13 @@ function PackDetails() {
                 <form className="flex items-start gap-3" onSubmit={(e) => { e.preventDefault(); scan() }}
                   onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); scan() } }}>
                   <input value={code} onChange={(e) => setCode(e.target.value)} autoFocus placeholder="กรอก รหัสสินค้า หรือ บาร์โค้ด" aria-label="รหัสสินค้า"
-                    className="w-[180px] h-10 text-[14px] border border-[#ccc] rounded px-3 outline-none focus:border-[#66afe9] placeholder:text-[#999]" />
+                    className="w-[180px] h-10 text-[14px] border border-[#ccc] rounded pl-3 pr-[26px] outline-none focus:border-[#66afe9] placeholder:text-[#999]" />
                   <div className="flex">
                     <input type="number" min={0} value={qty} onChange={(e) => setQty(Number(e.target.value) || 0)} aria-label="จำนวน"
                       className="w-[70px] h-10 text-[14px] text-right text-[#555] border border-[#ccc] rounded-l px-3 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" />
-                    <div className="flex flex-col w-[18px]">
-                      <button type="button" onClick={() => setQty((q) => q + 1)} aria-label="เพิ่ม" className="h-[20px] border border-l-0 border-[#ccc] rounded-tr bg-white text-[10px] text-[#222] leading-none">▲</button>
-                      <button type="button" onClick={() => setQty((q) => Math.max(0, q - 1))} aria-label="ลด" className="h-[20px] border border-l-0 border-t-0 border-[#ccc] rounded-br bg-white text-[10px] text-[#222] leading-none">▼</button>
+                    <div className="flex flex-col w-[17px]">
+                      <button type="button" onClick={() => setQty((q) => q + 1)} aria-label="เพิ่ม" className="h-[20px] border border-l-0 border-[#ccc] rounded-tr bg-white text-[10px] text-[#222] leading-none"><svg aria-hidden width="9" height="5" viewBox="0 0 9 5" className="mx-auto relative -top-[2px]"><path d="M0 5L4.5 0 9 5z" fill="#222" /></svg></button>
+                      <button type="button" onClick={() => setQty((q) => Math.max(0, q - 1))} aria-label="ลด" className="h-[20px] border border-l-0 border-t-0 border-[#ccc] rounded-br bg-white text-[10px] text-[#222] leading-none"><svg aria-hidden width="9" height="5" viewBox="0 0 9 5" className="mx-auto relative -top-[2px]"><path d="M0 0h9L4.5 5z" fill="#222" /></svg></button>
                     </div>
                   </div>
                 </form>
