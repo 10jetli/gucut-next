@@ -656,7 +656,7 @@ export default function CoreContactsPage() {
               </div>}
             </TableWrap>
             {เหมือนZORT && (
-              <div className="mt-[20px]">{/* 29 ธ.ค. zc1f/z37: ขอบล่างการ์ด→เลขหน้า ZORT 20 (y1127→1147) */}
+              <div className="mt-[20px] [&_button[aria-current=page]]:!px-[8px]">{/* 29 ธ.ค. zc1f/z37: ขอบล่างการ์ด→เลขหน้า ZORT 20 (y1127→1147) · zc1j/z37: ปุ่มหน้าปัจจุบัน /Contact/list กว้าง 25 เท่าปุ่มอื่น (ปุ่ม 2 เริ่ม x259 · /Bundle/list กว้าง 29 จึงไม่แก้ PageNav ร่วม) */}
                 <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={rows.length}
                   total={typeof data.total === 'number' ? data.total : null}
                   disabled={loading} onGo={(off) => load(off)}
