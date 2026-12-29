@@ -716,7 +716,7 @@ function Inner() {
                 </div>
                 <div className={`flex items-center font-['Boon',sans-serif] ${เหมือนZORT ? 'gap-[17px] text-[16px] relative top-[5px] -mb-[2px]' : 'gap-3 text-[14px]'}`}>
                   {d.status ? <span className={`inline-block rounded-[24px] ${เหมือนZORT ? 'px-2 py-1 leading-6' : 'px-3 py-1'} ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_TRANSFER_STATUS, d.status).text))}`}>{zortWord(PURCHASE_DETAIL_TRANSFER_STATUS, d.status).text}</span> : <span className="text-gray-300">—</span>}
-                  {d.warehouse && <span>{เหมือนZORT ? 'โอนเข้า' : 'คลัง/สาขา'} <span className="text-[#337ab7]">{ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[d.warehouse] ? ชื่อคลัง.names[d.warehouse] : d.warehouse}</span></span>}
+                  {d.warehouse && <span>{เหมือนZORT ? 'โอนเข้า' : 'คลัง/สาขา'} <Link href={`/core/branches/${encodeURIComponent(d.warehouse)}`} className="text-[#337ab7] hover:underline">{ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[d.warehouse] ? ชื่อคลัง.names[d.warehouse] : d.warehouse}</Link></span>}{/* 29 ธ.ค. ส้ม-ZORT: ZORT "โอนเข้า คลัง" เป็นลิงก์ <a> ไปหน้าคลัง ⇒ ของเราเป็นลิงก์จริงไปหน้าคลังนั้น (/core/branches/[code]) */}
                 </div>
                 {/* กล่องประวัติการโอน (ZORT: โอนสินค้าแล้ว · โอนเข้า : คลัง (วันที่)) — ท่อไม่ส่งวันที่โอน ⇒ — */}
                 <div className="mt-[18px] border border-[#1fd6a3] border-l-[4px] rounded-[6px] pl-[13px] pr-[13px] pt-[10px] pb-[12px] font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]">
