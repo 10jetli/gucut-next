@@ -64,6 +64,13 @@ const เดือนไทย = (ym: string) => `${['', 'ม.ค.', 'ก.พ.',
 const ย่อ = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(0)}K` : String(v))
 
 /* store ว่าง = ไม่ส่งพารามิเตอร์ (ทุกร้าน) — แท็บคลังใช้ขอบเขตเดียวกับตารางคลัง (orderfacets&warehouses=1 ไม่ส่ง store) */
+/** เรียงแถวการ์ด "ยอดขาย" แบบ ZORT: ยอดขาย(บาท) ที่โชว์ มาก→น้อย · แถวที่ไม่รู้ยอดแบบ ZORT ไว้ท้าย (ไม่ทิ้ง)
+ *  29 ธ.ค. ภาพ z2912 (72/73/74): Lazada 810,002.6 ก่อน Shopee 806,618 · ตอนนี้ใช้ในแท็บคลัง/ช่องทาง — แท็บ Marketplace (ตรวจ3) เรียกใช้ได้ */
+export function เรียงตามยอดZORT<T extends { sales: number; ไม่รู้แบบZORT?: boolean }>(rows: T[]): T[] {
+  const ค่า = (r: T) => (r.ไม่รู้แบบZORT ? -Infinity : r.sales)
+  return [...rows].sort((a, b) => (ค่า(a) === ค่า(b) ? 0 : ค่า(a) < ค่า(b) ? 1 : -1))
+}
+
 export default function ChannelSalesZ({ from, to, store, chans, กรอง, หัว, ตาราง, ส่งออก, ตัวเลือก, แทนรายงาน, แกน = 'channel', ชื่อ, เส้นครบ = ไม่มีรายชื่อ, ลำดับตาย = false }: {
   /** รหัสเส้นที่ต้องวาดเสมอ แม้ไม่มียอด (เป็น 0 ทุกเดือน แบบ ZORT) — แท็บคลังส่งรายชื่อคลังทั้งหมด · แท็บช่องทางส่งลำดับ 16 ช่องของ ZORT */
   เส้นครบ?: readonly string[]
@@ -134,7 +141,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
     return { เดือน, ชุด }
   }, [แถว, กรอง, ชื่อแสดง, เส้นครบ, ลำดับตาย])
 
-  const W = 560, H = 312, L = 50, R = 0, T = 65, B = 51.5 /* 7 ธ.ค. 01:3x: วัดพิกเซลจริง เส้นบน 404→402 · ฐาน 585.5→586 (svg ถูกย่อ ×0.94) · 6 ธ.ค. ภาพ ZORT BranchReport: พื้นที่กราฟขวาสุด x548 · 1M y132 · 0 y316 */ /* 5 ธ.ค.: ป้ายเส้นขึ้น 23 (ภาพ REA ป้าย y376 · เส้น 1M y402) — ระยะกราฟเดิม */
+  const W = 560, H = กรอง ? 312 : 318, L = 50, R = 0, T = 65, B = กรอง ? 51.5 : 57.5 /* 29 ธ.ค. ภาพ z2912 (ปิดกราฟทั้งสองฝั่ง): กล่องกราฟ ZORT 528×300 y344–643 · ของเรา 528×294 y341–634 ⇒ คลัง/ช่องทาง svg สูง +6 (เพิ่มที่ขอบล่าง พื้นที่เส้นเท่าเดิม) ลง 3 · Marketplace คงเดิม */ /* 7 ธ.ค. 01:3x: วัดพิกเซลจริง เส้นบน 404→402 · ฐาน 585.5→586 (svg ถูกย่อ ×0.94) · 6 ธ.ค. ภาพ ZORT BranchReport: พื้นที่กราฟขวาสุด x548 · 1M y132 · 0 y316 */ /* 5 ธ.ค.: ป้ายเส้นขึ้น 23 (ภาพ REA ป้าย y376 · เส้น 1M y402) — ระยะกราฟเดิม */
   const ต่อหน้า = 4
   /* ผู้ตรวจ 1621 ข้อ 5: ป้ายเส้นห้ามชนปุ่มเลื่อนหน้า ⇒ แบ่งหน้าตามความกว้างจริง (ไม่เกิน 4 ต่อหน้า และไม่เกินพื้นที่ซ้ายของปุ่ม)
      พื้นที่ = W − L − 5 − 75 (ปุ่มเลื่อนหน้ากิน ~65 + ช่องไฟ 10) · ป้ายเดียวที่ยาวเกินพื้นที่ยังได้หน้าของตัวเอง (ชื่อตัดที่ 12 ตัวแล้ว) */
@@ -162,8 +169,9 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
   /* แถวตารางการ์ดยอดขาย: โหมด ZORT ส่ง store ⇒ แสดงเฉพาะกลุ่มที่มีรายการในร้านนั้น (ZORT BranchReport = z1 ร้านเดียว · CEO ใบ 1206-152701) */
   const ชื่อในร้าน = เหมือนZORT && store && แถว ? new Set(แถว.filter((r) => r.orders > 0).map((r) => ชื่อแสดง(r.channel))) : null
   /* แถวของการ์ด "ยอดขาย" — ตารางกับปุ่ม Download Excel ใช้ชุดเดียวกัน (ไฟล์ต้องตรงกับจอ) */
-  const แถวการ์ดยอดขาย = chans.filter((c) => c.orders > 0 && (!กรอง || กรอง(c.name)) && (!ชื่อในร้าน || ชื่อในร้าน.has(c.name)) && !ซ่อนนอกZORT.includes(c))
-    .sort((a, b) => (กรอง ? Number(!!a.ไม่รู้แบบZORT) - Number(!!b.ไม่รู้แบบZORT) || b.sales - a.sales : 0)) /* 29 ธ.ค. ภาพ z2912 z73: แท็บ Marketplace ZORT เรียงยอดขายมาก→น้อย (Lazada 810,002.6 ก่อน Shopee 806,618) · แถวไม่รู้ยอดไว้ท้าย · คลัง/ช่องทางคงลำดับเดิม */
+  const แถวการ์ดยอดขายดิบ = chans.filter((c) => c.orders > 0 && (!กรอง || กรอง(c.name)) && (!ชื่อในร้าน || ชื่อในร้าน.has(c.name)) && !ซ่อนนอกZORT.includes(c))
+    /* 29 ธ.ค. ภาพ z2912/z74: ZORT เรียงแถวการ์ดยอดขายตามยอดขาย(บาท) มาก→น้อย (Lazada 810,002.6 ก่อน Shopee 806,618) — chans มาเรียงตามยอดดิบ ⇒ เรียงใหม่ด้วยค่าที่โชว์ · แถวที่ไม่รู้ยอดแบบ ZORT ไว้ท้าย · แท็บ Marketplace ใช้กติกาเดียวกัน (t3 z73 Lazada ก่อน Shopee · รวมตอน rebase บนด่าน 1400) */
+  const แถวการ์ดยอดขาย = เรียงตามยอดZORT(แถวการ์ดยอดขายดิบ)
   /* ตรวจ3 21 ธ.ค.: ปุ่ม Download Excel บนการ์ดยอดขายเคยเป็นป้ายกดไม่ได้ ("ใช้ Export ด้านล่าง") — แท็บ Marketplace ไม่มี Export ด้านล่างเลย
      ⇒ ทำให้ดาวน์โหลดตารางสรุปในการ์ดนี้ได้จริง · ค่าเหมือนบนจอทุกช่อง (ไม่รู้ = ว่าง ไม่ใช่ 0) · ข้อมูลอยู่ในจอครบแล้ว ไม่ต้องดึงเพิ่ม */
   const ดาวน์โหลดการ์ดยอดขาย = () => {
@@ -210,7 +218,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
           ) : ชุด.length === 0 ? (
             <p className="mt-6 text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มียอดขาย{แกน === 'warehouse' ? 'ของคลังใด' : 'ของช่องทางในกลุ่มนี้'}</p>
           ) : (
-            <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-[11px] font-['Lato','Boon',sans-serif]" role="img" aria-label={`กราฟ${หัว}รายเดือน`}>
+            <svg viewBox={`0 0 ${W} ${H}`} className={`w-full h-auto ${กรอง ? 'mt-[11px]' : 'mt-[14px]'} font-['Lato','Boon',sans-serif]`} role="img" aria-label={`กราฟ${หัว}รายเดือน`}>
               {(หน้าป้าย[Math.min(หน้า, หน้าป้าย.length - 1)] || []).map((s, i, a) => ( /* coerce-ok: ไม่มีเส้น = ไม่มีป้าย (ว่างจริง ไม่ใช่ไม่รู้) */
                 <g key={s.n} transform={`translate(${L + 3 + a.slice(0, i).reduce((w, q) => w + กว้างป้าย(ตัดชื่อ(q.n)), 0)},38)`}>{/* 6 ธ.ค. ภาพ ZORT: ป้ายเส้นห่างกัน ~72 · เริ่ม x70 · 7 ธ.ค. วัดพิกเซล: แถว y376 · เริ่ม x300 */}
                   <line x1={0} x2={25.5} y1={0} y2={0} stroke={s.สี} strokeWidth={2} /><circle cx={12.8} cy={0} r={3} fill={s.สี} />
@@ -249,7 +257,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             </svg>
           )}
           {/* ภาพ REA 1 ธ.ค.: ใต้กราฟ ซ้าย = ไอคอนชนิดกราฟ · ขวา = กลุ่มปุ่มช่วงเวลา · ท่อส่งยอดเป็นรายเดือนเท่านั้น ⇒ เดือนใช้ได้ ที่เหลือปิดพร้อมเหตุ */}
-          <div className="flex items-center justify-between mt-[23px] xl:-mr-[9px]">{/* 7 ธ.ค. 01:2x ภาพคู่ BranchReport: การ์ดกราฟสูงเกิน 6 ⇒ 30→24 */}{/* 6 ธ.ค.: svg สูงขึ้น 8 (ช่วงเวลา) ⇒ mt 28→21 · 5 ธ.ค. วัดภาพ REA คลัง: หัวการ์ด→ป้ายเส้น 63 · ป้ายแกนเวลา→แถวปุ่ม 66 · การ์ด 280–705 (สูง 425) */}
+          <div className={`flex items-center justify-between ${กรอง ? 'mt-[23px]' : 'mt-[13px]'} xl:-mr-[9px]`}>{/* 29 ธ.ค. z2912: กราฟสูงขึ้น 9 ⇒ 23→13 (แถวปุ่มขึ้น 1 ตาม ZORT) */}{/* 7 ธ.ค. 01:2x ภาพคู่ BranchReport: การ์ดกราฟสูงเกิน 6 ⇒ 30→24 */}{/* 6 ธ.ค.: svg สูงขึ้น 8 (ช่วงเวลา) ⇒ mt 28→21 · 5 ธ.ค. วัดภาพ REA คลัง: หัวการ์ด→ป้ายเส้น 63 · ป้ายแกนเวลา→แถวปุ่ม 66 · การ์ด 280–705 (สูง 425) */}
             <div className="flex items-center gap-1">
               <span className="w-7 h-7 grid place-items-center" title="กราฟเส้น"><ไอคอนZ k="↗" size={20} color="#4165ed" /></span>
               <span className="w-7 h-7 grid place-items-center opacity-40 cursor-not-allowed" title="กราฟแท่ง — ยังไม่มีในแท็บนี้"><ไอคอนZ k="▥" size={20} color="#4165ed" /></span>
@@ -271,9 +279,9 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
               {กรอง ? <colgroup><col style={{ width: '16.4%' }} /><col style={{ width: '18.9%' }} /><col style={{ width: '21.2%' }} /><col style={{ width: '26.7%' }} /><col /></colgroup> : null}{/* 19 ธ.ค. ภาพคู่ปล่อย POST: ขอบขวาข้อความหัว ช่องทาง 1078/1185/1297/1401 · Marketplace 1058/1170/1297/1401 (ตาราง 836–1409) ⇒ แยก colgroup Marketplace · แท็บ Marketplace ของ ZORT ไม่มีโลโก้หน้าชื่อ */}{/* ภาพ ZORT 7 ธ.ค. (การ์ดกว้าง 589 ที่จอ 1440): ช่องทาง 155/103/107/112 · คลัง 137/103/113/124 px ⇒ เป็น % ให้จอแคบ (1280) ไม่ล้น (ผู้ตรวจ 1509) */}
               <thead className="bg-[#e8ecef] text-[15px] leading-[20px] [&_th]:pb-[14px]"><tr className={`${กรอง ? 'h-[64px]' : '[&_th]:pt-[10px]'} align-bottom`}>{/* ภาพ ZORT 8 ธ.ค. 09:01: หัวตาราง 15 หนา บรรทัด 20 ชิดล่าง */}
                 <th className={`pl-2 text-left font-semibold text-[#337ab7] ${กรอง ? 'text-[14px]' : ''}`}>{แกน === 'warehouse' ? 'คลัง/สาขา' : กรอง ? 'Marketplace' : 'ช่องทางการขาย'}</th>
-                <th className={`text-right font-semibold ${กรอง ? 'pl-[24px] pr-2' : 'px-2'}`}>จำนวนรายการ</th>{/* 29 ธ.ค. ภาพ z2912 z73: หัว Marketplace ZORT ตัดบรรทัด จำนวน/รายการ · จำนวนรายการ/ขาย · …รายรับ/คืน · ยอด/ขาย(บาท) = ช่องหัวแคบกว่า ⇒ เว้นซ้ายหัวเพิ่ม ขอบขวาคงเท่าเลข */}
+                <th className={`text-right font-semibold ${กรอง ? 'pl-[24px] pr-2' : แกน !== 'warehouse' ? 'px-2 !pl-[12px]' : 'px-2'}`}>จำนวนรายการ</th>{/* 29 ธ.ค. ภาพ z2912 z73: หัว Marketplace ZORT ตัดบรรทัด จำนวน/รายการ · จำนวนรายการ/ขาย · …รายรับ/คืน · ยอด/ขาย(บาท) = ช่องหัวแคบกว่า ⇒ เว้นซ้ายหัวเพิ่ม ขอบขวาคงเท่าเลข */}
                 <th className={`text-right font-semibold ${กรอง ? 'pl-[24px] pr-2' : 'px-2'}`}>{กรอง ? 'จำนวนรายการขาย' : <>จำนวน<span className="whitespace-nowrap">รายการขาย</span></>}</th>{/* 29 ธ.ค. ภาพ z74: ZORT ตัดเป็น จำนวน/รายการขาย (ไม่แยก รายการ|ขาย) */}
-                <th className={`text-right font-semibold ${กรอง ? 'pl-[24px] pr-2' : 'px-2'}`}>จำนวนรายการรายรับคืน</th>
+                <th className={`text-right font-semibold ${กรอง ? 'pl-[24px] pr-2' : แกน !== 'warehouse' ? 'px-2 !pl-[11px]' : 'px-2'}`}>จำนวนรายการรายรับคืน</th>
                 <th className={`text-right font-semibold pr-2 text-[#337ab7] ${กรอง ? 'pl-[24px]' : ''}`}>ยอดขาย(บาท)</th>
               </tr></thead>
               <tbody>
@@ -285,14 +293,14 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{c.ไม่รู้แบบZORT || คืน === null ? '—' : (c.orders - คืน).toLocaleString('th-TH')}</td>
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{c.ไม่รู้แบบZORT ? '—' : c.orders.toLocaleString('th-TH')}</td>
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{คืน === null ? '—' : คืน.toLocaleString('th-TH')}</td>
-                      <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right pr-2 text-[#337ab7]" title={c.ไม่รู้แบบZORT ? 'ท่ออ่านยอด/ใบค้างจ่ายแบบ ZORT ของแถวนี้ไม่ได้ — ไม่โชว์ค่าดิบแทน' : undefined}>{c.ไม่รู้แบบZORT ? '—' : c.sales.toLocaleString('th-TH', { maximumFractionDigits: 4 })}</td>{/* 9 ธ.ค. ภาพคู่ BranchReport: ZORT โชว์ทศนิยมดิบตามจริง (ไม่ปัด ไม่เติมศูนย์) */}
+                      <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className={`text-right pr-2 text-[#337ab7] ${!กรอง && แกน !== 'warehouse' ? '[overflow-wrap:anywhere] pl-[10px]' : ''}`} title={c.ไม่รู้แบบZORT ? 'ท่ออ่านยอด/ใบค้างจ่ายแบบ ZORT ของแถวนี้ไม่ได้ — ไม่โชว์ค่าดิบแทน' : undefined}>{c.ไม่รู้แบบZORT ? '—' : c.sales.toLocaleString('th-TH', { maximumFractionDigits: 4 })}</td>{/* 9 ธ.ค. ภาพคู่ BranchReport: ZORT โชว์ทศนิยมดิบตามจริง (ไม่ปัด ไม่เติมศูนย์) */}
                     </tr>
                   )
                 })}
               </tbody>
             </table>
           </div>
-          <div className={`mt-auto pt-4 flex items-center justify-between gap-2 ${กรอง ? '' : '-mx-2 -mb-[3px]'}`}>{/* 29 ธ.ค. ภาพ z72/z74: แถวล่าง ZORT ห่างขอบการ์ด 12 (ซ้าย/ขวา) ล่าง 16 · กล่องเลขหน้า 24×28 · ปุ่ม 119×28 */}
+          <div className={`mt-auto flex items-center justify-between gap-2 ${กรอง ? 'pt-4' : 'pt-3 -mx-2 -mb-[3px]'}`}>{/* 29 ธ.ค. ภาพ z72/z74: แถวล่าง ZORT ห่างขอบการ์ด 12 (ซ้าย/ขวา) ล่าง 16 · กล่องเลขหน้า 24×28 · ปุ่ม 119×28 */}
             <span className={`inline-grid place-items-center w-[24px] ${กรอง ? 'h-[26px]' : 'h-[28px]'} border border-[#ced4da] rounded-[3px] bg-[#e9ecef] text-[12px] text-[#3e3e3e]`} aria-hidden>1</span>
             {ซ่อนนอกZORT.length > 0 && (
               <span data-zone="เส้นเตือนของเรา (ZORT ไม่มี) — ช่องทางที่ไม่อยู่ใน ZORT · 7 ธ.ค." className="mr-auto ml-2 text-[11.5px] text-amber-800 truncate"
