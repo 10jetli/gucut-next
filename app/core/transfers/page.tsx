@@ -277,7 +277,7 @@ export default function CoreTransfersPage() {
     : []
 
   return (
-    <div className="p-4 md:p-6">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'lg:!pr-[39px]' : ''}`}>{/* ภาพ ZORT tl.png (29 ธ.ค. ตรวจ2): ตาราง/หัวจอจบขวา x1395 ของเรา 1410 ⇒ โหมด ZORT เว้นขวา 39 แบบหน้าสินค้า */}
       <PageHead
         title="รายการโอนสินค้า"
         summary={
@@ -544,6 +544,7 @@ export default function CoreTransfersPage() {
           <StoreEcho ขอ={store} ได้={data?.store} ท่อเลือกให้={data?.storeDefaulted} />
 
           <SortNotApplied show={เรียงไม่ติด} />
+          <div className={เหมือนZORT ? '[&_tbody_tr]:!h-[41.16px]' : 'contents'}>{/* ภาพ tl.png: 20 แถว y315→1097 = 41.16 ต่อแถว (TableWrap บังคับ 41.3 ค่าเดิมวัด 19 ต.ค.) — เฉพาะจอนี้ */}
           <TableWrap>
             <table className="w-full min-w-[860px]">
               {/* 🔃 คอลัมน์ที่ **จอ ZORT กดเรียงได้** มี tooltip บอกว่าของเรายังเรียงไม่ได้ (ท่อเมิน sort ทุกค่า)
@@ -557,10 +558,10 @@ export default function CoreTransfersPage() {
                     <RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} />
                   </th>
                   <th className={TH} style={zw(175)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={zw(233)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={zw(234)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={TH} style={zw(175)}>ประเภท</th>
                   <th className={TH} style={zw(175)}>จาก</th>
-                  <th className={TH} style={zw(175)}>ไป</th>
+                  <th className={TH} style={zw(174)}>ไป</th>
                   <th className={THC} style={zw(117)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={TH} style={{ width: เหมือนZORT ? 47 : 40 }}></th>
                 </tr>
@@ -623,9 +624,10 @@ export default function CoreTransfersPage() {
                   onPerPage={(n) => { setPerPage(n); load(0, undefined, undefined, n) }} />
             </div>}
           </TableWrap>
+          </div>
           {/* 📐 โหมด ZORT: แถบเลขหน้านอกตาราง ห่าง 20 · เลขหน้าซ้าย · 'จำนวน N รายการ | จำนวนต่อหน้า' ขวา */}
           {เหมือนZORT && (
-            <div className="mt-[20px]">
+            <div className="mt-[23px]">{/* ภาพ tl.png: แถบเลขหน้า y1211 */}
               <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={rows.length}
                 total={typeof data.total === 'number' ? data.total : null}
                 disabled={loading} onGo={(off) => load(off)}
