@@ -514,16 +514,16 @@ function DetailInner() {
           <Card title="สินค้า" icon="📦" className={เหมือนZORT ? 'min-h-[491px]' : ''}>{/* ภาพ ZORT 5 ธ.ค.: การ์ดสินค้าสูง 491 (ใบ 4 บรรทัด) */}
             <div className={`overflow-x-auto ${เหมือนZORT ? 'mt-[11px] mx-5' : ''}`}>{/* 21 ธ.ค. t1 sd_z: ตาราง ZORT x250–1375 ในการ์ด 230–1394 = เยื้อง 20 ทั้งสองข้าง (ของเราชิดขอบการ์ด) */}{/* 20 ธ.ค. c3 พิกัดการ์ดสินค้า sd_z: หัวตารางเริ่ม 63 จากขอบการ์ด (ข้อความหัว 75) · ของเรา 56 (ข้อความ 68) ⇒ ลง 7 · mt ชน mb-1 (4) ของหัวการ์ด margin ยุบรวม ⇒ ต้อง 11 จึงลงจริง 7 (วัด1 round52 ได้แค่ 3) */}
               {/* 📐 โหมด ZORT (ภาพ /Sell/Details 5 ธ.ค.): ZORT มี 7 คอลัมน์ · ต้นทุนบรรทัด/กำไร เป็นของเรา ⇒ อยู่หลังปุ่ม ⓘ (ไม่ลบ) */}
-              <table className={`w-full min-w-[720px] ${เหมือนZORT ? 'zort-note-cols8 !w-[1125px] [body.show-notes_&]:!w-full' : ''}`}>{/* 29 ธ.ค. t1 ภาพ z2812c/z100: ตาราง ZORT x250–1375 (กว้าง 1125) · ขอบขวาหัวคอลัมน์ จำนวน 931 · มูลค่าต่อหน่วย 1109 · ส่วนลด 1304 · รวม 1375 · # กว้าง 32 กลาง · รหัส 99 · รูปสินค้า 50 หน้าชื่อ ห่าง 9 */}
+              <table className={`w-full min-w-[720px] ${เหมือนZORT ? 'zort-note-cols8 !w-[1125px] [body.show-notes_&]:!w-full' : ''}`}>{/* 29 ธ.ค. t1 ภาพ z2812c/z100: ตาราง ZORT x250–1375 (กว้าง 1125) · ขอบขวาหัวคอลัมน์ จำนวน 931 · มูลค่าต่อหน่วย 1109 · ส่วนลด 1304 · รวม 1375 · # กว้าง 32 กลาง · รหัส 99 · รูปสินค้า 50 หน้าชื่อ ห่าง 9 · 29 ธ.ค. ภาพ zc1d/z100 (zmask-c1 ใบเดียวกัน tid 318949779): ZORT จัดคอลัมน์ใหม่ # 92 · รหัส 114 · ขอบขวา จำนวน 1023 · มูลค่า 1140 · ส่วนลด 1257 · รวม 1375 */}
                 <thead className={เหมือนZORT ? 'bg-[#e8ecef]' : 'border-b border-gray-200'}>{/* 20 ธ.ค. c3 sd_z: หัวตารางพื้นเทา #e8ecef แถบ 63–107 ไม่มีเส้นใต้ */}
                   <tr>
-                    <th className={เหมือนZORT ? `${TH_NO} !text-center !px-0` : TH_NO} style={{ width: เหมือนZORT ? 32 : 44 }}>#</th>
-                    <th className={TH} style={เหมือนZORT ? { width: 99 } : undefined}>รหัส</th>
+                    <th className={เหมือนZORT ? `${TH_NO} !text-center !px-0` : TH_NO} style={{ width: เหมือนZORT ? 92 : 44 }}>#</th>
+                    <th className={TH} style={เหมือนZORT ? { width: 114 } : undefined}>รหัส</th>
                     <th className={TH}>ชื่อสินค้า</th>
                     <th className={THR} style={เหมือนZORT ? { width: 85 } : undefined}>จำนวน</th>
-                    <th className={THR} style={เหมือนZORT ? { width: 178 } : undefined}>มูลค่าต่อหน่วย</th>
-                    <th className={THR} style={เหมือนZORT ? { width: 195 } : undefined}>ส่วนลดต่อหน่วย</th>
-                    <th className={THR} style={เหมือนZORT ? { width: 71 } : undefined}>รวม</th>
+                    <th className={THR} style={เหมือนZORT ? { width: 117 } : undefined}>มูลค่าต่อหน่วย</th>
+                    <th className={THR} style={เหมือนZORT ? { width: 117 } : undefined}>ส่วนลดต่อหน่วย</th>
+                    <th className={THR} style={เหมือนZORT ? { width: 118 } : undefined}>รวม</th>
                     {/* 🔴 **ต้นทุนกับที่มาอยู่คอลัมน์เดียวกันโดยตั้งใจ** — แยกคอลัมน์แล้วคนจะอ่านต้นทุน
                         โดยไม่เห็นที่มา ซึ่งเป็นข้อห้ามของสัญญา (เลขเท่ากันแต่เชื่อถือได้ไม่เท่ากัน) */}
                     <th className={THR}>ต้นทุนบรรทัด (ที่มา)</th>
