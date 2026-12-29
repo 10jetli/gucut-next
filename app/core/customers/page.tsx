@@ -451,6 +451,8 @@ export default function CoreContactsPage() {
 
       {data && !data.skip && (
         <>
+          {/* 29 ธ.ค. zc1f/z37 (1440): ZORT แถบแท็บขาว 46 ไม่มีเส้นเทาใต้แถบ เส้นน้ำเงินแท็บที่เลือกทับขอบบนหัวตาราง 1px · ของเรา 48 + เส้นเทา 1 ⇒ ปรับเฉพาะจอนี้ (Tabs ใช้ร่วม ไม่แตะ) */}
+          <div className={เหมือนZORT ? "[&>[role=tablist]]:border-b-0 [&_[role=tab]]:!py-[10px]" : undefined}>
           <Tabs แถบขาว
             tabs={[
               { id: '', label: 'ทั้งหมด', count: typeof data.total === 'number' ? data.total : undefined },
@@ -481,6 +483,7 @@ export default function CoreContactsPage() {
               </span>
             }
           />
+          </div>
 
           {/* ย่อหน้านี้อธิบายเฉพาะกรณี "ข้อมูลชนิดยังน้อย" — กรณีท่อไม่ส่ง byType / ท่อไม่รับตัวกรอง / จอยังไม่ต่อ (จด 15 ต.ค. 2569)
               ให้เหตุบนแท็บอธิบาย (เดิมขึ้นทุกกรณี ⇒ วันที่ข้อมูลครบแล้วจะยังบอกว่า Undefined เกือบทั้งฐาน) */}
@@ -527,7 +530,7 @@ export default function CoreContactsPage() {
                 {/* 🔃 คอลัมน์ที่ **จอ ZORT กดเรียงได้** มี tooltip บอกว่าของเรายังเรียงไม่ได้ (ท่อเมิน sort ทุกค่า)
                     วัดจอ ZORT จริง 16 ก.ย. 2569 — ติดเฉพาะช่องที่วัดมาแล้ว ห้ามเดา */}
                 <thead className={เหมือนZORT ? 'bg-white' : 'bg-white border-b border-gray-200'}>
-                  <tr>
+                  <tr className={เหมือนZORT ? 'h-[49px]' : undefined}>{/* 29 ธ.ค. zc1f/z37: หัวตาราง ZORT y270–318 = 49 (ของเรา 47) */}
                     {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Contact/list ที่ 1280 (21 ต.ค. 2569) · # 24 แล้วช่องติ๊ก (ZORT 22 · ของเราเป้ากด 34 ⇒ ชื่อหัก 12)
                         📐 ลำดับ # ก่อนช่องติ๊ก ตาม ZORT (เหมือนจอสินค้า) */}
                     {/* 📏 th ZORT /Contact/list วัดตรงที่ 1440 (30 พ.ย.): # 26 · ติ๊ก 22 · 140 · 350 · 198 · 175 · 208 · ท้าย 47 */}
