@@ -260,6 +260,8 @@ interface Resp {
   lines?: Line[]; updatedAt?: string | null; source?: string
   /** 💳 รายการชำระ อ่านสดจาก ZORT (ท่อ c9 29 ธ.ค. 2569) · null/ไม่มีช่อง = ไม่รู้ ⇒ '—' · [] = ZORT ไม่มีรายการ · ห้ามแต่ง */
   payments?: { name: string | null; amount: number | null; date: string | null }[] | null; paymentsNote?: string
+  /** 👤 ผู้สร้างรายการ อ่านสดจาก ZORT (createusername) · null/ไม่มี = ไม่รู้ ⇒ '—' */
+  createUser?: string | null
   error?: string; skip?: string
   /** 🏬 ร้านของใบนี้ตามที่ท่อตอบ (ไม่ใช่ที่จอเดา) + id ของใบ (กุญแจจริง เลขที่ใบซ้ำได้) */
   store?: string | null; id?: number | string | null
@@ -534,7 +536,8 @@ function Inner() {
                 ['👤', 'ผู้ติดต่อ', [
                   /* 🔴 แก้เหตุ 20 ต.ค. 22:3x (CTO วัด): จอนี้อ่านจาก **กระจก** ตาราง purchase_orders_v2 ซึ่งไม่มีคอลัมน์ผู้สร้าง
                         ยังไม่รู้ว่า ZORT API ส่งชื่อผู้สร้างของใบซื้อไหม ⇒ ห้ามเขียนว่า "ZORT ไม่ส่ง" (เกินสิ่งที่รู้) */
-                  ['ผู้สร้างรายการ', <span key="c" className="text-gray-300 cursor-help" title="ระบบเรายังไม่เก็บชื่อผู้สร้างรายการของใบซื้อ (กระจกไม่มีช่องนี้) — ดูได้ที่จอ ZORT">—</span>],
+                  /* 29 ธ.ค. 2569: ท่ออ่าน createusername สดจาก ZORT แล้ว (createUser) · ไม่มี/ท่อเก่า ⇒ '—' เหมือนเดิม */
+                  ['ผู้สร้างรายการ', d.createUser || <span key="c" className="text-gray-300 cursor-help" title="ยังไม่รู้ชื่อผู้สร้างรายการของใบนี้ (ท่อยังไม่ส่ง หรือ ZORT ไม่ส่งช่องนี้) — ดูได้ที่จอ ZORT">—</span>],
                   ...(d.vendor ? [['ชื่อผู้ติดต่อ', d.vendor]] : []),
                 ]],
               ] as const).map(([รูป, หัว, แถว], ลำดับ) => (
