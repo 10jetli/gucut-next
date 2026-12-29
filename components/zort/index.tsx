@@ -433,8 +433,12 @@ export function กว้างช่องติ๊ก(zortPx: number): CSSProp
 export const TD_CHECK = เหมือนZORT
   ? "px-0 py-2 align-top text-center font-['Lato','Boon',sans-serif] text-[12px]" /* ZORT: ช่องติ๊ก Lato 12 จัดกลาง (วัด 30 พ.ย. 21:55) */
   : TD
+/* 📏 29 ธ.ค. c3-tblnum (ส้ม: วัด3 เห็นซ้ำแถว 98/67/18): ช่องตัวเลขชิดขวาของ ZORT เป็นฟอนต์ Lato — ภาพ ZORT ตัวปิด c1 (priv/v2120 z67 z98 z18 · c3n/z100)
+   จุดปิดในช่องตัวเลข ZORT ตัวโตเข้ม (จุดของ Lato) ขณะที่ช่องลิงก์/ข้อความ (Boon) จุดเล็กบางทั้งสองฝั่ง · ของเราเดิม Boon ⇒ จุดเล็กจาง
+   แถว 100 ใส่ Lato ที่ช่องตัวเลขแล้วแถบตารางลด 1.4→0.3 · ตัวเลขไทย/ข้อความไทยในช่องยังตกไป Boon ⇒ ใช้คู่ Lato,Boon */
+export const เลขZ = เหมือนZORT ? "font-['Lato','Boon',sans-serif]" : ''
 export const TDR = เหมือนZORT
-  ? 'px-2 py-2 text-[14px] leading-5 text-[#3e3e3e] align-top text-right whitespace-nowrap'
+  ? "px-2 py-2 font-['Lato','Boon',sans-serif] text-[14px] leading-5 text-[#3e3e3e] align-top text-right whitespace-nowrap"
   : 'px-2 py-2 text-[14px] text-[#3e3e3e] align-top text-right whitespace-nowrap'
 /** ช่องวันที่ในตาราง — ZORT เป็นสีเดียวกับเซลล์อื่น #3e3e3e (วัด 19 ต.ค. 2569) · ของเราเดิมเทา text-gray-600 */
 export const TD_DATE = เหมือนZORT ? `${TD} whitespace-nowrap` : `${TD} whitespace-nowrap text-gray-600`

@@ -22,7 +22,7 @@ import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
 import { storeLabel } from '@/components/zort/StorePicker'
 import StoreEcho from '@/components/zort/StoreEcho'
-import { PageHead, WriteResult, thaiDate, RowMenu, TH, TH_NO, THR, TD_NO, ROW_LINK, DL_CARD, DL_CARD_TITLE, DL_LABEL, DL_VALUE, toneOfStatus, PILL_ZORT_CLASS , DETAIL_BTN, ZORT_ICON_BG, ZORT_BLUE, ลูกศรลง, แปลงเลข } from '@/components/zort'
+import { PageHead, WriteResult, thaiDate, RowMenu, TH, TH_NO, THR, TD_NO, ROW_LINK, DL_CARD, DL_CARD_TITLE, DL_LABEL, DL_VALUE, toneOfStatus, PILL_ZORT_CLASS , DETAIL_BTN, ZORT_ICON_BG, ZORT_BLUE, ลูกศรลง, แปลงเลข, เลขZ } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 import ZortLookFold from '@/components/zort/ZortLookFold'
@@ -611,16 +611,16 @@ function Inner() {
                       <th className={TH} style={เหมือนZORT ? { width: 89 } : undefined}>รหัส</th>
                       <th className={TH}>ชื่อสินค้า</th>
                       <th className={THR}>จำนวน</th>
-                      <th className={THR} style={เหมือนZORT ? { width: 158 } : undefined}>มูลค่าต่อหน่วย</th>
-                      <th className={THR} style={เหมือนZORT ? { width: 174 } : undefined}>ส่วนลดต่อหน่วย</th>
-                      <th className={THR} style={เหมือนZORT ? { width: 97 } : undefined}>รวม</th>
+                      <th className={THR} style={เหมือนZORT ? { width: 157 } : undefined}>มูลค่าต่อหน่วย</th>
+                      <th className={THR} style={เหมือนZORT ? { width: 117 } : undefined}>ส่วนลดต่อหน่วย</th>
+                      <th className={THR} style={เหมือนZORT ? { width: 118 } : undefined}>รวม</th>{/* 29 ธ.ค. c3-tblnum ภาพ ZORT ตัวปิด c1 priv/v2120/z67: ขอบขวาคอลัมน์ จำนวน 983 · มูลค่า 1140 · ส่วนลด 1257 · รวม 1375 ⇒ 157/117/118 (เดิม 158/174/97 จาก bdi_z2 ที่ยังไม่ปิด — ตาราง ZORT กว้างตามเนื้อ ตัวปิดทำคอลัมน์ไหล) ⇒ จำนวนเยื้องซ้าย 37 หายไป */}
                     </tr>
                   </thead>
                   <tbody>
                     {d.lines.map((l, i) => (
                       <tr key={`${l.sku ?? i}-${l.line ?? i}`} className={`border-b border-gray-100 last:border-0 ${เหมือนZORT ? '[&>td]:py-[10px] [&>td]:align-top' : ''}`}>
-                        <td className={TD_NO}>{l.line ?? i + 1}</td>
-                        <td className={เหมือนZORT ? 'py-1 pr-2 text-[14px]' : 'py-1 pr-2 font-mono text-[12.5px]'}>
+                        <td className={เหมือนZORT ? `${TD_NO} max-w-[28px] truncate` : TD_NO}>{l.line ?? i + 1}</td>{/* z67: ช่อง # ZORT ตัดเป็น •… ในกว้าง 28 (ของเราล้นทับรหัส) */}
+                        <td className={เหมือนZORT ? 'py-1 px-2 text-[14px]' : 'py-1 pr-2 font-mono text-[12.5px]'}>{/* z67: รหัสในแถว ZORT ตรงหัวคอลัมน์ x287 (ของเรา 279 เพราะไม่มีช่องในซ้าย) */}
                           {/* เลขรหัสสินค้าเข้าจอสินค้าได้ — แบบแผน "ทุกตัวระบุตัวตนต้องกดได้" */}
                           {l.sku
                             ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.sku}</Link>
@@ -628,15 +628,15 @@ function Inner() {
                         </td>
                         <td className="py-1 pr-2">{เหมือนZORT && l.sku && pickImage(imgOf(l.sku), null, 128, false) ? (
                           /* ภาพ ZORT /Buy/Details 19 ธ.ค. (อ่านอย่างเดียว): รูปสินค้า 50px หน้าชื่อ ชื่อชิดบน · ไม่มีรูป ⇒ ไม่วาดกล่อง */
-                          <span className="flex items-start gap-[10px]">
+                          <span className="flex items-start gap-[16px]">{/* 29 ธ.ค. c3-tblnum z67: ชื่อสินค้า ZORT x434 ห่างรูป 10 · รูปของเราเลื่อนขวา 6 ด้วย relative (ไม่ดันชื่อ) ⇒ ช่องห่าง 16 */}
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={pickImage(imgOf(l.sku), null, 128, false) as string} alt="" loading="lazy" className={`w-[50px] h-[50px] object-cover bg-white shrink-0 ${เหมือนZORT ? 'relative left-[6px] -top-[2px]' : ''}`} />{/* 29 ธ.ค. วัด3: ZORT กล่องรูปอยู่ขวากว่าเรา 6 และสูงกว่า 2 ⇒ ขวา 6 ขึ้น 2 (ชื่อไม่ขยับ) */}
                             <span>{l.name ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.name}</Link> : '—'}</span>
                           </span>
                         ) : เหมือนZORT && l.sku && l.name ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.name}</Link> : (l.name || '—')}</td>
                         {/* หน่วยจากท่อ lines[].unit — ไม่ใช่สตริงหรือว่าง = ไม่รู้ ⇒ ไม่เดาหน่วย · ZORT ขึ้น '1 PCS' */}
-                        <td className="py-1 pr-2 text-right tabular-nums">{baht(l.qty)}{typeof l.unit === 'string' && l.unit.trim() ? ` ${l.unit.trim()}` : ''}</td>
-                        <td className="py-1 pr-2 text-right tabular-nums">{baht(l.price)}</td>
+                        <td className={`py-1 pr-2 text-right tabular-nums ${เลขZ}`}>{baht(l.qty)}{typeof l.unit === 'string' && l.unit.trim() ? ` ${l.unit.trim()}` : ''}</td>
+                        <td className={`py-1 pr-2 text-right tabular-nums ${เลขZ}`}>{baht(l.price)}</td>
                         {/* ZORT มีคอลัมน์นี้ · ท่อเส้น ?purchase= ยังไม่ส่งส่วนลดรายบรรทัด ⇒ ไม่รู้ ไม่ใช่ 0 (ดูกล่องเหลืองข้างบน) */}
                         {/* 29 ธ.ค. วัด3: ท่ออ่านส่วนลดรายบรรทัดสดจาก ZORT (lineDiscounts) · จับคู่ด้วย sku ที่ซ้ำไม่ได้ (ซ้ำ/ไม่เจอ ⇒ ไม่รู้) · ไม่แต่ง */}
                         {(() => {
@@ -644,10 +644,10 @@ function Inner() {
                           const ส = คู่.length === 1 ? คู่[0] : null
                           const ค่า = ส ? (ส.discount && ส.discount.trim() ? ส.discount.trim() : typeof ส.discountAmount === 'number' ? baht(ส.discountAmount) : null) : null
                           return ค่า != null
-                            ? <td className="py-1 pr-2 text-right tabular-nums">{ค่า}</td>
+                            ? <td className={`py-1 pr-2 text-right tabular-nums ${เลขZ}`}>{ค่า}</td>
                             : <td className="py-1 pr-2 text-right text-gray-300" title="ยังไม่รู้ส่วนลดของบรรทัดนี้ (ท่อยังไม่ส่ง หรือจับคู่บรรทัดกับ ZORT ไม่ได้)">—</td>
                         })()}
-                        <td className="py-1 pr-2 text-right tabular-nums">
+                        <td className={`py-1 pr-2 text-right tabular-nums ${เลขZ}`}>
                           {baht((Number(l.qty) || 0) * (Number(l.price) || 0))}
                         </td>
                       </tr>
