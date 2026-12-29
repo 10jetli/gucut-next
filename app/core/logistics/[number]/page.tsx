@@ -23,6 +23,7 @@ import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox from '@/components/ui/ErrorBox'
 import Card from '@/components/ui/Card'
 import PipeGapFrame from '@/components/zort/PipeGapFrame'
+import { IconPrint } from '@/components/zort/ButtonIcons'
 import { PageHead, thaiDate, RowMenu, Pill, toneOfStatus } from '@/components/zort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
@@ -107,7 +108,7 @@ export default function LogisticsDetailPage() {
         <span title="ยังทำไม่ได้ — SMS ส่งจากระบบของ ZORT (คิดเงินตามข้อความ)"
           className={ปุ่มเทา}>ส่ง SMS ให้ลูกค้า</span>
         <span title="ยังทำไม่ได้ — ใบแปะกล่องต้องใช้ที่อยู่เต็มของผู้รับ ซึ่งเราไม่ได้เก็บ (รอตัดสินเรื่องข้อมูลส่วนบุคคล)"
-          className={ปุ่มเทา}>พิมพ์ใบแปะกล่อง</span>
+          className={`${ปุ่มเทา} ${เหมือนZORT ? 'inline-flex items-center gap-[3px]' : ''}`}>{เหมือนZORT && <IconPrint /> /* 29 ธ.ค. c8 (ส้มอ่าน zc8/z88): ZORT มีไอคอนเครื่องพิมพ์หน้าคำ ปุ่มกว้าง ~67 */}พิมพ์ใบแปะกล่อง</span>
         {เหมือนZORT && <span className="text-gray-400 cursor-help text-[14px]" title="รายละเอียดใบส่งสินค้า — ลอกผังจาก ZORT /Logistics/Details (อ่าน DOM สด 5 ต.ค. 2569)">ⓘ</span>}
       </div>
 
