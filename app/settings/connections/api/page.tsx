@@ -59,13 +59,13 @@ const ไอคอนเฟือง = (
 )
 
 /** ป้ายคีย์ + จุด + ไอคอนคัดลอก — แถวละ 78px (ป้าย y326 · จุด y361 · ป้ายถัดไป y404) */
-function แถวคีย์({ ป้าย, n, ชิด = 11 }: { ป้าย: string; n: number; ชิด?: number }) {
+function แถวคีย์({ ป้าย, n, ชิด = 24 }: { ป้าย: string; n: number; ชิด?: number }) {
   return (
     <div className="h-[78px]">
       {/* วัด3 r9: ป้าย ZORT กว้างกว่า ~13% (apikey 44 vs 39px) และต่ำกว่า 2px ⇒ 16px + pt 2 · จุดลง 2px เล็กลง */}
       <p className="pt-[2px] h-[23px] leading-[21px] text-[16px] text-[#3e3e3e]">{ป้าย}</p>
       <div className="mt-[13px] h-[14px] flex items-center pl-[2px]">
-        <จุด n={n} ระยะ={9.07} ขนาด={3.6} สูง={6} />
+        <จุด n={n} ระยะ={8.79} ขนาด={3.1} สูง={6} />
         <ไอคอนคัดลอก className="" ชิด={ชิด} />
       </div>
     </div>
@@ -78,8 +78,8 @@ export default function ApiReference() {
     <div className="pt-[20px] pl-[9px] pr-[24px] pb-[58px]">{/* วัด3 r8: พื้นที่เนื้อหาเริ่ม x206 ⇒ ซ้าย 9 = การ์ด x215 · ขวา 24 = 1410 · หัวจอเยื้องเข้าอีก 15 (x230 ถึง 1395) · pb 58 ⇒ ท้ายจอ (footer) ลงที่เดียวกับ ZORT y930 */}
       <div className="flex items-start justify-between pl-[15px] pr-[15px]">
         <div>
-          <Link href="/settings/connections" className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>การเชื่อมต่อ</Link>{/* 28 ธ.ค. t5: ลูกศรเส้น Kanit แบบหน้า 80/85 */}
-          <h1 className="-mt-[4px] -mb-[1px] text-[30px] leading-[44px] font-medium text-[#3e3e3e]">API Reference</h1>
+          <Link href="/settings/connections" className="mt-[5px] inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>การเชื่อมต่อ</Link>{/* 28 ธ.ค. t5: ลูกศรเส้น Kanit แบบหน้า 80/85 */}
+          <h1 className="-mt-[8px] -mb-[1px] text-[30px] leading-[44px] font-medium text-[#3e3e3e]">API Reference</h1>
         </div>
         <div className="flex gap-[8px] pt-[4px]">{/* แคปซูล 993-1157 · 1165-1395 · สูง 42 */}
           {[['API Document', 165], ['Download Postman File', 230]].map(([t, w]) => (
@@ -113,9 +113,9 @@ export default function ApiReference() {
               </ปุ่มเทา>
             </div>
             <div className="mt-[33px] pl-[18px]">
-              <แถวคีย์ ป้าย="storename" n={16} />
-              <แถวคีย์ ป้าย="apikey" n={39} ชิด={14} />
-              <แถวคีย์ ป้าย="apisecret" n={39} ชิด={14} />
+              <แถวคีย์ ป้าย="storename" n={15} />
+              <แถวคีย์ ป้าย="apikey" n={39} />
+              <แถวคีย์ ป้าย="apisecret" n={39} />
             </div>
             {/* Request Limit y576 · คลังสินค้า y652 · ช่องทางการขาย y723 */}
             <div className="mt-[22px] flex items-center h-[27px]" title={เหตุจด}>
