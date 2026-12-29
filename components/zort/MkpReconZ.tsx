@@ -89,7 +89,8 @@ export default function MkpReconZ() {
           {แถวเสีย > 0 && <p className="text-[11.5px] text-amber-700">⚠️ ข้ามรอบรูปแบบผิด {แถวเสีย.toLocaleString('th-TH')} รอบ</p>}
         </div>
       </div>
-      <select className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[216px]" aria-label="รอบบัญชี" value={รอบ?.ชื่อ ?? ''} onChange={(e) => setช่วง(e.target.value)} disabled={!รอบทั้งหมด?.length || เลือก !== 'lazada'}>
+      {/* 📏 29 ธ.ค. t3: ภาพ ZORT r2112/z73 กล่องรอบบัญชี x919–1134 ห่างช่องค้น 25 (เดิม 12) · ตัวอักษร 14 */}
+      <select className="text-[14px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[216px] mr-[13px]" aria-label="รอบบัญชี" value={รอบ?.ชื่อ ?? ''} onChange={(e) => setช่วง(e.target.value)} disabled={!รอบทั้งหมด?.length || เลือก !== 'lazada'}>
         {เลือก === 'lazada' && รอบทั้งหมด?.length ? รอบทั้งหมด.map((r) => <option key={r.statement} value={r.statement}>{r.statement}</option>) : <option value="">—</option>}
       </select>
       {/* 18 ธ.ค. ภาพคู่: ช่องค้นหา ZORT มีแว่นขยายนำหน้า */}

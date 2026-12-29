@@ -163,6 +163,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
   const ชื่อในร้าน = เหมือนZORT && store && แถว ? new Set(แถว.filter((r) => r.orders > 0).map((r) => ชื่อแสดง(r.channel))) : null
   /* แถวของการ์ด "ยอดขาย" — ตารางกับปุ่ม Download Excel ใช้ชุดเดียวกัน (ไฟล์ต้องตรงกับจอ) */
   const แถวการ์ดยอดขาย = chans.filter((c) => c.orders > 0 && (!กรอง || กรอง(c.name)) && (!ชื่อในร้าน || ชื่อในร้าน.has(c.name)) && !ซ่อนนอกZORT.includes(c))
+    .sort((a, b) => (กรอง ? Number(!!a.ไม่รู้แบบZORT) - Number(!!b.ไม่รู้แบบZORT) || b.sales - a.sales : 0)) /* 29 ธ.ค. ภาพ z2912 z73: แท็บ Marketplace ZORT เรียงยอดขายมาก→น้อย (Lazada 810,002.6 ก่อน Shopee 806,618) · แถวไม่รู้ยอดไว้ท้าย · คลัง/ช่องทางคงลำดับเดิม */
   /* ตรวจ3 21 ธ.ค.: ปุ่ม Download Excel บนการ์ดยอดขายเคยเป็นป้ายกดไม่ได้ ("ใช้ Export ด้านล่าง") — แท็บ Marketplace ไม่มี Export ด้านล่างเลย
      ⇒ ทำให้ดาวน์โหลดตารางสรุปในการ์ดนี้ได้จริง · ค่าเหมือนบนจอทุกช่อง (ไม่รู้ = ว่าง ไม่ใช่ 0) · ข้อมูลอยู่ในจอครบแล้ว ไม่ต้องดึงเพิ่ม */
   const ดาวน์โหลดการ์ดยอดขาย = () => {
@@ -261,26 +262,26 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             </div>
           </div>
         </section>
-        <section className={`bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[426px] flex flex-col ${กรอง ? '!pt-4 xl:-mr-[15px] xl:ml-[7px]' : '!pt-[14px]'}`}>{/* 29 ธ.ค. ภาพ r2112 z72/z74 (มีแถบเลื่อน): การ์ดขวา 828–1395 เท่าแนวหน้า ⇒ คลัง/ช่องทางเลิกยื่น · Marketplace คงเดิม */}{/* 7 ธ.ค. ภาพ ZORT: การ์ดขวาจบ x1409 (ของเรา 1394) — ขยายเฉพาะการ์ดนี้ ไม่แตะกราฟซ้าย */}{/* ภาพ ZORT ปล่อย POST: การ์ดสูง 426 เท่าการ์ดกราฟ · หัวสูงกว่า 4 */}
+        <section className={`bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[426px] flex flex-col ${กรอง ? '!pt-4' : '!pt-[14px]'}`}>{/* 29 ธ.ค. ภาพ z2912 z73: Marketplace การ์ด 828–1394 ไม่ยื่น */}{/* 29 ธ.ค. ภาพ r2112 z72/z74 (มีแถบเลื่อน): การ์ดขวา 828–1395 เท่าแนวหน้า ⇒ คลัง/ช่องทางเลิกยื่น · Marketplace คงเดิม */}{/* 7 ธ.ค. ภาพ ZORT: การ์ดขวาจบ x1409 (ของเรา 1394) — ขยายเฉพาะการ์ดนี้ ไม่แตะกราฟซ้าย */}{/* ภาพ ZORT ปล่อย POST: การ์ดสูง 426 เท่าการ์ดกราฟ · หัวสูงกว่า 4 */}
           <ZortCardTitle รูป="🛒" วงเล็ก={!กรอง}>ยอดขาย</ZortCardTitle>{/* 29 ธ.ค. ภาพ z72/z74: วงไอคอนการ์ดยอดขายเล็กเท่าการ์ดกราฟ */}
           {/* 7 ธ.ค. ภาพ ZORT ที่ปล่อย POST อ่านรายงาน (CEO ใบ 1207-060047): การ์ดนี้เป็นตาราง กลุ่ม · จำนวนรายการ · จำนวนรายการขาย · จำนวนรายการรับคืน · ยอดขาย(บาท)
                 จำนวนรายการ = ขาย − รับคืน (ZORT 1,845 − 90 = 1,755) · ไม่รู้รับคืน ⇒ ขีด ไม่ใช่ 0 · แถวเฉพาะกลุ่มที่มีรายการ */}
           <div className={`-mx-5 ${กรอง ? 'mt-[5px]' : 'mt-[7px]'} overflow-x-auto`}>{/* 29 ธ.ค. z72/z74: หัวการ์ด (วงเล็ก) ขึ้น 2 · แถบหัวตารางคง y336 */}{/* 19 ธ.ค. ภาพคู่ปล่อย POST brr/scr/mkp: หัวตาราง ZORT y336 เรา 338 ⇒ ขึ้น 2 */}
             <table className={`w-full text-[14px] text-[#3e3e3e] font-['Boon',sans-serif] ${กรอง ? 'table-fixed' : ''}`}>{/* 29 ธ.ค. ภาพ r2112: คลัง/ช่องทาง ZORT กว้างคอลัมน์ตามเนื้อหา หัวตัดบรรทัดเอง (คลังบรรทัดเดียว · ช่องทาง จำนวน/รายการ) ⇒ ตารางปกติ ไม่ล็อกคอลัมน์ · Marketplace คงเดิม */}{/* ZORT จัดความกว้างคอลัมน์ตามเนื้อหา (แต่ละแท็บไม่เท่ากัน) ⇒ ใช้ตารางปกติ */}
-              {กรอง ? <colgroup><col style={{ width: '22.1%' }} /><col style={{ width: '18%' }} /><col style={{ width: '19.5%' }} /><col style={{ width: '22.2%' }} /><col /></colgroup> : null}{/* 19 ธ.ค. ภาพคู่ปล่อย POST: ขอบขวาข้อความหัว ช่องทาง 1078/1185/1297/1401 · Marketplace 1058/1170/1297/1401 (ตาราง 836–1409) ⇒ แยก colgroup Marketplace · แท็บ Marketplace ของ ZORT ไม่มีโลโก้หน้าชื่อ */}{/* ภาพ ZORT 7 ธ.ค. (การ์ดกว้าง 589 ที่จอ 1440): ช่องทาง 155/103/107/112 · คลัง 137/103/113/124 px ⇒ เป็น % ให้จอแคบ (1280) ไม่ล้น (ผู้ตรวจ 1509) */}
+              {กรอง ? <colgroup><col style={{ width: '16.4%' }} /><col style={{ width: '18.9%' }} /><col style={{ width: '21.2%' }} /><col style={{ width: '26.7%' }} /><col /></colgroup> : null}{/* 19 ธ.ค. ภาพคู่ปล่อย POST: ขอบขวาข้อความหัว ช่องทาง 1078/1185/1297/1401 · Marketplace 1058/1170/1297/1401 (ตาราง 836–1409) ⇒ แยก colgroup Marketplace · แท็บ Marketplace ของ ZORT ไม่มีโลโก้หน้าชื่อ */}{/* ภาพ ZORT 7 ธ.ค. (การ์ดกว้าง 589 ที่จอ 1440): ช่องทาง 155/103/107/112 · คลัง 137/103/113/124 px ⇒ เป็น % ให้จอแคบ (1280) ไม่ล้น (ผู้ตรวจ 1509) */}
               <thead className="bg-[#e8ecef] text-[15px] leading-[20px] [&_th]:pb-[14px]"><tr className={`${กรอง ? 'h-[64px]' : '[&_th]:pt-[10px]'} align-bottom`}>{/* ภาพ ZORT 8 ธ.ค. 09:01: หัวตาราง 15 หนา บรรทัด 20 ชิดล่าง */}
-                <th className="pl-2 text-left font-semibold text-[#337ab7]">{แกน === 'warehouse' ? 'คลัง/สาขา' : กรอง ? 'Marketplace' : 'ช่องทางการขาย'}</th>
-                <th className={`text-right font-semibold px-2 ${กรอง ? 'whitespace-nowrap' : ''}`}>จำนวนรายการ</th>
-                <th className="text-right font-semibold px-2">{กรอง ? <>จำนวนรายการ<br />ขาย</> : <>จำนวน<span className="whitespace-nowrap">รายการขาย</span></>}</th>{/* 29 ธ.ค. ภาพ z74: ZORT ตัดเป็น จำนวน/รายการขาย (ไม่แยก รายการ|ขาย) */}
-                <th className="text-right font-semibold px-2">จำนวนรายการ{กรอง ? <br /> : null}รายรับคืน</th>
-                <th className={`text-right font-semibold pr-2 text-[#337ab7] ${กรอง ? 'whitespace-nowrap' : ''}`}>ยอดขาย(บาท)</th>
+                <th className={`pl-2 text-left font-semibold text-[#337ab7] ${กรอง ? 'text-[14px]' : ''}`}>{แกน === 'warehouse' ? 'คลัง/สาขา' : กรอง ? 'Marketplace' : 'ช่องทางการขาย'}</th>
+                <th className={`text-right font-semibold ${กรอง ? 'pl-[24px] pr-2' : 'px-2'}`}>จำนวนรายการ</th>{/* 29 ธ.ค. ภาพ z2912 z73: หัว Marketplace ZORT ตัดบรรทัด จำนวน/รายการ · จำนวนรายการ/ขาย · …รายรับ/คืน · ยอด/ขาย(บาท) = ช่องหัวแคบกว่า ⇒ เว้นซ้ายหัวเพิ่ม ขอบขวาคงเท่าเลข */}
+                <th className={`text-right font-semibold ${กรอง ? 'pl-[24px] pr-2' : 'px-2'}`}>{กรอง ? 'จำนวนรายการขาย' : <>จำนวน<span className="whitespace-nowrap">รายการขาย</span></>}</th>{/* 29 ธ.ค. ภาพ z74: ZORT ตัดเป็น จำนวน/รายการขาย (ไม่แยก รายการ|ขาย) */}
+                <th className={`text-right font-semibold ${กรอง ? 'pl-[24px] pr-2' : 'px-2'}`}>จำนวนรายการรายรับคืน</th>
+                <th className={`text-right font-semibold pr-2 text-[#337ab7] ${กรอง ? 'pl-[24px]' : ''}`}>ยอดขาย(บาท)</th>
               </tr></thead>
               <tbody>
                 {แถวการ์ดยอดขาย.map((c) => { /* แท็บช่องทาง: เฉพาะช่องที่มีใน ZORT (POS หน้าร้านเป็นของเรา บันทึกคลังเงา ไม่ถึง ZORT) */
                   const คืน = typeof c.returns === 'number' ? c.returns : null
                   return (
                     <tr key={c.name} className="h-[36px] even:bg-[#f8f9fa] [&>td]:py-[8px] [&>td]:leading-[20px] [&>td]:align-top">{/* 19 ธ.ค. ภาพคู่ scr: แถวชื่อสองบรรทัดของ ZORT สูง 56 (8+20+20+8) เลขชิดบน ของเราเดิม 44 กลาง */}{/* ค่าในเซลล์ = ข้อมูล (นับ/รวมคนละฐานกับ ZORT) ⇒ zone เฉพาะเซลล์ค่า ไม่ครอบหัว (แนวใบ 1206-215158) */}
-                      <td className="pl-2 text-[#3e3e3e] [&>span]:!leading-[20px]">{แกน === 'warehouse' ? <span className="text-[#337ab7]">{ชื่อ ? ชื่อ(c.name) : c.name}</span> : กรอง ? <span className="leading-[20px]">{c.name}</span> : <ChannelTag name={c.name} ห่อ />}</td>{/* ภาพ ZORT: ช่องทาง = โลโก้ + ชื่อสีเข้ม · คลัง = ชื่อสีฟ้า */}
+                      <td className="pl-2 text-[#3e3e3e] [&>span]:!leading-[20px]">{แกน === 'warehouse' ? <span className="text-[#337ab7]">{ชื่อ ? ชื่อ(c.name) : c.name}</span> : กรอง ? <span className="leading-[20px] [word-break:break-all]">{c.name}</span> : <ChannelTag name={c.name} ห่อ />}</td>{/* ภาพ ZORT: ช่องทาง = โลโก้ + ชื่อสีเข้ม · คลัง = ชื่อสีฟ้า */}
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{c.ไม่รู้แบบZORT || คืน === null ? '—' : (c.orders - คืน).toLocaleString('th-TH')}</td>
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{c.ไม่รู้แบบZORT ? '—' : c.orders.toLocaleString('th-TH')}</td>
                       <td data-zone="ค่าตารางยอดขาย — ข้อมูล (CEO ใบ 1207-060047 · 7 ธ.ค.)" className="text-right px-2">{คืน === null ? '—' : คืน.toLocaleString('th-TH')}</td>
