@@ -19,12 +19,13 @@ export function แถวZ({ ห่อ, ...p }: Parameters<typeof แถวZเ�
 }
 function แถวZเดี่ยว({ label, required, hint, children, ป้ายกว้าง, ช่องกว้าง, ห่างล่าง, ป้ายลง = 0 }: { ป้ายลง?: number; label: string; required?: boolean; hint?: string; children: ReactNode; ป้ายกว้าง?: number; ช่องกว้าง?: number; ห่างล่าง?: number }) {
   return (
-    <label className={`grid ${ป้ายกว้าง ? 'sm:grid-cols-[var(--ป้าย)_1fr]' : 'sm:grid-cols-[150px_1fr]'} items-start gap-x-3 gap-y-1 ${ห่างล่าง === undefined ? 'mb-3' : ''}`}
+    /* 29 ธ.ค. ผัง ZORT (bootstrap form-group): แถวเป็น div · ป้ายเป็น <label> พี่น้องกับช่อง (เดิมทั้งแถวเป็น <label> ⇒ ตัวปิดข้อมูลเห็นป้ายอีเมลแล้วลบแถวถัดไปทั้งแถว ทั้งที่ ZORT ไม่โดน) */
+    <div className={`grid ${ป้ายกว้าง ? 'sm:grid-cols-[var(--ป้าย)_1fr]' : 'sm:grid-cols-[150px_1fr]'} items-start gap-x-3 gap-y-1 ${ห่างล่าง === undefined ? 'mb-3' : ''}`}
       style={{ ...(ป้ายกว้าง ? { ['--ป้าย' as string]: `${ป้ายกว้าง - 12}px` } : {}), ...(ห่างล่าง !== undefined ? { marginBottom: ห่างล่าง } : {}) }}>
       {/* 6 ธ.ค. DOM ZORT /Buy/Add: ป้าย 16/500 บรรทัด 22.86 ชิดบนแถว (โหมด ZORT) */}
-      <span style={เหมือนZORT && ป้ายลง ? { paddingTop: ป้ายลง } : undefined} className={`text-[#3e3e3e] ${เหมือนZORT ? 'text-[16px] font-medium leading-[22.86px] pt-0' : 'text-[13px] pt-2'}`}>{/* ป้ายลง: /Quotation/Add ป้ายลงจากบนแถว 8 (6 ธ.ค. ภาพ ZORT) — จออื่นชิดบน */}{label}{required && <span className="text-red-500"> *</span>}</span>
+      <label style={เหมือนZORT && ป้ายลง ? { paddingTop: ป้ายลง } : undefined} className={`text-[#3e3e3e] ${เหมือนZORT ? 'text-[16px] font-medium leading-[22.86px] pt-0' : 'text-[13px] pt-2'}`}>{/* ป้ายลง: /Quotation/Add ป้ายลงจากบนแถว 8 (6 ธ.ค. ภาพ ZORT) — จออื่นชิดบน */}{label}{required && <span className="text-red-500"> *</span>}</label>
       <span className="block min-w-0" style={ช่องกว้าง ? { maxWidth: ช่องกว้าง } : undefined}>{children}{hint && <span className="block text-[11.5px] text-gray-400 mt-1">{hint}</span>}</span>
-    </label>
+    </div>
   )
 }
 
