@@ -1160,9 +1160,9 @@ export default function SalesReportPage() {
               <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] [&>*]:min-h-[436px]' : 'grid grid-cols-1 lg:grid-cols-2 gap-4'}>
                 <Card>
                   {/* ⑧ ไอคอนวงกลมหน้าหัวข้อ + ③ dropdown มุมขวาบนของกล่อง (สเปกข้อ 3 กับ 8) */}
-                  <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className={`flex justify-between gap-2 mb-2 ${เหมือนZORT ? 'items-start' : 'items-center'}`}>{/* 29 ธ.ค. c10 ภาพ z2812c/z16: ชื่อการ์ดชิดบน (วง 27 ที่ y300 = ขอบการ์ด+20) ไม่กลางกล่องเลือก */}
                     {/* shrink-0: หัวการ์ดไม่ถูก dropdown บีบจนตัดเป็น "สรุปยอดขายร…" (เห็นในภาพ 20 ต.ค. 2569) — ZORT แสดงเต็ม · ให้ dropdown หดแทน */}
-                    {เหมือนZORT ? <div className="shrink-0"><ZortCardTitle รูป="🛒">สรุปยอดขายรวม</ZortCardTitle></div> : <p className="text-[15px] font-semibold text-gray-900 flex items-center gap-2">
+                    {เหมือนZORT ? <div className="shrink-0 -mt-[2px] [&>span>span:first-child]:!w-[27px] [&>span>span:first-child]:!h-[27px] [&>span>span:first-child]:ml-[4px] [&>span>span:last-child]:relative [&>span>span:last-child]:-top-[1px]"><ZortCardTitle รูป="🛒">สรุปยอดขายรวม</ZortCardTitle></div> : <p className="text-[15px] font-semibold text-gray-900 flex items-center gap-2">
                       <span className="w-7 h-7 rounded-full bg-violet-50 flex items-center justify-center text-[14px]">💰</span>
                       สรุปยอดขายรวม
                     </p>}
@@ -1300,8 +1300,8 @@ export default function SalesReportPage() {
                 </Card>
 
                 <Card>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    {เหมือนZORT ? <ZortCardTitle รูป="↗">รายงาน</ZortCardTitle> : <p className="text-[15px] font-semibold text-gray-900 flex items-center gap-2">
+                  <div className={`flex justify-between gap-2 ${เหมือนZORT ? 'items-start mb-[15px]' : 'items-center mb-2'}`}>{/* 29 ธ.ค. c10 ภาพ z16: กราฟเริ่ม y356 (ใต้กล่องเลือก 15) */}
+                    {เหมือนZORT ? <div className="shrink-0 -mt-[2px] [&>span>span:first-child]:!w-[27px] [&>span>span:first-child]:!h-[27px] [&>span>span:first-child]:ml-[4px] [&>span>span:last-child]:relative [&>span>span:last-child]:-top-[1px]"><ZortCardTitle รูป="↗">รายงาน</ZortCardTitle></div> : <p className="text-[15px] font-semibold text-gray-900 flex items-center gap-2">
                       <span className="w-7 h-7 rounded-full bg-violet-50 flex items-center justify-center text-[14px]">📈</span>
                       รายงาน
                     </p>}
@@ -1320,7 +1320,7 @@ export default function SalesReportPage() {
                   {/* ⑤ ปุ่มสลับชนิดกราฟ (ซ้ายล่าง) + ปุ่มช่วงเวลา (ขวาล่าง) — ตำแหน่งเดียวกับ ZORT */}
                   {/* มุมรายหมวดยังมีแค่รายเดือน ⇒ ซ่อนปุ่มชนิดกราฟ/ช่วงเวลา (กดแล้วไม่เกิดอะไร = ปุ่มหลอก) — คำอธิบายอยู่ใต้กราฟรายหมวด */}
                   {chartView === 'total' && (
-                  <div className="flex items-center justify-between gap-2 mt-2">
+                  <div className={`flex items-center justify-between gap-2 ${เหมือนZORT ? 'mt-3' : 'mt-2'}`}>{/* 29 ธ.ค. c10 ภาพ z16: ปุ่มช่วงเวลาใต้กราฟ 12 สูง 30 */}
                     <div className="flex items-center gap-1">
                       {([['line', '📈', 'กราฟเส้น (ยอดขายอย่างเดียว)'], ['bar', '📊', 'กราฟแท่ง (ยอดขาย + เส้นจำนวนใบ)']] as const)
                         .map(([k, icon, title]) => (
@@ -1353,7 +1353,7 @@ export default function SalesReportPage() {
                         key={b.id}
                         onClick={() => setBucket(b.id)}
                         className={เหมือนZORT
-                          ? `text-[12px] px-2.5 h-[28px] bg-white border border-[#ced4da] -ml-px first:ml-0 first:rounded-l last:rounded-r text-[#3e3e3e] hover:bg-gray-50 ${bucket === b.id ? 'underline' : ''}`
+                          ? `text-[12px] px-[9px] h-[30px] bg-white border border-[#ced4da] -ml-px first:ml-0 first:rounded-l last:rounded-r text-[#3e3e3e] hover:bg-gray-50 ${bucket === b.id ? 'underline' : ''}`
                           : `text-[12.5px] px-2.5 py-1 rounded ${
                           bucket === b.id ? 'text-blue-600 font-semibold underline' : 'text-gray-500 hover:text-gray-700'
                         }`} aria-pressed={bucket === b.id}
@@ -1370,8 +1370,8 @@ export default function SalesReportPage() {
               {/* การ์ดยอดขายรายสินค้า — คอลัมน์ตามภาพ ZORT */}
               <Card padded={false}>
                 {/* ⑧ ไอคอนวงกลม + ⑥ แถบเครื่องมือเหนือตาราง ([สินค้า ▾] + ช่องค้นหา) — สเปกข้อ 6 กับ 8 */}
-                <div className={`flex flex-wrap items-center gap-2 px-4 md:px-5 ${เหมือนZORT ? 'pt-5 pb-[24px]' /* ZORT SalesReport ภาพ z16: ตัวเลือก y768 (การ์ด 748) · หัวตาราง y828 = ห่างใต้ตัวเลือก 21 */ : 'pt-4'}`}>
-                  {เหมือนZORT ? <span className="mr-auto"><ZortCardTitle รูป="🧾">ยอดขาย</ZortCardTitle></span> : (
+                <div className={`flex flex-wrap items-center gap-2 px-4 md:px-5 ${เหมือนZORT ? 'pt-5 pb-5' /* ZORT ภาพ z2812c/z16: ตัวเลือก y768–808 (การ์ด 748) · หัวตาราง y828 */ : 'pt-4'}`}>
+                  {เหมือนZORT ? <span className="mr-auto [&>span>span:first-child]:!w-[27px] [&>span>span:first-child]:!h-[27px] [&>span>span:first-child]:ml-[4px] [&>span>span:last-child]:relative [&>span>span:last-child]:-top-[2px]"><ZortCardTitle รูป="🧾">ยอดขาย</ZortCardTitle></span> : (
                   <p className="text-[15px] font-semibold text-gray-900 flex items-center gap-2 mr-auto">
                     <span className="w-7 h-7 rounded-full bg-violet-50 flex items-center justify-center text-[14px]">🧾</span>
                     ยอดขาย
@@ -1388,7 +1388,7 @@ export default function SalesReportPage() {
                   <select
                     value={tableBy}
                     onChange={(e) => setTableBy(e.target.value as 'sku' | 'cat' | 'channel' | 'wh' | 'customer')}
-                    className={คลาสตัวเลือก('text-[12.5px] border border-gray-300 rounded px-2 py-1.5 bg-white text-gray-700 max-w-full min-w-0', 'w-[200px] max-w-full')}
+                    className={คลาสตัวเลือก('text-[12.5px] border border-gray-300 rounded px-2 py-1.5 bg-white text-gray-700 max-w-full min-w-0', 'w-[200px] max-w-full mr-4')}
                     title="ZORT จัดกลุ่มได้ 10 แบบ · ตารางนี้ทำได้ห้าแบบ (สินค้า · หมวดหมู่ · ช่องทางการขาย · ลูกค้า · คลัง/สาขา) — บางแบบของเราอยู่ที่แท็บข้างบนหรือจอรายงานลูกค้า ดูในวงเล็บ"
                   >
                     <option value="sku">สินค้า</option>
@@ -1592,7 +1592,7 @@ export default function SalesReportPage() {
                            ชื่อสินค้าตัดบรรทัดในคอลัมน์แคบแบบ ZORT · หัว ยอดขาย (%) ชิดซ้าย */}
                     {เหมือนZORT && <colgroup><col style={{ width: '11.76%' }} /><col style={{ width: '35.71%' }} /><col style={{ width: '17.08%' }} /><col style={{ width: '17.68%' }} /><col /></colgroup>}
                     <thead className="bg-white border-b border-gray-200">
-                      <tr className={เหมือนZORT ? '[&>th]:!py-[10px]' : undefined}>{/* 29 ธ.ค. ภาพ z16: หัวตารางสูง 44 */}
+                      <tr className={เหมือนZORT ? '[&>th]:!pt-[11px] [&>th]:!pb-[12px]' : undefined}>{/* 29 ธ.ค. ภาพ z2812c/z16: หัวตาราง y828–872 สูง 44 (รวมเส้นล่าง) */}
                         <th className={TH_KANIT}>รหัสสินค้า</th>
                         <th className={TH_KANIT}>สินค้า</th>
                         <th className={THR_KANIT}>จำนวน</th>
@@ -1670,7 +1670,7 @@ export default function SalesReportPage() {
                 )}
                 {/* 📄 แถวใต้ตารางแบบ ZORT: เลขหน้า (ซ้าย) + Download Excel (ขวา) — เฉพาะมุมสินค้า */}
                 {เหมือนZORT && tableBy === 'sku' && (report.topProducts?.length ?? 0) > 0 && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-5 pt-[30px] pb-[22px]">{/* 29 ธ.ค. ภาพ z16: เลขหน้าห่างท้ายตาราง 30 · ท้ายการ์ด 32 */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-5 pt-[20px] pb-[24px]">{/* 29 ธ.ค. ภาพ z2812c/z16: เลขหน้าห่างท้ายตาราง 20 (y1592) · ใต้ปุ่มถึงท้ายการ์ด 24 */}
                     <PageNav offset={สินค้าหน้า.offset} perPage={10}
                       rowsOnPage={(สินค้าหน้า.offset > 0 ? สินค้าหน้า.rows : report.topProducts)?.length ?? 0}
                       total={report.topTotal ?? null}
@@ -1695,7 +1695,7 @@ export default function SalesReportPage() {
                   ทุกปุ่มสร้างไฟล์จริง (ตามสินค้ายิงคำขอเองครบทุกรหัส · รายวัน/รายเดือนจากยอดบนจอ) */}
               {เหมือนZORT && report && (
                 <div>
-                  <div className="mt-[32px] flex flex-wrap gap-[9px]">
+                  <div className="mt-[30px] flex flex-wrap gap-[9px]">{/* 29 ธ.ค. c10 ภาพ z2812c/z16: ใต้การ์ดตาราง 30 (y1644→1674) */}
                     <button onClick={() => downloadDaily(report)} disabled={report.daily.length === 0} className={ZORT_EXPORT_BTN}>
                       <ไอคอนไฟล์ />Export สรุปยอดขายรายวัน ไฟล์ Excel
                     </button>
