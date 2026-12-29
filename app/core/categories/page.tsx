@@ -427,7 +427,15 @@ export default function CoreCategoriesPage() {
                       {/* กดชื่อหมวด → จอสินค้ากรองหมวดนั้น (ZORT กดได้ ของเราต้องกดได้ —
                           เจ้าของร้านจับได้ 8 ก.ย. 2569 · ท่อรับ &category= จับคู่ตรงตัวแล้ว 66d2c0f
                           รวมแถวพิเศษ '(ยังไม่ได้จัดหมวดใน ZORT)' ด้วย — ท่อรู้จักค่านี้) */}
-                      {เหมือนZORT && r.favorite === true && <span className="text-[#ffc107] text-[15px] mr-1 align-[-1px]" title="หมวดโปรด (อ่านจากจอ ZORT)" aria-label="หมวดโปรด">★</span>}
+                      {/* 29 ธ.ค. c6 (วัดพิกเซลภาพ z2812b/z34): ดาว ZORT 15×15 เหลือง #ffff00 ขอบเทา #808080 · ชื่อเริ่มห่างดาว 6px
+                          (เดิมเป็นอักษร ★ ส้ม 9px ⇒ ชื่อเลื่อนซ้าย 2px ทุกแถวที่ติดดาว) · วาดเองจากรูปทรงพื้นฐาน */}
+                      {เหมือนZORT && r.favorite === true && (
+                        <span className="inline-block mr-[3px] align-[-1px]" title="หมวดโปรด (อ่านจากจอ ZORT)" aria-label="หมวดโปรด">
+                          <svg aria-hidden width="15" height="15" viewBox="0 0 15 15" className="block">
+                            <path d="M7.50 0.40L9.44 5.33L14.73 5.65L10.64 9.02L11.97 14.15L7.50 11.30L3.03 14.15L4.36 9.02L0.27 5.65L5.56 5.33Z" fill="#ffff00" stroke="#808080" strokeWidth="1" strokeLinejoin="round" />
+                          </svg>
+                        </span>
+                      )}
                       <Link href={`/core/stock?category=${encodeURIComponent(r.name ?? '')}`}
                         className={ROW_LINK}>{r.name}</Link>
                       {/* ⚠️ หมวดที่ยัง "เดาจากชื่อสินค้า" ต้องดูออก — ไม่งั้นเข้าใจว่าทุกหมวดมาจาก ZORT */}
@@ -547,7 +555,8 @@ export default function CoreCategoriesPage() {
             </div>}
           </TableWrap>
           {เหมือนZORT && (
-            <div className="mt-4">
+            /* 29 ธ.ค. c6: ปุ่มเลขหน้า ZORT อยู่ใต้การ์ดตาราง 18px (ภาพ z2812b/z34 ขอบปุ่มบน y1188 · ของจริงเรา 1186) */
+            <div className="mt-[18px]">
               <PageNav ผังZORT offset={หน้าZ} perPage={ต่อหน้าZ} total={rows.length} rowsOnPage={แถวบนจอ.length}
                 onGo={(off) => setหน้าZ(Math.max(0, off))} onPerPage={(n) => { setต่อหน้าZ(n); setหน้าZ(0) }} />
             </div>
