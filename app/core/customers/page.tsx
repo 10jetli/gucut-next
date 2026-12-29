@@ -531,7 +531,7 @@ export default function CoreContactsPage() {
                     {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Contact/list ที่ 1280 (21 ต.ค. 2569) · # 24 แล้วช่องติ๊ก (ZORT 22 · ของเราเป้ากด 34 ⇒ ชื่อหัก 12)
                         📐 ลำดับ # ก่อนช่องติ๊ก ตาม ZORT (เหมือนจอสินค้า) */}
                     {/* 📏 th ZORT /Contact/list วัดตรงที่ 1440 (30 พ.ย.): # 26 · ติ๊ก 22 · 140 · 350 · 198 · 175 · 208 · ท้าย 47 */}
-                    <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 23 : 44 }}>#</th>{/* 18 ธ.ค. ถ่ายคู่: ช่องติ๊กของเรากว้างกว่า (เป้ากด) ⇒ ทุกคอลัมน์เลื่อนขวา 3px · หัก # ออก 3 ให้หัวตรง ZORT */}
+                    <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 71 : 44 }}>#</th>{/* 29 ธ.ค. zc1b/z37 (1440): ZORT # กลาง x265 ติ๊ก x306 ⇒ # กว้างขึ้น 48 · อีเมลหักคืน 46 ให้ ⋮ อยู่ที่เดิม */}{/* 18 ธ.ค. ถ่ายคู่: ช่องติ๊กของเรากว้างกว่า (เป้ากด) ⇒ ทุกคอลัมน์เลื่อนขวา 3px · หัก # ออก 3 ให้หัวตรง ZORT */}
                     <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
                       <RowCheck label="เลือกทั้งหน้า"
                         checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} />
@@ -540,7 +540,7 @@ export default function CoreContactsPage() {
                     <th className={TH} style={zw(350)}><SortHead label="ชื่อ" field="name" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569: ส่งค่าอะไรไปก็ได้ลำดับเดิมทุกครั้ง) · ขอฝั่งท่อไว้แล้ว · ระหว่างนี้ใช้ตัวกรอง/ช่องค้นหาแทน" /></th>
                     <th className={TH} style={zw(198)}>เลขประจำตัวผู้เสียภาษี</th>
                     <th className={TH} style={zw(175)}>เบอร์โทรศัพท์</th>
-                    <th className={TH} style={zw(208)}>อีเมล</th>
+                    <th className={TH} style={zw(162)}>อีเมล</th>
                     <th className={TH} style={{ width: เหมือนZORT ? 47 : 56 }}>
                       {/* ZORT: ปุ่ม "รีเซ็ตการเรียงลำดับข้อมูล" มุมขวาหัวตาราง (อ่าน DOM /Contact/list 30 พ.ย. 2569) — กลับไปเรียงแบบตั้งต้น */}
                       {เหมือนZORT && ตั้งต้นZ && (
@@ -559,13 +559,16 @@ export default function CoreContactsPage() {
                       detail={q ? 'ค้นได้จาก ชื่อ · เบอร์โทร · รหัสผู้ติดต่อ' : 'ยังไม่มีรายชื่อในคลังเงา — ต้องสั่งซิงก์ก่อน'} />
                   )}
                   {rows.map((r, i) => (
-                    <tr key={r.id} className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${เลือก.เลือกอยู่(r) ? 'bg-[#eef1fa]' : ''}`}>
+                    <tr key={r.id} style={เหมือนZORT ? { height: 40 } : undefined} /* 29 ธ.ค. zc1b/z37: แถว ZORT ห่าง 38–40 (เฉลี่ย 40.4 · แถวมีไอคอน Tag สูง 40) ⇒ 40 */ className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${เลือก.เลือกอยู่(r) ? 'bg-[#eef1fa]' : ''}`}>
                       <td className={TD_NO}>{offset + i + 1}</td>
                       <td className={TD_CHECK}>
                         <RowCheck label={`เลือก ${r.name ?? r.code ?? ''}`}
                           checked={เลือก.เลือกอยู่(r)} onChange={(v) => เลือก.สลับ(r, v)} />
                       </td>
-                      <td className={`${TD} whitespace-nowrap`}>{r.code || DASH}</td>
+                      <td className={`${TD} whitespace-nowrap`}>{เหมือนZORT && r.code && r.name
+                        /* 29 ธ.ค. zc1b/z37: ZORT รหัสเป็นลิงก์ไปหน้ารายละเอียดผู้ติดต่อ (เหมือนชื่อ) */
+                        ? <Link href={`/core/customers/detail?name=${encodeURIComponent(r.name)}`} className={ROW_LINK}>{r.code}</Link>
+                        : (r.code || DASH)}</td>
                       <td className={TD}>
                         {/* ✅ 8 ก.ย. 2569: มีหน้าปลายทางแล้ว (/core/customers/detail + เส้น ?customer=)
                             ⇒ ทำเป็นลิงก์ตาม ZORT (ชื่อ → ContactDetail) · สีฟ้า = สัญญาว่ากดได้ ตอนนี้จริงแล้ว */}
@@ -675,7 +678,7 @@ export default function CoreContactsPage() {
           })()}
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) */}
-          <div className="mt-3 flex items-center gap-2">
+          <div className={`mt-3 flex items-center gap-2 ${เหมือนZORT ? 'mb-[14px]' : ''}`}>{/* 29 ธ.ค. zc1b/z37: Copyright ZORT y1293 ของเรา 1279 */}
             {/* 📤 **ส่งออกได้เมื่อไหร่ — และทำไมบางทีกดไม่ได้**
                 ท่อมีตาข่ายกันไล่ดึงทั้งฐาน: เดินลึกเกินแถวที่ 500 โดยไม่ค้นหา ⇒ ตอบ `needQuery`
                 ⇒ ชุดที่ใหญ่กว่า 500 แถวและไม่ได้ค้นอะไรเลย **ไล่ให้ครบไม่ได้จริง ๆ**
@@ -686,7 +689,7 @@ export default function CoreContactsPage() {
               const เกิน500 = typeof data?.total === 'number' && data.total > 500
               const พร้อม = !!q.trim() || !เกิน500
               return (
-                <span className="inline-flex flex-col items-start">
+                <span className={เหมือนZORT ? 'inline-flex items-center gap-3' /* 29 ธ.ค. zc1b/z37: เหตุผลวางข้างปุ่ม ไม่ดันท้ายจอลง (ZORT ใต้ปุ่มว่าง) */ : 'inline-flex flex-col items-start'}>
                   <ExportButton
                     label="📗 Export to Excel"
                     disabled={loading || !data || !!data?.skip || !พร้อม}
@@ -729,7 +732,7 @@ export default function CoreContactsPage() {
                     }}
                   />
                   {!พร้อม && (
-                    <span className="text-[11.5px] text-gray-500 mt-1 max-w-[300px] leading-snug">
+                    <span className={`text-[11.5px] text-gray-500 leading-snug ${เหมือนZORT ? 'max-w-[620px]' : 'mt-1 max-w-[300px]'}`}>
                       {/* 🔴 เดิมเขียน `?? 0` ⇒ ตอนท่อยังไม่ส่ง total จอจะอ่านว่า
                           "ส่งออกทั้ง 0 รายไม่ได้" ซึ่งอ่านแล้วงงกว่าไม่บอกเลย
                           ⇒ ไม่รู้จำนวน ให้พูดโดยไม่มีตัวเลข ไม่ใช่เดาเป็นศูนย์ (19 ก.ย. 2569) */}
