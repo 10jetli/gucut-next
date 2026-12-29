@@ -325,7 +325,8 @@ export default function CoreBundlesPage() {
   ) : null
 
   return (
-    <div className="p-4 md:p-6">
+    /* 29 ธ.ค. ภาพคู่ z32 VH3074: กล่องตาราง/ปุ่ม Marketplace Dashboard ของ ZORT จบที่ x1395 (เรา 1410) ⇒ ขอบขวาโหมด ZORT 39 */
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? "md:pr-[39px]" : ""}`}>
       <PageHead
         title="สินค้าเป็นชุด"
         /* 🔴 ล้มเหลวแล้วห้ามค้างที่ "กำลังโหลด…" (แก้ 6 ก.ย. 2569) */
@@ -495,7 +496,7 @@ export default function CoreBundlesPage() {
                   <th className={THR} style={zw(112)} title={`ตัวเลขนี้ซิงก์จาก ZORT${รอบสต็อก ? ` ${รอบสต็อก}` : ''}${stock.state === 'ok' ? ` — ล่าสุด ${thaiMoment(stock.syncedThai)} (${agoText(stock.ageMinutes)})` : ' — ดูอายุที่แถบเหนือตาราง'} · และ 0 อาจหมายถึงติดลบ เพราะ ZORT API ไม่ส่งค่าติดลบของพร้อมขาย`}>
                     พร้อมขาย <span className={`opacity-50 font-normal ${เหมือนZORT ? 'zort-note-inline' : ''}`}>🕰</span>
                   </th>
-                  <th className={หัวC} style={zw(123)}>วันหมดอายุรายการ</th>
+                  <th className={หัวC} style={zw(123)}>{เหมือนZORT ? <>วันหมดอายุ<br />รายการ</> : "วันหมดอายุรายการ"}</th>{/* 29 ธ.ค. z32: หัวช่องนี้ของ ZORT ขึ้น 2 บรรทัด ⇒ หัวตารางสูงกว่าเรา 21 */}
                   <th className={หัวC} style={zw(113)}>สถานะ</th>
                   <th className={เหมือนZORT ? หัวC : TH} style={zw(112)}>Marketplace</th>
                   <th className={TH} style={{ width: เหมือนZORT ? 38 : 40 }}></th>
