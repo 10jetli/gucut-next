@@ -83,7 +83,7 @@ export default function LogisticsDetailPage() {
     <div className={`p-4 md:p-6 space-y-4 ${เหมือนZORT ? 'md:!pb-[38px]' : ''}`} /* 📐 29 ธ.ค. c8: การ์ดซ้ายเตี้ยลง 14 ตาม ZORT ⇒ เติมท้ายหน้า 14 ให้ Copyright อยู่ y716 ที่เดิม */>
       {/* 📐 โหมดเหมือน ZORT: ลิงก์กลับอยู่เหนือหัวจอ (Kanit 14 #337ab7) · ไม่มีบรรทัดใต้หัวจอ ⇒ ที่มาเข้า ⓘ */}
       {เหมือนZORT && (
-        <p className="font-['Kanit',sans-serif] text-[14px] -mb-[14px]" /* 29 ธ.ค. c8: หัวจอขึ้น 2 (ตัวอักษร y106 เท่า zc8/z88 · เดิม 108) */>
+        <p className="font-['Kanit',sans-serif] text-[15px] leading-[20px] -mb-[13px]" /* 29 ธ.ค. c8: หัวจอขึ้น 2 (ตัวอักษร y106 เท่า zc8/z88 · เดิม 108) */>
           <Link href="/core/logistics" className="text-[#337ab7] hover:underline">‹ บริการขนส่ง</Link>
         </p>
       )}
@@ -159,6 +159,15 @@ export default function LogisticsDetailPage() {
                 คอลัมน์="ค่าส่ง (ของจริงที่อ่านได้จาก ZORT: 28 บาท)"
                 เหตุ="แถวของ `list=logistics` มี 9 ช่อง และไม่มีช่องค่าส่งเลย (ยิงอ่านรูปข้อมูลจริง 5 ต.ค. 2569)"
                 คำขอ="เพิ่มช่อง `shippingCost` ลงในแถวของ `list=logistics`" />
+              {/* 📐 29 ธ.ค. c8 (ส้มอ่าน zc8/z88): ZORT มี จำนวนเงินที่เรียกเก็บ (ยอดเรียกเก็บ COD ของใบส่ง) ใต้ค่าส่ง
+                  ท่อไม่มีช่องยอดเรียกเก็บ (ใบขายมีแค่ amount/paymentamount ซึ่งเป็นยอดใบ ไม่ใช่ยอดที่ขนส่งเรียกเก็บ) ⇒ หัว + "-" ห้ามแต่ง */}
+              <div className="!mt-[15px]"><PipeGapFrame ในการ์ด เตือนในป้ายชี้
+                หัว="จำนวนเงินที่เรียกเก็บ"
+                หัวคลาส="text-[12px] leading-[18px] text-[#868e96]"
+                ขีดคลาส="font-[Kanit,sans-serif] text-[16px] leading-[24px] font-medium text-[#3e3e3e] mt-[6px]"
+                คอลัมน์="จำนวนเงินที่เรียกเก็บ (ยอดเรียกเก็บปลายทางของใบส่ง)"
+                เหตุ="แถวของ `list=logistics` ไม่มีช่องยอดเรียกเก็บ · ใบขายจาก ZORT มีแค่ยอดใบ (amount/paymentamount) ซึ่งไม่ใช่ยอดที่ขนส่งเรียกเก็บ"
+                คำขอ="เพิ่มช่อง `codAmount` (ยอดที่ขนส่งเรียกเก็บของใบส่ง) ลงในแถวของ `list=logistics` — ZORT ยังไม่มีเส้น API ของใบจองขนส่ง" /></div>
               {/* 🔴 ถอดกรอบ รายการขายที่เกี่ยวข้อง ออกจากผังนี้ (21 ต.ค. 2569) — ช่องข้างบนขึ้นเลขใบขายพร้อมลิงก์อยู่แล้ว (ตรง ZORT: SO-202610027)
                   กรอบบอกว่า กดต่อไปที่ใบขายไม่ได้ วางใต้ช่องที่กดได้ = ข้อความขัดกันในจอเดียว · คำขอ orderNumbers (ใบขนส่งเดียวหลายใบขาย) ย้ายไปอยู่ในกล่องพับข้างล่าง */}
             </div>
@@ -185,18 +194,18 @@ export default function LogisticsDetailPage() {
               หัว="รายละเอียด Pick up"
               /* 📐 21 ธ.ค. 2569 (z21_ld): หัวการ์ดขวา ZORT ตัวเล็ก y248-260 กว้าง 92 · ขีด - y271 สีเทา */
               หัวคลาส="font-['Kanit',sans-serif] text-[12px] leading-[18px] font-medium text-[#3e3e3e]"
-              ขีดคลาส="font-['Boon',sans-serif] text-[13px] leading-[20px] text-[#6e6e6e] mt-[3px]"
+              ขีดคลาส="font-['Boon',sans-serif] text-[13px] leading-[20px] text-[#6e6e6e] -mt-[1px]" /* 29 ธ.ค. c8: ขีด y271 เท่า zc8/z88 (เดิม 275) */
               คอลัมน์="รายละเอียด Pick up"
               เหตุ="ไม่มีช่องนี้ในแถวที่ท่อส่งมา"
               คำขอ="เพิ่มช่อง `pickup` ลงในแถวของ `list=logistics`" />
-            <PipeGapFrame ในการ์ด เตือนในป้ายชี้ /* 29 ธ.ค. คุณ1: เตือนท่อย้ายเป็น title */
+            <div className="!mt-[10px]" /* 29 ธ.ค. c8: หัว ดูประวัติ y295 เท่า zc8/z88 (เดิม 301) */><PipeGapFrame ในการ์ด เตือนในป้ายชี้ /* 29 ธ.ค. คุณ1: เตือนท่อย้ายเป็น title */
               หัว="ดูประวัติรายการ"
               /* 📐 21 ธ.ค. 2569 CEO คุณ1: ข้อความ+ขนาดตาม ZORT (ตัวเล็กสีเทาอมฟ้า y295-303 กว้าง 67 · ไม่หนา) */
               หัวคลาส="font-['Kanit',sans-serif] text-[12px] leading-[18px] text-[#959fb6]"
-              ขีดคลาส="font-['Boon',sans-serif] text-[13px] leading-[20px] text-[#959fb6] mt-[3px]"
+              ขีดคลาส="font-['Boon',sans-serif] text-[13px] leading-[20px] text-[#959fb6] -mt-[1px]"
               คอลัมน์="ข้อความเหตุการณ์ + วันเวลา (ของจริง 2 เหตุการณ์: รับพัสดุเข้าสาขา · เจ้าหน้าที่สาขารับพัสดุ)"
               เหตุ="เป็นข้อมูลรายเหตุการณ์ของใบเดียว ซึ่ง `list=logistics` เป็นเส้นรายการ ไม่มีที่ให้ใส่"
-              คำขอ="เส้นใหม่รายใบ เช่น `?logisticsevents=<number>` คืนรายการเหตุการณ์พร้อมเวลา" />
+              คำขอ="เส้นใหม่รายใบ เช่น `?logisticsevents=<number>` คืนรายการเหตุการณ์พร้อมเวลา" /></div>
           </div>
         </div>
       )}
