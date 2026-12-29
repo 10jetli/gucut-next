@@ -560,7 +560,7 @@ function CoreStockInner() {
   )
 
   return (
-    <div className="p-4 md:p-6">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? "md:pr-[39px]" : ""}`}>{/* 29 ธ.ค. ภาพคู่แถว 30: ขอบขวาการ์ด ZORT x1395 ของเรา x1410 ⇒ ขอบขวา 24+15 แบบหน้าอื่นของ ZORT */}
       {/* ⚠️ ต้องเป็นชิ้นแรกสุด เหนือหัวจอ — คำเตือนที่ต้องเลื่อนถึงเห็น คือคำเตือนที่วางผิดที่ */}
       <StaleBar ageMs={staleAge} ageText={ageText} failed={staleFailed} />
       <PageHead
@@ -950,8 +950,8 @@ function CoreStockInner() {
                   {/* 📐 ลำดับ `#` ก่อนช่องติ๊ก — ตาม ZORT (`th.index` แล้ว `th.chk` · อ่าน thead จริง 15 ต.ค. 2569) */}
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Product/list ที่ 1280 (21 ต.ค. 2569) # 27 · รหัส 100 · ชื่อ 353 · ซื้อ 67 · ขาย 74 · คงเหลือ 88 · พร้อมขาย 99 · Marketplace 131
                       ช่องติ๊กคงเป้ากด 32 (ZORT 22) — เป้านิ้วสำคัญกว่าพิกเซล */}
-                  <th className={TH_NO} style={{ width: เหมือนZORT ? 27 : 44 }}>#</th>
-                  <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
+                  <th className={TH_NO} style={{ width: เหมือนZORT ? 31 : 44 }}>#</th>
+                  <th className={TH_CHECK} style={กว้างช่องติ๊ก(25)}>
                     {/* ติ๊กทั้งหน้า — **ทั้งหน้าเท่านั้น ไม่ใช่ทั้งคลัง** (ZORT ก็เลือกได้แค่หน้าที่เห็น) */}
                     <RowCheck label="เลือกทั้งหน้า"
                       checked={rows.length > 0 && picked.length === rows.length}
@@ -964,8 +964,8 @@ function CoreStockInner() {
                   {(['ราคาซื้อ', 'ราคาขาย', 'คงเหลือ', 'พร้อมขาย'] as const).map((ชื่อ) => (
                     <th key={ชื่อ} className={THR} style={กว้างZ(กว้างหัวZ[ชื่อ])}><หัวเรียง ชื่อ={ชื่อ} /></th>
                   ))}
-                  <th className={เหมือนZORT ? THR : TH} style={กว้างZ(131)}>Marketplace</th>{/* ภาพ REA 1 ธ.ค.: หัว Marketplace ชิดขวา */}
-                  <th className={TH} style={{ width: เหมือนZORT ? 50 : 40 }}>{/* 19 ธ.ค. 05:00 ภาพคู่ที่ 1440: ช่องท้าย ZORT กว้างกว่า ⇒ Marketplace ของเราล้นขวา 15–23px */}
+                  <th className={เหมือนZORT ? THR : TH} style={กว้างZ(152)}>Marketplace</th>{/* ภาพ REA 1 ธ.ค.: หัว Marketplace ชิดขวา */}
+                  <th className={`${TH} ${เหมือนZORT ? '!text-right' : ''}`} style={{ width: เหมือนZORT ? 64 : 40 }}>{/* 29 ธ.ค. แถว 30: ปุ่มรีเซ็ต ZORT ชิดขวา x1360–1388 */}{/* 19 ธ.ค. 05:00 ภาพคู่ที่ 1440: ช่องท้าย ZORT กว้างกว่า ⇒ Marketplace ของเราล้นขวา 15–23px */}
                     {/* ผัง ZORT: ปุ่ม "รีเซ็ตการเรียงลำดับข้อมูล" ที่หัวคอลัมน์สุดท้าย (อ่าน th.action 16 ต.ค. 2569)
                         กลับไปลำดับตั้งต้นของ ZORT = พร้อมขายน้อยก่อน · ช่อง "เรียง" ข้างช่องค้นยังเก็บไว้เพราะมี "ขายดีก่อน" ที่ร้านใช้ (ZORT ไม่มี) */}
                     <button type="button" title="รีเซ็ตการเรียงลำดับข้อมูล" aria-label="รีเซ็ตการเรียงลำดับข้อมูล"
@@ -1116,7 +1116,7 @@ function CoreStockInner() {
                     </td>
                     {/* ⚠️ ราคาซื้อ null = ยังไม่ได้กรอก ≠ ฿0 · เขียน ฿0 = บอกว่าของฟรี */}
                     <td className={TDR}>
-                      {typeof r.buy === 'number' && r.buy > 0
+                      {typeof r.buy === 'number' && (r.buy > 0 || (เหมือนZORT && r.buy === 0)) /* ZORT เขียน 0 เมื่อค่าที่ส่งมาเป็น 0 จริง · null ยังเป็นขีด */
                         ? fmtMoney(r.buy)
                         : <span className="text-gray-300">—</span>}
                     </td>
@@ -1157,10 +1157,11 @@ function CoreStockInner() {
                       {r.noSku && เหมือนZORT ? null : r.noSku ? <span className="text-gray-400" title="ไม่มีรหัสให้จับคู่ — ไม่รู้ว่าลงขายที่ไหน (ไม่ใช่ไม่ได้ลงขาย)">—</span>
                         : (เหมือนZORT && Array.isArray(r.marketplaces) && r.marketplaces.length === 0) ? null /* 19 ธ.ค. ภาพคู่: แถวที่รู้แน่ว่าไม่ได้ลงขาย ZORT มีแต่ปุ่ม Connect ไม่มีขีด */
                         : <MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} />}
+                      {/* 29 ธ.ค. ภาพคู่แถว 30: ตัวอักษร ZORT ใหญ่หนากว่า (กว้างคำ 44 ของเรา 40) ปุ่มกว้างเท่าเดิม 62 */}
                       {/* ZORT มีปุ่ม Connect ทุกแถว (เชื่อมสินค้ากับร้านบนแพลตฟอร์ม = เขียนเข้า ZORT) ⇒ วาดตามผังแต่กดไม่ได้ */}
                       {เหมือนZORT && (
                         <button type="button" disabled title="เชื่อมสินค้ากับ Marketplace ต้องทำที่ ZORT — ระบบเรายังเขียนเข้า ZORT ไม่ได้"
-                          className="shrink-0 text-[11px] text-[#3e3e3e] bg-white border border-[#ced4da] rounded-full px-2.5 py-[3px] cursor-not-allowed">Connect</button>
+                          className="shrink-0 text-[12px] font-medium text-[#3e3e3e] bg-white border border-[#ced4da] rounded-full px-[9px] py-[3px] cursor-not-allowed">Connect</button>
                       )}
                       </span>
                     </td>
@@ -1387,7 +1388,8 @@ const รูปย่อZ = เหมือนZORT ? 'w-[50px] h-[50px] rounded-
 
 /** ความกว้างหัวคอลัมน์โหมดเหมือน ZORT (DOM /Product/list ที่ 1280 · 21 ต.ค. 2569) */
 /* 19 ธ.ค. 04:50 ภาพคู่ที่ 1440: ตารางกระจายที่เหลือตามสัดส่วน ⇒ รหัส 100 บวมเป็น 117 (ZORT ที่ 1440 ยัง 100) · ย้าย 15 จากรหัสไปชื่อ ⇒ ผลที่ 1440 ตรง ZORT */
-const กว้างหัวZ = { 'รหัส': 85, 'ชื่อสินค้า': 368, 'ราคาซื้อ': 67, 'ราคาขาย': 74, 'คงเหลือ': 88, 'พร้อมขาย': 99 } as const
+/* 29 ธ.ค. แถว 30 ภาพคู่ที่ 1440 (การ์ดแคบลง 15 ตาม ZORT): ใส่ความกว้างจริงที่ ZORT วาด (ขอบขวาหัว ZORT ราคาซื้อ 885 · ราคาขาย 984 · คงเหลือ 1074 · พร้อมขาย 1179 · Marketplace 1331 · ท้าย 1395) # 31 ติ๊ก 25 (ที่เคยได้หลังกระจาย) ผลรวม = ตาราง 1165 ⇒ ไม่ถูกกระจายตามสัดส่วนอีก */
+const กว้างหัวZ = { 'รหัส': 98, 'ชื่อสินค้า': 424, 'ราคาซื้อ': 77, 'ราคาขาย': 99, 'คงเหลือ': 90, 'พร้อมขาย': 105 } as const
 
 export default function CoreStockPage() {
   // useSearchParams ต้องอยู่ใน Suspense ไม่งั้น build ของ Next ตก (แพตเทิร์นเดียวกับ sales/detail)
