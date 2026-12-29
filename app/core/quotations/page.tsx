@@ -434,7 +434,7 @@ export default function QuotationsPage() {
               <thead className="bg-white border-b border-gray-200">
                 <tr>
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Quotation/list ที่ 1280 (21 ต.ค. 2569) · # 23 แล้วช่องติ๊ก (ZORT 22 · ของเราเป้ากด 34 ⇒ ลูกค้าหัก 11) */}
-                  <th className={TH_NO} style={{ width: เหมือนZORT ? 27 : 44 }}>#</th>{/* 📏 DOM ZORT /Quotation/list ที่ 1440 (1 ธ.ค.): 27 · 22 · 153 · 171 · 407 · 99 · 95 · 145 · 60 */}
+                  <th className={`${TH_NO} ${เหมือนZORT ? '!pl-[15px]' : ''}`} style={{ width: เหมือนZORT ? 37 : 44 }}>#</th>{/* 29 ธ.ค. ภาพ ZORT z2812c/z22: # x248 ช่องติ๊ก x272 วันที่ x302 (ของเรา 239/262/291) ⇒ คอลัมน์ # กว้างขึ้น 10 เยื้องซ้าย 15 */}{/* 📏 DOM ZORT /Quotation/list ที่ 1440 (1 ธ.ค.): 27 · 22 · 153 · 171 · 407 · 99 · 95 · 145 · 60 */}
                   <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
                     <RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} />
                   </th>
@@ -455,7 +455,7 @@ export default function QuotationsPage() {
                 )}
                 {rows.map((r, i) => (
                   <tr key={r.number} className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${เลือก.เลือกอยู่(r) ? 'bg-[#eef1fa]' : ''}`}>
-                    <td className={TD_NO}>{i + 1}</td>
+                    <td className={`${TD_NO} ${เหมือนZORT ? '!pl-[15px]' : ''}`}>{i + 1}</td>
                     <td className={TD_CHECK}><RowCheck label={`เลือก ${r.number ?? ''}`} checked={เลือก.เลือกอยู่(r)} onChange={(v) => เลือก.สลับ(r, v)} /></td>
                     <td className={TD_DATE}>
                       {r.date ? thaiDate(r.date) : <span className="text-gray-300">—</span>}
