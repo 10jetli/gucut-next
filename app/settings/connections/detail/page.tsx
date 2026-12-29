@@ -138,7 +138,7 @@ function เนื้อ() {
      ไม่รู้ค่าเดิม (ZORT ไม่เปิด API) ⇒ กล่องเลือก "—" ปิด · รายชื่อ "—" · บันทึก = ปุ่ม disabled สีเดิมแบบ ZORT (ลองหรี่แล้วต่างจาก ZORT +3 จุด — ตรวจ 06:34 P3 ข้อ 4: ปุ่มลบ/ส่งข้อมูลใช้ตัวอักษรเทาแทน) */
   if (กลุ่ม === 'social' && sp.get('edit') === '1') {
     return (
-      <div className="pt-[22px] pl-[24px] pr-[24px] pb-[32px]">
+      <div className="pt-[22px] pl-[24px] pr-[24px] pb-[30px]">{/* 29 ธ.ค. c12: ท้าย 30 (เดิม 32 · z2812c/z86 Copyright y621 เรา 623) */}
         <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}`} className="relative top-[3px] inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>
         <div className="flex flex-wrap items-center gap-x-4 mt-[2px]">
           <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">ตั้งค่า {ป้ายชื่อ}</h1>
@@ -163,12 +163,15 @@ function เนื้อ() {
     )
   }
   if (กลุ่ม === 'social') {
-    const ปุ่ม = "h-[38px] px-[12px] inline-flex items-center gap-[6px] border border-[#adb5bd] rounded-[4px] bg-white font-['Kanit',sans-serif] text-[15px] text-[#3e3e3e] cursor-not-allowed"
+    const ปุ่ม = "h-[38px] px-[12px] inline-flex items-center gap-[7px] border border-[#adb5bd] rounded-[4px] bg-white font-['Kanit',sans-serif] text-[14px] text-[#3e3e3e] cursor-not-allowed" /* 29 ธ.ค. c12 zc1i/z82: ไอคอนห่างข้อความ 7 (เดิม 6) · ตัวอักษร Kanit 14 แบบปุ่มหน้าบัญชี (เดิม 15 · กล่อง ZORT 72/69 เรา 75/71) */
+    /* 29 ธ.ค. c12 zc1i/z82: ไอคอนขนาดเท่า ZORT — ดินสอในกรอบ 16×14 (x243 y186) · ถังขยะ 12×15 (x324 y185) · วาดเอง ไม่ใช้รูปของ ZORT (เดิม ไอคอนZ 11×11) */
+    const ไอคอนแก้ = <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"><path d="M7 2.5H1.2v10.8H12V8" /><path d="M6 9.6l.8-2.9L13 .6l2.2 2.2L9 9z" /></svg>
+    const ไอคอนลบ = <svg width="12" height="15" viewBox="0 0 12 15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M0 3h12M4 3V.9h4V3M1.6 3.4l.7 11h7.4l.7-11M4.3 5.6v6.8M6 5.6v6.8M7.7 5.6v6.8" /></svg>
     return (
-      <div className="pt-[22px] pl-[24px] pr-[24px] pb-[58px]">
-        <Link href="/settings/connections" className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>
+      <div className="pt-[22px] pl-[24px] pr-[24px] pb-[56px]">{/* 29 ธ.ค. c12 z2812c/z82: ท้าย 56 (เดิม 58 · Copyright ZORT y651 เรา 652) · ลิงก์กลับลง 3 (ZORT y87 เรา 84) · หัวลง 1 (ZORT 125 เรา 124) */}
+        <Link href="/settings/connections" className="relative top-[3px] inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>
         <div className="flex flex-wrap items-center gap-x-4 mt-[1px]">
-          <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">{ป้ายชื่อ}</h1>
+          <h1 className="relative top-[1px] text-[30px] leading-[44px] font-medium text-[#3e3e3e]">{ป้ายชื่อ}</h1>
           {/* 20 ธ.ค. c1: ZORT วางป้าย LINE Official Account ข้างหัว (dpm_z2 x360 y115) แบบเดียวกับหน้าแก้ไข · คำเตือนย้ายลงการ์ดใต้ช่องที่ไม่รู้ค่า (ก้อนต่าง 1.38%) */}
           {/line/i.test(ชื่อ) && (
             <span className="relative top-[4px] inline-flex items-center ml-[4px]" aria-label="LINE Official Account">{/* 20 ธ.ค. c1: รูปโล่วาดเอง 26×30 ที่ x360 y116 สี #23af14 · ข้อความเริ่ม x394 ระยะบรรทัด 9 ตามภาพ dpm_z2 (ไม่ใช้รูปของ ZORT) */}
@@ -179,10 +182,10 @@ function เนื้อ() {
           <p className="text-[12px] text-amber-800" title={เหตุ}>⚠️ ค่าอยู่ที่ ZORT</p>{/* 20 ธ.ค. c1: สั้นลงอีก (คำเตือนยังเป็นจุดต่างใหญ่สุดที่เหลือ ~0.9) · ข้อความเต็มใน title */}
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
-          <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}&edit=1`} className={ปุ่ม.replace('cursor-not-allowed', 'hover:bg-gray-50')}><ไอคอนZ k="✎" size={16} color="#3e3e3e" />แก้ไข</Link>
-          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={ปุ่ม}><ไอคอนZ k="🗑" size={16} color="#3e3e3e" />ลบ</span>{/* 27 ธ.ค. t5: ไอคอนเส้นแบบหน้า 81 ตามภาพ dpm_z2 · ยังกดไม่ได้ (span ไม่มีคำสั่ง) */}
+          <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}&edit=1`} className={ปุ่ม.replace('cursor-not-allowed', 'hover:bg-gray-50')}>{ไอคอนแก้}แก้ไข</Link>
+          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={ปุ่ม}>{ไอคอนลบ}ลบ</span>{/* 27 ธ.ค. t5: ไอคอนเส้นแบบหน้า 81 ตามภาพ dpm_z2 · ยังกดไม่ได้ (span ไม่มีคำสั่ง) */}
         </div>
-        <div className="mt-[25px] bg-white rounded-[6px] px-[40px] pt-[38px] pb-[44px] min-h-[319px]">{/* ภาพ ZORT: การ์ดสูง 319 (รายชื่อผู้ใช้ 3 แถว) · เราไม่รู้ว่าติ๊กใคร ⇒ "—" แต่คงความสูงเท่า ZORT */}
+        <div className="mt-[25px] bg-white rounded-[6px] px-[40px] pt-[36px] pb-[44px] min-h-[320px]">{/* 29 ธ.ค. c12 z2812c/z82: หัวข้อในการ์ดขึ้น 2 (ZORT 275/394 เรา 277/396) · การ์ดสูง 320 (ZORT y238–556 เรา –555) */}{/* ภาพ ZORT: การ์ดสูง 319 (รายชื่อผู้ใช้ 3 แถว) · เราไม่รู้ว่าติ๊กใคร ⇒ "—" แต่คงความสูงเท่า ZORT */}
           <p className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">ตั้งค่าคลังสินค้า/สาขา</p>
           <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>• —</p>
           <p className="mt-[50px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">กำหนดผู้ใช้งาน</p>
