@@ -248,6 +248,8 @@ export default function CoreBundlesPage() {
   const fresh = recipeFreshness(data?.recipeCheckedAt, data?.recipeAt ?? data?.collectedAt,
     Date.now(), data?.recipeStaleAfterHours, data?.recipeCheckedAtWhy)
   const รอบ = ป้ายรอบซิงก์(data?.recipeExpectedEveryHours)
+  /** เจ้าที่เช็คไม่ได้ / ยังไม่เชื่อม (มาจากท่อ) — ใช้ทำบรรทัดเตือนบรรทัดเดียวในโหมด ZORT */
+  const คำเตือนตลาด = { ล้ม: Object.keys(data?.marketplacesFailed ?? {}), ไม่เชื่อม: Object.keys(data?.marketplacesNotConnected ?? {}) }
   const รอบสต็อก = ป้ายรอบซิงก์(data?.stockExpectedEveryHours)
   /* 🔴 **นาฬิกาที่สอง** — ความสดของ *ตัวเลข* คงเหลือ/พร้อมขาย (คนละอันกับความสดของ *สูตร*)
      ⚠️ ห้ามส่ง recipeCheckedAt/recipeAt เข้าตัวนี้ (ฝั่งท่อกำชับ · เทสข้อ ⑤ ดักไว้) */
@@ -713,7 +715,18 @@ export default function CoreBundlesPage() {
 
           {/* บรรทัด Marketplace: โหมด ZORT พับหลัง ⓘ ยกเว้นมีคำเตือน — เจ้าที่เช็คไม่ได้ · ยังไม่เชื่อม (ผู้ตรวจ 07:37 P2)
               data.note ของท่อเส้นนี้เป็นคำอธิบายสูตร/รอบซิงก์ ไม่ใช่คำเตือน (ยิงดู 1 ธ.ค.) ⇒ อยู่หลัง ⓘ */}
-          {(!เหมือนZORT || ดูหมายเหตุ || (data.marketplacesFailed && Object.keys(data.marketplacesFailed).length > 0) || (data.marketplacesNotConnected && Object.keys(data.marketplacesNotConnected).length > 0)) && <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
+          {/* 📏 แถว 32 (ภาพ ZORT r2112/z32 VH3074): ใต้ Export ของ ZORT ว่างจน Copyright — ย่อหน้าเต็มทำหน้าสูงเกิน 81px
+              ⇒ โหมด ZORT ที่ยังไม่กด ⓘ: คำเตือนเหลือบรรทัดเดียววางลอยในช่องว่างนั้น (ไม่เพิ่มความสูง) · ยังเห็นบนจอเสมอ ไม่ซ่อน
+              · ข้อความเต็มชี้ดูได้ (title) และกด ⓘ ที่มาของตัวเลข ได้ย่อหน้าเต็มเหมือนเดิม */}
+          {เหมือนZORT && !ดูหมายเหตุ && (คำเตือนตลาด.ล้ม.length > 0 || คำเตือนตลาด.ไม่เชื่อม.length > 0) && (
+            <div className="relative h-0">
+              <p className="absolute left-0 right-0 top-[2px] truncate text-[12.5px] leading-[18px] text-amber-700"
+                title={[...Object.entries(data.marketplacesFailed ?? {}), ...Object.entries(data.marketplacesNotConnected ?? {})].map(([k, v]) => `${k}: ${v}`).join(' · ')}>
+                ⚠️ คอลัมน์ Marketplace{คำเตือนตลาด.ล้ม.length > 0 ? ` · ยังเช็ค ${คำเตือนตลาด.ล้ม.join(', ')} ไม่ได้` : ''}{คำเตือนตลาด.ไม่เชื่อม.length > 0 ? ` · ยังไม่เชื่อม ${คำเตือนตลาด.ไม่เชื่อม.join(', ')}` : ''} — สินค้าที่ไม่มีโลโก้ของเจ้านั้นไม่ได้แปลว่าไม่ได้ลงขาย · กด ⓘ ที่มาของตัวเลข ดูเหตุ
+              </p>
+            </div>
+          )}
+          {(!เหมือนZORT || ดูหมายเหตุ) && <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
             <MarketCoverage checked={data.checkedMarketplaces}
               failed={data.marketplacesFailed} notConnected={data.marketplacesNotConnected}
               at={data.marketplacesAt} />
