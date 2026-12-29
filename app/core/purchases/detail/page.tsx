@@ -13,18 +13,16 @@
 //       ถ้าจอเลือกโชว์ค่าเดียว คนอ่านจะไม่มีวันรู้ว่ามีส่วนต่าง แล้วไล่บัญชีไม่ได้
 //       (คลาสเดียวกับใบเสนอราคาที่ท่อจงใจส่งช่องเงินทุกช่อง)
 // ⚠️ อ่านจาก **กระจก** ไม่ใช่ ZORT สด — ต้องเขียนบอกผู้ใช้ ไม่ปล่อยให้เข้าใจว่าสด
-import AttachLinkOff from '@/components/zort/AttachLinkOff'
 import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import NavPrevNext from '@/components/zort/NavPrevNext'
 import { PURCHASE_DETAIL_PAY_STATUS, PURCHASE_DETAIL_TRANSFER_STATUS, zortWord } from '@/lib/zort-words'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
 import { storeLabel } from '@/components/zort/StorePicker'
 import StoreEcho from '@/components/zort/StoreEcho'
-import { PageHead, WriteResult, thaiDate, RowMenu, TH, TH_NO, THR, TD_NO, ROW_LINK, DL_CARD, DL_CARD_TITLE, DL_LABEL, DL_VALUE, toneOfStatus, PILL_ZORT_CLASS , ZORT_ICON_BG, ZORT_BLUE, ลูกศรลง, แปลงเลข } from '@/components/zort'
+import { PageHead, WriteResult, thaiDate, RowMenu, TH, TH_NO, THR, TD_NO, ROW_LINK, DL_CARD, DL_CARD_TITLE, DL_LABEL, DL_VALUE, toneOfStatus, PILL_ZORT_CLASS , DETAIL_BTN, ZORT_ICON_BG, ZORT_BLUE, ลูกศรลง, แปลงเลข } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 import ZortLookFold from '@/components/zort/ZortLookFold'
@@ -262,6 +260,9 @@ interface Resp {
   payments?: { name: string | null; amount: number | null; date: string | null }[] | null; paymentsNote?: string
   /** 👤 ผู้สร้างรายการ อ่านสดจาก ZORT (createusername) · null/ไม่มี = ไม่รู้ ⇒ '—' */
   createUser?: string | null
+  /** 🧾 ภาษีของใบ + ส่วนลดรายบรรทัด อ่านสดจาก ZORT (ท่อ c9 29 ธ.ค. 2569 · ชื่อช่องตาม ZORT) · null/ไม่มี = ไม่รู้ ⇒ '—' ห้ามคิดแทน */
+  vatAmount?: number | null; amountPretax?: number | null
+  lineDiscounts?: { sku: string | null; discount: string | null; discountAmount: number | null }[] | null
   error?: string; skip?: string
   /** 🏬 ร้านของใบนี้ตามที่ท่อตอบ (ไม่ใช่ที่จอเดา) + id ของใบ (กุญแจจริง เลขที่ใบซ้ำได้) */
   store?: string | null; id?: number | string | null
@@ -417,15 +418,18 @@ function Inner() {
         <Link href="/core/purchases" className="text-[#337ab7] hover:underline">‹ รายการซื้อ</Link>
       </p>
       <PageHead title="รายละเอียดรายการซื้อ" /* ตาม ZORT /Buy/Details (16 ต.ค. 2569) · เลขที่ใบอยู่ในช่อง "รายการ" */
-        actions={เหมือนZORT && no ? (
-          <NavPrevNext ลิสต์URL={`/api/web/core?list=purchases&limit=200${store ? `&store=${store}` : ''}`} คีย์="number" ปัจจุบัน={no}
-            ลิงก์={(n) => `/core/purchases/detail?no=${encodeURIComponent(n)}${store ? `&store=${store}` : ''}`} />
-        ) : undefined}
+        /* 29 ธ.ค. วัด3 (ส้ม · ภาพ ZORT zc1h/z67): ขวาบนของ ZORT /Buy/Details ไม่มีตัวเลื่อนใบก่อน/ถัดไป ⇒ เอาออก */
         summary={เหมือนZORT ? (
           /* โหมดเหมือน ZORT: ZORT ไม่มีบรรทัดใต้หัวจอ ⇒ ที่มา/ร้าน/id เข้า ⓘ · ลิงก์ไม่บอกร้าน (ท่อเลือกให้) ยังขึ้นบนจอ */
           <>
             {/* 📏 แนบไฟล์ใต้หัวจอแบบ ZORT (Kanit 12 #868e96) · ยังแนบไม่ได้ (เขียนกลับ ZORT) ⇒ กดไม่ได้ เหตุใน title */}
-            <AttachLinkOff />
+            {/* 29 ธ.ค. วัด3: ZORT มีไอคอนไฟล์มีบวก (เส้นเทา ~10×13) หน้าคำว่าแนบไฟล์ · อีโมจิ 📎 ของตัวกลางไม่ขึ้นในจอ ZORT-mode
+                ⇒ วาดไอคอนเองเฉพาะจอนี้ (ตัวกลาง AttachLinkOff ใช้ร่วม 4 จอ ไม่แตะ) · ยังกดไม่ได้เหมือนเดิม เหตุใน title */}
+            <span title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
+              className="inline-flex items-center gap-[4px] font-['Kanit',sans-serif] text-[12px] text-[#868e96] cursor-not-allowed mr-3">
+              <svg aria-hidden width="10" height="13" viewBox="0 0 10 13" fill="none" stroke="currentColor" strokeWidth="1" strokeLinejoin="round">
+                <path d="M.5.5h6l3 3v9h-9z" /><path d="M6.5.5v3h3" /><path d="M5 6v4.5M2.75 8.25h4.5" />
+              </svg>แนบไฟล์</span>
             <span className="text-gray-400 cursor-help text-[14px]" title={[d?.source || 'อ่านจากคลังเงา', d?.store ? `ร้าน: ${storeLabel(d.store === 'z2' ? 'z2' : 'z1')}` : '', d?.id != null ? `id ${String(d.id)}` : ''].filter(Boolean).join(' · ')}>ⓘ</span>
             {d?.store && !store && <span className="text-amber-700 text-[12.5px]">{' 🏬 '}{storeLabel(d.store === 'z2' ? 'z2' : 'z1')} (ลิงก์ไม่ได้บอกร้าน — ท่อเลือกให้)</span>}
           </>
@@ -474,13 +478,18 @@ function Inner() {
             ['พิมพ์ใบแปะจดหมาย/กล่อง', 'ยังทำไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบสั่งซื้อ', undefined],
             ['พิมพ์เอกสาร + จัดเก็บ', 'ยังทำไม่ได้ — จัดเก็บไฟล์ไว้ในระบบไฟล์ของ ZORT = เขียนกลับ', undefined],
           ] as const).map(([label, disabled, onClick]) => ({ label, disabled: disabled ?? undefined, onClick }))} />
-          <span title="ยังทำไม่ได้ — ส่งเอกสารเข้า PEAK รายใบ ของเรายังไม่มีทาง (รอตัดสินคู่กับแผนเลิกใช้ ZORT)"
-            className={DETAIL_BTN_OFF}>Accounting<ลูกศรลง /></span>
+          {/* 29 ธ.ค. วัด3 (ส้ม): ZORT ปุ่ม 3-4 ไม่เทา ⇒ โหมด ZORT เป็นปุ่มกดได้แบบ 1-2 (เปิดเมนู) · ของที่ยังทำไม่ได้เทาอยู่ในเมนูพร้อมเหตุ ไม่ซ่อน */}
+          {เหมือนZORT
+            ? <RowMenu label="Accounting" items={[{ label: 'ส่งเอกสารเข้า PEAK', disabled: 'ยังทำไม่ได้ — ส่งเอกสารเข้า PEAK รายใบ ของเรายังไม่มีทาง (รอตัดสินคู่กับแผนเลิกใช้ ZORT)' }]} />
+            : <span title="ยังทำไม่ได้ — ส่งเอกสารเข้า PEAK รายใบ ของเรายังไม่มีทาง (รอตัดสินคู่กับแผนเลิกใช้ ZORT)"
+              className={DETAIL_BTN_OFF}>Accounting<ลูกศรลง /></span>}
           {!เหมือนZORT && <span title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
             className="text-[12.5px] text-gray-300 cursor-not-allowed">📎 แนบไฟล์</span>}
           {/* 📐 โหมดเหมือน ZORT: ภาพ /Buy/Details 20 ต.ค. 2569 ปุ่มนี้อยู่ติดกับ Accounting (ไม่ได้ชิดขวาอย่างที่จดไว้ 16 ต.ค.) */}
-          <span title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
-            className={เหมือนZORT ? DETAIL_BTN_OFF : `ml-auto ${DETAIL_BTN_OFF}`}>ดูกิจกรรมของรายการ</span>
+          {เหมือนZORT
+            ? <ปุ่มบอกเหตุ label="ดูกิจกรรมของรายการ" เหตุ="ยังดูที่นี่ไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ" />
+            : <span title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
+              className={`ml-auto ${DETAIL_BTN_OFF}`}>ดูกิจกรรมของรายการ</span>}
         </div>
       )}
 
@@ -621,7 +630,7 @@ function Inner() {
                           /* ภาพ ZORT /Buy/Details 19 ธ.ค. (อ่านอย่างเดียว): รูปสินค้า 50px หน้าชื่อ ชื่อชิดบน · ไม่มีรูป ⇒ ไม่วาดกล่อง */
                           <span className="flex items-start gap-[10px]">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={pickImage(imgOf(l.sku), null, 128, false) as string} alt="" loading="lazy" className="w-[50px] h-[50px] object-cover bg-white shrink-0" />
+                            <img src={pickImage(imgOf(l.sku), null, 128, false) as string} alt="" loading="lazy" className={`w-[50px] h-[50px] object-cover bg-white shrink-0 ${เหมือนZORT ? 'relative left-[6px] -top-[2px]' : ''}`} />{/* 29 ธ.ค. วัด3: ZORT กล่องรูป @374,722 เรา @368,724 ⇒ ขวา 6 ขึ้น 2 (ชื่อไม่ขยับ) */}
                             <span>{l.name ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.name}</Link> : '—'}</span>
                           </span>
                         ) : เหมือนZORT && l.sku && l.name ? <Link href={`/core/stock?q=${encodeURIComponent(l.sku)}`} className={ROW_LINK}>{l.name}</Link> : (l.name || '—')}</td>
@@ -629,7 +638,15 @@ function Inner() {
                         <td className="py-1 pr-2 text-right tabular-nums">{baht(l.qty)}{typeof l.unit === 'string' && l.unit.trim() ? ` ${l.unit.trim()}` : ''}</td>
                         <td className="py-1 pr-2 text-right tabular-nums">{baht(l.price)}</td>
                         {/* ZORT มีคอลัมน์นี้ · ท่อเส้น ?purchase= ยังไม่ส่งส่วนลดรายบรรทัด ⇒ ไม่รู้ ไม่ใช่ 0 (ดูกล่องเหลืองข้างบน) */}
-                        <td className="py-1 pr-2 text-right text-gray-300" title="ท่อยังไม่ส่งส่วนลดรายบรรทัดมา">—</td>
+                        {/* 29 ธ.ค. วัด3: ท่ออ่านส่วนลดรายบรรทัดสดจาก ZORT (lineDiscounts) · จับคู่ด้วย sku ที่ซ้ำไม่ได้ (ซ้ำ/ไม่เจอ ⇒ ไม่รู้) · ไม่แต่ง */}
+                        {(() => {
+                          const คู่ = l.sku && Array.isArray(d.lineDiscounts) ? d.lineDiscounts.filter((x) => x.sku === l.sku) : []
+                          const ส = คู่.length === 1 ? คู่[0] : null
+                          const ค่า = ส ? (ส.discount && ส.discount.trim() ? ส.discount.trim() : typeof ส.discountAmount === 'number' ? baht(ส.discountAmount) : null) : null
+                          return ค่า != null
+                            ? <td className="py-1 pr-2 text-right tabular-nums">{ค่า}</td>
+                            : <td className="py-1 pr-2 text-right text-gray-300" title="ยังไม่รู้ส่วนลดของบรรทัดนี้ (ท่อยังไม่ส่ง หรือจับคู่บรรทัดกับ ZORT ไม่ได้)">—</td>
+                        })()}
                         <td className="py-1 pr-2 text-right tabular-nums">
                           {baht((Number(l.qty) || 0) * (Number(l.price) || 0))}
                         </td>
@@ -652,8 +669,11 @@ function Inner() {
                   <div className="flex justify-end gap-10 py-[15px]"><span>จำนวนทั้งหมด</span><span className="w-[250px] text-right">{d.lines.some((l) => !Number.isFinite(แปลงเลข(l.qty)))
                     ? <span className="text-gray-300 cursor-help" title="มีบรรทัดที่ท่อไม่ส่งจำนวนมา — รวมไม่ได้">—</span>
                     : d.lines.reduce((a, l) => a + แปลงเลข(l.qty), 0).toLocaleString('th-TH')}</span></div>
-                  {[['มูลค่ารวมก่อนภาษี', 'pt-[15px]'], ['ภาษีมูลค่าเพิ่ม (7%)', 'pt-[13px]']].map(([ป้าย, ระยะ]) => (
-                    <div key={ป้าย} className={`flex justify-end gap-10 ${ระยะ}`}><span>{ป้าย}</span><span className="w-[250px] text-right text-gray-300 cursor-help" title="ท่อเส้น ?purchase= ยังไม่ส่งยอดก่อนภาษี/ภาษีของใบ — ไม่ใช่ 0">—</span></div>
+                  {/* 29 ธ.ค. วัด3: ZORT มีค่า ⇒ ท่ออ่านสด amount_pretax / vatamount ตามชื่อช่อง ZORT (ไม่คิดแทน) · ไม่รู้ ⇒ '—' เหมือนเดิม */}
+                  {([['มูลค่ารวมก่อนภาษี', 'pt-[15px]', d.amountPretax], ['ภาษีมูลค่าเพิ่ม (7%)', 'pt-[13px]', d.vatAmount]] as const).map(([ป้าย, ระยะ, ค่า]) => (
+                    <div key={ป้าย} className={`flex justify-end gap-10 ${ระยะ}`}><span>{ป้าย}</span>{typeof ค่า === 'number' && Number.isFinite(ค่า)
+                      ? <span className="w-[250px] text-right">{fmtMoney2(ค่า)}</span>
+                      : <span className="w-[250px] text-right text-gray-300 cursor-help" title="ยังไม่รู้ยอดก่อนภาษี/ภาษีของใบนี้ (ท่อยังไม่ส่ง หรือ ZORT ไม่ส่งช่องนี้) — ไม่ใช่ 0">—</span>}</div>
                   ))}
                   {/* 📏 20 ธ.ค. ภาพ ZORT bdi_z2: กล่องสุทธิสูง 53 (เรา 49) ลงกว่า 3 · ป้าย 16 กึ่งกลาง · ตัวเลข 22 · ป้ายจบห่างขวา 292 */}
                   <div className="flex items-center justify-end gap-10 py-[10px] px-[15px] mt-[18px] bg-[#e9ecef] font-semibold text-[16px]"><span>มูลค่ารวมสุทธิ</span><span className="w-[237px] text-right text-[22px] leading-[33px]">{typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
@@ -766,13 +786,28 @@ function Field({ k, v }: { k: string; v?: string | null }) {
   )
 }
 
+/** ปุ่มแถบบนที่หน้าตาเหมือนปุ่มกดได้ของ ZORT แต่ของเรายังทำไม่ได้ — กดแล้วบอกเหตุใต้ปุ่ม (ไม่หลอกว่าทำงาน ไม่ซ่อน)
+ *  29 ธ.ค. วัด3: ZORT "ดูกิจกรรมของรายการ" ไม่เทา · ระดับโมดูลเท่านั้น */
+function ปุ่มบอกเหตุ({ label, เหตุ }: { label: string; เหตุ: string }) {
+  const [เปิด, setเปิด] = useState(false)
+  return (
+    <span className="relative inline-block">
+      <button type="button" aria-expanded={เปิด} title={เหตุ} onClick={() => setเปิด((v) => !v)} onBlur={() => setเปิด(false)}
+        className={DETAIL_BTN}>{label}</button>
+      {เปิด && (
+        <span role="status" className="absolute left-0 top-full mt-1 z-20 w-[280px] bg-white border border-[#adb5bd] rounded shadow px-3 py-2 text-[12.5px] text-[#3e3e3e]">{เหตุ}</span>
+      )}
+    </span>
+  )
+}
+
 /** ที่จอ ZORT /Buy/Details มีแต่จอนี้ยังไม่มี — ใช้สองที่ (เหนือตารางโหมดปกติ · ท้ายการ์ดโหมดเหมือน ZORT) */
 const ยังขาดจากZORT = (
   <ZortLookFold ซ่อนได้ สรุป={<>⚠️ ที่จอ ZORT มีแต่จอนี้ยังไม่มี: ส่วนลดต่อหน่วย · ค่าใช้จ่ายอื่น · ประวัติการโอนสินค้า · คอมเมนต์ในใบ (API ไม่ส่ง)</>}>
   <p className="mb-2 text-[12.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-2.5 py-1.5">
     ⚠️ <b>ที่จอ ZORT มีแต่จอนี้ยังไม่มี</b> — <b>ค่า</b>ในคอลัมน์ส่วนลดต่อหน่วย (คอลัมน์มีแล้ว ขึ้น — = ยังไม่รู้) ·
     <b>ค่าใช้จ่ายอื่น</b>{เหมือนZORT ? ' (กล่องมีแล้ว ขึ้น — )' : ''} · ประวัติ<b>การโอนสินค้า</b> · <b>คอมเมนต์ในใบ</b>{เหมือนZORT ? ' (การ์ดพูดคุยมีแล้ว ปิดพร้อมเหตุ)' : ''}
-    {' '}· ปุ่ม Accounting มีแล้วในแถบบนแต่เป็นสีเทา (ส่งใบนี้เข้า PEAK รายใบ — วัดจอเขา 4 ต.ค. 2569)
+    {' '}· ปุ่ม Accounting มีแล้วในแถบบน แต่คำสั่งในเมนูเป็นสีเทา (ส่งใบนี้เข้า PEAK รายใบ — วัดจอเขา 4 ต.ค. 2569)
     <span className="block mt-0.5 text-gray-600">
       เหตุ: เส้น <code>?purchase=</code> ของท่อส่งมาแค่ เลขที่ใบ · ผู้ขาย · วันที่ · สถานะ ·
       สถานะชำระเงิน · คลัง · หมายเหตุ · และบรรทัด (รหัส · ชื่อ · จำนวน · ราคา/หน่วย)
