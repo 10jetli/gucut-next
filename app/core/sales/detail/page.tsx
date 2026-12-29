@@ -25,6 +25,7 @@ import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox from '@/components/ui/ErrorBox'
 import { TH_NO, Pill, toneOfStatus, TH, THR, TD, TDR, TD_NO, ZORT_BLUE, thaiDate, RowMenu, PILL_ZORT_CLASS , ZORT_ICON_BG, ลูกศรลง } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
+import { useSkuImages, pickImage } from '@/lib/sku-images'
 import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 
@@ -116,8 +117,8 @@ function Card({ title, icon, children, className = '', หัวเยื้อ�
           ⇒ ค่าเดิมข้างบนผิด/เก่า · โหมดเหมือน ZORT ใช้ค่าที่วัดซ้ำ (นอกโหมดคงเดิม) */
     <div className={`bg-white rounded-md ${className}`}>
       {title && (เหมือนZORT ? (
-        <div className="flex items-center gap-3 px-5 pt-5 mb-1" style={หัวเยื้อง ? { paddingLeft: หัวเยื้อง } : undefined}>{/* 9 ธ.ค. ภาพคู่ 11:29: หัว→แถวแรก ZORT ชิดกว่า 12px */}
-          {icon && <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={icon} size={17} color="#4165ed" /></span>}
+        <div className="flex items-center gap-3 min-h-[52px] px-5 pt-5 mb-1" style={หัวเยื้อง ? { paddingLeft: หัวเยื้อง } : undefined}>{/* 9 ธ.ค. ภาพคู่ 11:29: หัว→แถวแรก ZORT ชิดกว่า 12px */}
+          {icon && <span aria-hidden className="w-[28px] h-[28px] rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}>{/* 29 ธ.ค. t1 ภาพ z2812c/z100: วงหัวการ์ด ZORT 28 (เรา 32) */}<ไอคอนZ k={icon} size={17} color="#4165ed" /></span>}
           <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{title}</h2>
         </div>
       ) : (
@@ -155,12 +156,12 @@ function StatusCard({ icon, label, value, tone }: {
 }) {
   const color = tone === 'green' ? 'text-emerald-600' : tone === 'orange' ? 'text-orange-500' : tone === 'red' ? 'text-red-600' : 'text-gray-800'
   if (เหมือนZORT) return (
-    <div className="bg-white rounded-[6px] px-5 py-[17.5px] flex items-center gap-3">{/* ภาพ ZORT 5 ธ.ค.: การ์ดสถานะสูง 93 */}
-      <span aria-hidden className="w-12 h-12 rounded-full grid place-items-center text-[22px] font-semibold shrink-0"
+    <div className="bg-white rounded-[6px] px-5 pt-[17px] pb-[19px] flex items-center gap-3">{/* 29 ธ.ค. t1 z2812c/z100: การ์ดสถานะ ZORT สูง 95 (เรา 96) */}{/* ภาพ ZORT 5 ธ.ค.: การ์ดสถานะสูง 93 */}
+      <span aria-hidden className="w-12 h-12 ml-[7px] rounded-full grid place-items-center text-[22px] font-semibold shrink-0"
         style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}><ไอคอนZ k={icon} size={24} /></span>
       <div className="ml-auto text-right min-w-0">
         <p className="text-[14px] font-medium text-[#868e96]">{label}</p>
-        <div className="mt-2">
+        <div className="mt-[6px]">{/* 29 ธ.ค. t1 z2812c/z100: วงไอคอน ZORT เยื้อง 27 (เรา 20) · ค่าสูงกว่าเรา 2 */}
           {tone && tone !== 'gray'
             ? <span className={`inline-block rounded-[24px] px-3 py-1 text-[16px] leading-6 ${PILL_ZORT_CLASS(tone)}`}>{value}</span>
             : <span className="font-['Kanit',sans-serif] text-[20px] text-[#3e3e3e]">{value}</span>}
@@ -183,6 +184,7 @@ function DetailInner() {
   const sp = useSearchParams()
   const id = sp.get('id') ?? ''
   const idx = Number(sp.get('i') ?? '-1')
+  const imgOf = useSkuImages()
 
   const [order, setOrder] = useState<Order | null>(null)
   const [items, setItems] = useState<Item[]>([])
@@ -314,7 +316,7 @@ function DetailInner() {
   const vat = total - net
 
   return (
-    <div className="p-4 md:p-6">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'md:pr-[39px]' : ''}`}>{/* 📏 29 ธ.ค. t1 ภาพ z2812c/z100: การ์ดทุกใบจบขวา 1394 (ห่างขอบ 45 = มีแถบเลื่อน 15) · ของเราจบ 1410 ⇒ ขวา 39 แบบ /Buy/Details */}
       {/* หัวจอ */}
       <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div>
@@ -468,7 +470,7 @@ function DetailInner() {
             {/* 20 ธ.ค. c3 ผังก่อนข้อมูล: ZORT sd_z มีแถวป้ายเหนือหัว ข้อมูล/ลูกค้า (ป้ายของ ZORT ไม่ใช้) ⇒ หัวลง 25 (ZORT หัว y445 · เรา 420) · เว้นที่ว่างไว้ ไม่ใส่ป้ายเดา */}
             {/* 📏 หัว ข้อมูล/ลูกค้า: ZORT วงไอคอนห่างขอบการ์ด 54 / 553 · ของเรา 20 / 533 (DOM+ภาพ /Sell/Details 21 ต.ค. 2569) */}
             <Card title="ข้อมูล" icon="📄" หัวเยื้อง={54}>
-              <div className={เหมือนZORT ? 'px-5 py-3' : 'px-4 py-3'}>
+              <div className={เหมือนZORT ? 'px-5 pt-[7px] pb-3' : 'px-4 py-3'}>{/* 29 ธ.ค. t1 z2812c/z100: แถวแรก ZORT สูงกว่าเรา 5 ทั้งสองคอลัมน์ */}
                 {/* 📏 ZORT /Sell/Details: เลขรายการเป็นตัวหนังสือปกติ #3e3e3e (ภาพ 21 ต.ค. 2569) — สีน้ำเงินหนาของเราดูเป็นลิงก์ทั้งที่กดไม่ได้ */}
                 <Field label="รายการ" value={เหมือนZORT ? order.number : <span className="text-blue-600 font-medium">{order.number}</span>} />
                 {/* 📐 คำของ ZORT `/Sell/Details` (อ่าน 16 ต.ค. 2569): ประเภทรายการ = **ขายสินค้าออก** (เดิมเราเขียน "รายการขาย") */}
@@ -490,14 +492,14 @@ function DetailInner() {
                   value={order.source === 'z2' ? 'ZORT สาขา 2' : 'ZORT สาขา 1'} /></div>
               </div>
             </Card>
-            <Card title="ลูกค้า" icon="👤" หัวเยื้อง={40}>
+            <Card title="ลูกค้า" icon="👤" หัวเยื้อง={เหมือนZORT ? 48 : 40}>{/* 29 ธ.ค. t1 z2812c/z100: วงหัว ลูกค้า ZORT x861 (เรา 853) */}
               {/* 📏 ZORT /Sell/Details ป้ายคอลัมน์ขวาเริ่ม x529 ของการ์ด 998 · ของเรา x548 ⇒ ช่องในซ้ายลด 15 (DOM 21 ต.ค. 2569) */}
-              <div className={เหมือนZORT ? 'pl-[5px] pr-5 py-3' : 'px-4 py-3'}>
+              <div className={เหมือนZORT ? 'pl-[15px] pr-[25px] pt-[7px] pb-[8px]' : 'px-4 py-3'}>{/* 29 ธ.ค. t1 z2812c/z100 (การ์ดกว้างเท่า ZORT แล้ว): ป้ายคอลัมน์ขวา ZORT x858 · ค่า x1032 */}
                 {/* 📐 โหมดเหมือน ZORT: ผู้สร้างรายการ อยู่บรรทัดแรกของการ์ดลูกค้า (ภาพ /Sell/Details 20 ต.ค. 2569) */}
                 {'create_user' in order && เหมือนZORT && (
                   <Field label="ผู้สร้างรายการ" value={order.create_user || '-'} />
                 )}
-                <Field label="ชื่อลูกค้า" value={order.customer || '—'} />
+                {เหมือนZORT ? <div className="pb-[9px]"><Field label="ชื่อลูกค้า" value={order.customer || '—'} /></div> : <Field label="ชื่อลูกค้า" value={order.customer || '—'} />}{/* 29 ธ.ค. t1 z2812c/z100: แถวชื่อลูกค้า ZORT สูงกว่าแถวอื่น 9 (แถวถัดไปห่าง 40 ไม่ใช่ 31) */}
                 {/* คำของ ZORT /Sell/Details: เบอร์โทรศัพท์ลูกค้า */}
                 <Field label={เหมือนZORT ? 'เบอร์โทรศัพท์ลูกค้า' : 'เบอร์โทรศัพท์'} value="คลังเงาไม่ได้เก็บไว้" muted />
                 {/* 20 ธ.ค. c3 ผังก่อนข้อมูล: ZORT sd_z การ์ดลูกค้ามีแถว อีเมลลูกค้า (ใต้เบอร์) และ เลขประจำตัวผู้เสียภาษี (ใต้ที่อยู่) · คลังเงาไม่ได้เก็บ ⇒ เขียนว่าไม่ได้เก็บ ไม่เดา · การ์ด ZORT สูง 366 ของเรา 246 */}
@@ -512,16 +514,16 @@ function DetailInner() {
           <Card title="สินค้า" icon="📦" className={เหมือนZORT ? 'min-h-[491px]' : ''}>{/* ภาพ ZORT 5 ธ.ค.: การ์ดสินค้าสูง 491 (ใบ 4 บรรทัด) */}
             <div className={`overflow-x-auto ${เหมือนZORT ? 'mt-[11px] mx-5' : ''}`}>{/* 21 ธ.ค. t1 sd_z: ตาราง ZORT x250–1375 ในการ์ด 230–1394 = เยื้อง 20 ทั้งสองข้าง (ของเราชิดขอบการ์ด) */}{/* 20 ธ.ค. c3 พิกัดการ์ดสินค้า sd_z: หัวตารางเริ่ม 63 จากขอบการ์ด (ข้อความหัว 75) · ของเรา 56 (ข้อความ 68) ⇒ ลง 7 · mt ชน mb-1 (4) ของหัวการ์ด margin ยุบรวม ⇒ ต้อง 11 จึงลงจริง 7 (วัด1 round52 ได้แค่ 3) */}
               {/* 📐 โหมด ZORT (ภาพ /Sell/Details 5 ธ.ค.): ZORT มี 7 คอลัมน์ · ต้นทุนบรรทัด/กำไร เป็นของเรา ⇒ อยู่หลังปุ่ม ⓘ (ไม่ลบ) */}
-              <table className={`w-full min-w-[720px] ${เหมือนZORT ? 'zort-note-cols8' : ''}`}>
+              <table className={`w-full min-w-[720px] ${เหมือนZORT ? 'zort-note-cols8 !w-[1125px] [body.show-notes_&]:!w-full' : ''}`}>{/* 29 ธ.ค. t1 ภาพ z2812c/z100: ตาราง ZORT x250–1375 (กว้าง 1125) · ขอบขวาหัวคอลัมน์ จำนวน 931 · มูลค่าต่อหน่วย 1109 · ส่วนลด 1304 · รวม 1375 · # กว้าง 32 กลาง · รหัส 99 · รูปสินค้า 50 หน้าชื่อ ห่าง 9 */}
                 <thead className={เหมือนZORT ? 'bg-[#e8ecef]' : 'border-b border-gray-200'}>{/* 20 ธ.ค. c3 sd_z: หัวตารางพื้นเทา #e8ecef แถบ 63–107 ไม่มีเส้นใต้ */}
                   <tr>
-                    <th className={TH_NO} style={{ width: 44 }}>#</th>
-                    <th className={TH}>รหัส</th>
+                    <th className={เหมือนZORT ? `${TH_NO} !text-center !px-0` : TH_NO} style={{ width: เหมือนZORT ? 32 : 44 }}>#</th>
+                    <th className={TH} style={เหมือนZORT ? { width: 99 } : undefined}>รหัส</th>
                     <th className={TH}>ชื่อสินค้า</th>
-                    <th className={THR}>จำนวน</th>
-                    <th className={THR}>มูลค่าต่อหน่วย</th>
-                    <th className={THR}>ส่วนลดต่อหน่วย</th>
-                    <th className={THR}>รวม</th>
+                    <th className={THR} style={เหมือนZORT ? { width: 85 } : undefined}>จำนวน</th>
+                    <th className={THR} style={เหมือนZORT ? { width: 178 } : undefined}>มูลค่าต่อหน่วย</th>
+                    <th className={THR} style={เหมือนZORT ? { width: 195 } : undefined}>ส่วนลดต่อหน่วย</th>
+                    <th className={THR} style={เหมือนZORT ? { width: 71 } : undefined}>รวม</th>
                     {/* 🔴 **ต้นทุนกับที่มาอยู่คอลัมน์เดียวกันโดยตั้งใจ** — แยกคอลัมน์แล้วคนจะอ่านต้นทุน
                         โดยไม่เห็นที่มา ซึ่งเป็นข้อห้ามของสัญญา (เลขเท่ากันแต่เชื่อถือได้ไม่เท่ากัน) */}
                     <th className={THR}>ต้นทุนบรรทัด (ที่มา)</th>
@@ -537,10 +539,21 @@ function DetailInner() {
                   {items.map((it, i) => (
                     <tr key={it.line} className={เหมือนZORT ? '[&>td]:h-[66px] even:bg-[#f8f9fa]' : 'border-b border-gray-100 last:border-0'}>{/* 20 ธ.ค. c3 ผังก่อนข้อมูล: แถวสินค้า ZORT sd_z ห่างกัน 66 (ของเรา 37) · ไม่ใส่รูปสินค้า (d63a9714 แย่ลง) */}
                       <td className={TD_NO}>{i + 1}</td>
-                      <td className={`${TD} whitespace-nowrap`}>{เหมือนZORT && it.sku ? <Link href={`/core/stock/${encodeURIComponent(it.sku)}`} className="text-[#337ab7] hover:underline">{it.sku}</Link> : (it.sku || '—')}</td>{/* 21 ธ.ค. t1 sd_z: รหัสในตาราง ZORT เป็นลิงก์สีฟ้า */}
+                      <td className={`${TD} whitespace-nowrap`}>{เหมือนZORT && it.sku ? <Link href={`/core/stock/${encodeURIComponent(it.sku)}`} className="relative -top-px text-[#337ab7] hover:underline">{it.sku}</Link> : (it.sku || '—')}</td>{/* 21 ธ.ค. t1 sd_z: รหัสในตาราง ZORT เป็นลิงก์สีฟ้า */}
                       <td className={TD}>
                         {/* รายการในใบขายกดไปดูสินค้าได้ — ปลายทางมีจริงแล้ว */}
-                        {it.sku
+                        {/* 📐 โหมด ZORT (ภาพ z2812c/z100 · CEO อนุมัติรูป 20 ธ.ค.): รูปสินค้า 50px หน้าชื่อ แบบ /Buy/Details · รูปจากแผนที่ SKU→รูปของเรา (lib/sku-images) อ่านอย่างเดียว · ไม่มีรูป = ช่องว่างเท่ากันให้ชื่อตรงแนว ไม่ใส่รูปแทน */}
+                        {เหมือนZORT ? (
+                          <span className="flex items-start gap-[9px] -mt-px">
+                            {it.sku && pickImage(imgOf(it.sku), null, 128, false)
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              ? <img src={pickImage(imgOf(it.sku), null, 128, false) as string} alt="" loading="lazy" className="w-[50px] h-[50px] object-cover bg-white shrink-0" />
+                              : <span aria-hidden className="w-[50px] h-[50px] shrink-0" />}
+                            {it.sku
+                              ? <Link href={`/core/stock/${encodeURIComponent(it.sku)}`} className="text-[#337ab7] hover:underline">{it.name || '—'}</Link>
+                              : <span className="text-gray-700">{it.name || '—'}</span>}
+                          </span>
+                        ) : it.sku
                           ? (
                             <Link href={`/core/stock/${encodeURIComponent(it.sku)}`} className="text-[#337ab7] hover:underline">
                               {it.name || '—'}
@@ -615,7 +628,7 @@ function DetailInner() {
             </div>
 
             {/* บล็อกยอดรวมชิดขวา — แถวสุดท้ายพื้นเทาเน้น เหมือน ZORT */}
-            <div className={`flex flex-wrap gap-6 ${เหมือนZORT ? 'px-5 pt-[35px] pb-[18px]' : 'px-4 py-4'}`}>{/* 20 ธ.ค. c3 sd_z: กล่องมูลค่ารวม→ขอบล่างการ์ด 20 (เรา 16) · กล่องสูง 53 (เรา 52)
+            <div className={`flex flex-wrap gap-6 ${เหมือนZORT ? 'px-5 pt-[35px] pb-[20px]' : 'px-4 py-4'}`}>{/* 20 ธ.ค. c3 sd_z: กล่องมูลค่ารวม→ขอบล่างการ์ด 20 (เรา 16) · กล่องสูง 53 (เรา 52)
                 28 ธ.ค. t1 ภาพ z2812c/z100: จากขอบบนการ์ดสินค้า ZORT จำนวนทั้งหมด y+347 · ส่วนลด y+403 · หมายเหตุ y+353 · การ์ดสูง 511 ⇒ บนเพิ่ม 19 ล่างลด 16 */}
               <div className={`min-w-[200px] flex-1 ${เหมือนZORT ? 'pt-[8px]' : ''}`}>
                 <p className="text-[12.5px] text-gray-500">หมายเหตุ</p>
@@ -765,15 +778,15 @@ function DetailInner() {
                 </div>
               </Card>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-[6px] min-h-[318px]">{/* 20 ธ.ค. c3 พิกัด sd_z: การ์ดชำระ ZORT สูง 318 · ของเรา 328 เพราะ min-h เดิม (เนื้อจริง ~320: คอลัมน์ขวากล่องล่างจบ 304 + py-4) ⇒ min-h 318 */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-[6px] min-h-[317px]">{/* 20 ธ.ค. c3 พิกัด sd_z: การ์ดชำระ ZORT สูง 318 · ของเรา 328 เพราะ min-h เดิม (เนื้อจริง ~320: คอลัมน์ขวากล่องล่างจบ 304 + py-4) ⇒ min-h 318 */}
               {/* 11 ธ.ค. zrows ZORT: เนื้อคอลัมน์ซ้าย x280–768 (เยื้อง 50) · ขวา x858–1346 · ป้าย 16px สูง 32 · แถว/กล่องห่างกัน 20 */}
-              <div className="pl-[50px] pr-[45px] py-4">
-                <ZortCardTitle รูป="฿">การชำระเงิน</ZortCardTitle>
+              <div className="pl-[50px] pr-[45px] pt-4 pb-[13px]">
+                <ZortCardTitle วงฟอร์ม รูป="฿">การชำระเงิน</ZortCardTitle>
                 {order.pay_status === 'Voided' ? (<>
                   {/* 28 ธ.ค. t1 ภาพ z2812c/z100 (ใบยกเลิกการชำระ): ZORT เรียง รายได้จาก Platform · มูลค่ารวมก่อนภาษี · ภาษีมูลค่าเพิ่ม (7%) · มูลค่ารวมสุทธิ แล้วป้ายสถานะอยู่ล่าง · ไม่มีกรอบรายการชำระ
                       แถว y+72/+104/+134/+170 จากขอบการ์ด · ป้าย y+239
                       ก่อนภาษี/ภาษี = ค่าคำนวณจากยอดรวมแบบราคารวมภาษี 7% (สูตรเดียวกับกล่องยอดรวม) ไม่ใช่ค่าที่ท่อส่ง · รายได้จาก Platform = voucher_amount (null = —) */}
-                  <div className="mt-[19px] text-[14px] leading-[23px] text-[#3e3e3e]">
+                  <div className="mt-[19px] text-[16px] leading-[23px] text-[#3e3e3e]">{/* 29 ธ.ค. t1 z2812c/z100: ป้าย/ค่า ZORT 16px (ความกว้างตัวอักษร 121 : 106 ของเรา 14px) */}
                     <div className="flex justify-between"><span>รายได้จาก Platform</span><span className="tabular-nums" title="voucheramount ของ ZORT">{typeof order.voucher_amount === 'number' ? order.voucher_amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
                     <div className="flex justify-between mt-[9px]"><span>มูลค่ารวมก่อนภาษี</span><span className="tabular-nums" title="ค่าคำนวณ: ยอดรวม ÷ 1.07 (ราคารวมภาษี) — ไม่ใช่ค่าที่ท่อส่ง">{fmtMoney(net)}</span></div>
                     <div className="flex justify-between mt-[7px]"><span>ภาษีมูลค่าเพิ่ม (7%)</span><span className="tabular-nums" title="ค่าคำนวณ: ยอดรวม − ยอดก่อนภาษี — ไม่ใช่ค่าที่ท่อส่ง">{fmtMoney(vat)}</span></div>
@@ -789,13 +802,13 @@ function DetailInner() {
                 <div className="mt-[13px] border border-[#21dea8] border-l-[4px] rounded-[4px] px-3 py-[6px]"><SlipBox docno={order.number} /></div>
                 </>)}
               </div>
-              <div className="pl-[45px] pr-[50px] py-4 space-y-[20px]">
+              <div className="pl-[45px] pr-[50px] pt-4 pb-[13px] space-y-[20px]">
                 {[['ค่าใช้จ่ายอื่น', 'รายการค่าใช้จ่าย', '+ เพิ่มค่าใช้จ่ายอื่น'], ['รายได้อื่น', 'รายการรายได้', '+ เพิ่มรายได้อื่น']].map(([หัว, ป้าย, ปุ่ม]) => (
                   <div key={หัว}>
-                    <ZortCardTitle รูป="▤">{หัว}</ZortCardTitle>
+                    <ZortCardTitle วงฟอร์ม รูป="▤">{หัว}</ZortCardTitle>
                     <div className="flex items-center justify-between mt-[16px] text-[16px] text-[#3e3e3e]">
                       <span>{ป้าย}</span>
-                      <button type="button" disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" className="h-[28px] w-[150px] border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed">{ปุ่ม}</button>
+                      {order.pay_status !== 'Voided' && <button type="button" disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" className="h-[28px] w-[150px] border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed">{ปุ่ม}</button>}{/* 29 ธ.ค. t1 ภาพ z2812c/z100 (ใบยกเลิกการชำระ): ZORT ไม่มีปุ่มเพิ่มค่าใช้จ่าย/รายได้อื่น */}
                     </div>
                     <p className="mt-[18px] h-[38px] grid place-items-center bg-white border border-[#dee2e6] rounded text-[14px] text-[#868e96]" title={`ท่อยังไม่ส่ง${หัว}ของใบ — ขีด = ไม่รู้ ไม่ใช่ไม่มี (ดูที่ ZORT)`}>—</p>
                   </div>
@@ -824,14 +837,14 @@ function DetailInner() {
                 </div>
               )}
             </Card>
-            <Card title="พูดคุย" icon="💬" หัวเยื้อง={293} className="min-h-[239px] !mt-[90px]">{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 สูง 239 · 9 ธ.ค.: เนื้อเยื้องเข้า 290 (ปุ่มเพิ่มคน · เส้นคั่น 600 · รูปผู้ใช้ + กล่องข้อความ 538×52) */}
-              <div className="pl-[290px] pr-5 pb-5 -mt-[4px]">
+            <Card title="พูดคุย" icon="💬" หัวเยื้อง={286} className="min-h-[240px] !mt-[90px] !mb-[34px]">{/* 29 ธ.ค. t1 ภาพ z2812c/z100: หัว/ปุ่ม/เส้น/กล่องข้อความ ZORT อยู่ซ้ายกว่าเรา 7 · ปุ่มลง 14 (mt ‑4→14) · รูปผู้ใช้ 50×50 ชิดซ้าย ห่างกล่องข้อความ 12 · เส้นคั่น #eee · ข้อความท้ายหน้าห่างการ์ด 95 (เรา 61) */}{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 สูง 239 · 9 ธ.ค.: เนื้อเยื้องเข้า 290 (ปุ่มเพิ่มคน · เส้นคั่น 600 · รูปผู้ใช้ + กล่องข้อความ 538×52) */}
+              <div className="pl-[283px] pr-5 pb-5 mt-[14px]">
                 <button type="button" disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" aria-label="เพิ่มผู้ร่วมพูดคุย (ทำที่ ZORT)" className="w-[41px] h-[27px] grid place-items-center border border-[#adb5bd] rounded-[4px] bg-white text-[#6c757d] cursor-not-allowed">
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden><circle cx="6" cy="5" r="3" /><path d="M1 14c0-3 2.2-5 5-5s5 2 5 5" /><path d="M13 9v4M11 11h4" /></svg>
                 </button>
-                <div className="w-[600px] max-w-full border-b border-[#e9ecef] mt-[24px] mb-[20px]" />
-                <div className="flex items-start gap-[13px]">
-                  <span aria-hidden className="w-[49px] h-[30px] mt-[10px] grid place-items-center text-[#4165ed]"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><circle cx="8" cy="5" r="3" /><path d="M2 15c0-3.3 2.7-6 6-6s6 2.7 6 6" /></svg></span>
+                <div className="w-[600px] max-w-full border-b border-[#eee] mt-[25px] mb-[20px]" />
+                <div className="flex items-start gap-[12px]">
+                  <span aria-hidden className="w-[50px] h-[50px] shrink-0 grid place-items-center bg-[#e9ecef] text-[#4165ed]"><svg width="50" height="50" viewBox="-6 -6 28 28" fill="none" stroke="currentColor" strokeWidth="1.3"><circle cx="8" cy="5" r="3" /><path d="M2 15c0-3.3 2.7-6 6-6s6 2.7 6 6" /></svg></span>
                   <textarea disabled placeholder="เขียนข้อความที่นี่...." title="คอมเมนต์ของใบอยู่ที่ ZORT — API ไม่ส่งมา · เขียนเข้า ZORT จอนี้ทำไม่ได้" className="w-[538px] max-w-full h-[52px] border border-[#767676] rounded-[2px] bg-white px-[3px] py-[2px] text-[14px] resize-none cursor-not-allowed" />
                 </div>
                 <p className="zort-note text-[13px] text-gray-400 mt-2">— (คอมเมนต์ของใบอยู่ที่ ZORT · API ไม่ส่งมา)</p>
