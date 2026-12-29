@@ -28,6 +28,9 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
       <p className="mt-3 text-amber-800">⚠️ ไม่พบผู้ใช้ “{k || '—'}”{webErr ? ` — และอ่านผู้ใช้จากหน้าเว็บไม่ได้ (${webErr}) จึงยังสรุปไม่ได้ว่าไม่มีจริง` : ''}</p>
     </div>
   )
+  // 29 ธ.ค. c11 แถว 106: ZORT /User/Details ของบัญชี Admin (uid เจ้าของ · ภาพ priv-c11/z106_106148 VH900) ไม่มีปุ่มระงับ ไม่มีปุ่มบันทึก ช่องสิทธิ์สีเทา
+  //   บัญชี admin ของเราก็แก้/ระงับจากจอนี้ไม่ได้จริง (ตั้งใน env) ⇒ ใช้ผังเดียวกับ ZORT ไม่ได้แต่งค่า
+  const เจ้าของ = r.key === 'admin'
   return (
     <div className="pt-[22px] pl-[24px] pr-[24px] pb-[55px]" title={เหตุ}>
       <Link href="/core/settings-users" className="inline-flex items-center gap-1 font-[Kanit,sans-serif] text-[15px] text-[#337ab7] hover:underline">‹ ผู้ใช้งาน</Link>
@@ -35,7 +38,7 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">ผู้ใช้งาน</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
         <p className="text-[12px] text-amber-800" title={เหตุ}>⚠️ จอนี้แก้ไม่ได้</p>{/* ตรวจ5: ย่อเป็นป้ายสั้น ข้อความเต็มอยู่ใน title */}
-        {r.source === 'web' && r.active === false
+        {เจ้าของ ? null : r.source === 'web' && r.active === false
           ? <span title="ผู้ใช้นี้ถูกปิดใช้งานแล้ว" className="ml-auto -mt-[38px] mb-[11px] inline-flex items-center justify-center w-[159px] h-[42px] rounded-full font-[Kanit,sans-serif] font-medium bg-[#dee2e6] text-white text-[16px] cursor-not-allowed">ถูกระงับแล้ว</span>
           : r.source === 'web'
           ? <Link href="/core/settings-users/add" title="ปิดใช้งานผู้ใช้จากหน้าเว็บทำที่หน้าเพิ่มผู้ใช้งาน" className="ml-auto -mt-[38px] mb-[11px] inline-flex items-center justify-center w-[159px] h-[42px] rounded-full font-[Kanit,sans-serif] font-medium bg-[#f25757] text-white text-[16px] hover:bg-[#e04848]">ระงับการใช้งาน</Link>
@@ -45,16 +48,16 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
         <div className="flex items-center h-[42px]"><span className={ป้าย}>อีเมล</span><span className={ค่า} title="ระบบเราไม่เก็บอีเมลของผู้ใช้หลังร้าน">-</span></div>
         <div className="flex items-center h-[48px]"><span className={ป้าย}>ชื่อผู้ใช้งาน</span><span className={ค่า}>{r.name}</span></div>
         <div className="flex items-start min-h-[50px] pt-[6px]"><span className={ป้ายหนา}>สิทธิ์การใช้งาน</span>
-          <select disabled title={เหตุ} className="w-[200px] h-[34px] border border-[#ced4da] rounded-[4px] bg-white px-2 text-[13px] text-[#3e3e3e] cursor-not-allowed appearance-auto"><option>{r.role}</option></select>
+          <select disabled title={เหตุ} className={`w-[200px] h-[34px] border border-[#ced4da] rounded-[4px] ${เจ้าของ ? 'bg-[#e9ecef]' : 'bg-white'} px-2 text-[13px] text-[#3e3e3e] cursor-not-allowed appearance-auto`}><option>{r.role}</option></select>
         </div>
         <div className="flex items-center h-[42px]"><span className={ป้าย}>สถานะ</span>
           {r.ok
             ? <span className="inline-block text-[16px] leading-[16px] text-[#1f9070] bg-[#cefff1] rounded-[24px] px-3 py-[4px]">ใช้งานได้</span>
             : <span className="inline-block text-[12px] text-red-700 bg-red-50 rounded-full px-3 py-0.5">เข้าไม่ได้ — {r.passNote}</span>}
         </div>
-        <div className="pl-[170px] mt-[11px]">
+        {!เจ้าของ && <div className="pl-[170px] mt-[11px]">
           <button type="button" disabled title={เหตุ} className="w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
-        </div>
+        </div>}
         <div className="mt-[22px] max-w-[656px] border-t border-[#e9ecef]" />
         <p className="flex items-center gap-[7px] mt-[22px] mb-[9px] font-[Kanit,sans-serif] text-[20px] font-medium text-[#333333]">
           <span aria-hidden className="relative top-[2px] ml-[4px] mr-[5px] w-[27px] h-[27px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">▤</span>
