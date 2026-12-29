@@ -8,7 +8,7 @@ export default function ZortPie({ ชิ้น, ป้าย, ขนาด = 260
   let มุม = -Math.PI / 2
   const R = 48, cx = 50, cy = 50
   return (
-    <svg viewBox="0 0 100 100" className="shrink-0" style={{ width: ขนาด, height: ขนาด }} role="img" aria-label={ป้าย}>
+    <svg viewBox="0 0 100 100" width={ขนาด} height={ขนาด} className="shrink-0" style={{ width: ขนาด, height: ขนาด }} role="img" aria-label={ป้าย}>
       {ชิ้น.filter((x) => x.ค่า > 0).map((x, i) => {
         const ส่วน = x.ค่า / รวม
         const a0 = มุม, a1 = มุม + ส่วน * 2 * Math.PI

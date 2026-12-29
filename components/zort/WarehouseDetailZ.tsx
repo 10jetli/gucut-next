@@ -26,6 +26,16 @@ const เวลาไทย = (utc?: string) => {
   const t = new Date(d.getTime() + 7 * 3600e3).toISOString(); return `${Number(t.slice(8, 10))}/${Number(t.slice(5, 7))}/${Number(t.slice(0, 4)) + 543}`
 }
 
+/** ตัดชื่อหมวดให้พอกว้าง (แทน truncate ของ CSS ที่ใช้ใน <svg> ไม่ได้) — วัดด้วยแบบอักษรเดียวกับที่วาด Arial 12 */
+let ไม้วัด: CanvasRenderingContext2D | null | undefined
+function ตัดให้พอ(t: string, กว้าง: number) {
+  if (ไม้วัด === undefined) { ไม้วัด = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d'); if (ไม้วัด) ไม้วัด.font = '12px Arial, sans-serif' }
+  if (!ไม้วัด || ไม้วัด.measureText(t).width <= กว้าง) return t
+  let n = t.length
+  while (n > 1 && ไม้วัด.measureText(t.slice(0, n) + '…').width > กว้าง) n--
+  return t.slice(0, n) + '…'
+}
+
 export function WarehouseCatPieZ({ code }: { code: string }) {
   const [d, setD] = useState<{ known: boolean; rows: { category: string; value: number | null }[]; reason: string; at: string } | null>(null)
   const [เหตุ, setเหตุ] = useState('')
@@ -59,7 +69,38 @@ export function WarehouseCatPieZ({ code }: { code: string }) {
         : แถว.length === 0 ? (ไม่รู้ > 0
           ? <p className="mt-[110px] mx-auto max-w-[320px] text-center text-[12.5px] text-amber-800">⚠️ ยังไม่รู้มูลค่าของ {fmtNum(ไม่รู้)} หมวด — วาดวงกลมไม่ได้ · <b>ไม่ใช่ว่ามูลค่าเป็นศูนย์</b></p>
           : <p className="mt-6 text-[12.5px] text-gray-500">ท่อตอบว่าคลังนี้ไม่มีมูลค่าคงเหลือในหมวดใด{ติดลบ ? ` (มี ${ติดลบ} หมวดติดลบ)` : ''}</p>)
-        : (
+        : เหมือนZORT ? (
+          <>
+            {/* 29 ธ.ค. c6 (ภาพ z111 VH2850): วงกลม + คำอธิบายสีของ ZORT เป็นภาพกราฟก้อนเดียว 528×300 (x250 y840) ⇒ ตัวปิดข้อมูลปิดทั้งก้อน
+                ของเราเดิมเป็นวง <svg> 185 + คำอธิบายเป็นตัวหนังสือ ⇒ ปิดแค่วง · วาดเป็น <svg> ก้อนเดียวขนาดเท่า ZORT (แบบไลบรารีกราฟ) ให้ปิดเท่ากันสองฝั่ง
+                ข้อมูล/ตำแหน่งวง/คำอธิบาย/ปุ่มเลื่อนหน้าเหมือนเดิมทุกอย่าง (วงกลาง x456 y1000 ตามที่จูนไว้ 9 ธ.ค.) */}
+            <svg width={528} height={300} className="block mt-[20px]" role="img" aria-label="สัดส่วนมูลค่าคงเหลือรายหมวดหมู่ พร้อมคำอธิบายสี">
+              <defs><clipPath id={`wcp-${code}`}><rect x={323} y={0} width={150} height={300} /></clipPath></defs>
+              <g transform="translate(114 68)">
+                <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายหมวดหมู่" ขนาด={185} รู={0.38} ชิ้น={แถว.map((r, i) => ({ ค่า: r.value as number, สี: สีวงที่(i) }))} />
+              </g>
+              <g clipPath={`url(#wcp-${code})`} fontFamily="Arial, sans-serif" fontSize={12} fill="#3e3e3e">
+                {แถว.slice(หน้า * ต่อหน้า, หน้า * ต่อหน้า + ต่อหน้า).map((r, k) => {
+                  const i = หน้า * ต่อหน้า + k, y = 68 + k * 20
+                  return <g key={r.category}>
+                    <title>{`${r.category}: ${fmtMoney(r.value as number)} บาท (${((r.value as number) / รวม * 100).toFixed(1)}%)`}</title>
+                    <circle cx={329} cy={y + 10} r={6} fill={สีวงที่(i)} />
+                    <text x={341} y={y + 14}>{ตัดให้พอ(r.category, 132)}</text>
+                  </g>
+                })}
+              </g>
+              {หน้าทั้งหมด > 1 && (
+                <text x={323} y={68 + Math.min(ต่อหน้า, แถว.length - หน้า * ต่อหน้า) * 20 + 18} fontFamily="Arial, sans-serif" fontSize={12} fill="#4165ed" className="select-none">
+                  <tspan role="button" aria-label="หน้าก่อน" fill={หน้า === 0 ? '#d1d5db' : '#4165ed'} className={หน้า === 0 ? '' : 'cursor-pointer'} onClick={() => { if (หน้า > 0) setหน้า((h) => h - 1) }}>▲</tspan>
+                  <tspan>{` ${หน้า + 1}/${หน้าทั้งหมด} `}</tspan>
+                  <tspan role="button" aria-label="หน้าถัดไป" fill={หน้า >= หน้าทั้งหมด - 1 ? '#d1d5db' : '#4165ed'} className={หน้า >= หน้าทั้งหมด - 1 ? '' : 'cursor-pointer'} onClick={() => { if (หน้า < หน้าทั้งหมด - 1) setหน้า((h) => h + 1) }}>▼</tspan>
+                </text>
+              )}
+            </svg>
+            {(ไม่รู้ > 0 || ติดลบ > 0) && <p className="text-[11.5px] text-amber-800">⚠️ วงกลมคิดจาก {fmtNum(แถว.length)} หมวดที่รู้มูลค่า{ไม่รู้ ? ` · ไม่รู้มูลค่า ${fmtNum(ไม่รู้)} หมวด (ไม่อยู่ในวง)` : ''}{ติดลบ ? ` · ติดลบ ${fmtNum(ติดลบ)} หมวด (ไม่อยู่ในวง)` : ''}</p>}
+            {d.at && <p className="zort-note text-[11px] text-gray-400">มูลค่าจากจอหมวดหมู่ ZORT · คัดเมื่อ {เวลาไทย(d.at)}</p>}
+          </>
+        ) : (
           <div className="flex flex-wrap items-center gap-6 mt-[88px] ml-[114px]">{/* 9 ธ.ค. ภาพคู่ 12:05: จุดกลางวง ZORT ขวากว่า 74 ต่ำกว่า 48 */}
             <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายหมวดหมู่" ขนาด={185} รู={เหมือนZORT ? 0.38 : 0} ชิ้น={แถว.map((r, i) => ({ ค่า: r.value as number, สี: สีวงที่(i) }))} />
             <div className="font-['Arial',sans-serif] text-[12px] leading-[20px] text-[#3e3e3e] min-w-0">
