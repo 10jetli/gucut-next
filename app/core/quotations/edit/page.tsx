@@ -117,7 +117,7 @@ function เนื้อ() {
           <แถว กว้างป้าย={172} ป้าย="เบอร์มือถือลูกค้า"><input disabled readOnly value="" title="ท่อไม่ส่งเบอร์มือถือแยก" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
           <แถว กว้างป้าย={172} ป้าย="เบอร์โทรสารลูกค้า"><input disabled readOnly value="" title="ท่อไม่ส่งเบอร์โทรสาร" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
           <แถว กว้างป้าย={172} ป้าย="อีเมลลูกค้า"><input disabled readOnly value={s(d?.customerEmail)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
-          <แถว กว้างป้าย={172} ป้าย="ที่อยู่ลูกค้า" สูง={100}><textarea disabled readOnly value={s(d?.customerAddress)} title={เหตุ} className="w-full max-w-[315px] h-[90px] border border-[#adb5bd] rounded-[4px] bg-white px-3 pt-[2px] pb-0 text-[14px] leading-[42px] cursor-not-allowed" /></แถว>{/* ภาพ ZORT 8 ธ.ค. 03:41: ช่องที่อยู่บรรทัดห่าง 42 (ตามช่องหลายบรรทัดของ ZORT) */}
+          <แถว กว้างป้าย={172} ป้าย="ที่อยู่ลูกค้า" สูง={36}><span title={เหตุ} className="block max-w-[315px] text-[16px] leading-[23px] text-[#3e3e3e] whitespace-pre-line break-words cursor-not-allowed">{s(d?.customerAddress) || "—"}</span></แถว>{/* ภาพ ZORT dep0700/z99 (หน้าแก้ ?rd=1): ที่อยู่ลูกค้าเป็นข้อความธรรมดา ไม่ใช่กล่องพิมพ์ */}
         </div>
       </div>
       <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[27px] pb-[17px]">{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · ห่าง 30 · การ์ดสินค้า 790–1312 */}
