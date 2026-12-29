@@ -194,7 +194,7 @@ function Inner() {
   const seen = offset + (items?.length ?? 0)
 
   return (
-    <div className="p-4 md:p-6">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'lg:!pr-[39px]' : ''}`}>{/* 29 ธ.ค. c2 ภาพ ZORT priv/v2245/z92: การ์ดจบขวา x1395 (ของเรา 1410) ⇒ เว้นขวา 39 แบบจออื่น */}
       <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-1" : 'text-[12.5px] mb-2'}><Link href="/core/categories" className="text-[#337ab7] hover:underline">‹ หมวดหมู่</Link></p>
       <PageHead
         title={เหมือนZORT ? (catName ? <Link href={`/core/stock?category=${encodeURIComponent(catName)}`} title="เปิดสินค้าในหมวดนี้ที่จอสินค้า" className="text-[#337ab7] hover:underline">{catName}</Link> : <span className="text-[#337ab7]">—</span>) : (catName || '—')} /* 📐 ZORT: ชื่อหมวดเป็นลิงก์สีน้ำเงิน 30/500 #337ab7 (วัด DOM 19 ต.ค. 2569) */
@@ -349,7 +349,7 @@ function Inner() {
           </div>
 
           {/* 📐 โหมด ZORT (REA ev_1d6f042b · /Product/CategoryDetail 1 ธ.ค.): การ์ดขายดี กับ มูลค่าคงเหลือรายคลัง วางคู่ครึ่งต่อครึ่ง */}
-          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-stretch [&>*]:min-w-0 lg:[&>*]:min-h-[492px] mt-[30px] mb-[29px]' : ''}>{/* ภาพ ZORT /Product/CategoryDetail 9 ธ.ค.: การ์ดคู่สูง 489 (5 ธ.ค. 546 — ตามจำนวนแถวขายดี) ห่างการ์ดกราฟ 33 */}
+          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-stretch [&>*]:min-w-0 lg:[&>*]:min-h-[485px] mt-[30px] mb-[29px]' : ''}>{/* ภาพ ZORT /Product/CategoryDetail 9 ธ.ค.: การ์ดคู่สูง 489 (5 ธ.ค. 546 — ตามจำนวนแถวขายดี) ห่างการ์ดกราฟ 33 */}
           {/* 🏆 สินค้าขายดีย้อนหลัง — ผังเดียวกับ ZORT (ชื่อสินค้า · จำนวนที่ขายได้ · ยอดขาย · เรียงจำนวนที่ขายได้) */}
           <div className={เหมือนZORT ? 'bg-white rounded-[6px] mb-4 lg:mb-0' : 'bg-white border border-gray-200 rounded-md mb-4'}>{/* ตรวจ 23:03 P3: จอเล็กมีระยะ */}
             <div className={`flex flex-wrap items-center gap-3 pt-3 pb-2 ${เหมือนZORT ? 'pl-[23px] pr-[20px]' : 'px-4'}`}>{/* ภาพคู่ 9 ธ.ค. 09:10: ไอคอนหัวการ์ด ZORT x33 ของเรา x26 · ช่องเลือกเกินขวา 4 */}
@@ -371,10 +371,10 @@ function Inner() {
               <>
                 {/* วัดภาพ ZORT 9 ธ.ค.: ตารางขายดีมีขอบข้าง 20 · คอลัมน์จำนวน 95 ยอดขาย 78 (หัวจำนวนตัดสองบรรทัด) · ยอดขายสีลิงก์ · ท้าย: ปุ่มหน้า 1 ซ้าย + Download Excel ขวา */}
                 <div className={เหมือนZORT ? 'px-[20px] mt-[16px]' : ''}>
-                <TableWrap>
+                <TableWrap แถว36>{/* 29 ธ.ค. c2 ภาพ z92: แถวชื่อบรรทัดเดียวสูง 36 (กล่องตารางปกติบังคับ 41) */}
                   <table className={เหมือนZORT ? 'w-full table-fixed' : 'w-full'}>
-                    {เหมือนZORT && <colgroup><col /><col style={{ width: 93 }} /><col style={{ width: 77 }} /></colgroup>}
-                    <thead className="bg-white border-b border-gray-200">
+                    {เหมือนZORT && <colgroup><col /><col style={{ width: 56 }} /><col style={{ width: 61 }} /></colgroup>}{/* 29 ธ.ค. c2 ภาพ z92: จำนวนชิดขวา x707 ยอดขาย 768 ชื่อยาวถึง 657 ในบรรทัดแรก ⇒ คอลัมน์ 56/61 */}
+                    <thead className={เหมือนZORT ? undefined : 'bg-white border-b border-gray-200'}>
                       <tr><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right ${เหมือนZORT ? '!whitespace-normal' : ''}`}>จำนวนที่ขายได้</th><th className={`${TH} text-right`}>ยอดขาย</th></tr>
                     </thead>
                     <tbody>
@@ -416,7 +416,7 @@ function Inner() {
                     }}
                   />
                 </div>
-                <p className={`text-[11px] text-gray-400 ${เหมือนZORT ? 'px-[20px] leading-[14px]' : 'px-4 py-2'}`}>
+                <p className={`text-[11px] text-gray-400 ${เหมือนZORT ? 'zort-note px-[20px] leading-[14px]' : 'px-4 py-2'}`}>{/* 29 ธ.ค. c2: ZORT ไม่มีบรรทัดนี้ ⇒ โหมด ZORT ซ่อนหลังปุ่ม ⓘ */}
                   ช่วง {ขายดี.from} ถึง {ขายดี.to} · ร้าน z1 · ยอดบรรทัดสินค้า ยังไม่หักใบคืน
                   {ขายดี.more && ' · แสดงกลุ่มแรกที่ท่อส่งมา ยังมีรายการถัดไป'}
                 </p>
