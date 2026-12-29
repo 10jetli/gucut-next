@@ -346,7 +346,7 @@ export default function ReturnOrdersPage() {
   const หัวเรียง = (label: string, field: string, firstDir: 'asc' | 'desc' = 'asc') =>
     <SortHead label={label} field={field} firstDir={firstDir} current={เรียงติด ? เรียง : null} supported onSort={เปลี่ยนเรียง} fallbackTitle="เรียงตามหัวคอลัมน์นี้ได้" />
   return (
-    <div className="p-4 md:p-6">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? "lg:!pr-[39px]" : ""}`}>{/* 29 ธ.ค. ภาพ ZORT: การ์ด/ปุ่มจบขวา x1395 (ของเรา 1410) ⇒ เว้นขวา 39 แบบ /Buy/Add */}
       <PageHead
         title="รับคืนสินค้า"
         summary={
@@ -368,7 +368,7 @@ export default function ReturnOrdersPage() {
                 {/* 🔴 ยอดรวมต้องประกาศขอบเขตตัวเองเสมอ ห้ามเขียนคำว่า "ทั้งหมด" ถ้าดึงมาไม่ครบ */}
                 {ใช้ยอดกระจก ? (
                   <>
-                    {', '}มูลค่าทั้งหมด <b className={เหมือนZORT ? 'font-normal' : undefined}>{fmtMoney(mt!.amount!)}</b>
+                    {', '}มูลค่าทั้งหมด <b className={เหมือนZORT ? 'font-normal' : undefined}>{fmtMoney(mt!.amount!)}</b>{เหมือนZORT && " บาท"}{/* ภาพ ZORT 29 ธ.ค.: "มูลค่าทั้งหมด X บาท |" */}
                     {!เหมือนZORT && typeof mt!.amountExcludingVoided === 'number' && mt!.countExcludingVoided !== mt!.count && (
                       <span className="text-gray-500"> (ไม่นับใบยกเลิก {fmtNum(mt!.count! - (mt!.countExcludingVoided ?? 0))} ใบ = {fmtMoney(mt!.amountExcludingVoided)})</span>
                     )}
@@ -550,21 +550,21 @@ export default function ReturnOrdersPage() {
             <table className="w-full min-w-[860px]">
               <thead className="bg-white border-b border-gray-200">
                 <tr className={เหมือนZORT ? '[&>th]:h-[47px]' : ''}>
-                  <th className={TH_NO} style={{ width: เหมือนZORT ? 32 : 44 }}>#</th>
+                  <th className={TH_NO} style={{ width: เหมือนZORT ? 35 : 44 }}>#</th>
                   {/* ☑️ ZORT มีช่องติ๊กหลังเลขลำดับ (คำสั่งชุดของ ZORT เขียนกลับ ⇒ ของเราคัดลอกเลขที่ใบได้อย่างเดียว) */}
                   {เหมือนZORT && <th className={TH_CHECK} style={กว้างช่องติ๊ก(29)}>
                     <RowCheck label="เลือกทั้งหน้า" checked={rows.length > 0 && picked.length === rows.length}
                       indeterminate={picked.length > 0 && picked.length < rows.length}
                       onChange={(v) => setPicked(v ? rows.map((r) => String(r.number)) : [])} />
                   </th>}
-                  <th className={TH} style={zw(128)}>{หัวเรียง('วันที่', 'date', 'desc')}</th>
-                  <th className={TH} style={zw(244)}>{หัวเรียง('รายการ', 'number')}</th>
-                  <th className={TH} style={zw(210)}>อ้างอิง</th>
-                  <th className={TH} style={zw(168)}>{หัวเรียง('ลูกค้า', 'customer')}</th>
+                  <th className={TH} style={zw(139)}>{หัวเรียง('วันที่', 'date', 'desc')}</th>
+                  <th className={TH} style={zw(268)}>{หัวเรียง('รายการ', 'number')}</th>
+                  <th className={TH} style={zw(233)}>อ้างอิง</th>
+                  <th className={TH} style={zw(75)}>{หัวเรียง('ลูกค้า', 'customer')}</th>
                   <th className={THR} style={zw(84)}>{หัวเรียง('มูลค่า', 'amount', 'desc')}</th>
-                  <th className={THC} style={zw(100)}>{หัวเรียง('สถานะ', 'status')}</th>
-                  <th className={THC} style={zw(119)}>{หัวเรียง('ชำระเงิน', 'paid')}</th>
-                  <th className={TH} style={{ width: เหมือนZORT ? 52 : 40 }}></th>{/* ความกว้างคอลัมน์ตาม DOM ZORT /Buy/list?sttype=1 (30 พ.ย. 23:10) */}
+                  <th className={THC} style={zw(114)}>{หัวเรียง('สถานะ', 'status')}</th>
+                  <th className={THC} style={zw(130)}>{หัวเรียง('ชำระเงิน', 'paid')}</th>
+                  <th className={TH} style={{ width: เหมือนZORT ? 58 : 40 }}></th>{/* ความกว้างคอลัมน์: 29 ธ.ค. วัดจากตำแหน่งหัวคอลัมน์ในภาพ ZORT ล่าสุด (ชื่อลูกค้าถูกปิดเป็น ••••• ⇒ ตารางกระจายใหม่) # 35 · ติ๊ก 29 · 139 · 268 · 233 · 75 · 84 · 114 · 130 · 58 · เดิมตาม DOM 30 พ.ย. */}
                 </tr>
               </thead>
               <tbody>{เหมือนZORT && shown.length > 0 && <tr hidden aria-hidden />}{/* แถวซ่อน: ให้แถวแรกเป็นแถวสีเทาเหมือน ZORT */}
