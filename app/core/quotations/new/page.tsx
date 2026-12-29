@@ -273,16 +273,23 @@ export default function NewQuotationPage() {
                 const q = Number(l.qty), pr = Number(l.price)
                 const รวมบรรทัด = l.qty.trim() && l.price.trim() && Number.isFinite(q) && Number.isFinite(pr) ? q * pr : null
                 return (
-                  <tr key={i} className="h-[58px]">
-                    <td className="pl-[14px] pr-0 text-left text-[12px] text-[#868e96]">{i + 1}</td>{/* ภาพ ZORT 19 ธ.ค.: # และเลขบรรทัดสีเทา x262/265 · ปุ่มเลือก x291 กว้าง 43 · ✕ x1346 */}
-                    <td className="pl-[16px] pr-0"><button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้" className="h-[30px] w-[43px] px-0 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">เลือก</button></td>
+                  <tr key={i} className="align-top [&>td]:pt-[9px] [&>td]:pb-[8px]">{/* ภาพ ZORT z2812c/z97: ช่อง y789–828 + ปุ่มขึ้นลงใต้ช่องจำนวน y827–866 ⇒ ช่องทั้งแถวชิดบน */}
+                    <td className="!align-middle pl-[14px] pr-0 text-left text-[12px] text-[#868e96]">{i + 1}</td>{/* ภาพ ZORT 19 ธ.ค.: # และเลขบรรทัดสีเทา x262/265 · ปุ่มเลือก x291 กว้าง 43 · ✕ x1346 */}
+                    <td className="!align-middle pl-[16px] pr-0"><button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้" className="h-[30px] w-[43px] px-0 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] cursor-not-allowed">เลือก</button></td>
                     <td className="px-1"><input value={l.sku} onChange={(e) => setLines((v) => v.map((x, j) => j === i ? { ...x, sku: e.target.value } : x))} className={`${FORM_INPUT} !h-[40px]`} aria-label="รหัสสินค้า" /></td>
                     <td className="px-1"><input disabled title={`ชื่อสินค้า — ${เหตุช่องที่ท่อยังไม่รับ} (ZORT ใช้ชื่อตามรหัส)`} aria-label="ชื่อสินค้า (ยังส่งไม่ได้)" className="w-full h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 cursor-not-allowed" /></td>
-                    <td className="px-1"><input value={l.qty} inputMode="numeric" onChange={(e) => setLines((v) => v.map((x, j) => j === i ? { ...x, qty: e.target.value } : x))} className={`${FORM_INPUT} !h-[40px] text-right`} placeholder="0.00" aria-label="จำนวน" /></td>
+                    <td className="px-1"><input value={l.qty} inputMode="numeric" onChange={(e) => setLines((v) => v.map((x, j) => j === i ? { ...x, qty: e.target.value } : x))} className={`${FORM_INPUT} !h-[40px] text-right`} placeholder="0.00" aria-label="จำนวน" />
+                      <span className="flex gap-[4px]">{/* ZORT: ปุ่มเพิ่ม/ลดจำนวนทีละ 1 อยู่ใต้ช่อง 35×39 · 34×39 ขอบ #ccc */}
+                        {([['▲', 1, 'w-[35px]', 'เพิ่มจำนวน 1'], ['▼', -1, 'w-[34px]', 'ลดจำนวน 1']] as const).map(([ป้าย, ทีละ, กว้าง, ชื่อ]) => (
+                          <button key={ป้าย} type="button" aria-label={ชื่อ} title={ชื่อ}
+                            onClick={() => setLines((v) => v.map((x, j) => { if (j !== i) return x; const n = Number(x.qty); const ใหม่ = Math.max(0, (x.qty.trim() && Number.isFinite(n) ? n : 0) + ทีละ); return { ...x, qty: String(ใหม่) } }))}
+                            className={`${กว้าง} h-[39px] border border-[#cccccc] rounded-[4px] bg-white grid place-items-center text-[8px] leading-none text-[#333]`}>{ป้าย}</button>
+                        ))}
+                      </span></td>
                     <td className="px-1"><input value={l.price} inputMode="decimal" onChange={(e) => setLines((v) => v.map((x, j) => j === i ? { ...x, price: e.target.value } : x))} className={`${FORM_INPUT} !h-[40px] text-right`} placeholder="0.00" aria-label="มูลค่าต่อหน่วย" /></td>
                     <td className="px-1"><input disabled title={`ส่วนลดต่อหน่วย — ${เหตุช่องที่ท่อยังไม่รับ}`} aria-label="ส่วนลดต่อหน่วย (ยังส่งไม่ได้)" placeholder="จำนวนเงิน หรือ %" className="w-full h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 cursor-not-allowed" /></td>
-                    <td className="px-1 text-right tabular-nums">{รวมบรรทัด === null ? (Object.values(l).every((v) => typeof v !== 'string' || !v.trim()) ? <span title="บรรทัดว่าง = 0 แบบ ZORT">0.00</span> : <span title="ใส่ทั้งจำนวนและมูลค่าต่อหน่วยก่อน">—</span>) : fmtMoney(รวมบรรทัด)}</td>
-                    <td className="pl-[9px] pr-0 text-left"><button type="button" onClick={() => setLines((v) => v.length <= 1 ? [{ ...BLANK }] : v.filter((_, j) => j !== i))}
+                    <td className="!align-middle px-1 text-right tabular-nums">{รวมบรรทัด === null ? (Object.values(l).every((v) => typeof v !== 'string' || !v.trim()) ? <span title="บรรทัดว่าง = 0 แบบ ZORT">0.00</span> : <span title="ใส่ทั้งจำนวนและมูลค่าต่อหน่วยก่อน">—</span>) : fmtMoney(รวมบรรทัด)}</td>
+                    <td className="!align-middle pl-[9px] pr-0 text-left"><button type="button" onClick={() => setLines((v) => v.length <= 1 ? [{ ...BLANK }] : v.filter((_, j) => j !== i))}
                       className="text-[16px] text-[#4165ed] disabled:opacity-30" aria-label="ลบบรรทัด" title={lines.length <= 1 ? 'ล้างบรรทัดนี้ (ต้องมีอย่างน้อย 1 บรรทัด)' : 'ลบบรรทัด'}>✕</button></td>
                   </tr>
                 )
