@@ -24,7 +24,7 @@ export default function PeakSettings() {
   return (
     <div className="pt-[22px] pl-[24px] pr-[24px] pb-[58px]" title={เหตุ}>{/* ภาพ ZORT 19 ธ.ค. 15:3x (อ่านอย่างเดียว): การ์ดจบขวา x1410 ⇒ เว้นขวา 24 · แท็บแรกเริ่ม x247 */}
       {/* 9 ธ.ค. ภาพ ZORT /Integration/EditAccounting (20261206/iea.png): แท็บ/ตัวเลือกชุดใหม่ของ ZORT · ระยะเดียวกับหน้า DetailAccounting */}
-      <Link href="/settings/connections/detail?group=accounting&name=PEAK" className="relative top-[3px] inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>{/* 27 ธ.ค. t5: ลูกศร/ตัวอักษรแบบหน้า 81 (ภาพ ZORT ea_z ตรงกัน) */}
+      <Link href="/settings/connections/detail?group=accounting&name=PEAK" className="relative top-[3px] left-[-2px] inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>{/* 27 ธ.ค. t5: ลูกศร/ตัวอักษรแบบหน้า 81 (ภาพ ZORT ea_z ตรงกัน) · 29 ธ.ค. c2: ภาพใหม่ z2812c/z85 ลูกศรเริ่ม x244 (เรา 246) ⇒ ซ้าย 2 */}
       <div className="flex flex-wrap items-center gap-x-4 mt-[2px] -mb-[1px]">
         <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">ตั้งค่า PEAK</h1>
           <PeakMark className="relative top-[3px] -ml-[10px]" />
