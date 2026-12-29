@@ -107,6 +107,11 @@ const เลขที่ก่อนวันที่ = เหมือนZORT
 
 /** ข้อจำกัดการจับคู่ลูกค้า (จับคู่ออเดอร์ด้วยชื่อ) — โหมดเหมือน ZORT พับไว้ แต่บรรทัดสรุปยังบอกว่ามีข้อจำกัด
  *  แยกเป็นตัวเดียวเพื่อวางได้สองตำแหน่งตามโหมดโดยไม่คัดลอกข้อความ */
+/* 29 ธ.ค. z70: แว่นขยายในช่องค้นหาแบบ ZORT (วาดเอง · ช่องยังปิดอยู่) */
+function ไอคอนค้นหา() {
+  return <svg aria-hidden width={17} height={17} viewBox="0 0 17 17" className="pointer-events-none absolute left-[20px] top-[12px]" fill="none" stroke="#adb5bd" strokeWidth={1.6}><circle cx={7} cy={6} r={5.6} /><path d="M11.2 10.2L15.6 14.6" strokeLinecap="round" /></svg>
+}
+
 function กล่องจับคู่({ note }: { note?: string | null }) {
   if (!note) return null
   return (
@@ -310,7 +315,7 @@ function Inner() {
           <section className={DL_CARD}>
             {เหมือนZORT ? (
               /* 29 ธ.ค. zc1b/z70: ZORT รูปโปรไฟล์เป็น <img> สี่เหลี่ยม (วงกลมวาดในรูป) ⇒ ของเราเป็น <img> ลายเดิม · ภาพปล่อย POST 7 ธ.ค.: ~62 */
-              <img alt="" aria-hidden width={62} height={62} className="block w-[62px] h-[62px] mb-8" src={"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><circle cx='40' cy='40' r='40' fill='%23dee2e6'/><circle cx='40' cy='31' r='15' fill='white'/><path d='M14 72c3-15 13-23 26-23s23 8 26 23z' fill='white'/></svg>"} />
+              <img alt="" aria-hidden width={65} height={65} className="block w-[65px] h-[65px] mb-8" src={"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><circle cx='40' cy='40' r='40' fill='%23dee2e6'/><circle cx='40' cy='31' r='15' fill='white'/><path d='M14 72c3-15 13-23 26-23s23 8 26 23z' fill='white'/></svg>"} />
             ) : <h2 className="mb-2 font-['Boon',sans-serif] text-[14px] font-medium text-[#3e3e3e]">ข้อมูลติดต่อ</h2>}
             {c && เหมือนZORT ? (
               /* ช่องของ ZORT ครบ 7 ช่องเสมอ: ท่อส่งค่าว่าง = "-" แบบ ZORT · ท่อไม่ส่งช่องนั้นมาเลย = บอกตรง ๆ (ไม่ทำให้ความเงียบกลายเป็นค่าว่าง) */
@@ -321,8 +326,8 @@ function Inner() {
                   .map((k) => [LABEL[k], c[k], k in c] as const)] as const).map(([label, v, มีช่อง]) => (
                   /* 📏 แถวห่างกัน 31 แบบ ZORT (ภาพ /Contact/ContactDetail 20 ต.ค. 2569 · เดิม 37) ⇒ py-1 */
                   /* 📱 minmax(0,…) — ค่ายาวไม่มีช่องว่าง (เลขภาษี/อีเมล) ดันกล่องกว้าง 480 บนจอ 375 */
-                  <div key={label} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] py-1">
-                    <dt className="text-[#868e96]">{label}</dt>
+                  <div key={label} className="grid grid-cols-[minmax(0,calc((100%+30px)/3))_minmax(0,1fr)] py-1">{/* 29 ธ.ค. z70: ZORT แถว row+col-4/col-8 (ร่อง 30) ⇒ ค่าเริ่มที่ (กว้าง+30)/3 · ป้าย 14px */}
+                    <dt className="text-[#868e96] text-[14px]">{label}</dt>
                     <dd className="text-[#3e3e3e] break-words">{!มีช่อง ? <span className="text-[12.5px] text-gray-400">ท่อไม่ได้ส่งช่องนี้มา</span> : (v ? String(v) : '-')}</dd>
                   </div>
                 ))}
@@ -417,10 +422,10 @@ function Inner() {
             const ป้าย = (t: string | null, ok: boolean) => t ? <span className={`inline-block px-3 py-1 rounded-[24px] text-[14px] leading-[14px] ${ok ? 'bg-[#cefff1] text-[#1f9070]' : 'bg-gray-100 text-gray-600'}`}>{t}</span> : <span className="text-gray-300">—</span>
             return (
               <section className={`${DL_CARD} md:col-span-2 !p-0`}>
-                <div className="flex flex-wrap items-center gap-3 px-5 min-h-[80px]">
+                <div className="flex flex-wrap items-center gap-x-[25px] gap-y-3 px-5 min-h-[80px]">
                   <div className="mr-auto"><ZortCardTitle รูป="▤">รายการ</ZortCardTitle></div>
-                  <select disabled title="ยังกรองชนิดรายการไม่ได้ — ตารางแสดงใบขายและใบซื้อที่ท่อส่งมา" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px] disabled:opacity-100 cursor-not-allowed"><option>รายการซื้อขายทั้งหมด</option></select>
-                  <input disabled title="ยังค้นในตารางนี้ไม่ได้" placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#ced4da] px-4 text-[13px] bg-white" />
+                  <select disabled title="ยังกรองชนิดรายการไม่ได้ — ตารางแสดงใบขายและใบซื้อที่ท่อส่งมา" className="text-[13px] border border-[#adb5bd] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px] disabled:opacity-100 cursor-not-allowed"><option>รายการซื้อขายทั้งหมด</option></select>
+                  <span className="relative inline-flex"><ไอคอนค้นหา /><input disabled title="ยังค้นในตารางนี้ไม่ได้" placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#adb5bd] pl-[44px] pr-4 text-[13px] bg-white" /></span>
                 </div>
                 <table className="w-full text-[14px] text-[#3e3e3e]">
                   <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#3e3e3e] text-left [&>th]:font-['Kanit',sans-serif] [&>th]:font-normal [&>th]:text-[14px]">{/* 18 ธ.ค. ถ่ายคู่ cid=81507707: หัวคอลัมน์ ZORT Kanit 14/400 #3e3e3e · # Lato 12 เทา (เดิมฟ้าหนา) */}
@@ -442,8 +447,8 @@ function Inner() {
                     ))}
                   </tbody>
                 </table>
-                <div className="flex items-center gap-3 px-5 pt-[23px] pb-[22px]">{/* ท้ายตาราง ZORT สูง 72 (ของเรา 59) */}
-                  <span className="inline-grid place-items-center w-[24px] h-[26px] border border-[#ced4da] rounded-[3px] bg-[#e9ecef] text-[12px] text-[#3e3e3e] mr-auto" aria-hidden>1</span>
+                <div className="flex items-center gap-3 px-5 pt-[20px] pb-[24px]">{/* ท้ายตาราง ZORT สูง 72 (ของเรา 59) */}
+                  <span className="inline-grid place-items-center w-[25px] h-[28px] border border-[#adb5bd] rounded-[3px] bg-[#dee2e6] text-[12px] text-[#3e3e3e] mr-auto" aria-hidden>1</span>
                   {typeof o?.count === 'number' && o.count > (o.recent?.length ?? 0) && (
                     <Link href={ลิงก์ใบของลูกค้า(d?.name ?? '', o.firstDay, o.lastDay)} className="text-[12px] text-[#337ab7] hover:underline" title="ตารางนี้แสดงใบล่าสุดที่ท่อส่งมา — ดูครบที่จอรายการขาย">ดูครบทุกใบ</Link>
                   )}
@@ -715,10 +720,10 @@ function Inner() {
             const รวม = typeof d.products.amount === 'number' && d.products.amount > 0 ? d.products.amount : null
             return (
               <section className={`${DL_CARD} md:col-span-2 !p-0`}>
-                <div className="flex flex-wrap items-center gap-3 px-5 min-h-[80px]">
+                <div className="flex flex-wrap items-center gap-x-[25px] gap-y-3 px-5 min-h-[80px]">
                   <div className="mr-auto"><ZortCardTitle รูป="▤">{รายหมวด ? 'ยอดขาย รายหมวดหมู่' : 'ยอดขาย รายสินค้า'}</ZortCardTitle></div>
-                  <select disabled title={`ช่วงตามที่ท่อส่งมา (ท่อยังไม่รับการเลือกช่วง)${d.products.scope ? ` · ${d.products.scope}` : ''}`} className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[150px] disabled:opacity-100 cursor-not-allowed"><option>{/ทุกช่วงเวลา/.test(d.products.scope ?? '') ? 'ทุกช่วงเวลา' : 'ตามที่ท่อส่งมา'}</option></select>{/* ผู้ตรวจ 1600 #2: เดิมเขียนตาย ย้อนหลัง 3 เดือน (แบบ ZORT) แต่ท่อนับทุกช่วงเวลา ⇒ เขียนตามจริง */}
-                  <input disabled placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#ced4da] px-4 text-[13px] bg-white" />
+                  <select disabled title={`ช่วงตามที่ท่อส่งมา (ท่อยังไม่รับการเลือกช่วง)${d.products.scope ? ` · ${d.products.scope}` : ''}`} className="text-[13px] border border-[#adb5bd] rounded px-3 h-10 bg-white text-[#3e3e3e] w-auto min-w-[132px] disabled:opacity-100 cursor-not-allowed"><option>{/ทุกช่วงเวลา/.test(d.products.scope ?? '') ? 'ทุกช่วงเวลา' : 'ตามที่ท่อส่งมา'}</option></select>{/* ผู้ตรวจ 1600 #2: เดิมเขียนตาย ย้อนหลัง 3 เดือน (แบบ ZORT) แต่ท่อนับทุกช่วงเวลา ⇒ เขียนตามจริง */}
+                  <span className="relative inline-flex"><ไอคอนค้นหา /><input disabled placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#adb5bd] pl-[44px] pr-4 text-[13px] bg-white" /></span>
                 </div>
                 <table className="w-full text-[14px] text-[#3e3e3e]">
                   <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#337ab7]">
@@ -773,10 +778,10 @@ function Inner() {
           {/* ภาพ cd_z: การ์ดตารางรายสินค้ามีเสมอ · 29 ธ.ค. zc1b/z70: ZORT การ์ดว่าง = หัว + ช่วง + ค้นหา · ไม่มีข้อมูล กลาง · Download Excel ขวาล่าง (ไม่มีหัวตาราง) */}
           {เหมือนZORT && d && !d.products?.rows?.length && (
             <section className={`${DL_CARD} md:col-span-2 !p-0`}>
-              <div className="flex flex-wrap items-center gap-3 px-5 min-h-[80px]">
+              <div className="flex flex-wrap items-center gap-x-[25px] gap-y-3 px-5 min-h-[80px]">
                 <div className="mr-auto"><ZortCardTitle รูป="▤">ยอดขาย รายสินค้า</ZortCardTitle></div>
-                <select disabled title={`ช่วงตามที่ท่อส่งมา (ท่อยังไม่รับการเลือกช่วง)${d.products?.scope ? ` · ${d.products.scope}` : ''}`} className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[150px] disabled:opacity-100 cursor-not-allowed"><option>{/ทุกช่วงเวลา/.test(d.products?.scope ?? '') ? 'ทุกช่วงเวลา' : 'ตามที่ท่อส่งมา'}</option></select>
-                <input disabled placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#ced4da] px-4 text-[13px] bg-white" />
+                <select disabled title={`ช่วงตามที่ท่อส่งมา (ท่อยังไม่รับการเลือกช่วง)${d.products?.scope ? ` · ${d.products.scope}` : ''}`} className="text-[13px] border border-[#adb5bd] rounded px-3 h-10 bg-white text-[#3e3e3e] w-auto min-w-[132px] disabled:opacity-100 cursor-not-allowed"><option>{/ทุกช่วงเวลา/.test(d.products?.scope ?? '') ? 'ทุกช่วงเวลา' : 'ตามที่ท่อส่งมา'}</option></select>
+                <span className="relative inline-flex"><ไอคอนค้นหา /><input disabled placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#adb5bd] pl-[44px] pr-4 text-[13px] bg-white" /></span>
               </div>
               <p className={`text-center font-['Boon',sans-serif] text-[14px] pt-[30px] pb-[51px] ${Array.isArray(d.products?.rows) ? 'text-[#3e3e3e]' : 'text-amber-800'}`}>
                 {Array.isArray(d.products?.rows) ? 'ไม่มีข้อมูล' : '⚠️ ท่อยังไม่ส่งยอดรายสินค้า — ไม่ใช่ว่าไม่มียอด'}
