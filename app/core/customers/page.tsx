@@ -656,7 +656,7 @@ export default function CoreContactsPage() {
               </div>}
             </TableWrap>
             {เหมือนZORT && (
-              <div className="mt-[14px]">{/* 29 ธ.ค. zc1e/z37: แถวสุดท้าย→เลขหน้า ZORT ห่าง 45 ของเรา 54 */}
+              <div className="mt-[20px]">{/* 29 ธ.ค. zc1f/z37: ขอบล่างการ์ด→เลขหน้า ZORT 20 (y1127→1147) */}
                 <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={rows.length}
                   total={typeof data.total === 'number' ? data.total : null}
                   disabled={loading} onGo={(off) => load(off)}
