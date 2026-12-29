@@ -228,7 +228,7 @@ export default function MarketplaceDashboardPage() {
                  ปุ่มจัดการร้านขอบมน 70×28 ตัว 12 · ชื่อร้าน 18/500 · ป้าย 14 #868e96 · เลข 18/600 ชิดขวา
                  ⚠️ ป้ายของเรา 'จำนวนสินค้าที่ลงขาย' ไม่ใช่ 'ที่เชื่อมต่อ' โดยตั้งใจ (นับคนละอย่าง — ห้ามเปลี่ยนให้ตรงคำ ZORT) */
               if (เหมือนZORT) return (
-                <div key={p.id} className="bg-white rounded-[4px] p-5 min-h-[150px] flex flex-col">
+                <div key={p.id} className="relative bg-white rounded-[4px] p-5 min-h-[150px] flex flex-col">
                   <div className="flex items-start justify-between gap-2">
                     <span data-zone="กรอบโลโก้แพลตฟอร์ม (ZORT ใช้รูปโลโก้ · เราไม่ดึงรูป/เครื่องหมายการค้า — CEO 01:31 ก)" className={`inline-flex items-center w-[100px] h-[31px] text-[16px] font-bold whitespace-nowrap ${p.tone}`}>{p.emoji} {p.name}</span>
                     <span title="ZORT มีจอจัดการรายร้าน — ของเรายังไม่มี (ยังไม่ได้ทำ ไม่ใช่ทำไม่ได้)" aria-disabled="true"
@@ -241,8 +241,10 @@ export default function MarketplaceDashboardPage() {
                     </span>
                     <span data-zone-ink="1" data-zone="ตัวเลขจำนวนสินค้า (ข้อมูลสด นับคนละอย่างโดยตั้งใจ — CEO 01:31 ข · ตรวจสไตล์แทน)" className="text-[18px] leading-[18px] font-semibold text-[#3e3e3e] shrink-0 min-w-[70px] text-right font-['Lato','Kanit',sans-serif]">{hasNumber ? fmtNum(listed) : '—'}</span>
                   </div>
-                  {ป้ายยก(p.id)}
-                  {!hasNumber && <p className="text-[11.5px] mt-2 text-amber-700">{ok ? 'เชื่อมแล้ว แต่ท่อยังไม่ส่งตัวเลขรวมของเจ้านี้มา' : `ยังเช็คเจ้านี้ไม่ได้${why(p.id) ? ` — ${why(p.id)}` : ''}`}</p>}
+                  {carried(p.id) && <div className="absolute left-5 right-5 bottom-[3px] [&>p]:!mt-0 [&>p]:truncate [&>p]:leading-[16px]">{ป้ายยก(p.id)}</div>}{/* ป้ายใช้ค่าเก่า: บรรทัดเดียวชิดล่างเหมือนเหตุข้างล่าง (การ์ดคงสูง 150) */}
+                  {/* 29 ธ.ค. ภาพ ZORT z43: การ์ดสูง 150 เท่ากันทุกใบ · ข้อความเหตุ 2 บรรทัดเคยดันการ์ด Lazada เป็น 178 ⇒ Copyright เลื่อนลง 28 (ก้อน 2.07/1.95/1.07)
+                      ⇒ เหตุยังเห็นบนจอเสมอ แต่เป็นบรรทัดเดียวชิดขอบล่างการ์ด (ในช่องใน 20) · ข้อความเต็มชี้ดูได้ (title) — ไม่ซ่อน ไม่ลบ */}
+                  {!hasNumber && <p className="absolute left-5 right-5 bottom-[3px] text-[11.5px] leading-[16px] text-amber-700 truncate" title={ok ? undefined : whyRaw(p.id) || undefined}>{ok ? 'เชื่อมแล้ว แต่ท่อยังไม่ส่งตัวเลขรวมของเจ้านี้มา' : `ยังเช็คเจ้านี้ไม่ได้${why(p.id) ? ` — ${why(p.id)}` : ''}`}</p>}
                 </div>
               )
               return (
