@@ -1370,7 +1370,7 @@ export default function SalesReportPage() {
               {/* การ์ดยอดขายรายสินค้า — คอลัมน์ตามภาพ ZORT */}
               <Card padded={false}>
                 {/* ⑧ ไอคอนวงกลม + ⑥ แถบเครื่องมือเหนือตาราง ([สินค้า ▾] + ช่องค้นหา) — สเปกข้อ 6 กับ 8 */}
-                <div className="flex flex-wrap items-center gap-2 px-4 md:px-5 pt-4">
+                <div className={`flex flex-wrap items-center gap-2 px-4 md:px-5 ${เหมือนZORT ? 'pt-5 pb-[24px]' /* ZORT SalesReport ภาพ z16: ตัวเลือก y768 (การ์ด 748) · หัวตาราง y828 = ห่างใต้ตัวเลือก 21 */ : 'pt-4'}`}>
                   {เหมือนZORT ? <span className="mr-auto"><ZortCardTitle รูป="🧾">ยอดขาย</ZortCardTitle></span> : (
                   <p className="text-[15px] font-semibold text-gray-900 flex items-center gap-2 mr-auto">
                     <span className="w-7 h-7 rounded-full bg-violet-50 flex items-center justify-center text-[14px]">🧾</span>
@@ -1587,14 +1587,17 @@ export default function SalesReportPage() {
                   </>
                 ) : (
                 <TableWrap>
-                  <table className="w-full min-w-[720px]">
+                  <table className={`w-full min-w-[720px] ${เหมือนZORT ? 'table-fixed' : ''}`}>
+                    {/* 📐 ZORT SalesReport ภาพ z16 (ตาราง x230–1395 กว้าง 1165): คอลัมน์ 137 · 416 · 199 · 206 · ที่เหลือ
+                           ชื่อสินค้าตัดบรรทัดในคอลัมน์แคบแบบ ZORT · หัว ยอดขาย (%) ชิดซ้าย */}
+                    {เหมือนZORT && <colgroup><col style={{ width: '11.76%' }} /><col style={{ width: '35.71%' }} /><col style={{ width: '17.08%' }} /><col style={{ width: '17.68%' }} /><col /></colgroup>}
                     <thead className="bg-white border-b border-gray-200">
-                      <tr>
+                      <tr className={เหมือนZORT ? '[&>th]:!py-[10px]' : undefined}>{/* 29 ธ.ค. ภาพ z16: หัวตารางสูง 44 */}
                         <th className={TH_KANIT}>รหัสสินค้า</th>
                         <th className={TH_KANIT}>สินค้า</th>
                         <th className={THR_KANIT}>จำนวน</th>
                         <th className={THR_KANIT}>ยอดขาย(บาท)</th>
-                        <th className={THR_KANIT}>ยอดขาย (%)</th>
+                        <th className={เหมือนZORT ? TH_KANIT : THR_KANIT}>ยอดขาย (%)</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1625,8 +1628,8 @@ export default function SalesReportPage() {
                           ? (amount / report.totals.sales) * 100 : null
                         return (
                           <tr key={p.sku} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
-                            <td className={`${TD} text-blue-600 whitespace-nowrap`}>{p.sku}</td>
-                            <td className={TD}>
+                            <td className={`${TD} text-blue-600 ${เหมือนZORT ? 'break-all' : 'whitespace-nowrap'}`}>{p.sku}</td>
+                            <td className={เหมือนZORT ? `${TD} break-all` : TD}>
                               <Link href={`/core/stock/${encodeURIComponent(p.sku)}`} className="text-blue-600 hover:underline">
                                 {p.name}
                               </Link>
@@ -1640,12 +1643,24 @@ export default function SalesReportPage() {
                             </td>
                             <td className={TDR}>{fmtNum(p.qty)}</td>
                             {/* ⚠️ ไม่มียอดเงินจริงให้แสดงขีด ห้ามคูณ qty × ราคาขาย ซึ่งเป็นการเดา */}
-                            <td className={TDR}>{amount !== null ? fmtMoney(amount) : <span className="text-gray-300">—</span>}</td>
+                            <td className={เหมือนZORT ? `${TDR} text-[#337ab7]` : TDR}>{amount !== null ? fmtMoney(amount) : <span className="text-gray-300">—</span>}</td>
+                            {เหมือนZORT ? (
+                              /* ZORT: แถบฟ้า rgb(155,209,255) สูง 24 มุมมน กว้าง 2px ต่อ 1% · ตัวเลขทับบนแถบ ห่างขอบแถบ 2 · ตัดศูนย์ท้าย (5.8%) */
+                              <td className={`${TD} whitespace-nowrap`}>
+                                {share !== null
+                                  ? <span className="relative inline-flex items-center h-6 text-[12px] text-[#3e3e3e]">
+                                      <span aria-hidden className="absolute left-0 top-0 h-6 rounded bg-[rgb(155,209,255)]" style={{ width: `${Math.max(2, share * 2)}px` }} />
+                                      <span className="relative pl-[2px]">{Number(share.toFixed(2))}%</span>
+                                    </span>
+                                  : <span className="text-gray-300">—</span>}
+                              </td>
+                            ) : (
                             <td className={TDR}>
                               {share !== null
                                 ? <span className="text-[11.5px] font-semibold text-blue-700 bg-blue-50 rounded px-1.5 py-0.5">{share.toFixed(2)}%</span>
                                 : <span className="text-gray-300">—</span>}
                             </td>
+                            )}
                           </tr>
                         )
                       })}
@@ -1655,7 +1670,7 @@ export default function SalesReportPage() {
                 )}
                 {/* 📄 แถวใต้ตารางแบบ ZORT: เลขหน้า (ซ้าย) + Download Excel (ขวา) — เฉพาะมุมสินค้า */}
                 {เหมือนZORT && tableBy === 'sku' && (report.topProducts?.length ?? 0) > 0 && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-5 py-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-5 pt-[30px] pb-[22px]">{/* 29 ธ.ค. ภาพ z16: เลขหน้าห่างท้ายตาราง 30 · ท้ายการ์ด 32 */}
                     <PageNav offset={สินค้าหน้า.offset} perPage={10}
                       rowsOnPage={(สินค้าหน้า.offset > 0 ? สินค้าหน้า.rows : report.topProducts)?.length ?? 0}
                       total={report.topTotal ?? null}
