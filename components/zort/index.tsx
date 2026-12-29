@@ -369,7 +369,7 @@ export const ZORT_TABLE_SHADOW = '0 3px 6px #4165ed1a'
 export const ZORT_TABLE_BOX = 'zort-table bg-white overflow-hidden [&_tbody_tr]:h-[41.3px]'
 
 /** ล้นได้: ตารางแถวน้อยที่เมนู ⋮ ต้องล้นพ้นกล่องลงมาแบบ ZORT (เช่นคลัง 3 แถว ภาพ x_t2b/whmenu_1) — ปิดการเลื่อนแนวนอน ใช้กับตารางคอลัมน์น้อยเท่านั้น */
-export function TableWrap({ children, แถว38, ล้นได้ }: { children: ReactNode; แถว38?: boolean; ล้นได้?: boolean }) {
+export function TableWrap({ children, แถว38, แถว36, ล้นได้ }: { children: ReactNode; แถว38?: boolean; แถว36?: boolean; ล้นได้?: boolean }) {
   /* ⚠️ พื้นตารางของ ZORT ไม่ใช่ขาวสนิท — วัดได้ #f8f9fa (พบ 85% ในบริเวณแถว)
      ขาวสนิทบนพื้นหน้า #f0f2f9 จะดูตัดกันแรงกว่าของจริง */
   /* 📏 **วัด DOM ZORT 5 จอ 17 ต.ค. 2569** (แทนค่าที่เคยวัดจากพิกเซลภาพข้างบน):
@@ -379,7 +379,7 @@ export function TableWrap({ children, แถว38, ล้นได้ }: { child
     /* 📐 โหมดเหมือน ZORT — วัด 19 ต.ค. 2569 (/Warehouse/Transferlist): แถว ZORT สูงต่ำสุด 41.3px
        เพราะช่องติ๊กทุกแถว (กล่อง 25px + ช่องใน 16) · ของเรา 40px ในจอที่ไม่มีช่องติ๊ก ⇒ แถวเหลื่อมสะสม 1.3px ต่อแถว
        ⇒ ความสูงแถวขั้นต่ำ 41px (เป็นขั้นต่ำ แถวที่สูงกว่าไม่กระทบ) · นอกโหมดเหมือนเดิม */
-    <div className={`zort-table bg-white ${ล้นได้ ? 'overflow-visible' : 'overflow-hidden'} ${เหมือนZORT ? (แถว38 ? '[&_tbody_tr]:h-[38px]' : '[&_tbody_tr]:h-[41.3px]') : ''}`} style={{ boxShadow: ZORT_TABLE_SHADOW }}>{/* แถว38: จอที่ ZORT แถวสูง 38 (/Contact/list วัด 30 พ.ย.) — ค่าตั้งต้น 41.3 มาจาก /Warehouse/Transferlist */}
+    <div className={`zort-table bg-white ${ล้นได้ ? 'overflow-visible' : 'overflow-hidden'} ${เหมือนZORT ? (แถว36 ? '[&_tbody_tr]:h-[36px]' : แถว38 ? '[&_tbody_tr]:h-[38px]' : '[&_tbody_tr]:h-[41.3px]') : ''}`} style={{ boxShadow: ZORT_TABLE_SHADOW }}>{/* แถว36: ตารางสินค้าจม /Dashboard/ProductReport ZORT แถวขั้นต่ำ 36 (บรรทัดเดียว 20 + ช่องบนล่าง 8 · ภาพ zc1f/z18 29 ธ.ค.) — แถวที่มีชื่อ+หมวดหมู่สองบรรทัดยังสูง 56 ตามเนื้อ */}{/* แถว38: จอที่ ZORT แถวสูง 38 (/Contact/list วัด 30 พ.ย.) — ค่าตั้งต้น 41.3 มาจาก /Warehouse/Transferlist */}
       <div className={ล้นได้ ? undefined : 'overflow-x-auto'}>{children}</div>
     </div>
   )

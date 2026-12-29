@@ -627,7 +627,7 @@ export default function CoreProductReportPage() {
             </div>
 
             <div>{/* 7 ธ.ค. ถอดโซน POST: ภาพ ZORT ปล่อย POST (CEO ใบ 1207-060047) มีข้อมูลตารางแล้ว */}
-            <TableWrap>
+            <TableWrap แถว36>
               <table className="w-full min-w-[760px]">
                 <thead className="bg-white border-b border-gray-200">
                   <tr>
@@ -704,7 +704,7 @@ export default function CoreProductReportPage() {
                 ZORT ก็แบ่งหน้าตารางนี้ (1 2 3 … 194) · เดิมจอเราแสดง 50 แถวแรกเฉย ๆ ไม่มีทางไปหน้าถัดไป */}
             {เหมือนZORT && dead && typeof dead.total === 'number' && dead.total > 0 && (
               /* 📐 แถวใต้ตารางแบบ ZORT: เลขหน้า (ซ้าย) + Download Excel (ขวา) · คำเตือนของเราขึ้นเฉพาะตอนเกิดจริง (ไม่ซ่อน) */
-              <div className="flex items-center gap-3 px-5 pt-[8px] pb-[14px]">{/* ภาพ 7 ธ.ค.: หัวการ์ด 80 แล้ว ⇒ แถวเลขหน้าเหลือ 50 ให้การ์ดจบที่เดียวกับ ZORT */}
+              <div className="flex items-center gap-3 px-5 pt-[17px] pb-[25px]">{/* ภาพ 7 ธ.ค.: หัวการ์ด 80 แล้ว ⇒ แถวเลขหน้าเหลือ 50 ให้การ์ดจบที่เดียวกับ ZORT · 29 ธ.ค. zc1f/z18: แถวตาราง 36 แล้ว (เดิม 41.3) ⇒ เลขหน้าห่างแถวสุดท้ายแบบ ZORT +9 · การ์ดจบที่เดียวกับ ZORT +20 */}
                 <div className="min-w-0 flex-1">
                   <PageNav ผังZORT ผังรายงาน offset={dead.offset ?? 0} perPage={dead.limit ?? 10} total={dead.total}
                     rowsOnPage={dead.rows?.length ?? 0} disabled={deadBusy} onGo={(off) => { void loadDeadPage(off) }} />

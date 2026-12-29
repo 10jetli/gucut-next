@@ -106,7 +106,7 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
   if (เหมือนZORT && ผังZORT) return (
     <div className="flex w-full items-center justify-between gap-3">
       {/* ผังรายงาน (ภาพ ZORT 7 ธ.ค.): ปุ่มห่าง 9 · ... ห่างข้างละ 11 · ปุ่มกว้าง 25 สูง 29 */}
-      <div className={`flex flex-wrap items-center ${ผังรายงาน ? 'gap-[7px] [&>button]:!px-[8.5px] [&>button]:!py-[8px] [&>span]:px-[3px] [&>span]:!text-[13px] [&>span]:font-semibold' : 'gap-1'}`}>
+      <div className={`flex flex-wrap items-center ${ผังรายงาน ? '' : 'shrink-0'} ${ผังรายงาน ? 'gap-[7px] [&>button]:!px-[8.5px] [&>button]:!py-[8px] [&>span]:px-[3px] [&>span]:!text-[13px] [&>span]:font-semibold' : 'gap-1'}`}>
         {/* ZORT: 0 รายการ = ไม่มีปุ่มเลขหน้าเลย (จอ /ZDocument/list · /MarketplaceProduct ว่าง 1 ธ.ค.) */}
         {last !== null && total !== 0 && (ผังรายงาน ? pagesรายงาน(cur, last, total as number, perPage) : pagesZORT(cur, last)).map((p, i) => (
           p === '…'
@@ -121,7 +121,7 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
           <button type="button" className={PLAIN} disabled={disabled || !มีหน้าถัดไป} onClick={() => onGo(offset + perPage)} aria-label="หน้าถัดไป">›</button>
         </>}
       </div>
-      {!ผังรายงาน && <span className="flex shrink-0 whitespace-nowrap items-center gap-2 font-['Kanit','Boon',sans-serif] text-[14px] font-light text-[#868e96]">{/* ZORT: Kanit 14/300 (DOM /ZDocument/list 1 ธ.ค.) */}
+      {!ผังรายงาน && <span className="flex min-w-0 items-center gap-2 font-['Kanit','Boon',sans-serif] text-[14px] font-light text-[#868e96]">{/* ZORT: Kanit 14/300 (DOM /ZDocument/list 1 ธ.ค.) · 29 ธ.ค. zc1f/z21: ZORT แถบเลขหน้าไม่หด ป้ายนี้หดแทน (เลขหน้ายาว ⇒ ป้ายขึ้นสองบรรทัด · สั้นแบบ /Contact/list ⇒ บรรทัดเดียว) */}
         {ไม่มีคำว่าจำนวน ? '' : 'จำนวน '}{รู้จำนวนทั้งชุด ? (total as number).toLocaleString('th-TH') : '—'} รายการ | จำนวนต่อหน้า
         {onPerPage && (
           <select value={perPage} disabled={disabled} aria-label="จำนวนต่อหน้า" onChange={(e) => onPerPage(Number(e.target.value))}
