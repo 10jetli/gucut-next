@@ -22,6 +22,7 @@ import Card from '@/components/ui/Card'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox from '@/components/ui/ErrorBox'
 import { PageHead, BtnGhost, thaiHm } from '@/components/zort'
+import { HEAD_BTN } from '@/components/zort/headBtn'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
@@ -195,9 +196,9 @@ export default function MarketplaceDashboardPage() {
             )}
             {/* โหมดเหมือน ZORT ซ่อนปุ่มรีเฟรช (ZORT ไม่มี · รีโหลดหน้าได้ผลเดียวกัน) — แบบเดียวกับจอสินค้าเป็นชุด */}
             {!เหมือนZORT && <BtnGhost onClick={load} disabled={loading}>{loading ? 'กำลังโหลด…' : 'รีเฟรช'}</BtnGhost>}
-            {/* ผัง ZORT มีปุ่มน้ำเงิน "จัดการการเชื่อมต่อ" มุมขวาบน — ของเราชี้ไปจอช่องทางขาย */}
+            {/* ผัง ZORT มีปุ่มน้ำเงิน "จัดการการเชื่อมต่อ" มุมขวาบน — ของเราชี้ไปจอช่องทางขาย · 29 ธ.ค.: ใช้ HEAD_BTN ร่วม (ZORT ขอบใน 30 กว้างตามข้อความ) แทน min-w 184 */}
             <Link href="/core/channels"
-              className={เหมือนZORT ? 'text-[16px] leading-6 font-normal text-white rounded-full px-4 py-[9px] bg-[#4165ed] min-w-[184px] inline-flex justify-center'
+              className={เหมือนZORT ? `${HEAD_BTN} bg-[#4165ed] inline-flex justify-center`
                 : 'text-[12.5px] font-semibold text-white bg-blue-600 rounded-md px-3.5 py-1.5 hover:bg-blue-700'}>
               จัดการการเชื่อมต่อ
             </Link>
@@ -244,7 +245,7 @@ export default function MarketplaceDashboardPage() {
                   {carried(p.id) && <div className="absolute left-5 right-5 bottom-[3px] [&>p]:!mt-0 [&>p]:truncate [&>p]:leading-[16px]">{ป้ายยก(p.id)}</div>}{/* ป้ายใช้ค่าเก่า: บรรทัดเดียวชิดล่างเหมือนเหตุข้างล่าง (การ์ดคงสูง 150) */}
                   {/* 29 ธ.ค. ภาพ ZORT z43: การ์ดสูง 150 เท่ากันทุกใบ · ข้อความเหตุ 2 บรรทัดเคยดันการ์ด Lazada เป็น 178 ⇒ Copyright เลื่อนลง 28 (ก้อน 2.07/1.95/1.07)
                       ⇒ เหตุยังเห็นบนจอเสมอ แต่เป็นบรรทัดเดียวชิดขอบล่างการ์ด (ในช่องใน 20) · ข้อความเต็มชี้ดูได้ (title) — ไม่ซ่อน ไม่ลบ */}
-                  {!hasNumber && <p className="absolute left-5 right-5 bottom-[3px] text-[11.5px] leading-[16px] text-amber-700 truncate" title={ok ? undefined : whyRaw(p.id) || undefined}>{ok ? 'เชื่อมแล้ว แต่ท่อยังไม่ส่งตัวเลขรวมของเจ้านี้มา' : `ยังเช็คเจ้านี้ไม่ได้${why(p.id) ? ` — ${why(p.id)}` : ''}`}</p>}
+                  {!hasNumber && <p className="absolute left-5 right-5 bottom-[3px] text-[11.5px] leading-[16px] text-amber-700 truncate" title={ok ? undefined : (เหมือนZORT ? `ยังเช็คเจ้านี้ไม่ได้${whyRaw(p.id) ? ` — ${whyRaw(p.id)}` : ''}` : whyRaw(p.id) || undefined)}>{ok ? 'เชื่อมแล้ว แต่ท่อยังไม่ส่งตัวเลขรวมของเจ้านี้มา' : เหมือนZORT ? '⚠️ ยังเช็คเจ้านี้ไม่ได้' : `ยังเช็คเจ้านี้ไม่ได้${why(p.id) ? ` — ${why(p.id)}` : ''}`}</p>}{/* 29 ธ.ค. ส้มอนุมัติ: โหมด ZORT ย่อเหลือป้ายเตือนสั้น (ยังเห็นบนจอเสมอ) เหตุเต็มอยู่ใน title · ปิดโหมด = ข้อความเต็มเดิม */}
                 </div>
               )
               return (
