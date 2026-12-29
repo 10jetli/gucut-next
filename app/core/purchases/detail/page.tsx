@@ -258,6 +258,8 @@ interface Resp {
   status?: string | null; paymentStatus?: string | null; warehouse?: string | null
   note?: string | null; amount?: number; lineTotal?: number
   lines?: Line[]; updatedAt?: string | null; source?: string
+  /** 💳 รายการชำระ อ่านสดจาก ZORT (ท่อ c9 29 ธ.ค. 2569) · null/ไม่มีช่อง = ไม่รู้ ⇒ '—' · [] = ZORT ไม่มีรายการ · ห้ามแต่ง */
+  payments?: { name: string | null; amount: number | null; date: string | null }[] | null; paymentsNote?: string
   error?: string; skip?: string
   /** 🏬 ร้านของใบนี้ตามที่ท่อตอบ (ไม่ใช่ที่จอเดา) + id ของใบ (กุญแจจริง เลขที่ใบซ้ำได้) */
   store?: string | null; id?: number | string | null
@@ -671,10 +673,22 @@ function Inner() {
                       ? <div className="font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]">
                           <div className="mt-[13px] mb-[13px]">{/* 📏 bdi_z2: ป้ายสถานะขนาดตาม ZORT */}{(d.paymentStatus ? <span className={`inline-block rounded-[24px] px-2 py-1 text-[16px] leading-6 ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text))}`}>{zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text}</span> : <span className="text-gray-300">—</span>)}</div>
                           <p className="flex justify-between max-w-[488px] mb-[18px] text-[16px]">{/* bdi1_8: กล่องชำระต่ำลง 4 ⇒ การ์ดสูง 318 เท่า ZORT */}<span>จำนวนเงินที่ชำระ</span><span className="text-[16px]">{d.paymentStatus === 'Paid' && typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : <span className="text-gray-300 cursor-help" title="ท่อไม่ส่งยอดที่ชำระ">—</span>}</span></p>
-                          {/* กล่องประวัติการชำระ (ZORT: ชำระเงินแล้ว N รายการ · ช่องทาง · ยอด · วันที่) — ท่อ ?purchase= ไม่ส่งรายการชำระ ⇒ โครงกล่อง + — */}
+                          {/* กล่องประวัติการชำระ (ZORT: ชำระเงินแล้ว N รายการ · ช่องทาง · ยอด · วันที่ · พิมพ์|ลบ)
+                              29 ธ.ค. 2569: ท่ออ่านสดจาก ZORT (payments) · ไม่รู้ (null/ท่อเก่าไม่ส่ง) หรือ ZORT ไม่มีรายการ ⇒ '—' ห้ามแต่ง
+                              พิมพ์|ลบ = งานของ ZORT (ลบ = เขียนกลับ) ⇒ ตัวจาง กดไม่ได้ */}
                           <div className="max-w-[488px] border border-[#1fd6a3] border-l-[4px] rounded-[6px] px-[13px] pt-[12px] pb-[18px]">
-                            <div className="bg-[#e9ecef] h-[44px] px-2 flex items-center">{d.paymentStatus === 'Paid' ? 'ชำระเงินแล้ว' : 'รายการชำระเงิน'}</div>
-                            <div className="h-[46px] px-2 pt-[10px] text-gray-300 cursor-help" title="ท่อเส้น ?purchase= ยังไม่ส่งรายการชำระเงินของใบ (ช่องทาง · ยอด · วันที่) — ไม่ใช่ว่าไม่มี">—</div>
+                            <div className="bg-[#e9ecef] h-[44px] px-2 flex items-center font-['Kanit',sans-serif] font-medium">{`${d.paymentStatus === 'Paid' ? 'ชำระเงินแล้ว' : 'รายการชำระเงิน'}${Array.isArray(d.payments) && d.payments.length > 0 ? ` ${d.payments.length.toLocaleString('th-TH')} รายการ` : ''}`}</div>
+                            {Array.isArray(d.payments) && d.payments.length > 0
+                              ? d.payments.map((p, i) => (
+                                <div key={i} className="flex items-start px-2 pt-[8px] text-[14px] leading-[20px]">
+                                  <div className="w-[240px] shrink-0">
+                                    <div>{p.name || <span className="text-gray-300" title="ZORT ไม่ส่งชื่อช่องทาง">—</span>}</div>
+                                    <div className="text-[12px] leading-[18px] text-[#868e96]">{p.date && /^\d{4}-\d{2}-\d{2}/.test(p.date) ? thaiDate(p.date.slice(0, 10)) : '—'}</div>
+                                  </div>
+                                  <div className="flex-1">{typeof p.amount === 'number' ? `${p.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 })} บาท` : <span className="text-gray-300" title="ZORT ไม่ส่งยอดของรายการนี้">—</span>}</div>
+                                  <span className="text-[#adb5bd] cursor-not-allowed" title="พิมพ์/ลบรายการชำระ ยังทำในจอนี้ไม่ได้ (ลบ = เขียนกลับ ZORT) — ทำที่ ZORT">พิมพ์ | ลบ</span>
+                                </div>))
+                              : <div className="h-[46px] px-2 pt-[10px] text-gray-300 cursor-help" title={Array.isArray(d.payments) ? 'ZORT ไม่มีรายการชำระของใบนี้' : `ยังไม่รู้รายการชำระของใบนี้${d.paymentsNote ? ` — ${d.paymentsNote}` : ' (ท่อยังไม่ส่ง)'}`}>—</div>}
                           </div>
                         </div>
                       : <div className="font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]">{/* ผัง ZORT: ป้าย + กล่องรายการ (ZORT ว่าง = 'ไม่มี') · ของเรา: ท่อไม่ส่ง = '—' ไม่ใช่ 'ไม่มี' */}
