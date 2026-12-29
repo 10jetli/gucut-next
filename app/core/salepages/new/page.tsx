@@ -20,7 +20,7 @@ export default function SalePageCreate() {
   const [แท็บที่เปิด, setแท็บ] = useState<(typeof แท็บ)[number]>('สินค้า')
   const บริษัท = useCompanyName()
   return (
-    <div className="flex flex-wrap xl:flex-nowrap gap-[44px] xl:pl-[54px] pb-[88px] -mt-[3px] [&_h1]:[font-family:Boon,sans-serif] [&_button]:[font-family:Boon,sans-serif]" title={เหตุ}>{/* DOM ZORT 6 ธ.ค.: หัว/แท็บ/ปุ่มใช้ Boon (ของกลางเราตั้ง h1/button เป็น Kanit) */}{/* 5 ธ.ค. DOM ZORT: ฟอร์มเริ่ม x260 · หัว y87 */}
+    <div className="flex flex-wrap xl:flex-nowrap gap-[44px] xl:gap-[50px] xl:pl-[48px] pb-[88px] -mt-[3px] [&_h1]:[font-family:Boon,sans-serif] [&_button]:[font-family:Boon,sans-serif]" title={เหตุ}>{/* DOM ZORT 6 ธ.ค.: หัว/แท็บ/ปุ่มใช้ Boon (ของกลางเราตั้ง h1/button เป็น Kanit) */}{/* 5 ธ.ค. DOM ZORT: ฟอร์มเริ่ม x260 · หัว y87 · ภาพ ledger 28 ธ.ค. (z42): การ์ดฟอร์ม x254–953 · Preview x1004 ⇒ pl 54→48 · gap 44→50 ให้ Preview คงที่ */}
       <div className="w-full max-w-[700px]">
         <Link href="/core/salepages" className="inline-flex items-center gap-1.5 text-[16px] text-[#868e96] hover:underline">← กลับ</Link>
         <div className="flex flex-wrap items-end gap-x-4 mt-[8px]">
