@@ -474,7 +474,7 @@ export default function QuotationsPage() {
                       {r.customer ? (
                         <Link href={`/core/customers/detail?name=${encodeURIComponent(r.customer)}`}
                           className={ROW_LINK}>{r.customer}</Link>
-                      ) : <span className="text-gray-300">-</span>}
+                      ) : <span className={เหมือนZORT ? "text-[#3e3e3e]" : "text-gray-300"} title="ใบนี้ ZORT ไม่ส่งชื่อลูกค้ามา">-</span>}{/* 29 ธ.ค. ส้ม-ZORT วัด3 แถว22: ใบที่ไม่มีชื่อลูกค้า ZORT ขึ้นตัวหนังสือเข้ม (ไม่ใช่ลิงก์) ⇒ ขีดสีเข้มแบบเดียวกับคอลัมน์ช่องทาง · ไม่แต่งชื่อ */}
                     </td>
                     {/* ZORT มีคอลัมน์ช่องทาง แต่ทั้ง 3 ใบใน ZORT เองก็เป็นขีด และท่อก็ไม่ส่งช่องนี้มา
                         ⚠️ **อ่านจากข้อมูลไว้ก่อน อย่าเขียนขีดตาย** — วันไหนท่อส่ง `channel` มา
