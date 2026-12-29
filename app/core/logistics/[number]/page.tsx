@@ -80,7 +80,7 @@ export default function LogisticsDetailPage() {
   useEffect(() => { void load() }, [load])
 
   return (
-    <div className="p-4 md:p-6 space-y-4">
+    <div className={`p-4 md:p-6 space-y-4 ${เหมือนZORT ? 'md:!pb-[38px]' : ''}`} /* 📐 29 ธ.ค. c8: การ์ดซ้ายเตี้ยลง 14 ตาม ZORT ⇒ เติมท้ายหน้า 14 ให้ Copyright อยู่ y716 ที่เดิม */>
       {/* 📐 โหมดเหมือน ZORT: ลิงก์กลับอยู่เหนือหัวจอ (Kanit 14 #337ab7) · ไม่มีบรรทัดใต้หัวจอ ⇒ ที่มาเข้า ⓘ */}
       {เหมือนZORT && (
         <p className="font-['Kanit',sans-serif] text-[14px] -mb-3">
@@ -101,7 +101,7 @@ export default function LogisticsDetailPage() {
       {/* 🧰 แถบปุ่มแบบ ZORT /Logistics/Details (อ่านปุ่ม+เมนูจาก HTML 16 ต.ค. 2569 · ไม่ได้กด)
           คำสั่ง ▾ (ส่งสินค้าสำเร็จ) · ส่ง SMS ให้ลูกค้า · พิมพ์ใบแปะกล่อง — ทั้งหมดเป็นการเขียนกลับ ZORT หรือยังไม่มีหน้าพิมพ์ ⇒ สีเทาพร้อมเหตุ
           (ปุ่ม "โหลดใหม่" ของเราเอาออก — ZORT ไม่มี) */}
-      <div className={`flex flex-wrap items-center gap-2 ${เหมือนZORT ? '!mt-[25px]' : ''}`} /* 📐 โหมดเหมือน ZORT: แถบปุ่ม y=194 เท่า ZORT · !mt เพราะ space-y ของกล่องแม่ทับ */>
+      <div className={`flex flex-wrap items-center gap-2 ${เหมือนZORT ? '!mt-[26px]' : ''}`} /* 📐 29 ธ.ค. c8: กรอบปุ่ม y163-201 เท่า z21_ld (เดิม 162) · โหมดเหมือน ZORT: แถบปุ่ม y=194 เท่า ZORT · !mt เพราะ space-y ของกล่องแม่ทับ */>
         {/* ZORT ใบที่ส่งสำเร็จแล้วไม่มีปุ่ม คำสั่ง (ภาพ TH59019963GX9I 20 ต.ค. 2569 · คำสั่งเดียวในเมนูคือ ส่งสินค้าสำเร็จ) ⇒ โหมด ZORT ซ่อนเมื่อสำเร็จแล้ว */}
         {!(เหมือนZORT && row?.status === 'Success') && <RowMenu label="คำสั่ง" items={[{ label: 'ส่งสินค้าสำเร็จ', disabled: 'ยังทำไม่ได้ — เปลี่ยนสถานะใบส่งต้องเขียนกลับ ZORT' }]} />}
         <span title="ยังทำไม่ได้ — SMS ส่งจากระบบของ ZORT (คิดเงินตามข้อความ)"
@@ -123,15 +123,15 @@ export default function LogisticsDetailPage() {
       {/* 📐 โหมดเหมือน ZORT (ภาพ /Logistics/Details 19 ต.ค. 2569): ซ้ายการ์ดข้อมูล 2 คอลัมน์ · ขวาการ์ด Pick up + ประวัติ
              ช่องเหมือนกันกับโหมดปกติทุกช่อง (ค่าเดียวกัน) แค่จัดผัง · กรอบช่องที่ท่อยังไม่ส่งยังขึ้นครบ ไม่ซ่อน */}
       {!loading && !err && row && เหมือนZORT && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          <div className="bg-white rounded-md py-6 px-5 space-y-4 min-h-[437px]" /* 📐 21 ธ.ค. ส้ม: กริดเหลือ 3 แถวแบบ ZORT ⇒ คงการ์ดสูง 437 เท่าก่อนย้ายแถว ให้ Copyright อยู่ y520 เท่า ZORT (ไม่เลื่อนขึ้น) */ /* 📐 21 ธ.ค. c5: ข้อความเริ่ม x250 เท่า ZORT (ขอบข้าง 20 · เดิม 24) */>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start !mt-[24px]" /* 📐 29 ธ.ค. c8 (z21_ld): การ์ดเริ่ม y226 (เดิม 217) · ช่องระหว่างการ์ด 32 ⇒ ซ้าย x230-804 ขวา x836-1410 */>
+          <div className="bg-white rounded-md pt-[15px] pb-6 px-5 space-y-4 min-h-[414px]" /* 📐 29 ธ.ค. c8: การ์ดลง 9 ช่องในบนลด 9 (ข้อความที่เดิม) · ZORT การ์ดซ้ายจบ y640 ⇒ สูง 414 */ /* 📐 21 ธ.ค. ส้ม: กริดเหลือ 3 แถวแบบ ZORT ⇒ คงการ์ดสูง 437 เท่าก่อนย้ายแถว ให้ Copyright อยู่ y520 เท่า ZORT (ไม่เลื่อนขึ้น) */ /* 📐 21 ธ.ค. c5: ข้อความเริ่ม x250 เท่า ZORT (ขอบข้าง 20 · เดิม 24) */>
             {/* 📐 21 ธ.ค. c5 (ภาพ z21_ld): ZORT เปิดการ์ดด้วยแถวโลโก้ขนส่ง (y246-275) แล้วช่องเริ่ม y~300 ⇒ ขึ้นชื่อขนส่งเป็นแถวหัวการ์ดแทนช่อง ส่งโดย ในกริด
                  (ตัวหนังสือ ไม่ใช้โลโก้ของ ZORT/ขนส่ง · การ์ดสูงเท่าเดิม เพราะกริดเหลือ 8 ช่อง = 4 แถว) */}
             <div className="pt-[5px] h-[37px] font-['Kanit',sans-serif] text-[16px] leading-[24px] font-medium text-[#3e3e3e]">
               {row.carrier || ยังไม่มี('ท่อไม่ได้ส่งชื่อขนส่งมา')}
             </div>
             {/* 📏 ZORT แถวห่าง 52 = ป้าย 18 + ค่า 24 + ช่องว่าง 10 */}
-            <div className="grid grid-cols-2 gap-x-6 gap-y-[10px]">
+            <div className="grid grid-cols-2 gap-x-8 gap-y-[10px]" /* 📐 29 ธ.ค. c8: คอลัมน์สองเริ่ม x533 เท่า ZORT */>
               {/* ลำดับตาม ZORT: รายการ (= เลขพัสดุ) · วันที่ (เดือนเต็ม) · Tracking No · สถานะรายการ · รายการขายที่เกี่ยวข้อง — ช่องของเราต่อท้าย */}
               <ช่อง ป้าย="รายการ" ค่า={row.trackingNo || row.number} />
               <ช่อง ป้าย="วันที่" ค่า={row.date ? thaiDate(String(row.date), 'เต็ม') : ยังไม่มี('ไม่รู้')} />
@@ -150,7 +150,7 @@ export default function LogisticsDetailPage() {
                   : ยังไม่มี('ท่อไม่ได้ส่งธง COD มา')} />
               {/* 📐 21 ธ.ค. 2569 CEO คุณ1 อนุมัติ: ชื่อผู้รับ · จำนวนรายการขาย ย้ายลงกล่องพับข้างล่าง (ZORT กริด 3 แถว · แถวที่ 4 ดันค่าส่งลง ~50px) — ไม่ได้ตัด ยังกางดูได้ */}
             </div>
-            <div className="border-t border-[#e8ecf8] pt-4 space-y-3 !mt-[31px]" /* 📐 21 ธ.ค. ส้ม: เส้นคั่น y272 เท่า ZORT (เดิม y257) */>
+            <div className="border-t border-[#e8ecf8] pt-[19px] space-y-3 !mt-[31px]" /* 📐 29 ธ.ค. c8: ป้าย ค่าส่ง y499 เท่า ZORT (เดิม 496) */ /* 📐 21 ธ.ค. ส้ม: เส้นคั่น y272 เท่า ZORT (เดิม y257) */>
               <PipeGapFrame ในการ์ด
                 หัว="ค่าส่ง"
                 /* 📐 ZORT ค่าส่ง เป็นป้ายตัวเล็กสีเทา (y300) แบบป้ายช่องอื่น ไม่ใช่หัวหนา */
@@ -180,7 +180,7 @@ export default function LogisticsDetailPage() {
               </p>
             </ZortLookFold>
           </div>
-          <div className="bg-white rounded-md p-6 space-y-3">
+          <div className="bg-white rounded-md pt-[19px] pb-6 pl-[18px] pr-6 space-y-3" /* 📐 29 ธ.ค. c8: หัว รายละเอียด Pick up y248 x855 เท่า z21_ld (เดิม y244 x857) */>
             <PipeGapFrame ในการ์ด
               หัว="รายละเอียด Pick up"
               /* 📐 21 ธ.ค. 2569 (z21_ld): หัวการ์ดขวา ZORT ตัวเล็ก y248-260 กว้าง 92 · ขีด - y271 สีเทา */
