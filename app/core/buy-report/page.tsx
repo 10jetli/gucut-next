@@ -533,7 +533,7 @@ export default function BuyReportPage() {
               {chartView === 'cat'
                 ? <CategorySeriesChart data={catSeries.data} err={catSeries.err} />
                 /* 📐 โหมดเหมือน ZORT: กราฟเส้นแบบ ZORT มีจุด (DOM /Dashboard/BuyReport 21 ต.ค. 2569: svg 449×300 · คำอธิบาย ยอดซื้อรวม · ป้ายเดือนเอียง) — ตัวร่วมกับจอยอดขาย */
-                : เหมือนZORT ? <div className="w-[528px] max-w-full"><ZortLineChart จุด กว้างวิว={528} ผัง={ผังกราฟZ} legend="ยอดซื้อรวม" ป้ายกำกับ="กราฟยอดซื้อ" points={points} /></div> : <BuyChart points={points} />}
+                : เหมือนZORT ? <div className="w-[528px] max-w-full ml-[7px]">{/* 29 ธ.ค. c2 (ภาพ z2812c/z17): กล่องเทา ZORT x848–1376 เรา x841 ⇒ เลื่อนเฉพาะกราฟขวา 7 (หัว/ตัวเลือกคงที่) */}<ZortLineChart จุด กว้างวิว={528} ผัง={ผังกราฟZ} legend="ยอดซื้อรวม" ป้ายกำกับ="กราฟยอดซื้อ" points={points} /></div> : <BuyChart points={points} />}
               {chartView === 'total' && กราฟ.โครงขาด && (
                 <p className="text-[12.5px] text-amber-800 mt-1">
                   ⚠️ <b>ช่วงวันที่เลือกยาวเกินที่กราฟไล่ได้</b> — โครงเวลาถูกตัดที่ 400 ช่อง
