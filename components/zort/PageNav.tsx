@@ -130,7 +130,7 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
           </div>
         </div>
         <div className="min-w-0 font-['Kanit','Boon',sans-serif] text-[14px] font-light text-[#868e96]">
-          <span>{ไม่มีคำว่าจำนวน ? '' : 'จำนวน '}{รู้จำนวนทั้งชุด ? (total as number).toLocaleString('th-TH') : '—'} รายการ |</span>{' '}
+          <span>{`${ไม่มีคำว่าจำนวน ? '' : 'จำนวน '}${รู้จำนวนทั้งชุด ? (total as number).toLocaleString('th-TH') : '—'} รายการ |`}</span>{' '}
           <span className="inline-block whitespace-nowrap">จำนวนต่อหน้า
             {onPerPage && (
               <select value={perPage} disabled={disabled} aria-label="จำนวนต่อหน้า" onChange={(e) => onPerPage(Number(e.target.value))}
@@ -163,7 +163,7 @@ export default function PageNav({ offset, perPage, total, rowsOnPage, onGo, onPe
         </>}
       </div>
       {!ผังรายงาน && <span className="flex min-w-0 items-center gap-2 font-['Kanit','Boon',sans-serif] text-[14px] font-light text-[#868e96]">{/* ZORT: Kanit 14/300 (DOM /ZDocument/list 1 ธ.ค.) · 29 ธ.ค. zc1f/z21: ZORT แถบเลขหน้าไม่หด ป้ายนี้หดแทน (เลขหน้ายาว ⇒ ป้ายขึ้นสองบรรทัด · สั้นแบบ /Contact/list ⇒ บรรทัดเดียว) */}
-        {ไม่มีคำว่าจำนวน ? '' : 'จำนวน '}{รู้จำนวนทั้งชุด ? (total as number).toLocaleString('th-TH') : '—'} รายการ | จำนวนต่อหน้า
+        {`${ไม่มีคำว่าจำนวน ? '' : 'จำนวน '}${รู้จำนวนทั้งชุด ? (total as number).toLocaleString('th-TH') : '—'} รายการ | จำนวนต่อหน้า`}{/* 29 ธ.ค. แถว 44: ข้อความก้อนเดียวแบบ DOM ZORT (เดิมเลขแยกโหนด ⇒ ตัวปิดภาพเห็นเลขเดี่ยวแล้วปิด ZORT ไม่ปิด) */}
         {onPerPage && (
           <select value={perPage} disabled={disabled} aria-label="จำนวนต่อหน้า" onChange={(e) => onPerPage(Number(e.target.value))}
             className="font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white">

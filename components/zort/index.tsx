@@ -774,9 +774,9 @@ export function EmptyState({
 }) {
   if (เหมือนZORT && รูปZORT) return (
     <tr>
-      <td colSpan={cols} className="px-3 pt-[34px] pb-[34px] text-center">
-        <span aria-hidden data-zone="รูปแฟ้มว่างของ ZORT (ไม่ลอกรูป — กรอบขนาดเดียวกัน)" className="mx-auto block w-[99px] h-[85px] text-[56px] leading-[85px] opacity-70">{icon}</span>
-        <span className="block mt-[24px] font-['Boon',sans-serif] text-[14px] leading-[18px] text-[#868e96]">{title}</span>
+      <td colSpan={cols} className="px-3 pt-[37px] pb-[32px] text-center">{/* 29 ธ.ค. ภาพ z44: กรอบรูป ZORT y391 ขนาด 98×84 ทึบ (ของเราเคยจาง 70% ⇒ ตอนวัดสีเทาอ่อนกว่า ZORT) · ข้อความห่างกรอบ 23 */}
+        <span aria-hidden data-zone="รูปแฟ้มว่างของ ZORT (ไม่ลอกรูป — กรอบขนาดเดียวกัน)" className="mx-auto block w-[98px] h-[84px] text-[56px] leading-[84px]">{icon}</span>
+        <span className="block mt-[23px] font-['Boon',sans-serif] text-[14px] leading-[18px] text-[#868e96]">{title}</span>
       </td>
     </tr>
   )
