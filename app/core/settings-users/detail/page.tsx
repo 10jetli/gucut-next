@@ -33,7 +33,7 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
   const เจ้าของ = r.key === 'admin'
   return (
     <div className="pt-[22px] pl-[24px] pr-[24px] pb-[55px]" title={เหตุ}>
-      <Link href="/core/settings-users" className="inline-flex items-center gap-1 font-[Kanit,sans-serif] text-[15px] text-[#337ab7] hover:underline">‹ ผู้ใช้งาน</Link>
+      <Link href="/core/settings-users" className="relative top-[1px] inline-flex items-center gap-1 font-[Kanit,sans-serif] text-[15px] text-[#337ab7] hover:underline">‹ ผู้ใช้งาน</Link>
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">ผู้ใช้งาน</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
@@ -46,9 +46,9 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
       </div>
       <div className="mt-[28px] bg-white rounded-[6px] pl-[20px] pr-6 pt-[10px] pb-[42px]">
         <div className="flex items-center h-[42px]"><span className={ป้าย}>อีเมล</span><span className={ค่า} title="ระบบเราไม่เก็บอีเมลของผู้ใช้หลังร้าน">-</span></div>
-        <div className="flex items-center h-[48px]"><span className={ป้าย}>ชื่อผู้ใช้งาน</span><span className={ค่า}>{r.name}</span></div>
-        <div className="flex items-start min-h-[50px] pt-[6px]"><span className={ป้ายหนา}>สิทธิ์การใช้งาน</span>
-          <select disabled title={เหตุ} className={`w-[200px] h-[34px] border border-[#ced4da] rounded-[4px] ${เจ้าของ ? 'bg-[#e9ecef]' : 'bg-white'} px-2 text-[13px] text-[#3e3e3e] cursor-not-allowed appearance-auto`}><option>{r.role}</option></select>
+        <div className="flex items-center h-[48px] relative -top-[2px]"><span className={ป้าย}>ชื่อผู้ใช้งาน</span><span className={ค่า}>{r.name}</span></div>
+        <div className="flex items-start min-h-[50px] pt-[6px]"><span className={`${ป้ายหนา} relative -top-[1px]`}>สิทธิ์การใช้งาน</span>
+          <select disabled title={เหตุ} className={`w-[200px] h-[34px] border rounded-[4px] ${เจ้าของ ? 'ml-[1px] border-[#adb5bd] bg-[#e9ecef] pl-[13px] pr-2 text-[14px] text-[#333333]' : 'border-[#ced4da] bg-white px-2 text-[13px] text-[#3e3e3e]'} cursor-not-allowed appearance-auto`}><option>{r.role}</option></select>
         </div>
         <div className="flex items-center h-[42px]"><span className={ป้าย}>สถานะ</span>
           {r.ok
@@ -58,8 +58,8 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
         {!เจ้าของ && <div className="pl-[170px] mt-[11px]">
           <button type="button" disabled title={เหตุ} className="w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
         </div>}
-        <div className="mt-[22px] max-w-[656px] border-t border-[#e9ecef]" />
-        <p className="flex items-center gap-[7px] mt-[22px] mb-[9px] font-[Kanit,sans-serif] text-[20px] font-medium text-[#333333]">
+        <div className={`${เจ้าของ ? 'mt-[12px]' : 'mt-[22px]'} max-w-[656px] border-t border-[#e9ecef]`} />
+        <p className={`flex items-center gap-[7px] ${เจ้าของ ? 'mt-[19px]' : 'mt-[22px]'} mb-[9px] font-[Kanit,sans-serif] text-[20px] font-medium text-[#333333]`}>
           <span aria-hidden className="relative top-[2px] ml-[4px] mr-[5px] w-[27px] h-[27px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">▤</span>
           คำนำหน้ารายการ <span className="-ml-[2px] text-[#337ab7] font-medium cursor-not-allowed" title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">แก้ไข</span>
         </p>
