@@ -445,7 +445,7 @@ export default function QuotationsPage() {
                   <th className={THR} data-zw={(95)}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={เหมือนZORT ? TH.replace('text-left', 'text-center') : TH} data-zw={(145)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   {/* ช่องว่างสำหรับเมนู ⋮ — ต้องมีหัวคอลัมน์ด้วย ไม่งั้นตารางเหลื่อมหนึ่งช่อง */}
-                  <th className={TH} style={{ width: เหมือนZORT ? 60 : 36 }} aria-label="คำสั่ง" />
+                  <th className={TH} style={{ width: เหมือนZORT ? 80 : 36 }} aria-label="คำสั่ง" />
                 </tr>
               </thead>
               <tbody>
