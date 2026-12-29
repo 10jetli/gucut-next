@@ -601,10 +601,10 @@ export default function CoreBundlesPage() {
                       {เหมือนZORT ? (
                         /* 19 ธ.ค. ภาพคู่: ZORT มีปุ่ม Connect ทุกแถว (ใต้โลโก้ถ้ามี) = ผูกสินค้ากับร้านบนแพลตฟอร์ม (เขียนเข้า ZORT) ⇒ วาดตามผังแต่กดไม่ได้
                            แถวที่รู้แน่ว่าไม่ได้ลงขาย (รายการว่าง) ไม่ใส่ขีด แบบ ZORT · แถวที่ไม่รู้ (ไม่มีข้อมูล) ยังขึ้นขีด */
-                        <span className="flex flex-col items-center gap-1">
+                        <span className="flex flex-col items-center gap-1 relative left-[3px] top-[1px]">{/* 📏 แถว 32 ภาพ z32: ปุ่ม Connect ZORT x1271–1333 y348 · ของเรา x1266–1331 y347 ⇒ ขวา 3 ลง 1 · px 10→9 */}
                           {!(Array.isArray(r.marketplaces) && r.marketplaces.length === 0) && <MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} />}
                           <button type="button" disabled title="เชื่อมสินค้ากับ Marketplace ต้องทำที่ ZORT — ระบบเรายังเขียนเข้า ZORT ไม่ได้"
-                            className="shrink-0 h-[28px] px-[10px] font-['Kanit',sans-serif] text-[12px] font-medium text-[#3e3e3e] bg-white border border-[#adb5bd] rounded-full cursor-not-allowed">Connect</button>
+                            className="shrink-0 h-[28px] px-[9px] font-['Kanit',sans-serif] text-[12px] font-medium text-[#3e3e3e] bg-white border border-[#adb5bd] rounded-full cursor-not-allowed">Connect</button>
                         </span>
                       ) : <MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} />}
                     </td>
