@@ -117,8 +117,13 @@ function เนื้อ() {
     return (
       <div className="pt-[22px] pl-[24px] pr-[39px] pb-[33px]">{/* ท้าย 33: ปุ่มบันทึก→Copyright ห่างเท่า ZORT (วัด 20 ธ.ค. dev: Copyright เรา 2344 ZORT 2350 · หน้าสั้นกว่า 7) */}
         <div className="flex flex-wrap items-center gap-x-4 min-h-[36px]">
-          <Link href={`/settings/connections/detail?group=${encodeURIComponent(กลุ่ม)}&name=${encodeURIComponent(ชื่อ)}`} className="text-[16px] font-semibold text-[#3e3e3e] hover:underline">‹ {แพลต}</Link>
-          <p className="text-[12px] text-amber-800">⚠️ {เหตุ} — ตัวเลือกทั้งหน้าจึงไม่ติ๊ก (ไม่รู้ ≠ ไม่ได้ตั้ง) · แก้ที่ ZORT</p>
+          <Link href={`/settings/connections/detail?group=${encodeURIComponent(กลุ่ม)}&name=${encodeURIComponent(ชื่อ)}`} className="text-[16px] font-semibold text-[#3e3e3e] hover:underline">{ชื่อ === 'TikTok Shop'
+            ? <span aria-label="TikTok Shop" className="ml-[9px] flex items-center whitespace-nowrap text-black">{/* 29 ธ.ค. c12 z20_ie: ป้ายแพลตฟอร์มวาดเองแบบหน้า 80 (ZORT x239–341 y88–104) · ยังเป็นลิงก์กลับหน้ารายละเอียด */}
+                <svg width="14" height="17" viewBox="0 0 14 17" aria-hidden="true" className="relative -top-[1px]"><path d="M8 0h3c.2 2 1.4 3.3 3 3.5v3c-1.2 0-2.2-.4-3-1v6.3A5 5 0 1 1 5.5 7v3.1A2 2 0 1 0 8 12z" fill="#111" /></svg>
+                <span className="relative top-[1px] ml-[3px] leading-[20px] font-bold tracking-[-0.4px]">TikTok</span><span className="relative top-[1px] ml-[4px] leading-[20px] font-normal">Shop</span>
+              </span>
+            : <>‹ {แพลต}</>}</Link>
+          <p className="text-[12px] text-amber-800" title={เหตุ}>⚠️ ค่าอยู่ที่ ZORT — ตัวเลือกไม่ติ๊ก (ไม่รู้ ≠ ไม่ได้ตั้ง)</p>{/* 29 ธ.ค. c12: ย่อแบบหน้า 80/82 · ข้อความเต็มใน title */}
         </div>
         {/* ตรวจ 07:06 P3: คำเตือนไม่พบ/อ่านไม่ได้อยู่บนสุด (หน้ายาวเกือบ 2,500px ใต้ปุ่มบันทึกไม่มีใครเห็น) */}
         {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
@@ -127,7 +132,12 @@ function เนื้อ() {
         {/* 20 ธ.ค. พิกัดภาพ ZORT 20261206/ie.png ↔ ของจริง obot/live/ie.png: แถบชื่อ ZORT 129–175 (เรา 127) · หมายเหตุ ZORT 196–249 สูง 53 (เรา 195–251 สูง 56) · หัวข้อคงที่ */}
         <p className="mt-[21px] rounded-[6px] bg-[#fff4e5] px-[20px] pt-[15px] pb-[14px] leading-[24px] text-[16px] text-[#ff8181]">{/* t5 21 ธ.ค.: ข้อความคงที่ของ ZORT z20_ie (กฎจับคู่ SKU ไม่ใช่ค่าที่ตั้ง) · เจ้าอื่นยังไม่มีภาพ ⇒ — */}{ชื่อ === 'TikTok Shop' ? '*SKU ของสินค้าที่ Tiktok Shop ต้องเหมือนรหัสสินค้าใน ZORT' : 'หมายเหตุ : —'}</p>
         <p className="mt-[21px] font-['Kanit',sans-serif] text-[30px] leading-[30px] font-medium text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
-        <div className="relative mt-[28px] bg-white rounded-[6px] px-[31px] pt-[21px] pb-[22px] min-h-[363px]">{/* ช่องภาพประกอบด้านขวาแบบ ZORT (400×250 ฟ้าอ่อน · ไม่ใช้ภาพของ ZORT) */}<div aria-hidden className="hidden xl:block absolute left-[598px] top-[21px] w-[400px] h-[250px] bg-[#ebf6ff]" />{หัวการ์ด('รายการสินค้าอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดสินค้า, 'p')}</div></div>
+        <div className="relative mt-[28px] bg-white rounded-[6px] px-[31px] pt-[21px] pb-[22px] min-h-[363px]">{/* ช่องภาพประกอบด้านขวาแบบ ZORT (400×250 ฟ้าอ่อน · ภาพวาดเอง ไม่ใช้ไฟล์ภาพของ ZORT) */}<div aria-hidden className="hidden xl:block absolute left-[598px] top-[21px] w-[400px] h-[250px] bg-[#ebf6ff]">{/* 29 ธ.ค. c12 z20_ie: ภาพประกอบวาดเอง (ส่งข้อมูลจาก ZORT ไปร้านค้า) ตามตำแหน่ง/สีที่วัดจากภาพ · วงกลม x994–1062 · แฟ้มซ้าย 894–993 · แฟ้มขวา 1060–1160 · เส้นฐาน y552–555 */}
+          <svg width="400" height="250" viewBox="0 0 400 250"><circle cx="199.5" cy="72.5" r="35" fill="#d0daff" /><path d="M184 57h27l6 6v27h-33z" fill="#4165ed" /><rect x="190" y="74" width="9" height="9" fill="#fff" /><rect x="192" y="76" width="5" height="5" fill="#4165ed" />
+            <path d="M72 140l3-6h40l3 3h42l2 3z" fill="#4165ed" /><path d="M66 138h99l-2 64H68z" fill="#224289" /><g fill="#fff"><path d="M79 163h13l-6 9h6l-11 12 4-9h-6z" /><text x="100" y="183" fontSize="20" fontFamily="Kanit, sans-serif" letterSpacing="1">ZORT</text></g>
+            <path d="M236 139l3-6h40l3 3h43l2 3z" fill="#4165ed" /><rect x="232.5" y="138.5" width="99" height="64" fill="#f1f3f5" stroke="#4165ed" /><circle cx="282" cy="173" r="17" fill="#004cbc" /><ellipse cx="282" cy="173" rx="7" ry="17" fill="none" stroke="#2fb4ff" strokeWidth="1.5" /><rect x="266" y="167" width="32" height="12" rx="6" fill="#fff" /><text x="282" y="177" textAnchor="middle" fontSize="9" fontWeight="700" fill="#004cbc">www</text>
+            <path d="M185 135c9-8 20-10 30-8" fill="none" stroke="#ffd0c9" strokeWidth="3" strokeLinecap="round" /><path d="M212 122l8 5-8 6z" fill="#ffd0c9" /><rect x="38" y="204" width="324" height="4" fill="#ffd0c9" /></svg>
+        </div>{หัวการ์ด('รายการสินค้าอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดสินค้า, 'p')}</div></div>
         <div className="mt-[20px] bg-white rounded-[6px] px-[31px] pt-[22px] pb-[34px] min-h-[1441px]">{หัวการ์ด('รายการขายอัตโนมัติ')}<div className="pl-[31px]">{วาด(การ์ดขาย, 's')}</div></div>
         <div className="mt-[20px] bg-white rounded-[6px] h-[41px]" />
         <button type="button" disabled title={เหตุ} className="mt-[20px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
