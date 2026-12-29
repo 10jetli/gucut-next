@@ -428,20 +428,20 @@ function Inner() {
                 </div>
                 <table className="w-full text-[14px] text-[#3e3e3e]">
                   <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#3e3e3e] text-left [&>th]:font-['Kanit',sans-serif] [&>th]:font-normal [&>th]:text-[14px]">{/* 18 ธ.ค. ถ่ายคู่ cid=81507707: หัวคอลัมน์ ZORT Kanit 14/400 #3e3e3e · # Lato 12 เทา (เดิมฟ้าหนา) */}
-                    <th className="pl-5 w-[39px] !font-['Lato',sans-serif] !text-[12px] text-[#868e96]">#</th><th className="px-3">ประเภท</th><th className="px-3">รายการ</th>
-                    <th className="px-3">วันที่</th><th className="px-3 text-right">มูลค่า</th><th className="px-3 text-center">สถานะ</th><th className="px-3 pr-5 text-center">การชำระเงิน</th>{/* 29 ธ.ค. z70: ZORT ตารางกว้างตามเนื้อหา (18 ธ.ค. ประเภท 136 · 29 ธ.ค. 112) ⇒ ไม่ตรึงความกว้าง · ช่องใน 12 แบบ ZORT */}
+                    <th className="pl-[17px] pr-3 w-[37px] !font-['Lato',sans-serif] !text-[12px] text-[#868e96]">#</th><th className="px-3">ประเภท</th><th className="px-3">รายการ</th>
+                    <th className="px-3">วันที่</th><th className="px-3 text-right">มูลค่า</th><th className="px-3 text-center">สถานะ</th><th className="px-3 text-center">การชำระเงิน</th>{/* 29 ธ.ค. z70: ZORT ตารางกว้างตามเนื้อหา (18 ธ.ค. ประเภท 136 · 29 ธ.ค. 112) ⇒ ไม่ตรึงความกว้าง · ช่องใน 12 แบบ ZORT · รอบ 3: ช่อง # กว้าง 37 ซ้าย 17 · ช่องท้ายซ้ายขวาเท่ากัน (ZORT การชำระเงินกลางช่อง) */}
                   </tr></thead>
                   <tbody>
                     {แถว.length === 0 && <tr><td colSpan={7} className="py-6 text-center text-[12.5px] text-gray-500">{masked ? 'ดูประวัติไม่ได้เพราะชื่อถูกปิดบัง' : o?.count === 0 && d?.purchases?.count === 0 ? 'ยังไม่มีรายการที่จับคู่กับผู้ติดต่อนี้' : 'ยังอ่านรายการไม่ครบ — ไม่ได้แปลว่าไม่มีรายการ'}</td></tr>}{/* ผู้ตรวจ 1938 #2: ไม่รู้ ≠ ไม่มี */}
                     {แถว.map((r, i) => (
                       <tr key={`${r.ชนิด}-${r.เลข ?? i}`} className="h-[38px] even:bg-[#f8f9fa]">{/* 9 ธ.ค. ภาพคู่ 12:02: แถว ZORT 38 (ของเรา 44) */}
-                        <td className="pl-5 text-[12px]">{i + 1}</td>
+                        <td className="pl-[17px] pr-3 text-[12px]">{i + 1}</td>
                         <td className="px-3">{r.ชนิด}</td>
                         <td className="px-3">{r.ลิงก์ ? <Link href={r.ลิงก์} className="text-[#337ab7] hover:underline">{r.เลข}</Link> : (r.เลข ?? '—')}</td>
                         <td className="px-3 whitespace-nowrap" title={r.วัน ?? undefined}>{r.วัน ? (วันไทยของ(r.วัน) === วันไทยของ(new Date().toISOString()) ? 'วันนี้' : วันไทยของ(r.วัน) === วันไทยของ(new Date(Date.now() - 864e5).toISOString()) ? 'เมื่อวานนี้' : thaiDate(r.วัน)) : '—'}</td>{/* 18 ธ.ค. ภาพ ZORT cid=81507707: ใบของเมื่อวานขึ้น 'เมื่อวานนี้' */}{/* 9 ธ.ค. ภาพคู่ 12:02: ZORT ขึ้น 'วันนี้' แทนวันที่ของวันนี้ (เทียบวันไทย UTC+7) */}
                         <td className="px-3 text-right tabular-nums">{baht(r.มูลค่า)}</td>
                         <td className="px-3 text-center">{ป้าย(r.สถานะ, r.สถานะ === 'สำเร็จ')}</td>
-                        <td className="px-3 pr-5 text-center">{ป้าย(r.จ่าย, r.จ่าย === 'ชำระครบ')}</td>
+                        <td className="px-3 text-center">{ป้าย(r.จ่าย, r.จ่าย === 'ชำระครบ')}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -800,9 +800,9 @@ function Inner() {
         </div>
         {/* โหมดเหมือน ZORT: กล่องพับที่ย้ายลงมาจากใต้การ์ดเงิน (เนื้อเดิมครบ ไม่ลบ) */}
         {เหมือนZORT && (
-          <div className="mt-4 -mb-[31px] relative">{/* 29 ธ.ค. zc1b/z70: กล่องพับวางในช่องว่างเหนือ Copyright (ZORT ไม่มีกล่องนี้) ⇒ ท้ายจอตรง ZORT */}
+          <div className="mt-4 -mb-[3px] relative">{/* 29 ธ.ค. zc1b/z70: กล่องพับวางในช่องว่างเหนือ Copyright (ZORT ไม่มีกล่องนี้) ⇒ ท้ายจอตรง ZORT */}
               <กล่องจับคู่ note={d?.matchNote} />
-              <ZortLookFold tone="gray" สรุป={<>กติกาการนับยอดเดือนนี้/ปีนี้ · ทำไมยอดค้างชำระยังคิดไม่ได้</>}>
+              <ZortLookFold tone="gray" ซ่อนได้ /* 29 ธ.ค. z70 รอบ 3: หมายเหตุกติกาล้วน (ไม่ใช่คำเตือน) ⇒ หลังปุ่ม ⓘ ลอยแบบแถว 88 · ยังกางอ่านได้ครบ · คำเตือนจับคู่ยังโชว์ */ สรุป={<>กติกาการนับยอดเดือนนี้/ปีนี้ · ทำไมยอดค้างชำระยังคิดไม่ได้</>}>
                 <p className="mb-3 text-[11.5px] text-gray-500">
                   {d?.money?.scope ? <>กติกาของสองการ์ดแรก: {d.money.scope} · </> : null}
                   ยอดค้างชำระ: {d?.money?.outstandingWhy ?? 'ยังไม่รู้ว่า ZORT เอาเลขนี้มาจากไหน — ไม่ใช่ผลรวมใบที่ยังไม่ชำระ'}
