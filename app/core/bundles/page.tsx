@@ -487,7 +487,7 @@ export default function CoreBundlesPage() {
                   {/* ☑️ ZORT มีช่องติ๊กหลัง # (คำสั่งชุดของ ZORT เขียนกลับ ⇒ เราคัดลอกรหัสที่เลือกได้อย่างเดียว) */}
                   {/* 📏 แถว 32 (ภาพ ZORT r2112/z32): ช่องติ๊ก 13 แล้วรหัสเริ่ม x275 · ของเราเป้ากด min-w 22 ดันรหัสไป x284 ⇒ ปลด min-w เฉพาะจอนี้ (แบบ /core/files · เป้ากดยังสูง 22)
                       แล้วคืน 9px ให้คอลัมน์รหัส 125→133 ให้ชื่อชุดยังเริ่ม x409 ตัดบรรทัดเท่าเดิม */}
-                  {เหมือนZORT && <th className={`${TH_CHECK} [&_*]:!min-w-0`} style={กว้างช่องติ๊ก(13)}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
+                  {เหมือนZORT && <th className={`${TH_CHECK} [&_*]:!min-w-0 !align-bottom`} style={กว้างช่องติ๊ก(13)}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
                   <th className={TH} style={zw(133)}><SortHead label="รหัส" field="sku" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569) · ขอฝั่งท่อไว้แล้ว" /></th>
                   <th className={TH} style={zw(137)}><SortHead label="สินค้าเป็นชุด" field="name" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569) · ขอฝั่งท่อไว้แล้ว" /></th>
                   <th className={THR} style={zw(123)}>ราคาสินค้ารวม</th>
@@ -586,7 +586,7 @@ export default function CoreBundlesPage() {
                            เดิมใส่ whitespace-nowrap กันตัด 4 บรรทัด ⇒ คอลัมน์สถานะกว้างขึ้น บีบชื่อชุดเป็น 6 บรรทัด แถวสูงเกิน ZORT (20.9 → 29.4)
                            ⇒ กว้างคงที่ 80 ให้ตัด 2 บรรทัดเท่า ZORT */
                         /* 🔄 ภาพ ZORT 29 พ.ย. 2569: ป้ายบรรทัดเดียวแล้ว */
-                        ? <span className="inline-block whitespace-nowrap rounded-[24px] px-2.5 py-[3px] text-[12px] leading-[16px]"
+                        ? <span className="inline-block whitespace-nowrap rounded-[24px] px-2.5 py-[3px] text-[12px] leading-[16px] font-['Kanit',sans-serif] relative top-[1px]"
                             style={r.active === false ? { color: '#6b7280', background: '#f3f4f6' } : { color: 'rgb(31,144,112)', background: 'rgb(206,255,241)' }}>
                             {r.active === false ? 'ปิดการใช้งาน' : 'เปิดการใช้งาน'}
                           </span>
