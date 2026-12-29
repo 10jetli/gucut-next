@@ -144,9 +144,8 @@ function เนื้อ() {
           <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">ตั้งค่า {ป้ายชื่อ}</h1>
           {/* 11 ธ.ค.: ZORT วางป้าย LINE Official Account ข้างหัว (ภาพ iem.png x108 y57) · คำเตือนย้ายไปอยู่ในการ์ดตรงช่องที่ไม่รู้ค่า */}
           {/line/i.test(ชื่อ) && (
-            <span className="relative top-[3px] inline-flex items-center gap-[8px] ml-[4px]" aria-label="LINE Official Account">{/* 27 ธ.ค. t5: โล่วาดเองแบบหน้า 82 ตามภาพ epm_z (x435 y116 สูง 30) */}
-              <svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M13 0C20 0 26 1.5 26 3.5V17C26 23.5 19.5 27.5 13 30 6.5 27.5 0 23.5 0 17V3.5C0 1.5 6 0 13 0Z" fill="#23af14" /><path d="M9 7h3.5v10H18v3H9z" fill="#fff" /></svg>
-              <span className="text-[9px] leading-[9px] font-bold text-[#23af14]">LINE<br />Official<br />Account</span>
+            <span className="relative top-[3px] inline-flex items-center ml-[4px]" aria-label="LINE Official Account">{/* 27 ธ.ค. t5: โล่วาดเองแบบหน้า 82 ตามภาพ epm_z (x435 y116 สูง 30) · 📏 29 ธ.ค. t3: รวมโล่+ตัวอักษรเป็นภาพเดียว 68×30 แบบ ZORT ที่เป็นรูปเดียว (z2812c/z86 x435–502 y116–145) */}
+              <svg width="68" height="30" viewBox="0 0 68 30" aria-hidden="true"><path d="M13 0C20 0 26 1.5 26 3.5V17C26 23.5 19.5 27.5 13 30 6.5 27.5 0 23.5 0 17V3.5C0 1.5 6 0 13 0Z" fill="#23af14" /><path d="M9 7h3.5v10H18v3H9z" fill="#fff" /><g fill="#23af14" fontSize="9" fontWeight="700"><text x="34" y="9">LINE</text><text x="34" y="18">Official</text><text x="34" y="27">Account</text></g></svg>
             </span>
           )}
         </div>
