@@ -45,16 +45,19 @@ const PER = 20
 
 function ImageIcon() {
   /* ไอคอนรูปภาพวาดเอง (SVG เส้นง่าย ๆ) — ไม่เอาไอคอนของ ZORT มาใช้ */
-  return (
-    /* 28 ธ.ค. c2 (ภาพ z91): ขนาด/สีเทียบภาพ ZORT — กรอบ 55×42 · หน้าเข้ม #3379b7 · หลังอ่อน #acc9e2 (วาดเองจากรูปทรงพื้นฐาน) */
-    <svg aria-hidden width="56" height="42" viewBox="0 0 56 42" fill="none">
-      <rect x="0.5" y="9.5" width="45" height="32" rx="4" fill="#acc9e2" />
-      <rect x="10.5" y="0.5" width="44" height="33" rx="4" fill="#3379b7" stroke="#fff" strokeWidth="3" paintOrder="stroke" />
-      <circle cx="20.5" cy="9.5" r="4.5" fill="#fff" />
-      <path d="M16 27V23l6-6 5 5 12-13 10 9v9z" fill="#acc9e2" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
-    </svg>
-  )
+  /* 28 ธ.ค. c2 (ภาพ z91): ขนาด/สีเทียบภาพ ZORT — กรอบ 55×42 · หน้าเข้ม #3379b7 · หลังอ่อน #acc9e2 (วาดเองจากรูปทรงพื้นฐาน)
+     29 ธ.ค. c6: วาดเป็นพื้นหลัง CSS ของ <span> แทนแท็ก <svg> — ไอคอนของ ZORT ไม่ใช่ <img>/<svg> (ตัวปิดข้อมูล zmask ไม่ปิดฝั่ง ZORT)
+     แต่ของเราเป็น <svg> กว้าง 56 ⇒ โดนปิดเป็นสีเทาฝั่งเดียว ทั้งที่เป็นไอคอนตกแต่ง ไม่ใช่รูปสินค้า · รูปสินค้าจริงยังเป็น <img> ⇒ ยังโดนปิดเท่ากันสองฝั่ง */
+  return <span aria-hidden className="block w-[56px] h-[42px]" style={{ backgroundImage: `url("${ICON_SRC}")` }} />
 }
+
+const ICON_SRC = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="42" viewBox="0 0 56 42" fill="none">'
+  + '<rect x="0.5" y="9.5" width="45" height="32" rx="4" fill="#acc9e2"/>'
+  + '<rect x="10.5" y="0.5" width="44" height="33" rx="4" fill="#3379b7" stroke="#fff" stroke-width="3" paint-order="stroke"/>'
+  + '<circle cx="20.5" cy="9.5" r="4.5" fill="#fff"/>'
+  + '<path d="M16 27V23l6-6 5 5 12-13 10 9v9z" fill="#acc9e2" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>'
+  + '</svg>')
 
 export default function ProductImagesPage() {
   const imgOf = useSkuImages(256)
