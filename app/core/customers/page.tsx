@@ -597,8 +597,8 @@ export default function CoreContactsPage() {
                       <td className={เหมือนZORT ? `${TD} whitespace-nowrap font-['Lato','Boon',sans-serif]` : `${TD} whitespace-nowrap font-mono text-[12.5px]`}>{r.taxId || DASH}</td>
                       <td className={`${TD} whitespace-nowrap ${เหมือนZORT ? "font-['Lato','Boon',sans-serif]" : ''}`}>{r.phone || DASH}</td>
                       <td className={เหมือนZORT ? `${TD} break-all` : `${TD} max-w-[220px] truncate`}>{r.email || DASH}</td>
-                      <td className={`${TD} text-right`}>{/* ZORT /Contact/list: ⋮ ชิดขวา (จอซื้อ/โอนชิดซ้าย) */}
-                        <RowMenu
+                      <td className={`${TD} text-right ${เหมือนZORT ? '[&_button>span]:left-[-6px]' : ''}`}>{/* ZORT /Contact/list: ⋮ ชิดขวา (จอซื้อ/โอนชิดซ้าย) · 30 ธ.ค. zc1j/z37: ⋮ ZORT จุดแนวตั้งโต ~3px ห่าง 4 กลาง x1376 (ของเราเดิมจุดเล็กกลาง x1375–1384) ⇒ จุดหนา แบบ /core/transfers เลื่อนซ้าย 6 */}
+                        <RowMenu จุดหนา
                           items={[
                             /* ลำดับตาม ZORT (⋮ ผู้ติดต่อ: ปักหมุด · ดูภาพรวม · ซื้อเข้า · ขายออก ·
                                แก้ไข · Tag · ลบ) — ของเราใส่เฉพาะที่กดแล้วได้ผลจริง
