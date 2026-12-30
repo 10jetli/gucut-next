@@ -95,6 +95,9 @@ export default function AppShell({ children, role }: AppShellProps) {
   useEffect(() => { setDrawerOpen(false) }, [pathname])
 
   useEffect(() => {
+    /* 📐 แถว 15 (คุณ1-ZORT ตัดสิน 30 ธ.ค. 23:xx · ภาพ z15): หน้าแรก "/" ของ ZORT (/Dashboard/Main) เมนูพับทุกหมวด ไม่กาง รายงาน
+       ⇒ เฉพาะหน้า "/" + โหมด ZORT ไม่กางกลุ่มอัตโนมัติ (กดกางเองได้เหมือนเดิม) · หน้าอื่นทุกหน้ากางกลุ่มของหน้าตามเดิม · ไม่เปลี่ยนรายการ/ลำดับ/ข้อความเมนู */
+    if (เหมือนZORT && pathname === '/') return
     for (const item of navItems) {
       /* 🔴 ใช้ isActive (เลือกลิงก์ที่เจาะจงที่สุด) ไม่ใช่จับคำนำหน้า — ของเดิมทำให้กลุ่ม JET (มี /core "โครงการแก่น")
          กางพร้อมกลุ่มจริงทุกจอใต้ /core · เห็นชัดตอนเปิดโหมดพับ (วัด preview 18 ต.ค. 2569: กาง 2 กลุ่มบน /core/sales) */
