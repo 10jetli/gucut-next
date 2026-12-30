@@ -1671,11 +1671,13 @@ export default function SalesReportPage() {
                 {/* 📄 แถวใต้ตารางแบบ ZORT: เลขหน้า (ซ้าย) + Download Excel (ขวา) — เฉพาะมุมสินค้า */}
                 {เหมือนZORT && tableBy === 'sku' && (report.topProducts?.length ?? 0) > 0 && (
                   <div className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-5 pt-[20px] pb-[24px]">{/* 29 ธ.ค. ภาพ z2812c/z16: เลขหน้าห่างท้ายตาราง 20 (y1592) · ใต้ปุ่มถึงท้ายการ์ด 24 */}
-                    <PageNav offset={สินค้าหน้า.offset} perPage={10}
+                    <div className="min-w-0">{/* 30 ธ.ค. ภาพ z2812c/z16: ZORT เลขหน้าแบบรายงาน 1 2 3 4 5 ... 26 27 ... 51 52 53 ไม่มีลูกศร */}
+                    <PageNav ผังZORT ผังรายงาน offset={สินค้าหน้า.offset} perPage={10}
                       rowsOnPage={(สินค้าหน้า.offset > 0 ? สินค้าหน้า.rows : report.topProducts)?.length ?? 0}
                       total={report.topTotal ?? null}
                       disabled={สินค้าหน้า.offset > 0 && สินค้าหน้า.rows === null}
                       onGo={(off) => { void ไปหน้าสินค้า(off) }} />
+                    </div>
                     <button
                       onClick={async () => {
                         setExportNote('กำลังขอข้อมูลครบทุกรหัส…')
