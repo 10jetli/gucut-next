@@ -165,6 +165,8 @@ export default function MarketplaceDashboardPage() {
 
   /* 🧺 โหมด ZORT: กล่องของค้างคลังย้ายเป็นปุ่ม 'ⓘ N' บนบรรทัดหัวจอ — เลขเห็นเสมอโดยไม่ต้องกด (CEO 01:31 ค) · กดแล้วเปิดกล่องเต็มเหมือนเดิม */
   const [ดูของค้าง, setดูของค้าง] = useState(false)
+  /** 30 ธ.ค. (คุณ1-ZORT อนุมัติ · แบบแถว 32): โหมด ZORT การ์ดที่เช็คไม่ได้ — กด ⓘ กางเหตุเต็มลอยใต้การ์ด (ไม่ดันความสูง) */
+  const [เปิดเหตุ, setเปิดเหตุ] = useState<string | null>(null)
   return (
     <div className="p-4 md:p-6 space-y-4 md:space-y-5">
       <PageHead
@@ -246,7 +248,19 @@ export default function MarketplaceDashboardPage() {
                   {carried(p.id) && <div className="absolute left-5 right-5 bottom-[3px] [&>p]:!mt-0 [&>p]:truncate [&>p]:leading-[16px]">{ป้ายยก(p.id)}</div>}{/* ป้ายใช้ค่าเก่า: บรรทัดเดียวชิดล่างเหมือนเหตุข้างล่าง (การ์ดคงสูง 150) */}
                   {/* 29 ธ.ค. ภาพ ZORT z43: การ์ดสูง 150 เท่ากันทุกใบ · ข้อความเหตุ 2 บรรทัดเคยดันการ์ด Lazada เป็น 178 ⇒ Copyright เลื่อนลง 28 (ก้อน 2.07/1.95/1.07)
                       ⇒ เหตุยังเห็นบนจอเสมอ แต่เป็นบรรทัดเดียวชิดขอบล่างการ์ด (ในช่องใน 20) · ข้อความเต็มชี้ดูได้ (title) — ไม่ซ่อน ไม่ลบ */}
-                  {!hasNumber && <p className="absolute left-5 right-5 bottom-[3px] text-[11.5px] leading-[16px] text-amber-700 truncate" title={ok ? undefined : (เหมือนZORT ? `ยังเช็คเจ้านี้ไม่ได้${whyRaw(p.id) ? ` — ${whyRaw(p.id)}` : ''}` : whyRaw(p.id) || undefined)}>{ok ? 'เชื่อมแล้ว แต่ท่อยังไม่ส่งตัวเลขรวมของเจ้านี้มา' : เหมือนZORT ? '⚠️ ยังเช็คเจ้านี้ไม่ได้' : `ยังเช็คเจ้านี้ไม่ได้${why(p.id) ? ` — ${why(p.id)}` : ''}`}</p>}{/* 29 ธ.ค. ส้มอนุมัติ: โหมด ZORT ย่อเหลือป้ายเตือนสั้น (ยังเห็นบนจอเสมอ) เหตุเต็มอยู่ใน title · ปิดโหมด = ข้อความเต็มเดิม */}
+                  {!hasNumber && !ok && (
+                    /* 30 ธ.ค. (คุณ1-ZORT อนุมัติ แบบแถว 32 /Bundle/list 7ee13248): บรรทัดเดียว '⚠️ ยังเช็คไม่ได้ ⓘ' ยังเห็นบนจอเสมอ (การ์ดนี้คือเจ้านั้นอยู่แล้ว)
+                       · ชี้ดูข้อความเต็มได้ (title) · กด ⓘ กางเหตุเต็มจากระบบลอยใต้การ์ด ไม่แต่งเพิ่ม ไม่ตัดทิ้ง */
+                    <div className="absolute left-5 right-5 bottom-[3px]">
+                      <p className="text-[11.5px] leading-[16px] text-amber-700 truncate" title={`ยังเช็คเจ้านี้ไม่ได้${whyRaw(p.id) ? ` — ${whyRaw(p.id)}` : ''}`}>⚠️ ยังเช็คไม่ได้ <button type="button" onClick={() => setเปิดเหตุ((v) => (v === p.id ? null : p.id))} aria-expanded={เปิดเหตุ === p.id} aria-label="ดูเหตุที่ยังเช็คไม่ได้" className="text-amber-700 hover:underline">ⓘ</button></p>
+                      {เปิดเหตุ === p.id && (
+                        <div role="note" className="absolute left-0 right-0 top-full mt-[6px] z-20 rounded-[4px] border border-amber-200 bg-white p-2 text-[12px] leading-[18px] text-amber-800 shadow">
+                          ยังเช็คเจ้านี้ไม่ได้{why(p.id) ? <> — {why(p.id)}</> : null}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {!hasNumber && ok && <p className="absolute left-5 right-5 bottom-[3px] text-[11.5px] leading-[16px] text-amber-700 truncate">เชื่อมแล้ว แต่ท่อยังไม่ส่งตัวเลขรวมของเจ้านี้มา</p>}{/* 29 ธ.ค. ส้มอนุมัติ: โหมด ZORT ย่อเหลือป้ายเตือนสั้น (ยังเห็นบนจอเสมอ) เหตุเต็มอยู่ใน title · ปิดโหมด = ข้อความเต็มเดิม */}
                 </div>
               )
               return (
