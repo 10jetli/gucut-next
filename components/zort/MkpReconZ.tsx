@@ -77,8 +77,9 @@ export default function MkpReconZ() {
     : 'ยังไม่มีรอบบัญชีของ Lazada ในกระจก (ย้อนสองสัปดาห์)'
   const หัวการ์ด = (ชื่อการ์ด: string, รอง?: string) => (
     /* 18 ธ.ค. วัดหน้า ZORT ที่โหลดครบ: หัว→หัวตาราง การ์ดโอนเงิน 76 · การ์ดค่าส่ง 55 */
+    /* 30 ธ.ค. c10 ภาพ z73-c1: หัวการ์ดโอนเงิน ZORT 845→939 = 94 ของเรา 96 ⇒ pb 22→20 */
     /* 29 ธ.ค. c10 ภาพ z2912/z73: การ์ดโอนเงิน หัวสูง 94 กล่องรอบบัญชีชิดล่างแนวบรรทัดรอง (y879–919) โลโก้อยู่แนวบรรทัดชื่อ · การ์ดค่าส่ง หัวสูง 80 (บน/ล่าง 20) */
-    <div className={`flex flex-wrap gap-3 px-5 ${รอง !== undefined ? 'items-end pt-[17px] pb-[22px]' : 'items-center pt-[20px] pb-[20px]'}`}>
+    <div className={`flex flex-wrap gap-3 px-5 ${รอง !== undefined ? 'items-end pt-[17px] pb-[20px]' : 'items-center pt-[20px] pb-[20px]'}`}>
       <div className={`mr-auto flex gap-2 ${รอง !== undefined ? 'items-start' : 'items-center'}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={ร้านนี้.logo} alt="" className={`w-[30px] h-[30px] rounded-full object-contain ${รอง !== undefined ? 'mt-[3px]' : ''}`} />

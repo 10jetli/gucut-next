@@ -257,7 +257,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             </svg>
           )}
           {/* ภาพ REA 1 ธ.ค.: ใต้กราฟ ซ้าย = ไอคอนชนิดกราฟ · ขวา = กลุ่มปุ่มช่วงเวลา · ท่อส่งยอดเป็นรายเดือนเท่านั้น ⇒ เดือนใช้ได้ ที่เหลือปิดพร้อมเหตุ */}
-          <div className={`flex items-center justify-between mt-[13px] xl:-mr-[9px]`}>{/* 29 ธ.ค. z2912: กราฟสูงขึ้น 9 ⇒ 23→13 (แถวปุ่มขึ้น 1 ตาม ZORT) */}{/* 7 ธ.ค. 01:2x ภาพคู่ BranchReport: การ์ดกราฟสูงเกิน 6 ⇒ 30→24 */}{/* 6 ธ.ค.: svg สูงขึ้น 8 (ช่วงเวลา) ⇒ mt 28→21 · 5 ธ.ค. วัดภาพ REA คลัง: หัวการ์ด→ป้ายเส้น 63 · ป้ายแกนเวลา→แถวปุ่ม 66 · การ์ด 280–705 (สูง 425) */}
+          <div className={`flex items-center justify-between mt-[12px]`}>{/* 30 ธ.ค. c10 ภาพ z73-c1/z72/z74: กลุ่มปุ่มช่วงเวลา ZORT x617–777 y656–685 ขอบ #ccc (ของเรา 626–786 y657 สูง 29) ⇒ เลิก -mr-9 · สูง 30 · mt 13→12 */}{/* 29 ธ.ค. z2912: กราฟสูงขึ้น 9 ⇒ 23→13 (แถวปุ่มขึ้น 1 ตาม ZORT) */}{/* 7 ธ.ค. 01:2x ภาพคู่ BranchReport: การ์ดกราฟสูงเกิน 6 ⇒ 30→24 */}{/* 6 ธ.ค.: svg สูงขึ้น 8 (ช่วงเวลา) ⇒ mt 28→21 · 5 ธ.ค. วัดภาพ REA คลัง: หัวการ์ด→ป้ายเส้น 63 · ป้ายแกนเวลา→แถวปุ่ม 66 · การ์ด 280–705 (สูง 425) */}
             <div className="flex items-center gap-1">
               <span className="w-7 h-7 grid place-items-center" title="กราฟเส้น"><ไอคอนZ k="↗" size={20} color="#4165ed" /></span>
               <span className="w-7 h-7 grid place-items-center opacity-40 cursor-not-allowed" title="กราฟแท่ง — ยังไม่มีในแท็บนี้"><ไอคอนZ k="▥" size={20} color="#4165ed" /></span>
@@ -265,7 +265,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             <div className="flex">
               {['วัน', 'เดือน', 'ไตรมาส', 'ปี'].map((t) => (
                 <button key={t} type="button" disabled={t !== 'เดือน'} title={t === 'เดือน' ? undefined : `ท่อส่งยอดแยก${แกน === 'warehouse' ? 'คลัง' : 'ช่องทาง'}เป็นรายเดือนเท่านั้น`}
-                  className={`font-['Boon',sans-serif] text-[12px] px-[10px] h-[29px] bg-white border border-[#ced4da] -ml-px first:ml-0 first:rounded-l last:rounded-r text-[#3e3e3e] disabled:cursor-not-allowed ${t === 'เดือน' ? 'underline' : ''}`}>{t}</button>
+                  className={`font-['Boon',sans-serif] text-[12px] px-[10px] h-[30px] bg-white border border-[#ccc] -ml-px first:ml-0 first:rounded-l last:rounded-r text-[#3e3e3e] disabled:cursor-not-allowed ${t === 'เดือน' ? 'underline' : ''}`}>{t}</button>
               ))}
             </div>
           </div>
@@ -276,7 +276,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
                 จำนวนรายการ = ขาย − รับคืน (ZORT 1,845 − 90 = 1,755) · ไม่รู้รับคืน ⇒ ขีด ไม่ใช่ 0 · แถวเฉพาะกลุ่มที่มีรายการ */}
           <div className={`-mx-5 ${กรอง ? 'mt-[5px]' : 'mt-[7px]'} overflow-x-auto`}>{/* 29 ธ.ค. z72/z74: หัวการ์ด (วงเล็ก) ขึ้น 2 · แถบหัวตารางคง y336 */}{/* 19 ธ.ค. ภาพคู่ปล่อย POST brr/scr/mkp: หัวตาราง ZORT y336 เรา 338 ⇒ ขึ้น 2 */}
             <table className={`w-full text-[14px] text-[#3e3e3e] font-['Boon',sans-serif] ${กรอง ? 'table-fixed' : ''}`}>{/* 29 ธ.ค. ภาพ r2112: คลัง/ช่องทาง ZORT กว้างคอลัมน์ตามเนื้อหา หัวตัดบรรทัดเอง (คลังบรรทัดเดียว · ช่องทาง จำนวน/รายการ) ⇒ ตารางปกติ ไม่ล็อกคอลัมน์ · Marketplace คงเดิม */}{/* ZORT จัดความกว้างคอลัมน์ตามเนื้อหา (แต่ละแท็บไม่เท่ากัน) ⇒ ใช้ตารางปกติ */}
-              {กรอง ? <colgroup><col style={{ width: '16.4%' }} /><col style={{ width: '18.9%' }} /><col style={{ width: '21.2%' }} /><col style={{ width: '26.7%' }} /><col /></colgroup> : null}{/* 19 ธ.ค. ภาพคู่ปล่อย POST: ขอบขวาข้อความหัว ช่องทาง 1078/1185/1297/1401 · Marketplace 1058/1170/1297/1401 (ตาราง 836–1409) ⇒ แยก colgroup Marketplace · แท็บ Marketplace ของ ZORT ไม่มีโลโก้หน้าชื่อ */}{/* ภาพ ZORT 7 ธ.ค. (การ์ดกว้าง 589 ที่จอ 1440): ช่องทาง 155/103/107/112 · คลัง 137/103/113/124 px ⇒ เป็น % ให้จอแคบ (1280) ไม่ล้น (ผู้ตรวจ 1509) */}
+              {กรอง ? <colgroup>{/* 30 ธ.ค. c10 ภาพ z73-c1: ZORT ชื่อ Shopee-gucut บรรทัดเดียว (836–922) เราตัด gucu/t ⇒ คอลัมน์ชื่อ +0.8% ยืมจากคอลัมน์ 2 (ขอบขวาคอลัมน์ 2 คงที่) */}<col style={{ width: '17.2%' }} /><col style={{ width: '18.1%' }} /><col style={{ width: '21.2%' }} /><col style={{ width: '26.7%' }} /><col /></colgroup> : null}{/* 19 ธ.ค. ภาพคู่ปล่อย POST: ขอบขวาข้อความหัว ช่องทาง 1078/1185/1297/1401 · Marketplace 1058/1170/1297/1401 (ตาราง 836–1409) ⇒ แยก colgroup Marketplace · แท็บ Marketplace ของ ZORT ไม่มีโลโก้หน้าชื่อ */}{/* ภาพ ZORT 7 ธ.ค. (การ์ดกว้าง 589 ที่จอ 1440): ช่องทาง 155/103/107/112 · คลัง 137/103/113/124 px ⇒ เป็น % ให้จอแคบ (1280) ไม่ล้น (ผู้ตรวจ 1509) */}
               <thead className="bg-[#e8ecef] text-[15px] leading-[20px] [&_th]:pb-[14px]"><tr className="[&_th]:pt-[10px] align-bottom">{/* 29 ธ.ค. 21:xx ภาพ z73 ใหม่ (zmask-c1): หัว Marketplace เคยตรึงสูง 64 ⇒ ให้สูงตามบรรทัดจริงแบบช่องทาง/คลัง (ตัดสองบรรทัด = 64 เอง · บรรทัดเดียว = 44 แบบ ZORT) */}{/* ภาพ ZORT 8 ธ.ค. 09:01: หัวตาราง 15 หนา บรรทัด 20 ชิดล่าง */}
                 <th className={`pl-2 text-left font-semibold text-[#337ab7] ${กรอง ? 'text-[14px]' : ''}`}>{แกน === 'warehouse' ? 'คลัง/สาขา' : กรอง ? 'Marketplace' : 'ช่องทางการขาย'}</th>
                 <th className={`text-right font-semibold ${กรอง ? 'pl-[24px] pr-2' : แกน !== 'warehouse' ? 'px-2 !pl-[12px]' : 'px-2'}`}>จำนวนรายการ</th>{/* 29 ธ.ค. ภาพ z2912 z73: หัว Marketplace ZORT ตัดบรรทัด จำนวน/รายการ · จำนวนรายการ/ขาย · …รายรับ/คืน · ยอด/ขาย(บาท) = ช่องหัวแคบกว่า ⇒ เว้นซ้ายหัวเพิ่ม ขอบขวาคงเท่าเลข */}
@@ -300,15 +300,15 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
               </tbody>
             </table>
           </div>
-          <div className={`mt-auto flex items-center justify-between gap-2 ${กรอง ? 'pt-4' : 'pt-3 -mx-2 -mb-[3px]'}`}>{/* 29 ธ.ค. ภาพ z72/z74: แถวล่าง ZORT ห่างขอบการ์ด 12 (ซ้าย/ขวา) ล่าง 16 · กล่องเลขหน้า 24×28 · ปุ่ม 119×28 */}
-            <span className={`inline-grid place-items-center w-[24px] ${กรอง ? 'h-[26px]' : 'h-[28px]'} border border-[#ced4da] rounded-[3px] bg-[#e9ecef] text-[12px] text-[#3e3e3e]`} aria-hidden>1</span>
+          <div className="mt-auto flex items-center justify-between gap-2 pt-3 -mx-2 -mb-[3px]">{/* 30 ธ.ค. c10 ภาพ z73-c1: Marketplace แถวล่างเท่าแท็บช่องทาง (เลขหน้า x840 y662–689 · ปุ่ม 1264–1382) */}{/* 29 ธ.ค. ภาพ z72/z74: แถวล่าง ZORT ห่างขอบการ์ด 12 (ซ้าย/ขวา) ล่าง 16 · กล่องเลขหน้า 24×28 · ปุ่ม 119×28 */}
+            <span className={`inline-grid place-items-center w-[24px] h-[28px] border border-[#ced4da] rounded-[3px] bg-[#e9ecef] text-[12px] text-[#3e3e3e]`} aria-hidden>1</span>
             {ซ่อนนอกZORT.length > 0 && (
               <span data-zone="เส้นเตือนของเรา (ZORT ไม่มี) — ช่องทางที่ไม่อยู่ใน ZORT · 7 ธ.ค." className="mr-auto ml-2 text-[11.5px] text-amber-800 truncate"
                 title={`ไม่แสดงในตาราง เพราะไม่มีช่องทางชื่อนี้ใน ZORT: ${ซ่อนนอกZORT.map((c) => `${c.name} ${c.orders.toLocaleString('th-TH')} ใบ ${c.sales.toLocaleString('th-TH', { maximumFractionDigits: 2 })} บาท`).join(' · ')}`}>
                 ⚠️ ซ่อน {ซ่อนนอกZORT.length} ช่องทางที่ไม่มีใน ZORT ⓘ
               </span>
             )}
-            <button type="button" onClick={ดาวน์โหลดการ์ดยอดขาย} disabled={!แถวการ์ดยอดขาย.length} className={`inline-flex items-center gap-1 ${กรอง ? 'h-[30px] text-[13px]' : 'h-[28px] text-[12.5px] px-[7px]'} ${กรอง ? 'px-[10px]' : ''} border border-[#adb5bd] rounded-[4px] bg-white font-medium text-[#3e3e3e] hover:bg-gray-50 disabled:cursor-not-allowed`} title="ดาวน์โหลดตารางในการ์ดนี้ (CSV)"><svg aria-hidden width="11" height="13" viewBox="0 0 11 13" fill="none" stroke="#3e3e3e" strokeWidth="1.1"><path d="M1 1h6l3 3v8H1z" /><path d="M3.5 6l4 4M7.5 6l-4 4" /></svg>Download Excel</button>
+            <button type="button" onClick={ดาวน์โหลดการ์ดยอดขาย} disabled={!แถวการ์ดยอดขาย.length} className={`inline-flex items-center gap-1 h-[28px] text-[12.5px] px-[7px] border border-[#adb5bd] rounded-[4px] bg-white font-medium text-[#3e3e3e] hover:bg-gray-50 disabled:cursor-not-allowed`} title="ดาวน์โหลดตารางในการ์ดนี้ (CSV)"><svg aria-hidden width="11" height="13" viewBox="0 0 11 13" fill="none" stroke="#3e3e3e" strokeWidth="1.1"><path d="M1 1h6l3 3v8H1z" /><path d="M3.5 6l4 4M7.5 6l-4 4" /></svg>Download Excel</button>
           </div>
         </section>
       </div>

@@ -1136,7 +1136,7 @@ export default function SalesReportPage() {
       )}
 
       {เหมือนZORT && <div className="h-[6px]" aria-hidden />}{/* 5 ธ.ค. ภาพ ZORT ใหม่: แถบแท็บ+การ์ดต่ำกว่าเรา 6 (ทุกแท็บ) */}
-      <div className={เหมือนZORT ? '[&_[role=tab]]:!px-4' : ''}>{/* DOM ZORT: แท็บกว้าง 80/128/164/150 (ของกลาง px-3.5 แคบกว่า) */}
+      <div className={เหมือนZORT ? '[&_[role=tab]]:!px-4 [&_[role=tab]]:!pb-[9px] [&_[role=tab]]:!border-b-[3px] [&_[role=tablist]]:!overflow-visible [&_[role=tablist]]:!border-[#dee2e6]' : ''}>{/* 30 ธ.ค. c10 ภาพ z73-c1/z72/z74/z16: ZORT เส้นใต้แท็บที่เลือกหนา 3 (y247–249) ทับเส้นฐาน #dee2e6 y249 · ของเราเห็นแค่ 1 (ถูกตัดขอบ) เส้นฐาน y250 */}{/* DOM ZORT: แท็บกว้าง 80/128/164/150 (ของกลาง px-3.5 แคบกว่า) */}
       <Tabs
         tabs={[
           { id: 'all', label: 'ทั้งหมด' },
@@ -1153,7 +1153,7 @@ export default function SalesReportPage() {
       {loading && !report && <LoadingState />}
 
       {report && (
-        <div className={`${เหมือนZORT ? 'space-y-[30px] mt-[30px]' : 'space-y-4 mt-4'}`}>{/* ZORT (ภาพ 29 พ.ย.): แท็บ→การ์ด ห่าง ~30 */}
+        <div className={`${เหมือนZORT ? 'space-y-[30px] mt-[31px]' : 'space-y-4 mt-4'}`}>{/* ZORT (ภาพ 29 พ.ย.): แท็บ→การ์ด ห่าง ~30 */}{/* 30 ธ.ค. c10: แถบแท็บเตี้ยลง 1 ⇒ mt 30→31 ให้เนื้อในการ์ดคงที่ (ลอง 30 แล้ว: ขอบการ์ดตรง y279 แต่เนื้อใน+ความสูงหน้า z74 เพี้ยน 1) */}
           {tab === 'all' && (
             <>
               {/* สองการ์ดคู่กันแบบ ZORT: สรุปยอดขายรวม | รายงาน (กราฟ) */}
