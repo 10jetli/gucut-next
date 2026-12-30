@@ -113,7 +113,7 @@ function เนื้อ() {
         <div className="pl-[3px]"><หัว รูป="📦" ขวา={<span title={เหตุ} className="h-[39px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
         <div className="overflow-x-auto -mt-[5px]">{/* ขอบล่างหัวยุบรวม ⇒ ค่าลบให้ตารางอยู่ที่เดิม */}
           <table className="w-full min-w-[1124px] text-[14px] text-[#3e3e3e]">
-            <thead><tr className="bg-[#e9ecef] h-[36px] text-left [&>th]:font-semibold [&>th]:text-[15px]">{/* 19 ธ.ค. ภาพ ZORT: หัวตารางตัวใหญ่หนากว่า */}{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 (เหมือนแก้ไขใบเสนอราคา) */}
+            <thead><tr className="bg-[#e9ecef] h-[36px] text-left [&>th]:font-semibold [&>th]:text-[12px]">{/* c11 30 ธ.ค. ภาพ ZORT v2030/z68: จุดปิดหัวตาราง ZORT เล็กกว่าเรามาก (ห่าง 4.75 vs 8.75) ⇒ 15→12px · ช่องจำนวน/ราคา ZORT ห่าง 8.2 vs 7.8 ⇒ 15px (1.1→0.9) */}{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 (เหมือนแก้ไขใบเสนอราคา) */}
               <th className="w-[24px] text-center !text-[11px] text-[#868e96] !font-normal">#</th><th className="w-[77px]" aria-hidden /><th className="w-[176px] px-1">รหัส</th><th className="w-[248px] px-1">ชื่อสินค้า <span className="text-[#ff7f7f]">*</span></th>
               <th className="w-[130px] px-1 text-right"><span className="relative -top-[3px]">จำนวน <span className="text-[#ff7f7f]">*</span></span></th><th className="w-[128px] px-1 text-right"><span className="relative -top-[3px]">มูลค่าต่อหน่วย <span className="text-[#ff7f7f]">*</span></span></th>
               <th className="w-[139px] px-1 text-right">ส่วนลดต่อหน่วย</th><th className="w-[158px] px-1 text-right">รวม</th><th className="w-[45px]" aria-hidden />
@@ -126,8 +126,8 @@ function เนื้อ() {
                   <td rowSpan={2} className="pl-[17px] !align-middle !pt-[5px]"><span className="h-[28px] px-2 inline-flex items-center border border-[#adb5bd] rounded-[3px] text-[13px] font-medium cursor-not-allowed" title={เหตุ}>เลือก</span></td>
                   <td className="px-1"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></td>
                   <td className="px-1"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full`} /></td>
-                  <td className="px-1"><input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH', { minimumFractionDigits: 2 }) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right !rounded-r-none`} /></td>
-                  <td className="px-1"><input disabled readOnly value={เงิน(l.price)} title={เหตุ} className={`${ช่อง} w-full text-right`} /></td>
+                  <td className="px-1"><input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH', { minimumFractionDigits: 2 }) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right !rounded-r-none font-medium !text-[15px]`} /></td>
+                  <td className="px-1"><input disabled readOnly value={เงิน(l.price)} title={เหตุ} className={`${ช่อง} w-full text-right font-medium !text-[15px]`} /></td>
                   <td className="px-1"><input disabled readOnly value="" placeholder="จำนวนเงิน หรือ %" title="ท่อไม่ส่งส่วนลดต่อหน่วยของใบซื้อ — ช่องว่างไม่ได้แปลว่าไม่มีส่วนลด" className={`${ช่อง} w-full text-right`} /></td>
                   <td className="px-1 text-right pr-[8px] relative top-[2px]" title="จำนวน × มูลค่าต่อหน่วย (ไม่หักส่วนลด — ท่อไม่ส่ง)">{typeof l.qty === 'number' && typeof l.price === 'number' ? เงิน(l.qty * l.price) : '—'}</td>
                   <td className="text-center pr-[14px] text-[#4165ed]" aria-hidden>✕</td>
