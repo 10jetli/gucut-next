@@ -117,6 +117,8 @@ export default function LogisticsPage() {
   /* 📐 โหมดเหมือน ZORT: แถวของ ZORT มีแต่พัสดุที่มีเลขแล้ว ⇒ ตั้งต้นที่ชุด "ส่งแล้ว" (ท่อกรอง only=shipped จริง — วัด 18 ก.ย. 2569
      ยังไม่มีเลข + ส่งแล้ว = ทั้งหมดพอดี · และมีด่าน mismatch ข้างล่างฟ้องถ้าแถวหลุดเงื่อนไข) · นอกโหมดตั้งต้นทั้งหมดเหมือนเดิม */
   const [only, setOnly] = useState(เหมือนZORT ? 'shipped' : '')
+  /* ตรวจ4 30 ธ.ค.: กดแท็บ "ส่งแล้ว" แล้วกล่องพับ ⓘ ชุดที่แสดง ปิดเอง (เปิดไว้ผูกกับ only) ⇒ กดแท็บอื่นต่อไม่ได้ ⇒ แตะแท็บครั้งแรกแล้วกางค้าง */
+  const [แตะแท็บแล้ว, setแตะแท็บแล้ว] = useState(false)
   const [q, setQ] = useState('')
   /* 🔴 CEO ใบ 1206-063320 ข้อ 4: ZORT /Logistics/list = พัสดุบริการขนส่งของ ZORT · API ไม่มีเส้นอ่าน (กวาด 6 โมดูล 404 · Shipment/AddShipment เป็นเส้นเขียน)
      ⇒ โหมด ZORT: ตาราง = "—" + บอกเหตุ · ห้ามเอาใบขายมีเลขพัสดุ (คนละชุด) มาใส่แทน · ชุดของเราเปิดดูเองเป็นมุมมองของเรา */
@@ -579,9 +581,9 @@ export default function LogisticsPage() {
           {/* 📐 โหมดเหมือน ZORT: ZORT ไม่มีแถบแท็บ ⇒ แท็บของเรา (ทั้งหมด/ยังไม่มีเลขพัสดุ/ส่งแล้ว/เก็บเงินปลายทาง) พับหลังปุ่ม ⓘ กดได้ครบ
               เปิดค้างเองเมื่อกำลังดูแท็บที่ไม่ใช่ตั้งต้น — ไม่ให้คนหลงว่าตารางเป็นชุดไหน */}
           {เหมือนZORT ? (
-            <ZortLookFold tone="gray" ซ่อนได้ เปิดไว้={only !== 'shipped'}
+            <ZortLookFold tone="gray" ซ่อนได้ เปิดไว้={only !== 'shipped' || แตะแท็บแล้ว}
               สรุป={<>ⓘ ชุดที่แสดง: {tabs.find((t) => t.id === only)?.label ?? 'ทั้งหมด'} — เปลี่ยนเป็น ทั้งหมด / ยังไม่มีเลขพัสดุ / เก็บเงินปลายทาง ได้</>}>
-              <Tabs แถบขาว tabs={tabs} active={only} onChange={(id) => { setOnly(id); load(0, id) }} />
+              <Tabs แถบขาว tabs={tabs} active={only} onChange={(id) => { setแตะแท็บแล้ว(true); setOnly(id); load(0, id) }} />
             </ZortLookFold>
           ) : (
           <Tabs แถบขาว tabs={tabs} active={only} onChange={(id) => { setOnly(id); load(0, id) }} />
