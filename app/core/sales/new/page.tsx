@@ -264,7 +264,7 @@ export default function NewSalePage() {
 
       {เหมือนZORT ? (
       <>
-      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[553px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[15px] xl:!pb-[1px] xl:!mt-[30px]`}>{/* 19 ธ.ค. คำเตือนลอยลงช่องใต้หัวจอ ⇒ การ์ดเว้นบน 30 (เดิม 16 +14) ให้อยู่ y163 เท่า ZORT */}{/* 19 ธ.ค. ภาพ ZORT: หัวขึ้น 4 แถวที่เดิม */}{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดข้อมูล 163–640 */}{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
+      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[553px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[15px] xl:!pb-[3px] xl:!mt-[27px]`}>{/* 30 ธ.ค. z2812c/z20: การ์ดลูกค้า 163–639 (ของเรา 166–640) ⇒ mt 30→27 pb 1→3 */}{/* 19 ธ.ค. คำเตือนลอยลงช่องใต้หัวจอ ⇒ การ์ดเว้นบน 30 (เดิม 16 +14) ให้อยู่ y163 เท่า ZORT */}{/* 19 ธ.ค. ภาพ ZORT: หัวขึ้น 4 แถวที่เดิม */}{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดข้อมูล 163–640 */}{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
         <div>
           <div className="pb-[2px]"><หัวมีไอคอน วงฟอร์ม รูป="📄">ข้อมูล</หัวมีไอคอน></div>
           <แถวZ ป้ายกว้าง={173} ห่างล่าง={24} ช่องกว้าง={315} label="ประเภท"><span className="block pt-0 text-[16px] leading-[22px] text-[#3e3e3e]">ขายสินค้าออก</span></แถวZ>
@@ -294,7 +294,7 @@ export default function NewSalePage() {
       /* 📐 การ์ดสินค้าแบบ ZORT (5 ธ.ค. วัด DOM /Sell/Add 1440): ตาราง 1140 คอลัมน์ 24·79·180·257·112·133·144·166·45 หัว 36
             ใต้ตาราง: ซ้าย ป้าย 146 + ช่อง 409 (ช่องทางจัดส่ง 34 · หมายเหตุ 130) · ขวา ป้ายชิดขวา + ช่อง 251 + ภาษี + ยอดก่อนภาษี/ภาษี + แถบเทามูลค่ารวมสุทธิ
             ช่องที่ท่อยังไม่รับ (เลือกสินค้า · ส่วนลดต่อหน่วย · ช่องทางจัดส่ง · ภาษีมูลค่าเพิ่ม) = ปิด เหตุใน title · ยอดก่อนภาษี/ภาษี จอไม่รู้กติกาภาษีของใบ ⇒ '—' ไม่ใช่ 0 */
-      <div className={`${การ์ด} !px-[20px] !pb-[33px] xl:!pb-[18px] xl:!mt-[30px]`}>{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดสินค้า 670–1212 */}
+      <div className={`${การ์ด} !px-[20px] !pb-[33px] xl:!pb-[19px] xl:!mt-[30px]`}>{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดสินค้า 670–1212 */}{/* 30 ธ.ค. z20: การ์ดสินค้า 669–1250 (ของเรา 670–1250) ⇒ pb 18→19 */}
         <div className="flex items-center justify-between mb-[1px]"><หัวมีไอคอน วงฟอร์ม รูป="📦">สินค้า</หัวมีไอคอน>{/* ภาพ ZORT 8 ธ.ค. 05:13: หัวตาราง y745 ของเรา y738 */}
           <button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้ พิมพ์รหัส/ชื่อในตารางได้เลย"
             className="h-[39px] px-3 mb-[11px] -mt-[8px] border border-[#ced4da] rounded-[4px] bg-white text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</button></div>{/* 19 ธ.ค. ภาพ ZORT sa: ปุ่มสูง 39 (690–729) */}
@@ -426,7 +426,7 @@ export default function NewSalePage() {
 
       )}
 
-      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[553px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[17px] xl:!pb-[20px] xl:!mt-[30px]`}>{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดจัดส่ง 1242–1734 */}{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
+      <div className={`${การ์ด} grid lg:grid-cols-2 xl:grid-cols-[553px_1fr] gap-x-6 xl:!pl-[50px] xl:!pt-[17px] xl:!pb-[24px] xl:!mt-[30px]`}>{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดจัดส่ง 1242–1734 */}{/* 30 ธ.ค. z2812c/z20: การ์ดสูง 345 (ของเรา 341) ⇒ pb 20→24 */}{/* ภาพ 29 พ.ย.: ป้ายเริ่ม 50 จากขอบการ์ด · คอลัมน์ขวาเริ่ม ~634 */}
         <div>
           <div className="pb-[3px]"><หัวมีไอคอน วงฟอร์ม รูป="📍">ข้อมูลที่อยู่ผู้รับ</หัวมีไอคอน></div>
           <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={6} ช่องกว้าง={315} label="ชื่อผู้รับ" />
@@ -451,7 +451,7 @@ export default function NewSalePage() {
               ⇒ ช่องเดิมสามช่อง (รับชำระ · วิธีชำระ · เก็บเงินปลายทาง) ย้ายเข้ากล่อง · ค่าที่ส่งเหมือนเดิมทุกตัว · แก้แล้วต้องทดลองส่งใหม่ (sig เดิม) */}
           <แถวZ ป้ายกว้าง={173} ห่างล่าง={19} ช่องกว้าง={315} label="การชำระเงิน">
             <div>
-              <p className="text-[14px] text-[#3e3e3e] leading-[23px]">{paid.trim() || paymentMethod.trim() || cod
+              <p className="text-[16px] text-[#3e3e3e] leading-[23px]">{paid.trim() || paymentMethod.trim() || cod
                 ? [paid.trim() && `รับชำระ ${paid.trim()} บาท`, paymentMethod.trim(), cod && 'เก็บเงินปลายทาง'].filter(Boolean).join(' · ')
                 : 'ไม่มี'}</p>
               <button type="button" onClick={() => setเปิดจ่าย(true)} className="mt-[11px] h-[28px] w-[150px] border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] hover:bg-gray-50">เพิ่มการชำระเงิน</button>
@@ -481,11 +481,11 @@ export default function NewSalePage() {
           <div className="pb-[4px]"><หัวมีไอคอน วงฟอร์ม รูป="▦">คลังสินค้า/สาขา</หัวมีไอคอน></div>
           {/* 📐 ZORT: การโอนสินค้า = วิทยุ 'รอโอนสินค้า' → กล่องเลือกคลัง → วิทยุ 'โอนทันทีออกจากคลังสินค้า' (ค่าที่ส่งเหมือนเดิม Pending/Success) */}
           <div className="grid sm:grid-cols-[181px_1fr] gap-x-3 text-[14px] text-[#3e3e3e]" title={`ค่าที่ส่งให้ ZORT: ${status}`}>{/* ภาพ ZORT 19 ธ.ค.: การ์ดคลังเริ่ม x827 วิทยุ x1020 */}
-            <span className="text-[14px] pt-0.5">การโอนสินค้า</span>
+            <span className="text-[16px] leading-[21px] pt-0.5">การโอนสินค้า</span>{/* 30 ธ.ค. z20: ป้าย/วิทยุฝั่งคลัง ZORT 16px (หมึกกว้าง ×1.14 ของ 14px) */}
             <div>
-              <label className="flex items-center gap-3 font-semibold"><input type="radio" name="โอน" checked={status === 'Pending'} onChange={() => setStatus('Pending')} className="w-[13px] h-[13px]" />{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Pending').text}</label>
+              <label className="flex items-center gap-3 font-semibold text-[16px] leading-[21px]"><input type="radio" name="โอน" checked={status === 'Pending'} onChange={() => setStatus('Pending')} className="w-[13px] h-[13px]" />{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Pending').text}</label>
               <span className="relative block w-[200px] mt-[7px] mb-[29px] ml-[25px]"><input className={`${inp} !w-[200px] !h-[34px] !pl-[7px] pr-7 placeholder:text-[#3e3e3e]`} value={warehouse} onChange={(e) => setWarehouse(e.target.value)} placeholder="ไม่ระบุ" title="พิมพ์รหัสคลัง เช่น KLD (ไม่ระบุ = ว่าง แบบ ZORT)" aria-label="คลัง" /><span aria-hidden className="pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2 w-0 h-0 border-x-[4px] border-x-transparent border-t-[5px] border-t-[#343a40]" /></span>
-              <label className="flex items-center gap-3 font-semibold"><input type="radio" name="โอน" checked={status === 'Success'} onChange={() => setStatus('Success')} className="w-[13px] h-[13px]" />{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Success').text}</label>
+              <label className="flex items-center gap-3 font-semibold text-[16px] leading-[21px]"><input type="radio" name="โอน" checked={status === 'Success'} onChange={() => setStatus('Success')} className="w-[13px] h-[13px]" />{zortWord(SALE_CREATE_TRANSFER_CHOICE, 'Success').text}</label>
             </div>
           </div>
         </div>
