@@ -207,7 +207,8 @@ export default function ProductCostPage() {
   const หัวZORT = เหมือนZORT ? (
     <div className="pl-[24px] pr-[39px] pt-[16px]">
       <div className="flex items-start justify-between gap-3">
-        <h1 className="font-['Kanit',sans-serif] text-[28px] font-medium text-[#3e3e3e] leading-[42px]">ปรับต้นทุนสินค้า</h1>
+        {/* 📐 z96 (dep0600 VH4738): หมึกหัวจอ ZORT x232–425 y82–114 (กว้าง 193) · ของเรา 28px ได้ 232–412 y82–112 ⇒ 30px (180×30/28≈193) · top 1px ให้ขอบบนคง 82 */}
+        <h1 className="font-['Kanit',sans-serif] text-[30px] font-medium text-[#3e3e3e] leading-[42px] relative top-[1px]">ปรับต้นทุนสินค้า</h1>
         <button type="button" onClick={() => setเปิดExcel((v) => !v)} aria-expanded={เปิดExcel}
           title="เครื่องมือของเรา: แก้ราคาซื้อตั้งต้นจาก Excel หลายรายการ (ไม่ใช่ต้นทุนรายใบ)"
           className="mt-[12px] text-[12px] text-[#337ab7] hover:underline">{เปิดExcel ? 'ปิดเครื่องมือวาง Excel' : 'เครื่องมือวาง Excel'}</button>
