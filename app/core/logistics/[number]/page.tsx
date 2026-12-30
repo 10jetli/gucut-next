@@ -63,6 +63,8 @@ interface ZortShipment { shippingCost?: number | null; codAmount?: number | null
 type สถานะขนส่งZ = 'รอ' | 'เจอ' | 'ไม่เจอ' | 'ไม่รู้'
 const ป้ายค่าZ = 'text-[12px] leading-[18px] text-[#868e96]'
 const ค่าZ = "font-['Kanit',sans-serif] text-[16px] leading-[24px] font-medium text-[#3e3e3e] mt-[6px]"
+/* 📐 30 ธ.ค. c10 (zc8/z88): ตัวเลขค่าส่ง/ยอดเรียกเก็บของ ZORT ใหญ่กว่าค่าช่องอื่น (เลข "28" สูง 15 กว้าง 27 · ของเราที่ 16px สูง 11 กว้าง 20) ⇒ 24px · ฐานบรรทัดเดิม · วัด 22→1.7 · 24→1.6 · 25→1.6-1.7 · 26→1.7 */
+const ค่าเงินZ = "font-['Kanit',sans-serif] text-[24px] leading-[24px] font-medium text-[#3e3e3e] mt-[6px]"
 const เงินZ = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 
 export default function LogisticsDetailPage() {
@@ -197,7 +199,7 @@ export default function LogisticsDetailPage() {
               {ค่าส่งZ !== null ? (
                 <div title={ที่มาZ}>
                   <p className={ป้ายค่าZ}>ค่าส่ง</p>
-                  <p className={ค่าZ}>{fmtNum(ค่าส่งZ)}</p>
+                  <p className={ค่าเงินZ}>{fmtNum(ค่าส่งZ)}</p>
                 </div>
               ) : (
               <PipeGapFrame ในการ์ด เตือนในป้ายชี้ /* 29 ธ.ค. คุณ1: เตือนท่อย้ายเป็น title */
@@ -215,7 +217,7 @@ export default function LogisticsDetailPage() {
               <div className="!mt-[15px]">{ยอดเก็บZ !== null ? (
                 <div title={`${ที่มาZ} · ช่อง codAmount`}>
                   <p className={ป้ายค่าZ}>จำนวนเงินที่เรียกเก็บ</p>
-                  <p className={ค่าZ}>{fmtNum(ยอดเก็บZ)}</p>
+                  <p className={ค่าเงินZ}>{fmtNum(ยอดเก็บZ)}</p>
                 </div>
               ) : <PipeGapFrame ในการ์ด เตือนในป้ายชี้
                 หัว="จำนวนเงินที่เรียกเก็บ"
