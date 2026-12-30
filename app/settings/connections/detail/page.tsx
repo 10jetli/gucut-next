@@ -9,6 +9,7 @@
 //    ของเราที่มีจริง (?connections=1 ยิงตรวจสด) วางหลัง ⓘ พร้อมป้าย "สถานะการเชื่อมต่อของระบบเรา ไม่ใช่ของ ZORT"
 import PeakMark from "@/components/zort/PeakMark"
 import ไอคอนZ from '@/components/zort/ZortIcon'
+import type { ReactNode } from 'react'
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -17,10 +18,26 @@ const เหตุ = 'ZORT ไม่เปิดข้อมูลการต�
 interface Conn { name: string; zortName?: string | null; connected: boolean | null; detail?: string; lastChecked?: string; retired?: boolean; tokenExpiresAtUtc?: string | null; tokenExpired?: boolean | null; timedOut?: boolean }
 const การ์ด = ['นำเข้าข้อมูลสินค้า', 'อัพเดทรูปภาพสินค้า', 'เชื่อมต่อข้อมูลสินค้า', 'นำเข้าข้อมูลรายการขายย้อนหลัง'] as const
 
-function หัว({ รูป, children, ช่อง = 12 }: { รูป: string; children: string; ช่อง?: number }) {
+/* 31 ธ.ค. c12 แถว 80 (ภาพ v2015/z80): ไอคอนหัวการ์ดของ ZORT หน้านี้ไม่ใช่ ⇄/กล่องลูกบาศก์
+   การ์ดบน 4 ใบ = กราฟเส้นบนแกน · รายการสินค้าอัตโนมัติ = กล่องร้าน · รายการขายอัตโนมัติ = คลิปบอร์ด
+   วาดเองในไฟล์นี้ (ไม่แตะ ZortIcon ที่หลายหน้าใช้ร่วม) · กรอบ 15×15 กลางวง 27 เหมือนไอคอนเดิม */
+const ไอคอนหน้า = (d: ReactNode) => (
+  <svg aria-hidden width={15} height={15} viewBox="0 0 15 15" fill="none" stroke="#4165ed" strokeWidth={1.1} strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+)
+const ไอคอนกราฟ = ไอคอนหน้า(<><path d="M0.8 2.5V13.2H15" /><path d="M2.7 7.8L5.2 5.8L7.7 7.3L11.7 4.3" /><path d="M10.3 3.6H12.4V5.7" /></>)
+const ไอคอนร้าน = ไอคอนหน้า(<><rect x={0.8} y={1.8} width={13.4} height={12.4} rx={1} /><path d="M0.8 6.5H14.2M7.9 1.8V6.5" /></>)
+const ไอคอนคลิปบอร์ด = ไอคอนหน้า(<><rect x={2.5} y={3.4} width={10} height={11} rx={0.8} /><rect x={5.5} y={1.5} width={4} height={2.4} rx={0.5} /><path d="M4.6 7.6H6M7.2 7.6H10.4M4.6 10.6H10.4" /></>)
+/* ปุ่ม อัพเดท: ZORT เป็นลูกศรวนสองเส้น 12×11 สีเข้ม (เดิมเราใช้อักษร ⟳) */
+const ไอคอนซิงค์ = (
+  <svg aria-hidden width={12} height={12} viewBox="0 0 12 12" fill="none" stroke="#3e3e3e" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M10.4 4.6A4.7 4.7 0 0 0 1.9 4" /><path d="M10.6 1.4V4.6H7.4" /><path d="M1.6 7.4A4.7 4.7 0 0 0 10.1 8" /><path d="M1.4 10.6V7.4H4.6" />
+  </svg>
+)
+
+function หัว({ รูป, ภาพ, children, ช่อง = 12 }: { รูป: string; ภาพ?: ReactNode; children: string; ช่อง?: number }) {
   return (
     <p style={{ columnGap: ช่อง }} className="flex items-center font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">{/* 30 ธ.ค. c12 แถว 80 id_z: ตัวหนังสือหัวต่ำกว่าวงกลม 1 · ช่องการ์ดบน 12 (ZORT x294) การ์ดตั้งค่า 17 (ZORT x298) */}{/* 11 ธ.ค. สไตล์สด ZORT /Integration/Detail: หัวการ์ด Kanit 20/500 */}
-      <span aria-hidden className="ml-[4px] w-[27px] h-[27px] shrink-0 rounded-full bg-[#d2dbfd] text-[#4165ed] text-[13px] flex items-center justify-center"><ไอคอนZ k={รูป} size={15} color="#4165ed" /></span><span className="relative -top-[1px]">{children}</span>{/* 9 ธ.ค.: อีโมจิดิบ ⇒ ไอคอนเส้นแบบ ZORT (ไม่มีลายตรง = ตัวอักษรเดิม) */}
+      <span aria-hidden className="ml-[4px] w-[27px] h-[27px] shrink-0 rounded-full bg-[#d2dbfd] text-[#4165ed] text-[13px] flex items-center justify-center">{ภาพ ?? <ไอคอนZ k={รูป} size={15} color="#4165ed" />}</span><span className="relative -top-[1px]">{children}</span>{/* 9 ธ.ค.: อีโมจิดิบ ⇒ ไอคอนเส้นแบบ ZORT (ไม่มีลายตรง = ตัวอักษรเดิม) */}
     </p>
   )
 }
@@ -297,8 +314,8 @@ function เนื้อ() {
         {การ์ด.map((t) => (
           <div key={t} className={`bg-white rounded-[6px] px-[20px] pt-[18px] ${t === 'นำเข้าข้อมูลรายการขายย้อนหลัง' ? 'pb-[43px]' : 'pb-[54px]'}`}>{/* ZORT การ์ดสูง 210 · 30 ธ.ค. c12 แถว 80: ป้ายแถวขึ้น 2 (ZORT y388/415 เรา 390/417) ⇒ หัว mb15 pb54 · การ์ดย้อนหลังมีบรรทัดวันที่ 26 ⇒ pb43 สูงเท่าเดิม */}
             <div className={`flex items-center justify-between ${t === 'นำเข้าข้อมูลรายการขายย้อนหลัง' ? 'mb-0' : 'mb-[15px]'}`}>
-              <หัว รูป="⇄">{t}</หัว>
-              <span title="ซิงค์ต้องสั่งที่ ZORT" className="relative top-[1px] mr-[4px] h-[28px] pl-[8px] pr-[7px] inline-flex items-center gap-[7px] border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed"><span aria-hidden>⟳</span>อัพเดท</span>{/* ป้ายปุ่มตาม ZORT (ภาพ 9 ธ.ค.) · 30 ธ.ค. c12 id_z: กรอบ x702-773 y332-359 ตัวกว้าง 33 ⇒ ตัว 14 ขึ้น 1 · ไอคอน x712 ตัวหนังสือ x731 ⇒ ช่อง 7 ขอบใน 8/7 */}
+              <หัว รูป="⇄" ภาพ={ไอคอนกราฟ}>{t}</หัว>
+              <span title="ซิงค์ต้องสั่งที่ ZORT" className="relative top-[1px] mr-[4px] h-[28px] pl-[8px] pr-[7px] inline-flex items-center gap-[7px] border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">{ไอคอนซิงค์}อัพเดท</span>{/* ป้ายปุ่มตาม ZORT (ภาพ 9 ธ.ค.) · 30 ธ.ค. c12 id_z: กรอบ x702-773 y332-359 ตัวกว้าง 33 ⇒ ตัว 14 ขึ้น 1 · ไอคอน x712 ตัวหนังสือ x731 ⇒ ช่อง 7 ขอบใน 8/7 */}
             </div>
             {/* 30 ธ.ค. c12 แถว 80: ZORT id_z มีบรรทัดวันที่ในวงเล็บใต้หัวการ์ดนี้ (x848 y602-612 แถวล่างเลื่อนลง 11) · เราไม่รู้วันที่ ⇒ (—) */}
             {t === 'นำเข้าข้อมูลรายการขายย้อนหลัง' && <p className="h-[26px] pt-[2px] text-[14px] leading-[18px] text-[#868e96]" title={เหตุ}>(—)</p>}
@@ -321,8 +338,8 @@ function เนื้อ() {
       </div>
       <div className="mt-[33px] bg-white rounded-[6px] px-[20px] pt-[38px] pb-[26px] min-h-[556px]">{/* 30 ธ.ค. c12 id_z: วงกลมหัว ZORT y913 เรา 915 ⇒ pt38 */}
         {['รายการสินค้าอัตโนมัติ', 'รายการขายอัตโนมัติ'].map((t, i) => (
-          <div key={t} className={i === 0 ? 'min-h-[164px]' : ''}>
-            <หัว รูป="▤" ช่อง={17}>{t}</หัว>
+          <div key={t} className={i === 0 ? 'min-h-[168px]' : ''}>{/* 31 ธ.ค. c12 v2015/z80: หัวกลุ่มสอง ZORT ต่ำกว่าเรา 4 (164 → 168) */}
+            <หัว รูป="▤" ภาพ={i === 0 ? ไอคอนร้าน : ไอคอนคลิปบอร์ด} ช่อง={17}>{t}</หัว>
             <p className="mt-[10px] pl-[40px] text-[14px] text-[#868e96]" title={เหตุ}>—</p>
           </div>
         ))}
