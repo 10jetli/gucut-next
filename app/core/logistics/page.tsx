@@ -125,20 +125,25 @@ export default function LogisticsPage() {
   const [ดูชุดเรา, setดูชุดเรา] = useState(false)
   const ซ่อนชุดเรา = เหมือนZORT && !ดูชุดเรา
   /* 🚚 โหมด ZORT: แถวพัสดุจริงจาก ZORT (ท่อ ?zortshipments=1) · null = ยังไม่ได้/อ่านไม่ได้ ⇒ คงบรรทัด "—" · ZORT ล้ม (503 unknown) ห้ามแปลว่าว่าง */
-  const [พัสดุ, setพัสดุ] = useState<{ rows: ShipRow[]; count: number | null; page: number; per: number } | null>(null)
+  const [พัสดุ, setพัสดุ] = useState<{ rows: ShipRow[]; count: number | null; page: number; per: number; tracking: string } | null>(null)
+  /* 🔍 30 ธ.ค. t5 (คุณ1 ตัดสินแถว 23): ช่องค้นโหมด ZORT → ส่ง tracking= ไปท่อ c9 (ท่อรับเฉพาะเลขพัสดุเต็ม A-Z a-z 0-9 - _ ยาว 4–40 · ไม่มีค้นข้อความ)
+     คำที่ไม่ใช่รูปเลขพัสดุ ⇒ ไม่ยิงท่อ บอกเหตุแทน · ห้ามโชว์แถวชุดเดิมเหมือนกรองแล้ว */
+  const [ค้นพัสดุผิด, setค้นพัสดุผิด] = useState('')
   const [พัสดุผิด, setพัสดุผิด] = useState('')
   const [พัสดุโหลด, setพัสดุโหลด] = useState(false)
   /* 30 ธ.ค. c7: ภาพ ZORT dep0720/z23 = 20 ต่อหน้า (1,861 รายการ ⇒ 94 หน้า) ⇒ รายการพัสดุตั้งต้น 20 (ชุดใบขายของเราคง PAGE_เริ่มต้น) */
-  const loadพัสดุ = useCallback(async (page = 1, per = 20) => {
+  const loadพัสดุ = useCallback(async (page = 1, per = 20, tracking = '') => {
     setพัสดุโหลด(true)
     try {
-      const qs = new URLSearchParams({ zortshipments: '1', page: String(page), limit: String(Math.min(per, 100)) })
+      const qs = new URLSearchParams({ zortshipments: '1', page: String(page), limit: String(Math.min(per, 100)), ...(tracking ? { tracking } : {}) })
       const res = await fetch(`/api/web/core?${qs}`)
       const j = await res.json().catch(() => null)
       /* fallthrough:true = ท่อรุ่นที่ขึ้นอยู่ยังไม่มีเส้นนี้ (คำตอบหน้าแรก HTTP 200) ⇒ ไม่ใช่ "ว่าง" */
       if (j?.fallthrough === true) throw new Error('ท่อ ?zortshipments ยังไม่ขึ้นเว็บ')
       if (!res.ok || !j || j.error || j.ok !== true || !Array.isArray(j.rows)) throw new Error(j?.error ?? `HTTP ${res.status}`)
-      setพัสดุ({ rows: j.rows, count: typeof j.count === 'number' ? j.count : null, page, per })
+      /* ท่อรุ่นที่ไม่รู้จัก tracking จะเมินเงียบแล้วส่งชุดเต็มมา ⇒ ต้องสะท้อน applied.tracking กลับมา ไม่งั้นถือว่าค้นไม่ได้ */
+      if (tracking && !(Array.isArray(j.applied?.tracking) && j.applied.tracking.includes(tracking))) throw new Error('ท่อไม่ยืนยันว่ากรองเลขพัสดุ (applied.tracking ไม่ตรง) — ยังค้นเลขพัสดุไม่ได้')
+      setพัสดุ({ rows: j.rows, count: typeof j.count === 'number' ? j.count : null, page, per, tracking })
       setพัสดุผิด('')
     } catch (e) {
       setพัสดุ(null)
@@ -147,7 +152,14 @@ export default function LogisticsPage() {
       setพัสดุโหลด(false)
     }
   }, [])
-  const มีแถวพัสดุ = ซ่อนชุดเรา && !!พัสดุ && พัสดุ.rows.length > 0
+  const มีแถวพัสดุ = ซ่อนชุดเรา && !ค้นพัสดุผิด && !!พัสดุ && พัสดุ.rows.length > 0
+  const ค้นพัสดุ = () => {
+    const t = q.trim()
+    if (!t) { setค้นพัสดุผิด(''); void loadพัสดุ(1, พัสดุ?.per ?? 20); return }
+    if (!/^[A-Za-z0-9_-]{4,40}$/.test(t)) { setค้นพัสดุผิด(`"${t.slice(0, 40)}" ไม่ใช่เลขพัสดุเต็ม — ช่องนี้ค้นได้เฉพาะเลขพัสดุเต็ม (ตัวอักษรอังกฤษ ตัวเลข - _ ยาว 4–40 ตัว)`); return }
+    setค้นพัสดุผิด('')
+    void loadพัสดุ(1, พัสดุ?.per ?? 20, t)
+  }
   /** ⓘ บนแถวหัวจอ (CEO 02:37): หมายเหตุของเรา — กดแล้วกางที่ตำแหน่งเดิม ไม่ลบเนื้อ */
   const [ดูหมายเหตุ, setดูหมายเหตุ] = useState(false)
   const [offset, setOffset] = useState(0)
@@ -405,7 +417,8 @@ export default function LogisticsPage() {
                     ส่วนเก็บเงินปลายทาง/ที่มาของข้อมูล ย้ายไปอยู่ใน title ของ ⓘ */}
                 {ซ่อนชุดเรา ? (
                   <>
-                    จำนวน {พัสดุ && พัสดุ.count !== null ? fmtNum(พัสดุ.count) : '—'} รายการ
+                    จำนวน {!ค้นพัสดุผิด && พัสดุ && พัสดุ.count !== null ? fmtNum(พัสดุ.count) : '—'} รายการ
+                    {!ค้นพัสดุผิด && พัสดุ?.tracking && <span className="ml-2 text-[12px] text-[#868e96]">· กรองเลขพัสดุ {พัสดุ.tracking}</span>}
                     {!พัสดุ && !พัสดุโหลด && <span className="ml-2 text-[12px] text-amber-800" title={พัสดุผิด || undefined}>⚠️ อ่านรายการพัสดุจาก ZORT ไม่ได้</span>}
                     <button type="button" onClick={() => setดูชุดเรา(true)} className="ml-2 text-[12px] text-[#337ab7] hover:underline">ⓘ ดูใบขายที่มีเลขพัสดุ (ข้อมูลของเรา)</button>
                   </>
@@ -477,8 +490,8 @@ export default function LogisticsPage() {
       <SearchRow
         value={q}
         onChange={setQ}
-        onSubmit={() => load(0)}
-        placeholder="เลขพัสดุ ชื่อผู้รับ เลขที่ใบขาย"
+        onSubmit={() => (ซ่อนชุดเรา ? ค้นพัสดุ() : load(0))}
+        placeholder={ซ่อนชุดเรา ? 'เลขพัสดุเต็ม' : 'เลขพัสดุ ชื่อผู้รับ เลขที่ใบขาย'}
         zortPlaceholder="พิมพ์คำค้นหา" /* คำในช่องของ ZORT (ภาพ 20 ต.ค. 2569) */
         advanced={
           <>
@@ -489,6 +502,8 @@ export default function LogisticsPage() {
           </>
         }
       />
+      {/* 🔍 คำบอกตามจริงใต้ช่องค้น (โหมด ZORT): ท่อค้นได้แค่เลขพัสดุเต็ม — ไม่ใช่ชื่อผู้รับ/เลขใบขายแบบ ZORT */}
+      {ซ่อนชุดเรา && <p className={`-mt-4 mb-3 text-[12px] ${ค้นพัสดุผิด ? 'text-amber-800' : 'text-[#868e96]'}`} role="status">{ค้นพัสดุผิด ? `⚠️ ${ค้นพัสดุผิด}` : 'ค้นได้เฉพาะเลขพัสดุเต็ม (กด Enter · ลบคำแล้วกด Enter = กลับรายการทั้งหมด)'}</p>}
       {canAdv && (
         <AdvancedSearch
           open={advOpen}
@@ -682,7 +697,7 @@ export default function LogisticsPage() {
                       </td>
                     </tr>
                   ))
-                  : <tr><td colSpan={9} className="py-6 text-center text-[13px] text-[#868e96]" title={พัสดุผิด || undefined}>{พัสดุโหลด ? '—' : พัสดุ ? '— (ZORT ไม่มีรายการพัสดุในชุดนี้)' : '— (อ่านรายการพัสดุจาก ZORT ไม่ได้ — ดูที่ ZORT)'}</td></tr>
+                  : <tr><td colSpan={9} className="py-6 text-center text-[13px] text-[#868e96]" title={พัสดุผิด || undefined}>{พัสดุโหลด ? '—' : ค้นพัสดุผิด ? `— ${ค้นพัสดุผิด}` : พัสดุ?.tracking ? `ไม่พบเลขพัสดุ "${พัสดุ.tracking}" ในรายการขนส่งของ ZORT` : พัสดุ ? '— (ZORT ไม่มีรายการพัสดุในชุดนี้)' : '— (อ่านรายการพัสดุจาก ZORT ไม่ได้ — ดูที่ ZORT)'}</td></tr>
                 ) : (<>
                 {rows.length === 0 && (
                   <EmptyState cols={เหมือนZORT ? 9 : 8} icon="🚚" title="ไม่พบรายการขนส่ง"
@@ -800,8 +815,8 @@ export default function LogisticsPage() {
             <div className="mt-[20px]">
               <PageNav ผังZORT offset={(พัสดุ!.page - 1) * พัสดุ!.per} perPage={พัสดุ!.per} rowsOnPage={พัสดุ!.rows.length}
                 total={พัสดุ!.count}
-                disabled={พัสดุโหลด} onGo={(off) => { void loadพัสดุ(Math.floor(off / พัสดุ!.per) + 1, พัสดุ!.per) }}
-                onPerPage={(n) => { void loadพัสดุ(1, n) }} />
+                disabled={พัสดุโหลด} onGo={(off) => { void loadพัสดุ(Math.floor(off / พัสดุ!.per) + 1, พัสดุ!.per, พัสดุ!.tracking) }}
+                onPerPage={(n) => { void loadพัสดุ(1, n, พัสดุ!.tracking) }} />
             </div>
           )}
 
