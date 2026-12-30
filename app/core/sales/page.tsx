@@ -1622,7 +1622,9 @@ export default function CoreSalesPage() {
                   <tr
                     key={r.id}
                     onClick={() => openDetail(r.id, i)}
-                    className="border-b border-gray-100 last:border-0 cursor-pointer hover:bg-gray-50"
+                    /* 🦓 โหมด ZORT: ภาพ /Sell/list 30 ธ.ค. (v1700) แถวแรกเป็น #f8f9fa แถวสองขาว — กลับด้านกับกติกากลางใน globals.css (แถวคู่เทา)
+                       ⇒ ทาสีเฉพาะหน้านี้ ไม่แตะไฟล์กลาง · จำลองบนเว็บจริง VH2019: 11.123→11.021 */
+                    className={`border-b border-gray-100 last:border-0 cursor-pointer hover:bg-gray-50${เหมือนZORT ? (i % 2 === 0 ? ' bg-[#f8f9fa]' : ' bg-white') : ''}`}
                   >
                     {/* 🔢 ลำดับต้องตรงกับหัวตารางข้างบน (`#` ก่อน ช่องติ๊ก) — ผัง ZORT */}
                     {/* เลขแถวแบบ ZORT (Lato 12 #868e96 = TD_NO) — วิจารณ์ impeccable 21 ต.ค. 2569 */}
