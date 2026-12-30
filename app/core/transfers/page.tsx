@@ -553,7 +553,9 @@ export default function CoreTransfersPage() {
                 <tr className={เหมือนZORT ? '[&>th]:h-[45px]' : ''}>{/* DOM ZORT 6 ธ.ค.: หัวสูง 45 */}
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Warehouse/Transferlist ที่ 1280 (21 ต.ค. 2569) · # 38 แล้วช่องติ๊ก (ZORT 22 · ของเราเป้ากด 34 ⇒ รายการหัก 12) */}
                   {/* 📏 30 พ.ย. 2569: วัด th ZORT ตรงที่ 1440 แทนค่าคูณจาก 1280 — # 48 · ช่องติ๊ก 22 · 175 · 233 · 175 · 175 · 175 · สถานะ 117 · ท้าย 47 */}
-                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 48 : 44 }}>#</th>
+                  {/* 📏 30 ธ.ค. c13 (DOM ZORT /Warehouse/Transferlist อ่านอย่างเดียว): # ของ ZORT ไม่ตั้งกว้าง ⇒ รับที่เหลือของตาราง (ช่องท้ายกว้าง 47 ⇒ # 48 · ช่องท้ายกว้างขึ้น ⇒ # หดแทน คอลัมน์อื่นไม่เลื่อน)
+                      ของเราเดิมล็อก 48 ⇒ ช่องท้ายกว้างขึ้นแล้วทุกคอลัมน์โดนบีบ x เลื่อนทั้งตาราง ⇒ โหมด ZORT ไม่ตั้งกว้าง # แบบเดียวกัน */}
+                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={เหมือนZORT ? undefined : { width: 44 }}>#</th>
                   <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
                     <RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} />
                   </th>
