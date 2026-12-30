@@ -130,29 +130,34 @@ export const ชนิดเคลื่อน: Record<string, string> = { sale:
 export const สถานะเคลื่อน: Record<string, string> = { Success: 'สำเร็จ', Pending: 'รอดำเนินการ', Voided: 'ยกเลิก', Void: 'ยกเลิก', Cancelled: 'ยกเลิก' }
 const ชนิด = ชนิดเคลื่อน
 const สถานะ = สถานะเคลื่อน
-interface แถวเคลื่อน { day: string; type: string; sku: string | null; name: string | null; qty: number | null; ref: string | null; party: string | null; status: string | null; from: string | null; to: string | null; /** ท่อ zort-movement (c9): หน่วย + วันเวลาไทย yyyy-MM-dd HH:mm:ss · ไม่มี = ไม่ส่ง */ unit?: string | null; at?: string | null }
+interface แถวเคลื่อน { day: string; /** null = ใบโอนที่ไม่อยู่ในกระจก D1 (ท่อ zort-movement) */ type: string | null; sku: string | null; name: string | null; qty: number | null; ref: string | null; party: string | null; status: string | null; from: string | null; to: string | null; /** ท่อ zort-movement (c9): หน่วย + วันเวลาไทย yyyy-MM-dd HH:mm:ss · ไม่มี = ไม่ส่ง */ unit?: string | null; at?: string | null }
+/** คำตอบท่อ (JSON ดิบ) + แหล่งที่ใช้ */
+type ผลถาม = { j: ReturnType<typeof JSON.parse>; แหล่ง: 'zort' | 'กระจก' }
 const ต่อหน้า = 20
 /** ประเภทที่ชื่อบอกทิศเอง (ขาย = ออก · ซื้อ = เข้า) — เอาเครื่องหมายออกได้แบบ ZORT */
-const ทิศตายตัว = new Set(['sale', 'purchase'])
+const ทิศตายตัว = new Set<string | null>(['sale', 'purchase'])
 
 export function WarehouseMovesZ({ code }: { code: string }) {
   const [ประเภท, setประเภท] = useState('')
   const [หน้า, setหน้า] = useState(0)
-  const [d, setD] = useState<{ rows: แถวเคลื่อน[]; total: number | null; มีต่อ: boolean; ร้าน: string } | null>(null)
+  /** แหล่ง: zort = ท่อ zort-movement (GetMovementOrders/Transfers · c9 24c8cec8 · 30 วันล่าสุด) · กระจก = เส้นเดิม (ใช้เมื่อ ZORT ล้ม/ท่อไม่ยืนยัน) */
+  const [d, setD] = useState<{ rows: แถวเคลื่อน[]; total: number | null; มีต่อ: boolean; ร้าน: string; แหล่ง: 'zort' | 'กระจก' } | null>(null)
   const [รู้จำนวน, setรู้จำนวน] = useState<{ key: string; total: number | null } | null>(null)
   const [เหตุ, setเหตุ] = useState('')
-  const url = (limit: number, offset: number) => `/api/web/core?${new URLSearchParams({ list: 'warehousemoves', warehouse: code, limit: String(limit), offset: String(offset), ...(ประเภท ? { type: ประเภท } : {}) })}`
+  const url = (limit: number, offset: number, zort = true) => `/api/web/core?${new URLSearchParams({ list: 'warehousemoves', warehouse: code, ...(zort ? { source: 'zort' } : {}), limit: String(limit), offset: String(offset), ...(ประเภท ? { type: ประเภท } : {}) })}`
   useEffect(() => { setหน้า(0) }, [ประเภท, code])
   useEffect(() => {
     let dead = false
     setD(null); setเหตุ('')
-    fetch(url(ต่อหน้า, หน้า * ต่อหน้า)).then((r) => r.json()).then((j) => {
+    /* ZORT ก่อน (ข้อมูลเดียวกับจอ ZORT) · ล้ม (503 unknown) / ไม่ยืนยัน zort-movement ⇒ ถอยไปกระจกเดิม พร้อมคำเตือนเดิม — ไม่โชว์ว่าเป็น 0 */
+    const ถาม = (zort: boolean) => fetch(url(ต่อหน้า, หน้า * ต่อหน้า, zort)).then((r) => r.json())
+    ถาม(true).then((j): ผลถาม | Promise<ผลถาม> => (Array.isArray(j?.rows) && !j?.error && j.applied?.source === 'zort-movement' ? { j, แหล่ง: 'zort' } : ถาม(false).then((k) => ({ j: k, แหล่ง: 'กระจก' as const })))).then(({ j, แหล่ง }) => {
       if (dead) return
       if (j?.error || !Array.isArray(j?.rows)) throw new Error(String(j?.error ?? 'ท่อยังไม่ส่งรายการเคลื่อนไหวของคลัง (list=warehousemoves)'))
       if (String(j.applied?.warehouse ?? '') !== code) throw new Error(`ท่อไม่ได้ยืนยันว่ากรองคลัง ${code} (applied.warehouse = ${j.applied?.warehouse ?? 'ไม่มี'})`)
       const total = typeof j.total === 'number' ? j.total : null
       setรู้จำนวน({ key: `${code}|${ประเภท}`, total })
-      setD({ rows: j.rows, total, มีต่อ: typeof j.nextOffset === 'number', ร้าน: String(j.applied?.store ?? j.store ?? '') })
+      setD({ rows: j.rows, total, มีต่อ: typeof j.nextOffset === 'number', ร้าน: String(j.applied?.store ?? j.store ?? ''), แหล่ง })
     }).catch((e) => { if (!dead) setเหตุ(String(e instanceof Error ? e.message : e)) })
     return () => { dead = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -172,7 +177,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
         </select>
       </div>
       {/* ขอบเขตเห็นเสมอ: ร้านที่ท่อตีความ · โอน/ปรับ/ยอดยกมามีแต่หัวใบ */}
-      <p className={`px-5 text-[11.5px] text-amber-800 ${เหมือนZORT ? 'leading-[16px] pb-0' : 'pb-2'}`}>{/* ภาพ ZORT z111 (28 ธ.ค.): ขอบการ์ด→หัวตาราง 80 · คำเตือนคงไว้ บีบระยะรอบ ๆ แทน */}⚠️ {d?.ร้าน ? <>คลังนี้ของร้าน <b>{d.ร้าน}</b> · </> : null}รวมใบยกเลิก (ดูสถานะ) · โอน/ปรับ/ยอดยกมา มีแต่หัวใบ ⇒ รหัส/ชื่อ/จำนวนเป็น &ldquo;—&rdquo; (ไม่ใช่ 0) · วันที่ = วันของใบ</p>
+      <p className={`px-5 text-[11.5px] text-amber-800 ${เหมือนZORT ? 'leading-[16px] pb-0' : 'pb-2'}`}>{/* ภาพ ZORT z111 (28 ธ.ค.): ขอบการ์ด→หัวตาราง 80 · คำเตือนคงไว้ บีบระยะรอบ ๆ แทน */}⚠️ {d?.ร้าน ? <>คลังนี้ของร้าน <b>{d.ร้าน}</b> · </> : null}{d?.แหล่ง === 'zort' ? <>รายการจาก ZORT 30 วันล่าสุด · ใบโอนที่ระบบเรายังไม่มีสำเนา ⇒ ประเภท/จำนวน/เลขใบเป็น &ldquo;—&rdquo; (ไม่ใช่ 0) · วันที่ = วันของใบ</> : <>รวมใบยกเลิก (ดูสถานะ) · โอน/ปรับ/ยอดยกมา มีแต่หัวใบ ⇒ รหัส/ชื่อ/จำนวนเป็น &ldquo;—&rdquo; (ไม่ใช่ 0) · วันที่ = วันของใบ</>}</p>
       {เหตุ ? <p className="px-5 py-5 text-[12.5px] text-amber-800">⚠️ ยังดึงส่วนนี้ไม่ได้ — {เหตุ} · <b>ไม่ใช่ว่าไม่มีข้อมูล</b></p>
         : !d ? <p className="px-5 py-5 text-[12.5px] text-gray-400">กำลังโหลด…</p>
         : d.rows.length === 0 ? <p className="px-5 py-5 text-[12.5px] text-gray-500">{หน้า > 0 ? 'หน้านี้เลยท้ายรายการแล้ว (ข้อมูลอาจเปลี่ยนระหว่างเปิดดู) — กดหน้าก่อน' : `ไม่มีรายการเคลื่อนไหว${ประเภท ? `ประเภท${ชนิด[ประเภท]}` : ''}ของคลังนี้`}</p>
@@ -189,7 +194,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
                 {d.rows.map((r, i) => (
                   <tr key={`${r.ref}-${r.sku}-${i}`} className={`align-top ${เหมือนZORT ? 'even:bg-[#f8f9fa] [&>td]:!py-[8px]' : 'border-b border-[#e8ecf8]'}`}>{/* ภาพ ZORT wd_z: แถว 56 สลับพื้น #f8f9fa ไม่มีเส้น (ของเรา 59 มีเส้น) */}
                     <td className="px-2 py-[9px] whitespace-nowrap" title={r.at ?? r.day ?? undefined}>{r.day ? relDay(r.day.slice(0, 10)) : '—'}</td>{/* ZORT: วันนี้/เมื่อวานนี้ (relDay คิดวันไทย) */}
-                    <td className="px-2 py-[9px]">{ชนิด[r.type] ?? r.type}</td>
+                    <td className="px-2 py-[9px]">{r.type ? (ชนิด[r.type] ?? r.type) : '—'}</td>
                     <td className="px-2 py-[9px] text-[#4165ed]">{ขีด(r.sku)}</td>
                     <td className="px-2 py-[9px] text-[#337ab7]">{ขีด(r.name)}</td>
                     <td className="px-2 py-[9px] text-right tabular-nums" title={typeof r.qty === 'number' && เหมือนZORT && ทิศตายตัว.has(r.type) ? `${r.type === 'sale' ? 'ออก' : 'เข้า'} ${fmtNum(Math.abs(r.qty))}` : undefined}>{typeof r.qty === 'number' ? fmtNum(เหมือนZORT && ทิศตายตัว.has(r.type) ? Math.abs(r.qty) : r.qty) : '—'}</td>{/* ZORT: แถวขาย/ซื้อไม่มีเครื่องหมาย (ทิศอยู่ในช่องประเภท) · ปรับ/โอน/ยอดยกมา คงเครื่องหมาย — ทิศอ่านจากชื่อไม่ได้ (ผู้ตรวจ 1731) */}
@@ -216,14 +221,14 @@ export function WarehouseMovesZ({ code }: { code: string }) {
           title: `สินค้าเคลื่อนไหวทั้งหมด คลัง ${code}`,
           scope: `คลัง ${code}${ประเภท ? ` · ประเภท${ชนิด[ประเภท]}` : ' · ทุกประเภท'}`,
           note: 'รวมใบยกเลิก (ดูสถานะ) · โอน/ปรับ/ยอดยกมา มีแต่หัวใบ ⇒ รหัส/ชื่อ/จำนวนว่าง (ไม่รู้ ไม่ใช่ 0) · จำนวน ขาย=ลบ ซื้อ=บวก',
-          limit: 500,
+          limit: 100, /* ท่อ zort-movement รับ 1–100 */
           fetchPage: async (offset: number, limit: number) => {
-            const j = await fetch(url(limit, offset)).then((r) => r.json())
+            const j = await fetch(url(limit, offset, d?.แหล่ง !== 'กระจก')).then((r) => r.json())
             if (j?.error || !Array.isArray(j?.rows)) throw new Error(String(j?.error ?? 'ดึงรายการไม่สำเร็จ'))
             return { rows: j.rows as แถวเคลื่อน[], total: typeof j.total === 'number' ? j.total : null, done: typeof j.nextOffset !== 'number' }
           },
           header: ['วันที่', 'ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า', 'จำนวน', 'รายการ', 'คู่ค้า', 'สถานะ', 'จาก', 'ไป'],
-          toRow: (r: แถวเคลื่อน) => [r.day, ชนิด[r.type] ?? r.type, r.sku, r.name, r.qty, r.ref, r.party, r.status, r.from, r.to],
+          toRow: (r: แถวเคลื่อน) => [r.day, r.type ? (ชนิด[r.type] ?? r.type) : null, r.sku, r.name, r.qty, r.ref, r.party, r.status, r.from, r.to],
         }} />
       </div>
     </div>
