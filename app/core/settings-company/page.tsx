@@ -216,7 +216,7 @@ function การ์ดบริษัทZORT({ d }: { d: Resp | null }) {
   return (
     <div className="flex-1 min-w-0 bg-white">
       <h2 className="px-[30px] py-[12px] text-[14px] leading-[15px] font-normal font-['Kanit',sans-serif] text-[#3e3e3e] border-b border-[#e8ecf8]">บริษัท / ร้านค้า</h2>
-      <div className="relative pl-[15px] pr-[30px] pb-[30px]">
+      <div className="relative pl-[15px] pr-[30px] pb-[40px]">{/* 📐 ขอบล่างการ์ด y1336 ตาม ZORT (เดิมสั้น 10px) · ปุ่มลบรูป 100×28 ที่ y411 · ฟอร์มหลังเส้นคั่นลง 1px · หัวข้อมูลติดต่อลง 2px */}
         {/* 📐 หัวการ์ดตามพิกเซล ZORT 20261219/42: วง x464 y203 · ตัวหนังสือ x504 y205 · ไอคอนตึกเส้น 16×14 น้ำเงิน (เดิมอีโมจิเทา) · สูงรวมเท่าเดิม 71 */}
         <div className="flex items-center gap-[9px] pt-[23px] pb-[18px] pl-[19px]">
           <span className="w-[30px] h-[30px] rounded-full bg-[#d0daff] grid place-items-center">
@@ -230,13 +230,16 @@ function การ์ดบริษัทZORT({ d }: { d: Resp | null }) {
         <แถวZ ป้าย="เลขที่สาขาหลัก" ว่าง="ระบบเรายังไม่เก็บช่องนี้" />
         <แถวZ ป้าย="ที่อยู่" ว่าง={ไม่แสดงที่อยู่} สูง={58} />
         <แถวZ ป้าย="ที่อยู่เข้ารับสินค้า" ว่าง={ไม่แสดงที่อยู่} สูง={58} />
-        <hr className="border-[#e8ecf8] mt-0 mb-[19px]" />
+        <hr className="border-[#e8ecf8] mt-0 mb-[20px]" />
         <แถวZ ป้าย="บริษัท/ร้านค้า (English)" ค่า={s?.nameEn} />
         <แถวZ ป้าย="ชื่อสาขาหลัก (English)" ว่าง="ระบบเรายังไม่เก็บช่องนี้" />
         <แถวZ ป้าย="ที่อยู่ (English)" ว่าง={ไม่แสดงที่อยู่} สูง={58} />
         <แถวZ ป้าย="ที่อยู่เข้ารับสินค้า (English)" ว่าง={ไม่แสดงที่อยู่} สูง={58} />
-        <div className="flex items-center gap-[10px] pt-[8px] pb-[20px] pl-[15px]">
-          <span className="w-[30px] h-[30px] rounded-full bg-[#d0daff] grid place-items-center text-[#4165ed] text-[13px]">📞</span>
+        {/* 📐 หัวข้อมูลติดต่อ: วง/ตัวหนังสือแนวเดียวกับหัวบน (x464 · x504 ตามภาพ 20261219/42) · ไอคอนบัตรรายชื่อเส้นน้ำเงิน (เดิมอีโมจิโทรศัพท์) */}
+        <div className="flex items-center gap-[10px] pt-[10px] pb-[20px] pl-[19px]">
+          <span className="w-[30px] h-[30px] rounded-full bg-[#d0daff] grid place-items-center">
+            <svg aria-hidden width="13" height="15" viewBox="0 0 13 15" fill="none" stroke="#4165ed" strokeWidth="1.4"><rect x="0.7" y="0.7" width="11.6" height="13.6" rx="1" /><circle cx="6.5" cy="5.6" r="2" /><path d="M3.2 11.4c.6-1.6 1.8-2.4 3.3-2.4s2.7.8 3.3 2.4" /></svg>
+          </span>
           <span className="text-[20px] font-medium font-['Kanit',sans-serif] text-[#3e3e3e]">ข้อมูลติดต่อ</span>
         </div>
         <แถวZ ป้าย="เบอร์โทรศัพท์" ค่า={s?.phone} />
@@ -253,7 +256,7 @@ function การ์ดบริษัทZORT({ d }: { d: Resp | null }) {
           <div className="mt-[4px] border border-dashed border-[#ced4da] h-[186px] grid place-items-center">
             <div>
               <div data-zone="รูปโลโก้บริษัท (ของเราไม่มีรูปบัญชี · CEO อนุมัติ 23:47)" className="inline-flex w-[100px] h-[60px] items-center justify-center"><StMark size={60} /></div>
-              <div><span aria-disabled="true" title="ระบบเรายังไม่เก็บรูปโลโก้" className="inline-block mt-3 px-3 py-1 border border-[#adb5bd] rounded text-[12px] text-[#3e3e3e] cursor-not-allowed">ลบรูปภาพ</span></div>
+              <div><span aria-disabled="true" title="ระบบเรายังไม่เก็บรูปโลโก้" className="relative top-[16px] inline-block mt-3 w-[100px] h-[28px] leading-[26px] border border-[#adb5bd] rounded text-[12px] text-[#3e3e3e] cursor-not-allowed">ลบรูปภาพ</span></div>
             </div>
           </div>
         </div>
@@ -309,7 +312,7 @@ export default function SettingsCompanyPage() {
         <SettingsNav active="company" />
         {เหมือนZORT && ready && <การ์ดบริษัทZORT d={d} />}
 
-        <div className={เหมือนZORT && ready ? 'basis-full min-w-0 mt-6' : 'flex-1 min-w-0'}>{/* โหมด ZORT: เนื้อเดิม (เอกสารตามกฎหมาย ฯลฯ) อยู่ใต้การ์ด ไม่ลบ */}
+        <div className={เหมือนZORT && ready ? 'basis-full min-w-0 mt-[11px]' : 'flex-1 min-w-0'}>{/* โหมด ZORT: เนื้อเดิม (เอกสารตามกฎหมาย ฯลฯ) อยู่ใต้การ์ด ไม่ลบ · ห่างการ์ด 11px (การ์ดยาวขึ้น 13px ตาม ZORT ความสูงรวมเท่าเดิม) */}
           {error && <ErrorBox title="ดึงข้อมูลบริษัทไม่ได้">{error}</ErrorBox>}
           {loading && !d && <LoadingState />}
           {!loading && !error && !ready && (
