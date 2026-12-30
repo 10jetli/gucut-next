@@ -789,11 +789,11 @@ export default function LogisticsPage() {
             </div>}
           </TableWrap>
 
-          {/* 30 ธ.ค. c7: ภาพ ZORT dep0720/z23 แถบเลขหน้าอยู่นอกการ์ด เลขหน้าชิดซ้าย ขวา 'จำนวน N รายการ | จำนวนต่อหน้า [20]' = ผังเดียวกับ /core/sales (PageNav ผังZORT โครงZORT)
+          {/* 30 ธ.ค. c7: ภาพ ZORT dep0720/z23 แถบเลขหน้าอยู่นอกการ์ด เลขหน้าชิดซ้าย ขวา 'จำนวน N รายการ | จำนวนต่อหน้า [20]' ป้ายชิดขวาสุด ⇒ PageNav ผังZORT (justify-between แบบ /Buy/list) ไม่ใช้ โครงZORT ที่ป้ายติดปุ่ม
               count = null ⇒ ส่ง null ให้ PageNav เขียนว่าไม่รู้จำนวน ไม่เดา */}
           {มีแถวพัสดุ && (
             <div className="mt-[20px]">
-              <PageNav ผังZORT โครงZORT offset={(พัสดุ!.page - 1) * พัสดุ!.per} perPage={พัสดุ!.per} rowsOnPage={พัสดุ!.rows.length}
+              <PageNav ผังZORT offset={(พัสดุ!.page - 1) * พัสดุ!.per} perPage={พัสดุ!.per} rowsOnPage={พัสดุ!.rows.length}
                 total={พัสดุ!.count}
                 disabled={พัสดุโหลด} onGo={(off) => { void loadพัสดุ(Math.floor(off / พัสดุ!.per) + 1, พัสดุ!.per) }}
                 onPerPage={(n) => { void loadพัสดุ(1, n) }} />
