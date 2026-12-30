@@ -85,10 +85,11 @@ export default function FinOverviewZ() {
       <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a] min-h-[426px]">
         <ZortCardTitle รูป="◔">จำนวนเงินคงเหลือ</ZortCardTitle>{/* ภาพ ZORT z20_31: ไอคอนวงกลมแบ่งส่วน (ไม่ใช่เหรียญ) */}
         {/* ภาพ ZORT z2812c/z45: พื้นที่วงกลมกว้าง 510 สูง 343 (x250–759 y204–546) ⇒ ของเราเป็นพื้นที่กราฟขนาดเดียวกัน
+            30 ธ.ค. (c12 · แถว 45 ภาพ v2205/z45 + zmask-c1): กล่องเทาฝั่ง ZORT x250–784 = กว้าง 535 ⇒ ขยาย 510 → 535 จัดกลางใหม่
             แต่ไม่มีข้อมูล: วงว่างสีจาง ไม่มีตัวเลข ไม่มีชิ้นส่วน + ข้อความเตือนเดิมอยู่กลางวง (ไม่แต่งยอด) */}
-        <svg viewBox="0 0 510 343" width={510} height={343} className="block mt-[10px]" role="img" aria-label="ยังแสดงยอดคงเหลือรายกระเป๋าเงินไม่ได้">
-          <circle cx={255} cy={171.5} r={150} fill="none" stroke="#eef1f6" strokeWidth={34} />
-          <foreignObject x={85} y={111.5} width={340} height={120}>
+        <svg viewBox="0 0 535 343" width={535} height={343} className="block mt-[10px]" role="img" aria-label="ยังแสดงยอดคงเหลือรายกระเป๋าเงินไม่ได้">
+          <circle cx={267.5} cy={171.5} r={150} fill="none" stroke="#eef1f6" strokeWidth={34} />
+          <foreignObject x={97.5} y={111.5} width={340} height={120}>
             <div className="h-full flex items-center justify-center text-center text-[12.5px] text-amber-800 leading-relaxed">
               <p>
                 ⚠️ <b>ยังแสดงยอดคงเหลือรายกระเป๋าเงินไม่ได้</b> — ZORT ไม่เปิดเส้นยอดกระเป๋าเงินให้ระบบภายนอก
