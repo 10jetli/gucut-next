@@ -72,7 +72,7 @@ export default function HomeInitialZ() {
   const แสดง = (v: เลข, f: (n: number) => string) => (v === undefined ? '…' : v === null ? '—' : f(v))
 
   return (
-    <div className="relative p-4 md:p-6 md:pr-[39px] md:pb-[42px]">
+    <div className="relative p-4 md:p-6 md:pr-[39px] md:pb-[41px]">
       {/* 🚨 คำเตือนดันสต็อก (ของเราเกิน ZORT) — คงให้เห็นก่อนทุกอย่าง วางในช่องว่างเหนือแบนเนอร์ ไม่ดันผัง */}
       <div className="md:absolute md:right-[39px] md:top-[4px]"><StockPushAlert ในหัวจอ /></div>
 
@@ -110,7 +110,7 @@ export default function HomeInitialZ() {
             <div className="w-[230px] shrink-0 bg-[#d9d9d9]" />
             <div className="flex-1 p-5 space-y-[10px]">{เส้นว่าง('90%')}{เส้นว่าง('45%')}</div>
           </div>
-          <div className="bg-white h-[130px] flex mt-3">
+          <div className="bg-white h-[131px] flex mt-3">
             <div className="w-[250px] shrink-0 bg-[#d9d9d9]" />
             <div className="flex-1 p-5 space-y-[10px]">{เส้นว่าง('90%')}{เส้นว่าง('30%')}</div>
           </div>
