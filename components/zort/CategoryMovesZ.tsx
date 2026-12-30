@@ -4,6 +4,7 @@
  *    ⇒ rows[{ day, type, sku, name, qty, ref, party, status, from, to, unit?, at? }] · total|null · nextOffset · applied{ category, store, type, source:'zort-movement' }
  *    ที่มา ZORT GetMovementOrders + GetMovementTransfers · เรียง at ใหม่สุดก่อน · หน้าละ 20
  *    party/status = null เมื่อจับคู่ใบจากท่อไม่ได้ (GetMovement* ไม่มีชื่อคู่ค้า/สถานะ) ⇒ ขึ้น '—'
+ *  ท่อจริง c9 24c8cec8: ใส่ category= แล้วเป็น zort-movement เอง · from/to ไม่ส่ง = 30 วันล่าสุด · at ส่วนใหญ่ null ⇒ ใช้ day · ZORT ล้ม = 503 {unknown:true, rows:null} ⇒ แถว — (ห้ามเป็น 0)
  *  🔴 ท่อยังไม่ขึ้น / ตอบผิด / applied.category ไม่ตรงหมวดนี้ ⇒ แถวว่าง "—" เหมือนเดิม (ไม่รู้ ≠ ไม่มี) · ห้ามแต่งแถว
  *  ผังคอลัมน์วัดจากภาพ ZORT z92 29 ธ.ค. (ดู colgroup) — อย่าแก้โดยไม่วัดใหม่
  */
@@ -16,10 +17,10 @@ import { TH, relDay } from './index'
 import { fmtNum } from '@/lib/format'
 import { ชนิดเคลื่อน as ชนิด, สถานะเคลื่อน as สถานะ } from './WarehouseDetailZ'
 
-interface แถว { day: string | null; type: string; sku: string | null; name: string | null; qty: number | null; ref: string | null; party: string | null; status: string | null; from: string | null; to: string | null; unit?: string | null; at?: string | null }
+interface แถว { day: string | null; /** null = ใบโอนที่ไม่อยู่ในกระจก D1 (c9 24c8cec8) */ type: string | null; sku: string | null; name: string | null; qty: number | null; ref: string | null; party: string | null; status: string | null; from: string | null; to: string | null; unit?: string | null; at?: string | null }
 const ต่อหน้า = 20
 /** ขาย = ออก · ซื้อ = เข้า ⇒ ชื่อประเภทบอกทิศเอง โชว์เลขไม่ติดเครื่องหมายแบบ ZORT (title บอกทิศ) */
-const ทิศตายตัว = new Set(['sale', 'purchase'])
+const ทิศตายตัว = new Set<string | null>(['sale', 'purchase'])
 const ขีด = (v: string | null | undefined) => (v ? v : '—')
 const แถวว่าง = 'h-[63px] bg-[#eff2f9] text-center text-[14px] text-[#3e3e3e]'
 
@@ -80,7 +81,7 @@ export default function CategoryMovesZ({ category }: { category: string }) {
                 title={เหตุ ? `ยังดึงไม่ได้ — ${เหตุ} · ไม่รู้ ≠ ไม่มี` : !d ? 'กำลังโหลด…' : หน้า > 0 ? 'หน้านี้เลยท้ายรายการแล้ว' : 'ท่อยืนยันว่าหมวดนี้ไม่มีรายการเคลื่อนไหว'}>—</td></tr>
             ) : d!.rows.map((r, i) => (
               <tr key={`${r.ref}-${r.sku}-${i}`} className="align-top even:bg-[#f8f9fa] text-[14px] leading-5 text-[#3e3e3e] [&>td]:px-[9px] [&>td]:py-2">
-                <td>{ชนิด[r.type] ?? r.type}</td>
+                <td>{r.type ? (ชนิด[r.type] ?? r.type) : '—'}</td>
                 <td className="break-words">{r.sku ? <Link href={`/core/stock?q=${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{r.sku}</Link> : '—'}</td>
                 <td className="break-words">{ขีด(r.name)}</td>
                 <td>{r.status ? (สถานะ[r.status] ?? r.status) : '—'}</td>
@@ -113,7 +114,7 @@ export default function CategoryMovesZ({ category }: { category: string }) {
             title: `สินค้าเคลื่อนไหวทั้งหมด หมวด ${category}`,
             scope: `หมวด ${category}${ประเภท ? ` · ประเภท${ชนิด[ประเภท] ?? ประเภท}` : ' · ทุกประเภท'}`,
             note: 'ที่มา ZORT GetMovementOrders/GetMovementTransfers · คู่ค้า/สถานะว่าง = จับคู่ใบไม่ได้ (ไม่รู้ ไม่ใช่ไม่มี) · จำนวน ขาย=ลบ ซื้อ=บวก',
-            limit: 200,
+            limit: 100, /* ท่อ zort-movement รับ limit 1–100 */
             fetchPage: async (offset: number, limit: number) => {
               const j = await fetch(url(limit, offset)).then((r) => r.json())
               if (j?.error || !Array.isArray(j?.rows)) throw new Error(String(j?.error ?? 'ดึงรายการไม่สำเร็จ'))
@@ -121,7 +122,7 @@ export default function CategoryMovesZ({ category }: { category: string }) {
               return { rows: j.rows as แถว[], total: typeof j.total === 'number' ? j.total : null, done: typeof j.nextOffset !== 'number' }
             },
             header: ['วันเวลา', 'ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า', 'จำนวน', 'หน่วย', 'รายการ', 'คู่ค้า', 'สถานะ', 'จาก', 'ไป'],
-            toRow: (r: แถว) => [r.at ?? r.day, ชนิด[r.type] ?? r.type, r.sku, r.name, r.qty, r.unit ?? null, r.ref, r.party, r.status, r.from, r.to],
+            toRow: (r: แถว) => [r.at ?? r.day, r.type ? (ชนิด[r.type] ?? r.type) : null, r.sku, r.name, r.qty, r.unit ?? null, r.ref, r.party, r.status, r.from, r.to],
           }} />
         ) : (
           <span title="ยังไม่มีข้อมูลให้ส่งออก (ท่อยังไม่ส่งรายการเคลื่อนไหวของหมวด)" className="inline-flex items-center gap-1 h-[28px] px-[10px] border border-[#adb5bd] rounded-[4px] bg-white text-[13px] font-medium text-[#3e3e3e] cursor-not-allowed"><svg aria-hidden width="11" height="13" viewBox="0 0 11 13" fill="none" stroke="#3e3e3e" strokeWidth="1.1"><path d="M1 1h6l3 3v8H1z" /><path d="M3.5 6l4 4M7.5 6l-4 4" /></svg>Download Excel</span>
