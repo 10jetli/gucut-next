@@ -477,7 +477,8 @@ export default function CoreCategoriesPage() {
                         : val(availOf(r), onhandOf(r) === availOf(r))}
                     </td>
                     <td className={`${TD} ${เหมือนZORT ? 'text-left' : 'text-right'}`}>
-                      <RowMenu
+                      {/* 30 ธ.ค. c13: ⋮ ของ ZORT เป็นจุดกลมเข้ม (ภาพ z2812b/z34 คอลัมน์ x1366) ⇒ จุดหนา แบบแถวคลัง/แถวโอน */}
+                      <RowMenu จุดหนา
                         items={[
                           // ลำดับตาม ZORT (⋮ หมวดหมู่: ปักหมุด · ดูภาพรวม · แก้ไข · ลบ) — เรามีเฉพาะที่ทำได้จริง
                           { label: 'ดูภาพรวม', onClick: () => router.push(`/core/categories/detail?name=${encodeURIComponent(r.name ?? '')}`) },
