@@ -7,7 +7,7 @@ const เหตุ = 'ZORT ไม่เปิดรายการงาน (Tas
 
 // พิกัดวัดจากภาพ ZORT 1440 (20261206/vae.png · 1 px ภาพ = 1 px CSS): การ์ด x230–1410 บน 140 · หัวตาราง 44 พื้น #e8ecef
 //   แถว 48 สลับ ขาว/#f8f9fa ไม่มีเส้นคั่น · คอลัมน์ วันที่ 261 · ประเภท 368 · ไฟล์ 145 · สถานะ (ข้อความหัว x+8)
-//   แบ่งหน้า ห่างการ์ด 20 · กล่อง 25×27 ขอบ #adb5bd พื้นหน้าที่เลือก #dee2e6
+//   แบ่งหน้า ห่างการ์ด 20 · กล่อง 25×28 (ภาพ zc1d/z115) ขอบ #adb5bd พื้นหน้าที่เลือก #dee2e6
 export default function ExportTasks() {
   return (
     <div className="pt-[22px] pl-[24px] pr-[39px] pb-[52px]">{/* ขวา 39 ⇒ การ์ดจบ x1395 ตามภาพ ZORT z115 (28 ธ.ค.) · ล่าง 52 (c19 31 ธ.ค.): ภาพ dep0720/z115 ขอบล่างแบ่งหน้า→บรรทัดแรกท้ายหน้า 89px ของเรา 77 ⇒ +12 */}
@@ -26,7 +26,7 @@ export default function ExportTasks() {
         </table>
       </div>
       <div className="mt-[20px] flex items-center gap-[8px]" aria-label="แบ่งหน้า">
-        <span className="w-[25px] h-[27px] inline-flex items-center justify-center border border-[#adb5bd] rounded-[4px] text-[12px] text-[#3e3e3e] bg-[#dee2e6]">1</span>
+        <span className="w-[25px] h-[28px] inline-flex items-center justify-center border border-[#adb5bd] rounded-[4px] text-[12px] text-[#3e3e3e] bg-[#dee2e6]">1</span>
       </div>
     </div>
   )
