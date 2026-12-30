@@ -16,8 +16,8 @@ const แท็บ = ['ทั่วไป', 'Webhook'] as const
 /** จุดปิดคีย์ — จำนวนจุดตามภาพ ZORT (storename 16 · apikey/apisecret 40) ไม่เกี่ยวกับความยาวคีย์จริง */
 function จุดปิด({ n }: { n: number }) {
   return (
-    <span className="ml-[2px] inline-flex items-center gap-[5.9px]" aria-label="ซ่อนไว้">
-      {Array.from({ length: n }, (_, i) => <span key={i} className="block w-[3px] h-[3px] rounded-full bg-[#3e3e3e]" />)}
+    <span className="ml-[2px] inline-flex items-center gap-[4.8px]" aria-label="ซ่อนไว้">
+      {Array.from({ length: n }, (_, i) => <span key={i} className="block w-[4px] h-[3px] rounded-full bg-[#3e3e3e]" />)}
     </span>
   )
 }
@@ -31,13 +31,13 @@ function ไอคอนคัดลอก() {
   )
 }
 
-function ช่องคีย์({ ป้าย, n, first }: { ป้าย: string; n: number; first?: boolean }) {
+function ช่องคีย์({ ป้าย, n, first, mt = 'mt-[26px]' }: { ป้าย: string; n: number; first?: boolean; mt?: string }) {
   return (
-    <div className={first ? 'mt-[17px]' : 'mt-[26px]'}>
+    <div className={first ? 'mt-[17px]' : mt}>
       <p className="text-[16px] leading-[20px] font-medium text-[#3e3e3e]">{ป้าย}</p>
-      <div className="mt-[9px] h-[24px] flex items-center gap-[18px]">
+      <div className="mt-[9px] h-[24px] flex items-center gap-[20px]">
         <จุดปิด n={n} />
-        <button type="button" disabled title="ปิดไว้ — จอนี้ไม่แสดงและไม่คัดลอกคีย์" className="cursor-not-allowed opacity-80"><ไอคอนคัดลอก /></button>
+        <button type="button" disabled title="ปิดไว้ — จอนี้ไม่แสดงและไม่คัดลอกคีย์" className="relative -top-[2px] cursor-not-allowed opacity-80"><ไอคอนคัดลอก /></button>
       </div>
     </div>
   )
@@ -50,8 +50,8 @@ function หัวในการ์ด({ children, className = '' }: { children
 function กล่องเลือกปิด({ ป้าย, className = '' }: { ป้าย: string; className?: string }) {
   return (
     <div className={className}>
-      <p className="text-[15px] leading-[20px] font-medium text-[#3e3e3e]">{ป้าย}</p>
-      <select disabled title={เหตุ} className="mt-[6px] block w-[200px] h-[40px] px-[12px] rounded-[4px] border border-[#ced4da] bg-white text-[14px] text-[#3e3e3e] cursor-not-allowed">
+      <p className="text-[16px] leading-[20px] font-medium text-[#3e3e3e]">{ป้าย}</p>
+      <select disabled title={เหตุ} className="mt-[6px] block w-[200px] h-[40px] px-[12px] rounded-[4px] border border-[#adb5bd] bg-white opacity-100 text-[14px] text-[#3e3e3e] cursor-not-allowed">
         <option>—</option>
       </select>
     </div>
@@ -64,11 +64,11 @@ export default function ZortApiSettings() {
     <div className="pt-[22px] pl-[24px] pr-[39px] pb-[55px]">{/* 29 ธ.ค. t5: ภาพ z2812c/z84 ขอบขวาการ์ด x1395 (ของเดิม 1410) */}{/* ระยะหัวจอเดียวกับหน้า PEAK (/Integration/EditAccounting) ซึ่งวัดผ่านแล้ว */}
       <Link href="/settings/connections" className="relative top-[3px] inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>{/* 28 ธ.ค. t5: ลูกศรเส้น + Kanit แบบหน้า 85 (ภาพ z21m_editapi x230-268) */}
       <h1 className="mt-[2px] -mb-[1px] text-[30px] leading-[44px] font-medium text-[#3e3e3e]">ตั้งค่า ZORT API</h1>
-      <div className="mt-[22px] bg-white rounded-[6px]">
+      <div className="mt-[23px] bg-white rounded-[6px]">
         <div className="flex gap-[4px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">
           {แท็บ.map((t) => (
             <button key={t} type="button" onClick={() => setเปิด(t)}
-              className={เปิด === t ? 'px-[16px] pb-[10px] border-b-[3px] border-[#4165ed] text-[#4165ed] -mb-px' : 'px-[16px] pb-[12px] text-[#adb5bd]'}>{t}</button>
+              className={เปิด === t ? 'px-[16px] pb-[9px] border-b-[3px] border-[#4165ed] text-[#4165ed] -mb-px' : 'px-[16px] pb-[10px] text-[#adb5bd]'}>{t}</button>
           ))}
         </div>
         {เปิด !== 'ทั่วไป' ? (
@@ -78,21 +78,21 @@ export default function ZortApiSettings() {
             <หัวในการ์ด>ทั่วไป</หัวในการ์ด>
             <ช่องคีย์ ป้าย="storename" n={16} first />
             <ช่องคีย์ ป้าย="apikey" n={40} />
-            <ช่องคีย์ ป้าย="apisecret" n={40} />
+            <ช่องคีย์ ป้าย="apisecret" n={40} mt="mt-[25px]" />
             <div className="mt-[26px]">
               <p className="text-[16px] leading-[20px] font-medium text-[#3e3e3e]">Request Limit ต่อวัน</p>
               <p className="mt-[7px] text-[14px] leading-[20px] text-[#868e96]" title={เหตุ}>—</p>
             </div>
             <div className="relative mt-[26px] h-[20px] flex items-center justify-end">
               {/* 29 ธ.ค. t5: ภาพ ZORT ใหม่ z2812c/z84 ไม่มีจุดสามจุดแล้ว (ภาพเก่า z21m มี) ⇒ เอาออก */}
-              <span className="relative -top-[2px] text-[16px] text-[#337ab7] underline cursor-not-allowed" title={เหตุ}>API Log</span>
+              <span className="relative -top-[3px] text-[16px] text-[#337ab7] underline cursor-not-allowed" title={เหตุ}>API Log</span>
             </div>
             <div className="mt-[19px] border-t border-[#e9ecef]" />
             <หัวในการ์ด className="mt-[16px]">คลัง/สาขา</หัวในการ์ด>
-            <กล่องเลือกปิด ป้าย="คลัง/สาขา" className="mt-[16px]" />
+            <กล่องเลือกปิด ป้าย="คลัง/สาขา" className="mt-[17px]" />
             <หัวในการ์ด className="mt-[16px]">ช่องทางการขาย</หัวในการ์ด>
-            <กล่องเลือกปิด ป้าย="ช่องทางการขาย" className="mt-[16px]" />
-            <button type="button" disabled title={เหตุ} className="mt-[20px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
+            <กล่องเลือกปิด ป้าย="ช่องทางการขาย" className="mt-[17px]" />
+            <button type="button" disabled title={เหตุ} className="mt-[19px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
           </div>
         )}
       </div>
