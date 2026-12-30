@@ -76,8 +76,9 @@ export default function TopBar({ mainMl, anim }: TopBarProps) {
               <span data-zone-ink="1" data-zone="ค่าจำนวนรายการเดือนนี้ (โควตาแพ็กเกจบัญชี ZORT — ท่านสั่งข้ามเรื่องแพ็กเกจ · CEO อนุมัติ 01:17)" className="relative w-[76px] h-[14px] rounded-[3px] bg-[#e9ecef] text-[10px] leading-[14px] text-[#666] text-center">— / —</span>
             </span>
             <span className="w-px h-6 mr-2" />{/* ภาพ z2812c ไม่มีเส้นคั่นตรงนี้ · คงช่องไว้ให้ปุ่มอยู่ x1043 */}
-            <Link href="/core/logistics" className="flex items-center gap-1.5 h-[30px] pl-[10px] pr-3 mr-[6px] rounded-full border border-[#029cf2] font-['Kanit',sans-serif] text-[14px] font-normal text-[#868e96] hover:bg-[#eaf6fe]">
-              <span className="inline-grid place-items-center w-[18px] h-[18px] rounded-full border border-[#029cf2] bg-[#029cf2] shadow-[inset_0_0_0_1.5px_white] text-white text-[10px] font-medium">L</span>
+            {/* 30 ธ.ค. ภาพ z2812c (43/22): ขอบปุ่ม x1042–1181 · ไอคอน L วงกลมทึบ #029cf2 20px (ไม่มีวงขาวด้านใน) เริ่ม x1056 · ตัวหนังสือเริ่ม x1082 ⇒ pl 13 · pr 7 · mr 5 (กว้างปุ่มเท่าเดิม 140) */}
+            <Link href="/core/logistics" className="flex items-center gap-1.5 h-[30px] pl-[13px] pr-[7px] mr-[5px] rounded-full border border-[#029cf2] font-['Kanit',sans-serif] text-[14px] font-normal text-[#868e96] hover:bg-[#eaf6fe]">
+              <span className="inline-grid place-items-center w-[20px] h-[20px] rounded-full bg-[#029cf2] text-white text-[11px] font-light">L</span>
               Shipping Point
             </Link>
           </>
