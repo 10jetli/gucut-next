@@ -118,7 +118,7 @@ export default function HomeInitialZ() {
         <div>
           <h2 className={`${หัวข้อ} mb-[17px]`}>คู่มือการใช้งาน</h2>
           <div className="bg-white">
-            {[57, 56, 75, 57].map((h, i) => (
+            {[57, 57, 75, 57].map((h, i) => (
               <div key={i} className="px-5 flex items-center border-b border-[#dee2e6]" style={{ height: h }}>{เส้นว่าง(['70%', '80%', '85%', '75%'][i])}</div>
             ))}
           </div>
