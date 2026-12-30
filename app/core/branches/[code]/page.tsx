@@ -303,11 +303,11 @@ export default function BranchDetailPage() {
 
           {/* 📐 โหมด ZORT (ภาพ /Warehouse/Details 5 ธ.ค.): ลำดับ ZORT = เคลื่อนไหว 7 วัน → [มูลค่ารายหมวด | ขายดี 7 วัน] → เคลื่อนไหวทั้งหมด */}
           {เหมือนZORT && (
-            <div className="!mt-[20px] bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
-              <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-1">
-                <ZortCardTitle รูป="↗">สินค้าเคลื่อนไหวย้อนหลัง {ป้ายวันคลัง(เคลื่อนวัน)}</ZortCardTitle>
+            <div className="!mt-[29px] bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">{/* ภาพ ZORT dep0600/z111 (VH2850): การ์ด y374-746 · ตัวเลือก 394-434 · หัวการ์ดตัวหนังสือ 399 (สูงกว่ากึ่งกลางตัวเลือก 8) · หัวตาราง 450 — ของเราเดิม 365-739 */}
+              <div className="flex items-center justify-between gap-3 px-5 pt-5">
+                <div className="relative -top-2"><ZortCardTitle รูป="↗">สินค้าเคลื่อนไหวย้อนหลัง {ป้ายวันคลัง(เคลื่อนวัน)}</ZortCardTitle></div>
                 <select value={เคลื่อนวัน} onChange={(e) => setเคลื่อนวัน(Number(e.target.value))} aria-label="ช่วงวัน"
-                  className="h-10 w-[84px] border border-[#ccc] rounded px-2.5 text-[14px] bg-white text-[#555]">
+                  className={คลาสตัวเลือก('h-10 w-[84px] border border-[#ccc] rounded px-2.5 text-[14px] bg-white text-[#555]', 'w-[84px]')}>{/* ภาพ z111 dep0600: ขอบตัวเลือก #adb5bd แบบตัวเลือกการ์ดขายดี (ตัวช่วยร่วม) */}
                   <option value={1}>วันนี้</option><option value={7}>7 วัน</option><option value={30}>1 เดือน</option><option value={90}>3 เดือน</option>
                 </select>
               </div>
@@ -384,7 +384,7 @@ export default function BranchDetailPage() {
                   )}
                   {/* 📤 Download Excel ใต้ตารางสินค้าขายดีแบบ ZORT (REA อ่าน /Warehouse/Details 20 ต.ค. 2569)
                       ยิงเองครบทุกหน้าด้วยคลัง/ช่วง/การเรียงเดียวกับตาราง · ท่อต้องยืนยันคลังทุกหน้า ไม่งั้นหยุด (กันยอดทั้งร้านปนเป็นยอดคลัง) */}
-                  <div className={เหมือนZORT && ขายดี.items.length > 0 ? 'px-4 md:px-5 pb-[37px] pt-1 md:-mt-[33px] md:flex md:justify-end' /* ภาพ ZORT z111: การ์ดขายดีจบ y1284 (ใต้เลขหน้าเว้นถึงขอบ ~44) */ : 'px-4 md:px-5 pb-3 pt-1'}>{/* 9 ธ.ค. ภาพคู่ 12:05: ZORT ปุ่มอยู่บรรทัดเดียวกับเลขหน้า ชิดขวา */}
+                  <div className={เหมือนZORT && ขายดี.items.length > 0 ? 'px-4 md:px-5 pb-[44px] pt-1 md:-mt-[33px] md:flex md:justify-end' /* ภาพ ZORT z111: การ์ดขายดีจบ y1284 · ปุ่ม Download จบ 1240 ⇒ ใต้ปุ่มถึงขอบ 44 (dep0600 วัดซ้ำ 30 ธ.ค.) */ : 'px-4 md:px-5 pb-3 pt-1'}>{/* 9 ธ.ค. ภาพคู่ 12:05: ZORT ปุ่มอยู่บรรทัดเดียวกับเลขหน้า ชิดขวา */}
                     <ExportButton
                       label="Download Excel"
                       disabled={ขายดี.items.length === 0}

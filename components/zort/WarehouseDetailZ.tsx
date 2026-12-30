@@ -7,6 +7,7 @@
  *     โอน/ปรับ/ยอดยกมา มีแต่หัวใบ ⇒ sku/name/qty null ⇒ '—' (ไม่ใช่ 0)
  *  คลัง = (ร้าน, รหัส) — ไม่ส่ง store ให้ท่อเดาจากใบจริง แล้วอ่าน applied.store มาบอกบนจอ
  */
+import { คลาสตัวเลือก } from './formCtl'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { useEffect, useState } from 'react'
 import ZortCardTitle from './ZortCardTitle'
@@ -160,10 +161,10 @@ export function WarehouseMovesZ({ code }: { code: string }) {
   const ขีด = (v: string | null | undefined) => (v ? v : '—')
   return (
     <div className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
-      <div className={`flex items-center justify-between gap-3 px-5 pt-4 ${เหมือนZORT ? 'pb-[6px]' : 'pb-3'}`}>
+      <div className={`flex items-center justify-between gap-3 px-5 ${เหมือนZORT ? 'pt-5 pb-[4px]' : 'pt-4 pb-3'}`}>{/* ภาพ z111 dep0600: ตัวเลือกห่างขอบการ์ดบน 20 · ขอบการ์ด→หัวตาราง 80 */}
         <ZortCardTitle รูป="▦">สินค้าเคลื่อนไหวทั้งหมด</ZortCardTitle>
         <select value={ประเภท} onChange={(e) => setประเภท(e.target.value)} aria-label="ประเภทการเคลื่อนไหว"
-          className="h-10 w-[190px] border border-[#ccc] rounded px-2.5 text-[14px] bg-white text-[#555]">
+          className={คลาสตัวเลือก('h-10 w-[190px] border border-[#ccc] rounded px-2.5 text-[14px] bg-white text-[#555]', 'w-[190px]')}>{/* ภาพ z111 dep0600: ขอบตัวเลือก #adb5bd (ตัวช่วยร่วม) */}
           <option value="">ทั้งหมด</option>
           {Object.entries(ชนิด).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>

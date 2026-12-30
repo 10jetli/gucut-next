@@ -59,7 +59,7 @@ export default function MovementZ({ days, warehouse, perPage = ต่อหน�
       {/* ป้ายขอบเขต (เห็นเสมอ): ตัวเลขนับคนละฐานกับ ZORT บางส่วน — ข้อความมาจาก scope ของท่อ ไม่เขียนเอง */}
       {warehouse ? (
       /* 7 ธ.ค. ภาพปล่อย POST /Warehouse/Details: ZORT ไม่มีบรรทัดนี้ ⇒ ย่อเหลือบรรทัดเดียว (คำเตือนยังเห็น) · ขอบเขตเต็มอยู่ใน title */
-      <p className="text-[11.5px] text-amber-800 px-4 md:px-5 -mt-1 whitespace-nowrap overflow-hidden text-ellipsis"
+      <p className="text-[11.5px] leading-[16px] text-amber-800 px-4 md:px-5 whitespace-nowrap overflow-hidden text-ellipsis"
         title={[...Object.entries(ข้อมูล?.scope ?? {}).map(([k, v]) => `${k}: ${v}`), ข้อมูล?.asOf ? `คงเหลือ ณ ${เวลาไทย(ข้อมูล.asOf)}` : '', ข้อมูล?.skuMissing ? `มี ${ข้อมูล.skuMissing} บรรทัดขายที่ไม่มีรหัสสินค้า ไม่อยู่ในตาราง` : ''].filter(Boolean).join(' · ') || undefined}>
           ⚠️ ⓘ {warehouse ? <><b>คลัง {warehouse}</b>{ข้อมูล?.scope['คลัง'] ? ` (${ข้อมูล.scope['คลัง']})` : ''} · </> : <><b>ร้าน z1 เท่านั้น</b> (ตารางสินค้า/ราคา/คงเหลือเป็นของร้าน z1 — ไม่รวมร้านอื่น) · </>}เข้า = {ข้อมูล?.scope['เข้า'] ?? 'ใบซื้อเท่านั้น'} · ออก = {ข้อมูล?.scope['ออก'] ?? 'ใบขายเท่านั้น'}
           {ข้อมูล?.asOf ? <> · คงเหลือ ณ {เวลาไทย(ข้อมูล.asOf)}</> : null}
@@ -79,12 +79,12 @@ export default function MovementZ({ days, warehouse, perPage = ต่อหน�
       ) : ข้อมูล.rows.length === 0 ? (
         <p className="px-4 md:px-5 py-4 text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มีสินค้าเคลื่อนไหว (ตามขอบเขตด้านบน)</p>
       ) : (
-        <div className={`overflow-x-auto mt-3 ${warehouse ? 'px-5' : ''}`}>{/* ภาพ ZORT wd_z (คลัง): ตารางเว้นขอบการ์ด 20 · หัว 43 · แถว 36 สลับพื้น ไม่มีเส้น */}
-          <table className={`w-full ${warehouse ? 'min-w-[600px]' : 'min-w-[900px] table-fixed'} text-[14px] text-[#3e3e3e]`}>
+        <div className={`overflow-x-auto ${warehouse ? 'px-5' : 'mt-3'}`}>{/* คลัง (ภาพ z111 dep0600): ตัวเลือกจบ 434 หัวตาราง 450 ⇒ บรรทัดเตือนสูง 16 ชิดหัวตาราง ไม่เว้นเพิ่ม */}{/* ภาพ ZORT wd_z (คลัง): ตารางเว้นขอบการ์ด 20 · หัว 43 · แถว 36 สลับพื้น ไม่มีเส้น */}
+          <table className={`w-full ${warehouse ? 'min-w-[600px] leading-[20px]' : 'min-w-[900px] table-fixed'} text-[14px] text-[#3e3e3e]`}>{/* คลัง (ภาพ z111 dep0600): หัว 44 · แถว 36 พอดี (เดิมสูงบรรทัดตามตัวแม่ ⇒ แถว 37) */}
             {warehouse ? (<>
             {/* 📐 แบบคลัง (ZORT /Warehouse/Details): # · ชื่อสินค้า · เข้า · ออก · เปลี่ยน · คงเหลือ (ไม่มีคอลัมน์เงิน) */}
             <thead>
-              <tr className="bg-[#e8ecef] [&>th]:h-[43px]">
+              <tr className="bg-[#e8ecef] [&>th]:h-[44px] [&>th]:font-['Kanit',sans-serif] [&>th]:!font-medium [&>th]:!text-[15px]">{/* ภาพ z111 dep0600: หัวตารางตัวหนาแบบ Kanit 15/500 เหมือนตารางเคลื่อนไหวทั้งหมด */}
                 <th className={`${TH} text-left pl-[15px] w-[37px]`}>#</th><th className={`${TH} text-left`}>ชื่อสินค้า</th>
                 <th className={`${TH} text-right text-[#4165ed]`}>เข้า</th><th className={`${TH} text-right text-[#4165ed]`}>ออก</th>
                 <th className={`${TH} text-right text-[#4165ed]`}>เปลี่ยน</th><th className={`${TH} text-right pr-2`}>คงเหลือ</th>
@@ -133,7 +133,7 @@ export default function MovementZ({ days, warehouse, perPage = ต่อหน�
           </table>
         </div>
       )}
-      <div className={`flex items-center justify-between px-4 md:px-5 ${warehouse ? 'pt-4 pb-[17px]' : 'pt-[20px] pb-[24px]'}`}>{/* ภาพ ZORT wd_z (คลัง): ปุ่มเลขหน้า 25×27 ห่าง 8 · ภาพ z15 (หน้าแรก): ปุ่ม 24×28 ห่าง 9 · แถวท้ายถึงปุ่ม 20 · ปุ่มถึงขอบการ์ด 24 */}
+      <div className={`flex items-center justify-between px-4 md:px-5 ${warehouse ? 'pt-[20px] pb-[24px]' : 'pt-[20px] pb-[24px]'}`}>{/* ภาพ ZORT wd_z (คลัง): ปุ่มเลขหน้า 25×27 ห่าง 8 · ภาพ z15 (หน้าแรก): ปุ่ม 24×28 ห่าง 9 · แถวท้ายถึงปุ่ม 20 · ปุ่มถึงขอบการ์ด 24 */}
         <div className={`flex ${warehouse ? 'gap-[8px]' : 'gap-[9px]'}`}>
           {ปุ่มหน้า.map((i, k) => (
             <span key={i} className={`flex ${warehouse ? 'gap-[8px]' : 'gap-[9px]'}`}>
