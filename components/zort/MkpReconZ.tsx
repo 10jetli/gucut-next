@@ -122,8 +122,8 @@ export default function MkpReconZ() {
         <div className="overflow-x-auto min-h-[164px]">{/* 30 ธ.ค. c10 ภาพ z73-c1: ZORT ใต้หัวตารางถึงปุ่มเลขหน้า 136 ทั้งโอนเงิน (แถวสูง 57) และค่าส่ง (แถวสูง 35) ⇒ ตารางมีความสูงขั้นต่ำ · 44 หัว + 120 (ปุ่มห่างอีก 16 จาก pt-4) · ของเราเดิมปุ่มชิดแถว 60–70 */}
           <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
             <thead className="bg-[#e8ecef]"><tr className="h-[44px]">
-              <th className={`${TH} w-[289px]`}>รอบบัญชี</th><th className={`${TH} w-[243px]`}>หมายเลขธุรกรรม</th><th className={`${TH} w-[152px]`}>จำนวนรายการ</th>
-              <th className={`${TH} w-[217px]`}>รายการ</th><th className={TH}>จำนวนเงิน</th><th className="w-[120px]" />
+              {/* 30 ธ.ค. c10 ภาพ z73-c1 (v1950): ZORT ตารางโอนเงินกว้างคอลัมน์ 354·296·76·104·134·216 (กลางหัวคอลัมน์ x407·732·918·1008·1127 ตรงกลางค่าในแถว · ข้อมูลรอบเดียวกับของเรา) · เดิม 289·243·152·217·…·120 จากภาพ z2912 */}<th className={`${TH} w-[354px]`}>รอบบัญชี</th><th className={`${TH} w-[296px]`}>หมายเลขธุรกรรม</th><th className={`${TH} w-[76px]`}>จำนวนรายการ</th>
+              <th className={`${TH} w-[104px]`}>รายการ</th><th className={TH}>จำนวนเงิน</th><th className="w-[216px]" />
             </tr></thead>
             <tbody>
               {แถวรอบ.length ? แถวรอบ.map((รอบ) => (
@@ -149,9 +149,9 @@ export default function MkpReconZ() {
         <div className="overflow-x-auto min-h-[164px]">{/* 30 ธ.ค. c10 ภาพ z73-c1: ZORT ใต้หัวตารางถึงปุ่มเลขหน้า 136 ทั้งโอนเงิน (แถวสูง 57) และค่าส่ง (แถวสูง 35) ⇒ ตารางมีความสูงขั้นต่ำ · 44 หัว + 120 (ปุ่มห่างอีก 16 จาก pt-4) · ของเราเดิมปุ่มชิดแถว 60–70 */}
           <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
             <thead className="bg-[#e8ecef]"><tr className="h-[44px]">
-              <th className={`${TH} w-[208px]`}>รอบบัญชี</th><th className={`${TH} w-[175px]`}>หมายเลขธุรกรรม</th><th className={`${TH} w-[156px]`}>รายการ</th>
-              <th className={`${TH} w-[138px]`}>ค่าส่งเก็บจากลูกค้า</th><th className={TH}>ค่าส่งออกโดย Marketplace</th>
-              <th className={TH}>ค่าจัดส่งตามจริง</th><th className={TH}>ส่วนต่าง</th><th className="w-[100px]" />
+              {/* 30 ธ.ค. c10 ภาพ z73-c1 (v1950): ZORT ตารางค่าส่งกว้างคอลัมน์ 240·204·68·74·220·148·76·150 (กลางหัว x350·572·708·779·926·1110·1222) · หัวแคบตัดสองบรรทัดในแถบสูง 44 เท่าเดิม · เดิม 208·175·156·138·…·100 */}<th className={`${TH} w-[240px]`}>รอบบัญชี</th><th className={`${TH} w-[204px]`}>หมายเลขธุรกรรม</th><th className={`${TH} w-[68px]`}>รายการ</th>
+              <th className={`${TH} w-[74px]`}>ค่าส่งเก็บจากลูกค้า</th><th className={`${TH} w-[220px]`}>ค่าส่งออกโดย Marketplace</th>
+              <th className={`${TH} w-[148px]`}>ค่าจัดส่งตามจริง</th><th className={TH}>ส่วนต่าง</th><th className="w-[150px]" />
             </tr></thead>
             <tbody>
               {แถวรอบ.length ? แถวรอบ.map((รอบ) => (
