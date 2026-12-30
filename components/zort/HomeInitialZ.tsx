@@ -82,7 +82,7 @@ export default function HomeInitialZ() {
           <div className="h-[99px] bg-[#d9d9d9]" aria-hidden />
           <div className="h-[100px] bg-[#d9d9d9]" aria-hidden />
         </div>
-        <div className="h-[229px] bg-[#d9d9d9]" aria-hidden />
+        <div className="h-[230px] bg-[#d9d9d9]" aria-hidden />
       </div>
 
       <h2 className={`${หัวข้อ} mt-[18px] mb-[17px]`}>รายงาน</h2>
