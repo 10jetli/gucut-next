@@ -224,7 +224,7 @@ export default function CoreCategoriesPage() {
   const โชว์สรุป = เหมือนZORT ? ดูสรุป : true
 
   return (
-    <div className="p-4 md:p-6">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? "md:pr-[39px]" : ""}`}>{/* 29 ธ.ค. ภาพ ZORT z2812b/z34: หัวจอ/แถบข้อมูล/ตาราง/เลขหน้าจบขวา x1395 (ของเราจบ 1410) — แบบเดียวกับ /core/bundles */}
       <PageHead
         title="หมวดหมู่"
         summary={
@@ -269,15 +269,16 @@ export default function CoreCategoriesPage() {
       <div className={เหมือนZORT ? 'pt-1 mb-5 relative max-w-[400px]' : 'mb-3'}>
         {/* 📐 โหมดเหมือน ZORT: แว่นเส้นในช่องค้นหาแบบจออื่น (วาดเอง) */}
         {เหมือนZORT && (
-          <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#868e96" strokeWidth="2" strokeLinecap="round"
-            className="absolute left-3.5 top-[15px] pointer-events-none"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg>
+          /* 29 ธ.ค.: ขนาด/ตำแหน่งเดียวกับแว่นใน SearchRow ร่วม (components/zort) — ภาพ z34 แว่น ZORT เริ่ม x250 ของเดิม 246 */
+          <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#868e96" strokeWidth={1.4} strokeLinecap="round"
+            className="absolute left-4 top-[calc(50%+2px)] -translate-y-1/2 pointer-events-none"><circle cx={7} cy={7} r={5.5} /><path d="M11 11l4 4" /></svg>
         )}
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="ค้นหา"
           aria-label="ค้นหาหมวดหมู่"
-          className={`w-full max-w-[400px] h-10 text-[14px] text-[#3e3e3e] border border-[#adb5bd] rounded-[24px] ${เหมือนZORT ? 'pl-11 pr-4' : 'px-4'} py-2 outline-none focus:border-[#868e96]`}
+          className={`w-full max-w-[400px] h-10 text-[14px] text-[#3e3e3e] border border-[#adb5bd] rounded-[24px] ${เหมือนZORT ? 'pl-[42px] pr-4' : 'px-4'} py-2 outline-none focus:border-[#868e96]`}
         />
       </div>
 
