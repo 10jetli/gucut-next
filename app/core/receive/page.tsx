@@ -304,14 +304,16 @@ export default function ReceivePage() {
       {step === 0 && (
         /* 📏 ZORT /Pickandpack/Main ขั้นที่ 1 (วัด 18 ต.ค. 2569): การ์ดขาวไม่มีขอบ · หัว Kanit 30/500 · ป้าย 16 #3e3e3e · ช่องกรอกกว้าง ~250 · ปุ่ม 16/400 */
         /* 📏 วัด DOM ZORT 21 ต.ค. 2569: ช่องในบน 39 ล่าง 24 · ใต้หัว 30 · ช่องกรอก 200×40 · ช่องกรอกถึงปุ่ม 30 */
-        <div className={`bg-white text-center ${เหมือนZORT ? 'rounded-[6px] px-8 pt-[42px] pb-6' : 'rounded-md p-8'}`}>
+        <div className={`bg-white text-center ${เหมือนZORT ? 'relative rounded-[6px] px-8 pt-[42px] pb-6' : 'rounded-md p-8'}`}>
           <p className={`font-['Kanit','Boon',sans-serif] text-[30px] leading-[30px] font-medium text-[#3e3e3e] ${เหมือนZORT ? 'mb-[30px]' : 'mb-6'}`}>เริ่มต้นการรับสินค้าเข้า</p>
           {/* CEO 10:37: จอนี้ค้นผ่าน list=transfers (ใบโอนไม่มีเลขพัสดุ) ⇒ คงคำเรา · ZORT เขียน 'กรอกหมายเลขรายการ หรือ Tracking No.' ⇒ โซนย่อหมึก ต่างโดยตั้งใจ */}
           <p className="text-[16px] text-[#3e3e3e]"><span className="inline-block min-w-[252px]" data-zone-ink="1" data-zone="คำป้ายช่องค้น: ค้นด้วยเลขใบโอน ไม่ใช่เลขพัสดุ — CEO 10:37">กรอกหมายเลขใบโอน หรือเลขอ้างอิง</span></p>
+          {/* 30 ธ.ค. คุณ1-ZORT: บรรทัดเทาใต้ป้ายแบบ ZORT (คำเดียวกับจอแพ็ค type=2) · แถบ ⓘ คำเตือนเลขพัสดุของเราคงอยู่ข้างล่าง */}
+          {เหมือนZORT && <p className="text-[14px] text-[#868e96]">หมายเหตุ การโอนสินค้าของรายการต้องเป็น<u>สถานะรอโอน, รอบางส่วน</u></p>}
           {/* 🔴 ต้องบอกตั้งแต่ก่อนกรอก ว่าเลขพัสดุใช้ไม่ได้ — ไม่ใช่ปล่อยให้ค้นแล้วขึ้น "ไม่พบ"
               ซึ่งจะทำให้คนสรุปผิดว่า "ไม่มีใบนี้ในระบบ" ทั้งที่ระบบแค่ค้นด้วยเลขนั้นไม่เป็น */}
           {/* โซนบรรทัดเตือนที่ต้องเห็นเสมอ (คลาสอนุมัติล่วงหน้า CEO 1206-080900 · 6 ธ.ค.) — กล่อง = ตัวบรรทัด (w-fit) */}
-          <div data-zone="บรรทัดเตือนเลขพัสดุยังไม่ยืนยัน (CEO 1206-080900 · 6 ธ.ค.)" className={เหมือนZORT ? 'w-fit min-w-[350px] mx-auto text-center' : ''}>
+          <div data-zone="บรรทัดเตือนเลขพัสดุยังไม่ยืนยัน (CEO 1206-080900 · 6 ธ.ค.)" className={เหมือนZORT ? 'absolute left-1/2 -translate-x-1/2 top-full mt-3 w-fit min-w-[350px] text-center' : ''}>{/* 30 ธ.ค.: ใต้ป้ายเป็นบรรทัดหมายเหตุแบบ ZORT แล้ว ⇒ แถบ ⓘ ย้ายไปใต้การ์ด (ยังเห็นเสมอ ไม่ดันช่องกรอก) */}
           <ZortLookFold tone="gray" สรุป={<>ⓘ ค้นจากไหน (ZORT สดก่อน · คลังเงา) และเลขพัสดุยังไม่ยืนยัน</>}>
           <p className="text-[11.5px] text-gray-600 bg-gray-50 border border-gray-200 rounded px-3 py-1.5 mt-2.5 inline-block leading-relaxed">
             หาให้สองทาง: <b>ถาม ZORT สดก่อน</b> (ได้รายการสินค้ากับเลขพัสดุมาด้วย)
@@ -320,7 +322,7 @@ export default function ReceivePage() {
           </p>
           </ZortLookFold>
           </div>
-          <div className={`flex flex-col items-center ${เหมือนZORT ? 'mt-[13px] gap-[30px]' : 'mt-4 gap-3'}`}>{/* 5 ธ.ค. ช่องกรอก/ปุ่มลง 3 ตรง ZORT */}
+          <div className={`flex flex-col items-center ${เหมือนZORT ? 'mt-[9px] gap-[30px]' : 'mt-4 gap-3'}`}>{/* 5 ธ.ค. ช่องกรอก/ปุ่มลง 3 ตรง ZORT */}
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
