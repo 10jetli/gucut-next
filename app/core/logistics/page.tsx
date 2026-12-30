@@ -41,6 +41,19 @@ import {
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { เหมือนZORT, กว้างZ } from '@/lib/โหมดเหมือนzort'
 
+/** 🚚 30 ธ.ค. c7 × c9: แถวพัสดุจริงจาก ZORT Shipment/GetShipmentTransactions (ท่อ gucut-web ?zortshipments=1 · c9 1a7d38af)
+ *  ชื่อช่องดิบของ ZORT · ไม่รู้ = null · ชื่อผู้รับมาจาก customerName (ท่อตัดเบอร์/ที่อยู่/อีเมลทิ้งแล้ว)
+ *  ⚠️ เป็นเฉพาะพัสดุที่จองผ่านบริการขนส่งของ ZORT — ไม่ใช่ใบขายที่มีเลขพัสดุ (ห้ามเอาใบขายมาแทน) */
+interface ShipRow {
+  id?: string | null; carrierName?: string | null; shipmentNumber?: string | null; trackingNumber?: string | null
+  trackingLink?: string | null; reference?: string | null; reference2?: string | null; status?: string | null; statusKnown?: boolean
+  isCOD?: boolean | null; codAmount?: number | null; shippingCost?: number | null
+  createdatetimeString?: string | null; updatedatetimeString?: string | null; createdBy?: string | null; recipientName?: string | null
+}
+/** ค่า status ตามเอกสาร ZORT: Pending · Waiting · Shipping · Success · Voided · Failed Shipment
+ *  แปลเฉพาะคำที่เห็นบนจอ ZORT จริง (กำลังส่ง · สำเร็จ · ถูกยกเลิก) — Pending/Waiting/Failed Shipment ยังไม่รู้คำไทยของ ZORT ⇒ โชว์ค่าดิบ ไม่เดา */
+const สถานะพัสดุ: Record<string, string> = { Shipping: 'กำลังส่ง', Success: 'สำเร็จ', Voided: 'ถูกยกเลิก' }
+
 interface Row {
   id: string; number: string; trackingNo?: string; date?: string
   receiver?: string; carrier?: string; status?: string
@@ -107,6 +120,30 @@ export default function LogisticsPage() {
      ⇒ โหมด ZORT: ตาราง = "—" + บอกเหตุ · ห้ามเอาใบขายมีเลขพัสดุ (คนละชุด) มาใส่แทน · ชุดของเราเปิดดูเองเป็นมุมมองของเรา */
   const [ดูชุดเรา, setดูชุดเรา] = useState(false)
   const ซ่อนชุดเรา = เหมือนZORT && !ดูชุดเรา
+  /* 🚚 โหมด ZORT: แถวพัสดุจริงจาก ZORT (ท่อ ?zortshipments=1) · null = ยังไม่ได้/อ่านไม่ได้ ⇒ คงบรรทัด "—" · ZORT ล้ม (503 unknown) ห้ามแปลว่าว่าง */
+  const [พัสดุ, setพัสดุ] = useState<{ rows: ShipRow[]; count: number | null; page: number; per: number } | null>(null)
+  const [พัสดุผิด, setพัสดุผิด] = useState('')
+  const [พัสดุโหลด, setพัสดุโหลด] = useState(false)
+  /* 30 ธ.ค. c7: ภาพ ZORT dep0720/z23 = 20 ต่อหน้า (1,861 รายการ ⇒ 94 หน้า) ⇒ รายการพัสดุตั้งต้น 20 (ชุดใบขายของเราคง PAGE_เริ่มต้น) */
+  const loadพัสดุ = useCallback(async (page = 1, per = 20) => {
+    setพัสดุโหลด(true)
+    try {
+      const qs = new URLSearchParams({ zortshipments: '1', page: String(page), limit: String(Math.min(per, 100)) })
+      const res = await fetch(`/api/web/core?${qs}`)
+      const j = await res.json().catch(() => null)
+      /* fallthrough:true = ท่อรุ่นที่ขึ้นอยู่ยังไม่มีเส้นนี้ (คำตอบหน้าแรก HTTP 200) ⇒ ไม่ใช่ "ว่าง" */
+      if (j?.fallthrough === true) throw new Error('ท่อ ?zortshipments ยังไม่ขึ้นเว็บ')
+      if (!res.ok || !j || j.error || j.ok !== true || !Array.isArray(j.rows)) throw new Error(j?.error ?? `HTTP ${res.status}`)
+      setพัสดุ({ rows: j.rows, count: typeof j.count === 'number' ? j.count : null, page, per })
+      setพัสดุผิด('')
+    } catch (e) {
+      setพัสดุ(null)
+      setพัสดุผิด(String(e instanceof Error ? e.message : e))
+    } finally {
+      setพัสดุโหลด(false)
+    }
+  }, [])
+  const มีแถวพัสดุ = ซ่อนชุดเรา && !!พัสดุ && พัสดุ.rows.length > 0
   /** ⓘ บนแถวหัวจอ (CEO 02:37): หมายเหตุของเรา — กดแล้วกางที่ตำแหน่งเดิม ไม่ลบเนื้อ */
   const [ดูหมายเหตุ, setดูหมายเหตุ] = useState(false)
   const [offset, setOffset] = useState(0)
@@ -178,6 +215,7 @@ export default function LogisticsPage() {
   }, [only, q, fFrom, fTo, fCarrier])
 
   useEffect(() => { load(0) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (เหมือนZORT) void loadพัสดุ(1) }, [loadพัสดุ])
 
   const rows = data?.rows ?? []
   const canAdv = Boolean(data?.applied && 'from' in data.applied)
@@ -363,8 +401,8 @@ export default function LogisticsPage() {
                     ส่วนเก็บเงินปลายทาง/ที่มาของข้อมูล ย้ายไปอยู่ใน title ของ ⓘ */}
                 {ซ่อนชุดเรา ? (
                   <>
-                    จำนวน — รายการ
-                    <span className="ml-2 text-[12px] text-amber-800">⚠️ ZORT ไม่เปิดรายการพัสดุบริการขนส่งทาง API</span>
+                    จำนวน {พัสดุ && พัสดุ.count !== null ? fmtNum(พัสดุ.count) : '—'} รายการ
+                    {!พัสดุ && !พัสดุโหลด && <span className="ml-2 text-[12px] text-amber-800" title={พัสดุผิด || undefined}>⚠️ อ่านรายการพัสดุจาก ZORT ไม่ได้</span>}
                     <button type="button" onClick={() => setดูชุดเรา(true)} className="ml-2 text-[12px] text-[#337ab7] hover:underline">ⓘ ดูใบขายที่มีเลขพัสดุ (ข้อมูลของเรา)</button>
                   </>
                 ) : เหมือนZORT ? (
@@ -583,7 +621,7 @@ export default function LogisticsPage() {
                       ของเราได้มาจากท่อเป็น **สถานะใบขาย** (Success/Pending/Voided) ⇒ ไม่มี "กำลังส่ง" เลย
                       ⇒ ตั้งชื่อคอลัมน์ให้ตรงกับของที่มีจริง **ห้ามแปะคำ ZORT ทับของที่ไม่ใช่เรื่องเดียวกัน**
                          (กติกาในสกิล zort-words: เจอสถานะที่เราไม่มี = งานแก้ระบบ ต้องแจ้ง ไม่ใช่แปะคำ) */}
-                  <th className={`${TH_KANIT} ${เหมือนZORT ? '!text-center' : ''}`} style={กว้างZ(117)} title="สถานะของใบขาย — ไม่ใช่สถานะการส่งของบริษัทขนส่ง">สถานะใบขาย</th>
+                  <th className={`${TH_KANIT} ${เหมือนZORT ? '!text-center' : ''}`} style={กว้างZ(117)} title={มีแถวพัสดุ ? 'สถานะการส่งจาก ZORT' : 'สถานะของใบขาย — ไม่ใช่สถานะการส่งของบริษัทขนส่ง'}>{มีแถวพัสดุ ? 'สถานะ' : 'สถานะใบขาย'}</th>{/* 30 ธ.ค. c7: แถวพัสดุจาก ZORT = สถานะการส่งจริง ⇒ ใช้คำ "สถานะ" แบบ ZORT ได้ · ชุดใบขายของเราคงคำเดิม */}
                   <th className={`${TH_KANIT} ${เหมือนZORT ? '!text-center' : ''}`} style={กว้างZ(164)}>หมายเลขออเดอร์</th>{/* 📏 DOM ZORT /Logistics/list ที่ 1440 (1 ธ.ค.): 230·137·172·175·91·117·164·23·55 */}
                   {เหมือนZORT && <th aria-hidden style={{ width: 23 }} />}
                   <th className={TH_KANIT} style={{ width: เหมือนZORT ? 55 : 56 }}></th>
@@ -591,7 +629,55 @@ export default function LogisticsPage() {
               </thead>
               <tbody>
                 {ซ่อนชุดเรา ? (
-                  <tr><td colSpan={9} className="py-6 text-center text-[13px] text-[#868e96]">— (ZORT ไม่เปิดรายการพัสดุบริการขนส่งทาง API — ดูที่ ZORT)</td></tr>
+                  มีแถวพัสดุ ? พัสดุ!.rows.map((s, i) => (
+                    <tr key={s.id ?? s.trackingNumber ?? i} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
+                      <td className={TD}>
+                        <span className="flex items-start gap-1.5" title={s.carrierName || 'ไม่ระบุขนส่ง'}>
+                          <span className="mt-0.5 shrink-0"><CarrierMark name={s.carrierName ?? undefined} /></span>
+                          <span className="min-w-0">
+                            {s.trackingNumber
+                              ? (s.trackingLink && /^https?:\/\//.test(s.trackingLink)
+                                ? <a href={s.trackingLink} target="_blank" rel="noopener noreferrer" className={ROW_LINK}>{s.trackingNumber}</a>
+                                : <span className={ROW_LINK}>{s.trackingNumber}</span>)
+                              : <span className="text-gray-400">ยังไม่มีเลขพัสดุ</span>}
+                            {/* ภาพ ZORT: บรรทัดเล็ก = เลข shipment (SP…) ถ้ามี ไม่มีจึงซ้ำเลขพัสดุ */}
+                            {(s.shipmentNumber || s.trackingNumber) && <span className="block text-[12px] leading-[17px] text-gray-400">{s.shipmentNumber || s.trackingNumber}</span>}
+                          </span>
+                        </span>
+                      </td>
+                      <td className={`${TD} whitespace-nowrap`} title={s.createdatetimeString ?? undefined}>
+                        {s.createdatetimeString && /^\d{4}-\d{2}-\d{2}/.test(s.createdatetimeString) ? relDay(s.createdatetimeString.slice(0, 10)) : <span className="text-gray-300">—</span>}
+                      </td>
+                      <td className={`${TD} max-w-[200px] truncate`}>{s.recipientName || <span className="text-gray-300">—</span>}</td>
+                      {/* ZORT API ไม่มีจำนวนใบขายต่อพัสดุ (c9 ตรวจเอกสาร) ⇒ ขีด ไม่เดา */}
+                      <td className={`${TD} text-center font-['Lato','Boon',sans-serif]`}><span className="text-gray-300">—</span></td>
+                      <td className={`${TD} text-center`}>
+                        {s.isCOD === true ? <span className={COD_BADGE} title={typeof s.codAmount === 'number' ? `เก็บเงินปลายทาง ${fmtNum(s.codAmount)} บาท` : undefined}>COD</span>
+                          : s.isCOD === false ? <span className="text-gray-400 text-[12.5px]">โอน/ชำระก่อน</span>
+                          : <span className="text-gray-300">—</span>}
+                      </td>
+                      <td className={`${TD} text-center`}>{s.status ? <Pill tone={toneOfStatus(s.status)}>{สถานะพัสดุ[s.status] ?? s.status}</Pill> : <span className="text-gray-300">—</span>}</td>
+                      <td className={`${TD} whitespace-nowrap text-center font-['Lato','Boon',sans-serif]`}>{s.reference || <span className="text-gray-300">—</span>}</td>
+                      <td aria-hidden className={TD} />
+                      <td className={`${TD} text-left`}>
+                        <RowMenu
+                          items={[
+                            s.reference
+                              ? { label: 'ดูรายละเอียด', onClick: () => router.push(`/core/logistics/${encodeURIComponent(s.reference ?? '')}`) }
+                              : { label: 'ดูรายละเอียด', disabled: 'พัสดุนี้ไม่มีหมายเลขออเดอร์ — ดูที่ ZORT' },
+                            { label: 'ส่ง SMS ให้ลูกค้า', disabled: 'ยังทำไม่ได้ — SMS ส่งจากระบบของ ZORT (คิดเงินตามข้อความ)' },
+                            { label: 'พิมพ์ฉลากจัดส่ง', disabled: 'ยังทำไม่ได้ — พิมพ์ฉลากที่ ZORT' },
+                            {
+                              label: 'คัดลอกเลขพัสดุ',
+                              disabled: s.trackingNumber ? undefined : 'พัสดุนี้ยังไม่มีเลขพัสดุ',
+                              onClick: () => { navigator.clipboard?.writeText(s.trackingNumber ?? '').catch(() => {}) },
+                            },
+                          ]}
+                        />
+                      </td>
+                    </tr>
+                  ))
+                  : <tr><td colSpan={9} className="py-6 text-center text-[13px] text-[#868e96]" title={พัสดุผิด || undefined}>{พัสดุโหลด ? '—' : พัสดุ ? '— (ZORT ไม่มีรายการพัสดุในชุดนี้)' : '— (อ่านรายการพัสดุจาก ZORT ไม่ได้ — ดูที่ ZORT)'}</td></tr>
                 ) : (<>
                 {rows.length === 0 && (
                   <EmptyState cols={เหมือนZORT ? 9 : 8} icon="🚚" title="ไม่พบรายการขนส่ง"
@@ -702,6 +788,17 @@ export default function LogisticsPage() {
                 disabled={loading} onGo={(off) => load(off)} />
             </div>}
           </TableWrap>
+
+          {/* 30 ธ.ค. c7: ภาพ ZORT dep0720/z23 แถบเลขหน้าอยู่นอกการ์ด เลขหน้าชิดซ้าย ขวา 'จำนวน N รายการ | จำนวนต่อหน้า [20]' = ผังเดียวกับ /core/sales (PageNav ผังZORT โครงZORT)
+              count = null ⇒ ส่ง null ให้ PageNav เขียนว่าไม่รู้จำนวน ไม่เดา */}
+          {มีแถวพัสดุ && (
+            <div className="mt-[20px]">
+              <PageNav ผังZORT โครงZORT offset={(พัสดุ!.page - 1) * พัสดุ!.per} perPage={พัสดุ!.per} rowsOnPage={พัสดุ!.rows.length}
+                total={พัสดุ!.count}
+                disabled={พัสดุโหลด} onGo={(off) => { void loadพัสดุ(Math.floor(off / พัสดุ!.per) + 1, พัสดุ!.per) }}
+                onPerPage={(n) => { void loadพัสดุ(1, n) }} />
+            </div>
+          )}
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) */}
           <div className="mt-3 flex items-center gap-2">
