@@ -42,7 +42,7 @@ function กล่องย่อย({ หัว: ชื่อหัว, แถ�
     const เลือก = ติ๊ก && (r.ชนิด === 'ติ๊ก' || วิทยุแรกของกลุ่ม) /* ทั้งหมด = ติ๊กทุกช่อง · วิทยุเลือกตัวแรก (แสดงทั้งหมด) แบบ ZORT */
     if (r.ชนิด === 'วิทยุ') วิทยุแรกของกลุ่ม = false
     if (r.ขวา) {
-      ชุด.push(<div key={i} className="flex h-[26.5px]"><span className="w-[105px] ml-[2px] text-[14px] font-medium text-[#3e3e3e] leading-[23px] whitespace-nowrap"><span className="block max-w-[54px] whitespace-normal break-all leading-[20px] pt-[1.5px]">{ป้ายกลุ่ม ?? ''}</span>{/* 30 ธ.ค. t5: ภาพ z2812b/z103 ป้าย "หมวดหมู่ผู้ติดต่อ" ตัด 2 บรรทัด "หมวดหมู่ผู้ / ติดต่อ" ห่าง 20 (กว้างหมึกบรรทัดแรก 51) */}</span>{/* 6 ธ.ค. ภาพ ZORT: ป้ายกลุ่ม x486 · วิทยุ x593 (ของเรา 482/605) */}<ตัวเลือก ป้าย={r.ป้าย} ชนิด="radio" เลือก={เลือก} เหตุ={เหตุ} /></div>)
+      ชุด.push(<div key={i} className="flex h-[26.5px]"><span className="w-[105px] ml-[2px] text-[14px] font-medium text-[#3e3e3e] leading-[23px] whitespace-nowrap"><span className="block max-w-[54px] whitespace-normal break-all leading-[20px] pt-[1.5px]">{ป้ายกลุ่ม ?? ''}</span>{/* 30 ธ.ค. t5: ภาพ z2812b/z103 ป้าย "หมวดหมู่ผู้ติดต่อ" ตัดสองบรรทัด "หมวดหมู่ผู้ / ติดต่อ" ห่าง 20 (กว้างหมึกบรรทัดแรก 51) */}</span>{/* 6 ธ.ค. ภาพ ZORT: ป้ายกลุ่ม x486 · วิทยุ x593 (ของเรา 482/605) */}<ตัวเลือก ป้าย={r.ป้าย} ชนิด="radio" เลือก={เลือก} เหตุ={เหตุ} /></div>)
       ป้ายกลุ่ม = null
     } else {
       ชุด.push(<div key={i} className={`h-[27px] ${r.ย่อย ? 'pl-[30px]' : ''}`}><ตัวเลือก ป้าย={r.ป้าย} ชนิด={r.ชนิด === 'ติ๊ก' ? 'checkbox' : 'radio'} เลือก={เลือก} เหตุ={เหตุ} /></div>)
