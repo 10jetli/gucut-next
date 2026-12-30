@@ -118,7 +118,7 @@ export default function MkpReconZ() {
 
       <section className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
         {หัวการ์ด('รายงานการโอนเงิน', `จำนวน ${ผล === null || พลาด || เลือก !== 'lazada' ? '—' : แถวรอบ.length.toLocaleString('th-TH')} รายการ, มูลค่าทั้งหมด ${รอบ && รอบ.ยอด !== null ? รอบ.ยอด.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'} บาท`)}
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto min-h-[164px]">{/* 30 ธ.ค. c10 ภาพ z73-c1: ZORT ใต้หัวตารางถึงปุ่มเลขหน้า 136 ทั้งโอนเงิน (แถวสูง 57) และค่าส่ง (แถวสูง 35) ⇒ ตารางมีความสูงขั้นต่ำ · 44 หัว + 120 (ปุ่มห่างอีก 16 จาก pt-4) · ของเราเดิมปุ่มชิดแถว 60–70 */}
           <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
             <thead className="bg-[#e8ecef]"><tr className="h-[44px]">
               <th className={`${TH} w-[289px]`}>รอบบัญชี</th><th className={`${TH} w-[243px]`}>หมายเลขธุรกรรม</th><th className={`${TH} w-[152px]`}>จำนวนรายการ</th>
@@ -145,7 +145,7 @@ export default function MkpReconZ() {
 
       <section className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a] !mb-[31px]">{/* 29 ธ.ค. c10 ภาพ z2912/z73: การ์ดค่าส่งห่างการ์ดบน 30 เท่าการ์ดอื่น (เลิก +14 ที่ชดเชยแถวข้อมูลสั้น) · ขอบล่างการ์ด→Copyright 97 */}
         {หัวการ์ด('รายงานค่าส่ง')}
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto min-h-[164px]">{/* 30 ธ.ค. c10 ภาพ z73-c1: ZORT ใต้หัวตารางถึงปุ่มเลขหน้า 136 ทั้งโอนเงิน (แถวสูง 57) และค่าส่ง (แถวสูง 35) ⇒ ตารางมีความสูงขั้นต่ำ · 44 หัว + 120 (ปุ่มห่างอีก 16 จาก pt-4) · ของเราเดิมปุ่มชิดแถว 60–70 */}
           <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
             <thead className="bg-[#e8ecef]"><tr className="h-[44px]">
               <th className={`${TH} w-[208px]`}>รอบบัญชี</th><th className={`${TH} w-[175px]`}>หมายเลขธุรกรรม</th><th className={`${TH} w-[156px]`}>รายการ</th>
