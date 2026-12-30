@@ -64,6 +64,8 @@ function Inner() {
   const [ขายดีวัน, setขายดีวัน] = useState(7)
   /** ปุ่ม ⟳ ข้างหัวการ์ดขายดีแบบ ZORT — กดแล้วถามท่อใหม่ */
   const [รอบขายดี, setรอบขายดี] = useState(0)
+  /* 30 ธ.ค. c6 แถว92 ภาพ v2245/z92: ตารางขายดี ZORT หน้าละ 6 แถว (เห็น 6 แถว + ปุ่มหน้า 2) ⇒ โหมด ZORT แบ่งหน้าแถวที่ท่อส่งมาจริงทีละ 6 */
+  const [หน้าขายดี, setหน้าขายดี] = useState(0)
   const [ขายดี, setขายดี] = useState<{ rows: { sku: string; name?: string; qty?: number; amount?: number | null }[]; from: string; to: string; more: boolean } | null>(null)
   const [ขายดีผิด, setขายดีผิด] = useState('')
   const [ขายดีรายละเอียด, setขายดีรายละเอียด] = useState('')
@@ -108,7 +110,7 @@ function Inner() {
   useEffect(() => {
     if (!catName) return
     let ยกเลิก = false
-    setขายดี(null); setขายดีผิด(''); setขายดีรายละเอียด('')
+    setขายดี(null); setขายดีผิด(''); setขายดีรายละเอียด(''); setหน้าขายดี(0)
     const to = วันนี้วันไทย()
     /* 📏 ช่วงของ ZORT "7 วัน" วัดแล้ว (16 ต.ค. 2569 โซ่ NEWWAVE): วันนี้−7 ถึงวันนี้ (8 วันปฏิทิน) ตรงเป๊ะ 2/4 แถว
        อีก 2 แถวของเราสูงกว่าในทิศที่ใบคืนอธิบายได้ (ZORT หักใบคืน เรายังหักรายแถวไม่ได้) · ช่วง 7 วันนับรวมวันนี้ ตรง 1/4
@@ -381,7 +383,7 @@ function Inner() {
                       {ขายดี.rows.length === 0 && (
                         <tr><td colSpan={3} className="py-5 text-center text-[12.5px] text-gray-400">ช่วงนี้หมวดนี้ยังไม่มียอดขาย</td></tr>
                       )}
-                      {ขายดี.rows.map((r) => (
+                      {(เหมือนZORT ? ขายดี.rows.slice(หน้าขายดี * 6, หน้าขายดี * 6 + 6) : ขายดี.rows).map((r) => (
                         <tr key={r.sku} className="border-b border-gray-100 last:border-0">
                           <td className={`${TD} ${เหมือนZORT ? 'break-all' : ''}`}><Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{r.name || r.sku}</Link></td>
                           <td className={`${TD} text-right tabular-nums`}>{NUM(r.qty) === null ? '—' : fmtNum(r.qty!)}</td>
@@ -396,7 +398,9 @@ function Inner() {
                 {/* 📤 Download Excel ใต้ตารางสินค้าขายดีแบบ ZORT (REA อ่าน /Product/CategoryDetail 20 ต.ค. 2569)
                     ยิงคำขอเองครบทุกหน้า (offset ต่อจาก nextOffset) ด้วยหมวด/ช่วง/ร้านเดียวกับตาราง — ไม่ใช่เอาแค่กลุ่มแรกบนจอ */}
                 <div className={เหมือนZORT ? 'px-[20px] pt-[18px] pb-[2px] flex items-center justify-between' : 'px-4 pb-3'}>
-                  {เหมือนZORT && <span title="หน้าเดียว — ท่อส่งกลุ่มแรกมาให้" className="inline-grid place-items-center w-[25px] h-[25px] rounded-[3px] border border-[#adb5bd] bg-[#e9ecef] text-[12px] text-[#3e3e3e]">1</span>}
+                  {เหมือนZORT && <span className="flex gap-[8px]" title={ขายดี.more ? 'แบ่งหน้าจากกลุ่มแรกที่ท่อส่งมา (ท่อยังมีต่อ — Download Excel ดึงครบ)' : undefined}>{Array.from({ length: Math.max(1, Math.ceil(ขายดี.rows.length / 6)) }, (_, i) => (
+                    <button key={i} type="button" onClick={() => setหน้าขายดี(i)} className={`inline-grid place-items-center w-[25px] h-[25px] rounded-[3px] border border-[#adb5bd] text-[12px] text-[#3e3e3e] ${i === หน้าขายดี ? 'bg-[#e9ecef]' : 'bg-white'}`}>{i + 1}</button>
+                  ))}</span>}
                   <ExportButton
                     label="Download Excel"
                     spec={{
