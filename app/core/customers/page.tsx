@@ -564,7 +564,7 @@ export default function CoreContactsPage() {
                   {rows.map((r, i) => (
                     <tr key={r.id} style={เหมือนZORT ? { height: 40 } : undefined} /* 29 ธ.ค. zc1b/z37: แถว ZORT ห่าง 38–40 (เฉลี่ย 40.4 · แถวมีไอคอน Tag สูง 40) ⇒ 40 */ className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${เลือก.เลือกอยู่(r) ? 'bg-[#eef1fa]' : ''}`}>
                       <td className={TD_NO}>{offset + i + 1}</td>
-                      <td className={TD_CHECK}>
+                      <td className={`${TD_CHECK} ${เหมือนZORT ? 'lg:[&_input]:-translate-x-[2px]' : ''}`}>{/* 30 ธ.ค. zc1j/z37: กล่องติ๊กแถว ZORT x305–317 ซ้ายกว่ากล่องหัวตาราง (x307) 2px ⇒ เลื่อนเฉพาะกล่องซ้าย 2 (ไม่เปลี่ยนความกว้างคอลัมน์ · หัวตารางคงเดิม) */}
                         <RowCheck label={`เลือก ${r.name ?? r.code ?? ''}`}
                           checked={เลือก.เลือกอยู่(r)} onChange={(v) => เลือก.สลับ(r, v)} />
                       </td>
