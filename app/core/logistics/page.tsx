@@ -505,7 +505,8 @@ export default function LogisticsPage() {
         }
       />
       {/* 🔍 คำบอกตามจริงใต้ช่องค้น (โหมด ZORT): ท่อค้นได้แค่เลขพัสดุเต็ม — ไม่ใช่ชื่อผู้รับ/เลขใบขายแบบ ZORT */}
-      {ซ่อนชุดเรา && <p className={`-mt-4 mb-3 text-[12px] ${ค้นพัสดุผิด ? 'text-amber-800' : 'text-[#868e96]'}`} role="status">{ค้นพัสดุผิด ? `⚠️ ${ค้นพัสดุผิด}` : 'ค้นได้เฉพาะเลขพัสดุเต็ม (กด Enter · ลบคำแล้วกด Enter = กลับรายการทั้งหมด)'}</p>}
+      {/* 📏 30 ธ.ค. c6 ภาพ dep0720/z23: คำบอกบรรทัดนี้ดันตารางลง 14px (หัวตาราง ZORT y224 เรา y238 ⇒ ทุกแถวเหลื่อม) ⇒ คงไว้ใต้ช่องค้นตำแหน่งเดิม แต่ลอย (absolute) ในช่องว่างระหว่างช่องค้นกับตาราง ไม่กินความสูง */}
+      {ซ่อนชุดเรา && <div className="relative h-0"><p className={`absolute left-0 -top-[18px] whitespace-nowrap text-[12px] ${ค้นพัสดุผิด ? 'text-amber-800' : 'text-[#868e96]'}`} role="status">{ค้นพัสดุผิด ? `⚠️ ${ค้นพัสดุผิด}` : 'ค้นได้เฉพาะเลขพัสดุเต็ม (กด Enter · ลบคำแล้วกด Enter = กลับรายการทั้งหมด)'}</p></div>}
       {canAdv && (
         <AdvancedSearch
           open={advOpen}
@@ -630,22 +631,22 @@ export default function LogisticsPage() {
             <table className="w-full min-w-[900px]">
               <thead className="bg-white border-b border-gray-200">
                 <tr>
-                  <th className={TH_KANIT} style={กว้างZ(230)}>รายการ</th>
-                  <th className={TH_KANIT} style={กว้างZ(137)}><span title={data?.dateBasis ? `วันที่ในคอลัมน์นี้ = ${data.dateBasis}` : undefined}>วันที่</span></th>
-                  <th className={TH_KANIT} style={กว้างZ(172)}>ชื่อผู้รับ</th>
+                  <th className={TH_KANIT} style={กว้างZ(249)}>รายการ</th>
+                  <th className={TH_KANIT} style={กว้างZ(146)}><span title={data?.dateBasis ? `วันที่ในคอลัมน์นี้ = ${data.dateBasis}` : undefined}>วันที่</span></th>
+                  <th className={TH_KANIT} style={กว้างZ(86)}>ชื่อผู้รับ</th>
                   {/* 📐 โหมดเหมือน ZORT: จำนวนรายการขายจัดกลาง */}
-                  <th className={เหมือนZORT ? `${TH_KANIT} !text-center` : THR_KANIT} style={กว้างZ(175)}>จำนวนรายการขาย</th>
-                  <th className={`${TH_KANIT} ${เหมือนZORT ? '!text-center' : ''}`} style={กว้างZ(91)}>ชำระเงิน</th>
+                  <th className={เหมือนZORT ? `${TH_KANIT} !text-center` : THR_KANIT} style={กว้างZ(192)}>จำนวนรายการขาย</th>
+                  <th className={`${TH_KANIT} ${เหมือนZORT ? '!text-center' : ''}`} style={กว้างZ(100)}>ชำระเงิน</th>
                   {/* 🔴 **คำว่า "สถานะ" ของสองจอไม่ใช่เรื่องเดียวกัน** (กดอ่านจอ ZORT 16 ก.ย. 2569)
                       ZORT คอลัมน์นี้คือ **สถานะการส่ง** — ตารางเห็นจริง "กำลังส่ง" · "สำเร็จ"
                       (แผงค้นหาของเขามี สำเร็จ · รอชำระ · รอส่ง · กำลังส่ง · ถูกยกเลิก)
                       ของเราได้มาจากท่อเป็น **สถานะใบขาย** (Success/Pending/Voided) ⇒ ไม่มี "กำลังส่ง" เลย
                       ⇒ ตั้งชื่อคอลัมน์ให้ตรงกับของที่มีจริง **ห้ามแปะคำ ZORT ทับของที่ไม่ใช่เรื่องเดียวกัน**
                          (กติกาในสกิล zort-words: เจอสถานะที่เราไม่มี = งานแก้ระบบ ต้องแจ้ง ไม่ใช่แปะคำ) */}
-                  <th className={`${TH_KANIT} ${เหมือนZORT ? '!text-center' : ''}`} style={กว้างZ(117)} title={มีแถวพัสดุ ? 'สถานะการส่งจาก ZORT' : 'สถานะของใบขาย — ไม่ใช่สถานะการส่งของบริษัทขนส่ง'}>{มีแถวพัสดุ ? 'สถานะ' : 'สถานะใบขาย'}</th>{/* 30 ธ.ค. c7: แถวพัสดุจาก ZORT = สถานะการส่งจริง ⇒ ใช้คำ "สถานะ" แบบ ZORT ได้ · ชุดใบขายของเราคงคำเดิม */}
-                  <th className={`${TH_KANIT} ${เหมือนZORT ? '!text-center' : ''}`} style={กว้างZ(164)}>หมายเลขออเดอร์</th>{/* 📏 DOM ZORT /Logistics/list ที่ 1440 (1 ธ.ค.): 230·137·172·175·91·117·164·23·55 */}
+                  <th className={`${TH_KANIT} ${เหมือนZORT ? '!text-center' : ''}`} style={กว้างZ(127)} title={มีแถวพัสดุ ? 'สถานะการส่งจาก ZORT' : 'สถานะของใบขาย — ไม่ใช่สถานะการส่งของบริษัทขนส่ง'}>{มีแถวพัสดุ ? 'สถานะ' : 'สถานะใบขาย'}</th>{/* 30 ธ.ค. c7: แถวพัสดุจาก ZORT = สถานะการส่งจริง ⇒ ใช้คำ "สถานะ" แบบ ZORT ได้ · ชุดใบขายของเราคงคำเดิม */}
+                  <th className={`${TH_KANIT} ${เหมือนZORT ? '!text-center' : ''}`} style={กว้างZ(180)}>หมายเลขออเดอร์</th>{/* 📏 DOM ZORT /Logistics/list ที่ 1440 (1 ธ.ค.): 230·137·172·175·91·117·164·23·55 · 🔄 30 ธ.ค. c6 ภาพ dep0720/z23 (ZORT ปรับกว้างตามข้อมูล): ต้นคอลัมน์ วันที่ x479 ชื่อผู้รับ x625 · กลางหัว จำนวน 807 ชำระ 953 สถานะ 1066 ออเดอร์ 1220 · ⋮ x1352 ⇒ 249·146·86·192·100·127·180·23·62 */}
                   {เหมือนZORT && <th aria-hidden style={{ width: 23 }} />}
-                  <th className={TH_KANIT} style={{ width: เหมือนZORT ? 55 : 56 }}></th>
+                  <th className={TH_KANIT} style={{ width: เหมือนZORT ? 62 : 56 }}></th>
                 </tr>
               </thead>
               <tbody>
