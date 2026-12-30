@@ -15,7 +15,7 @@ export default function ExportTasks() {
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[2px]" title={เหตุ}>การจัดการ Task</h1>
         {/* ZORT ไม่มีข้อความข้างหัว (ภาพ vae) ⇒ เหตุที่ตารางว่างย้ายไปเป็น title ของหัว · แถวว่างในตารางยังบอก "ดูรายการ Task ที่ ZORT" ให้เห็นเสมอ (ซ่อน ไม่ใช่ลบ) */}
       </div>
-      <div className="mt-[28px] bg-white shadow-[0_0_3px_rgba(0,0,0,0.06)] overflow-x-auto">{/* การ์ดบน 140 = 58+22+32+28 */}
+      <div className="mt-[28px] bg-white shadow-[0_3px_6px_#4165ed1a] overflow-x-auto">{/* การ์ดบน 140 = 58+22+32+28 · เงาการ์ดแบบ ZORT หน้าอื่น (ภาพ zc1d/z115: เงาฟ้า ข้างละ 6 บน 3 ล่าง 9) */}
         <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
           <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-left [&>th]:font-normal [&>th]:font-['Kanit','Boon',sans-serif] [&>th]:text-[14px] [&>th]:pl-[8px] [&>th]:pb-[3px]">{/* 29 ธ.ค. t1 ภาพ zc1d/z115 (zmask-c1): หัวคอลัมน์ ZORT Kanit 14 ปกติ (แบบ TH ใน components/zort) · ข้อความหัวเริ่ม x238/463/850/997 ⇒ วันที่ 225 · ประเภท 387 · ไฟล์ 147 · 30 ธ.ค. c8: ภาพทางการใน ledger (dep0720/z115) หัวเริ่ม x239/515/881/1012 ⇒ 277 · 366 · 131 (ZORT จัดกว้างตามข้อมูลในตาราง) */}
             <th className="w-[367px]">วันที่</th><th className="w-[278px]">ประเภท</th><th className="w-[182px]">ไฟล์</th>{/* 1 ม.ค. c6 แถว 115 (ตาวัด3 ภาพ s0340/z115 ตารางว่าง): หัว ZORT x239/606/884/1066 ⇒ 367 · 278 · 182 (เดิม 462/699/995) */}{/* 31 ธ.ค. c7 แถว 115 (ตาส้ม s2200/z115): หัวคอลัมน์ ZORT x239/462/700/995 (ZORT กว้างตามข้อมูลงานของเขา · เดิมเรา 516/881/1013) */}<th className="w-[200px]">สถานะ</th><th aria-hidden />
