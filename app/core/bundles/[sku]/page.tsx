@@ -539,7 +539,7 @@ export default function BundleDetailPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="pt-[45px] -mb-[10px]">{/* 18 ธ.ค. ภาพ: QR ZORT ต่ำกว่า 5 · บาร์โค้ดห่าง QR 17 กว้างเต็ม 263 */}<SkuCodes sku={sku} ชนิด="ชุด" แบบZORT โน้ตข้าง ยืดบาร์โค้ด ห่างบาร์โค้ด={17} บาร์โค้ด={{ w: 263, h: 46 }} /></div>
+                  <div className="pt-[45px] -mb-[10px]">{/* 18 ธ.ค. ภาพ: QR ZORT ต่ำกว่า 5 · บาร์โค้ดห่าง QR 17 กว้างเต็ม 263 */}<SkuCodes sku={sku} ชนิด="ชุด" แบบZORT โน้ตข้าง โน้ตพับ ยืดบาร์โค้ด ห่างบาร์โค้ด={17} บาร์โค้ด={{ w: 263, h: 46 }} /></div>
                 </div>
               {ตารางในชุด}
               </div>

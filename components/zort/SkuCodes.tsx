@@ -20,7 +20,7 @@ type State = 'loading' | 'have' | 'none' | 'unknown' | 'error' | 'missing'
 /** `ชนิด="ชุด"` สำหรับหน้าสินค้าเป็นชุด — เส้น productlabels ครอบเฉพาะสินค้าเดี่ยว ⇒ รหัสชุดตกกอง missing เสมอ
  *  (ยิงจริง 17 ต.ค. 2569: 00073-30-KK มีอยู่ใน ZORT แต่ได้ missing · หัวไฟล์นี้จดชุด 00073-11.8-NW ไว้แล้วตั้งแต่ 14 ก.ย.)
  *  ⇒ บนหน้าชุด missing แปลว่า "เส้นนี้ไม่ครอบชุด" **ไม่ใช่** "ZORT ไม่มีรหัสนี้" */
-export default function SkuCodes({ sku, ชนิด = 'สินค้า', แบบZORT = false, บาร์โค้ด = { w: 155, h: 27 }, โน้ตข้าง = false, ยืดบาร์โค้ด = false, ห่างบาร์โค้ด }: {
+export default function SkuCodes({ sku, ชนิด = 'สินค้า', แบบZORT = false, บาร์โค้ด = { w: 155, h: 27 }, โน้ตข้าง = false, โน้ตพับ = false, ยืดบาร์โค้ด = false, ห่างบาร์โค้ด }: {
   sku: string; ชนิด?: 'สินค้า' | 'ชุด'
   /** ขนาดบาร์โค้ดในโหมด แบบZORT — ZORT ใช้ไม่เท่ากันต่อจอ (วัด DOM 19 ต.ค. 2569): ชุด 155×27 · สินค้า 158×50
    *  ⚠️ วัดซ้ำ 20 ต.ค. 2569 ที่จอ 1280 CSS (dpr 1.25 แบบเครื่องวัด): ชุด 219×38 — ขนาดเปลี่ยนตามความกว้างจอ ⇒ จอชุดส่ง 219×38 เอง */
@@ -31,6 +31,9 @@ export default function SkuCodes({ sku, ชนิด = 'สินค้า', แ
   แบบZORT?: boolean
   /** วางคำเตือนที่มาของบาร์โค้ดไว้ซ้ายของ QR (ที่ว่างตามจอ ZORT) แทนใต้บาร์โค้ด — ไม่ดันตารางข้างล่างลง · ยังเห็นเสมอ ไม่ซ่อน */
   โน้ตข้าง?: boolean
+  /** (ใช้คู่ โน้ตข้าง · ไม่ส่ง = เหมือนเดิมทุกหน้า) คำเตือนที่มาบาร์โค้ดเหลือบรรทัดหัว ⚠️ + ⓘ ที่เห็นเสมอ กดแล้วเห็นข้อความเต็ม
+   *  — แถว 65 /Bundle/Details (คุณ1 30 ธ.ค.): ZORT ไม่มีข้อความตรงนี้ ⇒ ย่อเข้า ⓘ ห้ามลบ ห้ามซ่อนหัวคำเตือน */
+  โน้ตพับ?: boolean
   /** ยืดบาร์โค้ดเต็มกรอบ w×h (ไม่รักษาสัดส่วน) — ZORT /Bundle/Details วาดเต็ม 263 กว้างเท่ากรอบ (วัดภาพ 18 ธ.ค.) */
   ยืดบาร์โค้ด?: boolean
   /** ระยะ QR→บาร์โค้ด (px) โหมดแบบZORT · ไม่ส่ง = 12 เดิม */
@@ -38,6 +41,7 @@ export default function SkuCodes({ sku, ชนิด = 'สินค้า', แ
 }) {
   const [barcode, setBarcode] = useState<string | null>(null)
   const [state, setState] = useState<State>('loading')
+  const [เปิดโน้ต, setเปิดโน้ต] = useState(false)
   const [err, setErr] = useState('')
 
   useEffect(() => {
@@ -75,6 +79,13 @@ export default function SkuCodes({ sku, ชนิด = 'สินค้า', แ
 
   /* ค่าที่เอาไปวาดบาร์โค้ด: ค่าจริงถ้ามี · ไม่มีก็ใช้รหัสสินค้า **แล้วบอกว่าใช้รหัส** */
   const value = state === 'have' && barcode ? barcode : sku
+  /* หัวคำเตือนสั้น (โน้ตพับ) — เฉพาะสถานะที่เป็นคำเตือน · loading/have สั้นอยู่แล้วไม่พับ */
+  const หัวพับ = state === 'none' ? '⚠️ ZORT ไม่มีบาร์โค้ดของรายการนี้'
+    : state === 'missing' ? '⚠️ ZORT ไม่มีรหัสนี้ในระบบ'
+    : state === 'unknown' ? '⚠️ ยังไม่รู้ว่า ZORT มีบาร์โค้ดนี้ไหม'
+    : state === 'error' ? '⚠️ ถามบาร์โค้ดไม่ได้ อย่าเพิ่งพิมพ์ฉลาก'
+    : null
+  const พับ = โน้ตข้าง && โน้ตพับ && หัวพับ !== null
   const bc = แบบZORT ? code128auto(value) : code128b(value)
   const qr = qrEncode(sku)
 
@@ -122,6 +133,14 @@ export default function SkuCodes({ sku, ชนิด = 'สินค้า', แ
 
         {/* 🔴 ที่มาของเลขที่พิมพ์ — ส่วนที่ห้ามเงียบ */}
         <div className={โน้ตข้าง ? 'absolute right-full mr-5 top-[90px] w-[230px]' : ''} data-zone={โน้ตข้าง ? 'คำเตือนที่มาบาร์โค้ด (ZORT ไม่มี · ชั้นอนุมัติล่วงหน้า · 6 ธ.ค.)' : undefined}>
+        {พับ && (
+          <button type="button" onClick={() => setเปิดโน้ต((v) => !v)} aria-expanded={เปิดโน้ต}
+            title={เปิดโน้ต ? 'กดเพื่อย่อ' : 'กดเพื่ออ่านที่มาของเลขบนบาร์โค้ดแบบเต็ม'}
+            className={`text-left text-[11.5px] leading-[16px] mt-1 ${state === 'error' ? 'text-red-700' : state === 'unknown' ? 'text-gray-600' : 'text-amber-800'}`}>
+            {หัวพับ} <span className="text-[#5a7ff8]">ⓘ</span>
+          </button>
+        )}
+        {(!พับ || เปิดโน้ต) && <>
         {state === 'loading' && <p className="text-[11.5px] text-gray-400 mt-1">กำลังถามว่า ZORT มีบาร์โค้ดของรายการนี้ไหม…</p>}
         {state === 'have' && <p className="text-[11.5px] text-emerald-700 mt-1">✅ เลขนี้คือบาร์โค้ดที่ตั้งไว้ใน ZORT</p>}
         {state === 'none' && (
@@ -153,6 +172,7 @@ export default function SkuCodes({ sku, ชนิด = 'สินค้า', แ
             {' '}⇒ <b>อย่าเพิ่งพิมพ์ฉลากจากรูปนี้</b>
           </p>
         )}
+        </>}
         </div>
       </div>
     </div>

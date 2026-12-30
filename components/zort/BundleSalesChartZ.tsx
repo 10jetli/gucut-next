@@ -6,11 +6,16 @@
    🔴 เดือนที่ "ยังไม่รู้" ไม่วาดจุด (ห้ามวาดเป็น 0) — ตรรกะ null อยู่ที่ lib/bundle-sales.ts */
 import type { MonthSales } from '@/lib/bundle-sales'
 
-const W = 575
-const L = 70
-const R = 547
-const T = 134
-const B = 318
+/* 30 ธ.ค. (c12 · แถว 65 วัด3): svg เหลือเฉพาะพื้นที่กราฟ 528×300 ที่ซ้าย 20 บน 75 ในการ์ด (ภาพ v2205/z65 กล่องเทา x250–777 y985–1284)
+   พิกัดวาดเดิมนับจากมุมการ์ด ⇒ เลื่อน −20/−75 · จุดบอกหน้าและลูกศรอยู่นอกพื้นที่กราฟ ⇒ แยกเป็น svg เล็กของตัวเอง */
+const OX = 20
+const OY = 75
+const W = 528
+const H = 300
+const L = 70 - OX
+const R = 547 - OX
+const T = 134 - OY
+const B = 318 - OY
 const สีเส้น = '#97adfd'
 const เดือนไทย = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
 
@@ -50,14 +55,17 @@ export default function BundleSalesChartZ({ ชื่อ, ชุด }: { ชื�
   const fmt = (v: number) => v.toLocaleString('en-US')
 
   return (
-    <svg width={W} height={428} viewBox={`0 0 ${W} 428`} className="absolute left-0 top-0 pointer-events-none"
-      role="img" aria-label={`กราฟยอดขาย ${ชื่อ}`}>
-      {/* จุดบอกหน้า 3 จุดบนขอบการ์ด (ZORT ภาพ 6 ธ.ค.: อ่อน · น้ำเงินเข้ม · น้ำเงิน) */}
+    <>
+    {/* จุดบอกหน้า 3 จุดบนขอบการ์ด (ZORT ภาพ 6 ธ.ค.: อ่อน · น้ำเงินเข้ม · น้ำเงิน) — นอกพื้นที่กราฟ */}
+    <svg width={30} height={6} viewBox="470 0 30 6" className="absolute left-[470px] top-0 pointer-events-none" aria-hidden="true">
       <circle cx={475} cy={3} r={3} fill="#d2dbfc" />
       <circle cx={485} cy={3} r={3} fill="#435cac" />
       <circle cx={495} cy={3} r={3} fill="#4364e4" />
-      <rect x={L} y={103} width={24} height={12} fill={สีเส้น} />
-      <text x={99} y={113} fontSize={12} fill="#666" fontFamily="Helvetica Neue, Helvetica, Arial, sans-serif">{ชื่อ}</text>
+    </svg>
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="absolute pointer-events-none" style={{ left: OX, top: OY }}
+      role="img" aria-label={`กราฟยอดขาย ${ชื่อ}`}>
+      <rect x={L} y={103 - OY} width={24} height={12} fill={สีเส้น} />
+      <text x={99 - OX} y={113 - OY} fontSize={12} fill="#666" fontFamily="Helvetica Neue, Helvetica, Arial, sans-serif">{ชื่อ}</text>
       {Array.from({ length: 9 }, (_, k) => {
         const v = (บน / 8) * k
         const y = Math.round(yOf(v)) + 0.5
@@ -81,7 +89,11 @@ export default function BundleSalesChartZ({ ชื่อ, ชุด }: { ชื�
           <polyline key={i} points={pts.join(' ')} fill="none" stroke={สีเส้น} strokeWidth={3} />
         ))}
       </g>
+    </svg>
+    {/* ลูกศร ‹ ใต้กราฟ — นอกพื้นที่กราฟ */}
+    <svg width={10} height={14} viewBox="30 382 10 14" className="absolute left-[30px] top-[382px] pointer-events-none" aria-hidden="true">
       <polyline points="38,384 33,389 38,394" fill="none" stroke="#999" strokeWidth={1.2} />
     </svg>
+    </>
   )
 }
