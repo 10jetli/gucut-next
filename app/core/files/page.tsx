@@ -160,9 +160,7 @@ export default function FilesPage() {
         summary={แท็บยังไม่เก็บ
           ? <span className="text-gray-500">ยังไม่ได้เก็บไฟล์ประเภท {แท็บ} จาก ZORT</span>
           : total !== null
-          ? <span>จำนวน <b className={เหมือนZORT ? 'font-normal' : undefined}>{fmtNum(total)}</b> รายการ{คำค้น && typeof data?.totalAll === 'number' ? ` (จากทั้งหมด ${fmtNum(data.totalAll)})` : ''}
-              {/* ตรวจ 06:38 P3: บอกขอบเขตบนหัวจอ (คำอธิบายเต็มอยู่หลัง ⓘ) · ตรวจ4 27 ธ.ค.: ZORT ไม่มีข้อความนี้ ⇒ ซ่อนในโหมด ZORT เปิดดูได้ด้วยปุ่มโน้ต (show-notes) */}
-              {เหมือนZORT && <span className="zort-note-inline ml-1 text-[12px] text-amber-800">(เฉพาะไฟล์แนบของรายการขาย)</span>}
+          ? <><span>จำนวน <b className={เหมือนZORT ? 'font-normal' : undefined}>{fmtNum(total)}</b> รายการ{คำค้น && typeof data?.totalAll === 'number' ? ` (จากทั้งหมด ${fmtNum(data.totalAll)})` : ''}
               {/* 📐 โหมดเหมือน ZORT: "| Export Excel" เป็นลิงก์สีฟ้าต่อท้ายบรรทัดสรุป */}
               {เหมือนZORT && (
                 <>
@@ -175,6 +173,10 @@ export default function FilesPage() {
                 </>
               )}
             </span>
+            {/* ตรวจ 06:38 P3: บอกขอบเขตบนหัวจอ (คำอธิบายเต็มอยู่หลัง ⓘ) · ตรวจ4 27 ธ.ค.: ZORT ไม่มีข้อความนี้ ⇒ ซ่อนในโหมด ZORT เปิดดูได้ด้วยปุ่มโน้ต (show-notes)
+                · ส้ม 30 ธ.ค. แถว 51: ย้ายออกมานอกกล่องบรรทัดสรุป ให้กล่องมีแค่ "จำนวน n รายการ | Export Excel" แบบ span.font-kanit ของ ZORT (โน้ตที่ซ่อนอยู่ข้างในทำให้กล่องยาวกว่า ZORT) */}
+            {เหมือนZORT && <span className="zort-note-inline ml-1 text-[12px] text-amber-800">(เฉพาะไฟล์แนบของรายการขาย)</span>}
+            </>
           : undefined}
         actions={เหมือนZORT ? <button type="button" onClick={() => setดูวันเก็บ((v) => !v)} aria-expanded={ดูวันเก็บ} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37" className="text-[12.5px] text-gray-500 hover:underline">ⓘ วันที่เก็บเข้าคลัง</button> : undefined}
       />
