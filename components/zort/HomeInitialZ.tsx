@@ -4,6 +4,7 @@
    ① 3 การ์ดใช้ข้อมูลจริงของเรา · ดึงไม่ได้/ไม่รู้ = "—" **ห้ามเขียน 0 ห้ามแต่งเลข**
    ② ทางลัด 6 ปุ่มลิงก์ไปหน้าของเราที่ความหมายตรง · ปุ่ม "ดูรายงาน" → /dashboard-overview (แดชบอร์ดเดิมทั้งหน้า ย้ายไปไว้ที่นั่น ไม่ได้ลบ)
    ③ แบนเนอร์/บทความ/Tips ของ ZORT เป็นโฆษณาและเนื้อหาของเขา ⇒ **ไม่ลอก** วาดเป็นกรอบว่างขนาดเท่ากัน หัวข้อกลาง ๆ
+   📐 30 ธ.ค. c4 ภาพ z2812c/z15: หัวข้อ Kanit 20 (ตัวอักษรสูง 11 กว้าง ×1.09 ของ 18) ห่างล่าง 17 · แบนเนอร์ขวา 230 · บทความใบ 2 สูง 131 · คู่มือแถว 57/57/75/57
    📐 ตำแหน่งวัดจากภาพ z15 (กว้าง 1440): เนื้อหา x230–1395 · แบนเนอร์ y82–311 · การ์ด y374–446 · ทางลัด y508–848 · บทความ y940–1202 */
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -41,7 +42,7 @@ function ShortcutTile({ href, w, emoji, label }: { href: string; w: number; emoj
   )
 }
 
-const หัวข้อ = "font-['Kanit','Boon',sans-serif] text-[18px] leading-[27px] font-semibold text-[#3e3e3e]"
+const หัวข้อ = "font-['Kanit','Boon',sans-serif] text-[20px] leading-[27px] font-semibold text-[#3e3e3e]"
 const เส้นว่าง = (w: string) => <span className="block h-[10px] rounded bg-[#e9ecef]" style={{ width: w }} />
 
 export default function HomeInitialZ() {
@@ -84,14 +85,14 @@ export default function HomeInitialZ() {
         <div className="h-[229px] bg-[#d9d9d9]" aria-hidden />
       </div>
 
-      <h2 className={`${หัวข้อ} mt-5 mb-4`}>รายงาน</h2>
+      <h2 className={`${หัวข้อ} mt-[18px] mb-[17px]`}>รายงาน</h2>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-[30px]">
         <Card3 icon={<IconCartPlus />} bg="#ebf6ff" fg="#2f8dde" tone="#2f8dde" label="ยอดขายวันนี้ (บาท)" value={แสดง(today, fmtMoney2)} />
         <Card3 icon={<IconDollarCircle />} bg="#ffebeb" fg="#f25757" tone="#f25757" label="รายการขาย ค้างชำระเงิน" value={แสดง(ค้างชำระ, fmtNum)} />
         <Card3 icon={<IconBoxOpen />} bg="#ceFFF1" fg="#13af82" tone="#13af82" label="รายการขาย ค้างโอนสินค้า" value={แสดง(ค้างโอน, fmtNum)} />
       </div>
 
-      <h2 className={`${หัวข้อ} mt-5 mb-[15px]`}>ทางลัดของคุณ</h2>
+      <h2 className={`${หัวข้อ} mt-[18px] mb-[17px]`}>ทางลัดของคุณ</h2>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-[30px]">
         <ShortcutTile href="/dashboard-overview" w={120} emoji="📊" label="ดูรายงาน" />
         <ShortcutTile href="/core/sales" w={120} emoji="🧾" label="ดูรายการขาย" />
@@ -102,9 +103,9 @@ export default function HomeInitialZ() {
       </div>
 
       {/* บทความ / คู่มือ — ZORT ใส่เนื้อหาของเขาเอง ⇒ เราวาดกรอบว่างขนาดเท่ากัน (คำตัดสิน ④) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-[30px] mt-10" aria-hidden>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-[30px] mt-[48px]" aria-hidden>
         <div>
-          <h2 className={`${หัวข้อ} mb-[25px]`}>บทความ</h2>
+          <h2 className={`${หัวข้อ} mb-[17px]`}>บทความ</h2>
           <div className="bg-white h-[120px] flex">
             <div className="w-[230px] shrink-0 bg-[#d9d9d9]" />
             <div className="flex-1 p-5 space-y-[10px]">{เส้นว่าง('90%')}{เส้นว่าง('45%')}</div>
@@ -115,7 +116,7 @@ export default function HomeInitialZ() {
           </div>
         </div>
         <div>
-          <h2 className={`${หัวข้อ} mb-[25px]`}>คู่มือการใช้งาน</h2>
+          <h2 className={`${หัวข้อ} mb-[17px]`}>คู่มือการใช้งาน</h2>
           <div className="bg-white">
             {[57, 56, 75, 57].map((h, i) => (
               <div key={i} className="px-5 flex items-center border-b border-[#dee2e6]" style={{ height: h }}>{เส้นว่าง(['70%', '80%', '85%', '75%'][i])}</div>
