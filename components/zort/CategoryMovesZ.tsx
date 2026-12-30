@@ -32,6 +32,19 @@ export default function CategoryMovesZ({ category }: { category: string }) {
   const [เหตุ, setเหตุ] = useState('')
   /** ท่อเคยตอบรูปที่ถูกอย่างน้อยหนึ่งครั้ง — ใช้เปิดตัวเลือก/ปุ่มรีเฟรช (ก่อนท่อขึ้นคงปิดไว้เหมือนเดิม) */
   const [ท่อพร้อม, setท่อพร้อม] = useState(false)
+  /** รหัสคลัง → ชื่อคลัง จาก list=warehouses (ZORT โชว์ชื่อ เช่น "โกดัง" ในช่องจาก/ไป) · ถามไม่ได้ = โชว์รหัสตามที่ท่อส่ง */
+  const [ชื่อคลัง, setชื่อคลัง] = useState<Record<string, string>>({})
+  useEffect(() => {
+    let dead = false
+    fetch('/api/web/core?list=warehouses').then((r) => r.json()).then((w) => {
+      if (dead || !Array.isArray(w?.warehouses)) return
+      const m: Record<string, string> = {}
+      for (const x of w.warehouses as { code?: string; name?: string }[]) if (x?.code && x?.name) m[String(x.code)] = String(x.name)
+      setชื่อคลัง(m)
+    }).catch(() => {})
+    return () => { dead = true }
+  }, [])
+  const คลัง = (v: string | null) => (v ? (ชื่อคลัง[v] ?? v) : '-')
   const url = (limit: number, offset: number) => `/api/web/core?${new URLSearchParams({ list: 'warehousemoves', category, limit: String(limit), offset: String(offset), ...(ประเภท ? { type: ประเภท } : {}) })}`
   useEffect(() => { setหน้า(0) }, [ประเภท, category])
   useEffect(() => {
@@ -83,14 +96,14 @@ export default function CategoryMovesZ({ category }: { category: string }) {
               <tr key={`${r.ref}-${r.sku}-${i}`} className="align-top even:bg-[#f8f9fa] text-[14px] leading-5 text-[#3e3e3e] [&>td]:px-[9px] [&>td]:py-2">
                 <td>{r.type ? (ชนิด[r.type] ?? r.type) : '—'}</td>
                 <td className="break-words">{r.sku ? <Link href={`/core/stock?q=${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{r.sku}</Link> : '—'}</td>
-                <td className="break-words">{ขีด(r.name)}</td>
-                <td>{r.status ? (สถานะ[r.status] ?? r.status) : '—'}</td>
-                <td className="break-words"><span className="text-[#4165ed]">{ขีด(r.ref)}</span>{r.party && <span className="block text-[11.5px] text-[#868e96]">{r.party}</span>}</td>
+                <td className="break-all">{ขีด(r.name)}</td>{/* ภาพ ZORT z92: ชื่อตัดกลางคำ (Ti/tanium) */}
+                <td>{r.status ? <span className={`inline-block px-2 rounded-full text-[12px] leading-[20px] ${/void|cancel/i.test(r.status) ? 'bg-red-50 text-red-700' : r.status === 'Success' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{สถานะ[r.status] ?? r.status}</span> : '—'}</td>{/* ภาพ ZORT z92: ป้ายเขียว "สำเร็จ" */}
+                <td className="break-words" title={r.party ? `คู่ค้า: ${r.party}` : undefined}><span className="text-[#4165ed]">{ขีด(r.ref)}</span></td>{/* ZORT ไม่โชว์คู่ค้าในช่องนี้ ⇒ ย้ายเข้า title */}
                 <td className="text-right tabular-nums !pr-[7px]" title={typeof r.qty === 'number' ? `${ทิศตายตัว.has(r.type) ? (r.type === 'sale' ? 'ออก ' : 'เข้า ') : ''}${fmtNum(ทิศตายตัว.has(r.type) ? Math.abs(r.qty) : r.qty)}${r.unit ? ` ${r.unit}` : ''}` : 'ไม่รู้จำนวน'}>
                   {typeof r.qty === 'number' ? fmtNum(ทิศตายตัว.has(r.type) ? Math.abs(r.qty) : r.qty) : '—'}
                 </td>
-                <td className="break-words">{ขีด(r.from)}</td>
-                <td className="break-words">{ขีด(r.to)}</td>
+                <td className="break-words" title={r.from ?? undefined}>{คลัง(r.from)}</td>
+                <td className="break-words" title={r.to ?? undefined}>{คลัง(r.to)}</td>{/* ภาพ ZORT z92: ว่าง = "-" */}
                 <td className="whitespace-nowrap" title={r.at ?? r.day ?? undefined}>{r.day ? relDay(r.day.slice(0, 10)) : r.at ? relDay(r.at.slice(0, 10)) : '—'}</td>
               </tr>
             ))}
