@@ -384,7 +384,7 @@ export default function BranchDetailPage() {
                   )}
                   {/* 📤 Download Excel ใต้ตารางสินค้าขายดีแบบ ZORT (REA อ่าน /Warehouse/Details 20 ต.ค. 2569)
                       ยิงเองครบทุกหน้าด้วยคลัง/ช่วง/การเรียงเดียวกับตาราง · ท่อต้องยืนยันคลังทุกหน้า ไม่งั้นหยุด (กันยอดทั้งร้านปนเป็นยอดคลัง) */}
-                  <div className={เหมือนZORT && ขายดี.items.length > 0 ? 'px-4 md:px-5 pb-[44px] pt-1 md:-mt-[33px] md:flex md:justify-end' /* ภาพ ZORT z111: การ์ดขายดีจบ y1284 · ปุ่ม Download จบ 1240 ⇒ ใต้ปุ่มถึงขอบ 44 (dep0600 วัดซ้ำ 30 ธ.ค.) */ : 'px-4 md:px-5 pb-3 pt-1'}>{/* 9 ธ.ค. ภาพคู่ 12:05: ZORT ปุ่มอยู่บรรทัดเดียวกับเลขหน้า ชิดขวา */}
+                  <div className={เหมือนZORT && ขายดี.items.length > 0 ? 'px-4 md:px-5 pb-[8px] pt-0 md:-mt-[28px] md:flex md:justify-end [&_button]:w-[86px] [&_button]:h-[64px] [&_button]:flex-col [&_button]:justify-center [&_button]:gap-[3px] [&_button]:px-0 [&_button]:leading-[18px] [&_button]:[word-spacing:200px]' /* ภาพ ZORT z111: การ์ดขายดีจบ y1284 · ปุ่ม Download จบ 1240 ⇒ ใต้ปุ่มถึงขอบ 44 (dep0600 วัดซ้ำ 30 ธ.ค.) · ภาพ v2015/z111 (30 ธ.ค. 20:15): ปุ่มเป็นกล่อง 87×64 ไอคอนบน · Download/Excel สองบรรทัดห่าง 18 · ขอบบนเสมอขอบบนปุ่มเลขหน้า ทับปุ่มเลขหน้าสุดท้ายแบบ ZORT ⇒ จัดจากหน้านี้ ไม่แตะ ExportButton · ไม่ยกขึ้นไปทับแถวสุดท้ายของตาราง · pb 8 ⇒ การ์ดสูงเท่าเดิม (ขอบล่างเลขหน้า+44) */ : 'px-4 md:px-5 pb-3 pt-1'}>{/* 9 ธ.ค. ภาพคู่ 12:05: ZORT ปุ่มอยู่บรรทัดเดียวกับเลขหน้า ชิดขวา */}
                     <ExportButton
                       label="Download Excel"
                       disabled={ขายดี.items.length === 0}
