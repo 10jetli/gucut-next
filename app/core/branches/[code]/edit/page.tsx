@@ -48,7 +48,7 @@ export default function EditWarehouse() {
       </div>
       {ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ อ่านข้อมูลคลังไม่ได้ — {ผิด} (ช่องว่าง ≠ ค่าว่างจริง)</p>}
       {w === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบคลังรหัส “{code || '—'}” ในรายชื่อจากท่อ</p>}
-      <div className="mt-[29px] bg-white rounded-[6px] pl-[5px] pr-6 pt-[35px] pb-[24px] flex flex-wrap gap-x-[167px]">{/* DOM ZORT 6 ธ.ค.: การ์ด y164 · ป้าย x235 16px · ช่อง x418 กว้าง 475 · แถวห่าง 60 · โลโก้ x1060 */}
+      <div className="mt-[29px] bg-white rounded-[6px] pl-[5px] pr-6 pt-[35px] pb-[24px] flex flex-wrap gap-x-[156px]">{/* 30 ธ.ค. c8 แถว 112 (z2812b/z112): คอลัมน์รูปโลโก้ ZORT หัว x1081 กรอบ x1049 เราเดิม x1092/x1060 ⇒ ช่องห่าง 167→156 */}{/* DOM ZORT 6 ธ.ค.: การ์ด y164 · ป้าย x235 16px · ช่อง x418 กว้าง 475 · แถวห่าง 60 · โลโก้ x1060 */}
         <div className="w-[658px] max-w-full">
           <แถว ป้าย="ประเภท">
             <select disabled title={w?.isPos ? 'คลังนี้เป็นจุดขาย — ยังไม่ได้ดูว่า ZORT เรียกประเภทนี้ว่าอะไร จึงไม่เดา' : เหตุ} className={`${ช่อง} w-full appearance-auto`}><option>{w === undefined ? 'กำลังโหลด…' : ประเภท}</option></select>
@@ -68,9 +68,9 @@ export default function EditWarehouse() {
           </div>
         </div>
         <div className="w-[200px] text-center">
-          <p className="text-[16px] font-semibold text-[#3e3e3e]">รูปโลโก้คลังสินค้า/สาขา</p>
+          <p className="text-[16px] font-semibold text-[#3e3e3e] -mt-px">รูปโลโก้คลังสินค้า/สาขา</p>
           {/* 6 ธ.ค. ภาพ ZORT: กรอบเส้นประ · วงเทา 96 · รูปโกดัง (หลังคาโค้ง + ช่องประตู + กล่อง) — วาดเอง ไม่ใช้รูปของ ZORT */}
-          <div className="mt-[6px] w-[200px] h-[142px] border border-dashed border-[#dee2e6] rounded-[4px] flex items-center justify-center" aria-label="ยังไม่มีรูปโลโก้" title="ท่อไม่ส่งรูปโลโก้ของคลัง"><span aria-hidden className="w-[96px] h-[96px] rounded-full bg-[#ced4da] grid place-items-center">
+          <div className="mt-[4px] w-[200px] h-[142px] border border-dashed border-[#dee2e6] rounded-[4px] flex items-center justify-center" aria-label="ยังไม่มีรูปโลโก้" title="ท่อไม่ส่งรูปโลโก้ของคลัง">{/* 30 ธ.ค. c8: กล่องรูปแทน ZORT 100×100 ที่ (1099,247) กลางกรอบ (กฎตัวปิด ม2) · หัว y203 กรอบ y226 ⇒ หัว -1 · ช่องบน 6→4 */}<span aria-hidden className="w-[100px] h-[100px] rounded-full bg-[#ced4da] grid place-items-center">
             <svg width="64" height="52" viewBox="0 0 64 52" fill="#fff"><path d="M32 2 L62 18 V50 H54 V24 H10 V50 H2 V18 Z" /><rect x="14" y="27" width="36" height="5" /><rect x="14" y="34" width="36" height="16" /><g fill="#ced4da"><rect x="18" y="38" width="8" height="12" /><rect x="28" y="42" width="8" height="8" /><rect x="38" y="36" width="8" height="14" /></g></svg>
           </span></div>
         </div>
