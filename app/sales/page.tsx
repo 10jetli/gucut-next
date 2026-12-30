@@ -1671,7 +1671,8 @@ export default function SalesReportPage() {
                 {/* 📄 แถวใต้ตารางแบบ ZORT: เลขหน้า (ซ้าย) + Download Excel (ขวา) — เฉพาะมุมสินค้า */}
                 {เหมือนZORT && tableBy === 'sku' && (report.topProducts?.length ?? 0) > 0 && (
                   <div className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-5 pt-[20px] pb-[24px]">{/* 29 ธ.ค. ภาพ z2812c/z16: เลขหน้าห่างท้ายตาราง 20 (y1592) · ใต้ปุ่มถึงท้ายการ์ด 24 */}
-                    <div className="min-w-0">{/* 30 ธ.ค. ภาพ z2812c/z16: ZORT เลขหน้าแบบรายงาน 1 2 3 4 5 ... 26 27 ... 51 52 53 ไม่มีลูกศร */}
+                    <div className="min-w-0 [&_button]:!py-[7px]">{/* 30 ธ.ค. ภาพ z2812c/z16: ZORT เลขหน้าแบบรายงาน 1 2 3 4 5 ... 26 27 ... 51 52 53 ไม่มีลูกศร
+                      · 30 ธ.ค. c15: ปุ่มเลขหน้า ZORT สูง 28 (y1592–1619) ของเรา 30 ⇒ การ์ดล่างเกิน 2 (1646 vs 1644) ปุ่ม Export ต่ำ 2 · Download Excel ต่ำ 1 ⇒ py 7 เฉพาะจอนี้ (PageNav ใช้ร่วม ไม่แตะ) */}
                     <PageNav ผังZORT ผังรายงาน offset={สินค้าหน้า.offset} perPage={10}
                       rowsOnPage={(สินค้าหน้า.offset > 0 ? สินค้าหน้า.rows : report.topProducts)?.length ?? 0}
                       total={report.topTotal ?? null}
@@ -1696,7 +1697,7 @@ export default function SalesReportPage() {
               {/* 📤 แถว Export ใต้การ์ดตาราง — ตำแหน่ง/ลำดับ/ถ้อยคำตาม ZORT (รายวัน · รายเดือน · ตามสินค้า · ชิดซ้าย ห่างการ์ด 32 · ห่างกัน 9)
                   ทุกปุ่มสร้างไฟล์จริง (ตามสินค้ายิงคำขอเองครบทุกรหัส · รายวัน/รายเดือนจากยอดบนจอ) */}
               {เหมือนZORT && report && (
-                <div>
+                <div className="pb-[8px]">{/* 30 ธ.ค. c15 ภาพ z2812c/z16: ใต้ปุ่ม Export (y1701) ถึงบรรทัดท้ายหน้า (y1770) 69 · ของเรา 61 ⇒ เติม 8 เฉพาะจอนี้ */}
                   <div className="mt-[30px] flex flex-wrap gap-[9px]">{/* 29 ธ.ค. c10 ภาพ z2812c/z16: ใต้การ์ดตาราง 30 (y1644→1674) */}
                     <button onClick={() => downloadDaily(report)} disabled={report.daily.length === 0} className={ZORT_EXPORT_BTN}>
                       <ไอคอนไฟล์ />Export สรุปยอดขายรายวัน ไฟล์ Excel
