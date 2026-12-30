@@ -388,16 +388,16 @@ export default function SettingsJobsPage() {
                 <th className={TH_ZORT} style={{ width: 30 }} /><th className={TH_ZORT} style={{ width: 30 }} />
               </tr></thead>
               <tbody>
-                <tr><td colSpan={10} className="pt-[38px] pb-[25px] text-center !bg-white" title="ZORT ของร้านตั้งรายงานไว้ไม่มีรายการ (ตรวจจากจอจริง 7 ก.ย. และ 29 พ.ย. 2569)">
+                <tr><td colSpan={10} className="pt-[38px] pb-[30px] text-center !bg-white" title="ZORT ของร้านตั้งรายงานไว้ไม่มีรายการ (ตรวจจากจอจริง 7 ก.ย. และ 29 พ.ย. 2569)">
                   <รูปโฟลเดอร์ว่าง />
-                  <p className="text-[14px] text-[#868e96] mt-[25px]">ไม่มีข้อมูล</p>
+                  <p className="text-[14px] text-[#868e96] mt-[21px]">ไม่มีข้อมูล</p>{/* c11 30 ธ.ค. z2812c/z60: ข้อความ ZORT y355 (เรา 359) · ขอบล่างตาราง 403 (เรา 402) · ท้ายหน้า ZORT 535 (เรา 531) ⇒ mt 25→21 pb 25→30 mb 21→24 */}
                 </td></tr>
               </tbody>
             </table>
           </TableWrap>
           </div>
           {/* 📏 แถบเลขหน้าแบบ ZORT: ห่างตาราง 20 · ตัว 14 บาง #868e96 · ท้ายหน้าห่าง 80 (จอไม่มี Export) */}
-          <div className="flex justify-end items-center gap-2 mt-[20px] mb-[21px] text-[14px] font-light text-[#868e96]">
+          <div className="flex justify-end items-center gap-2 mt-[20px] mb-[24px] text-[14px] font-light text-[#868e96]">
             <span>จำนวน 0 รายการ | จำนวนต่อหน้า</span>
             <select disabled className="font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 bg-white"><option>20</option></select>
           </div>
