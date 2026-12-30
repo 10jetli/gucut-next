@@ -49,6 +49,8 @@ interface ShipRow {
   trackingLink?: string | null; reference?: string | null; reference2?: string | null; status?: string | null; statusKnown?: boolean
   isCOD?: boolean | null; codAmount?: number | null; shippingCost?: number | null
   createdatetimeString?: string | null; updatedatetimeString?: string | null; createdBy?: string | null; recipientName?: string | null
+  /** c9: referenceFrom = zort | order-mirror | null · orderNumber = เลขใบขายของเรา (จับคู่เลขพัสดุจากกระจก) ใช้ทำลิงก์เท่านั้น */
+  referenceFrom?: string | null; orderNumber?: string | null
 }
 /** ค่า status ตามเอกสาร ZORT: Pending · Waiting · Shipping · Success · Voided · Failed Shipment
  *  แปลเฉพาะคำที่เห็นบนจอ ZORT จริง (กำลังส่ง · สำเร็จ · ถูกยกเลิก) — Pending/Waiting/Failed Shipment ยังไม่รู้คำไทยของ ZORT ⇒ โชว์ค่าดิบ ไม่เดา */
@@ -657,14 +659,15 @@ export default function LogisticsPage() {
                           : <span className="text-gray-300">—</span>}
                       </td>
                       <td className={`${TD} text-center`}>{s.status ? <Pill tone={toneOfStatus(s.status)}>{สถานะพัสดุ[s.status] ?? s.status}</Pill> : <span className="text-gray-300">—</span>}</td>
-                      <td className={`${TD} whitespace-nowrap text-center font-['Lato','Boon',sans-serif]`}>{s.reference || <span className="text-gray-300">—</span>}</td>
+                      <td className={`${TD} whitespace-nowrap text-center font-['Lato','Boon',sans-serif]`}>{/* 30 ธ.ค. c9 ตรวจ: เลข 8 หลักในจอ ZORT ไม่ตรงช่องไหนของท่อ · reference ที่เติมจากกระจก (SO-…) ไม่ใช่ค่าที่ ZORT แสดง ⇒ ใช้เฉพาะ referenceFrom === 'zort' ไม่งั้น "—" */}
+                        {(s.referenceFrom === 'zort' && s.reference) || <span className="text-gray-300">—</span>}</td>
                       <td aria-hidden className={TD} />
                       <td className={`${TD} text-left`}>
                         <RowMenu
                           items={[
-                            s.reference
-                              ? { label: 'ดูรายละเอียด', onClick: () => router.push(`/core/logistics/${encodeURIComponent(s.reference ?? '')}`) }
-                              : { label: 'ดูรายละเอียด', disabled: 'พัสดุนี้ไม่มีหมายเลขออเดอร์ — ดูที่ ZORT' },
+                            s.orderNumber /* ลิงก์ไปจอใบขายของเรา (หน้า [number] = เลขใบขาย) */
+                              ? { label: 'ดูรายละเอียด', onClick: () => router.push(`/core/logistics/${encodeURIComponent(s.orderNumber ?? '')}`) }
+                              : { label: 'ดูรายละเอียด', disabled: 'หาใบขายของพัสดุนี้ไม่เจอ — ดูที่ ZORT' },
                             { label: 'ส่ง SMS ให้ลูกค้า', disabled: 'ยังทำไม่ได้ — SMS ส่งจากระบบของ ZORT (คิดเงินตามข้อความ)' },
                             { label: 'พิมพ์ฉลากจัดส่ง', disabled: 'ยังทำไม่ได้ — พิมพ์ฉลากที่ ZORT' },
                             {
