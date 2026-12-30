@@ -305,7 +305,7 @@ export default function BranchDetailPage() {
           {เหมือนZORT && (
             <div className="!mt-[29px] bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">{/* ภาพ ZORT dep0600/z111 (VH2850): การ์ด y374-746 · ตัวเลือก 394-434 · หัวการ์ดตัวหนังสือ 399 (สูงกว่ากึ่งกลางตัวเลือก 8) · หัวตาราง 450 — ของเราเดิม 365-739 */}
               <div className="flex items-center justify-between gap-3 px-5 pt-5">
-                <div className="relative -top-2"><ZortCardTitle รูป="↗">สินค้าเคลื่อนไหวย้อนหลัง {ป้ายวันคลัง(เคลื่อนวัน)}</ZortCardTitle></div>
+                <div className="relative -top-2"><ZortCardTitle วงฟอร์ม รูป="↗">สินค้าเคลื่อนไหวย้อนหลัง {ป้ายวันคลัง(เคลื่อนวัน)}</ZortCardTitle></div>
                 <select value={เคลื่อนวัน} onChange={(e) => setเคลื่อนวัน(Number(e.target.value))} aria-label="ช่วงวัน"
                   className={คลาสตัวเลือก('h-10 w-[84px] border border-[#ccc] rounded px-2.5 text-[14px] bg-white text-[#555]', 'w-[84px]')}>{/* ภาพ z111 dep0600: ขอบตัวเลือก #adb5bd แบบตัวเลือกการ์ดขายดี (ตัวช่วยร่วม) */}
                   <option value={1}>วันนี้</option><option value={7}>7 วัน</option><option value={30}>1 เดือน</option><option value={90}>3 เดือน</option>
@@ -320,7 +320,7 @@ export default function BranchDetailPage() {
           <Card padded={false}>
             <div className={`flex flex-wrap items-center gap-3 px-4 md:px-5 pt-4 ${เหมือนZORT ? 'pb-0' : 'pb-2'}`}>
               {เหมือนZORT
-                ? <div className="mr-auto"><ZortCardTitle รูป="↗">สินค้าขายดีย้อนหลัง {ขายดีช่วง === 1 ? 'วันนี้' : `${ขายดีช่วง} วัน`}</ZortCardTitle></div>
+                ? <div className="mr-auto"><ZortCardTitle วงฟอร์ม รูป="↗">สินค้าขายดีย้อนหลัง {ขายดีช่วง === 1 ? 'วันนี้' : `${ขายดีช่วง} วัน`}</ZortCardTitle></div>
                 : <p className="text-[14px] font-semibold text-gray-900 mr-auto">สินค้าขายดีย้อนหลัง {ขายดีช่วง === 1 ? 'วันนี้' : `${ขายดีช่วง} วัน`}</p>}
               <select value={ขายดีช่วง} onChange={(e) => setขายดีช่วง(Number(e.target.value))}
                 /* 📏 โหมดเหมือน ZORT: ตัวเลือกช่วงวัน 84×40 Boon 14 (DOM /Warehouse/Details 21 ต.ค. 2569 · เดิม 74×28 ตัว 12) — ตัวช่วยร่วม คลาสตัวเลือก */

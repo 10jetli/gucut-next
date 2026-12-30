@@ -63,7 +63,7 @@ export function WarehouseCatPieZ({ code }: { code: string }) {
   const ต่อหน้า = 8, หน้าทั้งหมด = Math.max(1, Math.ceil(แถว.length / ต่อหน้า))
   return (
     <div className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a] px-5 pt-4 pb-5 min-h-[380px]">
-      <ZortCardTitle รูป="↗">มูลค่าสินค้าคงเหลือ รายหมวดหมู่</ZortCardTitle>
+      <ZortCardTitle วงฟอร์ม รูป="↗">มูลค่าสินค้าคงเหลือ รายหมวดหมู่</ZortCardTitle>{/* 30 ธ.ค. c16 วัด z111: วงหัวการ์ดจอนี้ 27 (x852-878 y796-822) ไม่ใช่ 34 */}
       {เหตุ ? <p className="mt-[110px] mx-auto max-w-[300px] text-center text-[12.5px] text-amber-800">⚠️ ยังวาดวงกลมไม่ได้ — {เหตุ} · <b>ไม่ใช่ว่ามูลค่าเป็นศูนย์</b></p>
         : !d ? <p className="mt-6 text-[12.5px] text-gray-400">กำลังโหลด…</p>
         : !d.known ? <p className="mt-[110px] mx-auto max-w-[320px] text-center text-[12.5px] text-amber-800">⚠️ ยังไม่รู้มูลค่ารายหมวดของคลังนี้ — {d.reason || 'ท่อไม่มีข้อมูลรายหมวดของคลังนี้'} · <b>ไม่ใช่ว่ามูลค่าเป็นศูนย์</b></p>
@@ -75,7 +75,7 @@ export function WarehouseCatPieZ({ code }: { code: string }) {
             {/* 29 ธ.ค. c6 (ภาพ z111 VH2850): วงกลม + คำอธิบายสีของ ZORT เป็นภาพกราฟก้อนเดียว 528×300 (x250 y840) ⇒ ตัวปิดข้อมูลปิดทั้งก้อน
                 ของเราเดิมเป็นวง <svg> 185 + คำอธิบายเป็นตัวหนังสือ ⇒ ปิดแค่วง · วาดเป็น <svg> ก้อนเดียวขนาดเท่า ZORT (แบบไลบรารีกราฟ) ให้ปิดเท่ากันสองฝั่ง
                 ข้อมูล/ตำแหน่งวง/คำอธิบาย/ปุ่มเลื่อนหน้าเหมือนเดิมทุกอย่าง (วงกลาง x456 y1000 ตามที่จูนไว้ 9 ธ.ค.) */}
-            <svg width={528} height={300} className="block mt-[20px]" role="img" aria-label="สัดส่วนมูลค่าคงเหลือรายหมวดหมู่ พร้อมคำอธิบายสี">
+            <svg width={528} height={300} className="block mt-[14px]" role="img" aria-label="สัดส่วนมูลค่าคงเหลือรายหมวดหมู่ พร้อมคำอธิบายสี">
               <defs><clipPath id={`wcp-${code}`}><rect x={323} y={0} width={150} height={300} /></clipPath></defs>
               <g transform="translate(114 68)">
                 <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือรายหมวดหมู่" ขนาด={185} รู={0.38} ชิ้น={แถว.map((r, i) => ({ ค่า: r.value as number, สี: สีวงที่(i) }))} />
@@ -162,7 +162,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
   return (
     <div className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
       <div className={`flex items-center justify-between gap-3 px-5 ${เหมือนZORT ? 'pt-5 pb-[4px]' : 'pt-4 pb-3'}`}>{/* ภาพ z111 dep0600: ตัวเลือกห่างขอบการ์ดบน 20 · ขอบการ์ด→หัวตาราง 80 */}
-        <ZortCardTitle รูป="▦">สินค้าเคลื่อนไหวทั้งหมด</ZortCardTitle>
+        <ZortCardTitle วงฟอร์ม รูป="▦">สินค้าเคลื่อนไหวทั้งหมด</ZortCardTitle>
         <select value={ประเภท} onChange={(e) => setประเภท(e.target.value)} aria-label="ประเภทการเคลื่อนไหว"
           className={คลาสตัวเลือก('h-10 w-[190px] border border-[#ccc] rounded px-2.5 text-[14px] bg-white text-[#555]', 'w-[190px]')}>{/* ภาพ z111 dep0600: ขอบตัวเลือก #adb5bd (ตัวช่วยร่วม) */}
           <option value="">ทั้งหมด</option>
