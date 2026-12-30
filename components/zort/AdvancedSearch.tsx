@@ -63,7 +63,8 @@ export function AdvancedSearchLink({ open, onToggle, แบบ = 'ลิงก�
   }
   /* 📏 โหมดเหมือน ZORT: วัด DOM /Contact/list 20 ต.ค. 2569 — ลิงก์ Boon 14/400 #337ab7 (เดิม LinkText Kanit 12.5 #2563eb) */
   if (เหมือนZORT) return (
-    <button type="button" onClick={onToggle} className="font-['Boon',sans-serif] text-[14px] text-[#337ab7] hover:underline">
+    /* 30 ธ.ค. c7: ภาพ ZORT ทุกจอที่มีลิงก์นี้ (dep0720/z23 · z2812c/z22 z35 · r2112/z32) หมึกเริ่ม x647 เราเริ่ม x643 (ช่องค้นจบ x629 เท่ากัน) ⇒ ml 4 */
+    <button type="button" onClick={onToggle} className="ml-[4px] font-['Boon',sans-serif] text-[14px] text-[#337ab7] hover:underline">
       {open ? 'ปิดค้นหาขั้นสูง' : 'ค้นหาขั้นสูง'}
     </button>
   )
