@@ -65,6 +65,12 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
   const dupNames = Array.from(nameCount.entries()).filter(([, n]) => n > 1).map(([k]) => k)
 
   const rows = allRows.filter((r) => !q || r.name.toLowerCase().includes(q))
+  /* 30 ธ.ค. c14: โหมดเหมือน ZORT เรียงแบบ ZORT /User/list (ภาพ z57: วันที่สมัครใหม่สุดขึ้นก่อน) · แถวที่ไม่มีวันสมัคร (ผู้ใช้จาก env) ไปท้าย
+     เรียงอย่างเดียว ไม่ยุบ ไม่ตัดแถว · sort ของ JS คงลำดับเดิมเมื่อค่าเท่ากัน */
+  if (เหมือนZORT) {
+    const เวลา = (r: { createdAt?: string | null }) => { const t = r.createdAt ? new Date(r.createdAt).getTime() : NaN; return Number.isNaN(t) ? -Infinity : t }
+    rows.sort((x, y) => เวลา(y) - เวลา(x) || 0)
+  }
 
   return (
     <div className="p-4 md:p-6">
@@ -170,7 +176,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
       <div className={เหมือนZORT ? ZORT_TABLE_BOX : 'border rounded-md overflow-hidden'}
         style={เหมือนZORT ? { boxShadow: ZORT_TABLE_SHADOW } : { background: '#f8f9fa', borderColor: '#e3e8f4' }}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px]">
+          <table className={เหมือนZORT ? "w-full min-w-[760px] table-fixed" : "w-full min-w-[760px]"}>{/* 30 ธ.ค. c14: table-fixed ให้คอลัมน์ล็อกกว้างตามหัว (ช่องสิทธิ์ตัดคำได้) */}
             <thead className="bg-white border-b border-gray-200">
               <tr>
                 {/* 📏 ความกว้างตาม DOM ZORT /User/list ที่ 1280 (21 ต.ค. 2569): 271 · 217 · 217 · 108 · 108 (+ ปุ่มรีเซ็ตรหัสผ่าน 100 — ของเราไม่มีคำสั่งนี้ ไม่วาดช่องว่าง) */}
@@ -211,7 +217,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
                     <span className={เหมือนZORT ? 'text-[#3e3e3e]' : r.createdAt ? 'text-gray-700' : 'text-gray-300'}>{r.createdAt ? thaiDay(r.createdAt) : '—'}</span>
                   </td>
                   <td className={TD} title="ระบบเรายังไม่บันทึกเวลาล็อกอิน — ทั้งสองแหล่ง"><span className={เหมือนZORT ? 'text-[#3e3e3e]' : 'text-gray-300'}>—</span></td>
-                  <td className={TD}><span className={เหมือนZORT ? 'text-[#3e3e3e]' : 'text-gray-700'}>{r.role}</span></td>
+                  <td className={TD} title={เหมือนZORT ? r.role : undefined}><span className={เหมือนZORT ? 'block truncate text-[#3e3e3e]' : 'text-gray-700'}>{r.role}</span></td>{/* 30 ธ.ค. c14: ภาพ z57 แถวบรรทัดเดียว — สิทธิ์ยาว (พนักงาน — เฉพาะโอนสินค้า) เดิมขึ้น 2 บรรทัดดันแถวสูง ⇒ บรรทัดเดียวตัด … ชื่อเต็มอยู่ใน title (ไม่ลบข้อความ) */}
                   <td className={TD}>
                     {/* ป้ายสถานะแบบ ZORT — ของเรา "ใช้งานได้" = ตั้งรหัสครบ · ไม่ครบ = เข้าไม่ได้จริง */}
                     {r.ok
