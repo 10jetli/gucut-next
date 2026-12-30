@@ -36,7 +36,12 @@ function เนื้อ() {
   useEffect(() => {
     let dead = false
     setC(undefined); setผิด('') /* ตรวจ 01:33 P3: เปลี่ยนรายการแล้วล้างของเก่าก่อน */
-    fetch('/api/web/core?connections=1').then((r) => r.json()).then((j) => {
+    /* 30 ธ.ค. c2 (ดูแลโปรแกรม Z 2daa4d1f): เช็ก res.ok ก่อนอ่าน JSON — ท่อล่มตอบ 500 ตัวว่าง เดิมขึ้น "Unexpected end of JSON input" */
+    fetch('/api/web/core?connections=1').then(async (r) => {
+      const j = await r.json().catch(() => null)
+      if (!r.ok || !j) throw new Error(j?.error || `เซิร์ฟเวอร์ตอบ ${r.status}${j ? '' : ' โดยไม่มีรายละเอียด'} — ลองโหลดหน้าใหม่อีกครั้ง`)
+      return j
+    }).then((j) => {
       if (dead) return
       const gs = j?.groups && typeof j.groups === 'object' ? j.groups as Record<string, unknown> : null
       if (!gs) { setผิด('ท่อไม่ส่งรายการเชื่อมต่อ'); setC(null); return }
@@ -203,7 +208,7 @@ function เนื้อ() {
         {c && (
           <div className="zort-note mt-[20px] bg-white rounded-[6px] px-[20px] py-[14px] text-[13px] text-[#3e3e3e]">
             <p className="font-semibold">ⓘ สถานะการเชื่อมต่อของระบบเรา ไม่ใช่ของ ZORT (ยิงตรวจสดจากท่อ connections=1)</p>
-            <p className="mt-1">เชื่อมต่อ: {c.retired ? 'เลิกใช้แล้ว' : c.connected === true ? 'ใช้ได้' : c.connected === false ? 'ใช้ไม่ได้' : 'ยังไม่รู้'}{c.lastChecked ? ` · ตรวจล่าสุด ${c.lastChecked}` : ''}</p>
+            <p className="mt-1">เชื่อมต่อ: {c.retired ? 'เลิกใช้แล้ว' : c.connected === true ? 'ใช้ได้' : c.connected === false ? 'ใช้ไม่ได้' : c.timedOut ? 'ตรวจไม่ทันเวลา (ไม่ได้แปลว่าพัง)' : 'ยังไม่รู้'}{c.lastChecked ? ` · ตรวจล่าสุด ${c.lastChecked}` : ''}</p>
             {c.detail && <p className="mt-1 text-[#868e96]">{c.detail}</p>}
           </div>
         )}

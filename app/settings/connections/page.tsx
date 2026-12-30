@@ -185,8 +185,8 @@ export default function ConnectionsRegistryPage() {
       const budget = new URLSearchParams(window.location.search).get('budget')
       const qs = budget && /^\d{2,5}$/.test(budget) ? `&budget=${budget}` : ''
       const res = await fetch(`/api/web/core?connections=1${qs}`)
-      const j = await res.json()
-      if (!res.ok || j?.error) throw new Error(j?.error ?? `HTTP ${res.status}`)
+      const j = await res.json().catch(() => null) /* 30 ธ.ค. c2: 500 ตัวว่าง = บอกรหัสเป็นภาษาคน ไม่ใช่ "Unexpected end of JSON input" */
+      if (!res.ok || !j || j?.error) throw new Error(j?.error ?? `เซิร์ฟเวอร์ตอบ ${res.status}${j ? '' : ' โดยไม่มีรายละเอียด'} — กด "ตรวจอีกครั้ง"`)
       setData(j)
     } catch (e) {
       setData(null)
