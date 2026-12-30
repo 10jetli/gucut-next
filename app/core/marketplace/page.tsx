@@ -83,9 +83,11 @@ const วันไทยจาก_UTC = thaiDayFromUtc
 /** เรียงตามผัง ZORT เป๊ะ — Shopee · Lazada · TikTok
  *  ⚠️ ห้ามซ่อนเจ้าที่ยังไม่ได้เชื่อม คนที่ชิน ZORT จะหาแล้วไม่เจอ แล้วนึกว่าระบบเราทำไม่ได้ */
 const PLATFORMS = [
-  { id: 'shopee', name: 'Shopee', emoji: '🛒', tone: 'text-orange-600' },
-  { id: 'lazada', name: 'Lazada', emoji: '🔵', tone: 'text-blue-600' },
-  { id: 'tiktok', name: 'TikTok Shop', emoji: '🎵', tone: 'text-gray-900' },
+  /* logo = ขนาดกรอบโลโก้ในโหมด ZORT ตามรูปโลโก้ของ ZORT จริง (ภาพ z2812c/z43): Shopee/Lazada สูง 31 · TikTok สูง 22 (กว้าง 57)
+     (รูป TikTok เตี้ยกว่า ⇒ แถวหัวการ์ดสูงเท่าปุ่ม 28 ชื่อร้าน/ป้าย/เลขในการ์ด TikTok ของ ZORT จึงสูงกว่าใบอื่น 3px) */
+  { id: 'shopee', name: 'Shopee', emoji: '🛒', tone: 'text-orange-600', logo: 'w-[100px] h-[31px]' },
+  { id: 'lazada', name: 'Lazada', emoji: '🔵', tone: 'text-blue-600', logo: 'w-[100px] h-[31px]' },
+  { id: 'tiktok', name: 'TikTok Shop', emoji: '🎵', tone: 'text-gray-900', logo: 'w-[100px] h-[22px]' },
 ]
 
 export default function MarketplaceDashboardPage() {
@@ -233,8 +235,8 @@ export default function MarketplaceDashboardPage() {
               if (เหมือนZORT) return (
                 <div key={p.id} className="relative bg-white rounded-[4px] p-5 min-h-[150px] flex flex-col">
                   <div className="flex items-start justify-between gap-2">
-                    {/* 30 ธ.ค.: ชื่อยาว (TikTok Shop) ที่ 16px ล้นกรอบโลโก้ 100 ไป ~12px ⇒ ใช้ 14px ให้อยู่ในกรอบ 100×31 เท่ารูปโลโก้ ZORT · ไม่ตัดข้อความ */}
-                    <span data-zone="กรอบโลโก้แพลตฟอร์ม (ZORT ใช้รูปโลโก้ · เราไม่ดึงรูป/เครื่องหมายการค้า — CEO 01:31 ก)" className={`inline-flex items-center w-[100px] h-[31px] ${p.name.length > 8 ? 'text-[14px]' : 'text-[16px]'} font-bold whitespace-nowrap ${p.tone}`}>{p.emoji} {p.name}</span>
+                    {/* 30 ธ.ค.: ชื่อยาว (TikTok Shop) ที่ 16px ล้นกรอบโลโก้ 100 ไป ~12px ⇒ ใช้ 14px ให้อยู่ในกรอบ เท่ารูปโลโก้ ZORT · ไม่ตัดข้อความ · กรอบตาม p.logo (TikTok สูง 22) */}
+                    <span data-zone="กรอบโลโก้แพลตฟอร์ม (ZORT ใช้รูปโลโก้ · เราไม่ดึงรูป/เครื่องหมายการค้า — CEO 01:31 ก)" className={`inline-flex items-center ${p.logo} ${p.name.length > 8 ? 'text-[14px]' : 'text-[16px]'} font-bold whitespace-nowrap ${p.tone}`}>{p.emoji} {p.name}</span>
                     {/* 30 ธ.ค.: กว้างตามข้อความ + ช่องใน 8 แบบ ZORT (ZORT ไม่ล็อกกว้าง 70 — กว้าง 70 มาจากข้อความ) · 29 ธ.ค. (ส้มเลือก ข): ZORT เป็นปุ่มจริง ⇒ ของเราเป็น <button disabled> หน้าตาเดิม · เดิมเป็น span ไม่มีทางกดไปไหน (ไม่ได้ตัดทางใดทิ้ง) */}
                     <button type="button" disabled title="กดไม่ได้: ZORT มีจอจัดการรายร้าน — ของเรายังไม่มี (ยังไม่ได้ทำ ไม่ใช่ทำไม่ได้)"
                       className="inline-flex items-center justify-center px-[8px] h-[28px] rounded-full border border-[#adb5bd] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed shrink-0">จัดการร้าน</button>
