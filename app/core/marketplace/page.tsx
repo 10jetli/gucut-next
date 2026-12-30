@@ -87,7 +87,7 @@ const PLATFORMS = [
      (รูป TikTok เตี้ยกว่า ⇒ แถวหัวการ์ดสูงเท่าปุ่ม 28 ชื่อร้าน/ป้าย/เลขในการ์ด TikTok ของ ZORT จึงสูงกว่าใบอื่น 3px) */
   { id: 'shopee', name: 'Shopee', emoji: '🛒', tone: 'text-orange-600', logo: 'w-[100px] h-[31px]' },
   { id: 'lazada', name: 'Lazada', emoji: '🔵', tone: 'text-blue-600', logo: 'w-[100px] h-[31px]' },
-  { id: 'tiktok', name: 'TikTok Shop', emoji: '🎵', tone: 'text-gray-900', logo: 'w-[100px] h-[22px]' },
+  { id: 'tiktok', name: 'TikTok Shop', emoji: '🎵', tone: 'text-gray-900', logo: 'w-[100px] h-[22px] relative left-px top-px' }, // 30 ธ.ค.: รูป TikTok ZORT อยู่ x1057 y169 (ของเรา 1056,168 · Shopee/Lazada ตรงเป๊ะ) ⇒ เลื่อนขวา/ลง 1
 ]
 
 export default function MarketplaceDashboardPage() {
