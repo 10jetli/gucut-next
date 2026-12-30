@@ -106,10 +106,12 @@ const payTh = (s?: string | null) =>
 const transferTh = (s?: string | null) =>
   !s ? 'ยังไม่ได้เก็บช่องนี้' : zortWord(SALE_DETAIL_TRANSFER_STATUS, s).text
 
-function Card({ title, icon, children, className = '', หัวเยื้อง }: {
+function Card({ title, icon, children, className = '', หัวเยื้อง, หัวขึ้น, ชื่อขึ้น }: {
   title?: string; icon?: string; children: React.ReactNode; className?: string
   /** โหมดเหมือน ZORT: ระยะหัวการ์ดจากขอบซ้าย (px) — การ์ดข้อมูล/ลูกค้าของ ZORT หัวเยื้องเข้ามากกว่าการ์ดอื่น · ไม่ส่ง = 20 */
   หัวเยื้อง?: number
+  /** โหมดเหมือน ZORT: ยกหัวการ์ดทั้งแถว / เฉพาะชื่อ ขึ้น (px) ไม่เปลี่ยนความสูงการ์ด — c11 30 ธ.ค. ภาพ ZORT v1610/z100 */
+  หัวขึ้น?: number; ชื่อขึ้น?: number
 }) {
   return (
     /* 📏 ZORT (วัด /Sell/Details 17 ต.ค. 2569): การ์ดพื้นขาว ไม่มีขอบ มุม 6 · หัวการ์ด Boon 14 น้ำหนัก 500 #868e96
@@ -117,9 +119,9 @@ function Card({ title, icon, children, className = '', หัวเยื้อ�
           ⇒ ค่าเดิมข้างบนผิด/เก่า · โหมดเหมือน ZORT ใช้ค่าที่วัดซ้ำ (นอกโหมดคงเดิม) */
     <div className={`bg-white rounded-md ${className}`}>
       {title && (เหมือนZORT ? (
-        <div className="flex items-center gap-3 min-h-[52px] px-5 pt-5 mb-1" style={หัวเยื้อง ? { paddingLeft: หัวเยื้อง } : undefined}>{/* 9 ธ.ค. ภาพคู่ 11:29: หัว→แถวแรก ZORT ชิดกว่า 12px */}
+        <div className="flex items-center gap-3 min-h-[52px] px-5 pt-5 mb-1" style={{ ...(หัวเยื้อง ? { paddingLeft: หัวเยื้อง } : {}), ...(หัวขึ้น ? { position: 'relative', top: -หัวขึ้น } : {}) }}>{/* 9 ธ.ค. ภาพคู่ 11:29: หัว→แถวแรก ZORT ชิดกว่า 12px */}
           {icon && <span aria-hidden className="w-[28px] h-[28px] rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}>{/* 29 ธ.ค. t1 ภาพ z2812c/z100: วงหัวการ์ด ZORT 28 (เรา 32) */}<ไอคอนZ k={icon} size={17} color="#4165ed" /></span>}
-          <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{title}</h2>
+          <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0" style={ชื่อขึ้น ? { position: 'relative', top: -ชื่อขึ้น } : undefined}>{title}</h2>
         </div>
       ) : (
         <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-100">
@@ -176,7 +178,7 @@ function StatusCard({ icon, label, value, tone }: {
         <div className="mt-[6px]">{/* 29 ธ.ค. t1 z2812c/z100: วงไอคอน ZORT เยื้อง 27 (เรา 20) · ค่าสูงกว่าเรา 2 */}
           {tone && tone !== 'gray'
             ? <span className={`inline-block rounded-[24px] px-3 py-1 text-[16px] leading-6 ${PILL_ZORT_CLASS(tone)}`}>{value}</span>
-            : <span className="font-['Kanit',sans-serif] text-[20px] text-[#3e3e3e]">{value}</span>}
+            : <span className="font-['Kanit',sans-serif] text-[18px] text-[#3e3e3e] relative -top-[5px]">{value}</span>}{/* c11 30 ธ.ค. ภาพ ZORT v1610/z100: ชื่อขนส่งกว้าง 107 (เรา 118 ที่ 20px) ⇒ 18 · ตัวอักษร ZORT y307 (เรา 312) ⇒ ขึ้น 5 */}
         </div>
       </div>
     </div>
@@ -469,7 +471,7 @@ function DetailInner() {
 
           {/* การ์ดคู่: ข้อมูล / ลูกค้า
               📐 โหมดเหมือน ZORT (วัด 19 ต.ค. 2569): ZORT เป็น **การ์ดเดียว** กว้างเต็ม ข้อมูลซ้าย ลูกค้าขวา ⇒ พื้นขาวที่กล่องนอก · ไม่มีช่องคั่น */}
-          <div className={`grid grid-cols-1 md:grid-cols-2 ${เหมือนZORT ? `gap-0 bg-white rounded-[6px] ${order.tag ? 'pt-[28px] pb-[20px]' : 'pt-[33px] pb-2'} min-h-[246px] !mt-[32px]` : 'gap-4'}`}>
+          <div className={`grid grid-cols-1 md:grid-cols-2 ${เหมือนZORT ? `gap-0 bg-white rounded-[6px] ${order.tag ? 'pt-[28px] pb-[16px]' : 'pt-[33px] pb-2'} min-h-[246px] !mt-[32px]` : 'gap-4'}`}>
             {/* 28 ธ.ค. t1 ภาพ z2812c/z100: แถวป้าย (Tag) ของใบอยู่เหนือหัว ข้อมูล/ลูกค้า ตัวอักษร y412–424 · หัว y442 · การ์ดสูง 320
                 โชว์เฉพาะป้ายที่ท่อส่งมาจริง (order.tag) · ป้ายสถานะช่องทางของ ZORT (เช่น canceled) ท่อเส้น ?order= ไม่ส่ง ⇒ ไม่ใส่ */}
             {เหมือนZORT && order.tag && (
@@ -482,7 +484,7 @@ function DetailInner() {
             {/* 20 ธ.ค. c3 ผังก่อนข้อมูล: ZORT sd_z มีแถวป้ายเหนือหัว ข้อมูล/ลูกค้า (ป้ายของ ZORT ไม่ใช้) ⇒ หัวลง 25 (ZORT หัว y445 · เรา 420) · เว้นที่ว่างไว้ ไม่ใส่ป้ายเดา */}
             {/* 📏 หัว ข้อมูล/ลูกค้า: ZORT วงไอคอนห่างขอบการ์ด 54 / 553 · ของเรา 20 / 533 (DOM+ภาพ /Sell/Details 21 ต.ค. 2569) */}
             <Card title="ข้อมูล" icon="📄" หัวเยื้อง={54}>
-              <div className={เหมือนZORT ? 'px-5 pt-[7px] pb-3' : 'px-4 py-3'}>{/* 29 ธ.ค. t1 z2812c/z100: แถวแรก ZORT สูงกว่าเรา 5 ทั้งสองคอลัมน์ */}
+              <div className={เหมือนZORT ? 'px-5 pt-[11px] pb-3' : 'px-4 py-3'}>{/* 29 ธ.ค. t1 z2812c/z100: แถวแรก ZORT สูงกว่าเรา 5 ทั้งสองคอลัมน์ */}
                 {/* 📏 ZORT /Sell/Details: เลขรายการเป็นตัวหนังสือปกติ #3e3e3e (ภาพ 21 ต.ค. 2569) — สีน้ำเงินหนาของเราดูเป็นลิงก์ทั้งที่กดไม่ได้ */}
                 <Field label="รายการ" value={เหมือนZORT ? order.number : <span className="text-blue-600 font-medium">{order.number}</span>} />
                 {/* 📐 คำของ ZORT `/Sell/Details` (อ่าน 16 ต.ค. 2569): ประเภทรายการ = **ขายสินค้าออก** (เดิมเราเขียน "รายการขาย") */}
@@ -510,7 +512,7 @@ function DetailInner() {
             </Card>
             <Card title="ลูกค้า" icon="👤" หัวเยื้อง={เหมือนZORT ? 48 : 40}>{/* 29 ธ.ค. t1 z2812c/z100: วงหัว ลูกค้า ZORT x861 (เรา 853) */}
               {/* 📏 ZORT /Sell/Details ป้ายคอลัมน์ขวาเริ่ม x529 ของการ์ด 998 · ของเรา x548 ⇒ ช่องในซ้ายลด 15 (DOM 21 ต.ค. 2569) */}
-              <div className={เหมือนZORT ? 'pl-[15px] pr-[25px] pt-[7px] pb-[8px]' : 'px-4 py-3'}>{/* 29 ธ.ค. t1 z2812c/z100 (การ์ดกว้างเท่า ZORT แล้ว): ป้ายคอลัมน์ขวา ZORT x858 · ค่า x1032 */}
+              <div className={เหมือนZORT ? 'pl-[15px] pr-[25px] pt-[11px] pb-[8px]' : 'px-4 py-3'}>{/* 29 ธ.ค. t1 z2812c/z100 (การ์ดกว้างเท่า ZORT แล้ว): ป้ายคอลัมน์ขวา ZORT x858 · ค่า x1032 */}
                 {/* 📐 โหมดเหมือน ZORT: ผู้สร้างรายการ อยู่บรรทัดแรกของการ์ดลูกค้า (ภาพ /Sell/Details 20 ต.ค. 2569) */}
                 {'create_user' in order && เหมือนZORT && (
                   <Field label="ผู้สร้างรายการ" value={order.create_user || '-'} />
@@ -831,7 +833,7 @@ function DetailInner() {
                 ))}
               </div>
             </div>
-            <Card title="การโอนสินค้า" icon="⇄" หัวเยื้อง={เหมือนZORT ? 53 : 50} className="min-h-[132px] pb-[19px]">{/* 11 ธ.ค. ภาพคู่: เนื้อการ์ดโอน ZORT เยื้อง 50 ทั้งซ้ายขวา · ป้ายสถานะสูง 30 */}
+            <Card title="การโอนสินค้า" icon="⇄" หัวเยื้อง={เหมือนZORT ? 53 : 50} หัวขึ้น={2} ชื่อขึ้น={2} className="min-h-[132px] pb-[19px]">{/* 11 ธ.ค. ภาพคู่: เนื้อการ์ดโอน ZORT เยื้อง 50 ทั้งซ้ายขวา · ป้ายสถานะสูง 30 */}
               <div className="flex flex-wrap items-center gap-4 px-[50px] pt-[13px] pb-[11px] text-[14px] text-[#3e3e3e]">
                 <span className={`h-[30px] leading-[30px] px-[10px] rounded-full text-[14px] ${order.status === 'Success' ? 'bg-[#cefff1] text-[#13af82]' : toneOfStatus(transferTh(order.status)) === 'red' ? PILL_ZORT_CLASS('red') : 'bg-amber-50 text-amber-800'}`}>{transferTh(order.status)}</span>
                 <span>{order.status === 'Success' ? 'โอนออกจาก' : 'คลัง/สาขา'} <span className="text-[#337ab7]" title={order.warehouse_code ? `รหัสคลัง ${order.warehouse_code}${ชื่อคลัง?.อ่านไม่ได้ ? ' (อ่านชื่อคลังไม่ได้ — ที่เห็นคือรหัส)' : ''}` : 'ท่อไม่ส่งคลังของใบนี้ — ไม่รู้ ไม่ใช่ไม่มีคลัง'}>{คลังของใบ(order.warehouse_code)}</span></span>
@@ -853,7 +855,7 @@ function DetailInner() {
                 </div>
               )}
             </Card>
-            <Card title="พูดคุย" icon="💬" หัวเยื้อง={286} className="min-h-[240px] !mt-[90px] !mb-[34px]">{/* 29 ธ.ค. t1 ภาพ z2812c/z100: หัว/ปุ่ม/เส้น/กล่องข้อความ ZORT อยู่ซ้ายกว่าเรา 7 · ปุ่มลง 14 (mt ‑4→14) · รูปผู้ใช้ 50×50 ชิดซ้าย ห่างกล่องข้อความ 12 · เส้นคั่น #eee · ข้อความท้ายหน้าห่างการ์ด 95 (เรา 61) */}{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 สูง 239 · 9 ธ.ค.: เนื้อเยื้องเข้า 290 (ปุ่มเพิ่มคน · เส้นคั่น 600 · รูปผู้ใช้ + กล่องข้อความ 538×52) */}
+            <Card title="พูดคุย" icon="💬" หัวเยื้อง={286} หัวขึ้น={2} ชื่อขึ้น={2} className="min-h-[240px] !mt-[90px] !mb-[34px]">{/* 29 ธ.ค. t1 ภาพ z2812c/z100: หัว/ปุ่ม/เส้น/กล่องข้อความ ZORT อยู่ซ้ายกว่าเรา 7 · ปุ่มลง 14 (mt ‑4→14) · รูปผู้ใช้ 50×50 ชิดซ้าย ห่างกล่องข้อความ 12 · เส้นคั่น #eee · ข้อความท้ายหน้าห่างการ์ด 95 (เรา 61) */}{/* ภาพ ZORT: การ์ดพูดคุยห่างการ์ดโอน 90 สูง 239 · 9 ธ.ค.: เนื้อเยื้องเข้า 290 (ปุ่มเพิ่มคน · เส้นคั่น 600 · รูปผู้ใช้ + กล่องข้อความ 538×52) */}
               <div className="pl-[283px] pr-5 pb-5 mt-[14px]">
                 <button type="button" disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" aria-label="เพิ่มผู้ร่วมพูดคุย (ทำที่ ZORT)" className="w-[41px] h-[27px] grid place-items-center border border-[#adb5bd] rounded-[4px] bg-white text-[#6c757d] cursor-not-allowed">
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden><circle cx="6" cy="5" r="3" /><path d="M1 14c0-3 2.2-5 5-5s5 2 5 5" /><path d="M13 9v4M11 11h4" /></svg>
