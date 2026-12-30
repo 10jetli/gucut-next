@@ -12,7 +12,7 @@
 // ⚠️ สามสถานะแยกเสมอ: ถาม ZORT ไม่สำเร็จ (ไม่รู้) · ZORT ไม่มีรหัสนี้ · ทดลองไม่ผ่าน — ห้ามยุบรวมเป็น "ผิด"
 // ⚠️ ผลทดลองผูกกับเนื้อหาที่วาง — แก้ข้อความแล้วต้องทดลองใหม่ (กันทดลองชุด A แล้วส่งจริงชุด B)
 // ⚠️ เส้นทาง /core/stock/cost ชนะ /core/stock/[sku] เสมอ (Next.js ให้เส้นคงที่มาก่อน) — สินค้ารหัส "cost" จะเปิดหน้าสินค้าตรง ๆ ไม่ได้ (เหมือน "new")
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { PageHead, SearchRow, TableWrap, TH, TD } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
@@ -181,14 +181,18 @@ export default function ProductCostPage() {
   const [zErr, setZErr] = useState('')
   const [zOff, setZOff] = useState(0)
   const [zTotal, setZTotal] = useState<number | null>(null)
+  const [zqUsed, setZqUsed] = useState('') // คำค้นที่โหลดสำเร็จล่าสุด — ปุ่มเลขหน้าใช้คำนี้ ไม่ใช่คำที่พิมพ์ค้างยังไม่กด Enter
+  const zSeq = useRef(0) // ทิ้งผลที่ตอบกลับช้ากว่าคำขอใหม่
   const [เปิดExcel, setเปิดExcel] = useState(false)
   const loadZ = useCallback(async (qText: string, off = 0) => {
+    const my = ++zSeq.current
     setZLoading(true); setZErr('')
     try {
       const qs = new URLSearchParams({ list: 'zortproducts', limit: '100', offset: String(off) })
       if (qText.trim()) qs.set('q', qText.trim())
       const r = await fetch(`/api/web/core?${qs}`)
       const j = await r.json().catch(() => null)
+      if (my !== zSeq.current) return
       if (!r.ok || !j || j.error || !Array.isArray(j.rows)) throw new Error(j?.error ?? `HTTP ${r.status}`)
       setZRows(j.rows.map((x: Record<string, unknown>, k: number) => ({
         key: String(x.zortId ?? `${x.sku ?? ''}-${k}`),
@@ -197,10 +201,11 @@ export default function ProductCostPage() {
         buy: typeof x.purchasePrice === 'number' ? x.purchasePrice : null,
       })))
       setZOff(off)
+      setZqUsed(qText)
       setZTotal(typeof j.total === 'number' ? j.total : null)
     } catch (e) {
-      setZErr(String(e instanceof Error ? e.message : e)); setZRows([])
-    } finally { setZLoading(false) }
+      if (my === zSeq.current) { setZErr(String(e instanceof Error ? e.message : e)); setZRows([]) }
+    } finally { if (my === zSeq.current) setZLoading(false) }
   }, [])
   useEffect(() => { if (เหมือนZORT) void loadZ('') }, [loadZ])
 
@@ -261,7 +266,7 @@ export default function ProductCostPage() {
       {/* 28 ธ.ค. c5: ระยะปุ่มเลขหน้าตามภาพ ZORT r2112/z96 — ปุ่มกว้าง 25 (หน้าปัจจุบันก็ 25 ไม่กว้างกว่า) · ปุ่มถัดไปทุก 33.33px (ห่าง ~8.33) · ... กินที่ 25 ระหว่างปุ่ม (ของเดิมห่าง 4 ปุ่มแรก 29) */}
       <div className="mt-[20px] mb-[28px] min-h-[28px] [&>div>span]:hidden [&>div>div:first-child]:!gap-[8.33px] xl:[&>div>div:first-child>button]:!px-2 [&>div>div:first-child>span]:px-[0.67px]">
         <PageNav ผังZORT offset={zOff} perPage={100} total={zTotal} rowsOnPage={zRows.length} disabled={zLoading}
-          onGo={(off) => void loadZ(zq, off)} />
+          onGo={(off) => void loadZ(zqUsed, off)} />
       </div>
     </div>
   ) : null
