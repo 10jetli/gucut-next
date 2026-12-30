@@ -440,6 +440,8 @@ export default function CoreSalesPage() {
     }
     setTimeout(() => setCopyMsg(''), 6000)
   }
+  /* 30 ธ.ค.: โหมดเหมือน ZORT ยุบ "ข้อมูลเพิ่มเติม (ZORT ไม่มีส่วนนี้)" ใต้ตารางเป็นบรรทัดเดียว + ⓘ (แนวเดียวกับแถว 43/32) — กดเปิดเห็นครบเหมือนเดิม */
+  const [เปิดเพิ่มเติม, setเปิดเพิ่มเติม] = useState(false)
   const [perPage, setPerPage] = useState(เหมือนZORT ? 20 : PAGE)  // ZORT /Sell/list PageSize ตั้งต้น 20 (อ่าน DOM 1 ธ.ค.)
 
   const [data, setData] = useState<ListResp | null>(null)
@@ -1937,9 +1939,35 @@ export default function CoreSalesPage() {
             />
           </div>
 
-          {/* 📎 ของที่ ZORT ไม่มี — รวมไว้ใต้ตารางพร้อมหัวบอกว่าเป็นของเพิ่ม (คนเทียบกับ ZORT จะได้ไม่งงว่ามาจากไหน) */}
+          {/* 📎 โหมดเหมือน ZORT: ยุบเป็นบรรทัดเดียว — คำเตือนที่ขึ้นจริงในการ์ด/ตัวตรวจ ต้องโผล่บนบรรทัดนี้ด้วย ห้ามซ่อน
+              (คิดจากข้อมูลชุดเดียวกับ ShipStatusCard: ผลรวมกอง = total ไหม · ป้ายขอบเขต · ธง unverified) */}
+          {เหมือนZORT && !เปิดเพิ่มเติม && (() => {
+            const กอง = Array.isArray(data.shipStatusGroups) ? data.shipStatusGroups.filter((g) => g && g.group) : []
+            const รวมกอง = กอง.reduce((n, g) => n + Number(g.count || 0), 0)
+            const ทั้งช่วง = Number(data.total ?? 0)
+            const ครบช่วง = ทั้งช่วง > 0 && รวมกอง === ทั้งช่วง
+            const ป้ายไม่ตรง = !!String(data.shipStatusScope ?? '').trim() && !ครบช่วง
+            const ปิดไม่มีเลข = rows.filter(isMismatch).length
+            const เตือน: string[] = []
+            if (กอง.length > 0 && ป้ายไม่ตรง) เตือน.push('🔴 ป้ายขอบเขตกับตัวเลขในการ์ดสถานะไม่ตรงกัน')
+            if (กอง.length > 0 && !ครบช่วง && !ป้ายไม่ตรง) เตือน.push('⚠️ การ์ดสถานะยังไม่ครอบคลุมทั้งช่วง')
+            if (กอง.some((g) => g.unverified)) เตือน.push('⚠️ มีกองที่รหัสยังไม่ได้เทียบคู่มือทางการ')
+            if (ปิดไม่มีเลข > 0) เตือน.push(`⚠️ พบ ${ปิดไม่มีเลข.toLocaleString('th-TH')} ใบปิดแล้วแต่ยังไม่มีเลขพัสดุในหน้านี้`)
+            const ข้อความ = `ข้อมูลเพิ่มเติม (ZORT ไม่มีส่วนนี้): สถานะออเดอร์ฝั่งแพลตฟอร์ม · ตรวจช่องทางที่ปิดแล้ว · ตรวจใบปิดแล้วไม่มีเลขพัสดุ${เตือน.length ? ` · ${เตือน.join(' · ')}` : ''}`
+            return (
+              <p className="mt-2 text-[12px] leading-[16px] text-gray-500 truncate" title={ข้อความ}>
+                {ข้อความ}{' '}
+                <button type="button" onClick={() => setเปิดเพิ่มเติม(true)} aria-expanded={false}
+                  aria-label="เปิดดูข้อมูลเพิ่มเติม" className="hover:underline">ⓘ</button>
+              </p>
+            )
+          })()}
+          {(!เหมือนZORT || เปิดเพิ่มเติม) && (
           <div className="mt-6">
-            <p className="text-[12.5px] font-semibold text-gray-500 mb-2">ข้อมูลเพิ่มเติม (ZORT ไม่มีส่วนนี้)</p>
+            <p className="text-[12.5px] font-semibold text-gray-500 mb-2">ข้อมูลเพิ่มเติม (ZORT ไม่มีส่วนนี้)
+              {เหมือนZORT && <>{' '}<button type="button" onClick={() => setเปิดเพิ่มเติม(false)} aria-expanded={true}
+                className="font-normal text-blue-600 hover:underline">ย่อ</button></>}
+            </p>
           {/* การ์ดสถานะจัดส่ง — ภาพรวมของชุดที่กรองอยู่
               📐 ย้ายจากเหนือแท็บลงมาใต้ตาราง 16 ต.ค. 2569 — ผัง ZORT จากบรรทัด "ค้นหา:" ไปแท็บทันที ไม่มีแผงคั่น
                  (ท่านประธาน: เหมือน ZORT 100% ทั้งหน้าตา) · ของยังอยู่ครบในหน้าเดียวกัน ไม่ได้ซ่อน
@@ -1973,6 +2001,7 @@ export default function CoreSalesPage() {
           )}
 
           </div>
+          )}
 
           {picked.length > 0 && (
             <BulkBar>
