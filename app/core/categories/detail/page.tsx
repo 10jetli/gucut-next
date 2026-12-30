@@ -26,6 +26,7 @@ import ZortCardTitle from '@/components/zort/ZortCardTitle'
 import { CategoryWarehousePieZ } from '@/components/zort/WarehouseDetailZ'
 import ZortBarChart from '@/components/zort/ZortBarChart'
 import ZortLookFold from '@/components/zort/ZortLookFold'
+import CategoryMovesZ from '@/components/zort/CategoryMovesZ'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 /** ที่มาของยอดในกราฟรายเดือน — ใช้ทั้งสองโหมด (ข้อความเดียว ที่เดียว) */
 const ที่มายอดรายเดือน = 'ร้าน z1 · ยอดบรรทัดสินค้า รวมใบค้างจ่าย ยังไม่หักใบคืน ⇒ สูงกว่าจอ ZORT ได้ · เดือนนี้นับถึงวันนี้'
@@ -453,32 +454,8 @@ function Inner() {
           )}
 
           {/* 📐 โหมด ZORT: การ์ด "สินค้าเคลื่อนไหวทั้งหมด" ตามผังจอ ZORT /Product/CategoryDetail (ประเภท · รหัสสินค้า · ชื่อสินค้า · สถานะ · รายการ · จำนวน · จาก · ไป · วันที่)
-              ท่อเรายังไม่มีเส้นรายการเคลื่อนไหวรายเอกสารของหมวด ⇒ ไม่รู้ = แสดง — (ไม่เขียน "ไม่มีข้อมูล" เพราะเราไม่รู้ว่าไม่มีจริง) · ตารางสินค้าในหมวดของเราพับไว้ใต้การ์ด */}
-          {เหมือนZORT && (
-            <div className="bg-white rounded-[6px] mb-[1px]">{/* mb 1: บรรทัดพับ ⓘ ของเรา (~29) นั่งในช่องว่างใต้การ์ด ท้ายเว็บจึงตรง ZORT · วัดภาพ ZORT 9 ธ.ค.: หัวการ์ด 80 · หัวตาราง 44 · แถวว่าง 63 พื้น #eff2f9 · ท้ายการ์ด 72 */}
-              <div className="flex flex-wrap items-center gap-3 pl-[24px] pr-[20px] pt-[22px] pb-[18px]">
-                <div className="mr-auto"><ZortCardTitle วง28 รูป="▥">สินค้าเคลื่อนไหวทั้งหมด<span title="ยังรีเฟรชไม่ได้ — ท่อไม่ส่งรายการเคลื่อนไหวรายเอกสาร" className="inline-grid place-items-center ml-[4px] align-middle cursor-not-allowed"><svg aria-hidden width="17" height="14" viewBox="0 0 17 14" fill="none" stroke="#868e96" strokeWidth="1.3" strokeLinecap="round"><path d="M14.5 5.5A6 6 0 0 0 3.3 4M2.5 8.5A6 6 0 0 0 13.7 10" /><path d="M14.8 1.8v3.9h-3.9M2.2 12.2V8.3h3.9" /></svg></span></ZortCardTitle></div>
-                <select disabled title="ยังเลือกชนิดการเคลื่อนไหวไม่ได้ — ท่อไม่ส่งรายการเคลื่อนไหวรายเอกสาร" className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-[38px] border border-[#ccc] rounded px-2 py-1 bg-white cursor-not-allowed", 'max-w-full')}>
-                  <option>สินค้าเคลื่อนไหวทั้งหมด</option>
-                </select>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[620px] table-fixed">
-                  {/* วัดภาพ ZORT z92 29 ธ.ค.: หัวคอลัมน์เริ่ม 38·108·188·505·569 · จำนวน ชิดขวาจบ 779 · จาก 795 · ไป 914 · วันที่ 1027 (เดิม 9 ธ.ค. 71·79·315·71·220·54·133·99) */}
-                  <colgroup>{[70, 80, 317, 64, 169, 56, 119, 113].map((w, i) => <col key={i} style={{ width: w }} />)}<col /></colgroup>
-                  <thead className="bg-[#e9ecef]">
-                    <tr>{['ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า', 'สถานะ', 'รายการ', 'จำนวน', 'จาก', 'ไป', 'วันที่'].map((h) => <th key={h} className={`${TH} !px-[9px] ${h === 'จำนวน' ? 'text-right !pr-[7px]' : 'text-left'}`}>{h}</th>)}</tr>
-                  </thead>
-                  <tbody>
-                    <tr><td colSpan={9} className="h-[63px] bg-[#eff2f9] text-center text-[14px] text-[#3e3e3e]" title="ท่อยังไม่ส่งรายการเคลื่อนไหวรายเอกสารของหมวด — ไม่รู้ ≠ ไม่มี">—</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div className="flex justify-end pl-4 pr-[20px] pt-[22px] pb-[23px]">
-                <span title="ยังไม่มีข้อมูลให้ส่งออก (ท่อยังไม่ส่งรายการเคลื่อนไหวของหมวด)" className={เหมือนZORT ? 'inline-flex items-center gap-1 h-[28px] px-[10px] border border-[#adb5bd] rounded-[4px] bg-white text-[13px] font-medium text-[#3e3e3e] cursor-not-allowed' : 'inline-flex items-center gap-1 text-[12px] text-[#868e96] border border-[#ccc] rounded px-2 py-1 cursor-not-allowed'}>{เหมือนZORT && <svg aria-hidden width="11" height="13" viewBox="0 0 11 13" fill="none" stroke="#3e3e3e" strokeWidth="1.1"><path d="M1 1h6l3 3v8H1z" /><path d="M3.5 6l4 4M7.5 6l-4 4" /></svg>}Download Excel</span>
-              </div>
-            </div>
-          )}
+              ตัวการ์ดอยู่ components/zort/CategoryMovesZ.tsx · ท่อยังไม่ขึ้น ⇒ ไม่รู้ = แสดง — (ไม่เขียน "ไม่มีข้อมูล" เพราะเราไม่รู้ว่าไม่มีจริง) · ตารางสินค้าในหมวดของเราพับไว้ใต้การ์ด */}
+          {เหมือนZORT && <CategoryMovesZ category={catName} />}{/* ท่อ list=warehousemoves&category= (c9 · GetMovementOrders/Transfers) · ยังไม่ขึ้น = แถวว่าง — */}
           <ZortLookFold tone="gray" ซ่อนได้ สรุป="ⓘ สินค้าในหมวดนี้ (ตารางของเรา · จอ ZORT ไม่มีตารางนี้)">
           {/* หัวตาราง: บอก "ช่วงที่กำลังดู จากทั้งหมด" ไม่ใช่แค่จำนวนแถวในหน้านี้
               (แถวที่ 1–200 จาก 218 อ่านรู้เรื่องกว่า "200 จาก 218" เมื่อมีหลายหน้า) */}

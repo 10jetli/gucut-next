@@ -126,9 +126,11 @@ export function WarehouseCatPieZ({ code }: { code: string }) {
   )
 }
 
-const ชนิด: Record<string, string> = { sale: 'ขาย', purchase: 'ซื้อ', transfer: 'โอน', adjust: 'ปรับ', initial: 'ยอดยกมา' }
-const สถานะ: Record<string, string> = { Success: 'สำเร็จ', Pending: 'รอดำเนินการ', Voided: 'ยกเลิก', Void: 'ยกเลิก', Cancelled: 'ยกเลิก' }
-interface แถวเคลื่อน { day: string; type: string; sku: string | null; name: string | null; qty: number | null; ref: string | null; party: string | null; status: string | null; from: string | null; to: string | null }
+export const ชนิดเคลื่อน: Record<string, string> = { sale: 'ขาย', purchase: 'ซื้อ', transfer: 'โอน', adjust: 'ปรับ', initial: 'ยอดยกมา' }
+export const สถานะเคลื่อน: Record<string, string> = { Success: 'สำเร็จ', Pending: 'รอดำเนินการ', Voided: 'ยกเลิก', Void: 'ยกเลิก', Cancelled: 'ยกเลิก' }
+const ชนิด = ชนิดเคลื่อน
+const สถานะ = สถานะเคลื่อน
+interface แถวเคลื่อน { day: string; type: string; sku: string | null; name: string | null; qty: number | null; ref: string | null; party: string | null; status: string | null; from: string | null; to: string | null; /** ท่อ zort-movement (c9): หน่วย + วันเวลาไทย yyyy-MM-dd HH:mm:ss · ไม่มี = ไม่ส่ง */ unit?: string | null; at?: string | null }
 const ต่อหน้า = 20
 /** ประเภทที่ชื่อบอกทิศเอง (ขาย = ออก · ซื้อ = เข้า) — เอาเครื่องหมายออกได้แบบ ZORT */
 const ทิศตายตัว = new Set(['sale', 'purchase'])
@@ -186,7 +188,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
               <tbody>
                 {d.rows.map((r, i) => (
                   <tr key={`${r.ref}-${r.sku}-${i}`} className={`align-top ${เหมือนZORT ? 'even:bg-[#f8f9fa] [&>td]:!py-[8px]' : 'border-b border-[#e8ecf8]'}`}>{/* ภาพ ZORT wd_z: แถว 56 สลับพื้น #f8f9fa ไม่มีเส้น (ของเรา 59 มีเส้น) */}
-                    <td className="px-2 py-[9px] whitespace-nowrap" title={r.day ?? undefined}>{r.day ? relDay(r.day.slice(0, 10)) : '—'}</td>{/* ZORT: วันนี้/เมื่อวานนี้ (relDay คิดวันไทย) */}
+                    <td className="px-2 py-[9px] whitespace-nowrap" title={r.at ?? r.day ?? undefined}>{r.day ? relDay(r.day.slice(0, 10)) : '—'}</td>{/* ZORT: วันนี้/เมื่อวานนี้ (relDay คิดวันไทย) */}
                     <td className="px-2 py-[9px]">{ชนิด[r.type] ?? r.type}</td>
                     <td className="px-2 py-[9px] text-[#4165ed]">{ขีด(r.sku)}</td>
                     <td className="px-2 py-[9px] text-[#337ab7]">{ขีด(r.name)}</td>
