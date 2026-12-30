@@ -381,10 +381,10 @@ export default function SettingsJobsPage() {
           <div className="pt-[4px]">
           <TableWrap>
             <table className="w-full min-w-[720px]">
-              {/* 📏 th ของ ZORT วัดที่ 1440 (30 พ.ย. 2569): # 37 กลาง · 7 คอลัมน์ · ท้ายว่าง 30+30 */}
+              {/* 📏 th ของ ZORT วัดที่ 1440 (30 พ.ย. 2569): # กลาง · 7 คอลัมน์ · ท้ายว่าง 30+30 · c11 31 ธ.ค. v0110/z60: หัว ZORT เริ่มห่างเท่ากันทุก 163px (x309 472 635 799 962 1125 1288 · # x262) ⇒ # 37→72 · 6 ช่องแรก 163 · สถานะ 70 คงเดิม */}
               <thead><tr>
-                <th className={`${TH_ZORT} !text-center !pl-[5px] !text-[12px] font-['Lato',sans-serif] !text-[#868e96]`} style={{ width: 37 }}>#</th>
-                {([['ประเภทรายงาน', 223], ['ข้อมูลรายงาน', 203], ['ช่วงข้อมูล', 157], ['ครั้งล่าสุด', 156], ['รอบส่ง', 122], ['รอบถัดไป', 153], ['สถานะ', 70]] as const).map(([h, w]) => <th key={h} className={TH_ZORT} style={{ width: w }}>{h}</th>)}
+                <th className={`${TH_ZORT} !text-center !pl-[5px] !text-[12px] font-['Lato',sans-serif] !text-[#868e96]`} style={{ width: 72 }}>#</th>
+                {([['ประเภทรายงาน', 163], ['ข้อมูลรายงาน', 163], ['ช่วงข้อมูล', 164], ['ครั้งล่าสุด', 163], ['รอบส่ง', 163], ['รอบถัดไป', 163], ['สถานะ', 70]] as const).map(([h, w]) => <th key={h} className={TH_ZORT} style={{ width: w }}>{h}</th>)}
                 <th className={TH_ZORT} style={{ width: 30 }} /><th className={TH_ZORT} style={{ width: 30 }} />
               </tr></thead>
               <tbody>
