@@ -25,7 +25,7 @@ import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
-import ExportButton from '@/components/zort/ExportButton'
+import ExportButton, { ไอคอนไฟล์ } from '@/components/zort/ExportButton'
 import { fmtMoney, fmtNum } from '@/lib/format'
 import { parseUtc, thaiDayTime } from '@/components/zort/DataFreshness'
 import LoadingState from '@/components/ui/LoadingState'
@@ -204,7 +204,7 @@ export default function BranchDetailPage() {
           <span key={t} title="ยังทำไม่ได้ — สร้างใบโอนต้องเขียนกลับ ZORT (จอรายการโอนของเราอ่านอย่างเดียว)"
             className={DETAIL_BTN_OFF}>{t}</span>
         ))}
-        <Link href="/core/reports" className={DETAIL_BTN}>มูลค่าสินค้าคงเหลือ</Link>
+        <Link href="/core/reports" className={เหมือนZORT ? `${DETAIL_BTN} !inline-flex items-center gap-[6px]` : DETAIL_BTN}>{เหมือนZORT && <ไอคอนไฟล์ />}มูลค่าสินค้าคงเหลือ</Link>{/* c3 ตรวจคำ: ZORT มีไอคอนไฟล์ Excel หน้าปุ่ม (ภาพ dep0600/z111) · ไอคอนวาดเอง */}
         {/* ZORT วาง แก้ไข · ลบ ชิดขวาเป็นตัวหนังสือเทา (ไม่ใช่ปุ่มกรอบ) */}
         {(['แก้ไข', 'ลบ'] as const).map((t, i) => i === 0 ? (
           /* 6 ธ.ค.: แก้ไข → หน้าแก้ไขแบบ ZORT (ช่องปิด+เตือน) · ลบ ยังเป็นตัวเทากดไม่ได้ */

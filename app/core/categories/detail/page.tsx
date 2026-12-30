@@ -378,7 +378,7 @@ function Inner() {
                   <table className={เหมือนZORT ? 'w-full table-fixed' : 'w-full'}>
                     {เหมือนZORT && <colgroup><col /><col style={{ width: 56 }} /><col style={{ width: 61 }} /></colgroup>}{/* 29 ธ.ค. c2 ภาพ z92: จำนวนชิดขวา x707 ยอดขาย 768 ชื่อยาวถึง 657 ในบรรทัดแรก ⇒ คอลัมน์ 56/61 */}
                     <thead className={เหมือนZORT ? undefined : 'bg-white border-b border-gray-200'}>
-                      <tr><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right ${เหมือนZORT ? '!whitespace-normal' : ''}`}>จำนวนที่ขายได้</th><th className={`${TH} text-right`}>ยอดขาย</th></tr>
+                      <tr><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right ${เหมือนZORT ? '!whitespace-normal' : ''}`}>{เหมือนZORT ? <><span className="inline-block whitespace-nowrap -ml-[32px]">จำนวนที่ขาย</span>ได้</> : 'จำนวนที่ขายได้'}</th><th className={`${TH} text-right ${เหมือนZORT ? '!whitespace-normal' : ''}`}>ยอดขาย</th></tr>{/* 30 ธ.ค. c1 (c3 ตรวจคำ ภาพ zc6/z92): ZORT ตัดหัว "จำนวนที่ขาย/ได้" · "ยอด/ขาย" ทั้งที่คอลัมน์แคบ (ตัวเลขตัดบรรทัด) ⇒ คงกว้าง 56/61 · "จำนวนที่ขาย" ไม่ตัดและล้นซ้ายเข้าช่องว่างของหัวชื่อสินค้า */}
                     </thead>
                     <tbody>
                       {ขายดี.rows.length === 0 && (
