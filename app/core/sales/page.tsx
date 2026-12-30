@@ -31,7 +31,7 @@ import { peekApiCache, putApiCache, ageText } from '@/lib/api-cache'
 import ShipStatusCard, { type ShipGroup } from '@/components/zort/ShipStatusCard'
 import DataFreshness, { type Freshness } from '@/components/zort/DataFreshness'
 import DormantInShipPile from '@/components/zort/DormantInShipPile'
-import { เหมือนZORT, กว้างZ } from '@/lib/โหมดเหมือนzort'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 import { คลาสวันซ้าย, คลาสวันขวา, ลูกศรวัน, ป้ายแสดง } from '@/components/zort/dateSelect'
 
@@ -1041,7 +1041,7 @@ export default function CoreSalesPage() {
   ) : null
 
   return (
-    <div className="p-4 md:p-6">
+    <div className={`p-4 md:p-6 ${เหมือนZORT ? 'lg:!pr-[39px] lg:!pb-[29px]' : ''}`}>
       {/* ⚠️ ชิ้นแรกสุด เหนือหัวจอ — คำเตือนที่ต้องเลื่อนถึงเห็น คือคำเตือนที่วางผิดที่ */}
       <StaleBar ageMs={staleAge} ageText={ageText} failed={staleFailed} />
       {/* 🔃 **ปุ่มหัวจออยู่บรรทัดเดียวกับหัวจอ ชิดขวา** (ผังค่าตั้งต้นของ PageHead) — ใบสั่งท่านประธาน 17 ต.ค. 2569
@@ -1583,26 +1583,26 @@ export default function CoreSalesPage() {
                       ✅ ยืนยันด้วย DOM /Sell/list 21 ต.ค. 2569: # ที่ x230 · ช่องติ๊ก x261
                       📏 โหมดเหมือน ZORT: ความกว้างคอลัมน์ตาม DOM ZORT ที่ 1280 (# 31 · ติ๊ก 22 · วันที่ 74 · รายการ 138 · ลูกค้า 162 · ช่องทาง 149
                          · บริการขนส่ง 68 · วันส่ง 83 · มูลค่า 50 · สถานะ 67 · ชำระ 75) — ค่าแนะนำ เนื้อที่ยาวกว่ายังขยายได้ */}
-                  {/* 📏 กว้างคอลัมน์ตาม DOM ZORT /Sell/list 1 ธ.ค. (REA ev_8c9d5ad5): 25·22·66·164·152·225·92·84·63·79·93·61·40 */}
-                  <th className={TH_NO} style={{ width: เหมือนZORT ? 25 : 44 }}>#</th>
+                  {/* 📏 โหมด ZORT: ไม่ล็อกกว้างหัวคอลัมน์ ให้ตารางจัดเองตามเนื้อแบบ ZORT (จำลองบนเว็บจริงเทียบภาพ ZORT 30 ธ.ค. VH2019: 23.5→11.6) · เดิมล็อกตาม DOM 1 ธ.ค. 25·22·66·164·152·225·92·84·63·79·93·61·40 */}
+                  <th className={TH_NO} style={เหมือนZORT ? undefined : { width: 44 }}>#</th>
                   <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
                     <RowCheck label="เลือกทั้งหน้า"
                       checked={rows.length > 0 && picked.length === rows.length}
                       indeterminate={picked.length > 0 && picked.length < rows.length}
                       onChange={(v) => setPicked(v ? rows.map((r) => r.id) : [])} />
                   </th>
-                  <th className={TH} style={กว้างZ(43)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={กว้างZ(164)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={กว้างZ(155)}><SortHead label="ลูกค้า" field="customer" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH}  style={กว้างZ(222)}><SortHead label="ช่องทาง" field="channel" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH}><SortHead label="ลูกค้า" field="customer" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH}><SortHead label="ช่องทาง" field="channel" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   {/* ZORT หัวนี้ตัดสองบรรทัด บริการ/ขนส่ง ในคอลัมน์ 68 ⇒ หัวตารางสูง ~63 (ของเราบรรทัดเดียว ดันคอลัมน์กว้าง 71) */}
-                  <th className={เหมือนZORT ? `${TH} !whitespace-nowrap` : TH} style={กว้างZ(92)}>บริการขนส่ง</th>
-                  <th className={TH} style={กว้างZ(95)}><SortHead label="วันส่งสินค้า" field="shipDate" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={THR} style={กว้างZ(63)}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={THC} style={กว้างZ(79)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={THC} style={กว้างZ(93)}><SortHead label="ชำระเงิน" field="payStatus" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  {เหมือนZORT && <th className={TH} style={{ width: 61 }} aria-label="การชำระเงินและลิงก์"></th>}
-                  <th className={TH} style={{ width: 40 }}></th>
+                  <th className={เหมือนZORT ? `${TH} !whitespace-nowrap` : TH}>บริการขนส่ง</th>
+                  <th className={TH}><SortHead label="วันส่งสินค้า" field="shipDate" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={THR}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={THC}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={THC}><SortHead label="ชำระเงิน" field="payStatus" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  {เหมือนZORT && <th className={TH} aria-label="การชำระเงินและลิงก์"></th>}
+                  <th className={TH} style={เหมือนZORT ? undefined : { width: 40 }}></th>
                 </tr>
               </thead>
               <tbody>
@@ -1878,7 +1878,7 @@ export default function CoreSalesPage() {
 
           {/* 📤 ผัง ZORT: ปุ่ม "Export to Excel ▾" อยู่ **ใต้ตาราง ชิดซ้าย** (ส่องปุ่ม #Exportload 16 ต.ค. 2569 — y≈6,663 หลังแถวสุดท้าย)
               เดิมเราวางไว้บนหัวจอคู่กับปุ่มสร้าง ⇒ ย้ายลงมาให้ตำแหน่งตรงกัน · ข้อความคงตามที่ ZORT เขียน */}
-          <div className="mt-3 flex items-center gap-2">
+          <div className={`${เหมือนZORT ? 'mt-[21px]' : 'mt-3'} flex items-center gap-2`}>
             {/* 📤 ส่งออกตามตัวกรองที่เลือกอยู่ ครบทุกหน้า (ใบ t_mu1i74cu)
                 🔴 **ต้องส่ง cancelled=1 เหมือนที่จอส่ง** ไม่งั้นไฟล์จะไม่มีใบยกเลิก
                    แล้วยอดรวมในไฟล์กับยอดบนจอจะต่างกัน โดยคนอ่านไฟล์ไม่มีทางรู้ว่าทำไม
@@ -1937,31 +1937,31 @@ export default function CoreSalesPage() {
                 ],
               }}
             />
+            {/* 📎 โหมดเหมือน ZORT: ยุบเป็นบรรทัดเดียว วางต่อขวาปุ่ม Export ในแถวเดียวกัน (ZORT ไม่มีบรรทัดนี้ ⇒ ไม่ดันท้ายหน้าลง · ยังเห็นครบเหมือนเดิม) — คำเตือนที่ขึ้นจริงในการ์ด/ตัวตรวจ ต้องโผล่บนบรรทัดนี้ด้วย ห้ามซ่อน
+                (คิดจากข้อมูลชุดเดียวกับ ShipStatusCard: ผลรวมกอง = total ไหม · ป้ายขอบเขต · ธง unverified) */}
+            {เหมือนZORT && !เปิดเพิ่มเติม && (() => {
+              const กอง = Array.isArray(data.shipStatusGroups) ? data.shipStatusGroups.filter((g) => g && g.group) : []
+              const รวมกอง = กอง.reduce((n, g) => n + Number(g.count || 0), 0)
+              const ทั้งช่วง = Number(data.total ?? 0)
+              const ครบช่วง = ทั้งช่วง > 0 && รวมกอง === ทั้งช่วง
+              const ป้ายไม่ตรง = !!String(data.shipStatusScope ?? '').trim() && !ครบช่วง
+              const ปิดไม่มีเลข = rows.filter(isMismatch).length
+              const เตือน: string[] = []
+              if (กอง.length > 0 && ป้ายไม่ตรง) เตือน.push('🔴 ป้ายขอบเขตกับตัวเลขในการ์ดสถานะไม่ตรงกัน')
+              if (กอง.length > 0 && !ครบช่วง && !ป้ายไม่ตรง) เตือน.push('⚠️ การ์ดสถานะยังไม่ครอบคลุมทั้งช่วง')
+              if (กอง.some((g) => g.unverified)) เตือน.push('⚠️ มีกองที่รหัสยังไม่ได้เทียบคู่มือทางการ')
+              if (ปิดไม่มีเลข > 0) เตือน.push(`⚠️ พบ ${ปิดไม่มีเลข.toLocaleString('th-TH')} ใบปิดแล้วแต่ยังไม่มีเลขพัสดุในหน้านี้`)
+              const ข้อความ = `ข้อมูลเพิ่มเติม (ZORT ไม่มีส่วนนี้): สถานะออเดอร์ฝั่งแพลตฟอร์ม · ตรวจช่องทางที่ปิดแล้ว · ตรวจใบปิดแล้วไม่มีเลขพัสดุ${เตือน.length ? ` · ${เตือน.join(' · ')}` : ''}`
+              return (
+                <p className="ml-2 flex-1 min-w-0 text-[12px] leading-[16px] text-gray-500 truncate" title={ข้อความ}>
+                  {ข้อความ}{' '}
+                  <button type="button" onClick={() => setเปิดเพิ่มเติม(true)} aria-expanded={false}
+                    aria-label="เปิดดูข้อมูลเพิ่มเติม" className="hover:underline">ⓘ</button>
+                </p>
+              )
+            })()}
           </div>
 
-          {/* 📎 โหมดเหมือน ZORT: ยุบเป็นบรรทัดเดียว — คำเตือนที่ขึ้นจริงในการ์ด/ตัวตรวจ ต้องโผล่บนบรรทัดนี้ด้วย ห้ามซ่อน
-              (คิดจากข้อมูลชุดเดียวกับ ShipStatusCard: ผลรวมกอง = total ไหม · ป้ายขอบเขต · ธง unverified) */}
-          {เหมือนZORT && !เปิดเพิ่มเติม && (() => {
-            const กอง = Array.isArray(data.shipStatusGroups) ? data.shipStatusGroups.filter((g) => g && g.group) : []
-            const รวมกอง = กอง.reduce((n, g) => n + Number(g.count || 0), 0)
-            const ทั้งช่วง = Number(data.total ?? 0)
-            const ครบช่วง = ทั้งช่วง > 0 && รวมกอง === ทั้งช่วง
-            const ป้ายไม่ตรง = !!String(data.shipStatusScope ?? '').trim() && !ครบช่วง
-            const ปิดไม่มีเลข = rows.filter(isMismatch).length
-            const เตือน: string[] = []
-            if (กอง.length > 0 && ป้ายไม่ตรง) เตือน.push('🔴 ป้ายขอบเขตกับตัวเลขในการ์ดสถานะไม่ตรงกัน')
-            if (กอง.length > 0 && !ครบช่วง && !ป้ายไม่ตรง) เตือน.push('⚠️ การ์ดสถานะยังไม่ครอบคลุมทั้งช่วง')
-            if (กอง.some((g) => g.unverified)) เตือน.push('⚠️ มีกองที่รหัสยังไม่ได้เทียบคู่มือทางการ')
-            if (ปิดไม่มีเลข > 0) เตือน.push(`⚠️ พบ ${ปิดไม่มีเลข.toLocaleString('th-TH')} ใบปิดแล้วแต่ยังไม่มีเลขพัสดุในหน้านี้`)
-            const ข้อความ = `ข้อมูลเพิ่มเติม (ZORT ไม่มีส่วนนี้): สถานะออเดอร์ฝั่งแพลตฟอร์ม · ตรวจช่องทางที่ปิดแล้ว · ตรวจใบปิดแล้วไม่มีเลขพัสดุ${เตือน.length ? ` · ${เตือน.join(' · ')}` : ''}`
-            return (
-              <p className="mt-2 text-[12px] leading-[16px] text-gray-500 truncate" title={ข้อความ}>
-                {ข้อความ}{' '}
-                <button type="button" onClick={() => setเปิดเพิ่มเติม(true)} aria-expanded={false}
-                  aria-label="เปิดดูข้อมูลเพิ่มเติม" className="hover:underline">ⓘ</button>
-              </p>
-            )
-          })()}
           {(!เหมือนZORT || เปิดเพิ่มเติม) && (
           <div className="mt-6">
             <p className="text-[12.5px] font-semibold text-gray-500 mb-2">ข้อมูลเพิ่มเติม (ZORT ไม่มีส่วนนี้)
