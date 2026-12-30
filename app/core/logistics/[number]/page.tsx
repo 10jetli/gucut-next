@@ -56,6 +56,15 @@ const ยังไม่มี = (ข้อความ: string) => <span classN
  *  (ด่าน `check-zort-words` ตีกลับ push ของจอนี้รอบแรกด้วยเหตุนี้ — 5 ต.ค. 2569) */
 const statusTh = (s?: string) => zortWord(SALE_STATUS, s).text || 'ไม่ระบุสถานะ'
 
+/** 🚚 30 ธ.ค. c10 แถว 88: ใบจองขนส่งจริงจาก ZORT Shipment/GetShipmentTransactionDetail (ท่อ gucut-web ?zortshipment=<เลขพัสดุ> · c9 1a7d38af)
+ *  ใช้แค่ค่าส่ง + ยอดเรียกเก็บ · ช่องที่ ZORT ไม่ส่ง = null ⇒ คงกรอบ "-" เดิม (ห้ามขึ้น 0)
+ *  ⚠️ มีเฉพาะพัสดุที่จองผ่านบริการขนส่งของ ZORT — หาไม่เจอ (found:false) = ไม่ได้จองผ่าน ZORT ไม่ใช่ค่าส่ง 0 */
+interface ZortShipment { shippingCost?: number | null; codAmount?: number | null; isCOD?: boolean | null; carrierName?: string | null; status?: string | null }
+type สถานะขนส่งZ = 'รอ' | 'เจอ' | 'ไม่เจอ' | 'ไม่รู้'
+const ป้ายค่าZ = 'text-[12px] leading-[18px] text-[#868e96]'
+const ค่าZ = "font-['Kanit',sans-serif] text-[16px] leading-[24px] font-medium text-[#3e3e3e] mt-[6px]"
+const เงินZ = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+
 export default function LogisticsDetailPage() {
   const params = useParams<{ number: string }>()
   const number = decodeURIComponent(String(params?.number ?? ''))
@@ -79,6 +88,38 @@ export default function LogisticsDetailPage() {
     } catch (e) { setErr(e instanceof Error ? e.message : String(e)) } finally { setLoading(false) }
   }, [number])
   useEffect(() => { void load() }, [load])
+
+  /* 🚚 โหมด ZORT: ถามใบจองขนส่งของ ZORT ด้วยเลขพัสดุ (ไม่มีเลขพัสดุ = ไม่ถาม คงกรอบ "-") */
+  const [ขส, setขส] = useState<ZortShipment | null>(null)
+  const [ขสสถานะ, setขสสถานะ] = useState<สถานะขนส่งZ>('รอ')
+  const [ขสเหตุ, setขสเหตุ] = useState('')
+  const เลขพัสดุ = row?.trackingNo ? String(row.trackingNo) : ''
+  useEffect(() => {
+    if (!เหมือนZORT || !เลขพัสดุ) return
+    let เลิก = false
+    setขส(null); setขสสถานะ('รอ'); setขสเหตุ('')
+    ;(async () => {
+      try {
+        const r = await fetch(`/api/web/core?zortshipment=${encodeURIComponent(เลขพัสดุ)}`)
+        const j = await r.json().catch(() => null)
+        if (เลิก) return
+        if (j?.fallthrough === true) throw new Error('ท่อ ?zortshipment ยังไม่ขึ้นเว็บ')
+        if (!j?.ok) throw new Error(String(j?.error ?? j?.skip ?? `HTTP ${r.status}`))
+        if (j.found === true && j.shipment) { setขส(j.shipment as ZortShipment); setขสสถานะ('เจอ') }
+        else setขสสถานะ('ไม่เจอ')
+      } catch (e) {
+        if (!เลิก) { setขสสถานะ('ไม่รู้'); setขสเหตุ(e instanceof Error ? e.message : String(e)) }
+      }
+    })()
+    return () => { เลิก = true }
+  }, [เลขพัสดุ])
+  const ค่าส่งZ = ขสสถานะ === 'เจอ' ? เงินZ(ขส?.shippingCost) : null
+  const ยอดเก็บZ = ขสสถานะ === 'เจอ' ? เงินZ(ขส?.codAmount) : null
+  const ที่มาZ = 'จาก ZORT บริการขนส่ง (Shipment/GetShipmentTransactionDetail · ท่อ ?zortshipment)'
+  const เหตุขาดZ = ขสสถานะ === 'ไม่เจอ' ? 'ZORT ไม่มีใบจองขนส่งของเลขพัสดุนี้ (ไม่ได้จองผ่านบริการขนส่งของ ZORT)'
+    : ขสสถานะ === 'ไม่รู้' ? `ถามใบจองขนส่งจาก ZORT ไม่สำเร็จ — ยังไม่รู้ (${ขสเหตุ})`
+    : !เลขพัสดุ ? 'ใบนี้ยังไม่มีเลขพัสดุ จึงถามใบจองขนส่งจาก ZORT ไม่ได้'
+    : ขสสถานะ === 'รอ' ? 'กำลังถามใบจองขนส่งจาก ZORT' : 'ZORT ไม่ได้ส่งช่องนี้มา'
 
   return (
     <div className={`p-4 md:p-6 space-y-4 ${เหมือนZORT ? 'md:!pb-[38px]' : ''}`} /* 📐 29 ธ.ค. c8: การ์ดซ้ายเตี้ยลง 14 ตาม ZORT ⇒ เติมท้ายหน้า 14 ให้ Copyright อยู่ y716 ที่เดิม */>
@@ -152,23 +193,37 @@ export default function LogisticsDetailPage() {
               {/* 📐 21 ธ.ค. 2569 CEO คุณ1 อนุมัติ: ชื่อผู้รับ · จำนวนรายการขาย ย้ายลงกล่องพับข้างล่าง (ZORT กริด 3 แถว · แถวที่ 4 ดันค่าส่งลง ~50px) — ไม่ได้ตัด ยังกางดูได้ */}
             </div>
             <div className="border-t border-[#e8ecf8] pt-[19px] space-y-3 !mt-[31px]" /* 📐 29 ธ.ค. c8: ป้าย ค่าส่ง y499 เท่า ZORT (เดิม 496) */ /* 📐 21 ธ.ค. ส้ม: เส้นคั่น y272 เท่า ZORT (เดิม y257) */>
+              {/* 🚚 30 ธ.ค. c10: ค่าส่งจริงจากใบจองขนส่งของ ZORT (?zortshipment) · ไม่มีค่า = กรอบ "-" เดิมพร้อมเหตุ */}
+              {ค่าส่งZ !== null ? (
+                <div title={ที่มาZ}>
+                  <p className={ป้ายค่าZ}>ค่าส่ง</p>
+                  <p className={ค่าZ}>{fmtNum(ค่าส่งZ)}</p>
+                </div>
+              ) : (
               <PipeGapFrame ในการ์ด เตือนในป้ายชี้ /* 29 ธ.ค. คุณ1: เตือนท่อย้ายเป็น title */
                 หัว="ค่าส่ง"
                 /* 📐 ZORT ค่าส่ง เป็นป้ายตัวเล็กสีเทา (y300) แบบป้ายช่องอื่น ไม่ใช่หัวหนา */
-                หัวคลาส="text-[12px] leading-[18px] text-[#868e96]"
-                ขีดคลาส="font-['Kanit',sans-serif] text-[16px] leading-[24px] font-medium text-[#3e3e3e] mt-[6px]"
+                หัวคลาส={ป้ายค่าZ}
+                ขีดคลาส={ค่าZ}
                 คอลัมน์="ค่าส่ง (ของจริงที่อ่านได้จาก ZORT: 28 บาท)"
-                เหตุ="แถวของ `list=logistics` มี 9 ช่อง และไม่มีช่องค่าส่งเลย (ยิงอ่านรูปข้อมูลจริง 5 ต.ค. 2569)"
-                คำขอ="เพิ่มช่อง `shippingCost` ลงในแถวของ `list=logistics`" />
+                เหตุ={เหตุขาดZ}
+                คำขอ="ค่าส่งมาจากใบจองขนส่งของ ZORT (`?zortshipment=<เลขพัสดุ>` ช่อง `shippingCost`)" />
+              )}
               {/* 📐 29 ธ.ค. c8 (ส้มอ่าน zc8/z88): ZORT มี จำนวนเงินที่เรียกเก็บ (ยอดเรียกเก็บ COD ของใบส่ง) ใต้ค่าส่ง
                   ท่อไม่มีช่องยอดเรียกเก็บ (ใบขายมีแค่ amount/paymentamount ซึ่งเป็นยอดใบ ไม่ใช่ยอดที่ขนส่งเรียกเก็บ) ⇒ หัว + "-" ห้ามแต่ง */}
-              <div className="!mt-[15px]"><PipeGapFrame ในการ์ด เตือนในป้ายชี้
+              {/* 🚚 30 ธ.ค. c10: ยอดเรียกเก็บ = codAmount ของใบจองขนส่ง ZORT (?zortshipment) · ไม่มีค่า = กรอบ "-" เดิม (ห้ามเอายอดใบขายมาแทน) */}
+              <div className="!mt-[15px]">{ยอดเก็บZ !== null ? (
+                <div title={`${ที่มาZ} · ช่อง codAmount`}>
+                  <p className={ป้ายค่าZ}>จำนวนเงินที่เรียกเก็บ</p>
+                  <p className={ค่าZ}>{fmtNum(ยอดเก็บZ)}</p>
+                </div>
+              ) : <PipeGapFrame ในการ์ด เตือนในป้ายชี้
                 หัว="จำนวนเงินที่เรียกเก็บ"
-                หัวคลาส="text-[12px] leading-[18px] text-[#868e96]"
-                ขีดคลาส="font-[Kanit,sans-serif] text-[16px] leading-[24px] font-medium text-[#3e3e3e] mt-[6px]"
+                หัวคลาส={ป้ายค่าZ}
+                ขีดคลาส={ค่าZ}
                 คอลัมน์="จำนวนเงินที่เรียกเก็บ (ยอดเรียกเก็บปลายทางของใบส่ง)"
-                เหตุ="แถวของ `list=logistics` ไม่มีช่องยอดเรียกเก็บ · ใบขายจาก ZORT มีแค่ยอดใบ (amount/paymentamount) ซึ่งไม่ใช่ยอดที่ขนส่งเรียกเก็บ"
-                คำขอ="เพิ่มช่อง `codAmount` (ยอดที่ขนส่งเรียกเก็บของใบส่ง) ลงในแถวของ `list=logistics` — ZORT ยังไม่มีเส้น API ของใบจองขนส่ง" /></div>
+                เหตุ={`${เหตุขาดZ} · ห้ามใช้ยอดใบขาย (amount/paymentamount) แทน เพราะไม่ใช่ยอดที่ขนส่งเรียกเก็บ`}
+                คำขอ="ยอดเรียกเก็บมาจากใบจองขนส่งของ ZORT (`?zortshipment=<เลขพัสดุ>` ช่อง `codAmount`)" />}</div>
               {/* 🔴 ถอดกรอบ รายการขายที่เกี่ยวข้อง ออกจากผังนี้ (21 ต.ค. 2569) — ช่องข้างบนขึ้นเลขใบขายพร้อมลิงก์อยู่แล้ว (ตรง ZORT: SO-202610027)
                   กรอบบอกว่า กดต่อไปที่ใบขายไม่ได้ วางใต้ช่องที่กดได้ = ข้อความขัดกันในจอเดียว · คำขอ orderNumbers (ใบขนส่งเดียวหลายใบขาย) ย้ายไปอยู่ในกล่องพับข้างล่าง */}
             </div>
