@@ -200,7 +200,7 @@ function Inner() {
     <div className={`p-4 md:p-6 ${เหมือนZORT ? 'lg:!pr-[39px]' : ''}`}>{/* 29 ธ.ค. c2 ภาพ ZORT priv/v2245/z92: การ์ดจบขวา x1395 (ของเรา 1410) ⇒ เว้นขวา 39 แบบจออื่น */}
       <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-1" : 'text-[12.5px] mb-2'}><Link href="/core/categories" className="text-[#337ab7] hover:underline">‹ หมวดหมู่</Link></p>
       <PageHead
-        title={เหมือนZORT ? (catName ? <Link href={`/core/stock?category=${encodeURIComponent(catName)}`} title="เปิดสินค้าในหมวดนี้ที่จอสินค้า" className="text-[#337ab7] hover:underline">{catName}</Link> : <span className="text-[#337ab7]">—</span>) : (catName || '—')} /* 📐 ZORT: ชื่อหมวดเป็นลิงก์สีน้ำเงิน 30/500 #337ab7 (วัด DOM 19 ต.ค. 2569) */
+        title={เหมือนZORT ? (catName ? <Link href={`/core/stock?category=${encodeURIComponent(catName)}`} title="เปิดสินค้าในหมวดนี้ที่จอสินค้า" className="relative -top-[2px] text-[#337ab7] hover:underline">{catName}</Link> : <span className="text-[#337ab7]">—</span>) : (catName || '—')} /* 📐 ZORT: ชื่อหมวดเป็นลิงก์สีน้ำเงิน 30/500 #337ab7 (วัด DOM 19 ต.ค. 2569) */
         summary={<span className={เหมือนZORT ? "font-[Kanit,sans-serif] font-normal text-[#3e3e3e] relative -top-[3px]" /* 18 ธ.ค. opos: ZORT Kanit 16/400 y142 ของเรา 500 y145 */ : "text-gray-500"}>รายละเอียดหมวดหมู่</span>}
         actions={เหมือนZORT ? undefined :
           <div className="flex items-center gap-2">

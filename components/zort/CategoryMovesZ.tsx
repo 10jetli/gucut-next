@@ -70,7 +70,7 @@ export default function CategoryMovesZ({ category }: { category: string }) {
 
   return (
     <div className="bg-white rounded-[6px] mb-[1px]">{/* mb 1: บรรทัดพับ ⓘ ของเรา (~29) นั่งในช่องว่างใต้การ์ด ท้ายเว็บจึงตรง ZORT · วัดภาพ ZORT 9 ธ.ค.: หัวการ์ด 80 · หัวตาราง 44 · แถวว่าง 63 พื้น #eff2f9 · ท้ายการ์ด 72 */}
-      <div className="flex flex-wrap items-center gap-3 pl-[24px] pr-[20px] pt-[22px] pb-[18px]">
+      <div className="flex flex-wrap items-center gap-3 pl-[24px] pr-[20px] pt-[20px] pb-[20px]">
         <div className="mr-auto"><ZortCardTitle วง28 รูป="▥">สินค้าเคลื่อนไหวทั้งหมด{ท่อพร้อม
           ? <button type="button" onClick={() => setรอบ((n) => n + 1)} title="รีเฟรชรายการเคลื่อนไหว" aria-label="รีเฟรชรายการเคลื่อนไหว" className="inline-grid place-items-center ml-[4px] align-middle">{ไอคอนรีเฟรช}</button>
           : <span title={ปิดเหตุ} className="inline-grid place-items-center ml-[4px] align-middle cursor-not-allowed">{ไอคอนรีเฟรช}</span>}</ZortCardTitle></div>
