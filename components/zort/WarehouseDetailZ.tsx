@@ -166,6 +166,8 @@ export function WarehouseMovesZ({ code }: { code: string }) {
   const หน้าทั้งหมด = total !== null ? Math.max(1, Math.ceil(total / ต่อหน้า)) : หน้า + (d?.มีต่อ ? 2 : 1)
   const ปุ่ม = (() => { const n = หน้าทั้งหมด; if (n <= 9) return Array.from({ length: n }, (_, i) => i); return Array.from(new Set([0, 1, 2, 3, 4, หน้า - 1, หน้า, หน้า + 1, n - 3, n - 2, n - 1].filter((i) => i >= 0 && i < n))).sort((a, b) => a - b) })()
   const ขีด = (v: string | null | undefined) => (v ? v : '—')
+  /** แถวปรับสต็อก: ทิศจากข้อมูลจริง (คลังปลายทาง = เข้า · ต้นทาง = ออก · ไม่รู้คลังใช้เครื่องหมาย qty) · ไม่รู้ทิศ = null ⇒ คง "-" ไม่เดา */
+  const ทิศปรับ = (r: แถวเคลื่อน): 'เข้า' | 'ออก' | null => r.type !== 'adjust' ? null : r.to === code ? 'เข้า' : r.from === code ? 'ออก' : typeof r.qty === 'number' && r.qty !== 0 ? (r.qty > 0 ? 'เข้า' : 'ออก') : null
   return (
     <div className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
       <div className={`flex items-center justify-between gap-3 px-5 ${เหมือนZORT ? 'pt-5 pb-[4px]' : 'pt-4 pb-3'}`}>{/* ภาพ z111 dep0600: ตัวเลือกห่างขอบการ์ดบน 20 · ขอบการ์ด→หัวตาราง 80 */}
@@ -197,10 +199,10 @@ export function WarehouseMovesZ({ code }: { code: string }) {
                     <td className="px-2 py-[9px]">{r.type ? (ชนิด[r.type] ?? r.type) : '—'}</td>
                     <td className="px-2 py-[9px] text-[#4165ed]">{ขีด(r.sku)}</td>
                     <td className="px-2 py-[9px] text-[#337ab7]">{ขีด(r.name)}</td>
-                    <td className="px-2 py-[9px] text-right tabular-nums" title={typeof r.qty === 'number' && เหมือนZORT && ทิศตายตัว.has(r.type) ? `${r.type === 'sale' ? 'ออก' : 'เข้า'} ${fmtNum(Math.abs(r.qty))}` : undefined}>{typeof r.qty === 'number' ? fmtNum(เหมือนZORT && ทิศตายตัว.has(r.type) ? Math.abs(r.qty) : r.qty) : '—'}</td>{/* ZORT: แถวขาย/ซื้อไม่มีเครื่องหมาย (ทิศอยู่ในช่องประเภท) · ปรับ/โอน/ยอดยกมา คงเครื่องหมาย — ทิศอ่านจากชื่อไม่ได้ (ผู้ตรวจ 1731) */}
+                    <td className="px-2 py-[9px] text-right tabular-nums" title={typeof r.qty === 'number' && เหมือนZORT && ทิศตายตัว.has(r.type) ? `${r.type === 'sale' ? 'ออก' : 'เข้า'} ${fmtNum(Math.abs(r.qty))}` : typeof r.qty === 'number' && เหมือนZORT && ทิศปรับ(r) ? `ปรับ${ทิศปรับ(r)} ${fmtNum(Math.abs(r.qty))}` : undefined}>{typeof r.qty === 'number' ? (เหมือนZORT && ทิศปรับ(r) ? <span className="underline">{fmtNum(Math.abs(r.qty))}</span> : fmtNum(เหมือนZORT && ทิศตายตัว.has(r.type) ? Math.abs(r.qty) : r.qty)) : '—'}</td>{/* ตรวจ2 30 ธ.ค. ภาพ z111: แถวปรับ ZORT เลขไม่มีเครื่องหมาย ขีดเส้นใต้ · ทิศไปอยู่ช่องจาก/ไป (ปรับเข้า/ปรับออก) */}{/* ZORT: แถวขาย/ซื้อไม่มีเครื่องหมาย (ทิศอยู่ในช่องประเภท) · ปรับ/โอน/ยอดยกมา คงเครื่องหมาย — ทิศอ่านจากชื่อไม่ได้ (ผู้ตรวจ 1731) */}
                     <td className="px-2 py-[9px]"><span className="text-[#4165ed]">{ขีด(r.ref)}</span>{r.party && <span className="block text-[11.5px] text-[#868e96]">{r.party}</span>}</td>
                     <td className="px-2 py-[9px]">{r.status ? <span className={`inline-block px-2 rounded-full text-[12px] ${/void|cancel/i.test(r.status) ? 'bg-red-50 text-red-700' : r.status === 'Success' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{สถานะ[r.status] ?? r.status}</span> : '—'}</td>
-                    <td className="px-2 pr-5 py-[9px] whitespace-nowrap">{r.from && r.to ? `${r.from} → ${r.to}` : r.to ? `→ ${r.to}` : r.from && r.type === 'transfer' ? `${r.from} →` : '-'}</td>
+                    <td className="px-2 pr-5 py-[9px] whitespace-nowrap">{เหมือนZORT && ทิศปรับ(r) ? `ปรับ${ทิศปรับ(r)}` : r.from && r.to ? `${r.from} → ${r.to}` : r.to ? `→ ${r.to}` : r.from && r.type === 'transfer' ? `${r.from} →` : '-'}</td>
                   </tr>
                 ))}
               </tbody>
