@@ -223,14 +223,14 @@ export default function FilesPage() {
               {/* 📏 ความกว้างจากภาพ ZORT /FileUpload/list 29 พ.ย. (ตำแหน่งหัวคอลัมน์ · DOM อ่านไม่ได้ — zguard บล็อก URL ที่มีคำ upload โดยตั้งใจ) */}
               <th className={TH_NO} style={{ width: เหมือนZORT ? 24 : 44 }}>#</th>
               {เหมือนZORT && <th className={`${TH_CHECK} !text-left [&_*]:!min-w-0`} style={กว้างช่องติ๊ก(13)}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
-              <th className={`${TH} ${เหมือนZORT ? '!pl-0' : ''}`} style={เหมือนZORT ? { width: 326 } : undefined}>ไฟล์</th>{/* DOM ZORT 6 ธ.ค.: 24/13/326/218/218/218/111/38 */}
-              <th className={TH} style={เหมือนZORT ? { width: 218 } : undefined}>ประเภท</th>
-              <th className={TH} style={เหมือนZORT ? { width: 218 } : undefined}>รายการ</th>
-              <th className={TH} style={เหมือนZORT ? { width: 218 } : undefined}>โดย</th>
+              <th className={`${TH} ${เหมือนZORT ? '!pl-0' : ''}`} style={เหมือนZORT ? { width: 323 } : undefined}>ไฟล์</th>{/* DOM ZORT 6 ธ.ค.: 24/13/326/218/218/218/111/38 · c11 30 ธ.ค. ภาพ ZORT v1415/z51 ที่ 1440 (กล่อง 230→1395 เท่ากัน): ข้อความหัวคอลัมน์ 598/812/1026/1240 ห่าง 214 · ⋯ 1351 ⇒ 24/13/323/214/214/214/111/52 (เดิมเรา 601/818/1035/1253 ⋯1365) */}
+              <th className={TH} style={เหมือนZORT ? { width: 214 } : undefined}>ประเภท</th>
+              <th className={TH} style={เหมือนZORT ? { width: 214 } : undefined}>รายการ</th>
+              <th className={TH} style={เหมือนZORT ? { width: 214 } : undefined}>โดย</th>
               <th className={TH} style={เหมือนZORT && !ดูวันเก็บ ? { width: 111 } : undefined}>วันที่อัพโหลด</th>
               {/* ① คอลัมน์ที่ ZORT ไม่มี — วันที่ "เรา" เก็บไฟล์เข้าคลัง (ตอบคนละคำถามกับวันที่อัพโหลด) */}
               {โชว์วันเก็บ && <th className={TH}>วันที่เก็บเข้าคลัง</th>}
-              {เหมือนZORT && <th className={TH} style={{ width: 38 }}></th>}
+              {เหมือนZORT && <th className={TH} style={{ width: 52 }}></th>}
             </tr>
           </thead>
           <tbody>
@@ -269,7 +269,7 @@ export default function FilesPage() {
                     ? <Link href={ลิงก์ใบขาย(f.docno)} className="text-[#337ab7] hover:underline whitespace-nowrap">{f.docno}</Link>
                     : '—'}
                 </td>
-                <td className={`${TD} text-gray-400 text-[12px]`} title={f.uploadedBy ? undefined : 'ZORT ไม่ได้บันทึก'}>{f.uploadedBy || (เหมือนZORT ? '-' : 'ZORT ไม่ได้บันทึก')}</td>
+                <td className={`${TD} ${เหมือนZORT ? 'text-[#3e3e3e]' : 'text-gray-400'} text-[12px]`} title={f.uploadedBy ? undefined : 'ZORT ไม่ได้บันทึก'}>{/* c11 30 ธ.ค.: ขีด - ช่อง โดย ใน ZORT สีเข้ม (ภาพ z51 จุดเข้มสุด 86) ของเราเทา-400 (172) ⇒ โหมด ZORT ใช้สีตัวหนังสือปกติ · ค่าเหมือนกันทั้งสองฝั่ง (ZORT ไม่บันทึกผู้อัพโหลด) */}{f.uploadedBy || (เหมือนZORT ? '-' : 'ZORT ไม่ได้บันทึก')}</td>
                 {(() => {
                   const วัน = f.uploadedAt || วันจากชื่อไฟล์(f.filename)
                   return <td className={วัน ? `${TD} whitespace-nowrap` : `${TD} text-gray-400 text-[12px]`}
