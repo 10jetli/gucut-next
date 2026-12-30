@@ -145,6 +145,8 @@ export default function BundleDetailPage() {
         ⇒ ห้ามอ่านตารางว่างว่า "ชุดนี้ไม่มีของ/ไม่มีความเคลื่อนไหว" */
   const [sales, setSales] = useState<SaleRow[] | null>(null)
   const [salesErr, setSalesErr] = useState('')
+  /** กราฟโหมด ZORT ถอยไปกี่ช่วง (ช่วงละ 4 เดือน) — 0 = 4 เดือนล่าสุด */
+  const [ถอยกราฟ, setถอยกราฟ] = useState(0)
   /** ช่องความครบที่ท่อส่งมาด้วย — **จอต้องอ่าน ไม่ใช่ดูแค่ rows**
    *  (ฝั่งท่อชี้ 15 ก.ย. 2569: ถ้าไม่อ่าน ชุดที่ขายเกิน 200 แถวจะถูกตัดเงียบ
    *   และถ้าท่อล้มบางส่วน `failed` ไม่ว่าง ตารางจะดู "ครบ" ทั้งที่ไม่ครบ) */
@@ -260,6 +262,15 @@ export default function BundleDetailPage() {
   const thisKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
   const monthSum = sumMonth(sales, salesMeta, thisKey)
   const chart = monthlySeries(sales, salesMeta, now, 6)
+  /* กราฟโหมด ZORT 4 เดือน — ลูกศร ‹ ถอยได้จริงเมื่อบัตรสต็อกมีแถวขายเก่ากว่าเดือนแรกที่เห็น */
+  const ชุดกราฟZ = monthlySeries(sales, salesMeta, new Date(now.getFullYear(), now.getMonth() - 4 * ถอยกราฟ, 1), 4)
+  const เดือนแรกZ = ชุดกราฟZ[0]?.key ?? ''
+  const มีขายเก่ากว่าZ = Array.isArray(sales) && sales.some((r) => typeof r?.date === 'string' && r.date.slice(0, 7) < เดือนแรกZ)
+  const เหตุถอยไม่ได้Z = !Array.isArray(sales)
+    ? 'ยังอ่านรายการขายไม่ได้ — เลื่อนดูเดือนก่อนหน้าไม่ได้'
+    : salesComplete(salesMeta)
+      ? `ไม่มียอดขายก่อน ${ชุดกราฟZ[0]?.label ?? 'ช่วงนี้'} ในบัตรสต็อกของชุดนี้`
+      : 'รายการขายที่ได้มายังไม่ครบ และไม่มีแถวที่เก่ากว่านี้ — เลื่อนดูเดือนก่อนหน้าไม่ได้'
   /* ค่าสูงสุดของกราฟ — คิดจากเดือนที่ **มีตัวเลขจริง** เท่านั้น (null ไม่ใช่ 0) */
   const chartMax = Math.max(1, ...chart.map((s) => s.amount ?? 0))
   const chartKnown = chart.filter((s) => s.amount !== null).length
@@ -600,7 +611,7 @@ export default function BundleDetailPage() {
                    ตอนนี้คิดจากแถวขายที่หน้านี้โหลดมาอยู่แล้ว ⇒ ขึ้นเองทันที ไม่มีการยิงเพิ่ม */}
             <span className={`text-[11.5px] text-gray-400 ${เหมือนZORT ? 'zort-note-inline' : ''}`}>จากบัตรสต็อกของรหัสชุด — ไม่ต้องกดโหลด</span>
           </div>
-          {เหมือนZORT && (sales || salesErr) && <BundleSalesChartZ ชื่อ={bundle.name || sku} ชุด={monthlySeries(sales, salesMeta, now, 4)} />}
+          {เหมือนZORT && (sales || salesErr) && <BundleSalesChartZ ชื่อ={bundle.name || sku} ชุด={ชุดกราฟZ} ลูกศร={{ ถอยได้: มีขายเก่ากว่าZ, เหตุถอยไม่ได้: เหตุถอยไม่ได้Z, ถอยแล้ว: ถอยกราฟ, ถอย: () => setถอยกราฟ((n) => n + 1), หน้า: () => setถอยกราฟ((n) => Math.max(0, n - 1)) }} />}
           {/* คำเตือน "ทั้งหมดยังไม่รู้ยอด" ต้องเห็นเสมอ (ห้ามซ่อนหลัง ⓘ) — วางใต้แกนเดือน */}
           {เหมือนZORT && (sales || salesErr) && chartKnown === 0 && (
             <p className="absolute left-[50px] right-5 top-[352px] text-[11.5px] text-amber-800 leading-snug">⚠️ ยังไม่รู้ยอดทุกเดือน — เส้นว่าง <b>ไม่ใช่ 0 บาท</b>{salesUnknownWhy ? ` (${salesUnknownWhy})` : ''}</p>

@@ -37,7 +37,19 @@ function ขั้นแกน(max: number): number {
   return 10 * p
 }
 
-export default function BundleSalesChartZ({ ชื่อ, ชุด }: { ชื่อ: string; ชุด: MonthSales[] }) {
+/** ลูกศร ‹ ใต้กราฟ (ตรวจ1 30 ธ.ค.: เดิมเป็นภาพตกแต่ง กดแล้วไม่เลื่อน = ปุ่มหลอก)
+ *  ตอนนี้เลื่อนได้จริงทีละ 4 เดือน — บัตรสต็อกส่งประวัติขายทั้งหมดมาในการยิงครั้งเดียวอยู่แล้ว
+ *  · ไม่มีแถวขายที่เก่ากว่าช่วงที่เห็น ⇒ ปิดปุ่ม (cursor ปกติ) + title บอกตามจริง ไม่ทำเป็นกดได้
+ *  · › กลับมาเดือนล่าสุด ขึ้นเฉพาะตอนถอยไปแล้ว (หน้าแรกเหมือน ZORT ไม่มี ›) */
+export interface ลูกศรกราฟ {
+  ถอยได้: boolean
+  เหตุถอยไม่ได้: string
+  ถอยแล้ว: number
+  ถอย: () => void
+  หน้า: () => void
+}
+
+export default function BundleSalesChartZ({ ชื่อ, ชุด, ลูกศร }: { ชื่อ: string; ชุด: MonthSales[]; ลูกศร?: ลูกศรกราฟ }) {
   const ค่าสูง = Math.max(0, ...ชุด.map((s) => s.amount ?? 0))
   const ขั้น = ขั้นแกน(ค่าสูง)
   const บน = ขั้น * 4
@@ -90,10 +102,23 @@ export default function BundleSalesChartZ({ ชื่อ, ชุด }: { ชื�
         ))}
       </g>
     </svg>
-    {/* ลูกศร ‹ ใต้กราฟ — นอกพื้นที่กราฟ */}
-    <svg width={10} height={14} viewBox="30 382 10 14" className="absolute left-[30px] top-[382px] pointer-events-none" aria-hidden="true">
-      <polyline points="38,384 33,389 38,394" fill="none" stroke="#999" strokeWidth={1.2} />
-    </svg>
+    {/* ลูกศร ‹ ใต้กราฟ — นอกพื้นที่กราฟ · เลื่อนได้จริงเมื่อมีแถวขายเก่ากว่า ไม่งั้นปิดและบอกเหตุใน title */}
+    <button type="button" onClick={ลูกศร?.ถอยได้ ? ลูกศร.ถอย : undefined} disabled={!ลูกศร?.ถอยได้}
+      title={ลูกศร?.ถอยได้ ? 'ดู 4 เดือนก่อนหน้า' : (ลูกศร?.เหตุถอยไม่ได้ || 'แสดงได้เฉพาะ 4 เดือนล่าสุด')}
+      aria-label={ลูกศร?.ถอยได้ ? 'ดู 4 เดือนก่อนหน้า' : (ลูกศร?.เหตุถอยไม่ได้ || 'แสดงได้เฉพาะ 4 เดือนล่าสุด')}
+      className={`absolute left-[30px] top-[382px] w-[10px] h-[14px] p-0 border-0 bg-transparent block leading-none focus:outline-none focus-visible:ring-1 focus-visible:ring-[#4364e4] ${ลูกศร?.ถอยได้ ? 'cursor-pointer' : 'cursor-default'}`}>
+      <svg width={10} height={14} viewBox="30 382 10 14" className="block" aria-hidden="true">
+        <polyline points="38,384 33,389 38,394" fill="none" stroke="#999" strokeWidth={1.2} />
+      </svg>
+    </button>
+    {ลูกศร && ลูกศร.ถอยแล้ว > 0 && (
+      <button type="button" onClick={ลูกศร.หน้า} title="ดู 4 เดือนถัดไป" aria-label="ดู 4 เดือนถัดไป"
+        className="absolute left-[535px] top-[382px] w-[10px] h-[14px] p-0 border-0 bg-transparent block leading-none cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#4364e4]">
+        <svg width={10} height={14} viewBox="30 382 10 14" className="block" aria-hidden="true">
+          <polyline points="33,384 38,389 33,394" fill="none" stroke="#999" strokeWidth={1.2} />
+        </svg>
+      </button>
+    )}
     </>
   )
 }
