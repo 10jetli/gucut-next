@@ -199,8 +199,8 @@ export default function ProductImagesPage() {
                       )}
                     </span>
                     {/* ZORT: การ์ดสินค้าไม่มีรหัส ไม่มีบรรทัดรหัส (การ์ดเตี้ยกว่า) — ถ่ายคู่ 18 ธ.ค. */}
-                    {(r.sku || !เหมือนZORT) && <span className={`block ${เหมือนZORT ? "mt-[31px] -mx-[7px]" : "mt-6"} text-[15px] text-[#3e3e3e] truncate`}>{r.sku}</span>}
-                    <span className={`block ${r.sku || !เหมือนZORT ? (เหมือนZORT ? "mt-[10px]" : "mt-1.5") : "mt-[40.5px]"} ${เหมือนZORT ? "-mx-[7px]" : ""} text-[13px] text-[#868e96] truncate`}>{/* ไม่มีรหัส: ZORT การ์ดเตี้ยกว่า 23px (356→333) */}
+                    {(r.sku || !เหมือนZORT) && <span className={`block ${เหมือนZORT ? "mt-[31px] -mx-[7px] text-[16px] leading-[22.5px]" : "mt-6 text-[15px]"} text-[#3e3e3e] truncate`}>{r.sku}</span>}{/* 30 ธ.ค. c7: ภาพ v1415/z91 หมึกรหัสกว้าง 43 (เรา 40 ที่ 15px) ชื่อกว้าง 229 (เรา 208 ที่ 13px) ⇒ ZORT 16/14 · คง leading เดิม 22.5/19.5 ไม่ให้การ์ดสูงขึ้น */}
+                    <span className={`block ${r.sku || !เหมือนZORT ? (เหมือนZORT ? "mt-[10px]" : "mt-1.5") : "mt-[40.5px]"} ${เหมือนZORT ? "-mx-[7px] text-[14px] leading-[19.5px]" : "text-[13px]"} text-[#868e96] truncate`}>{/* ไม่มีรหัส: ZORT การ์ดเตี้ยกว่า 23px (356→333) */}
                       {r.name || '— ท่อไม่ส่งชื่อมา'}
                     </span>
                   </Link>
