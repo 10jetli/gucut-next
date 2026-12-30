@@ -221,9 +221,9 @@ export default function FilesPage() {
           <thead className="bg-white border-b border-gray-200">
             <tr>
               {/* 📏 ความกว้างจากภาพ ZORT /FileUpload/list 29 พ.ย. (ตำแหน่งหัวคอลัมน์ · DOM อ่านไม่ได้ — zguard บล็อก URL ที่มีคำ upload โดยตั้งใจ) */}
-              <th className={TH_NO} style={{ width: เหมือนZORT ? 24 : 44 }}>#</th>
+              <th className={`${TH_NO} ${เหมือนZORT ? "relative top-[3px]" : ""}`} style={{ width: เหมือนZORT ? 24 : 44 }}>#</th>{/* c11 30 ธ.ค. ภาพ ZORT v1415/z51: # หัวตารางต่ำกว่าเรา 3 */}
               {เหมือนZORT && <th className={`${TH_CHECK} !text-left [&_*]:!min-w-0`} style={กว้างช่องติ๊ก(13)}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
-              <th className={`${TH} ${เหมือนZORT ? '!pl-0' : ''}`} style={เหมือนZORT ? { width: 323 } : undefined}>ไฟล์</th>{/* DOM ZORT 6 ธ.ค.: 24/13/326/218/218/218/111/38 · c11 30 ธ.ค. ภาพ ZORT v1415/z51 ที่ 1440 (กล่อง 230→1395 เท่ากัน): ข้อความหัวคอลัมน์ 598/812/1026/1240 ห่าง 214 · ⋯ 1351 ⇒ 24/13/323/214/214/214/111/52 (เดิมเรา 601/818/1035/1253 ⋯1365) */}
+              <th className={`${TH} ${เหมือนZORT ? '!pl-[8px]' : ''}`} style={เหมือนZORT ? { width: 323 } : undefined}>ไฟล์</th>{/* DOM ZORT 6 ธ.ค.: 24/13/326/218/218/218/111/38 · c11 30 ธ.ค. ภาพ ZORT v1415/z51 ที่ 1440 (หัว ไฟล์ x276 = เรา 268 ⇒ pl 8 · กล่อง 230→1395 เท่ากัน): ข้อความหัวคอลัมน์ 598/812/1026/1240 ห่าง 214 · ⋯ 1351 ⇒ 24/13/323/214/214/214/111/52 (เดิมเรา 601/818/1035/1253 ⋯1365) */}
               <th className={TH} style={เหมือนZORT ? { width: 214 } : undefined}>ประเภท</th>
               <th className={TH} style={เหมือนZORT ? { width: 214 } : undefined}>รายการ</th>
               <th className={TH} style={เหมือนZORT ? { width: 214 } : undefined}>โดย</th>
