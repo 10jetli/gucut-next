@@ -215,14 +215,14 @@ function Inner() {
       {/* 📐 โหมดเหมือน ZORT (ภาพ /Product/CategoryDetail 19 ต.ค. 2569): ปุ่มกรอบเหลี่ยมใต้หัวจอ (ZORT มี แก้ไข · ลบ — ของเราไม่มี เพราะเขียนกลับ ZORT)
              ⇒ วางปุ่มของเราที่ตำแหน่งเดียวกันแทนปุ่มกลมมุมขวา */}
       {เหมือนZORT && (
-        <div className="flex items-center gap-2 mb-6">
+        <div className="flex items-center gap-[4px] mb-6">{/* z92 29 ธ.ค.: แก้ไข 69 · ลบ 66 ห่าง 4 */}
           {/* 📏 ZORT มี แก้ไข · ลบ ตรงนี้ (DOM 20 ต.ค. 2569: ปุ่มกรอบ สูง 39 Kanit 14 มีไอคอน) — ของเราแก้/ลบหมวดต้องเขียนกลับ ZORT ⇒ วาดไว้แต่กดไม่ได้ เหตุใน title
               ไอคอนวาดเอง · ปุ่ม เปิดในจอสินค้า ของเราต่อท้าย */}
           {/* 6 ธ.ค.: ไปหน้าแก้ไขแบบ ZORT (/core/categories/edit) — ช่องปิด+เตือน เพราะแก้ต้องเขียนกลับ ZORT */}
-          <Link href={`/core/categories/edit?name=${encodeURIComponent(catName)}`} title="แก้หมวดต้องเขียนกลับ ZORT — หน้าแก้ไขเปิดดูได้ แต่บันทึกไม่ได้" className={`${DETAIL_BTN} inline-flex items-center gap-1 font-['Kanit',sans-serif]`}>
+          <Link href={`/core/categories/edit?name=${encodeURIComponent(catName)}`} title="แก้หมวดต้องเขียนกลับ ZORT — หน้าแก้ไขเปิดดูได้ แต่บันทึกไม่ได้" className={`${DETAIL_BTN} inline-flex items-center gap-1 font-['Kanit',sans-serif] !pl-[9px]`}>
             <IconEditBox />แก้ไข
           </Link>
-          <span title="ยังทำไม่ได้ — ลบหมวดต้องทำใน ZORT" className={`${DETAIL_BTN_OFF} inline-flex items-center gap-1`}>
+          <span title="ยังทำไม่ได้ — ลบหมวดต้องทำใน ZORT" className={`${DETAIL_BTN_OFF} inline-flex items-center gap-1 !pl-[10px] !pr-[11px]`}>
             <IconTrash />ลบ
           </span>
           {!เหมือนZORT && <Link href={`/core/stock?category=${encodeURIComponent(catName)}`} className={`${DETAIL_BTN} font-['Kanit',sans-serif]`}>เปิดในจอสินค้า</Link>}{/* CEO ใบ 1207-041648: โหมด ZORT ย้ายเข้าลิงก์ที่ชื่อหมวด (หัวจอ) แทนปุ่มแยก — ความสามารถยังอยู่ */}
@@ -293,7 +293,7 @@ function Inner() {
           {/* 📈 ยอดขาย — การ์ดกราฟรายเดือนตามผัง ZORT (ตัวเลือก salesoption: ยอดขาย · กำไรจากการขาย) */}
           <div className={เหมือนZORT ? 'bg-white rounded-[6px] mb-4 mt-[31px]' : 'bg-white border border-gray-200 rounded-md mb-4'}>
             <div className={เหมือนZORT ? 'flex flex-wrap items-center gap-3 px-5 pt-[20px] pb-2' : 'flex flex-wrap items-center gap-3 px-4 pt-3 pb-2'}>{/* 7 ธ.ค. ภาพคู่: แถวหัวการ์ดกราฟ ZORT ต่ำกว่า 12 */}
-              {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="▥">ยอดขาย</ZortCardTitle></div> : <p className="text-[14px] font-semibold text-gray-900 mr-auto">ยอดขาย</p>}
+              {เหมือนZORT ? <div className="mr-auto ml-[4px]"><ZortCardTitle วง28 รูป="▥">ยอดขาย</ZortCardTitle></div> : <p className="text-[14px] font-semibold text-gray-900 mr-auto">ยอดขาย</p>}
               {/* 📏 ZORT ตัวเลือกนี้ Boon 14 สูง 40 กว้าง 130 (DOM 20 ต.ค. 2569) */}
               <select value="sales" onChange={() => { /* มีค่าเดียวที่ทำได้จริง */ }}
                 className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white max-w-full min-w-0", 'w-[130px] max-w-full')}>
@@ -351,14 +351,14 @@ function Inner() {
           </div>
 
           {/* 📐 โหมด ZORT (REA ev_1d6f042b · /Product/CategoryDetail 1 ธ.ค.): การ์ดขายดี กับ มูลค่าคงเหลือรายคลัง วางคู่ครึ่งต่อครึ่ง */}
-          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-stretch [&>*]:min-w-0 lg:[&>*]:min-h-[485px] mt-[30px] mb-[29px]' : ''}>{/* ภาพ ZORT /Product/CategoryDetail 9 ธ.ค.: การ์ดคู่สูง 489 (5 ธ.ค. 546 — ตามจำนวนแถวขายดี) ห่างการ์ดกราฟ 33 */}
+          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-start [&>*]:min-w-0 lg:[&>*:first-child]:min-h-[488px] mt-[29px] mb-[30px]' : ''}>{/* ภาพ ZORT /Product/CategoryDetail 9 ธ.ค.: การ์ดคู่สูง 489 (5 ธ.ค. 546 — ตามจำนวนแถวขายดี) ห่างการ์ดกราฟ 33 */}
           {/* 🏆 สินค้าขายดีย้อนหลัง — ผังเดียวกับ ZORT (ชื่อสินค้า · จำนวนที่ขายได้ · ยอดขาย · เรียงจำนวนที่ขายได้) */}
           <div className={เหมือนZORT ? 'bg-white rounded-[6px] mb-4 lg:mb-0' : 'bg-white border border-gray-200 rounded-md mb-4'}>{/* ตรวจ 23:03 P3: จอเล็กมีระยะ */}
             <div className={`flex flex-wrap items-center gap-3 pt-3 pb-2 ${เหมือนZORT ? 'pl-[23px] pr-[20px]' : 'px-4'}`}>{/* ภาพคู่ 9 ธ.ค. 09:10: ไอคอนหัวการ์ด ZORT x33 ของเรา x26 · ช่องเลือกเกินขวา 4 */}
-              {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="🛒">{`สินค้าขายดีย้อนหลัง ${ขายดีวัน === 1 ? 'วันนี้' : ขายดีวัน === 7 ? '7 วัน' : ขายดีวัน === 30 ? '1 เดือน' : '3 เดือน'}`}<button type="button" title="ถามยอดขายดีใหม่" onClick={() => setรอบขายดี((n) => n + 1)} className="inline-grid place-items-center ml-[4px] align-middle"><svg aria-hidden width="17" height="14" viewBox="0 0 17 14" fill="none" stroke="#868e96" strokeWidth="1.3" strokeLinecap="round"><path d="M14.5 5.5A6 6 0 0 0 3.3 4M2.5 8.5A6 6 0 0 0 13.7 10" /><path d="M14.8 1.8v3.9h-3.9M2.2 12.2V8.3h3.9" /></svg></button></ZortCardTitle></div> : (
+              {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle วง28 รูป="🛒">{`สินค้าขายดีย้อนหลัง ${ขายดีวัน === 1 ? 'วันนี้' : ขายดีวัน === 7 ? '7 วัน' : ขายดีวัน === 30 ? '1 เดือน' : '3 เดือน'}`}<button type="button" title="ถามยอดขายดีใหม่" onClick={() => setรอบขายดี((n) => n + 1)} className="inline-grid place-items-center ml-[4px] align-middle"><svg aria-hidden width="17" height="14" viewBox="0 0 17 14" fill="none" stroke="#868e96" strokeWidth="1.3" strokeLinecap="round"><path d="M14.5 5.5A6 6 0 0 0 3.3 4M2.5 8.5A6 6 0 0 0 13.7 10" /><path d="M14.8 1.8v3.9h-3.9M2.2 12.2V8.3h3.9" /></svg></button></ZortCardTitle></div> : (
               <p className="mr-auto text-[14px] font-semibold text-gray-900">สินค้าขายดีย้อนหลัง {ขายดีวัน === 1 ? 'วันนี้' : ขายดีวัน === 7 ? '7 วัน' : ขายดีวัน === 30 ? '1 เดือน' : '3 เดือน'}</p>)}
               <select value={ขายดีวัน} onChange={(e) => setขายดีวัน(Number(e.target.value))}
-                className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white max-w-full min-w-0", 'max-w-full')}>
+                className={`${คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white max-w-full min-w-0", 'max-w-full')}${เหมือนZORT ? ' relative top-[8px]' : ''}`}>{/* z92 29 ธ.ค.: ช่องเลือก ZORT ขอบบน y799 ต่ำกว่าแนวชื่อ */}
                 <option value={1}>วันนี้</option>
                 <option value={7}>7 วัน</option>
                 <option value={30}>1 เดือน</option>
@@ -456,18 +456,18 @@ function Inner() {
               ท่อเรายังไม่มีเส้นรายการเคลื่อนไหวรายเอกสารของหมวด ⇒ ไม่รู้ = แสดง — (ไม่เขียน "ไม่มีข้อมูล" เพราะเราไม่รู้ว่าไม่มีจริง) · ตารางสินค้าในหมวดของเราพับไว้ใต้การ์ด */}
           {เหมือนZORT && (
             <div className="bg-white rounded-[6px] mb-[1px]">{/* mb 1: บรรทัดพับ ⓘ ของเรา (~29) นั่งในช่องว่างใต้การ์ด ท้ายเว็บจึงตรง ZORT · วัดภาพ ZORT 9 ธ.ค.: หัวการ์ด 80 · หัวตาราง 44 · แถวว่าง 63 พื้น #eff2f9 · ท้ายการ์ด 72 */}
-              <div className="flex flex-wrap items-center gap-3 pl-4 pr-[20px] pt-[22px] pb-[20px]">
-                <div className="mr-auto"><ZortCardTitle รูป="▥">สินค้าเคลื่อนไหวทั้งหมด<span title="ยังรีเฟรชไม่ได้ — ท่อไม่ส่งรายการเคลื่อนไหวรายเอกสาร" className="inline-grid place-items-center ml-[4px] align-middle cursor-not-allowed"><svg aria-hidden width="17" height="14" viewBox="0 0 17 14" fill="none" stroke="#868e96" strokeWidth="1.3" strokeLinecap="round"><path d="M14.5 5.5A6 6 0 0 0 3.3 4M2.5 8.5A6 6 0 0 0 13.7 10" /><path d="M14.8 1.8v3.9h-3.9M2.2 12.2V8.3h3.9" /></svg></span></ZortCardTitle></div>
+              <div className="flex flex-wrap items-center gap-3 pl-[24px] pr-[20px] pt-[22px] pb-[18px]">
+                <div className="mr-auto"><ZortCardTitle วง28 รูป="▥">สินค้าเคลื่อนไหวทั้งหมด<span title="ยังรีเฟรชไม่ได้ — ท่อไม่ส่งรายการเคลื่อนไหวรายเอกสาร" className="inline-grid place-items-center ml-[4px] align-middle cursor-not-allowed"><svg aria-hidden width="17" height="14" viewBox="0 0 17 14" fill="none" stroke="#868e96" strokeWidth="1.3" strokeLinecap="round"><path d="M14.5 5.5A6 6 0 0 0 3.3 4M2.5 8.5A6 6 0 0 0 13.7 10" /><path d="M14.8 1.8v3.9h-3.9M2.2 12.2V8.3h3.9" /></svg></span></ZortCardTitle></div>
                 <select disabled title="ยังเลือกชนิดการเคลื่อนไหวไม่ได้ — ท่อไม่ส่งรายการเคลื่อนไหวรายเอกสาร" className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-[38px] border border-[#ccc] rounded px-2 py-1 bg-white cursor-not-allowed", 'max-w-full')}>
                   <option>สินค้าเคลื่อนไหวทั้งหมด</option>
                 </select>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[620px] table-fixed">
-                  {/* วัดภาพ ZORT 9 ธ.ค.: คอลัมน์กว้าง 71·79·315·71·220·54·133·99·ที่เหลือ (ชิดซ้าย ไม่กระจายเต็มการ์ด) */}
-                  <colgroup>{[71, 79, 315, 71, 220, 54, 133, 99].map((w, i) => <col key={i} style={{ width: w }} />)}<col /></colgroup>
+                  {/* วัดภาพ ZORT z92 29 ธ.ค.: หัวคอลัมน์เริ่ม 38·108·188·505·569 · จำนวน ชิดขวาจบ 779 · จาก 795 · ไป 914 · วันที่ 1027 (เดิม 9 ธ.ค. 71·79·315·71·220·54·133·99) */}
+                  <colgroup>{[70, 80, 317, 64, 169, 56, 119, 113].map((w, i) => <col key={i} style={{ width: w }} />)}<col /></colgroup>
                   <thead className="bg-[#e9ecef]">
-                    <tr>{['ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า', 'สถานะ', 'รายการ', 'จำนวน', 'จาก', 'ไป', 'วันที่'].map((h) => <th key={h} className={`${TH} !px-[9px] text-left`}>{h}</th>)}</tr>
+                    <tr>{['ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า', 'สถานะ', 'รายการ', 'จำนวน', 'จาก', 'ไป', 'วันที่'].map((h) => <th key={h} className={`${TH} !px-[9px] ${h === 'จำนวน' ? 'text-right !pr-[7px]' : 'text-left'}`}>{h}</th>)}</tr>
                   </thead>
                   <tbody>
                     <tr><td colSpan={9} className="h-[63px] bg-[#eff2f9] text-center text-[14px] text-[#3e3e3e]" title="ท่อยังไม่ส่งรายการเคลื่อนไหวรายเอกสารของหมวด — ไม่รู้ ≠ ไม่มี">—</td></tr>

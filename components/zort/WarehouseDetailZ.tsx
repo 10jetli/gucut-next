@@ -265,8 +265,8 @@ export function CategoryWarehousePieZ({ category }: { category: string }) {
   const ศูนย์ = (ผล ?? []).filter((r) => r.value === 0)
   const รวม = รู้.reduce((a, r) => a + (r.value as number), 0)
   return (
-    <div className="bg-white rounded-[6px] px-5 pt-4 pb-5 h-full">
-      <ZortCardTitle รูป="🛒">มูลค่าสินค้าคงเหลือ รายคลัง</ZortCardTitle>{/* ภาพ ZORT 9 ธ.ค.: การ์ดนี้ใช้ไอคอนรถเข็น */}
+    <div className="bg-white rounded-[6px] px-5 pt-4 pb-5 min-h-[369px]">{/* z92 29 ธ.ค.: การ์ดนี้สูง 369 ไม่ยืดตามการ์ดขายดี */}
+      <span className="block pl-[4px]"><ZortCardTitle วง28 รูป="🛒">มูลค่าสินค้าคงเหลือ รายคลัง</ZortCardTitle></span>{/* ภาพ ZORT 9 ธ.ค.: การ์ดนี้ใช้ไอคอนรถเข็น */}
       {เหตุ ? <p className="mt-[100px] text-center text-[12.5px] text-amber-800">⚠️ ยังวาดวงกลมไม่ได้ — {เหตุ} · ไม่ใช่ว่ามูลค่าเป็นศูนย์</p>
         : !ผล ? <p className="mt-6 text-[12.5px] text-gray-400">กำลังโหลด…</p>
         : รู้.length === 0 ? (ไม่รู้.length
@@ -276,7 +276,7 @@ export function CategoryWarehousePieZ({ category }: { category: string }) {
           <>
             {/* 29 ธ.ค. c6 (ภาพ ZORT ปิดข้อมูล z92 VH2873): วงโดนัท + ป้ายคลังของ ZORT เป็นภาพกราฟก้อนเดียว x848 y843 528×260 ⇒ ตัวปิดข้อมูลปิดทั้งก้อน
                 ของเราเดิมเป็นวง <svg> 165 + ป้ายเป็นตัวหนังสือ ⇒ ปิดแค่วง · วาดเป็น <svg> ก้อนเดียวขนาด/ตำแหน่งเท่า ZORT (วง x970 y897 · ป้าย x1180 ที่เดิม) */}
-            <svg width={528} height={260} className="block mt-[13px] -ml-[7px]" role="img" aria-label="สัดส่วนมูลค่าคงเหลือของหมวดรายคลัง พร้อมป้ายคลัง">
+            <svg width={528} height={260} className="block mt-[20px]" role="img" aria-label="สัดส่วนมูลค่าคงเหลือของหมวดรายคลัง พร้อมป้ายคลัง">
               <g transform="translate(122 54)">
                 <ZortPie ป้าย="สัดส่วนมูลค่าคงเหลือของหมวดรายคลัง" ขนาด={165} รู={0.4} ไม่เขียนเปอร์เซ็นต์ ชิ้น={รู้.map((r, i) => ({ ค่า: r.value as number, สี: สีวงที่(i) }))} />
               </g>
