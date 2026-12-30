@@ -398,6 +398,7 @@ export default function CoreCategoriesPage() {
             </div>
           )}
 
+          <div className={เหมือนZORT ? '[&_tbody_tr]:!h-[41.16px]' : 'contents'}>{/* 30 ธ.ค. c6 (ภาพ z2812b/z34): แถวลาย ZORT 386→1127 = 20 แถว 345→1168 ≈ 41.16 ต่อแถว · TableWrap บังคับ 41.3 ⇒ ท้ายตารางเลื่อน +2–3px — เฉพาะจอนี้ แบบ /core/transfers */}
           <TableWrap>
             <table className="w-full min-w-[720px]">
               {/* 🔃 ช่องที่ **จอ ZORT กดเรียงได้** (วัดจอจริง 16 ก.ย. 2569) — ของเรายังเรียงไม่ได้
@@ -556,9 +557,11 @@ export default function CoreCategoriesPage() {
                 )}
             </div>}
           </TableWrap>
+          </div>
           {เหมือนZORT && (
-            /* 29 ธ.ค. c6: ปุ่มเลขหน้า ZORT อยู่ใต้การ์ดตาราง 18px (ภาพ z2812b/z34 ขอบปุ่มบน y1188 · ของจริงเรา 1186) */
-            <div className="mt-[18px]">
+            /* 29 ธ.ค. c6: ปุ่มเลขหน้า ZORT ขอบปุ่มบน y1188 (ภาพ z2812b/z34)
+               30 ธ.ค. c6: แถว 41.16 ทำการ์ดตารางสั้นลง 2px ⇒ ห่าง 20 ให้ปุ่มคงที่ 1188 */
+            <div className="mt-[20px]">
               <PageNav ผังZORT offset={หน้าZ} perPage={ต่อหน้าZ} total={rows.length} rowsOnPage={แถวบนจอ.length}
                 onGo={(off) => setหน้าZ(Math.max(0, off))} onPerPage={(n) => { setต่อหน้าZ(n); setหน้าZ(0) }} />
             </div>
