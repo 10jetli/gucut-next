@@ -18,6 +18,7 @@ import { fmtNum } from '@/lib/format'
 
 interface Order { id?: string; number?: string; warehouse_code?: string | null; status?: string; ship_date?: string | null }
 interface Item { line?: number; sku?: string; name?: string; qty?: number }
+interface LineUnit { sku?: string | null; unit?: string | null }
 
 const KANIT = "font-['Kanit',sans-serif]"
 /** 'YYYY-MM-DD…' ⇒ 'DD/MM/พ.ศ.' แบบช่องวันที่ของ ZORT · ไม่รู้ = ว่าง */
@@ -42,7 +43,7 @@ function HeadIcon({ open }: { open: boolean }) {
   )
 }
 
-function PackTable({ rows, empty }: { rows: { sku?: string; name?: string; qty: number }[]; empty: string }) {
+function PackTable({ rows, empty }: { rows: { sku?: string; name?: string; qty: number; unit?: string | null }[]; empty: string }) {
   return (
     <table className="w-full table-fixed bg-white">
       <colgroup><col className="w-[30px]" /><col className="w-[135px]" /><col className="w-[45px]" /><col className="w-[135px]" /><col className="w-[90px]" /></colgroup>
@@ -57,7 +58,7 @@ function PackTable({ rows, empty }: { rows: { sku?: string; name?: string; qty: 
           : rows.map((r, i) => (
             <tr key={`${r.sku}-${i}`}>
               <td className={TD} /><td className={TD}>{r.sku || '—'}</td><td className={TD} /><td className={TD}>{r.name || '—'}</td>
-              <td className={TD} title="หน่วยนับ (เช่น PCS) ท่อยังไม่ส่งมา — แสดงเฉพาะจำนวน">{fmtNum(r.qty)}</td>
+              <td className={TD} title={r.unit ? undefined : 'หน่วยนับ (เช่น PCS) ท่อไม่ส่งมาสำหรับบรรทัดนี้ — แสดงเฉพาะจำนวน'}>{fmtNum(r.qty)}{r.unit ? ` ${r.unit}` : ''}</td>
             </tr>
           ))}
       </tbody>
@@ -80,6 +81,8 @@ function PackDetails() {
   const [scanMsg, setScanMsg] = useState('')
   /* ชื่อคลังจากทะเบียนคลัง (list=warehouses) — ZORT ขึ้นชื่อ (โกดัง) ไม่ใช่รหัส (NEW) · ดึงไม่ได้ = ถอยไปแสดงรหัส */
   const [ชื่อคลัง, setชื่อคลัง] = useState<Record<string, string>>({})
+  /* หน่วยนับรายบรรทัด (แถว 90 · ท่อ ?order=&units=1 อ่าน ZORT GetOrderDetail list[].unittext) — ไม่รู้ = ไม่มีหน่วย ไม่เดา PCS */
+  const [หน่วย, setหน่วย] = useState<(string | null)[]>([])
 
   /* 🔴 ตรวจ3 28 ธ.ค.: dev เรียก effect สองรอบ (StrictMode) — รอบแรกท่อหมดเวลา (500 ตัวว่าง) มาทีหลังรอบที่สำเร็จ
      ⇒ จอขึ้นใบครบ แต่มีกล่องแดง "เปิดใบไม่ได้" ค้าง · ผลของรอบเก่าต้องทิ้ง ให้รอบล่าสุดเป็นคนตัดสิน */
@@ -110,7 +113,19 @@ function PackDetails() {
       if (!res.ok || !d || d?.error) throw new Error(d?.error || `ท่อตอบ ${res.status}`)
       if (typeof d?.skip === 'string') throw new Error(SKIP + d.skip)
       if (!d?.order || !Array.isArray(d?.items)) throw new Error('เซิร์ฟเวอร์ตอบมาไม่ครบ (ไม่มี order/items)')
-      setOrder(d.order); setItems(d.items); setPacked({})
+      setOrder(d.order); setItems(d.items); setPacked({}); setหน่วย([])
+      const its = d.items as Item[]
+      fetch(`/api/web/core?order=${encodeURIComponent(id)}&units=1`).then((r) => (r.ok ? r.json() : null)).then((u) => {
+        if (เก่า()) return
+        const lu: LineUnit[] = Array.isArray(u?.lineUnits) ? u.lineUnits : []
+        /* จับคู่ตามลำดับเมื่อจำนวนบรรทัดและรหัสตรงกันทุกบรรทัด · ไม่ตรง = จับด้วยรหัสที่มีบรรทัดเดียว · ที่เหลือ = ไม่มีหน่วย */
+        const ตรงลำดับ = lu.length === its.length && lu.every((x, i) => (x?.sku ?? '') === (its[i]?.sku ?? ''))
+        const นับ = new Map<string, number>()
+        for (const x of lu) if (x?.sku) นับ.set(x.sku, (นับ.get(x.sku) || 0) + 1)
+        const ตามรหัส = new Map<string, string | null>()
+        for (const x of lu) if (x?.sku && นับ.get(x.sku) === 1) ตามรหัส.set(x.sku, x.unit ?? null)
+        setหน่วย(its.map((it, i) => (ตรงลำดับ ? lu[i]?.unit ?? null : (it.sku && ตามรหัส.get(it.sku)) || null)))
+      }).catch(() => { /* ไม่มีหน่วย = แสดงจำนวนอย่างเดียว */ })
       if (d.order?.warehouse_code) {
         fetch('/api/web/core?list=warehouses').then((r) => (r.ok ? r.json() : null)).then((w) => {
           const m: Record<string, string> = {}
@@ -124,8 +139,8 @@ function PackDetails() {
   }, [idParam, noParam])
   useEffect(() => { load() }, [load])
 
-  const left = useMemo(() => items.map((it, i) => ({ sku: it.sku, name: it.name, qty: (Number(it.qty) || 0) - (packed[i] || 0) })).filter((r) => r.qty > 0), [items, packed])
-  const done = useMemo(() => items.map((it, i) => ({ sku: it.sku, name: it.name, qty: packed[i] || 0 })).filter((r) => r.qty > 0), [items, packed])
+  const left = useMemo(() => items.map((it, i) => ({ sku: it.sku, name: it.name, unit: หน่วย[i] ?? null, qty: (Number(it.qty) || 0) - (packed[i] || 0) })).filter((r) => r.qty > 0), [items, packed, หน่วย])
+  const done = useMemo(() => items.map((it, i) => ({ sku: it.sku, name: it.name, unit: หน่วย[i] ?? null, qty: packed[i] || 0 })).filter((r) => r.qty > 0), [items, packed, หน่วย])
 
   const scan = () => {
     const c = code.trim()
