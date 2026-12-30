@@ -164,7 +164,17 @@ export function WarehouseMovesZ({ code }: { code: string }) {
   }, [code, ประเภท, หน้า])
   const total = รู้จำนวน?.key === `${code}|${ประเภท}` ? รู้จำนวน.total : null
   const หน้าทั้งหมด = total !== null ? Math.max(1, Math.ceil(total / ต่อหน้า)) : หน้า + (d?.มีต่อ ? 2 : 1)
-  const ปุ่ม = (() => { const n = หน้าทั้งหมด; if (n <= 9) return Array.from({ length: n }, (_, i) => i); return Array.from(new Set([0, 1, 2, 3, 4, หน้า - 1, หน้า, หน้า + 1, n - 3, n - 2, n - 1].filter((i) => i >= 0 && i < n))).sort((a, b) => a - b) })()
+  const ปุ่ม = (() => {
+    const n = หน้าทั้งหมด; if (n <= 9) return Array.from({ length: n }, (_, i) => i)
+    /* ZORT r111 (หน้า 1 ของ 2635): 1–5 … 1317 1318 … 2633–2635 = สูตรเดียวกับ pagesรายงาน ใน PageNav (คู่กลาง = floor(total/(ต่อหน้า×2))) · ตรวจ2 30 ธ.ค. */
+    if (เหมือนZORT && total !== null) {
+      const m = Math.max(1, Math.floor(total / (ต่อหน้า * 2)))
+      const [g1, g2] = หน้า + 1 > m ? [m - 1, m] : [m, m + 1]
+      const s0 = หน้า < 3 ? 0 : Math.min(หน้า - 2, Math.max(0, n - 5))
+      return Array.from(new Set([0, ...Array.from({ length: 5 }, (_, i) => s0 + i), g1 - 1, g2 - 1, n - 3, n - 2, n - 1].filter((i) => i >= 0 && i < n))).sort((a, b) => a - b)
+    }
+    return Array.from(new Set([0, 1, 2, 3, 4, หน้า - 1, หน้า, หน้า + 1, n - 3, n - 2, n - 1].filter((i) => i >= 0 && i < n))).sort((a, b) => a - b)
+  })()
   const ขีด = (v: string | null | undefined) => (v ? v : '—')
   /** แถวปรับสต็อก: ทิศจากข้อมูลจริง (คลังปลายทาง = เข้า · ต้นทาง = ออก · ไม่รู้คลังใช้เครื่องหมาย qty) · ไม่รู้ทิศ = null ⇒ คง "-" ไม่เดา */
   const ทิศปรับ = (r: แถวเคลื่อน): 'เข้า' | 'ออก' | null => r.type !== 'adjust' ? null : r.to === code ? 'เข้า' : r.from === code ? 'ออก' : typeof r.qty === 'number' && r.qty !== 0 ? (r.qty > 0 ? 'เข้า' : 'ออก') : null
@@ -218,7 +228,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
             </span>
           ))}
         </div>
-        <ExportButton เมนูZORT label="Download Excel" spec={{
+        <ExportButton เมนูZORT={!เหมือนZORT} label="Download Excel" spec={{ /* ZORT r111: ปุ่มนี้ไม่มี ▾ */
           filename: `เคลื่อนไหวคลัง-${code}${ประเภท ? `-${ประเภท}` : ''}`,
           title: `สินค้าเคลื่อนไหวทั้งหมด คลัง ${code}`,
           scope: `คลัง ${code}${ประเภท ? ` · ประเภท${ชนิด[ประเภท]}` : ' · ทุกประเภท'}`,
