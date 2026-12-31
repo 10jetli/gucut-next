@@ -28,11 +28,21 @@ function แถว({ ป้าย, children, สูง = 60, ป้ายลง 
     </div>
   )
 }
-function หัว({ children, ขวา, รูป, ระยะ, ช่องไฟ = 'gap-[10px]' }: { children: string; ขวา?: ReactNode; รูป: string; ระยะ: string; ช่องไฟ?: string }) {
+/** 1 ม.ค. c21 (ส้ม feb0eb44 · ภาพ s0340/z110 x261–274 y593–606): ไอคอนหัวการ์ดสินค้าของ ZORT = กล่องมองหน้าตรง (ฝาคางหมู + เส้นกลางฝา + ตัวกล่อง)
+ *  ไม่ใช่ลูกบาศก์ 3 มิติของ ไอคอนZ 📦 ⇒ วาดเองในจอนี้ (ไม่แตะ ZortIcon ที่หลายจอใช้) */
+function กล่องหน้าตรง() {
+  return (
+    <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#4165ed" strokeWidth="1.1" strokeLinejoin="round">
+      <path d="M2.5 1.5h10.5l1.5 5h-13zM1.5 6.5v8h13v-8M7.75 1.5v5" />
+    </svg>
+  )
+}
+function หัว({ children, ขวา, รูป, ระยะ, ช่องไฟ = 'gap-[10px]' }: { children: string; ขวา?: ReactNode; รูป: string | ReactNode; ระยะ: string; ช่องไฟ?: string }) {
   return (
     <div className={`flex items-center justify-between ${ระยะ}`}>
       <p className={`flex items-center ${ช่องไฟ} text-[20px] font-bold text-[#3e3e3e]`}>
-        <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] flex items-center justify-center"><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>{children}
+        {/* 1 ม.ค. c21 ภาพ s0340/z110: วงของ ZORT ทั้งสองการ์ดสี #d0daff (เดิม #e0e7fd อ่อนกว่า) */}
+        <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#d0daff] flex items-center justify-center">{typeof รูป === 'string' ? <ไอคอนZ k={รูป} size={17} color="#4165ed" /> : รูป}</span>{children}
       </p>{ขวา}
     </div>
   )
@@ -122,6 +132,32 @@ export default function AddTransfer() {
   /** กล่องเลือกสินค้า: เปิดให้บรรทัดไหน (null = ปิด) */
   const [เลือกให้, setเลือกให้] = useState<number | null>(null)
   const ปิดกล่อง = useCallback(() => setเลือกให้(null), [])
+  /* 1 ม.ค. c21 แถว 110 (ส้ม feb0eb44 · แนวเดียวกับแถว 20 ของ c14 fb12c236): ZORT เติมเลขใบโอนถัดไปไว้ในช่อง "รายการ" ⇒ คิดจากเลขใบโอนจริงในระบบเรา
+     list=transfers (GET เดิมของจอรายการโอน · ท่อเรียง number ได้ ef3165f4) q=TF-ปีเดือน เรียงเลขมากไปน้อย ⇒ เลขมากสุดของเดือนนี้ + 1
+     เลขใบโอนทุกใบรูป TF-ปปปปดดNNN (เช่น TF-202610025 · ดูจอรายการโอน) · ห้ามแต่ง: ท่อไม่เรียงให้ / อ่านไม่ได้ / เดือนนี้ยังไม่มีใบในระบบเรา ⇒ ช่องว่าง + เหตุใน title
+     ⚠️ ช่องนี้ไม่ส่งค่า (จอนี้ไม่สร้างใบเอง) ⇒ ZORT ออกเลขจริงตอนสร้างใบ อาจเลื่อนถ้ามีใบใหม่เข้ามาก่อน */
+  const [เลขถัดไป, setเลขถัดไป] = useState<{ เลข: string; จาก: string } | null>(null)
+  const [เหตุไม่มีเลข, setเหตุไม่มีเลข] = useState('กำลังหาเลขใบโอนล่าสุดในระบบเรา')
+  useEffect(() => {
+    const [ปี, เดือน] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(new Date()).split('-').map(Number)
+    if (!ปี || !เดือน) return
+    const หัวเลข = `TF-${ปี}${String(เดือน).padStart(2, '0')}`
+    /* เผื่อใบที่วันที่ใบอยู่เดือนก่อนแต่เลขเป็นเดือนนี้ ⇒ ค้นตั้งแต่วันแรกของเดือนก่อน */
+    const จากวัน = เดือน === 1 ? `${ปี - 1}-12-01` : `${ปี}-${String(เดือน - 1).padStart(2, '0')}-01`
+    let เลิก = false
+    fetch(`/api/web/core?list=transfers&limit=5&offset=0&q=${encodeURIComponent(หัวเลข)}&from=${จากวัน}&sort=number&dir=desc`)
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((j) => {
+        if (เลิก) return
+        if (!j || !Array.isArray(j.rows)) { setเหตุไม่มีเลข('อ่านรายการใบโอนจากระบบเราไม่ได้ ⇒ ไม่รู้เลขถัดไป (ไม่เดาเลข)'); return }
+        if (j.applied?.sort !== 'number' || j.applied?.dir !== 'desc' || j.applied?.sortDefaulted === true) { setเหตุไม่มีเลข('ท่อรายการใบโอนไม่ได้เรียงตามเลขให้ ⇒ หาเลขมากสุดไม่ได้ (ไม่เดาเลข)'); return }
+        const เจอ = (j.rows as { number?: unknown }[]).map((r) => (typeof r?.number === 'string' ? r.number : ''))
+          .map((n) => n.match(new RegExp(`^${หัวเลข}(\\d{3,})$`))).find((m): m is RegExpMatchArray => !!m)
+        if (!เจอ) { setเหตุไม่มีเลข(`ระบบเรายังไม่มีใบโอน ${หัวเลข}… ของเดือนนี้ ⇒ ไม่รู้ว่า ZORT จะเริ่มเลขใด (ไม่เดาเลข)`); return }
+        setเลขถัดไป({ เลข: หัวเลข + String(Number(เจอ[1]) + 1).padStart(เจอ[1].length, '0'), จาก: เจอ[0] })
+      })
+    return () => { เลิก = true }
+  }, [])
   /** ปุ่มบนการ์ด: เติมบรรทัดว่างบรรทัดแรก · ไม่มีบรรทัดว่าง = เพิ่มบรรทัดใหม่ */
   const เปิดเลือกบนการ์ด = () => {
     const ว่าง = แถวสินค้า.find((x) => !x.sku.trim())
@@ -174,7 +210,11 @@ export default function AddTransfer() {
 
       <div className="mt-[28px] bg-white rounded-[6px] pl-[35px] pr-6 pt-[25px]">
         <div className="ml-[18px]"><หัว รูป="📄" ระยะ="-mt-[5px] mb-[20px]" ช่องไฟ="gap-[15px]">ข้อมูล</หัว></div>
-        <แถว ป้าย="รายการ"><input value="" readOnly aria-label="เลขใบโอน (ZORT ออกให้ตอนบันทึก)" title="เลขใบโอน ZORT ออกให้ตอนสร้างใบ — จอนี้ไม่รู้เลขล่วงหน้า (ไม่เดาเลข) · จอนี้ไม่สร้างใบเอง: กดบันทึกแล้วไปสร้างที่เครื่องมือโอน" /* 29 ธ.ค. คุณ1: ห้ามเดาเลข ห้ามใส่ข้อความแทน ปล่อยว่าง */ className={`${ช่อง} w-full max-w-[315px] cursor-default`} /></แถว>
+        <แถว ป้าย="รายการ"><input value={เลขถัดไป?.เลข ?? ''} readOnly aria-label={เลขถัดไป ? 'รายการ (เลขใบโอนถัดไปที่คาด · ช่องนี้ไม่ส่งค่า)' : 'เลขใบโอน (ZORT ออกให้ตอนบันทึก)'}
+          title={เลขถัดไป
+            ? `เลขใบโอนถัดไปที่คาด: ต่อจาก ${เลขถัดไป.จาก} ซึ่งเป็นเลขมากสุดของเดือนนี้ในระบบเรา · ZORT ออกเลขจริงเองตอนสร้างใบ (ถ้ามีใบใหม่เข้ามาก่อน เลขจะเลื่อน) · ช่องนี้ไม่ส่งค่า — จอนี้ไม่สร้างใบเอง: กดบันทึกแล้วไปสร้างที่เครื่องมือโอน`
+            : `เลขใบโอน ZORT ออกให้ตอนสร้างใบ — ${เหตุไม่มีเลข} · จอนี้ไม่สร้างใบเอง: กดบันทึกแล้วไปสร้างที่เครื่องมือโอน`}
+          /* 29 ธ.ค. คุณ1: ห้ามเดาเลข ห้ามใส่ข้อความแทน · 1 ม.ค. ส้ม feb0eb44: เติมเลขถัดไปจากเลขจริงในระบบเรา (ไม่ใช่เดา) หาไม่ได้ = ว่างเหมือนเดิม */ className={`${ช่อง} w-full max-w-[315px] cursor-default`} /></แถว>
         <แถว ป้าย="จาก"><เลือกคลัง ค่า={จาก} ตั้ง={setจาก} รายชื่อ={คลังทั้งหมด} ผิด={คลังผิด} /></แถว>
         <แถว ป้าย="ไป"><เลือกคลัง ค่า={ไป} ตั้ง={setไป} รายชื่อ={คลังทั้งหมด} ผิด={คลังผิด} /></แถว>
         <แถว ป้าย="วันที่" สูง={54}>
@@ -197,7 +237,7 @@ export default function AddTransfer() {
 
       <div className="mt-[30px] bg-white rounded-[6px] pl-[20px] pr-[20px] pt-[20px] pb-[40px]">
         <div className="ml-[3px]">
-          <หัว รูป="📦" ระยะ="mb-[15px]" ขวา={
+          <หัว รูป={<กล่องหน้าตรง />} ระยะ="mb-[15px]" ขวา={
             <button type="button" onClick={เปิดเลือกบนการ์ด} aria-haspopup="dialog"
               title="เลือกสินค้าจากรายการสินค้า ZORT ลงบรรทัดว่างบรรทัดแรก"
               className="h-[40px] px-[12px] inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e]">เลือกสินค้า</button>
@@ -214,7 +254,7 @@ export default function AddTransfer() {
             </div>
             {แถวสินค้า.map((l, i) => (
               <div key={l.id} className="flex items-start h-[95px] pt-[7px] pb-[8px]" /* 29 ธ.ค. c8 (z2812b/z110): แถว ZORT สูง 95 — ปุ่ม ▲▼ ของช่องจำนวนตกลงบรรทัดใต้ช่อง · # กับ เลือก อยู่กลางแถว · ช่อง/✕ ชิดบน */>
-                <span className="w-[45px] shrink-0 self-center text-center text-[12px] text-[#868e96]">{i + 1}</span>
+                <span className="w-[45px] shrink-0 self-center text-center text-[12px] text-[#868e96]"><span className="inline-block max-w-[21px] overflow-hidden whitespace-nowrap align-bottom">{i + 1}</span></span>{/* 1 ม.ค. c21 (ส้ม feb0eb44 · s0340/z110 x263–282): ช่อง # ของ ZORT เป็นเซลล์แคบ ~21px · เลขจริงถึง 3 หลัก (12px) ยังพอดี · ภาพเทียบ ZORT ตัดจุดตามช่องนี้ ⇒ เราตัดเท่ากัน */}
                 <span className="w-[76px] shrink-0 self-center pl-[11px]">
                   <button type="button" onClick={() => setเลือกให้(l.id)} aria-haspopup="dialog" title="เลือกสินค้าจากรายการสินค้า ZORT ลงบรรทัดนี้"
                     className="h-[28px] w-[44px] inline-flex items-center justify-center border border-[#adb5bd] rounded-[3px] text-[12px]">เลือก</button>
