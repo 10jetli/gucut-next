@@ -265,7 +265,7 @@ export default function NewProductPage() {
       <div className={`${การ์ด} xl:!pt-[19px] xl:!pb-[35px] xl:!-mt-[3px]`}>{/* 5 ธ.ค. วัด DOM ZORT: หัว/แถวแรกสูงกว่าเรา 8 */}
         <div className="grid lg:grid-cols-2 xl:grid-cols-[514px_1fr] gap-x-[32px] xl:pl-[60px]">
           <div>
-            <div className="-mt-[3px] pb-[3px]"><หัวมีไอคอน วงฟอร์ม รูป="📄"><span className="-ml-[2px]">รายละเอียดสินค้า</span></หัวมีไอคอน></div>
+            <div className="-mt-[3px] pb-[3px]"><หัวมีไอคอน วงฟอร์ม รูป="กรอบรายการ"><span className="-ml-[2px]">รายละเอียดสินค้า</span></หัวมีไอคอน></div>
             <ช่องเปิดZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={356} label="คุณสมบัติ" ชนิด={{ select: ['ไม่มีคุณสมบัติ'] }} />{/* 31 ธ.ค. c14: เปิดแบบ ZORT · ระบบยังไม่มีรายการคุณสมบัติ ⇒ มีแค่ค่าตั้งต้น (ไม่แต่งตัวเลือก) */}
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={27} label="ประเภท">
               <span className="block pt-[2px] text-[13px] space-y-[8px]">{/* ภาพ ZORT 19 ธ.ค. 14:32: แถววิทยุ y297/325 (ห่าง 28) */}
@@ -273,7 +273,7 @@ export default function NewProductPage() {
                 <span className="flex items-center h-[20px] text-[16px]"><input type="radio" name="ptype" className="mr-[13px]" checked={f.productType === '1'} onChange={() => setF((v) => ({ ...v, productType: '1' }))} />บริการ</span>
               </span>
             </แถวZ>
-            <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={361} label="รหัสสินค้า" required>{/* คำเตือนเห็นเสมอ — วางขวาช่อง 200 (ที่ว่างในแถว 361 แบบ ZORT) ไม่ดันแถวล่าง */}
+            <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={361} label="รหัสสินค้า">{/* 1 ม.ค. c14 ส้ม e532ed32 ภาพ s0000/z31: ป้ายรหัสสินค้าของ ZORT ไม่มีดอกจัน (ยังบังคับตอนกดบันทึกเหมือนเดิม) */}{/* คำเตือนเห็นเสมอ — วางขวาช่อง 200 (ที่ว่างในแถว 361 แบบ ZORT) ไม่ดันแถวล่าง */}
               <span className="flex items-center gap-2 w-[361px] max-w-full"><input className={`${FORM_INPUT} peer !w-[200px] shrink-0`} value={f.sku} onChange={set('sku')} placeholder="เช่น 03731" title="รหัสสินค้า: ตั้งผิดแล้วแก้ยาก ใช้เป็นกุญแจของทั้งระบบ" />
                 {/* โหมด ZORT: ZORT ไม่มีคำในที่ว่างขวาช่อง ⇒ คำเตือนโผล่ตอนกำลังกรอก (โฟกัสหรือมีค่า · ไม่ดันผัง) + อยู่ใน title ของช่องเสมอ · โหมดปกติเห็นตลอด */}<span className={`text-[11px] leading-[14px] text-gray-500 ${เหมือนZORT ? 'peer-placeholder-shown:invisible peer-focus:!visible' : ''}`}>ตั้งผิดแล้วแก้ยาก ใช้เป็นกุญแจของทั้งระบบ</span></span></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={356} label="ชื่อสินค้า" required><input className={FORM_INPUT} value={f.name} onChange={set('name')} title="ชื่อที่จะโชว์" /></แถวZ>
@@ -292,7 +292,7 @@ export default function NewProductPage() {
                 </div>
               ))}
             </div>
-            <div className="-ml-[6px] pt-[2px] -mb-[2px]"><หัวมีไอคอน วงฟอร์ม รูป="☰" ห่างบน><span className="-ml-[2px]">ตั้งค่า</span></หัวมีไอคอน></div>
+            <div className="-ml-[6px] pt-[2px] -mb-[2px]"><หัวมีไอคอน วงฟอร์ม รูป="กรอบรายการ" ห่างบน><span className="-ml-[2px]">ตั้งค่า</span></หัวมีไอคอน></div>
             {['แสดงในหน้าสั่งซื้อ', 'Serial Number', 'ล็อต/วันหมดอายุ', 'สินค้าแถม'].map((t, i) => (
               <label key={t} className={`block -ml-[6px] text-[16px] leading-[23px] text-[#3e3e3e] mb-[4px] ${i === 0 ? 'pt-[4px]' : ''}`} title={`${t}: ${i === 0 ? 'ติ๊กไว้ตามค่าเริ่มต้นของจอ ZORT · ' : ''}เลือกได้ แต่ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ — ตอนส่งจะเตือนก่อน`}><input type="checkbox" data-ยังไม่ส่ง={t} defaultChecked={i === 0} className="mr-[13px] cursor-pointer" />{t}</label>
             ))}
@@ -300,7 +300,7 @@ export default function NewProductPage() {
         </div>
         <div className="grid lg:grid-cols-2 xl:grid-cols-[514px_1fr] gap-x-[27px] xl:pl-[60px] mt-[10px]">{/* DOM ZORT: Tag→หัวราคา 70 */}
           <div>
-            <div className="-mt-[2px] pb-[2px]"><หัวมีไอคอน วงฟอร์ม รูป="฿"><span className="-ml-[2px]">ราคาสินค้า</span></หัวมีไอคอน></div>
+            <div className="-mt-[2px] pb-[2px]"><หัวมีไอคอน วงฟอร์ม รูป="ธนบัตร"><span className="-ml-[2px]">ราคาสินค้า</span></หัวมีไอคอน></div>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={162} label="ราคาขาย"><input className={FORM_INPUT} value={f.price} onChange={set('price')} placeholder="0" inputMode="decimal" /></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={162} label="ราคาซื้อ"><input className={FORM_INPUT} value={f.cost} onChange={set('cost')} placeholder="0" inputMode="decimal" /></แถวZ>
             <div className="h-[10px]" aria-hidden />{/* DOM ZORT: ราคาซื้อ→หัวขนส่ง 70 (6 ธ.ค. วัดซ้ำหลังป้าย 16/500) */}<div className="-mt-[2px] pb-[2px]"><หัวมีไอคอน วงฟอร์ม รูป="🚚"><span className="-ml-[2px]">ข้อมูลขนส่ง</span></หัวมีไอคอน></div>
@@ -337,7 +337,7 @@ export default function NewProductPage() {
       </div>
       <div className={`${การ์ด} xl:!mt-[30px] xl:!pt-[17px] xl:!pb-[23px]`}>{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดคลังสูง 190 ห่างการ์ดบน 30 · หัว 34 · ป้ายแรก 82 */}
         <div className="xl:pl-[60px]">{/* ภาพ 29 พ.ย.: เนื้อในเริ่ม 86 จากขอบการ์ด เหมือนการ์ดบน */}
-          <หัวมีไอคอน วงฟอร์ม รูป="▦"><span className="-ml-[2px]">คลังสินค้า</span></หัวมีไอคอน>
+          <หัวมีไอคอน วงฟอร์ม รูป="กรอบรายการ"><span className="-ml-[2px]">คลังสินค้า</span></หัวมีไอคอน>{/* 1 ม.ค. c14 ส้ม e532ed32 ภาพ s0000/z31: หัว รายละเอียดสินค้า/ตั้งค่า/คลังสินค้า ZORT ใช้ไอคอนกรอบสี่เหลี่ยมตัวเดียวกันทั้งสาม · ราคาสินค้าเป็นธนบัตร ⇒ ใช้ลายวาดเอง กรอบรายการ/ธนบัตร (โซน CEO 1207-224852 ไม่ลอก) */}
           <div className="xl:mt-[8px]" />
           <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={356} label="ยอดยกมา" จาง="0" />
           <ช่องเปิดZ key={ชื่อคลังทั้งหมด.join('|')} ป้ายกว้าง={128} ห่างล่าง={0} ช่องกว้าง={356} label="สินค้าเข้าที่" ชนิด={{ select: ชื่อคลังทั้งหมด.length ? ชื่อคลังทั้งหมด : ['โกดัง'] }} />{/* 31 ธ.ค. c14: เปิดแบบ ZORT · ยอดยกมายังปิด (ไม่อยู่ในรายการตรวจ) */}

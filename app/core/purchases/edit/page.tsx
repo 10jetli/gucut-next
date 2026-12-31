@@ -8,6 +8,7 @@
 // ค่า: /api/web/core?purchase=&store= (ชุดเดียวกับหน้ารายละเอียด) — ช่องที่ท่อไม่ส่ง = ว่าง/“—” ไม่เดา
 // 🔴 รายการซื้อเป็นของ ZORT — แก้ต้องเขียนกลับ ZORT (ดูอย่างเดียว) ⇒ เตือนเห็นเสมอ · 31 ธ.ค. c14 แถว68: ช่องเปิดใช้แบบ ZORT (พิมพ์/เลือกได้ในจอ) แต่ไม่บันทึก ปุ่มบันทึกขึ้นข้อความ ไม่ยิงคำขอ
 import ไอคอนZ from '@/components/zort/ZortIcon'
+import { ไอคอนสมุดติดต่อ, ไอคอนเอกสารบวก } from '@/components/zort/ไอคอนผู้ติดต่อZ'
 import { Fragment, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { วันที่ZORT } from '@/lib/zort-date'
 import Link from 'next/link'
@@ -51,9 +52,10 @@ function หัว({ รูป, children, ขวา, บน = false }: { รู�
 }
 const ช่องวันที่ = (v: string, title: string) => (
   <span className="inline-flex">
-    <input defaultValue={v} title={title} className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none !bg-[#eeeeee]`} />
-    <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] flex items-center justify-center text-[#868e96]" aria-hidden>✖</span>
-    <span className="w-[39px] h-[34px] border border-l-0 border-[#ced4da] rounded-r-[4px] flex items-center justify-center text-[#868e96]" aria-hidden>▦</span>
+    {/* 1 ม.ค. c14 ส้ม e532ed32 ภาพ s0000/z68: กล่องท้ายช่องวันที่ ZORT พื้น #eee ขอบ #ccc ไอคอนเข้ม #555 (เดิม #868e96 จาง) · ช่องขอบ #ccc */}
+    <input defaultValue={v} title={title} className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none !bg-[#eeeeee] !border-[#cccccc]`} />
+    <span className="w-[40px] h-[34px] -ml-px border border-[#cccccc] bg-[#eeeeee] flex items-center justify-center" aria-hidden><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#555555" strokeWidth="2.6" strokeLinecap="round"><path d="M2 2l8 8M10 2l-8 8" /></svg></span>
+    <span className="w-[40px] h-[34px] -ml-px border border-[#cccccc] bg-[#eeeeee] rounded-r-[4px] flex items-center justify-center" aria-hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="#555555"><path d="M3 0h2v2H3zM9 0h2v2H9z" /><path d="M0 2.5h14v3H0z" /><path fillRule="evenodd" d="M0 6.5h14V14H0zM2 8v1.6h2V8zm4 0v1.6h2V8zm4 0v1.6h2V8zM2 11v1.6h2V11zm4 0v1.6h2V11zm4 0v1.6h2V11z" /></svg></span>
   </span>
 )
 
@@ -100,11 +102,11 @@ function เนื้อ() {
         <div className="pt-[1px]">{/* 18 ธ.ค. shift.py: คอลัมน์ขวาของเราสูงกว่า ZORT 1 */}
           <หัว รูป="👤" บน>ผู้ติดต่อ</หัว>
           <แถว กว้างป้าย={172} ป้าย={<span className="relative top-[7px]">ประเภทผู้เสียภาษี</span>} สูง={54}>{/* c11 30 ธ.ค. ภาพ ZORT v1415/z68: วงกลม 245–257 (เรา 243) · ช่องชื่อผู้ติดต่อเริ่ม 288 (เรา 290) · ป้าย 251 (เรา 252) ⇒ แถวสูง 54 วงกลมลง 2 ป้ายขึ้น 1 · การ์ดบนจบ 758 เท่า ZORT */}
-            <span className="flex flex-wrap gap-x-[17px] pt-[11px] text-[14px] leading-[23px] text-[#3e3e3e]" title="ท่อไม่ส่งประเภทผู้เสียภาษี — ไม่เลือกให้ (ไม่เดา)">
-              {['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'].map((t) => <label key={t} className="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="ประเภทผู้เสียภาษี" className="w-[13px] h-[13px]" />{t}</label>)}
+            <span className="flex flex-wrap gap-x-[17px] pt-[11px] text-[14px] leading-[23px] text-[#3e3e3e]" title="ติ๊ก ไม่ระบุ ไว้ก่อนแบบฟอร์ม ZORT — ท่อรายใบไม่ส่งประเภทผู้เสียภาษีของใบนี้ (ไม่รู้ค่าจริง · จอนี้ดูอย่างเดียว)">{/* 1 ม.ค. c14 ส้ม e532ed32 ภาพ s0000/z68: ZORT ติ๊ก ไม่ระบุ เป็นตัวแรก ⇒ ติ๊กตาม ("ไม่ระบุ" = ไม่บอกค่า ไม่ใช่เดาบุคคล/นิติ) · เหตุใน title */}
+              {['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'].map((t, n) => <label key={t} className="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="ประเภทผู้เสียภาษี" defaultChecked={n === 0} className="w-[13px] h-[13px]" />{t}</label>)}
             </span>
           </แถว>
-          <แถว กว้างป้าย={172} ป้าย="ชื่อผู้ติดต่อ"><span className="flex items-start">{/* ภาพ ZORT z68 (dep0650 28 ธ.ค.): ช่อง 182 · ปุ่มสองช่องติดกันเป็นกล่องเดียว x1211–1344 สูง 32 ลงจากขอบบน 4 · ไอคอนชิดล่าง */}<input defaultValue={s(d?.vendor)} placeholder="พิมพ์ ชื่อ,รหัส" title={เหตุ} className={`${ช่อง} w-[182px] relative z-[1]`} /><span aria-hidden title="เลือกผู้ติดต่อ — จอนี้ดูอย่างเดียว" className="-ml-[1px] mt-[4px] w-[134px] h-[32px] border border-[#cccccc] flex">{(['👤', '📄'] as const).map((k, n) => <span key={k} className={`flex-1 flex justify-center items-end -mb-[5px] ${n ? 'border-l border-[#cccccc]' : ''}`}><ไอคอนZ k={k} size={15} color="#b1bbc2" /></span>)}</span></span></แถว>
+          <แถว กว้างป้าย={172} ป้าย="ชื่อผู้ติดต่อ"><span className="flex items-start">{/* ภาพ ZORT z68 (dep0650 28 ธ.ค.): ช่อง 182 · ปุ่มสองช่องติดกันเป็นกล่องเดียว x1211–1344 สูง 32 ลงจากขอบบน 4 · ไอคอนชิดล่าง */}<input defaultValue={s(d?.vendor)} placeholder="พิมพ์ ชื่อ,รหัส" title={เหตุ} className={`${ช่อง} w-[182px] relative z-[1]`} /><span aria-hidden title="เลือกผู้ติดต่อ — จอนี้ดูอย่างเดียว" className="-ml-[1px] mt-[4px] w-[134px] h-[32px] border border-[#cccccc] flex">{/* 1 ม.ค. c14 ส้ม e532ed32 ภาพ s0000/z68: ไอคอน ZORT สมุดรายชื่อมีกรอบ/เอกสารมีวงบวก #adb5bd y311–327 (เดิมคนเล็กจาง ต่ำ) */}{(['👤', '📄'] as const).map((k, n) => <span key={k} className={`flex-1 flex justify-center items-end -mb-[5px] ${n ? 'border-l border-[#cccccc]' : ''}`}>{n ? <ไอคอนเอกสารบวก /> : <ไอคอนสมุดติดต่อ />}</span>)}</span></span></แถว>
           {['รหัสผู้ติดต่อ', 'เบอร์โทรศัพท์ผู้ติดต่อ', 'เบอร์มือถือผู้ติดต่อ', 'เบอร์โทรสารผู้ติดต่อ', 'อีเมลผู้ติดต่อ'].map((t) => (
             <แถว key={t} ป้าย={t} กว้างป้าย={172}><input defaultValue="" title="ท่อรายใบยังไม่ส่งช่องนี้" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
           ))}
@@ -152,7 +154,7 @@ function เนื้อ() {
         {/* DOM ZORT /Buy/Edit 6 ธ.ค. ส่วนล่าง (ผังเดียวกับแก้ไขใบเสนอราคา): ช่องทางจัดส่ง select 403×34 · ส่วนลด/ค่าส่ง ห่าง 60 ช่อง 259 · ก่อนภาษี/ภาษี ห่าง 34 · แถบสุทธิ */}
         <div className="mt-[33px] border-t border-[#e9ecef] pt-[20px] grid xl:grid-cols-[578px_1fr] gap-y-4 text-[16px] text-[#3e3e3e]">
           <div>
-            <div className="flex items-start h-[60px]"><span className="w-[144px] shrink-0 font-medium leading-[23px]">ช่องทางจัดส่ง</span><select aria-label="ช่องทางจัดส่ง" defaultValue="" title="ZORT ไม่ส่งช่องทางจัดส่งในคำตอบรายใบ (เอกสาร V4 GetPurchaseOrderDetail ไม่มีช่องนี้) — ตัวเลือกว่างแบบ ZORT ไม่ใช่ค่าของใบ" className={`${ช่อง} !h-[34px] w-full max-w-[404px] appearance-auto cursor-pointer`}><option value="">ไม่ระบุ</option></select>{/* 31 ธ.ค. c14 แถว68 (ส้ม e33316f5 · s2200/z68): ZORT select ค่าตั้งต้น "ไม่ระบุ" = ตัวเลือกว่าง · เดิมกล่องว่าง */}</div>
+            <div className="flex items-start h-[60px]"><span className="w-[144px] shrink-0 font-medium leading-[23px]">ช่องทางจัดส่ง</span><select aria-label="ช่องทางจัดส่ง" defaultValue="" title="ZORT ไม่ส่งช่องทางจัดส่งในคำตอบรายใบ (เอกสาร V4 GetPurchaseOrderDetail ไม่มีช่องนี้) — ตัวเลือกว่างแบบ ZORT ไม่ใช่ค่าของใบ" className={`${ช่อง} !h-[34px] w-full max-w-[404px] appearance-none !border-[#cccccc] !pl-[14px] cursor-pointer`}><option value="">ไม่ระบุ</option></select><span aria-hidden className="relative -ml-[21px] mt-[15px] w-0 h-0 border-x-[4px] border-x-transparent border-t-[4px] border-t-[#333333] pointer-events-none" />{/* 1 ม.ค. c14 ส้ม e532ed32 ภาพ s0000/z68: ZORT select ขอบ #ccc ลูกศรสามเหลี่ยมทึบ #333 8×4 ห่างขอบขวา 12 (เดิมลูกศร native) */}{/* 31 ธ.ค. c14 แถว68 (ส้ม e33316f5 · s2200/z68): ZORT select ค่าตั้งต้น "ไม่ระบุ" = ตัวเลือกว่าง · เดิมกล่องว่าง */}</div>
             <div className="flex items-start"><span className="w-[144px] shrink-0 font-medium leading-[23px]">หมายเหตุ</span><textarea defaultValue={s(d?.note)} title={เหตุ} className="w-full max-w-[404px] h-[130px] border border-[#adb5bd] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></div>
           </div>
           <div className="mr-[12px]">{/* 19 ธ.ค. ภาพ ZORT: ช่องยอดรวม x886–1133 กว้าง 247 · แถบ 595–1148 */}

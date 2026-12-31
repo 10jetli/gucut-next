@@ -37,6 +37,7 @@ import { looksLikeFallThrough } from '@/lib/api-shape'
 import { SALE_CREATE_TRANSFER_CHOICE, zortWord } from '@/lib/zort-words'
 import { ส่งจริงได้ } from '@/lib/real-send'
 import ZortSaveBar from '@/components/zort/ZortSaveBar'
+import { ไอคอนสมุดติดต่อ, ไอคอนเอกสารบวก, กากบาทลบ } from '@/components/zort/ไอคอนผู้ติดต่อZ'
 import PillSend from '@/components/ui/PillSend'
 
 interface Line { sku: string; name: string; qty: string; price: string }
@@ -291,9 +292,9 @@ export default function NewSalePage() {
           <div className="pb-[2px]"><หัวมีไอคอน วงฟอร์ม รูป="👤">ลูกค้า</หัวมีไอคอน></div>{/* 19 ธ.ค. ภาพ ZORT: แถวลูกค้าต่ำกว่าเรา 7 */}
           <ช่องเปิดZ ป้ายกว้าง={173} ป้ายลง={9} ห่างล่าง={19} ช่องกว้าง={315} label="ประเภทผู้เสียภาษี" ชนิด={{ วิทยุ: ['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'] }} />
           <แถวZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={21} ช่องกว้าง={315} label="ชื่อลูกค้า">{/* ภาพ ZORT: ป้ายไม่มีดอกจัน (ยังบังคับตอนกดเหมือนเดิม) · ZORT: ช่องค้น 228 + ปุ่มค้นผู้ติดต่อ/เพิ่มผู้ติดต่อ 41×41 — ของเราพิมพ์ชื่อตรง ๆ ⇒ สองปุ่มปิด (เหตุใน title) */}
-            <span className="flex gap-[6px]"><input className={`${inp} !w-[223px]`} value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="พิมพ์ ชื่อ,รหัส" />
-              {['ค้นจากรายชื่อผู้ติดต่อ', 'เพิ่มผู้ติดต่อใหม่'].map((t, i) => <button key={t} type="button" disabled title={`${t} — ยังไม่มีในจอนี้ พิมพ์ชื่อลูกค้าในช่องได้เลย`} aria-label={t}
-                className="w-[40px] h-[40px] shrink-0 inline-flex items-center justify-center border border-[#ced4da] rounded-[4px] bg-[#f1f3f5] text-[#adb5bd] cursor-not-allowed"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden>{i ? <><path d="M3 1.5h7l3 3v10H3z" /><path d="M5.5 7h5M5.5 9.5h3" /></> : <><rect x="2.5" y="1.5" width="11" height="13" rx="1.5" /><circle cx="8" cy="6.5" r="2" /><path d="M4.8 11.5c.6-1.5 1.8-2.2 3.2-2.2s2.6.7 3.2 2.2" /></>}</svg></button>)}</span></แถวZ>
+            <span className="flex items-start">{/* 1 ม.ค. c14 ส้ม e532ed32 ภาพ s0000/z20: ปุ่มเป็นกล่องแยกเทา ⇒ แบบ ZORT ช่อง 183 แล้วกล่องปุ่มติดกัน 66/67 สูง 32 ลง 4 ไอคอนชิดล่าง (สูตรเดียวกับแถว 26) · ปุ่มสีปกติ กดแล้วบอกเหตุ ไม่ยิงอะไร */}<input className={`${inp} !w-[183px]`} value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="พิมพ์ ชื่อ,รหัส" />
+              {['ค้นจากรายชื่อผู้ติดต่อ', 'เพิ่มผู้ติดต่อใหม่'].map((t, i) => <button key={t} type="button" onClick={() => alert(`${t} — ยังไม่มีในจอนี้ พิมพ์ชื่อลูกค้าในช่องได้เลย`)} title={`${t} — ยังไม่มีในจอนี้ พิมพ์ชื่อลูกค้าในช่องได้เลย`} aria-label={t}
+                className={`${i ? 'w-[67px] -ml-px' : 'w-[66px]'} h-[32px] mt-[4px] shrink-0 inline-flex justify-center pt-[17px] border border-[#cccccc] bg-white overflow-visible`}>{i ? <ไอคอนเอกสารบวก /> : <ไอคอนสมุดติดต่อ />}</button>)}</span></แถวZ>
           <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="รหัสลูกค้า" />
           <แถวZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="เบอร์โทรศัพท์ลูกค้า"><input className={inp} value={phone} onChange={(e) => setPhone(e.target.value)} /></แถวZ>
           <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="อีเมลลูกค้า" />
@@ -338,8 +339,8 @@ export default function NewSalePage() {
                     <td className="px-1"><input disabled title="ส่วนลดต่อหน่วย — ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้" aria-label="ส่วนลดต่อหน่วย (ยังส่งไม่ได้)" placeholder="จำนวนเงิน หรือ %" className="w-full h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 cursor-not-allowed" /></td>
                     <td className="px-1 !pt-[18px] text-right tabular-nums">{lineTotal === null ? (!l.qty.trim() && !l.price.trim() ? '0.00' : '—') : fmtMoney(lineTotal)}</td>{/* 19 ธ.ค. แบบ ZORT: แถวว่าง = 0.00 · กรอกไม่ครบ = — */}
                     <td className="pl-[9px] pr-0 !pt-[16px] text-left">
-                      <button type="button" disabled={lines.length <= 1} onClick={() => setLines((cur) => cur.filter((_, j) => j !== i))}
-                        className="text-[16px] text-[#4165ed] disabled:opacity-30" aria-label="ลบบรรทัด" title={lines.length <= 1 ? 'ต้องมีอย่างน้อย 1 บรรทัด' : 'ลบบรรทัด'}>✕</button>
+                      <button type="button" onClick={() => setLines((cur) => cur.length <= 1 ? [{ ...BLANK }] : cur.filter((_, j) => j !== i))}
+                        className="leading-none align-top relative top-[6px] left-[1px]" aria-label="ลบบรรทัด" title={lines.length <= 1 ? 'ล้างบรรทัดนี้ (ต้องมีอย่างน้อย 1 บรรทัด)' : 'ลบบรรทัด'}><กากบาทลบ /></button>{/* 1 ม.ค. c14 ส้ม e532ed32: ZORT ✕ ฟ้าเข้ม #337ab7 ไม่จาง แม้มีบรรทัดเดียว ⇒ บรรทัดเดียวกด = ล้างบรรทัด (สูตรเดียวกับใบเสนอราคา) */}
                     </td>
                   </tr>
                 )
@@ -365,11 +366,11 @@ export default function NewSalePage() {
               <span className="sm:text-right font-semibold leading-[22px]">ส่วนลด</span>
               <input className={`${inp} !h-[40px] text-right`} value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder="จำนวนเงิน หรือ %" title="ใส่เป็นบาท (เช่น 50) หรือ % ของยอดสินค้า (เช่น 10%) — % แปลงเป็นบาทก่อนส่ง" />
             </label>
-            <label className="grid grid-cols-1 sm:grid-cols-[1fr_246px] gap-x-[30px] items-start">
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_246px] gap-x-[30px] items-start">
               <span className="sm:text-right pt-0.5 relative -top-[3px]"><b>ค่าส่ง</b> <span className="text-[14px] text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span>
-                <span aria-disabled="true" className="flex items-center justify-end gap-1 mt-1 text-[14px] cursor-not-allowed" title="ภาษีมูลค่าเพิ่มของค่าส่ง — ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้"><input type="checkbox" disabled className="w-[13px] h-[13px]" />ภาษีมูลค่าเพิ่ม</span></span>
+                <label className="flex items-center justify-end gap-1 mt-1 text-[14px] cursor-pointer" title="ภาษีมูลค่าเพิ่มของค่าส่ง — ติ๊กได้แบบ ZORT แต่ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ (กดบันทึกจะเตือน)"><input type="checkbox" data-ยังไม่ส่ง="ภาษีมูลค่าเพิ่มของค่าส่ง" className="w-[13px] h-[13px]" />ภาษีมูลค่าเพิ่ม</label>{/* 1 ม.ค. c14 ส้ม e532ed32: ZORT checkbox ปกติ (ขอบ #767676) เราเดิม disabled จาง */}</span>
               <input className={`${inp} !h-[40px] text-right`} value={shipping} onChange={(e) => setShipping(e.target.value)} inputMode="decimal" placeholder="0.00" />
-            </label>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_246px] gap-x-[30px] mt-[18px] leading-[34px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
               {/* ใบเปล่าจริง (ไม่มีบรรทัด ไม่มีส่วนลด/ค่าส่ง) = ศูนย์แน่นอนทุกประเภทภาษี ⇒ 0.00 แบบ ZORT · นอกนั้นประเภทภาษีส่งไม่ได้ ⇒ — */}
               <span className="sm:text-right">มูลค่ารวมก่อนภาษี</span><span className="text-right pr-0">{ใบเปล่า ? '0.00' : '—'}</span>

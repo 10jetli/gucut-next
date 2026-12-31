@@ -52,7 +52,7 @@ export default function EditWarehouse() {
       <div className="mt-[29px] bg-white rounded-[6px] pl-[5px] pr-6 pt-[35px] pb-[24px] flex flex-wrap gap-x-[156px]">{/* 30 ธ.ค. c8 แถว 112 (z2812b/z112): คอลัมน์รูปโลโก้ ZORT หัว x1081 กรอบ x1049 เราเดิม x1092/x1060 ⇒ ช่องห่าง 167→156 */}{/* DOM ZORT 6 ธ.ค.: การ์ด y164 · ป้าย x235 16px · ช่อง x418 กว้าง 475 · แถวห่าง 60 · โลโก้ x1060 */}
         <div className="w-[658px] max-w-full">
           <แถว ป้าย="ประเภท">
-            <select disabled title={w ? 'ZORT ไม่ส่งประเภทคลังมาให้ (ไม่รู้ ไม่ใช่ว่าไม่มี) · ' + เหตุ : เหตุ} className={`${ช่อง} w-full appearance-auto`}><option>{w === undefined ? 'กำลังโหลด…' : ประเภท}</option></select>
+            <select title={w ? '⚠ ZORT ไม่ส่งประเภทคลังมาให้ (ไม่รู้ ไม่ใช่ว่าไม่มี — ไม่ใส่ ทั่วไป ให้เอง) · ' + เหตุ : เหตุ} aria-label="ประเภท (ไม่รู้ค่า)" className={`${ช่อง} w-full appearance-auto !border-[#adb5bd] !cursor-pointer`}><option>{w === undefined ? 'กำลังโหลด…' : ประเภท + ' ⚠'}</option></select>{/* 1 ม.ค. c14 ส้ม e532ed32 ภาพ s0000/z112: ZORT แสดง ทั่วไป แต่หน้านี้แก้คลังที่มีอยู่ ⇒ เป็นค่าของคลัง ไม่ใช่ค่าตั้งต้นฟอร์มเพิ่มใหม่ · ท่อไม่ส่ง ⇒ คง — + ⚠ (เหตุใน title) · กรอบปกติ #adb5bd แบบ ZORT (เดิม disabled จาง) */}
           </แถว>
           <แถว ป้าย="รหัสคลัง/สาขา"><input disabled readOnly value={w?.code ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></แถว>
           <แถว ป้าย="ชื่อคลัง/สาขา"><input disabled readOnly value={w?.name ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></แถว>
