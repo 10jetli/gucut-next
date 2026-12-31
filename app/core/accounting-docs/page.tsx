@@ -48,6 +48,7 @@ import ErrorBox, { isSkip, SKIP } from '@/components/ui/ErrorBox'
 import { PageHead, TableWrap, TH, TD, EmptyState, RowMenu, PageNav, SearchRow, Tabs, RowCheck, BulkBar, TH_CHECK, TD_CHECK, TH_KANIT, กว้างช่องติ๊ก } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
+import { กล่องว่างใต้ตาราง } from '@/components/zort/LedgerScreen'
 import ExportButton from '@/components/zort/ExportButton'
 
 interface DocRow {
@@ -574,6 +575,7 @@ export default function AccountingDocsPage() {
             /* 📐 คอลัมน์ ZORT: # · ☐ · ประเภท · รายการ · อ้างอิง · โดย · วันที่ (สเปก 30 พ.ย. 2569)
                รายการ = เลขที่เอกสาร · อ้างอิง = เลขที่อ้างอิง (ชนิดอ้างอิงพับหลัง ⓘ) · โดย = ท่อไม่ส่ง ⇒ "-"
                วันที่ = วันที่เอกสาร · "สร้างเมื่อ" ของเราไปอยู่ใน title ของช่องวันที่ · เมนู ⋮ ของเราคงไว้ท้ายแถว */
+            <>
             <table className="w-full min-w-[820px]">
               <thead className="bg-white border-b border-gray-200">
                 <tr>
@@ -592,24 +594,6 @@ export default function AccountingDocsPage() {
                 </tr>
               </thead>
               <tbody>
-                {แถวบนจอ.length === 0 && (
-                  <tr><td colSpan={8} className="px-3 pt-[38px] pb-[38px] text-center">
-                    {!loading && !ช่วงไม่ถูกกรอง ? (
-                      <>
-                        <svg aria-hidden data-zone="ภาพประกอบช่องว่าง (ลายภาพเป็นของ ZORT — ไม่ลอก · แบบเดียวกับไอคอนเมนูซ้าย) กรอบ 99×85 ตาม DOM" width="99" height="85" viewBox="0 0 96 80" className="mx-auto mb-[19px]"><path d="M6 14a6 6 0 0 1 6-6h22l8 8h42a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#f7c95c" /><path d="M6 26h84v42a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#fbd877" /></svg>
-                        <p className="font-['Kanit','Boon',sans-serif] text-[16px] text-[#3e3e3e]">ไม่มีเอกสารที่ถูกจัดเก็บ</p>
-                        <p className="text-[14px] leading-[14px] text-[#868e96] mt-[5px]">เลือกคำสั่ง “จัดเก็บ” เพื่อให้เอกสารของร้านค้าถูกบันทึกในระบบ</p>
-                        {/* ของเรา: เหตุที่ว่าง (ช่วงวัน/ชนิด) — ZORT ไม่มี ⇒ พับหลัง ⓘ */}
-                        <p className="zort-note text-[11.5px] text-gray-400 mt-2">
-                          {ขอช่วงวัน ? 'ไม่มีเอกสารในช่วงวันที่เลือก (กรองตามวันที่สร้าง) — เอกสารของร้านส่วนใหญ่เป็นปี 2565 (ขยายช่วงที่ ค้นหาขั้นสูง)' : 'ท่ออ่านได้แต่ไม่มีแถวในหน้านี้'}
-                          {type ? ' · ชนิดของ ZORT ครอบแค่ 63 ใบจาก 694 ลองแท็บ ทั้งหมด' : ''}
-                        </p>
-                      </>
-                    ) : (
-                      <p className="text-[12.5px] text-gray-500">{ช่วงไม่ถูกกรอง ? 'ยังกรองวันที่ไม่ได้ — ไม่แสดงแถว (ดูกล่องเหลืองข้างบน)' : 'กำลังอ่านเอกสาร…'}</p>
-                    )}
-                  </td></tr>
-                )}
                 {แถวบนจอ.map((r, i) => (
                   <tr key={String(r.id ?? i)} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
                     <td className={`${TD} text-gray-400`}>{ลำดับแรก + i + 1}</td>
@@ -643,6 +627,26 @@ export default function AccountingDocsPage() {
                 ))}
               </tbody>
             </table>
+            {/* c19 31 ธ.ค.: กล่องว่างอยู่ใต้ </table> แบบ ZORT (ในช่อง td ตัวปิดซ่อนรูปและกลบข้อความ ⇒ ตารางเตี้ยกว่า ZORT) */}
+            {แถวบนจอ.length === 0 && (
+              <กล่องว่างใต้ตาราง className="px-3 pt-[38px] pb-[38px]">
+                    {!loading && !ช่วงไม่ถูกกรอง ? (
+                      <>
+                        <svg aria-hidden data-zone="ภาพประกอบช่องว่าง (ลายภาพเป็นของ ZORT — ไม่ลอก · แบบเดียวกับไอคอนเมนูซ้าย) กรอบ 99×85 ตาม DOM" width="99" height="85" viewBox="0 0 96 80" className="mx-auto mb-[19px]"><path d="M6 14a6 6 0 0 1 6-6h22l8 8h42a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#f7c95c" /><path d="M6 26h84v42a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#fbd877" /></svg>
+                        <p className="font-['Kanit','Boon',sans-serif] text-[16px] text-[#3e3e3e]">ไม่มีเอกสารที่ถูกจัดเก็บ</p>
+                        <p className="text-[14px] leading-[14px] text-[#868e96] mt-[5px]">เลือกคำสั่ง “จัดเก็บ” เพื่อให้เอกสารของร้านค้าถูกบันทึกในระบบ</p>
+                        {/* ของเรา: เหตุที่ว่าง (ช่วงวัน/ชนิด) — ZORT ไม่มี ⇒ พับหลัง ⓘ */}
+                        <p className="zort-note text-[11.5px] text-gray-400 mt-2">
+                          {ขอช่วงวัน ? 'ไม่มีเอกสารในช่วงวันที่เลือก (กรองตามวันที่สร้าง) — เอกสารของร้านส่วนใหญ่เป็นปี 2565 (ขยายช่วงที่ ค้นหาขั้นสูง)' : 'ท่ออ่านได้แต่ไม่มีแถวในหน้านี้'}
+                          {type ? ' · ชนิดของ ZORT ครอบแค่ 63 ใบจาก 694 ลองแท็บ ทั้งหมด' : ''}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-[12.5px] text-gray-500">{ช่วงไม่ถูกกรอง ? 'ยังกรองวันที่ไม่ได้ — ไม่แสดงแถว (ดูกล่องเหลืองข้างบน)' : 'กำลังอ่านเอกสาร…'}</p>
+                    )}
+              </กล่องว่างใต้ตาราง>
+            )}
+            </>
             ) : (
             <table className="w-full min-w-[820px]">
               <thead className="bg-white border-b border-gray-200">

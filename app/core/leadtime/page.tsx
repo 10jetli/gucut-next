@@ -24,7 +24,7 @@ import { TH_NO, PageHead, TableWrap, TH, THR } from '@/components/zort'
 import { SOON } from '@/lib/zort-menu'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
-import { รูปโฟลเดอร์ว่าง } from '@/components/zort/LedgerScreen'
+import { กล่องว่างใต้ตาราง, รูปโฟลเดอร์ว่าง } from '@/components/zort/LedgerScreen'
 
 /* 🔴 **จอนี้เขียนว่า "ยังไม่ได้ต่อท่อ" ทั้งที่ทะเบียนบอกว่า "ทำไม่ได้จริง"** (เจอตอนกวาดจริง 14 ก.ย. 2569)
    ทะเบียนคีย์ `leadtime` มี impossible: ยิงตรวจแล้วไม่พบเส้น 404 ครบ (ยิงบน production 14 ก.ย. 2569)
@@ -69,6 +69,73 @@ const thai = (iso: string) => {
 
 export default function LeadTimeGroupPage() {
   const age = ageOf(CHECKED_AT)
+
+  const เนื้อว่าง = (
+    <>
+                  {เหมือนZORT ? <div><รูปโฟลเดอร์ว่าง /><p className="font-['Boon',sans-serif] text-[14px] text-[#868e96] mt-[21px]">ไม่มีข้อมูล</p></div> : <span className="text-[34px] block opacity-60">🗂️</span>}
+                  <div className={เหมือนZORT ? 'zort-note' : undefined}>
+                  <p className="text-[14px] text-gray-800 mt-2">
+                    {/* หลักฐาน+วันที่ยิงตรวจมาจากทะเบียน lib/zort-menu.ts และแสดงในกล่อง "หลักฐาน:" บนจอ (14 ก.ย. 2569) */}
+                    {REG?.impossible ? 'ZORT ไม่เปิดเส้นให้ทำเรื่องนี้ — ไม่ใช่ยังไม่ได้ทำ' : 'ยังไม่ได้ต่อท่อกับ ZORT'}
+                  </p>
+                  <p className="text-[12.5px] text-gray-500 mt-1 max-w-[560px] mx-auto leading-relaxed">
+                    จอนี้ใช้จัดกลุ่มสินค้าตามระยะเวลารอของ เพื่อให้ระบบคำนวณได้ว่าต้องสั่งซื้อเมื่อไหร่
+                    <br />
+                    {/* 🔴 ประโยคนี้คือหัวใจ — ตารางว่างที่ไม่บอกเหตุผล จะถูกอ่านว่า "ร้านไม่มีข้อมูลนี้" */}
+                    {/* หลักฐาน+วันที่ยิงตรวจมาจากทะเบียน lib/zort-menu.ts และแสดงในกล่อง "หลักฐาน:" บนจอ (14 ก.ย. 2569) */}
+                    {REG?.impossible
+                      ? <>ตารางว่างเพราะ<b>ZORT ไม่เปิดเส้นให้ดึงกลุ่ม Lead Time</b> — ไม่ใช่เพราะเรายังไม่ได้ทำ ·
+                        ตอนไปเปิดดูจอ ZORT ของจริง <b>ร้านก็ยังไม่ได้ตั้งกลุ่มไว้เหมือนกัน (0 รายการ)</b></>
+                      : <>ตารางว่างเพราะ<b>ยังไม่ได้ดึงข้อมูล</b> ไม่ใช่เพราะร้านไม่มีกลุ่ม ·
+                        ตอนไปเปิดดูจอ ZORT ของจริง <b>ร้านก็ยังไม่ได้ตั้งกลุ่มไว้เหมือนกัน (0 รายการ)</b></>}
+                  </p>
+                  <ZortLookFold tone="gray" สรุป="ⓘ หลักฐานว่าทำไมตารางว่าง และค่าที่ระบบสั่งของของเราใช้อยู่">
+                  {/* 🔴 **ของใหม่ 16 ก.ย. 2569 — จอ ZORT ตัวจริงเปิดไม่ขึ้นแล้ว**
+                      เปิดจาก href ที่เมนู ZORT ใช้เองเป๊ะ ๆ (`/LeadTimeGroup?`) ยิงซ้ำ 3 รอบ
+                      ⇒ ได้หน้าข้อผิดพลาดของ ZORT ("มีปัญหาบางประการ, กรุณาลองใหม่อีกครั้ง") ไม่มีตารางเลย
+                      ⇒ ประโยคข้างบนที่บอกว่า "ร้านยังไม่ได้ตั้งกลุ่ม (0 รายการ)" เป็นของที่เห็นเมื่อ 4 ก.ย. 2569
+                         **วันนี้ยืนยันซ้ำไม่ได้** และยังไม่รู้ว่าเพราะแพ็คเกจ หรือฝั่ง ZORT ขัดข้อง ⇒ ไม่เดา */}
+                  {CHECKED_AT < '2026-09-17' && (
+                  <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-3 py-2 mt-3 max-w-[560px] mx-auto leading-relaxed text-left">
+                    ⚠️ <b>16 ก.ย. 2569: จอ &ldquo;กลุ่ม Lead Time&rdquo; ของ ZORT เองเปิดไม่ขึ้น</b> —
+                    เปิดจากลิงก์ที่เมนู ZORT ใช้เอง ยิงซ้ำ 3 รอบ ได้หน้าข้อผิดพลาดของ ZORT ทุกรอบ (ไม่มีตาราง)
+                    {' '}⇒ ประโยคด้านบนที่ว่า &ldquo;ร้านยังไม่ได้ตั้งกลุ่ม 0 รายการ&rdquo; คือสิ่งที่เห็นเมื่อ 4 ก.ย. 2569 ·
+                    {' '}<b>วันนี้ยืนยันซ้ำไม่ได้</b> และ<b>ยังไม่รู้สาเหตุ</b> (แพ็คเกจ หรือ ZORT ขัดข้องฝั่งเขา) — ไม่เดาแทน ZORT
+                  </p>)}
+                  {/* หลักฐานต้องอยู่บนจอ ไม่ใช่แค่ในทะเบียน — คนอ่านต้องรู้ว่าใครตรวจ เมื่อไหร่ ลองชื่อไหน */}
+                  {REG?.impossible && (
+                    <p className="text-[12.5px] text-red-900 bg-red-50 border border-red-200 rounded-md px-3 py-2 mt-3 max-w-[560px] mx-auto leading-relaxed text-left">
+                      <b>หลักฐาน:</b> {REG.impossible}
+                    </p>
+                  )}
+
+                  {/* 🔵 ของที่ ZORT ไม่มี แต่คนเปิดจอนี้กำลังหาคำตอบอยู่:
+                      "แล้วตอนนี้ร้านใช้ค่าอะไรคำนวณ" — ตารางว่างอย่างเดียวตอบไม่ได้ */}
+                  <div className="text-[12.5px] text-gray-700 bg-[#edf6fe] border border-[#cfe3f7] rounded-md px-4 py-3 mt-4 max-w-[560px] mx-auto text-left leading-relaxed">
+                    <b>ระบบสั่งของอัตโนมัติของเราใช้ค่าอะไรอยู่ตอนนี้</b>
+                    <span className="ml-1 text-[10px] text-blue-600">+เรา</span>
+                    <br />
+                    · Lead Time <b>{OUR_LEAD_DAYS} วัน</b> — เจ้าของร้านยืนยันเองว่ารอของจากโรงงาน 45 วัน
+                    <br />
+                    · อยากมีของพอขาย <b>{OUR_COVER_DAYS} วัน</b>
+                    <br />
+                    <span className="text-gray-500">
+                      ⚠️ เป็น<b>ค่าเดียวใช้ทั้งร้าน</b> ยังไม่ได้แยกเป็นกลุ่มแบบ ZORT ·
+                      ตั้งไว้ในโค้ดที่ <code>lib/reorder.ts</code> ยังแก้จากหน้าจอไม่ได้
+                    </span>
+                  </div>
+
+                  </ZortLookFold>
+                  </div>
+                  {/* ตาข่ายที่ประกาศวันหมดอายุของตัวเอง — กฎ nets-expire-silently */}
+                  {age != null && age > STALE_DAYS && (
+                    <p className="text-[12.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 mt-3 max-w-[560px] mx-auto leading-relaxed">
+                      ⚠️ ข้อมูลที่คัดมาด้วยมือเมื่อ <b>{age} วันที่แล้ว</b> — เก่าเกินจะเชื่อแล้ว
+                      ไปเปิดจอ ZORT ดูอีกครั้งแล้วแก้ <code>CHECKED_AT</code> ในไฟล์นี้
+                    </p>
+                  )}
+    </>
+  )
 
   return (
     <div className="p-4 md:p-6">
@@ -126,75 +193,10 @@ export default function LeadTimeGroupPage() {
               {เหมือนZORT && <th aria-hidden style={{ width: 27 }} />}
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td colSpan={เหมือนZORT ? 9 : 7} className={เหมือนZORT ? "pt-[37px] pb-[31px] text-center" : "py-14 text-center"}>
-                {เหมือนZORT ? <div><รูปโฟลเดอร์ว่าง /><p className="font-['Boon',sans-serif] text-[14px] text-[#868e96] mt-[21px]">ไม่มีข้อมูล</p></div> : <span className="text-[34px] block opacity-60">🗂️</span>}
-                <div className={เหมือนZORT ? 'zort-note' : undefined}>
-                <p className="text-[14px] text-gray-800 mt-2">
-                  {/* หลักฐาน+วันที่ยิงตรวจมาจากทะเบียน lib/zort-menu.ts และแสดงในกล่อง "หลักฐาน:" บนจอ (14 ก.ย. 2569) */}
-                  {REG?.impossible ? 'ZORT ไม่เปิดเส้นให้ทำเรื่องนี้ — ไม่ใช่ยังไม่ได้ทำ' : 'ยังไม่ได้ต่อท่อกับ ZORT'}
-                </p>
-                <p className="text-[12.5px] text-gray-500 mt-1 max-w-[560px] mx-auto leading-relaxed">
-                  จอนี้ใช้จัดกลุ่มสินค้าตามระยะเวลารอของ เพื่อให้ระบบคำนวณได้ว่าต้องสั่งซื้อเมื่อไหร่
-                  <br />
-                  {/* 🔴 ประโยคนี้คือหัวใจ — ตารางว่างที่ไม่บอกเหตุผล จะถูกอ่านว่า "ร้านไม่มีข้อมูลนี้" */}
-                  {/* หลักฐาน+วันที่ยิงตรวจมาจากทะเบียน lib/zort-menu.ts และแสดงในกล่อง "หลักฐาน:" บนจอ (14 ก.ย. 2569) */}
-                  {REG?.impossible
-                    ? <>ตารางว่างเพราะ<b>ZORT ไม่เปิดเส้นให้ดึงกลุ่ม Lead Time</b> — ไม่ใช่เพราะเรายังไม่ได้ทำ ·
-                      ตอนไปเปิดดูจอ ZORT ของจริง <b>ร้านก็ยังไม่ได้ตั้งกลุ่มไว้เหมือนกัน (0 รายการ)</b></>
-                    : <>ตารางว่างเพราะ<b>ยังไม่ได้ดึงข้อมูล</b> ไม่ใช่เพราะร้านไม่มีกลุ่ม ·
-                      ตอนไปเปิดดูจอ ZORT ของจริง <b>ร้านก็ยังไม่ได้ตั้งกลุ่มไว้เหมือนกัน (0 รายการ)</b></>}
-                </p>
-                <ZortLookFold tone="gray" สรุป="ⓘ หลักฐานว่าทำไมตารางว่าง และค่าที่ระบบสั่งของของเราใช้อยู่">
-                {/* 🔴 **ของใหม่ 16 ก.ย. 2569 — จอ ZORT ตัวจริงเปิดไม่ขึ้นแล้ว**
-                    เปิดจาก href ที่เมนู ZORT ใช้เองเป๊ะ ๆ (`/LeadTimeGroup?`) ยิงซ้ำ 3 รอบ
-                    ⇒ ได้หน้าข้อผิดพลาดของ ZORT ("มีปัญหาบางประการ, กรุณาลองใหม่อีกครั้ง") ไม่มีตารางเลย
-                    ⇒ ประโยคข้างบนที่บอกว่า "ร้านยังไม่ได้ตั้งกลุ่ม (0 รายการ)" เป็นของที่เห็นเมื่อ 4 ก.ย. 2569
-                       **วันนี้ยืนยันซ้ำไม่ได้** และยังไม่รู้ว่าเพราะแพ็คเกจ หรือฝั่ง ZORT ขัดข้อง ⇒ ไม่เดา */}
-                {CHECKED_AT < '2026-09-17' && (
-                <p className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-3 py-2 mt-3 max-w-[560px] mx-auto leading-relaxed text-left">
-                  ⚠️ <b>16 ก.ย. 2569: จอ &ldquo;กลุ่ม Lead Time&rdquo; ของ ZORT เองเปิดไม่ขึ้น</b> —
-                  เปิดจากลิงก์ที่เมนู ZORT ใช้เอง ยิงซ้ำ 3 รอบ ได้หน้าข้อผิดพลาดของ ZORT ทุกรอบ (ไม่มีตาราง)
-                  {' '}⇒ ประโยคด้านบนที่ว่า &ldquo;ร้านยังไม่ได้ตั้งกลุ่ม 0 รายการ&rdquo; คือสิ่งที่เห็นเมื่อ 4 ก.ย. 2569 ·
-                  {' '}<b>วันนี้ยืนยันซ้ำไม่ได้</b> และ<b>ยังไม่รู้สาเหตุ</b> (แพ็คเกจ หรือ ZORT ขัดข้องฝั่งเขา) — ไม่เดาแทน ZORT
-                </p>)}
-                {/* หลักฐานต้องอยู่บนจอ ไม่ใช่แค่ในทะเบียน — คนอ่านต้องรู้ว่าใครตรวจ เมื่อไหร่ ลองชื่อไหน */}
-                {REG?.impossible && (
-                  <p className="text-[12.5px] text-red-900 bg-red-50 border border-red-200 rounded-md px-3 py-2 mt-3 max-w-[560px] mx-auto leading-relaxed text-left">
-                    <b>หลักฐาน:</b> {REG.impossible}
-                  </p>
-                )}
-
-                {/* 🔵 ของที่ ZORT ไม่มี แต่คนเปิดจอนี้กำลังหาคำตอบอยู่:
-                    "แล้วตอนนี้ร้านใช้ค่าอะไรคำนวณ" — ตารางว่างอย่างเดียวตอบไม่ได้ */}
-                <div className="text-[12.5px] text-gray-700 bg-[#edf6fe] border border-[#cfe3f7] rounded-md px-4 py-3 mt-4 max-w-[560px] mx-auto text-left leading-relaxed">
-                  <b>ระบบสั่งของอัตโนมัติของเราใช้ค่าอะไรอยู่ตอนนี้</b>
-                  <span className="ml-1 text-[10px] text-blue-600">+เรา</span>
-                  <br />
-                  · Lead Time <b>{OUR_LEAD_DAYS} วัน</b> — เจ้าของร้านยืนยันเองว่ารอของจากโรงงาน 45 วัน
-                  <br />
-                  · อยากมีของพอขาย <b>{OUR_COVER_DAYS} วัน</b>
-                  <br />
-                  <span className="text-gray-500">
-                    ⚠️ เป็น<b>ค่าเดียวใช้ทั้งร้าน</b> ยังไม่ได้แยกเป็นกลุ่มแบบ ZORT ·
-                    ตั้งไว้ในโค้ดที่ <code>lib/reorder.ts</code> ยังแก้จากหน้าจอไม่ได้
-                  </span>
-                </div>
-
-                </ZortLookFold>
-                </div>
-                {/* ตาข่ายที่ประกาศวันหมดอายุของตัวเอง — กฎ nets-expire-silently */}
-                {age != null && age > STALE_DAYS && (
-                  <p className="text-[12.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 mt-3 max-w-[560px] mx-auto leading-relaxed">
-                    ⚠️ ข้อมูลที่คัดมาด้วยมือเมื่อ <b>{age} วันที่แล้ว</b> — เก่าเกินจะเชื่อแล้ว
-                    ไปเปิดจอ ZORT ดูอีกครั้งแล้วแก้ <code>CHECKED_AT</code> ในไฟล์นี้
-                  </p>
-                )}
-              </td>
-            </tr>
-          </tbody>
+          {/* c19 31 ธ.ค.: โหมด ZORT วางกล่องว่างใต้ </table> แบบ ZORT (ในช่อง td ตัวปิดซ่อนรูปและกลบข้อความ ⇒ ตารางเตี้ยกว่า ZORT) */}
+          {!เหมือนZORT && <tbody><tr><td colSpan={7} className="py-14 text-center">{เนื้อว่าง}</td></tr></tbody>}
         </table>
+        {เหมือนZORT && <กล่องว่างใต้ตาราง className="pt-[37px] pb-[31px]">{เนื้อว่าง}</กล่องว่างใต้ตาราง>}
       </TableWrap>
 
       {/* มุมขวาล่างของตาราง ZORT เขียน "จำนวน 0 รายการ" ซ้ำอีกครั้ง

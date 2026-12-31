@@ -21,7 +21,7 @@
 // ⚠️ **เวลาที่เขียนเป็นเวลาไทย** — ตารางเวลาเก็บเป็น UTC ต้องบวก 7 เสมอ
 //    เขียน UTC ดิบบนจอ = คนอ่านคิดว่างานวิ่งตอนบ่าย ทั้งที่วิ่งตอนตีสาม
 import { TableWrap } from '@/components/zort'
-import { รูปโฟลเดอร์ว่าง } from '@/components/zort/LedgerScreen'
+import { กล่องว่างใต้ตาราง, รูปโฟลเดอร์ว่าง } from '@/components/zort/LedgerScreen'
 import Link from 'next/link'
 import CronFromPipe from '@/components/zort/CronFromPipe'
 /* 🔑 นับรอบต่อวันจากช่อง `cron` ที่มีอยู่แล้ว — **ห้ามพิมพ์เลขนี้ลงตาราง**
@@ -387,13 +387,14 @@ export default function SettingsJobsPage() {
                 {([['ประเภทรายงาน', 223], ['ข้อมูลรายงาน', 203], ['ช่วงข้อมูล', 157], ['ครั้งล่าสุด', 156], ['รอบส่ง', 122], ['รอบถัดไป', 153], ['สถานะ', 70]] as const).map(([h, w]) => <th key={h} className={TH_ZORT} style={{ width: w }}>{h}</th>)}
                 <th className={TH_ZORT} style={{ width: 30 }} /><th className={TH_ZORT} style={{ width: 30 }} />
               </tr></thead>
-              <tbody>
-                <tr><td colSpan={10} className="pt-[38px] pb-[30px] text-center !bg-white" title="ZORT ของร้านตั้งรายงานไว้ไม่มีรายการ (ตรวจจากจอจริง 7 ก.ย. และ 29 พ.ย. 2569)">
+              {/* c19 31 ธ.ค.: กล่องว่างอยู่ใต้ </table> แบบ ZORT (ในช่อง td ตัวปิดซ่อนรูป ⇒ ตารางเตี้ยกว่า ZORT) */}
+            </table>
+            <กล่องว่างใต้ตาราง className="pt-[38px] pb-[30px]">
+              <div title="ZORT ของร้านตั้งรายงานไว้ไม่มีรายการ (ตรวจจากจอจริง 7 ก.ย. และ 29 พ.ย. 2569)">
                   <รูปโฟลเดอร์ว่าง />
                   <p className="text-[14px] text-[#868e96] mt-[21px]">ไม่มีข้อมูล</p>{/* c11 30 ธ.ค. z2812c/z60: ข้อความ ZORT y355 (เรา 359) · ขอบล่างตาราง 403 (เรา 402) · ท้ายหน้า ZORT 535 (เรา 531) ⇒ mt 25→21 pb 25→30 mb 21→24 */}
-                </td></tr>
-              </tbody>
-            </table>
+              </div>
+            </กล่องว่างใต้ตาราง>
           </TableWrap>
           </div>
           {/* 📏 แถบเลขหน้าแบบ ZORT: ห่างตาราง 20 · ตัว 14 บาง #868e96 · ท้ายหน้าห่าง 80 (จอไม่มี Export) */}

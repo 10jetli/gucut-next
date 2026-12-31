@@ -27,6 +27,7 @@ import { เหมือนZORT } from '@/lib/โหมดเหมือนzort
 import { skuScopeNote } from '@/lib/sku-scope'
 import ChannelGapsCard from '@/components/zort/ChannelGapsCard'
 import ZortLookFold from '@/components/zort/ZortLookFold'
+import { กล่องว่างใต้ตาราง, รูปโฟลเดอร์ว่าง } from '@/components/zort/LedgerScreen'
 
 interface Row {
   sku: string; name: string; qty?: number; available?: number
@@ -523,7 +524,7 @@ export default function MarketplaceProductsPage() {
                 </tr>
               </thead>
               <tbody>
-                {แถวบนจอ.length === 0 && (
+                {แถวบนจอ.length === 0 && !(เหมือนZORT && รอเลือกร้าน) && (
                   <EmptyState รูปZORT={รอเลือกร้าน} cols={6} icon="🛍"
                     /* แท็บช่องทางที่ถามไม่สำเร็จ ⇒ ตารางว่างแปลว่า "ไม่รู้" ไม่ใช่ "ไม่มี" (โหมดเหมือน ZORT เปิดที่แท็บ Shopee ตั้งแต่แรก) */
                     title={รอเลือกร้าน ? 'ไม่มีข้อมูล' : เหตุไม่รู้(tab) ? `ยังไม่รู้ — ${เหตุไม่รู้(tab)}` : 'ไม่พบสินค้าในเงื่อนไขนี้'}
@@ -562,6 +563,14 @@ export default function MarketplaceProductsPage() {
                 ))}
               </tbody>
             </table>
+            {/* c19 31 ธ.ค. 2569 แถว 44: ตารางว่าง (รอเลือกร้าน) แบบ ZORT วางใต้ตาราง ไม่ใช่แถวใน tbody — ภาพ s2200 ฝั่ง ZORT รูปเป็นกล่องเทา 98×84 y391 + "ไม่มีข้อมูล" y~504
+                 · รูปเป็นรูปวาดของเราเอง (รูปโฟลเดอร์ว่าง 98×85 · ไม่ใช้ไฟล์ของ ZORT) · ข้อความ mt 22 (รูปสูงกว่ากรอบเดิม 1px) */}
+            {แถวบนจอ.length === 0 && เหมือนZORT && รอเลือกร้าน && (
+              <กล่องว่างใต้ตาราง className="pt-[37px] pb-[32px]">
+                <รูปโฟลเดอร์ว่าง />
+                <span className="block mt-[22px] font-['Boon',sans-serif] text-[14px] leading-[18px] text-[#868e96]">ไม่มีข้อมูล</span>
+              </กล่องว่างใต้ตาราง>
+            )}
 
             {!เหมือนZORT && (
             <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white">

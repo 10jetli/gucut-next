@@ -26,7 +26,7 @@
 import { HEAD_BTN, HEAD_BTN_GHOST } from '@/components/zort/headBtn'
 import EmptyExportButton from '@/components/zort/EmptyExportButton'
 import ExportButton from '@/components/zort/ExportButton'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import NoImportButton from '@/components/zort/NoImportButton'
 import ZortPreviewModal, { type ช่องป๊อปอัป } from '@/components/zort/ZortPreviewModal'
@@ -532,6 +532,80 @@ export default function LedgerScreen({
                 )}
     </>
   )
+  /* ตารางว่าง: เนื้อในชุดเดียว ใช้ทั้งแบบแถวใน tbody (โหมดปกติ/แถวเตี้ย) และแบบกล่องใต้ตาราง (โหมด ZORT) */
+  const ว่างนอกตาราง = เหมือนZORT && !แถวเตี้ย
+  /* c19 31 ธ.ค.: หัวรองแบบ ZORT "จำนวน N รายการ" (ภาพ s2200 แถว 38/39/40/69/75) — ขึ้นต้นด้วยคำของ ZORT แล้วตามด้วยวันที่ที่เห็นเลขนั้น
+     (วันที่ยังเห็นบนจอเสมอ ตาม CEO 12:03 ห้ามซ่อนวันที่ · เลขเป็นภาพจอ ณ วันนั้น ไม่ใช่ค่าสด) · โหนดข้อความเดียว "จำนวน 0 รายการ"
+     · กรอบแคบ (เซลเพจ "0 items") คงแบบเดิม */
+  const คำจำนวนZORT = เหมือนZORT && !กรอบแคบ && sumสั้นZORT && /^[\d,]+ รายการ/.test(sumสั้นZORT) ? `จำนวน ${sumสั้นZORT}` : null
+  const เนื้อว่าง = (
+    <>
+                {!แถวเตี้ย && (เหมือนZORT ? <รูปโฟลเดอร์ว่าง /> : <span className="text-[34px] block opacity-60">🗂️</span>)}
+                {เหมือนZORT && ว่างZORT && !zLoading && ((!zUnknown && !zErr) || (sumสั้นZORT && sumSeenAt)) ? (
+                  /* 📏 วัด DOM ZORT /Fin/Transferlist 30 พ.ย.: ลิงก์ y410 สูง 23 · คำอธิบาย 14px y438 */
+                  <div className={`${แถวเตี้ย ? (ว่างZORT[0] === 'ไม่มีข้อมูล' ? 'pt-[15px] pb-[8px]' : '') : 'mt-[18px]'} font-['Boon',sans-serif]`}>{/* 📏 แถวเตี้ย 'ไม่มีข้อมูล': ZORT ข้อความ y325 · แถบเลขหน้า y404 (ของเรา 321/381)
+                      28 ธ.ค. t1 ภาพ z2812c/z69: ข้อความ y325–341 กว้าง 56 สีเข้ม #3e3e3e (ของเรา y315–329 กว้าง 48 สีเทา) ⇒ Boon 16 สีเข้ม เลื่อนลง 11 ความสูงแถวเท่าเดิม */}
+                    {/* 'ไม่มีข้อมูล' เฉย ๆ ของ ZORT = ตัวเทา Boon 14 (/Contact/CommissionList 1 ธ.ค.) · ลิงก์ชวนสร้างคงฟ้า Kanit 16 */}
+                    <p className={ว่างZORT[0] === 'ไม่มีข้อมูล' ? 'text-[16px] leading-[20px] text-[#3e3e3e]' : "font-['Kanit',sans-serif] text-[16px] leading-[23px] text-[#337ab7]"}>{ว่างZORT[0]}</p>
+                    <p className="text-[14px] leading-[20px] text-[#868e96] mt-[5px]">{ว่างZORT[1]}</p>
+                    {!แถวเตี้ย && <p className="zort-note text-[11px] text-gray-300 mt-2">{zortAnswered ? 'ZORT ตอบแล้วว่าไม่มีรายการ' : 'อ่านจาก ZORT ตรง ๆ ไม่ได้ — ดูหลักฐานข้างล่าง'}</p>}{/* แถวเตี้ย: โน้ตนี้ย้ายไปใต้ตาราง */}
+                  </div>
+                ) : (
+                <p title={เหมือนZORT && zortAnswered && !zLoading && !zUnknown ? 'ZORT ตอบแล้วว่าไม่มีรายการ (ถามสำเร็จ ไม่ใช่ดึงไม่ได้)' : undefined}
+                  className={แถวเตี้ย ? 'text-[14px] text-gray-800' : เหมือนZORT ? "font-['Boon',sans-serif] text-[14px] text-[#868e96] mt-[25px]" : 'text-[14px] text-gray-800 mt-2'}>
+                  {/* หลักฐาน+วันที่ยิงตรวจของคีย์นี้อยู่ในกล่อง "หลักฐาน:" ข้างบน (ทะเบียน 14 ก.ย. 2569) */}
+                  {zLoading ? 'กำลังถาม ZORT…'
+                    /* 🔴 resCode 500 = **ขัดข้องฝั่ง ZORT เอง** (ฝั่งท่อยิงตรวจ 23:00 14 ก.ย. 2569
+                       ใส่ช่วงวันสองช่วงและใส่คำค้นก็ได้ 500 เหมือนกันหมด ⇒ ไม่ใช่พารามิเตอร์เราผิด)
+                       ⚠️ ห้ามเขียนสาเหตุเกินนี้ — ยังไม่รู้ว่าพังเพราะร้านไม่มีรายการ หรือพังทุกร้าน */
+                    : zUnknown && zCode === '500' ? 'ZORT ขัดข้องฝั่งเขา (ข้อผิดพลาดภายในของ ZORT) — ยังไม่รู้ว่ามีรายการโอนเงินไหม'
+                      : zUnknown ? 'ถาม ZORT ไม่สำเร็จ — ยังไม่รู้ว่ามีกี่รายการ'
+                        /* 📐 โหมดเหมือน ZORT: คำว่างของ ZORT คือ "ไม่มีข้อมูล" · คำของเรา (ZORT ตอบแล้ว ไม่ใช่ดึงไม่ได้) อยู่ใน title ของย่อหน้า */
+                        : zortAnswered ? (เหมือนZORT
+                          /* คำของเราต้องเห็นได้โดยไม่ต้อง hover (CEO 21 ต.ค. 2569: มือถือ/แท็บเล็ตหน้าร้านไม่มี hover) */
+                          ? <>ไม่มีข้อมูล<span className="zort-note text-[12px] text-gray-400 mt-0.5">ZORT ตอบแล้วว่าไม่มีรายการ (ถามสำเร็จ ไม่ใช่ดึงไม่ได้)</span></>
+                          : 'ZORT ตอบแล้วว่าไม่มีรายการ')
+                          /* 🗓️ **วันที่ยิงตรวจของคำนี้อยู่รายคีย์ในทะเบียน `lib/zort-menu.ts` ช่อง impossible**
+                             (นับเมื่อ 16 ก.ย. 2569: 22 คีย์ · วันที่ยิงตรวจ 14 ก.ย. 2569 จำนวน 16 คีย์ · 15 ก.ย. 2569 จำนวน 2 คีย์)
+                             จอนี้เป็นตัวแสดงร่วมของหลายเมนู ⇒ ห้ามฝังวันที่ตายตัวในข้อความ
+                             แต่กล่องหลักฐานใต้บรรทัดนี้พิมพ์ข้อความจากทะเบียนพร้อมวันที่ให้เห็นทุกครั้ง */
+                          : cantRead ? (เหมือนZORT && sumสั้นZORT && กรอบแคบ ? <span className="zort-note-inline">ZORT ไม่เปิดเส้นให้ทำเรื่องนี้ — ไม่ใช่ยังไม่ได้ทำ (วันที่ยิงตรวจอยู่ในกล่องหลักฐานข้างล่าง)</span> : 'ZORT ไม่เปิดเส้นให้ทำเรื่องนี้ — ไม่ใช่ยังไม่ได้ทำ (วันที่ยิงตรวจอยู่ในกล่องหลักฐานข้างล่าง)')
+                            : impossible ? 'ยังไม่ได้ต่อท่อกับ ZORT (และสร้าง/แก้ผ่าน ZORT ไม่ได้ — ดูหลักฐานข้างล่าง)'
+                              : 'ยังไม่ได้ต่อท่อกับ ZORT'}
+                </p>
+                )}
+                {!เหมือนZORT && โน้ตว่าง}
+                {/* ✅ ถ้ามีหลักฐานว่าว่างจริง ให้พูดให้ต่างจาก "ยังไม่ได้ดึง" อย่างชัดเจน
+                    — และชี้ไปที่ของที่เก็บไว้ ไม่งั้นคนหาไม่เจอว่ามีคนตรวจให้แล้ว
+                    🔴 **แต่ซ่อนตอนถาม ZORT ไม่สำเร็จ** — หัวกล่องเพิ่งบอกว่า "ยังไม่รู้ว่ามีกี่รายการ"
+                       แล้วมีป้ายเขียว "ตรวจแล้วว่างจริง" ต่อท้าย = พูดสองอย่างขัดกันในกล่องเดียว
+                       และป้ายนี้เป็นของที่คัดด้วยมือเมื่อ 6 ก.ย. ไม่ใช่คำตอบของรอบนี้ */}
+                {emptyProof && !zUnknown && !zErr && (
+                  <ZortLookFold tone="gray" สรุป="ⓘ ตรวจแล้วว่าว่างจริง">
+                  <p className="text-[12.5px] text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-md px-3 py-2 mt-3 max-w-[520px] mx-auto leading-relaxed">
+                    ✅ <b>ตรวจแล้วว่างจริง</b> — {emptyProof}
+                    <br />
+                    <span className="text-emerald-800">ต่างจาก &ldquo;0 รายการ&rdquo; ที่อ่านมาด้วยช่วงวันเริ่มต้นของ ZORT ซึ่งแคบมาก</span>
+                    {' · '}
+                    <Link href="/core/zort-archive" className="underline">ดูของที่คัดเก็บไว้</Link>
+                  </p>
+                  </ZortLookFold>
+                )}
+
+                {/* 🔴 **ตาข่ายที่ประกาศวันหมดอายุของตัวเอง** — กฎ nets-expire-silently
+                    ตัวเลขที่คัดมาด้วยมือจะเก่าลงทุกวันโดยไม่มีอะไรฟ้อง
+                    ⇒ ให้จอบอกเองว่ามันเก่าเกินจะอ้างอิงแล้ว ดีกว่ารอให้มีคนสังเกต
+                    🔴 **เฉพาะจอที่ยังไม่ต่อท่อ** — จอที่ต่อแล้วไม่มี "ตัวเลขที่คัดมาด้วยมือ" ให้เก่า
+                       ถ้าไม่กั้น อีก 34 วันจอที่ต่อท่อแล้วจะสั่งให้คนไปแก้ CHECKED_AT เปล่า ๆ */}
+                {!zortList && age != null && age > STALE_DAYS && (
+                  <p className="text-[12.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 mt-3 max-w-[520px] mx-auto leading-relaxed">
+                    ⚠️ ตัวเลขข้างบนคัดมาด้วยมือเมื่อ <b>{age} วันที่แล้ว</b> —
+                    เก่าเกินจะเชื่อแล้ว <b>ไปเปิดจอ ZORT ดูอีกครั้ง</b> แล้วแก้ค่า
+                    <code className="mx-1">{sumSeenAt ? 'sumSeenAt' : 'CHECKED_AT'}</code> ใน <code>{sumSeenAt ? 'หน้าของจอนี้' : 'LedgerScreen.tsx'}</code>
+                  </p>
+                )}
+    </>
+  )
   return (
     <div className={กรอบแคบ
       /* 📏 กรอบแคบ: ZORT กว้างเนื้อหา 906 ไม่รวมช่องใน (ภาพ 1600: 359→1491 = 1132 = 906×1.25) · ของเรามี p-6 ข้างละ 24 ⇒ กรอบ 954 ให้เนื้อหาได้ 906 */
@@ -559,7 +633,9 @@ export default function LedgerScreen({
             ? <span data-zone="บรรทัดวันที่ของตัวเลขจากภาพ ZORT (ต่างโดยตั้งใจ — ห้ามซ่อนวันที่)" className={กรอบแคบ ? "font-['Boon',sans-serif] text-[16px] text-[#161616]" : undefined}>{หัวรองจำนวนZORT
                 /* 1 ม.ค. c7 แถว 69 (ตาส้ม s2340): ขึ้นต้นคำของ ZORT "จำนวน N รายการ" เป็นโหนดเดียว · วันที่ยังเห็นบนจอ (CEO 12:03 ห้ามซ่อนวันที่) */
                 ? <>{`จำนวน ${sumสั้นZORT}`}<span className="text-[13px] text-gray-400 ml-[6px]">(จอ ZORT {thaiDate(sumSeenAt ?? CHECKED_AT)})</span></>
-                : <>ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)}: {sumสั้นZORT}</>}{ลิงก์หัวจอ && (Array.isArray(ลิงก์หัวจอ) ? ลิงก์หัวจอ : [ลิงก์หัวจอ]).map((l) => <span key={l.href}>{' | '}<Link href={l.href} className="text-[#337ab7] hover:underline">{l.label}</Link></span>)}{' '}
+                : คำจำนวนZORT /* c19 31 ธ.ค. จอตารางว่างอื่น: "จำนวน N รายการ" โหนดเดียว + วันที่ยังเห็น */
+                  ? <>{คำจำนวนZORT}<span className="text-[14px] text-[#868e96]">{` · ที่ ZORT เมื่อ ${thaiDate(sumSeenAt ?? CHECKED_AT)}`}</span></>
+                  : <>ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)}: {sumสั้นZORT}</>}{ลิงก์หัวจอ && (Array.isArray(ลิงก์หัวจอ) ? ลิงก์หัวจอ : [ลิงก์หัวจอ]).map((l) => <span key={l.href}>{' | '}<Link href={l.href} className="text-[#337ab7] hover:underline">{l.label}</Link></span>)}{' '}
                 <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title={`ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้${sumLabel ? ` — ${sumLabel}` : ''} · เลขนี้คือภาพจอ ณ วันนั้น ไม่ใช่ค่าสด`}>ⓘ</span></span>
             : <span>ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้{sumLabel ? <> — ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)} {sumLabel}</> : null}</span>)
           : !zortList
@@ -575,7 +651,7 @@ export default function LedgerScreen({
                 ? (เหมือนZORT && sumสั้นZORT && sumSeenAt
                   /* CEO ตัดสิน 30 พ.ย. 2569 01:43: เลขที่ **อ่านจากจอ ZORT จริงในวันที่กำกับ** (มีภาพจอเป็นหลักฐาน)
                      ขึ้นหัวจอพร้อมวันที่ได้ · "ถามสดไม่สำเร็จ" ย้ายไปหลัง ⓘ · ⚠️ sumSeenAt ห้ามเลื่อนตามวันปัจจุบัน */
-                  ? <span data-zone="บรรทัดวันที่ของตัวเลขจากภาพ ZORT (ต่างโดยตั้งใจ — ห้ามซ่อนวันที่)" className={กรอบแคบ ? "font-['Boon',sans-serif] text-[16px] text-[#161616]" : undefined}>ที่ ZORT เมื่อ {thaiDate(sumSeenAt)}: {sumสั้นZORT}{' '}
+                  ? <span data-zone="บรรทัดวันที่ของตัวเลขจากภาพ ZORT (ต่างโดยตั้งใจ — ห้ามซ่อนวันที่)" className={กรอบแคบ ? "font-['Boon',sans-serif] text-[16px] text-[#161616]" : undefined}>{คำจำนวนZORT ? <>{คำจำนวนZORT}<span className="text-[14px] text-[#868e96]">{` · ที่ ZORT เมื่อ ${thaiDate(sumSeenAt)}`}</span></> : <>ที่ ZORT เมื่อ {thaiDate(sumSeenAt)}: {sumสั้นZORT}</>}{' '}
                       <span className="zort-note-inline text-amber-800 text-[13px]">(ถาม ZORT สดรอบนี้ไม่สำเร็จ — ยังไม่รู้ค่าปัจจุบัน)</span></span>
                   : <span className="text-amber-800">
                     ถาม ZORT ไม่สำเร็จรอบนี้ — <b>ยังไม่รู้ว่ามีกี่รายการ</b> (ไม่ใช่ 0)
@@ -811,7 +887,7 @@ export default function LedgerScreen({
                 — แถวที่เห็นยังไม่ใช่ทั้งหมด
               </td></tr>
             )}
-            {!(zortAnswered && rows!.length > 0) && (
+            {!(zortAnswered && rows!.length > 0) && !ว่างนอกตาราง && (
             /* กรอบแคบ: TableWrap บังคับแถว 41.3 — แถวว่างของจอเซลเพจ ZORT สูง 28 (ภาพ 29 พ.ย.) */
             <tr className={กรอบแคบ ? '!h-[28px]' : undefined}>
               {/* 📐 ตารางว่าง: จอ ZORT ส่วนใหญ่เป็น **กล่องสูงมีรูปโฟลเดอร์กลางจอ** (ภาพ /Sell/list?sttype=1 · /Marketplace/List 19 ต.ค. 2569)
@@ -822,75 +898,26 @@ export default function LedgerScreen({
               {/* 📏 โหมดเหมือน ZORT (DOM /Product/Variantlist 20 ต.ค. 2569): กล่องว่างช่องใน 30 บนล่าง · รูปโฟลเดอร์ ~98×85 ห่างหัวตาราง 38
                    · ข้อความ Boon 14 #868e96 ใต้รูป ~25 — รูปวาดเองเป็น SVG (ไม่ใช้ภาพของ ZORT) · ข้อความสถานะของเราคงเดิมทุกคำ */}
               <td colSpan={cols.length + (เหมือนZORT && ไม่มีเลขลำดับZORT ? 0 : 1) + (เหมือนZORT && คอลัมน์ท้ายว่าง ? 1 : 0) + (เหมือนZORT && ช่องติ๊กหลังเลข ? 1 : 0) + (เหมือนZORT && ช่องว่างหลังเลข ? 1 : 0)} className={แถวเตี้ย ? (กรอบแคบ ? 'py-[4px] text-center' : 'py-4 text-center') : เหมือนZORT ? `pt-[38px] ${ว่างZORT ? 'pb-[28px]' : 'pb-[25px]'} text-center !bg-white` : 'py-14 text-center'}>
-                {!แถวเตี้ย && (เหมือนZORT ? <รูปโฟลเดอร์ว่าง /> : <span className="text-[34px] block opacity-60">🗂️</span>)}
-                {เหมือนZORT && ว่างZORT && !zLoading && ((!zUnknown && !zErr) || (sumสั้นZORT && sumSeenAt)) ? (
-                  /* 📏 วัด DOM ZORT /Fin/Transferlist 30 พ.ย.: ลิงก์ y410 สูง 23 · คำอธิบาย 14px y438 */
-                  <div className={`${แถวเตี้ย ? (ว่างZORT[0] === 'ไม่มีข้อมูล' ? 'pt-[15px] pb-[8px]' : '') : 'mt-[18px]'} font-['Boon',sans-serif]`}>{/* 📏 แถวเตี้ย 'ไม่มีข้อมูล': ZORT ข้อความ y325 · แถบเลขหน้า y404 (ของเรา 321/381)
-                      28 ธ.ค. t1 ภาพ z2812c/z69: ข้อความ y325–341 กว้าง 56 สีเข้ม #3e3e3e (ของเรา y315–329 กว้าง 48 สีเทา) ⇒ Boon 16 สีเข้ม เลื่อนลง 11 ความสูงแถวเท่าเดิม */}
-                    {/* 'ไม่มีข้อมูล' เฉย ๆ ของ ZORT = ตัวเทา Boon 14 (/Contact/CommissionList 1 ธ.ค.) · ลิงก์ชวนสร้างคงฟ้า Kanit 16 */}
-                    <p className={ว่างZORT[0] === 'ไม่มีข้อมูล' ? 'text-[16px] leading-[20px] text-[#3e3e3e]' : "font-['Kanit',sans-serif] text-[16px] leading-[23px] text-[#337ab7]"}>{ว่างZORT[0]}</p>
-                    <p className="text-[14px] leading-[20px] text-[#868e96] mt-[5px]">{ว่างZORT[1]}</p>
-                    <p className="zort-note text-[11px] text-gray-300 mt-2">{zortAnswered ? 'ZORT ตอบแล้วว่าไม่มีรายการ' : 'อ่านจาก ZORT ตรง ๆ ไม่ได้ — ดูหลักฐานข้างล่าง'}</p>
-                  </div>
-                ) : (
-                <p title={เหมือนZORT && zortAnswered && !zLoading && !zUnknown ? 'ZORT ตอบแล้วว่าไม่มีรายการ (ถามสำเร็จ ไม่ใช่ดึงไม่ได้)' : undefined}
-                  className={แถวเตี้ย ? 'text-[14px] text-gray-800' : เหมือนZORT ? "font-['Boon',sans-serif] text-[14px] text-[#868e96] mt-[25px]" : 'text-[14px] text-gray-800 mt-2'}>
-                  {/* หลักฐาน+วันที่ยิงตรวจของคีย์นี้อยู่ในกล่อง "หลักฐาน:" ข้างบน (ทะเบียน 14 ก.ย. 2569) */}
-                  {zLoading ? 'กำลังถาม ZORT…'
-                    /* 🔴 resCode 500 = **ขัดข้องฝั่ง ZORT เอง** (ฝั่งท่อยิงตรวจ 23:00 14 ก.ย. 2569
-                       ใส่ช่วงวันสองช่วงและใส่คำค้นก็ได้ 500 เหมือนกันหมด ⇒ ไม่ใช่พารามิเตอร์เราผิด)
-                       ⚠️ ห้ามเขียนสาเหตุเกินนี้ — ยังไม่รู้ว่าพังเพราะร้านไม่มีรายการ หรือพังทุกร้าน */
-                    : zUnknown && zCode === '500' ? 'ZORT ขัดข้องฝั่งเขา (ข้อผิดพลาดภายในของ ZORT) — ยังไม่รู้ว่ามีรายการโอนเงินไหม'
-                      : zUnknown ? 'ถาม ZORT ไม่สำเร็จ — ยังไม่รู้ว่ามีกี่รายการ'
-                        /* 📐 โหมดเหมือน ZORT: คำว่างของ ZORT คือ "ไม่มีข้อมูล" · คำของเรา (ZORT ตอบแล้ว ไม่ใช่ดึงไม่ได้) อยู่ใน title ของย่อหน้า */
-                        : zortAnswered ? (เหมือนZORT
-                          /* คำของเราต้องเห็นได้โดยไม่ต้อง hover (CEO 21 ต.ค. 2569: มือถือ/แท็บเล็ตหน้าร้านไม่มี hover) */
-                          ? <>ไม่มีข้อมูล<span className="zort-note text-[12px] text-gray-400 mt-0.5">ZORT ตอบแล้วว่าไม่มีรายการ (ถามสำเร็จ ไม่ใช่ดึงไม่ได้)</span></>
-                          : 'ZORT ตอบแล้วว่าไม่มีรายการ')
-                          /* 🗓️ **วันที่ยิงตรวจของคำนี้อยู่รายคีย์ในทะเบียน `lib/zort-menu.ts` ช่อง impossible**
-                             (นับเมื่อ 16 ก.ย. 2569: 22 คีย์ · วันที่ยิงตรวจ 14 ก.ย. 2569 จำนวน 16 คีย์ · 15 ก.ย. 2569 จำนวน 2 คีย์)
-                             จอนี้เป็นตัวแสดงร่วมของหลายเมนู ⇒ ห้ามฝังวันที่ตายตัวในข้อความ
-                             แต่กล่องหลักฐานใต้บรรทัดนี้พิมพ์ข้อความจากทะเบียนพร้อมวันที่ให้เห็นทุกครั้ง */
-                          : cantRead ? (เหมือนZORT && sumสั้นZORT && กรอบแคบ ? <span className="zort-note-inline">ZORT ไม่เปิดเส้นให้ทำเรื่องนี้ — ไม่ใช่ยังไม่ได้ทำ (วันที่ยิงตรวจอยู่ในกล่องหลักฐานข้างล่าง)</span> : 'ZORT ไม่เปิดเส้นให้ทำเรื่องนี้ — ไม่ใช่ยังไม่ได้ทำ (วันที่ยิงตรวจอยู่ในกล่องหลักฐานข้างล่าง)')
-                            : impossible ? 'ยังไม่ได้ต่อท่อกับ ZORT (และสร้าง/แก้ผ่าน ZORT ไม่ได้ — ดูหลักฐานข้างล่าง)'
-                              : 'ยังไม่ได้ต่อท่อกับ ZORT'}
-                </p>
-                )}
-                {!เหมือนZORT && โน้ตว่าง}
-                {/* ✅ ถ้ามีหลักฐานว่าว่างจริง ให้พูดให้ต่างจาก "ยังไม่ได้ดึง" อย่างชัดเจน
-                    — และชี้ไปที่ของที่เก็บไว้ ไม่งั้นคนหาไม่เจอว่ามีคนตรวจให้แล้ว
-                    🔴 **แต่ซ่อนตอนถาม ZORT ไม่สำเร็จ** — หัวกล่องเพิ่งบอกว่า "ยังไม่รู้ว่ามีกี่รายการ"
-                       แล้วมีป้ายเขียว "ตรวจแล้วว่างจริง" ต่อท้าย = พูดสองอย่างขัดกันในกล่องเดียว
-                       และป้ายนี้เป็นของที่คัดด้วยมือเมื่อ 6 ก.ย. ไม่ใช่คำตอบของรอบนี้ */}
-                {emptyProof && !zUnknown && !zErr && (
-                  <ZortLookFold tone="gray" สรุป="ⓘ ตรวจแล้วว่าว่างจริง">
-                  <p className="text-[12.5px] text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-md px-3 py-2 mt-3 max-w-[520px] mx-auto leading-relaxed">
-                    ✅ <b>ตรวจแล้วว่างจริง</b> — {emptyProof}
-                    <br />
-                    <span className="text-emerald-800">ต่างจาก &ldquo;0 รายการ&rdquo; ที่อ่านมาด้วยช่วงวันเริ่มต้นของ ZORT ซึ่งแคบมาก</span>
-                    {' · '}
-                    <Link href="/core/zort-archive" className="underline">ดูของที่คัดเก็บไว้</Link>
-                  </p>
-                  </ZortLookFold>
-                )}
-
-                {/* 🔴 **ตาข่ายที่ประกาศวันหมดอายุของตัวเอง** — กฎ nets-expire-silently
-                    ตัวเลขที่คัดมาด้วยมือจะเก่าลงทุกวันโดยไม่มีอะไรฟ้อง
-                    ⇒ ให้จอบอกเองว่ามันเก่าเกินจะอ้างอิงแล้ว ดีกว่ารอให้มีคนสังเกต
-                    🔴 **เฉพาะจอที่ยังไม่ต่อท่อ** — จอที่ต่อแล้วไม่มี "ตัวเลขที่คัดมาด้วยมือ" ให้เก่า
-                       ถ้าไม่กั้น อีก 34 วันจอที่ต่อท่อแล้วจะสั่งให้คนไปแก้ CHECKED_AT เปล่า ๆ */}
-                {!zortList && age != null && age > STALE_DAYS && (
-                  <p className="text-[12.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 mt-3 max-w-[520px] mx-auto leading-relaxed">
-                    ⚠️ ตัวเลขข้างบนคัดมาด้วยมือเมื่อ <b>{age} วันที่แล้ว</b> —
-                    เก่าเกินจะเชื่อแล้ว <b>ไปเปิดจอ ZORT ดูอีกครั้ง</b> แล้วแก้ค่า
-                    <code className="mx-1">{sumSeenAt ? 'sumSeenAt' : 'CHECKED_AT'}</code> ใน <code>{sumSeenAt ? 'หน้าของจอนี้' : 'LedgerScreen.tsx'}</code>
-                  </p>
-                )}
+                {เนื้อว่าง}
               </td>
             </tr>
             )}
           </tbody>
         </table>
+        {/* c19 31 ธ.ค. 2569 (ส้ม 3ba4f10e · คุณ1 สั่งตัวปิดกลาง c2c ปิดเฉพาะข้อมูล): ตารางว่างโหมด ZORT วาง **นอก tbody ใต้ตาราง** ในกล่องเดียวกัน
+             เหตุ: ภาพ s2200 ฝั่ง ZORT รูปจอว่างโดนกฎรูปทั่วไปเป็นกล่องเทา 84 สูง และลิงก์/คำอธิบายยังอ่านได้ ⇒ ของ ZORT ไม่ได้อยู่ใน td ของ tbody
+             (ถ้าอยู่ ก13g ② จะซ่อนรูป และ ① จะแทนข้อความเป็น •••••) · ของเราเดิมอยู่ใน td ⇒ รูปหาย ข้อความกลายเป็นจุด ตารางเตี้ยกว่า ~106px
+             หน้าตา/ระยะ/ข้อความเหมือนเดิมทุกอย่าง (pt-38 · รูปวาดเอง 98×85 · ลิงก์ฟ้า · คำอธิบายเทา · กล่องหลักฐานครบ) · โหมดปกติ/แถวเตี้ยยังอยู่ใน td */}
+        {/* c19 31 ธ.ค. แถว 69 (/Contact/CommissionList · แถวเตี้ย): ZORT ช่องว่างมีแค่ "ไม่มีข้อมูล" ⇒ โน้ตของเรา (ซ่อนหลัง ⓘ เหมือนเดิม) ย้ายมาใต้ตาราง
+             ให้เซลล์ว่างมีข้อความเดียวกับ ZORT (ตัวปิด c2c ไม่ปิดข้อความระบบ "ไม่มีข้อมูล" แต่เดิมเซลล์เรามีโน้ตซ่อนต่อท้ายจึงถูกมองเป็นข้อมูล) */}
+        {!(zortAnswered && rows!.length > 0) && แถวเตี้ย && ว่างZORT && !zLoading && ((!zUnknown && !zErr) || (sumสั้นZORT && sumSeenAt)) && (
+          <p className="zort-note text-[11px] text-gray-400 text-center py-1 bg-white">{zortAnswered ? 'ZORT ตอบแล้วว่าไม่มีรายการ' : 'อ่านจาก ZORT ตรง ๆ ไม่ได้ — ดูหลักฐานข้างล่าง'}</p>
+        )}
+        {!(zortAnswered && rows!.length > 0) && ว่างนอกตาราง && (
+          <กล่องว่างใต้ตาราง className={`pt-[38px] ${ว่างZORT ? 'pb-[28px]' : 'pb-[25px]'}`}>
+            {เนื้อว่าง}
+          </กล่องว่างใต้ตาราง>
+        )}
       </TableWrap>
 
       {/* 📐 โหมดเหมือน ZORT: ZORT วางแถบ จำนวน N รายการ | จำนวนต่อหน้า ก่อน แล้ว Export to Excel ใต้แถบนั้น
@@ -1072,6 +1099,13 @@ export default function LedgerScreen({
       {เหมือนZORT && !!ท้ายหน้าเว้นเพิ่ม && <div aria-hidden style={{ height: ท้ายหน้าเว้นเพิ่ม }} />}
     </div>
   )
+}
+
+/** ตารางว่างแบบ ZORT (โหมด ZORT) — วาง **ใต้ </table> ในกล่องตารางเดียวกัน** ไม่ใช่แถวใน tbody
+ *  c19 31 ธ.ค. 2569: ภาพ s2200 (ตัวปิดกลาง c2c ปิดเฉพาะข้อมูล) ฝั่ง ZORT รูปจอว่างเป็นกล่องเทา (กฎรูปทั่วไป) และข้อความยังอ่านได้
+ *  ⇒ ของ ZORT ไม่ได้อยู่ใน td ของ tbody · ใช้ร่วม: LedgerScreen (13 จอ) · /core/marketplace-products */
+export function กล่องว่างใต้ตาราง({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div data-zone="ตารางว่างแบบ ZORT (ใต้ตาราง)" className={`text-center bg-white ${className}`}>{children}</div>
 }
 
 /** โฟลเดอร์เปิดมีกระดาษ + วงกลมบวก — วาดเองตามขนาดรูปตารางว่างของ ZORT (98×85) · ไม่ใช้ไฟล์ภาพของเขา */
