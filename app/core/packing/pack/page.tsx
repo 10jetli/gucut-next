@@ -154,7 +154,7 @@ export default function PackWizardPage() {
           </p>
           )}
           <form onSubmit={(e) => { e.preventDefault(); search() }} className={`flex flex-col items-center ${เหมือนZORT ? 'mt-2.5 gap-[30px]' : 'gap-3'}`}>
-            <input value={q} onChange={(e) => setQ(e.target.value)} autoFocus
+            <input value={q} onChange={(e) => setQ(e.target.value)} autoFocus={!เหมือนZORT} /* 31 ธ.ค. c22: ZORT MainStation ไม่โฟกัสช่องเองตอนเปิด (ภาพ s2340/z25 ขอบเทา) ⇒ โหมด ZORT ไม่ autoFocus · โหมดปกติคงเดิม */
               placeholder={เหมือนZORT ? undefined : 'เลขที่ใบ หรือเลขพัสดุ'} aria-label="เลขที่ใบ หรือเลขพัสดุ" title="เลขที่ใบ หรือเลขพัสดุ"
               className={เหมือนZORT ? 'w-[200px] h-10 text-[14px] text-[#3e3e3e] border border-[#ccc] rounded px-3 outline-none focus:border-[#66afe9] focus:shadow-[0_0_8px_#66afe999]' : 'w-[260px] text-center text-[14px] border border-gray-300 rounded px-3 py-2 outline-none focus:border-blue-500'} />
             {/* 5 ธ.ค.: ZORT ปุ่มเข้มเสมอแม้ช่องว่าง ⇒ โหมด ZORT ปิดเฉพาะตอนค้นอยู่ (ช่องว่างกด = ขึ้นข้อความให้กรอก ไม่เงียบ) */}

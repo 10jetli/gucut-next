@@ -327,7 +327,7 @@ export default function ReceivePage() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') find() }}
-              autoFocus={เหมือนZORT}
+              /* 31 ธ.ค. c22: เลิก autoFocus โหมด ZORT — ZORT MainStation ไม่โฟกัสช่องเองตอนเปิด (ภาพ s2340/z29 ขอบเทา ไม่มีแสงฟ้า) */
               placeholder={เหมือนZORT ? undefined : 'เช่น TF-2026xxxxxx'} /* ZORT ช่องนี้ไม่มีตัวอย่าง — ป้ายข้างบนบอกแล้ว */
               className={`${FORM_INPUT} ${เหมือนZORT ? 'max-w-[200px] focus:!border-[#66afe9] focus:shadow-[0_0_8px_#66afe999]' : 'max-w-[250px]'}`}
             />

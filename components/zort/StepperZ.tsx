@@ -26,7 +26,7 @@ export default function StepperZ({ steps, at }: { steps: readonly string[]; at: 
               <div className="w-9 h-9 rounded-full grid place-items-center" style={i === at ? { background: '#4165ed' } : undefined}>
                 <ไอคอนขั้น i={i} สี={i === at ? '#fff' : '#4165ed'} ขนาด={i === 0 ? 20 : 24} />
               </div>
-              <p className={`font-['Kanit',sans-serif] text-[14px] leading-[14px] mt-2 ${i <= at ? 'text-[#3e3e3e]' : 'text-[#ced4da]'}`}>ขั้นตอนที่ {i + 1}</p>
+              <p className={`font-['Kanit',sans-serif] text-[14px] leading-[14px] mt-2 ${i <= at ? 'text-[#3e3e3e]' : 'text-[#ced4da]'}`}>{`ขั้นตอนที่ ${i + 1}`}</p>{/* 31 ธ.ค. c22: ข้อความก้อนเดียวแบบ ZORT (เดิม JSX แยกเลขเป็นโหนดเดี่ยว ⇒ ตัวปิดมองเป็นตัวเลขข้อมูลแล้วปิดเป็นจุดฝั่งเราฝั่งเดียว) */}
               <p className={`font-['Kanit',sans-serif] text-[12px] leading-[18px] ${i <= at ? 'text-[#868e96]' : 'text-[#ced4da]'}`}>{s}</p>
             </div>
             {i < steps.length - 1 && <div className="flex-1 border-t border-dashed border-[#ced4da] mt-[17px] -mx-[36px]" />}
