@@ -1406,12 +1406,15 @@ export default function CoreSalesPage() {
           {/* ผัง ZORT (ภาพ 01): ปุ่มรีเฟรชวงกลมมุมขวาแถบแท็บ — ชั้นแถบแท็บ จุดบอดประจำ (จอที่ 5) */}
           {/* 📐 โหมดเหมือน ZORT (ภาพ /Quotation/list · /Sell/list 19 ต.ค. 2569): แถบแท็บอยู่บนการ์ดขาวเดียวกับตาราง ไม่มีช่องซ้าย (วัด DOM: ระยะเยื้องมาจากช่องในของปุ่มแท็บเอง) (ใบเสนอราคา 29.0 → 15.2) */}
           <div className={เหมือนZORT ? 'flex items-center justify-between gap-3 bg-white pr-5 -mb-[2px] relative' : 'flex items-end justify-between gap-3'}>
+            {/* 31 ธ.ค. c16 แถว 21 (ส้ม s0100): ZORT = "จัดส่งด่วน (0) ⓘ" · ท่อไม่มีมิติจัดส่งด่วน (lib/sales-tabs.ts) ⇒ ห้ามแต่งเลข
+                ตัวนับเป็น "(–)" = ไม่รู้ · ⓘ วงกลมเทาต่อท้ายแท็บ กดแล้วบอกเหตุ (ไม่แตะ Tabs กลาง) */}
+            <div className={เหมือนZORT ? 'flex items-center min-w-0' : 'contents'}>
             <Tabs
               /* 📐 โหมดเหมือน ZORT: ZORT ไม่มีแท็บ Returned/ยกเลิก (ใบเหล่านั้นอยู่ใน ทั้งหมด) แต่มี 'จัดส่งด่วน' ⓘ
                  ⇒ ซ่อนสองแท็บของเรา (ยกเว้นกำลังเลือกอยู่) · จัดส่งด่วน วาดไว้แต่กดไม่ได้ เพราะ API ไม่มีข้อมูลจัดส่งด่วน */
               tabs={เหมือนZORT
                 ? [...tabs.filter((t) => !['Returned', 'Voided'].includes(t.id) || t.id === แท็บที่เลือก),
-                   { id: '__urgent', label: 'จัดส่งด่วน', ปิดไว้: 'API ของ ZORT ไม่ส่งข้อมูลจัดส่งด่วน — ดูที่ ZORT' }]
+                   { id: '__urgent', label: 'จัดส่งด่วน (–)', ปิดไว้: 'API ของ ZORT ไม่ส่งข้อมูลจัดส่งด่วน — ดูที่ ZORT' }]
                 : tabs}
               active={แท็บที่เลือก}
               /* 🔑 เลือกได้ทีละมิติ — กดแท็บไหนก็ล้างอีกมิติทิ้ง (ผังเดียวกับ ZORT)
@@ -1426,6 +1429,14 @@ export default function CoreSalesPage() {
                 }
               }}
             />
+            {เหมือนZORT && (
+              <span role="button" tabIndex={0} aria-label="จัดส่งด่วน: ทำไมไม่มีตัวเลข"
+                title="จัดส่งด่วน: API ของ ZORT ไม่ส่งข้อมูลจัดส่งด่วน — ตัวนับจึงเป็น (–) ดูยอดจริงที่ ZORT"
+                onClick={() => alert('จัดส่งด่วน: API ของ ZORT ไม่ส่งข้อมูลจัดส่งด่วน — ตัวนับจึงเป็น (–) ดูยอดจริงที่ ZORT')}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alert('จัดส่งด่วน: API ของ ZORT ไม่ส่งข้อมูลจัดส่งด่วน — ตัวนับจึงเป็น (–) ดูยอดจริงที่ ZORT') } }}
+                className="ml-[10px] relative -top-px shrink-0 grid place-items-center w-[16px] h-[16px] rounded-full bg-[#adb5bd] text-white text-[11px] font-bold leading-none font-['Lato',sans-serif] cursor-help select-none">i</span>
+            )}
+            </div>
             {เหมือนZORT && หมายเหตุแท็บ.length > 0 && (
               /* 📱 กดเปิดอ่านได้ (เดิมอ่านได้แค่ hover — มือถือเปิดไม่ได้ · ผิดกฎคำเตือนห้ามซ่อนใน hover) */
               <details className="relative text-[11.5px] text-gray-400 shrink-0">
@@ -1906,13 +1917,15 @@ export default function CoreSalesPage() {
 
           {/* 📤 ผัง ZORT: ปุ่ม "Export to Excel ▾" อยู่ **ใต้ตาราง ชิดซ้าย** (ส่องปุ่ม #Exportload 16 ต.ค. 2569 — y≈6,663 หลังแถวสุดท้าย)
               เดิมเราวางไว้บนหัวจอคู่กับปุ่มสร้าง ⇒ ย้ายลงมาให้ตำแหน่งตรงกัน · ข้อความคงตามที่ ZORT เขียน */}
-          <div className={`${เหมือนZORT ? 'mt-[21px]' : 'mt-3'} flex items-center gap-2`}>
+          <div className={`${เหมือนZORT ? 'mt-[18px]' : 'mt-3'} flex items-center gap-2`}>
             {/* 📤 ส่งออกตามตัวกรองที่เลือกอยู่ ครบทุกหน้า (ใบ t_mu1i74cu)
                 🔴 **ต้องส่ง cancelled=1 เหมือนที่จอส่ง** ไม่งั้นไฟล์จะไม่มีใบยกเลิก
                    แล้วยอดรวมในไฟล์กับยอดบนจอจะต่างกัน โดยคนอ่านไฟล์ไม่มีทางรู้ว่าทำไม
                    (CLAUDE.md กฎแท็บข้อ 4 — ตัวเลขคนละกติกาห้ามวางคู่กันเฉย ๆ)
                 ⚠️ ไฟล์มีคอลัมน์ "ยกเลิกหรือไม่" เพื่อให้คนกรองออกเองได้ในภายหลัง */}
             <ExportButton
+              /* 31 ธ.ค. c16 แถว 21: ZORT = "Export to Excel ▾" เมนู แบบสรุป/แบบละเอียด (ภาพส้ม s0100 ▾ ≈340,1791) */
+              เมนูZORT={เหมือนZORT}
               disabled={loading}
               label="📗 Export to Excel"
               spec={{
