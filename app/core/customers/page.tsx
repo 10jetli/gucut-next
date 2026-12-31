@@ -714,7 +714,8 @@ export default function CoreContactsPage() {
                 <span className={เหมือนZORT ? 'inline-flex items-center gap-3' /* 29 ธ.ค. zc1b/z37: เหตุผลวางข้างปุ่ม ไม่ดันท้ายจอลง (ZORT ใต้ปุ่มว่าง) */ : 'inline-flex flex-col items-start'}>
                   <ExportButton
                     label="📗 Export to Excel"
-                    disabled={loading || !data || !!data?.skip || !พร้อม}
+                    /* ส้ม s0100 แถว 37: ปุ่ม ZORT ไม่จาง ⇒ โหมด ZORT กดได้เสมอเมื่อมีข้อมูล · ถ้ายังไม่พร้อม (เกิน 500 แถวไม่มีคำค้น) กดแล้ว **บอกเหตุทันที** ไม่ยิงท่อ ไม่ออกไฟล์ (ไม่ใช่ปุ่มหลอก: กดแล้วได้คำตอบ) · โหมดเดิมยังปิดปุ่มเหมือนเก่า */
+                    disabled={loading || !data || !!data?.skip || (!เหมือนZORT && !พร้อม)}
                     spec={{
                       filename: 'ผู้ติดต่อ',
                       scope: [q.trim() ? `ค้นหา "${q.trim()}"` : 'ทุกราย',
@@ -732,6 +733,9 @@ export default function CoreContactsPage() {
                         ['เฉพาะที่มีอีเมล', withEmail ? 'ใช่' : 'ไม่'],
                       ],
                       fetchPage: async (off, limit) => {
+                        if (!พร้อม) {
+                          throw new Error(`ส่งออก${data?.total == null ? 'ทั้งหมด' : `ทั้ง ${fmtNum(data.total)} ราย`}ไม่ได้ — เซิร์ฟเวอร์กันไม่ให้ไล่ดึงทั้งฐาน (ลึกเกิน 500 แถวต้องมีคำค้น) · พิมพ์คำค้นก่อนแล้วส่งออกทีละชุด`)
+                        }
                         const qs = new URLSearchParams({ list: 'contacts', limit: String(limit), offset: String(off) })
                         if (q.trim()) qs.set('q', q.trim())
                         if (withPhone) qs.set('withphone', '1')
