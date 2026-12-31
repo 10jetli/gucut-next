@@ -21,7 +21,6 @@
 //    (ใบ·ยอด รายคลัง) ⇒ ตารางที่ ② กับ ④ ของ ZORT แยกรายสินค้า ของเราได้แค่ยอดรวมของคลัง
 //    ⇒ เขียนกำกับว่าได้ถึงระดับไหน **ห้ามปล่อยให้คนอ่านว่าเป็นรายสินค้า**
 import { IconEdit, IconEditBox, IconTrash, IconTrashTall } from '@/components/zort/ButtonIcons'
-import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
@@ -203,9 +202,9 @@ export default function BranchDetailPage() {
       <div className={`flex flex-wrap items-center ${เหมือนZORT ? 'gap-x-[4px] gap-y-2 !mt-[21px] pb-[8px]' : 'gap-2'}`}>{/* ส้ม 31 ธ.ค. ภาพ m1610: ZORT ปุ่มห่างกัน 4 (ของเรา 8) */}{/* 20 ธ.ค. ภาพ ZORT wd_z: แถวปุ่ม y193-232 (ของเรา 201-240) การ์ดเริ่ม 256 ตรงแล้ว ⇒ ยกขึ้น 8 แล้วเติม pb 8 ให้การ์ดอยู่ที่เดิม (pb ไม่ยุบรวมกับ space-y แบบ mb) */}
         {!เหมือนZORT && <Link href="/core/branches" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับไปรายการคลัง</Link>}
         {/* 🧰 ปุ่มแบบ ZORT: โอนสินค้าเข้า · โอนสินค้าออก · มูลค่าสินค้าคงเหลือ · แก้ไข · ลบ (ปุ่ม "โหลดใหม่" ของเราเอาออก — ZORT ไม่มี) */}
-        {(['โอนสินค้าเข้า', 'โอนสินค้าออก'] as const).map((t) => (
-          <span aria-disabled="true" key={t} title="ยังทำไม่ได้ — สร้างใบโอนต้องเขียนกลับ ZORT (จอรายการโอนของเราอ่านอย่างเดียว)"
-            className={DETAIL_BTN_OFF}>{t}</span>
+        {/* c21 31 ธ.ค. (ส้ม แถว 111): เดิมเป็นปุ่มจาง ⇒ ลิงก์สีปกติไปฟอร์มโอนของเรา (/core/transfers/new รับ ?to= / ?from= อยู่แล้ว · ฟอร์มนั้นบอกเองว่าบันทึกไม่ได้ ไม่ยิง POST) */}
+        {([['โอนสินค้าเข้า', 'to'], ['โอนสินค้าออก', 'from']] as const).map(([t, k]) => (
+          <Link key={t} href={`/core/transfers/new?${k}=${encodeURIComponent(code)}`} className={DETAIL_BTN}>{t}</Link>
         ))}
         <Link href="/core/reports" className={เหมือนZORT ? `${DETAIL_BTN} !inline-flex items-center gap-[6px]` : DETAIL_BTN}>{เหมือนZORT && <ไอคอนไฟล์ />}มูลค่าสินค้าคงเหลือ</Link>{/* c3 ตรวจคำ: ZORT มีไอคอนไฟล์ Excel หน้าปุ่ม (ภาพ dep0600/z111) · ไอคอนวาดเอง */}
         {/* ZORT วาง แก้ไข · ลบ ชิดขวาเป็นตัวหนังสือเทา (ไม่ใช่ปุ่มกรอบ) */}
@@ -346,11 +345,10 @@ export default function BranchDetailPage() {
                   {/* 📐 ภาพ ZORT z111 (28 ธ.ค. zmask ปัจจุบัน): ตารางขายดีเว้นขอบการ์ด 20 · คอลัมน์ ชื่อ | 84 | 61 · หัวพื้น #e8ecef สูง 64 (หัวตัด 2 บรรทัด ชิดล่าง)
                         · แถว 36/56 (บรรทัดละ 20) สลับพื้น · ชื่อ/ยอดตัดกลางคำ · ยอดขายสีลิงก์ ⇒ โหมด ZORT ไม่ใช้ TableWrap (แถวขั้นต่ำ 41.3) */}
                   {(() => { const ตาราง = (
-                    <table className={เหมือนZORT ? 'w-full table-fixed text-[14px] text-[#3e3e3e] leading-[20px]' : 'w-full min-w-[520px]'}>
-                      {เหมือนZORT && <colgroup><col /><col className="w-[84px]" /><col className="w-[61px]" /></colgroup>}{/* 31 ธ.ค. 2569 (ส้ม · หัวตาราง 2): ZORT u1800/z111 ไม่บังตัวหนังสือ ⇒ คอลัมน์ ~84 | 61 (เนื้อ 68 | 45) · หัวคอลัมน์ Kanit 14 กลาง (วัดกว้าง จำนวนที่ 46.9 · ขายได้ 36.5 · ยอด 25.7 · ขาย 23.1 = ZORT) ⇒ ตัดเองเป็น "จำนวนที่ / ขายได้" และ "ยอด / ขาย" · ยอดห้าหลักมีทศนิยมตัดก่อนหลักท้ายเหมือน ZORT (ห้ามขึ้นบรรทัดด้วยจุด) · ภาพ v2015 ข้อมูลเก่ายอดหกหลัก ZORT ขยายคอลัมน์ยอดตามข้อมูล */}{/* ภาพ ZORT v2015/z111 + ตัวปิด c15 m111 (31 ธ.ค.): ตาราง x848–1374 · ชื่อตัดที่ ≤1244 · จำนวนชิดขวา 1291 (เลขจำนวนมีทศนิยมตัดสองบรรทัดแบบ ZORT) · ยอดชิดขวา 1366 (ยอดหกหลักมีทศนิยมตัด · ห้าหลักไม่ตัด) ⇒ คอลัมน์ ~404 | 47 | 76 (เดิม 382 | 84 | 61 ทำให้ชื่อตัดก่อน ZORT ~26px) · ZORT ตัดชื่อขึ้นบรรทัดใหม่ ไม่ใช้ … */}
+                    <table className={เหมือนZORT ? 'w-full text-[14px] text-[#3e3e3e] leading-[20px]' : 'w-full min-w-[520px]'}>{/* c21 31 ธ.ค. ภาพ s2200/z111: ZORT หัวคอลัมน์บรรทัดเดียว (หัวสูง 44) ตารางกว้างอัตโนมัติ ⇒ เลิก table-fixed + colgroup 84|61 */}{/* 31 ธ.ค. 2569 (ส้ม · หัวตาราง 2): ZORT u1800/z111 ไม่บังตัวหนังสือ ⇒ คอลัมน์ ~84 | 61 (เนื้อ 68 | 45) · หัวคอลัมน์ Kanit 14 กลาง (วัดกว้าง จำนวนที่ 46.9 · ขายได้ 36.5 · ยอด 25.7 · ขาย 23.1 = ZORT) ⇒ ตัดเองเป็น "จำนวนที่ / ขายได้" และ "ยอด / ขาย" · ยอดห้าหลักมีทศนิยมตัดก่อนหลักท้ายเหมือน ZORT (ห้ามขึ้นบรรทัดด้วยจุด) · ภาพ v2015 ข้อมูลเก่ายอดหกหลัก ZORT ขยายคอลัมน์ยอดตามข้อมูล */}{/* ภาพ ZORT v2015/z111 + ตัวปิด c15 m111 (31 ธ.ค.): ตาราง x848–1374 · ชื่อตัดที่ ≤1244 · จำนวนชิดขวา 1291 (เลขจำนวนมีทศนิยมตัดสองบรรทัดแบบ ZORT) · ยอดชิดขวา 1366 (ยอดหกหลักมีทศนิยมตัด · ห้าหลักไม่ตัด) ⇒ คอลัมน์ ~404 | 47 | 76 (เดิม 382 | 84 | 61 ทำให้ชื่อตัดก่อน ZORT ~26px) · ZORT ตัดชื่อขึ้นบรรทัดใหม่ ไม่ใช้ … */}
                       <thead className={เหมือนZORT ? 'bg-[#e8ecef]' : 'bg-white border-b border-gray-200'}>
                         {เหมือนZORT
-                          ? <tr className="[&>th]:px-2 [&>th]:py-[12px] [&>th]:align-bottom [&>th]:font-['Kanit',sans-serif] [&>th]:text-[14px] [&>th]:!font-medium"><th className="text-left">ชื่อสินค้า</th><th className="text-right">จำนวนที่ขายได้</th><th className="text-right">ยอดขาย</th></tr>
+                          ? <tr className="[&>th]:px-2 [&>th]:py-[12px] [&>th]:align-bottom [&>th]:font-['Kanit',sans-serif] [&>th]:text-[14px] [&>th]:!font-medium [&>th]:whitespace-nowrap"><th className="text-left">ชื่อสินค้า</th><th className="text-right">จำนวนที่ขายได้</th><th className="text-right">ยอดขาย</th></tr>
                           : <tr><th className={TH}>ชื่อสินค้า</th><th className={THR}>จำนวนที่ขายได้</th><th className={THR}>ยอดขาย</th></tr>}
                       </thead>
                       <tbody>
@@ -389,7 +387,7 @@ export default function BranchDetailPage() {
                   )}
                   {/* 📤 Download Excel ใต้ตารางสินค้าขายดีแบบ ZORT (REA อ่าน /Warehouse/Details 20 ต.ค. 2569)
                       ยิงเองครบทุกหน้าด้วยคลัง/ช่วง/การเรียงเดียวกับตาราง · ท่อต้องยืนยันคลังทุกหน้า ไม่งั้นหยุด (กันยอดทั้งร้านปนเป็นยอดคลัง) */}
-                  <div className={เหมือนZORT && ขายดี.items.length > 0 ? 'px-4 md:px-5 pb-[40px] pt-0 md:-mt-[28px] md:flex md:justify-end [&_button]:w-[86px] [&_button]:h-[64px] [&_button]:flex-col [&_button]:justify-center [&_button]:gap-[3px] [&_button]:px-0 [&_button]:leading-[18px] [&_button]:[word-spacing:200px]' /* ภาพ ZORT z111: การ์ดขายดีจบ y1284 · ปุ่ม Download จบ 1240 ⇒ ใต้ปุ่มถึงขอบ 44 (dep0600 วัดซ้ำ 30 ธ.ค.) · ภาพ v2015/z111 (30 ธ.ค. 20:15): ปุ่มเป็นกล่อง 87×64 ไอคอนบน · Download/Excel สองบรรทัดห่าง 18 · ขอบบนเสมอขอบบนปุ่มเลขหน้า ทับปุ่มเลขหน้าสุดท้ายแบบ ZORT ⇒ จัดจากหน้านี้ ไม่แตะ ExportButton · ไม่ยกขึ้นไปทับแถวสุดท้ายของตาราง · c15 ตัวปิด C′ 31 ธ.ค.: ใต้กล่อง Download ถึงขอบการ์ด ZORT 44 ของเราเดิม ~9 ⇒ pb 43 · c15 จำลองรอบสองบน 25458dbc: การ์ดเราสูงเกิน ZORT สามพิกเซล การ์ดล่างเริ่มช้ากว่า ⇒ ลดเหลือ pb 40 (เลขหน้าชิดตารางแล้ว การ์ดสูงตามตารางแบบ ZORT) */ : 'px-4 md:px-5 pb-3 pt-1'}>{/* 9 ธ.ค. ภาพคู่ 12:05: ZORT ปุ่มอยู่บรรทัดเดียวกับเลขหน้า ชิดขวา */}
+                  <div className={เหมือนZORT && ขายดี.items.length > 0 ? 'px-4 md:px-5 pb-[45px] pt-0 md:-mt-[28px] md:flex md:justify-end' /* c21 31 ธ.ค. ภาพ s2200/z111: ปุ่ม Download Excel บรรทัดเดียวสูง 28 แถวเดียวกับเลขหน้า (y1172–1199) ใต้ปุ่มถึงขอบการ์ด 45 ⇒ เลิกบังคับกล่อง 86×64 · ประวัติเดิม: ภาพ ZORT z111: การ์ดขายดีจบ y1284 · ปุ่ม Download จบ 1240 ⇒ ใต้ปุ่มถึงขอบ 44 (dep0600 วัดซ้ำ 30 ธ.ค.) · ภาพ v2015/z111 (30 ธ.ค. 20:15): ปุ่มเป็นกล่อง 87×64 ไอคอนบน · Download/Excel สองบรรทัดห่าง 18 · ขอบบนเสมอขอบบนปุ่มเลขหน้า ทับปุ่มเลขหน้าสุดท้ายแบบ ZORT ⇒ จัดจากหน้านี้ ไม่แตะ ExportButton · ไม่ยกขึ้นไปทับแถวสุดท้ายของตาราง · c15 ตัวปิด C′ 31 ธ.ค.: ใต้กล่อง Download ถึงขอบการ์ด ZORT 44 ของเราเดิม ~9 ⇒ pb 43 · c15 จำลองรอบสองบน 25458dbc: การ์ดเราสูงเกิน ZORT สามพิกเซล การ์ดล่างเริ่มช้ากว่า ⇒ ลดเหลือ pb 40 (เลขหน้าชิดตารางแล้ว การ์ดสูงตามตารางแบบ ZORT) */ : 'px-4 md:px-5 pb-3 pt-1'}>{/* 9 ธ.ค. ภาพคู่ 12:05: ZORT ปุ่มอยู่บรรทัดเดียวกับเลขหน้า ชิดขวา */}
                     <ExportButton
                       label="Download Excel"
                       disabled={ขายดี.items.length === 0}

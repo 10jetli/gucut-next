@@ -149,10 +149,11 @@ function Inner() {
           {/* ภาพ z2812b/z114 28 ธ.ค.: ปุ่ม คำสั่ง x230–299 · พิมพ์เอกสาร x308–423 */}
           {/* 🖨 CEO ใบ 1208-004802: พิมพ์ใบโอนจากข้อมูลที่จออ่านแล้ว (PrintSheet · ไม่มีราคา) */}
           {d && !wrongLevel && Array.isArray(d.lines)
-            ? <button type="button" onClick={() => window.print()} title="พิมพ์ใบโอนสินค้าจากข้อมูลที่จออ่านมา" className={`${DETAIL_BTN} ${เหมือนZORT ? '!pl-[10px] !pr-[13px]' : ''}`}><span className={เหมือนZORT ? '-mr-[1px]' : ''}>🖨</span> พิมพ์เอกสาร</button>
+            ? <button type="button" onClick={() => window.print()} title="พิมพ์ใบโอนสินค้าจากข้อมูลที่จออ่านมา" className={`${DETAIL_BTN} ${เหมือนZORT ? '!pl-[10px] !pr-[13px]' : ''}`}>{เหมือนZORT ? <ไอคอนพิมพ์ /> : <span>🖨</span>} พิมพ์เอกสาร</button>
             : <span aria-disabled="true" title="พิมพ์ไม่ได้ — ยังอ่านใบ/บรรทัดสินค้าไม่สำเร็จ (ไม่รู้ ≠ ไม่มีสินค้า)" className={DETAIL_BTN_OFF}>🖨 พิมพ์เอกสาร</span>}
-          <span aria-disabled="true" title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
-            className={DETAIL_BTN_OFF}>ดูกิจกรรมของรายการ</span>
+          {/* c21 31 ธ.ค. (ส้ม แถว 114): ปุ่มที่ยังทำไม่ได้ = สีปกติ กดแล้วบอกเหตุ (ไม่ยิงอะไร) */}
+          <button type="button" onClick={() => alert('ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ')} title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
+            className={DETAIL_BTN}>ดูกิจกรรมของรายการ</button>
           {!เหมือนZORT && <span aria-disabled="true" title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
             className="text-[12.5px] text-gray-300 cursor-not-allowed">📎 แนบไฟล์</span>}
         </div>
@@ -301,7 +302,7 @@ function Inner() {
               <table className="w-full min-w-[480px]">
                 <thead className={`bg-white ${เหมือนZORT ? '' : 'border-b border-gray-200'}`}>{/* ZORT หัวตารางสูง 44 ไม่มีเส้นใต้ (ภาพ z2812b/z114) */}
                   {/* 📐 ผัง ZORT `/Warehouse/TransferDetails` (อ่าน 16 ต.ค. 2569): # · รหัสสินค้า · ชื่อสินค้า · จำนวน + บรรทัด จำนวนทั้งหมด */}
-                  <tr><th className={เหมือนZORT ? `${TH_NO} w-[43px] !px-[5px] !text-center` : TH}>#</th>{/* ภาพคู่ 06:21: # กึ่งกลาง x35 · รหัสเริ่ม x68 ⇒ กว้าง 50 */}<th className={TH}>รหัสสินค้า</th><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right`}>จำนวน</th></tr>
+                  <tr><th className={เหมือนZORT ? `${TH_NO} !px-[5px] !text-center` : TH}>#</th>{/* c21 31 ธ.ค. ภาพ s2200/z114: ตาราง ZORT กว้างอัตโนมัติ คอลัมน์ # กว้างตามเนื้อ ⇒ เลิก w-[43px] */}{/* ภาพคู่ 06:21: # กึ่งกลาง x35 · รหัสเริ่ม x68 ⇒ กว้าง 50 */}<th className={TH}>รหัสสินค้า</th><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right`}>จำนวน</th></tr>
                 </thead>
                 <tbody>
                   {d.lines.map((l, i) => (
@@ -335,7 +336,7 @@ function Inner() {
                       : d.note.trim() === ''
                         ? <p className="text-[14px] text-[#868e96] min-h-[21px]" title="ใบนี้ไม่มีหมายเหตุใน ZORT" />
                         : <p className="text-[14px] text-[#868e96] whitespace-pre-wrap">{d.note}</p>}</div>
-                    <div className="flex items-center gap-6 xl:gap-[270px] mr-[12px] text-[#3e3e3e]"><span className="text-[16px]">จำนวนทั้งหมด</span>
+                    <div className="flex items-center gap-6 xl:gap-[234px] mr-[12px] text-[#3e3e3e]"><span className="text-[16px]">จำนวนทั้งหมด</span>
                       <span className="text-[16px] tabular-nums">{รวม.toLocaleString('th-TH')}{ไม่รู้ > 0 && <span className="block text-[11.5px] text-amber-800">(ไม่รวม {ไม่รู้} บรรทัดที่ไม่รู้จำนวน)</span>}</span></div>
                   </div>
                 )
@@ -376,6 +377,11 @@ function Inner() {
 function กล่องสินค้า({ children }: { children: React.ReactNode }) {
   /* ภาพ z2812b/z114 28 ธ.ค.: ตารางสินค้าอยู่ในการ์ดขาวเดียวกัน ไม่มีเงากล่องตาราง */
   return เหมือนZORT ? <section className="bg-white rounded-[6px] p-5 pb-[32px] mb-[30px] [&_.zort-table]:!shadow-none">{children}</section> : <>{children}</>
+}
+
+/** ไอคอนเครื่องพิมพ์เส้นบาง (วาดเอง) แทนอีโมจิ 🖨 ในโหมด ZORT — ภาพ s2200/z114 ZORT เป็นไอคอนเส้น */
+function ไอคอนพิมพ์() {
+  return <svg aria-hidden width="13" height="12" viewBox="0 0 13 12" fill="none" stroke="currentColor" strokeWidth="1.1" className="inline-block mr-[1px] -mt-[2px]"><path d="M3 4V.6h7V4M3 9H1.1a.5.5 0 0 1-.5-.5V4.5a.5.5 0 0 1 .5-.5h10.8a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5H10" /><rect x="3" y="7" width="7" height="4.4" /></svg>
 }
 
 export default function TransferDetailPage() {

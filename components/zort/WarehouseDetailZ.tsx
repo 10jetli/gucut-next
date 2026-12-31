@@ -425,7 +425,7 @@ export function WarehouseMove7Z({ days, warehouse, perPage }: { days: number; wa
           <table className="w-full min-w-[600px] leading-[20px] text-[14px] text-[#3e3e3e]">
             <thead>
               <tr className="bg-[#e8ecef] [&>th]:h-[44px] [&>th]:font-['Kanit',sans-serif] [&>th]:!font-medium [&>th]:!text-[15px]">
-                <th className={`${TH} text-left pl-[15px] w-[37px]`}>#</th><th className={`${TH} text-left`}>ชื่อสินค้า</th>
+                <th className={`${TH} text-left pl-[15px] !font-['Boon',sans-serif] !font-normal !text-[12px] text-[#868e96]`}>#</th>{/* c21 31 ธ.ค. ภาพ s2200/z111: หัว # ของ ZORT ตัวเล็กเทาไม่หนา · คอลัมน์กว้างตามเนื้อ (ตารางอัตโนมัติ) ⇒ เลิก w-[37px] */}<th className={`${TH} text-left`}>ชื่อสินค้า</th>
                 <th className={`${TH} text-right text-[#4165ed]`}>เข้า</th><th className={`${TH} text-right text-[#4165ed]`}>ออก</th>
                 <th className={`${TH} text-right text-[#4165ed]`}>เปลี่ยน</th><th className={`${TH} text-right pr-2`}>คงเหลือ</th>
               </tr>

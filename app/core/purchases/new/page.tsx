@@ -263,7 +263,7 @@ function NewPurchaseOrderInner() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1000px] table-fixed text-[14px] text-[#3e3e3e]">
             {/* 19 ธ.ค. ส้ม-ZORT/OpenBot ขอบช่องภาพ ZORT ba: รหัส 355-522 · ชื่อ 531-770 · จำนวน 779-900 · ราคา 909-1028 · ส่วนลด 1037-1167 ⇒ คอลัมน์ +2 +0 +1 +1 +1 หักจากช่องรวม */}<colgroup>{[24, 77, 176, 248, 130, 128, 139, 159, 44].map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
-            <thead className="bg-[#e8ecef] text-[15px] [&_th:not(:first-child)]:!font-medium">
+            <thead className="bg-[#e8ecef] text-[14px] [&_th:not(:first-child)]:font-['Kanit',sans-serif] [&_th:not(:first-child)]:!font-normal">{/* c21 31 ธ.ค. ภาพ s2200/z26: หัวคอลัมน์ ZORT = Kanit 14 ปกติ (หมึก "ชื่อสินค้า" 46px = Kanit-Regular 14 · เดิม Boon 15 หนา) */}
               <tr className="h-[36px] text-left">
                 <th className="pl-[11px] pr-0 text-[12px] font-normal text-[#868e96]">#</th><th /><th className="px-1 font-semibold">รหัส</th><th className="px-1 font-semibold">ชื่อสินค้า<span className="text-[#f87171] text-[13px] ml-[4px]" title="ZORT ติดดอกจันที่หัวคอลัมน์นี้">*</span></th>{/* คุณ1 19 ธ.ค.: ดอกจันหัวตารางแก้ตาม ZORT (แทนกติกาตรวจ 18:37) · ตรรกะบังคับเดิมไม่เปลี่ยน — ชื่อ/ราคายังไม่บังคับ (ดูคำอธิบายที่ title) */}
                 <th className="px-1 font-semibold text-right">จำนวน<span className="text-[#f87171] text-[13px] ml-[4px]" title="ZORT ติดดอกจันที่หัวคอลัมน์นี้">*</span></th><th className="px-1 font-semibold text-right">มูลค่าต่อหน่วย<span className="text-[#f87171] text-[13px] ml-[4px]" title="ZORT ติดดอกจันที่หัวคอลัมน์นี้">*</span></th>

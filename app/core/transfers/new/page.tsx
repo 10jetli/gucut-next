@@ -205,8 +205,8 @@ export default function AddTransfer() {
         </div>
         <div className="overflow-x-auto">
           <div className="min-w-[1124px] text-[14px] text-[#3e3e3e]">
-            <div className="flex h-[37px] items-center bg-[#e8ecef] font-semibold">
-              <span className="w-[45px] shrink-0 text-center text-[12px] font-normal text-[#868e96]">#</span>
+            <div className="flex h-[37px] items-center bg-[#e8ecef] font-['Kanit',sans-serif] font-normal">{/* c21 31 ธ.ค. ภาพ s2200/z110: หัวคอลัมน์ ZORT = Kanit 14 น้ำหนักปกติ (หมึก "รหัสสินค้า" 54px = Kanit-Regular 14 · Boon หนา 14 ได้ 48) */}
+              <span className="w-[45px] shrink-0 text-center text-[12px] font-['Boon',sans-serif] text-[#868e96]">#</span>
               <span className="w-[76px] shrink-0 self-stretch border-b border-[#dddddd]" aria-hidden />
               <span className="w-[305px] shrink-0 pl-[1px]">รหัสสินค้า</span>
               <span className="w-[305px] shrink-0 ml-[8px] pl-[1px]">ชื่อสินค้า <span className="text-red-500">*</span></span>
@@ -238,7 +238,7 @@ export default function AddTransfer() {
           </div>
         </div>
         <button type="button" onClick={() => setแถวสินค้า((xs) => [...xs, แถวว่าง()])}
-          className="mt-[7px] mb-[-2px] h-[39px] flex items-center pl-[13px] text-[14px] font-semibold text-[#868e96] hover:text-[#3e3e3e]">+ เพิ่มสินค้า</button>
+          className="mt-[7px] mb-[-2px] h-[39px] flex items-center pl-[12px] pr-[10px] text-[16px] text-[#8691a6] hover:text-[#3e3e3e]">{/* c21 31 ธ.ค. ภาพ s2200/z110: ตัวบางสีเทาอ่อน ไอคอนบวกเส้น แบบเดียวกับจอแก้ใบโอน (แถว 113) */}<svg aria-hidden width="11" height="11" viewBox="0 0 11 11" stroke="currentColor" strokeWidth="1.4" className="mr-[7px]"><path d="M5.5 0v11M0 5.5h11" /></svg>เพิ่มสินค้า</button>
         <div className="mt-[26px] border-t border-[#eeeeee] pt-[20px] flex items-start">
           <span className="w-[144px] shrink-0 text-[16px] font-semibold text-[#3e3e3e]">หมายเหตุ</span>
           <textarea value={หมายเหตุ} onChange={(e) => setหมายเหตุ(e.target.value)} className="w-full max-w-[404px] h-[130px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#80bdff]" />

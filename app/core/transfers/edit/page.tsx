@@ -86,8 +86,8 @@ function เนื้อ() {
         <div><หัว ระยะ="mb-[17px]" จัด="ml-[4px] top-[4px] gap-[12px]" รูป={<svg width="14" height="13" viewBox="0 0 14 13" fill="none" stroke="#4165ed" strokeWidth="1.2"><rect x="0.6" y="0.6" width="12.8" height="11.8" rx="1.6" /><path d="M0.6 4.6h12.8M7 0.6v4" /></svg>} ขวา={<span aria-disabled="true" title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] table-fixed text-[13px] text-[#3e3e3e]">
-            <thead><tr className="bg-[#e9ecef] h-[36px] text-left text-[14px] [&>th]:font-medium">{/* DOM ZORT: หัวตาราง 14/400 สูง 36 · # 12 เทา */}
-              <th className="w-[39px] text-center text-[12px] text-[#868e96]">#</th><th className="w-[78px]" aria-hidden /><th className="w-[312px] px-1">รหัสสินค้า</th><th className="w-[311px] px-1">ชื่อสินค้า <span className="text-red-500">*</span></th><th className="w-[335px] px-1 text-right">จำนวน <span className="text-red-500">*</span></th><th className="w-[50px]" aria-hidden />
+            <thead><tr className="bg-[#e9ecef] h-[36px] text-left text-[14px] [&>th]:font-['Kanit',sans-serif] [&>th]:font-normal">{/* c21 31 ธ.ค. ภาพ s2200/z113: หมึก "รหัสสินค้า" ZORT 54px = Kanit-Regular 14 (Boon ได้ 48) */}{/* DOM ZORT: หัวตาราง 14/400 สูง 36 · # 12 เทา */}
+              <th className="w-[39px] text-center text-[12px] !font-['Boon',sans-serif] text-[#868e96]">#</th><th className="w-[78px]" aria-hidden /><th className="w-[312px] px-1">รหัสสินค้า</th><th className="w-[311px] px-1">ชื่อสินค้า <span className="text-red-500">*</span></th><th className="w-[335px] px-1 text-right">จำนวน <span className="text-red-500">*</span></th><th className="w-[50px]" aria-hidden />
             </tr></thead>
             <tbody>
               {บรรทัด.map((l, i) => (
