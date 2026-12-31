@@ -927,7 +927,7 @@ function DetailInner() {
               <div className="pl-[45px] pr-[50px] pt-4 pb-[13px] space-y-[20px]">
                 {[['ค่าใช้จ่ายอื่น', 'รายการค่าใช้จ่าย', '+ เพิ่มค่าใช้จ่ายอื่น'], ['รายได้อื่น', 'รายการรายได้', '+ เพิ่มรายได้อื่น']].map(([หัว, ป้าย, ปุ่ม]) => (
                   <div key={หัว}>
-                    <ZortCardTitle วงฟอร์ม รูป="🧾">{หัว}</ZortCardTitle>{/* 29 ธ.ค. c3 แถว100 ภาพ c3n/z100: ไอคอนหัว ค่าใช้จ่ายอื่น/รายได้อื่น ของ ZORT เป็นใบเสร็จ (เดิมกล่อง) */}
+                    <ZortCardTitle วงฟอร์ม รูป="ธนบัตร">{หัว}</ZortCardTitle>{/* 1 ม.ค. c4 (ส้ม bad404d2): ZORT เป็นธนบัตร ⇒ ลายธนบัตรวาดเองใน ZortIcon */}{/* 29 ธ.ค. c3 แถว100 ภาพ c3n/z100: ไอคอนหัว ค่าใช้จ่ายอื่น/รายได้อื่น ของ ZORT เป็นใบเสร็จ (เดิมกล่อง) */}
                     <div className="flex items-center justify-between mt-[16px] text-[16px] text-[#3e3e3e]">
                       <span>{ป้าย}</span>
                       {order.pay_status !== 'Voided' && <button type="button" disabled title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" className="h-[28px] w-[150px] border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed">{ปุ่ม}</button>}{/* 29 ธ.ค. t1 ภาพ z2812c/z100 (ใบยกเลิกการชำระ): ZORT ไม่มีปุ่มเพิ่มค่าใช้จ่าย/รายได้อื่น */}
