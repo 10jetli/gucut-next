@@ -380,6 +380,21 @@ export default function ProductDetailPage() {
      ⇒ การ์ดที่ใช้ป้ายเดียวกับ ZORT ต้องเป็นเลขร้านเดียวกับ ZORT · เลขรวมสองร้านอยู่ใน title ของการ์ด (กฎแท็บข้อ 4: คนละแหล่งห้ามวางเฉย ๆ)
      null = ยังไม่รู้/ท่อไม่ยืนยันร้าน ⇒ การ์ดขึ้นขีด ไม่ถอยไปใช้เลขรวม */
   const [เดือนนี้z1, setเดือนนี้z1] = useState<number | null>(null)
+  /* 1 ม.ค. c12 แถว 93: ราคาซื้อของ ZORT = purchaseprice ของ Product (ถามสด ?zortproduct= GET อ่านอย่างเดียว · ตัวเดียวกับจอแก้ไขสินค้า)
+     ทะเบียนกระจกของเรา (list=stock buy) ว่างได้ทั้งที่ ZORT มีค่า เช่น TEST-20260918: buy=null แต่ ZORT purchaseprice=0 ⇒ ZORT ขึ้นค่า เราขึ้นขีด
+     undefined = ยังไม่ได้ถาม/ถามไม่สำเร็จ ⇒ ใช้ค่าทะเบียนตามเดิม (ไม่เดา) */
+  const [ราคาซื้อZ, setราคาซื้อZ] = useState<number | undefined>(undefined)
+  useEffect(() => {
+    if (!เหมือนZORT) return
+    let ยกเลิก = false
+    fetch(`/api/web/core?zortproduct=${encodeURIComponent(sku)}`).then((r) => r.json()).then((j) => {
+      if (ยกเลิก) return
+      const v = j?.found && j?.product && String(j.product.sku) === sku ? j.product.purchaseprice : undefined
+      const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN
+      setราคาซื้อZ(Number.isFinite(n) ? n : undefined)
+    }).catch(() => { if (!ยกเลิก) setราคาซื้อZ(undefined) })
+    return () => { ยกเลิก = true }
+  }, [sku])
   useEffect(() => {
     if (!เหมือนZORT) return
     let ยกเลิก = false
@@ -509,7 +524,7 @@ export default function ProductDetailPage() {
                 <ZortKpiCards items={[
                   { ป้าย: 'สินค้าคงเหลือ' + หน่วย, วง: '#ebf6ff', สี: '#2f8dde', รูป: '▦', ขนาดรูป: 30, ค่า: row.qty == null ? '—' : fmtNum(Number(row.qty)) /* audit-c6 31 ธ.ค.: ท่อไม่ส่งคงเหลือ ≠ 0 */ },
                   { ป้าย: 'สินค้าพร้อมขาย' + หน่วย, วง: '#cefff1', สี: '#13af82', รูป: '✓', ขนาดรูป: 30, ค่า: row.available == null ? '-' : fmtNum(Number(row.available)), ว่าง: row.available == null },
-                  { ป้าย: 'ยอดขายเดือนนี้ (บาท)', วง: '#d0daff', สี: '#4165ed', รูป: '฿', ค่า: เดือนนี้z1 == null ? '-' : fmtMoney(เดือนนี้z1), ว่าง: เดือนนี้z1 == null,
+                  { ป้าย: 'ยอดขายเดือนนี้ (บาท)', วง: '#d0daff', สี: '#4165ed', รูป: '฿', ค่า: เดือนนี้z1 == null || เดือนนี้z1 === 0 ? '-' : fmtMoney(เดือนนี้z1), ว่าง: เดือนนี้z1 == null, /* 1 ม.ค. c12 แถว 93: ZORT ยอด 0 ขึ้น '-' (กติกาเดียวกับการ์ดจอชุด) · null = ไม่รู้ (เทา) · 0 = ขายไม่ได้จริง (สีการ์ด) */
                     /* 🧮 พิสูจน์ 21 ต.ค. 2569 (CEO ยิง ?order= · ตรวจเลขซ้ำแล้ว): ZORT **เกลี่ยยอดท้ายบิลลงบรรทัดตามสัดส่วนยอดบรรทัด** · ของเราใช้ totalprice ดิบ
                        00817 ต.ค.: 1,470 + 735/21,335×350 + 735/15,235×1,441 = 1,551.5775 = ZORT ตรงทุกหลัก ⇒ คนละนิยาม ไม่ใช่เลขผิด
                        จะให้ตรงต้องเกลี่ยที่ท่อ (ขยับเงินรายสินค้าทุกการ์ด) — รอท่านประธานตัดสิน ⇒ ระหว่างนี้บอกบนจอ */
@@ -647,15 +662,19 @@ export default function ProductDetailPage() {
                       เพราะพิสูจน์แล้วว่ามันต่ำกว่าต้นทุนจริง 2-3 เท่า */}
                   <p className={เหมือนZORT ? ค่า : 'text-[15px] text-gray-300'}>-</p>
                   <p className={`text-[11.5px] text-gray-400 ${เหมือนZORT ? 'zort-note' : ''}`}>
-                    มีเฉพาะระดับหมวด · ดูที่ <Link href="/core/categories" className="text-[#337ab7] hover:underline">หมวดหมู่</Link>
+                    ZORT API ไม่ส่งต้นทุนเฉลี่ยรายสินค้า (Product มีแค่ purchaseprice) · เรามีเฉพาะระดับหมวด · ดูที่ <Link href="/core/categories" className="text-[#337ab7] hover:underline">หมวดหมู่</Link>
                   </p>
                 </div>
                 <div className={`${เหมือนZORT ? 'order-5' : ''}`}>
                   <p className={ป้าย}>ราคาซื้อ</p>
                   <p className={ค่า}>
-                    {/* ⚠️ null = ยังไม่ได้กรอก ไม่ใช่ 0 */}
-                    {row.buy == null ? <span className="text-gray-300">-</span> : `${fmtMoney(row.buy)} บาท`}
+                    {/* ⚠️ null = ยังไม่ได้กรอก ไม่ใช่ 0 · โหมด ZORT: ค่าสดจาก ZORT (purchaseprice) มาก่อน ไม่มีค่อยใช้ทะเบียน */}
+                    {(() => { const v = เหมือนZORT && ราคาซื้อZ !== undefined ? ราคาซื้อZ : row.buy
+                      return v == null ? <span className="text-gray-300">-</span> : <span title={เหมือนZORT && ราคาซื้อZ !== undefined ? 'ราคาซื้อจาก ZORT (ถามสด)' : 'ราคาซื้อในทะเบียนสินค้า'}>{`${fmtMoney(v)} บาท`}</span> })()}
                   </p>
+                  {เหมือนZORT && ราคาซื้อZ !== undefined && row.buy !== ราคาซื้อZ && (
+                    <p className="zort-note text-[11.5px] text-gray-400">ค่าจาก ZORT สด · ทะเบียนของเรา{row.buy == null ? 'ยังว่าง' : ` = ${fmtMoney(row.buy)} บาท`}</p>
+                  )}
                 </div>
                 {/* 📐 5 ธ.ค. ภาพ ZORT /Product/Details (ใหม่ + REA 1 ธ.ค.): ZORT มีแค่ รหัส · ราคาขาย · ต้นทุนคงเหลือเฉลี่ย · ราคาซื้อ ⇒ ช่องของเรา (ชุด · น้ำหนัก · ลงขายที่ · QR) หลัง ⓘ */}
                 <div className={`sm:col-span-2 ${เหมือนZORT ? 'order-6 relative top-[4px]' : ''}`}>{/* 18 ธ.ค. ภาพ ZORT โหลดครบ (POST): แถวนี้แสดงจริงใต้ต้นทุน ค่าตัวหนา 18 */}
