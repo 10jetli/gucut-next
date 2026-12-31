@@ -15,7 +15,8 @@ import ExportButton from './ExportButton'
 import { คลาสตัวเลือก } from './formCtl'
 import { TH, relDay } from './index'
 import { fmtNum } from '@/lib/format'
-import { ชนิดเคลื่อน as ชนิด, สถานะเคลื่อน as สถานะ } from './WarehouseDetailZ'
+import { ชนิดเคลื่อน as ชนิด, สถานะเคลื่อน as สถานะ, แถบเลขหน้าZORT } from './WarehouseDetailZ'
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 
 interface แถว { day: string | null; /** null = ใบโอนที่ไม่อยู่ในกระจก D1 (c9 24c8cec8) */ type: string | null; sku: string | null; name: string | null; qty: number | null; ref: string | null; party: string | null; status: string | null; from: string | null; to: string | null; unit?: string | null; at?: string | null }
 const ต่อหน้า = 20
@@ -71,7 +72,7 @@ export default function CategoryMovesZ({ category }: { category: string }) {
   return (
     <div className="bg-white rounded-[6px] mb-[1px]">{/* mb 1: บรรทัดพับ ⓘ ของเรา (~29) นั่งในช่องว่างใต้การ์ด ท้ายเว็บจึงตรง ZORT · วัดภาพ ZORT 9 ธ.ค.: หัวการ์ด 80 · หัวตาราง 44 · แถวว่าง 63 พื้น #eff2f9 · ท้ายการ์ด 72 */}
       <div className="flex flex-wrap items-center gap-3 pl-[24px] pr-[20px] pt-[20px] pb-[20px]">
-        <div className="mr-auto"><ZortCardTitle วง28 รูป="▥">สินค้าเคลื่อนไหวทั้งหมด{ท่อพร้อม
+        <div className="mr-auto"><ZortCardTitle วง28 รูป="▥">สินค้าเคลื่อนไหวทั้งหมด{เหมือนZORT ? null /* ส้ม 31 ธ.ค. (ดูตา m1935/l92 กับ m1710/z92): หัวการ์ดนี้ใน ZORT ไม่มี ⟳ */ : ท่อพร้อม
           ? <button type="button" onClick={() => setรอบ((n) => n + 1)} title="รีเฟรชรายการเคลื่อนไหว" aria-label="รีเฟรชรายการเคลื่อนไหว" className="inline-grid place-items-center ml-[4px] align-middle">{ไอคอนรีเฟรช}</button>
           : <span title={ปิดเหตุ} className="inline-grid place-items-center ml-[4px] align-middle cursor-not-allowed">{ไอคอนรีเฟรช}</span>}</ZortCardTitle></div>
         <select disabled={!ท่อพร้อม} value={ประเภท} onChange={(e) => setประเภท(e.target.value)} aria-label="ประเภทการเคลื่อนไหว"
@@ -114,17 +115,11 @@ export default function CategoryMovesZ({ category }: { category: string }) {
       {/* 31 ธ.ค. c16 แถบเลขหน้าตามภาพ ZORT ไม่ปิด zc6/z92: 1 2 3 4 5 … 351 352 … 701 702 703 (ต้น 5 · กลาง 2 · ท้าย 3) · ปุ่มเริ่ม x250 สูง 28 ห่าง 8 · เลข 1 หลักกว้าง 25 / 3 หลัก 39 · ขอบ #adb5bd · หน้าปัจจุบัน #dee2e6 · "..." สีเข้มไม่มีระยะเพิ่ม */}
       <div className="flex flex-wrap items-center justify-end gap-3 pl-[20px] pr-[20px] pt-[22px] pb-[23px]">
         {มีแถว && หน้าทั้งหมด > 1 && (
-          <div className="mr-auto flex flex-wrap gap-[8px]">
-            {ปุ่ม.map((i, k) => (
-              <span key={i} className="flex gap-[8px]">
-                {k > 0 && i - ปุ่ม[k - 1] > 1 && <span className="self-center text-[12px] text-[#3e3e3e]">...</span>}
-                <button type="button" onClick={() => setหน้า(i)} className={`min-w-[25px] h-[28px] px-[9px] text-[12px] text-[#3e3e3e] border border-[#adb5bd] rounded-[3px] ${i === หน้า ? 'bg-[#dee2e6]' : 'bg-white'}`}>{i + 1}</button>
-              </span>
-            ))}
-          </div>
+          /* ส้ม 31 ธ.ค. (ดูตา m1935/l92 กับ m1710/z92): ZORT เป็นปุ่มใหญ่อินไลน์คั่น ... แบบเดียวกับจอคลัง แถว 111 ⇒ ใช้แถบเดียวกัน (สูตรเลือกหน้าเดิม ต้น 5 · กลาง 2 · ท้าย 3) */
+          <แถบเลขหน้าZORT className="mr-auto min-w-0" ปุ่ม={ปุ่ม} หน้า={หน้า} onGo={setหน้า} />
         )}
         {มีแถว ? (
-          <ExportButton เมนูZORT label="Download Excel" spec={{
+          <ExportButton เมนูZORT={!เหมือนZORT} label="Download Excel" spec={{
             filename: `เคลื่อนไหวหมวด-${category}${ประเภท ? `-${ประเภท}` : ''}`,
             title: `สินค้าเคลื่อนไหวทั้งหมด หมวด ${category}`,
             scope: `หมวด ${category}${ประเภท ? ` · ประเภท${ชนิด[ประเภท] ?? ประเภท}` : ' · ทุกประเภท'}`,
