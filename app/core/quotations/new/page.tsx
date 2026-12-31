@@ -28,6 +28,8 @@
 import FieldOff from '@/components/zort/FieldOff'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { การ์ด, แถวZ, ยังส่งไม่ได้, หัวมีไอคอน } from '@/components/zort/ZortForm'
+import { ช่องเปิดZ, ยืนยันช่องที่ไม่ส่ง } from '@/components/zort/ช่องเปิดZ'
+import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
 import { useวันนี้ไทย } from '@/components/zort/useวันนี้ไทย'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -117,9 +119,17 @@ export default function NewQuotationPage() {
   const priced = clean.filter((l) => l.price !== null).length
 
   /** คืน true = ทดลองผ่าน / ส่งจริงสำเร็จ (ok && !dryRun) — ตรรกะ/ด่านเดิมไม่เปลี่ยน แค่บอกผลให้ ZortSaveBar */
+  /* 31 ธ.ค. c14 แถว97 (ส้ม e33316f5): ตัวเลือกคลัง/สาขา = ชื่อคลังจริงจาก list=warehouses (GET เดิม) · อ่านไม่ได้ ⇒ มีแค่ 'ไม่ระบุ' แบบค่าตั้งต้น ZORT */
+  const [ชื่อคลังทั้งหมด, setชื่อคลังทั้งหมด] = useState<string[]>([])
+  useEffect(() => {
+    fetch('/api/web/core?list=warehouses').then((r) => r.json()).catch(() => null)
+      .then((j) => setชื่อคลังทั้งหมด(Object.values(ชื่อคลังจากคำตอบ(j).names)))
+  }, [])
   const send = useCallback(async (confirm: boolean): Promise<boolean> => {
     setErr(''); setRes(null)
     if (!customer.trim()) { setErr('ต้องมีชื่อลูกค้า'); return false }
+    /* ช่องที่ ZORT เปิดแต่ท่อยังไม่รับ (ช่องเปิดZ) — แก้ไว้ ⇒ เตือนก่อนส่งจริง ไม่ทิ้งค่าเงียบ ๆ */
+    if (confirm && !ยืนยันช่องที่ไม่ส่ง()) return false
     if (!clean.length) { setErr('ต้องมีรายการสินค้าอย่างน้อย 1 บรรทัด (จำนวนต้องมากกว่า 0)'); return false }
     /* ⚠️ รหัสซ้ำในใบเดียว — เราไม่รู้ว่า ZORT รวมให้หรือทิ้งบรรทัดหลัง ⇒ กันไว้ก่อน ให้คนรวมเอง
        (บทเรียนจากจอรับสินค้า: ตาข่ายกันซ้ำที่ปลายทางกลืนบรรทัดที่สองแบบเงียบ ๆ) */
@@ -207,16 +217,16 @@ export default function NewQuotationPage() {
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={21} ช่องกว้าง={315} label="วันที่" ชนิด="วันที่" วันนี้ required />
             <แถวZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="อ้างอิง"><input value={reference} onChange={(e) => setReference(e.target.value)} className={`${FORM_INPUT} !h-[40px]`} title="เช่น เลขใบเสนอราคาเดิม" />{/* ภาพ ZORT: ช่องอ้างอิงว่าง ไม่มีข้อความจาง — คำแนะนำย้ายไป title */}</แถวZ>
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={26} ช่องกว้าง={315} label="ช่องทางการขาย" ชนิด="เลือก" />
-            <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="ประเภทภาษี" ชนิด="select" จาง="รวมภาษีมูลค่าเพิ่ม 7%" />{/* ค่าตั้งต้นที่จอ ZORT โชว์ (ภาพ qa_z) · จาง ไม่ใช่ค่าที่ส่ง */}
-            <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={0} ช่องกว้าง={315} label="คลัง/สาขา" ชนิด="select" จาง="ไม่ระบุ" />
+            <ช่องเปิดZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="ประเภทภาษี" ชนิด={{ select: ['ไม่มีภาษี', 'แยกภาษีมูลค่าเพิ่ม 7%', 'รวมภาษีมูลค่าเพิ่ม 7%'], ค่าตั้งต้น: 'รวมภาษีมูลค่าเพิ่ม 7%' }} />{/* ค่าตั้งต้นที่จอ ZORT โชว์ (ภาพ qa_z) · จาง ไม่ใช่ค่าที่ส่ง */}
+            <ช่องเปิดZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={0} ช่องกว้าง={315} label="คลัง/สาขา" ชนิด={{ select: ['ไม่ระบุ', ...ชื่อคลังทั้งหมด], ค่าตั้งต้น: 'ไม่ระบุ' }} />
           </div>
           <div>
             <div className="-mt-[4px] pb-[4px]"><หัวมีไอคอน วงฟอร์ม รูป="👤">ลูกค้า</หัวมีไอคอน></div>
-            <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={19} ช่องกว้าง={315} label="ประเภทผู้เสียภาษี" ชนิด={{ วิทยุ: ['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'] }} />
+            <ช่องเปิดZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={19} ช่องกว้าง={315} label="ประเภทผู้เสียภาษี" ชนิด={{ วิทยุ: ['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'] }} />
             <แถวZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="ชื่อลูกค้า">{/* ภาพ ZORT: ป้ายชื่อลูกค้าไม่มีดอกจัน (ยังบังคับตอนกดบันทึกเหมือนเดิม) · ZORT: ช่องค้น 274 + ปุ่มค้นผู้ติดต่อ 41 — ของเราพิมพ์ชื่อตรง ๆ ⇒ ปุ่มปิด */}
               <span className="flex gap-[7px]"><input value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="พิมพ์ ชื่อ,รหัส" className={`${FORM_INPUT} !h-[40px] !w-[268px]`} />
-                <button type="button" disabled title="ค้นจากรายชื่อผู้ติดต่อ — ยังไม่มีในจอนี้ พิมพ์ชื่อลูกค้าในช่องได้เลย" aria-label="ค้นจากรายชื่อผู้ติดต่อ"
-                  className="w-[40px] h-[40px] shrink-0 inline-flex items-center justify-center border border-[#ced4da] rounded-[4px] bg-[#f1f3f5] text-[#adb5bd] cursor-not-allowed"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden><rect x="2.5" y="1.5" width="11" height="13" rx="1.5" /><circle cx="8" cy="6.5" r="2" /><path d="M4.8 11.5c.6-1.5 1.8-2.2 3.2-2.2s2.6.7 3.2 2.2" /></svg></button></span></แถวZ>
+                <button type="button" onClick={() => window.alert('ค้นจากรายชื่อผู้ติดต่อยังไม่มีในจอนี้ — พิมพ์ชื่อลูกค้าในช่องได้เลย')} title="ค้นจากรายชื่อผู้ติดต่อ — ยังไม่มีในจอนี้ พิมพ์ชื่อลูกค้าในช่องได้เลย" aria-label="ค้นจากรายชื่อผู้ติดต่อ"
+                  className="w-[40px] h-[40px] shrink-0 inline-flex items-center justify-center border border-[#ced4da] rounded-[4px] bg-white text-[#3e3e3e]">{/* 31 ธ.ค. c14: ZORT ปุ่มนี้กดได้ (พื้นขาว) ⇒ กดแล้วแจ้งว่ายังไม่มี ไม่ยิงคำขอ */}<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden><rect x="2.5" y="1.5" width="11" height="13" rx="1.5" /><circle cx="8" cy="6.5" r="2" /><path d="M4.8 11.5c.6-1.5 1.8-2.2 3.2-2.2s2.6.7 3.2 2.2" /></svg></button></span></แถวZ>
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="รหัสลูกค้า" />
             <แถวZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="เบอร์โทรศัพท์ลูกค้า"><input value={phone} onChange={(e) => setPhone(e.target.value)} className={`${FORM_INPUT} !h-[40px]`} /></แถวZ>
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="อีเมลลูกค้า" />

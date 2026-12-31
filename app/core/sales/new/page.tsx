@@ -24,6 +24,7 @@
 //    ⇒ จอห้ามส่งยอดรวมไปเอง และต้องเอา `linesTotal` ที่ท่อคิด มาเทียบกับยอดที่จอคิด
 //       ต่างเมื่อไหร่ = คนละกติกา ต้องฟ้อง ไม่ใช่เลือกเชื่อข้างใดข้างหนึ่งเงียบ ๆ
 import { การ์ด, ปิด, แถวZ, ยังส่งไม่ได้, หัวมีไอคอน } from '@/components/zort/ZortForm'
+import { ช่องเปิดZ, ยืนยันช่องที่ไม่ส่ง } from '@/components/zort/ช่องเปิดZ'
 import { useวันนี้ไทย } from '@/components/zort/useวันนี้ไทย'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -167,7 +168,14 @@ export default function NewSalePage() {
   /** ยอดสุทธิฝั่งจอ (สินค้า − ส่วนลด + ค่าส่ง) — เทียบกับ `amount` ที่ท่อคิดหลังส่งจริง
    *  ⚠️ ช่องว่าง = 0 ตรงนี้ถูกต้อง เพราะ "ไม่กรอกส่วนลด" แปลว่าไม่มีส่วนลดจริง ๆ
    *     (คนละเรื่องกับค่าที่ท่อไม่ส่งมา ซึ่งแปลว่าไม่รู้) */
-  const ourNet = ourLinesTotal - (Number(discount) || 0) + (Number(shipping) || 0)
+  /* 31 ธ.ค. c14 แถว20 (ส้ม e33316f5): ช่องส่วนลดแบบ ZORT รับ 'จำนวนเงิน หรือ %' · % แปลงเป็นบาทจากยอดสินค้าที่จอคิด แล้วส่งเป็นบาทตามท่อเดิม (ไม่มีช่องใหม่ในท่อ) */
+  const ส่วนลดบาท = useMemo(() => {
+    const t = discount.trim()
+    if (!t) return undefined
+    if (t.endsWith('%')) { const p = Number(t.slice(0, -1).trim()); return Number.isFinite(p) && p >= 0 && p <= 100 ? Math.round(ourLinesTotal * p) / 100 : NaN }
+    return Number(t)
+  }, [discount, ourLinesTotal])
+  const ourNet = ourLinesTotal - (Number.isFinite(ส่วนลดบาท) ? (ส่วนลดบาท as number) : 0) + (Number(shipping) || 0)
   /* ท่อคิดยอดเอง ⇒ ต่างกันเมื่อไหร่แปลว่าเราสองฝั่งคิดคนละกติกา ต้องฟ้อง */
 
   /** คืน true = ทดลองผ่าน / ส่งจริงสำเร็จ — ตรรกะ/ด่าน/ล็อกเดิมไม่เปลี่ยน แค่บอกผลให้ ZortSaveBar */
@@ -182,6 +190,9 @@ export default function NewSalePage() {
     const hasPaid = paid.trim() !== ''
     const hasMethod = paymentMethod.trim() !== ''
     if (hasPaid !== hasMethod) { setErr('ยอดที่รับชำระกับวิธีชำระเงิน ต้องกรอกคู่กัน (กรอกอย่างเดียวไม่ได้)'); return false }
+    if (ส่วนลดบาท !== undefined && !(Number.isFinite(ส่วนลดบาท) && ส่วนลดบาท >= 0)) { setErr('ส่วนลดต้องเป็นจำนวนเงิน หรือ % (0–100) เช่น 50 หรือ 10%'); return false }
+    /* ช่องที่ ZORT เปิดแต่ท่อยังไม่รับ (ช่องเปิดZ) — ถ้าผู้ใช้แก้ไว้ เตือนก่อนส่งจริง ไม่ทิ้งค่าเงียบ ๆ */
+    if (confirm && !ยืนยันช่องที่ไม่ส่ง()) return false
     setBusy(true)
     try {
       const num = (v: string) => (v.trim() === '' ? undefined : Number(v))
@@ -197,7 +208,7 @@ export default function NewSalePage() {
           channel: channel.trim() || undefined,
           warehouse: warehouse.trim() || undefined,
           note: note.trim() || undefined,
-          discount: num(discount),
+          discount: ส่วนลดบาท,
           shipping: num(shipping),
           ...(hasPaid ? { paid: num(paid), paymentMethod: paymentMethod.trim() } : {}),
           /* ท่อส่งต่อเป็น `isCOD` เฉพาะตอนเป็น true ⇒ ไม่ติ๊ก = ไม่ส่งช่องนี้เลย (เหมือนเดิมทุกประการ) */
@@ -233,7 +244,7 @@ export default function NewSalePage() {
       if (confirm) setLocked(true) /* เน็ตหลุดตอนส่งจริง = ไม่รู้ผล ⇒ ล็อกเหมือนกรณีอื่น (ผู้ตรวจ 0914 ข้อสังเกต) */
       return false
     } finally { setBusy(false) }
-  }, [customer, phone, address, channel, warehouse, status, discount, shipping, paid, paymentMethod, note, ready, incomplete, ref, sig])
+  }, [customer, phone, address, channel, warehouse, status, discount, ส่วนลดบาท, shipping, paid, paymentMethod, note, ready, incomplete, ref, sig])
 
   const setLine = (i: number, k: keyof Line, v: string) =>
     setLines((cur) => cur.map((l, j) => (j === i ? { ...l, [k]: v } : l)))
@@ -270,15 +281,15 @@ export default function NewSalePage() {
           <แถวZ ป้ายกว้าง={173} ห่างล่าง={24} ช่องกว้าง={315} label="ประเภท"><span className="block pt-0 text-[16px] leading-[22px] text-[#3e3e3e]">ขายสินค้าออก</span></แถวZ>
           <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="รายการ" required จาง={เลขจาง} />{/* ใบสั่ง 1219-1940 จากคุณหนึ่ง: ค่าตั้งต้นแบบ ZORT เป็นข้อความจาง · SO-ปีเดือน + xxx ไม่เดาเลขลำดับจริง */}
           <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={21} ช่องกว้าง={315} label="วันที่" required ชนิด="วันที่" วันนี้ />
-          <แถวZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="อ้างอิง"><input className={`${ปิด} !h-[40px]`} value={เหมือนZORT ? '' : ref} readOnly title={`ระบบออกให้ ใช้กันการส่งซ้ำ: ${ref}`} /></แถวZ>{/* ช่องปิด = ค่าตั้งต้น ZORT (ว่าง) ตามคำตัดสิน 1219-1940 · เลขกันซ้ำยังส่งเหมือนเดิม และขึ้นในกล่องยืนยันก่อนส่ง/ในคำอธิบายช่อง · ท้ายสุ่มทำให้ผลวัดแกว่ง 1.985↔2.004 */}
+          {เหมือนZORT ? <ช่องเปิดZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="อ้างอิง" /> : <แถวZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={20} ช่องกว้าง={315} label="อ้างอิง"><input className={`${ปิด} !h-[40px]`} value={ref} readOnly title={`ระบบออกให้ ใช้กันการส่งซ้ำ: ${ref}`} /></แถวZ>}{/* 31 ธ.ค. c14: โหมด ZORT เปิดให้กรอกแบบ ZORT (ท่อยังไม่รับ ⇒ เตือนก่อนส่ง) · เลขกันซ้ำ ref ยังส่งแยกเหมือนเดิม */}{/* ช่องปิด = ค่าตั้งต้น ZORT (ว่าง) ตามคำตัดสิน 1219-1940 · เลขกันซ้ำยังส่งเหมือนเดิม และขึ้นในกล่องยืนยันก่อนส่ง/ในคำอธิบายช่อง · ท้ายสุ่มทำให้ผลวัดแกว่ง 1.985↔2.004 */}
           <แถวZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={26} ช่องกว้าง={315} label="ช่องทางการขาย"><span className="relative block">{/* ภาพ ZORT 9 ธ.ค.: ช่องนี้เป็นกล่องเลือก "กรุณาเลือก" + ลูกศร · ของเราพิมพ์ชื่อช่องทางได้ (ไม่มีรายการช่องทางจากท่อ) */}<input className={`${inp} !h-[34px] pr-7`} value={channel} onChange={(e) => setChannel(e.target.value)} placeholder="กรุณาเลือก" title="พิมพ์ชื่อช่องทางการขาย เช่น หน้าร้าน" /><svg aria-hidden className="pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2 text-[#adb5bd]" width="9" height="6" viewBox="0 0 9 6" fill="currentColor"><path d="M0 0h9L4.5 6z" /></svg></span></แถวZ>
-          <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={19} ช่องกว้าง={315} label="ประเภทภาษี" ชนิด="select" จาง="รวมภาษีมูลค่าเพิ่ม 7%" />
+          <ช่องเปิดZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={19} ช่องกว้าง={315} label="ประเภทภาษี" ชนิด={{ select: ['ไม่มีภาษี', 'แยกภาษีมูลค่าเพิ่ม 7%', 'รวมภาษีมูลค่าเพิ่ม 7%'], ค่าตั้งต้น: 'รวมภาษีมูลค่าเพิ่ม 7%' }} />
           {/* ZORT มีแถว ตัวแทนจำหน่าย: 'ไม่มี' + ลิงก์ เลือกตัวแทน — ท่อยังไม่รับ ⇒ ลิงก์ปิด (เหตุใน title) */}
           <แถวZ ป้ายกว้าง={173} ป้ายลง={1} ห่างล่าง={21} label="ตัวแทนจำหน่าย"><span className="block pt-0 text-[16px] leading-[22px] text-[#3e3e3e]">ไม่มี <span aria-disabled="true" className="text-[#4165ed] opacity-60 cursor-not-allowed" title="ระบบยังส่งตัวแทนจำหน่ายเข้า ZORT ไม่ได้ — เลือกที่ ZORT">เลือกตัวแทน</span></span></แถวZ>
         </div>
         <div>
           <div className="pb-[2px]"><หัวมีไอคอน วงฟอร์ม รูป="👤">ลูกค้า</หัวมีไอคอน></div>{/* 19 ธ.ค. ภาพ ZORT: แถวลูกค้าต่ำกว่าเรา 7 */}
-          <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={9} ห่างล่าง={19} ช่องกว้าง={315} label="ประเภทผู้เสียภาษี" ชนิด={{ วิทยุ: ['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'] }} />
+          <ช่องเปิดZ ป้ายกว้าง={173} ป้ายลง={9} ห่างล่าง={19} ช่องกว้าง={315} label="ประเภทผู้เสียภาษี" ชนิด={{ วิทยุ: ['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'] }} />
           <แถวZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={21} ช่องกว้าง={315} label="ชื่อลูกค้า">{/* ภาพ ZORT: ป้ายไม่มีดอกจัน (ยังบังคับตอนกดเหมือนเดิม) · ZORT: ช่องค้น 228 + ปุ่มค้นผู้ติดต่อ/เพิ่มผู้ติดต่อ 41×41 — ของเราพิมพ์ชื่อตรง ๆ ⇒ สองปุ่มปิด (เหตุใน title) */}
             <span className="flex gap-[6px]"><input className={`${inp} !w-[223px]`} value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="พิมพ์ ชื่อ,รหัส" />
               {['ค้นจากรายชื่อผู้ติดต่อ', 'เพิ่มผู้ติดต่อใหม่'].map((t, i) => <button key={t} type="button" disabled title={`${t} — ยังไม่มีในจอนี้ พิมพ์ชื่อลูกค้าในช่องได้เลย`} aria-label={t}
@@ -352,7 +363,7 @@ export default function NewSalePage() {
           <div className="xl:pl-[49px] xl:pr-[13px]">
             <label className="grid grid-cols-1 sm:grid-cols-[1fr_246px] gap-x-[30px] items-start mt-[6px] mb-[20px]">
               <span className="sm:text-right font-semibold leading-[22px]">ส่วนลด</span>
-              <input className={`${inp} !h-[40px] text-right`} value={discount} onChange={(e) => setDiscount(e.target.value)} inputMode="decimal" placeholder="จำนวนเงิน (บาท)" />
+              <input className={`${inp} !h-[40px] text-right`} value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder="จำนวนเงิน หรือ %" title="ใส่เป็นบาท (เช่น 50) หรือ % ของยอดสินค้า (เช่น 10%) — % แปลงเป็นบาทก่อนส่ง" />
             </label>
             <label className="grid grid-cols-1 sm:grid-cols-[1fr_246px] gap-x-[30px] items-start">
               <span className="sm:text-right pt-0.5 relative -top-[3px]"><b>ค่าส่ง</b> <span className="text-[14px] text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span>
@@ -414,7 +425,7 @@ export default function NewSalePage() {
             <แถวZ label="หมายเหตุ"><textarea className={`${inp} min-h-[90px]`} value={note} onChange={(e) => setNote(e.target.value)} /></แถวZ>
           </div>
           <div>
-            <แถวZ label="ส่วนลด"><input className={`${inp} text-right`} value={discount} onChange={(e) => setDiscount(e.target.value)} inputMode="decimal" placeholder="จำนวนเงิน (บาท)" /></แถวZ>
+            <แถวZ label="ส่วนลด"><input className={`${inp} text-right`} value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder="จำนวนเงิน หรือ %" title="ใส่เป็นบาท (เช่น 50) หรือ % ของยอดสินค้า (เช่น 10%) — % แปลงเป็นบาทก่อนส่ง" /></แถวZ>
             <แถวZ label="ค่าส่ง"><input className={`${inp} text-right`} value={shipping} onChange={(e) => setShipping(e.target.value)} inputMode="decimal" placeholder="ที่เรียกเก็บจากลูกค้า" /></แถวZ>
             <div className="flex justify-between bg-[#e8ecef] px-4 py-3 text-[14px] font-medium" title="ยอดที่จอคิดเอง = ยอดสินค้า − ส่วนลด + ค่าส่ง · ใบจริงเชื่อเลขของ ZORT">
               <span>มูลค่ารวมสุทธิ</span>

@@ -54,6 +54,8 @@
 // 🚫 **ห้ามลบ TEST-20260918 ก่อน 20 ก.ย. 2569** (ต้องดูข้ามวันว่ามันเข้ากระจกเมื่อไหร่)
 import ZortSaveBar from '@/components/zort/ZortSaveBar'
 import { การ์ด, แถวZ, ยังส่งไม่ได้, หัวมีไอคอน } from '@/components/zort/ZortForm'
+import { ช่องเปิดZ, ยืนยันช่องที่ไม่ส่ง } from '@/components/zort/ช่องเปิดZ'
+import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -122,6 +124,15 @@ export default function NewProductPage() {
     รูป: '', ไม่มีรูปเพราะ: '' })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  /* 31 ธ.ค. c14 แถว31 (ส้ม e33316f5): จอ ZORT ไม่มีช่องรูป/ยังไม่มีรูปเพราะ (ด่านของท่อเรา) ⇒ โหมด ZORT ซ่อนไว้หลัง ⓘ แบบช่อง VAT
+     แต่เป็นช่องบังคับ ⇒ กดบันทึก/ทดลองแล้วขาด จะเปิดช่องนี้ให้เห็นทันทีพร้อมข้อความ (ไม่ทิ้งให้หาเอง) */
+  const [โชว์ช่องรูป, setโชว์ช่องรูป] = useState(false)
+  /* สินค้าเข้าที่ = ชื่อคลังจริงจาก list=warehouses (GET เดิม) · ยังโหลดไม่ได้ ⇒ 'โกดัง' ตามจอ ZORT */
+  const [ชื่อคลังทั้งหมด, setชื่อคลังทั้งหมด] = useState<string[]>([])
+  useEffect(() => {
+    fetch('/api/web/core?list=warehouses').then((r) => r.json()).catch(() => null)
+      .then((j) => setชื่อคลังทั้งหมด(Object.values(ชื่อคลังจากคำตอบ(j).names)))
+  }, [])
   const [res, setRes] = useState<WriteResp | null>(null)
   const [okDry, setOkDry] = useState('')
   /** ส่งจริงไปแล้วในหน้านี้ ⇒ ปิดปุ่มถาวรจนกว่าจะเปิดหน้าใหม่ (ดูเหตุผลที่ setLocked) */
@@ -148,10 +159,13 @@ export default function NewProductPage() {
   const send = useCallback(async (confirm: boolean): Promise<boolean> => {
     setErr(''); setRes(null)
     if (!f.sku.trim() || !f.name.trim()) { setErr('ต้องมีทั้งรหัสสินค้าและชื่อสินค้า'); return false }
+    /* ช่องที่ ZORT เปิดแต่ท่อยังไม่รับ (ช่องเปิดZ / ติ๊กตั้งค่า) — แก้ไว้ ⇒ เตือนก่อนส่งจริง ไม่ทิ้งค่าเงียบ ๆ */
+    if (confirm && !ยืนยันช่องที่ไม่ส่ง()) return false
     /* 🔑 บอกที่จอก่อน ไม่ปล่อยให้ท่อตีกลับ — ข้อความของท่อถูกแล้วแต่มาถึงหลังกดและอ่านยากกว่า
        ⚠️ และห้ามใส่ค่าให้เองอัตโนมัติ (เช่นเติม "ยังไม่ได้ถ่าย") — นั่นคือการตอบแทนคนกรอก
           ว่าสินค้านี้ไม่มีรูป ซึ่งเป็นหนี้ที่ร้านต้องรู้ตัวว่ากำลังก่อ */
     if (!f.รูป.trim() && !f.ไม่มีรูปเพราะ.trim()) {
+      setโชว์ช่องรูป(true)
       setErr('ต้องกรอก “รูป” (ลิงก์หรือคำยืนยันว่าถ่ายแล้ว) หรือ “ยังไม่มีรูปเพราะ” อย่างน้อยหนึ่งช่อง — '
         + 'กติกาของท่อตั้งแต่ 28 ก.ย. 2569 ไม่ใช่กฎของจอนี้')
       return false
@@ -252,7 +266,7 @@ export default function NewProductPage() {
         <div className="grid lg:grid-cols-2 xl:grid-cols-[514px_1fr] gap-x-[32px] xl:pl-[60px]">
           <div>
             <div className="-mt-[3px] pb-[3px]"><หัวมีไอคอน วงฟอร์ม รูป="📄"><span className="-ml-[2px]">รายละเอียดสินค้า</span></หัวมีไอคอน></div>
-            <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={356} label="คุณสมบัติ" ชนิด="select" จาง="ไม่มีคุณสมบัติ" />
+            <ช่องเปิดZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={356} label="คุณสมบัติ" ชนิด={{ select: ['ไม่มีคุณสมบัติ'] }} />{/* 31 ธ.ค. c14: เปิดแบบ ZORT · ระบบยังไม่มีรายการคุณสมบัติ ⇒ มีแค่ค่าตั้งต้น (ไม่แต่งตัวเลือก) */}
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={27} label="ประเภท">
               <span className="block pt-[2px] text-[13px] space-y-[8px]">{/* ภาพ ZORT 19 ธ.ค. 14:32: แถววิทยุ y297/325 (ห่าง 28) */}
                 <span className="flex items-center h-[20px] text-[16px]"><input type="radio" name="ptype" className="mr-[13px]" checked={f.productType !== '1'} onChange={() => setF((v) => ({ ...v, productType: '0' }))} />สินค้า</span>
@@ -280,7 +294,7 @@ export default function NewProductPage() {
             </div>
             <div className="-ml-[6px] pt-[2px] -mb-[2px]"><หัวมีไอคอน วงฟอร์ม รูป="☰" ห่างบน><span className="-ml-[2px]">ตั้งค่า</span></หัวมีไอคอน></div>
             {['แสดงในหน้าสั่งซื้อ', 'Serial Number', 'ล็อต/วันหมดอายุ', 'สินค้าแถม'].map((t, i) => (
-              <label key={t} className={`block -ml-[6px] text-[16px] leading-[23px] text-[#3e3e3e] mb-[4px] ${i === 0 ? 'pt-[4px]' : ''}`} title={i === 0 ? "ยังส่งไม่ได้ · ติ๊กไว้ตามค่าเริ่มต้นของจอ ZORT (แสดงจางเพราะเราไม่ได้ส่งค่านี้)" : "ยังส่งไม่ได้"}><input type="checkbox" disabled defaultChecked={i === 0} className="mr-[13px]" />{t}</label>
+              <label key={t} className={`block -ml-[6px] text-[16px] leading-[23px] text-[#3e3e3e] mb-[4px] ${i === 0 ? 'pt-[4px]' : ''}`} title={`${t}: ${i === 0 ? 'ติ๊กไว้ตามค่าเริ่มต้นของจอ ZORT · ' : ''}เลือกได้ แต่ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ — ตอนส่งจะเตือนก่อน`}><input type="checkbox" data-ยังไม่ส่ง={t} defaultChecked={i === 0} className="mr-[13px] cursor-pointer" />{t}</label>
             ))}
           </div>
         </div>
@@ -300,7 +314,7 @@ export default function NewProductPage() {
             </แถวZ>
           </div>
           <div>{/* ของเรา: ช่องที่ท่อรับแต่จอ ZORT ไม่มีในตำแหน่งนี้ — วางในที่ว่างขวา (ไม่แทรกกลางผัง ZORT) */}
-            <div>{/* ของเรา: ZORT ไม่มีช่องนี้ (ประตูรูปของท่อ) — วางในที่ว่างขวาล่าง ไม่แทรกกลางผัง ZORT */}
+            <div className={เหมือนZORT && !โชว์ช่องรูป ? 'zort-note' : ''}>{/* ของเรา: ZORT ไม่มีช่องนี้ (ประตูรูปของท่อ) — โหมด ZORT อยู่หลัง ⓘ จนกว่าจะกดบันทึกแล้วขาด (31 ธ.ค. c14) */}
               <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="รูป" hint="สินค้าใหม่ต้องกรอกช่องนี้หรือช่องล่าง · จดไว้ฝั่งเรา ไม่ส่งเข้า ZORT"><input className={FORM_INPUT} value={f.รูป} onChange={set('รูป')} placeholder="ลิงก์รูป หรือ “ถ่ายแล้ว”" /></แถวZ>
               <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={360} label="ยังไม่มีรูปเพราะ"><input className={FORM_INPUT} value={f.ไม่มีรูปเพราะ} onChange={set('ไม่มีรูปเพราะ')} placeholder="เช่น ของยังไม่เข้าคลัง" /></แถวZ>
             </div>
@@ -326,7 +340,7 @@ export default function NewProductPage() {
           <หัวมีไอคอน วงฟอร์ม รูป="▦"><span className="-ml-[2px]">คลังสินค้า</span></หัวมีไอคอน>
           <div className="xl:mt-[8px]" />
           <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={356} label="ยอดยกมา" จาง="0" />
-          <ยังส่งไม่ได้ ป้ายกว้าง={128} ห่างล่าง={0} ช่องกว้าง={356} label="สินค้าเข้าที่" ชนิด="select" จาง="โกดัง" />
+          <ช่องเปิดZ key={ชื่อคลังทั้งหมด.join('|')} ป้ายกว้าง={128} ห่างล่าง={0} ช่องกว้าง={356} label="สินค้าเข้าที่" ชนิด={{ select: ชื่อคลังทั้งหมด.length ? ชื่อคลังทั้งหมด : ['โกดัง'] }} />{/* 31 ธ.ค. c14: เปิดแบบ ZORT · ยอดยกมายังปิด (ไม่อยู่ในรายการตรวจ) */}
         </div>
       </div>
       </>

@@ -61,7 +61,7 @@ export default function EditWarehouse() {
             <select disabled title={เหตุ} className={`${ช่อง} w-full appearance-auto`}><option>{w === undefined ? 'กำลังโหลด…' : w?.province ? w.province : w?.province === '' ? '----ไม่ระบุ----' : '—'}</option>{/* ตรวจ 00:43: 'ไม่ระบุ' เฉพาะเมื่อพบคลังและท่อส่ง province ว่างจริง */}</select>
           </แถว>
           <แถว ป้าย="อำเภอ/เขต">
-            <select disabled title="ท่อไม่ส่งอำเภอของคลัง" className={`${ช่อง} w-[200px] appearance-auto`}><option>—</option></select>
+            <select defaultValue="" title="ท่อไม่ส่งอำเภอของคลัง (ตัวเลือกว่างแบบ ZORT ไม่ใช่ค่าที่บันทึกไว้) · จอนี้ไม่บันทึก" className={`${ช่อง} w-[200px] appearance-auto cursor-pointer`}><option value="">----ไม่ระบุ----</option></select>{/* 31 ธ.ค. c14 แถว112 (ส้ม e33316f5 · s2200/z112): ZORT เปิดใช้ ค่าตั้งต้น "----ไม่ระบุ----" = ตัวเลือกว่างของ select · เดิม disabled "—" · ไม่มีรายชื่ออำเภอจากท่อ ⇒ ไม่ใส่ตัวเลือกเดา */}
           </แถว>
           <แถว ป้าย="ที่อยู่" สูง={110}><textarea disabled readOnly value="" title="ท่อไม่ส่งที่อยู่ของคลัง" className="w-full h-[90px] border border-[#ced4da] rounded-[4px] bg-white px-3 py-2 text-[14px] cursor-not-allowed" /></แถว>
           <div className="pl-[183px]">
