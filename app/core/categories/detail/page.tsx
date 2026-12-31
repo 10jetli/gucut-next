@@ -382,9 +382,9 @@ function Inner() {
                 <div className={เหมือนZORT ? 'px-[20px] mt-[16px]' : ''}>
                 <TableWrap แถว36>{/* 29 ธ.ค. c2 ภาพ z92: แถวชื่อบรรทัดเดียวสูง 36 (กล่องตารางปกติบังคับ 41) */}
                   <table className={เหมือนZORT ? 'w-full table-fixed' : 'w-full'}>
-                    {เหมือนZORT && <colgroup><col /><col style={{ width: 56 }} /><col style={{ width: 61 }} /></colgroup>}{/* 29 ธ.ค. c2 ภาพ z92: จำนวนชิดขวา x707 ยอดขาย 768 ชื่อยาวถึง 657 ในบรรทัดแรก ⇒ คอลัมน์ 56/61 */}
+                    {เหมือนZORT && <colgroup><col /><col style={{ width: 50 }} /><col style={{ width: 61 }} /></colgroup>}{/* 31 ธ.ค. c21 (คุณ1 · ภาพ v0928/z92 เทียบ live m1745): ZORT ตัดเลขทศนิยมในช่องจำนวน/ยอดเป็นสองบรรทัดหลังจุด ⇒ คอลัมน์จำนวน 56 → 50 (เนื้อ 34 แคบกว่าเลขทศนิยมสามหลักนิดเดียว · ชื่อกว้างขึ้น 6 ตรง ZORT) ขอบขวาเลขยังที่เดิม + จำนวน/ยอดใช้ break-all แบบ ZORT */}{/* 29 ธ.ค. c2 ภาพ z92: จำนวนชิดขวา x707 ยอดขาย 768 ชื่อยาวถึง 657 ในบรรทัดแรก ⇒ คอลัมน์ 56/61 */}
                     <thead className={เหมือนZORT ? undefined : 'bg-white border-b border-gray-200'}>
-                      <tr><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right ${เหมือนZORT ? '!whitespace-normal' : ''}`}>{เหมือนZORT ? <><span className="inline-block whitespace-nowrap -ml-[32px]">จำนวนที่ขาย</span>ได้</> : 'จำนวนที่ขายได้'}</th><th className={`${TH} text-right ${เหมือนZORT ? '!whitespace-normal' : ''}`}>ยอดขาย</th></tr>{/* 30 ธ.ค. c1 (c3 ตรวจคำ ภาพ zc6/z92): ZORT ตัดหัว "จำนวนที่ขาย/ได้" · "ยอด/ขาย" ทั้งที่คอลัมน์แคบ (ตัวเลขตัดบรรทัด) ⇒ คงกว้าง 56/61 · "จำนวนที่ขาย" ไม่ตัดและล้นซ้ายเข้าช่องว่างของหัวชื่อสินค้า */}
+                      <tr><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right ${เหมือนZORT ? '!whitespace-normal' : ''}`}>{เหมือนZORT ? <><span className="inline-block whitespace-nowrap -ml-[38px]">จำนวนที่ขาย</span>ได้</> : 'จำนวนที่ขายได้'}</th><th className={`${TH} text-right ${เหมือนZORT ? '!whitespace-normal' : ''}`}>ยอดขาย</th></tr>{/* 30 ธ.ค. c1 (c3 ตรวจคำ ภาพ zc6/z92): ZORT ตัดหัว "จำนวนที่ขาย/ได้" · "ยอด/ขาย" ทั้งที่คอลัมน์แคบ (ตัวเลขตัดบรรทัด) ⇒ คงกว้าง 56/61 · "จำนวนที่ขาย" ไม่ตัดและล้นซ้ายเข้าช่องว่างของหัวชื่อสินค้า */}
                     </thead>
                     <tbody>
                       {ขายดี.rows.length === 0 && (
@@ -393,8 +393,8 @@ function Inner() {
                       {(เหมือนZORT ? ขายดี.rows.slice(หน้าขายดี * 6, หน้าขายดี * 6 + 6) : ขายดี.rows).map((r) => (
                         <tr key={r.sku} className="border-b border-gray-100 last:border-0">
                           <td className={`${TD} ${เหมือนZORT ? 'break-all' : ''}`}><Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{r.name || r.sku}</Link></td>
-                          <td className={`${TD} text-right tabular-nums`}>{NUM(r.qty) === null ? '—' : fmtNum(r.qty!)}</td>
-                          <td className={`${TD} text-right tabular-nums ${เหมือนZORT ? '!text-[#337ab7]' : ''}`}>{NUM(r.amount) === null ? '—' : fmtMoney(r.amount!)}</td>
+                          <td className={`${TD} text-right tabular-nums ${เหมือนZORT ? 'break-all' : ''}`}>{NUM(r.qty) === null ? '—' : fmtNum(r.qty!)}</td>
+                          <td className={`${TD} text-right tabular-nums ${เหมือนZORT ? '!text-[#337ab7] break-all' : ''}`}>{NUM(r.amount) === null ? '—' : fmtMoney(r.amount!)}</td>
                         </tr>
                       ))}
                     </tbody>
