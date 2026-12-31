@@ -186,7 +186,7 @@ function Inner() {
           <b>ท่อตอบมาไม่ครบ — ไม่มีแม้แต่เลขที่ใบ</b>
           <p className="mt-1 text-[11.5px] text-red-700">
             ช่องที่ขึ้นขีดข้างล่างคือ &ldquo;ยังไม่ได้ข้อมูล&rdquo; ไม่ใช่ &ldquo;ใบนี้ไม่มีข้อมูล&rdquo; ·
-            กดรีเฟรชอีกครั้ง ถ้ายังเหมือนเดิมให้ดูใบจริงที่ ZORT
+            โหลดหน้านี้ใหม่อีกครั้ง ถ้ายังเหมือนเดิมให้ดูใบจริงที่ ZORT
           </p>
         </div>
       )}
@@ -410,6 +410,8 @@ function Inner() {
                         <td className={TDR}>{(() => {
                           const raw = l['ทุกช่องในบรรทัด']?.discount
                           const n = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : NaN
+                          if (raw === undefined || raw === null) return <span className="text-gray-300 cursor-help" title="ท่อยังไม่ส่งส่วนลดรายบรรทัดมา — ไม่ใช่ว่าไม่มี">—</span>
+                          if (!Number.isFinite(n) && !(typeof raw === 'string' && raw.trim() === '')) return <span className="text-gray-300 cursor-help" title="ส่วนลดจากท่อเป็นชนิดที่อ่านไม่ได้ — ไม่ใช่ว่าไม่มี">—</span>
                           return Number.isFinite(n) && n !== 0 ? baht(n) : <span className="text-gray-400">-</span>
                         })()}</td>
                         <td className={TDR}>{baht(l.total)}</td>
