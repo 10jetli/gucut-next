@@ -54,7 +54,8 @@ const ช่องวันที่ = (v: string, title: string) => (
   <span className="inline-flex">
     {/* 1 ม.ค. c14 ส้ม e532ed32 ภาพ s0000/z68: กล่องท้ายช่องวันที่ ZORT พื้น #eee ขอบ #ccc ไอคอนเข้ม #555 (เดิม #868e96 จาง) · ช่องขอบ #ccc */}
     <input defaultValue={v} title={title} className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none !bg-[#eeeeee] !border-[#cccccc]`} />
-    <span className="w-[40px] h-[34px] -ml-px border border-[#cccccc] bg-[#eeeeee] flex items-center justify-center" aria-hidden><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#555555" strokeWidth="2.6" strokeLinecap="round"><path d="M2 2l8 8M10 2l-8 8" /></svg></span>
+    {/* 1 ม.ค. c14 ส้ม a13df9da ภาพ s0340/z68: กล่อง ✖ ZORT ไม่ทับขอบช่อง (ขอบช่อง x688 · กล่อง 689–728) ⇒ เลิก -ml-px · ✖ ZORT หนาเข้ม 13×12 สูงกว่ากลาง 1 ⇒ วาดเองเส้น 3.8 ปลายตัด (เทียบพิกเซลกล่องนี้กับภาพ ZORT ต่าง 5008 → 785) */}
+    <span className="w-[40px] h-[34px] border border-[#cccccc] bg-[#eeeeee] flex items-center justify-center" aria-hidden><svg width="12" height="12" viewBox="0 0 12 12" overflow="visible" fill="none" stroke="#555555" strokeWidth="3.8" strokeLinecap="butt"><path d="M1 0.75L10 9.75M10 0.75L1 9.75" /></svg></span>
     <span className="w-[40px] h-[34px] -ml-px border border-[#cccccc] bg-[#eeeeee] rounded-r-[4px] flex items-center justify-center" aria-hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="#555555"><path d="M3 0h2v2H3zM9 0h2v2H9z" /><path d="M0 2.5h14v3H0z" /><path fillRule="evenodd" d="M0 6.5h14V14H0zM2 8v1.6h2V8zm4 0v1.6h2V8zm4 0v1.6h2V8zM2 11v1.6h2V11zm4 0v1.6h2V11zm4 0v1.6h2V11z" /></svg></span>
   </span>
 )
@@ -136,8 +137,10 @@ function เนื้อ() {
                   {(() => {
                     const คู่ = l.sku && Array.isArray(d?.lineDiscounts) ? d!.lineDiscounts!.filter((x) => x.sku === l.sku) : []
                     const ส = คู่.length === 1 ? คู่[0] : null
-                    const ค่า = ส ? (ส.discount && ส.discount.trim() ? ส.discount.trim() : typeof ส.discountAmount === 'number' ? เงิน(ส.discountAmount) : '') : ''
-                    return <td className="px-1"><input defaultValue={ค่า} placeholder="จำนวนเงิน หรือ %" title={ค่า ? `ส่วนลดบรรทัดนี้จาก ZORT · ${เหตุ}` : 'ยังไม่รู้ส่วนลดของบรรทัดนี้ (ท่อไม่ส่ง หรือจับคู่บรรทัดกับ ZORT ไม่ได้) — ช่องว่างไม่ได้แปลว่าไม่มีส่วนลด'} className={`${ช่อง} w-full text-right`} /></td>
+                    // 1 ม.ค. c14 ส้ม a13df9da: ZORT ส่ง discount ว่าง + discountAmount 0 = บรรทัดนี้ไม่มีส่วนลด ⇒ ช่องว่างโชว์ placeholder แบบ ZORT (เดิมเติม "0.00")
+                    const ไม่มีส่วนลด = !!ส && !(ส.discount && ส.discount.trim()) && ส.discountAmount === 0
+                    const ค่า = ส && !ไม่มีส่วนลด ? (ส.discount && ส.discount.trim() ? ส.discount.trim() : typeof ส.discountAmount === 'number' ? เงิน(ส.discountAmount) : '') : ''
+                    return <td className="px-1"><input defaultValue={ค่า} placeholder="จำนวนเงิน หรือ %" title={ค่า ? `ส่วนลดบรรทัดนี้จาก ZORT · ${เหตุ}` : ไม่มีส่วนลด ? `บรรทัดนี้ไม่มีส่วนลด (ZORT ส่งส่วนลด 0) · ${เหตุ}` : 'ยังไม่รู้ส่วนลดของบรรทัดนี้ (ท่อไม่ส่ง หรือจับคู่บรรทัดกับ ZORT ไม่ได้) — ช่องว่างไม่ได้แปลว่าไม่มีส่วนลด'} className={`${ช่อง} w-full text-right`} /></td>
                   })()}
                   <td className="px-1 text-right pr-[8px] relative top-[2px]" title="จำนวน × มูลค่าต่อหน่วย (ยังไม่หักส่วนลดรายบรรทัด)">{typeof l.qty === 'number' && typeof l.price === 'number' ? เงิน(l.qty * l.price) : '—'}</td>
                   <td className="text-center pr-[14px] text-[#4165ed]" aria-hidden>✕</td>
