@@ -147,7 +147,7 @@ const ROW_MAPS: Record<string, (r: Record<string, unknown>) => ช่อง[]> =
 }
 
 export default function LedgerScreen({
-  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, ช่องติ๊กหลังเลข, ช่องว่างหลังเลข, ติ๊กก่อนช่องว่าง, ท้ายหน้าเว้นเพิ่ม, ป๊อปอัปสร้าง, ป๊อปอัปนำเข้า, purpose, meanwhile,
+  title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, หัวรองจำนวนZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, ช่องติ๊กหลังเลข, ช่องว่างหลังเลข, ติ๊กก่อนช่องว่าง, ท้ายหน้าเว้นเพิ่ม, ป๊อปอัปสร้าง, ป๊อปอัปนำเข้า, purpose, meanwhile,
   emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT, ปุ่มคอลัมน์,
   ลิงก์กลับZORT, ไม่มีเลขลำดับZORT, ไม่มีแถบเลขหน้าZORT, หัวตารางเว้นเพิ่ม, ส่งออกเว้นบนZORT,
 }: {
@@ -207,6 +207,9 @@ export default function LedgerScreen({
   /** โหมดเหมือน ZORT: คำนับแบบสั้นตามจอ ZORT (เช่น `0 items`) — ใช้แทน sumLabel บนหัวจอ **พร้อมวันที่ที่เห็น** · sumLabel เต็มย้ายเข้า ⓘ
    *  ⚠️ เป็นภาพ ณ วันนั้น ไม่ใช่ค่าสด ⇒ วันที่ต้องอยู่บนบรรทัดเสมอ ห้ามเขียนลอย ๆ */
   sumสั้นZORT?: string
+  /** โหมด ZORT + sumสั้นZORT: หัวรองขึ้นต้นแบบ ZORT `จำนวน N รายการ` แล้วตามด้วยวันที่ที่เห็นบนจอ ZORT (วันที่ยังเห็นบนจอ ไม่ซ่อน)
+   *  ค่าเริ่มต้นปิด = แบบเดิม "ที่ ZORT เมื่อ …: …" (จอที่ ZORT เขียนคำอื่น เช่นเซลเพจ "0 items" ไม่ใช้) */
+  หัวรองจำนวนZORT?: boolean
   /** วันที่ที่ "เลขใน sumLabel" ถูกเปิดดูที่ ZORT จริง — ไม่ส่งมา = ใช้วันตรวจรวมของจอตระกูลนี้
    *  🔴 เพิ่ม 16 ก.ย. 2569 เพราะเจอของจริง: จอเซลเพจยืนยันสดวันนี้ แต่ประโยคยังขึ้นวันที่รวม 3 ก.ย.
    *     ⇒ ประโยคเดียวมีสองวันที่ อ่านแล้วไม่รู้ว่าอันไหนคือวันที่ของเลขนั้น */
@@ -553,7 +556,10 @@ export default function LedgerScreen({
           ? (เหมือนZORT && sumสั้นZORT
             /* 📐 โหมดเหมือน ZORT (เซลเพจ · DOM 21 ต.ค. 2569 "0 items" บรรทัดเดียว Boon 16): คำสั้นของ ZORT + วันที่ที่เห็น · เหตุผลเต็มอยู่ใน ⓘ */
             /* data-zone: บรรทัดวันที่ = ต่างโดยตั้งใจ (CEO 12:03) — วันที่ต้องเห็นบนจอเสมอ ห้ามซ่อน เพราะเลขนี้ไม่ใช่ของสด */
-            ? <span data-zone="บรรทัดวันที่ของตัวเลขจากภาพ ZORT (ต่างโดยตั้งใจ — ห้ามซ่อนวันที่)" className={กรอบแคบ ? "font-['Boon',sans-serif] text-[16px] text-[#161616]" : undefined}>ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)}: {sumสั้นZORT}{ลิงก์หัวจอ && (Array.isArray(ลิงก์หัวจอ) ? ลิงก์หัวจอ : [ลิงก์หัวจอ]).map((l) => <span key={l.href}>{' | '}<Link href={l.href} className="text-[#337ab7] hover:underline">{l.label}</Link></span>)}{' '}
+            ? <span data-zone="บรรทัดวันที่ของตัวเลขจากภาพ ZORT (ต่างโดยตั้งใจ — ห้ามซ่อนวันที่)" className={กรอบแคบ ? "font-['Boon',sans-serif] text-[16px] text-[#161616]" : undefined}>{หัวรองจำนวนZORT
+                /* 1 ม.ค. c7 แถว 69 (ตาส้ม s2340): ขึ้นต้นคำของ ZORT "จำนวน N รายการ" เป็นโหนดเดียว · วันที่ยังเห็นบนจอ (CEO 12:03 ห้ามซ่อนวันที่) */
+                ? <>{`จำนวน ${sumสั้นZORT}`}<span className="text-[13px] text-gray-400 ml-[6px]">(จอ ZORT {thaiDate(sumSeenAt ?? CHECKED_AT)})</span></>
+                : <>ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)}: {sumสั้นZORT}</>}{ลิงก์หัวจอ && (Array.isArray(ลิงก์หัวจอ) ? ลิงก์หัวจอ : [ลิงก์หัวจอ]).map((l) => <span key={l.href}>{' | '}<Link href={l.href} className="text-[#337ab7] hover:underline">{l.label}</Link></span>)}{' '}
                 <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title={`ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้${sumLabel ? ` — ${sumLabel}` : ''} · เลขนี้คือภาพจอ ณ วันนั้น ไม่ใช่ค่าสด`}>ⓘ</span></span>
             : <span>ZORT ไม่เปิดเส้นให้ดึงเรื่องนี้{sumLabel ? <> — ที่ ZORT เมื่อ {thaiDate(sumSeenAt ?? CHECKED_AT)} {sumLabel}</> : null}</span>)
           : !zortList
@@ -949,13 +955,13 @@ export default function LedgerScreen({
               ? `จำนวน ${zCount} รายการ (แสดง ${rows!.length})`
               : `จำนวน ${zCount ?? rows!.length} รายการ`)
             : zUnknown ? (เหมือนZORT && sumสั้นZORT && sumSeenAt
-              ? <span title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thaiDate(sumSeenAt)} — ถาม ZORT สดรอบนี้ไม่สำเร็จ`}>จำนวน {sumสั้นZORT.split(',')[0]}</span>
+              ? <span title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thaiDate(sumSeenAt)} — ถาม ZORT สดรอบนี้ไม่สำเร็จ`}>{`จำนวน ${sumสั้นZORT.split(',')[0]}`}</span>
               : 'ยังไม่รู้จำนวน (ถาม ZORT ไม่สำเร็จ)')
               /* 🗓️ เหมือนกับข้างบน: หลักฐาน + วันที่ยิงตรวจมาจากทะเบียน `lib/zort-menu.ts` รายคีย์
                  (ตรวจทะเบียนเมื่อ 16 ก.ย. 2569 — คีย์ที่ติดธงนี้ยิงตรวจไว้ 14–15 ก.ย. 2569) */
               : cantRead ? (เหมือนZORT && sumสั้นZORT
                 /* โหมดเหมือน ZORT: ท้ายตารางเขียนแบบ ZORT · ยอดพร้อมวันที่อยู่บนหัวจอและใน title */
-                ? <span title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thaiDate(sumSeenAt ?? CHECKED_AT)} — ไม่ใช่การนับสด`}>จำนวน {sumสั้นZORT}</span>
+                ? <span title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thaiDate(sumSeenAt ?? CHECKED_AT)} — ไม่ใช่การนับสด`}>{`จำนวน ${sumสั้นZORT}`}</span>
                 : 'ไม่มีข้อมูลให้ดึง (ZORT ไม่เปิดเส้น — ดูวันที่ยิงตรวจในกล่องหลักฐาน)') : 'ยังไม่ได้ดึงข้อมูล'} | {คำต่อหน้า ?? 'จำนวนต่อหน้า'}
         </span>
         {/* 🔴 **เหตุผลใน title เคยเป็นเท็จกับจอที่ต่อท่อแล้ว** (เจอ 4 ต.ค. 2569 ตอนเทียบ ZORT ทุกหน้า)
