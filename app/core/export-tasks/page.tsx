@@ -21,7 +21,7 @@ export default function ExportTasks() {
             <th className="w-[277px]">วันที่</th><th className="w-[366px]">ประเภท</th><th className="w-[131px]">ไฟล์</th><th className="w-[200px]">สถานะ</th><th aria-hidden />
           </tr></thead>
           <tbody>
-            <tr className="h-[48px]"><td colSpan={5} className="text-center text-[13px] text-[#868e96]" title={เหตุ}>ไม่มีรายการให้แสดง — ดูรายการ Task ที่ ZORT</td></tr>
+            <tr className="h-[48px]"><td colSpan={5} className="text-center text-[13px] text-[#868e96]" title={เหตุ}>{/* c19 31 ธ.ค.: ลิงก์จริงไปหน้า Task ของ ZORT (แบบ /core/stock/no-image) — ZORT การ์ดนี้มีลิงก์/ปุ่มในแถว ของเราไม่มี ⇒ กฎ (ฐ) ของ zmask-c1 ล้างหัวคอลัมน์ 2–4 เหลือ ••••• ช่องเดียว (วัด3 แถว 115 ภาพ m1720) */}ไม่มีรายการให้แสดง — <a href="https://secure.zortout.com/excels/viewallexport" target="_blank" rel="noreferrer" className="underline hover:text-[#3e3e3e]">ดูรายการ Task ที่ ZORT</a></td></tr>
           </tbody>
         </table>
       </div>

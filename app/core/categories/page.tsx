@@ -26,6 +26,7 @@ import ExportButton from '@/components/zort/ExportButton'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { fmtMoney, fmtNum, thaiDate } from '@/lib/format'
+import { parseUtc } from '@/components/zort/DataFreshness'
 import LoadingState from '@/components/ui/LoadingState'
 import { categoryCoverage } from '@/lib/category-net'
 import { skuScopeNote } from '@/lib/sku-scope'
@@ -190,6 +191,16 @@ export default function CoreCategoriesPage() {
     return <span className={เหมือนZORT ? "font-semibold font-['Lato','Boon',sans-serif]" : undefined} style={{ color: same ? ZORT_GREEN : ZORT_RED }}>{fmtMoney(n)}</span>  // ZORT: Lato 600 (computed style 1 ธ.ค.)
   }
 
+  /** วันคัดมูลค่าแบบจอ ZORT "25 ธ.ค. 2026 19:29" (ปี ค.ศ. · เวลาไทย) — c19 31 ธ.ค. แบบเดียวกับ /core/branches
+   *  ✅ แปลงเวลาได้: ค่ามาจาก category_values.at ที่ท่อเขียนด้วย datetime('now') ของ SQLite = UTC เสมอ (core-products.mjs)
+   *  อ่านไม่ออก = ใช้ thaiDate เดิม (ไม่เดาเวลา) */
+  const วันคัดแบบZORT = (raw?: string) => {
+    const t0 = parseUtc(raw)
+    if (!t0) return thaiDate(raw)
+    const t = new Date(t0.getTime() + 7 * 3600e3), iso = t.toISOString()
+    return `${thaiDate(iso.slice(0, 10)).replace(/\d{4}$/, String(t.getUTCFullYear()))} ${iso.slice(11, 16)}`
+  }
+
   // แถวพิเศษที่ ZORT ไม่มี — สินค้าที่ยังไม่ได้จัดหมวดในระบบเขา
   const extraBucket = rows.some((r) => r.name?.includes('ยังไม่ได้จัดหมวด'))
   const totalSkus = rows.reduce((a, r) => a + (Number(r.skus) || 0), 0)
@@ -313,8 +324,8 @@ export default function CoreCategoriesPage() {
               {basis === 'zort' && d.zortCollectedAt && (
                 เหมือนZORT
                   /* 📐 ZORT: "วันที่อัพเดทล่าสุด: <วัน>" (CEO 06:37 ส่วนอื่นของกล่องทำตาม ZORT) — วันของเรา = วันที่คัดค่ามาจาก ZORT (บอกใน title) */
-                  ? <span title={`วันที่คัดค่าชุดนี้มาจาก ZORT · ค่าที่ท่อส่งมา: ${d.zortCollectedAt} (ยังไม่ระบุโซนเวลา)`}>
-                      {' '}วันที่อัพเดทล่าสุด: <span data-zone-ink="1" data-zone="วันที่คัดค่ามา (คนละวันกับภาพ ZORT)">{thaiDate(d.zortCollectedAt)}</span>
+                  ? <span title={`วันที่คัดค่าชุดนี้มาจาก ZORT (เวลาไทย) · ค่าที่ท่อส่งมา: ${d.zortCollectedAt} UTC (ท่อเขียนด้วย datetime('now') ของ SQLite)`}>
+                      {' '}วันที่อัพเดทล่าสุด: <span data-zone-ink="1" data-zone="วันที่คัดค่ามา (คนละวันกับภาพ ZORT)">{วันคัดแบบZORT(d.zortCollectedAt)}</span>
                     </span>
                   : <span className="text-gray-500" title={`ค่าที่ท่อส่งมา: ${d.zortCollectedAt} (ยังไม่ระบุโซนเวลา)`}>
                       {' '}· คัดมาเมื่อ {thaiDate(d.zortCollectedAt)}
@@ -408,9 +419,10 @@ export default function CoreCategoriesPage() {
               <thead className="bg-white border-b border-gray-200">
                 <tr>
                   {/* ☑️ ZORT ขึ้นต้นตารางด้วยช่องติ๊ก (ภาพ /Product/Categorylist) — คำสั่งชุดของ ZORT เขียนกลับ ⇒ เราคัดลอกชื่อหมวดได้อย่างเดียว */}
-                  {เหมือนZORT && <th className={TH_CHECK} style={กว้างช่องติ๊ก(29)}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
+                  {/* c19 31 ธ.ค. (ส้ม ภาพ ZORT m1720/z34): ช่องติ๊ก ZORT x264–276 หัวชื่อเริ่ม x320 (ภาพ z2812b 28 ธ.ค. ยัง x238/268) ⇒ ช่องติ๊กรวม 81 = 29 + 52 · ชื่อ 448→396 (คอลัมน์ขวา 699/874/1107 ตรงกันอยู่แล้ว) */}
+                  {เหมือนZORT && <th className={TH_CHECK} style={กว้างช่องติ๊ก(81)}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
                   {/* 📏 DOM ZORT /Product/Categorylist ที่ 1440 (1 ธ.ค.): ☐29 · ชื่อ 448 · SKU 175 · มูลค่า 233 · 233 · ⋮ 47 */}
-                  <th className={TH_KANIT} style={กว้างZ(448)}><SortHead label="ชื่อหมวดหมู่" field="name" firstDir="asc" current={เรียง} supported={Array.isArray(d?.rows)} onSort={setเรียง} fallbackTitle="กำลังโหลดรายชื่อหมวด — เรียงได้เมื่อโหลดครบ" /></th>
+                  <th className={TH_KANIT} style={กว้างZ(เหมือนZORT ? 396 : 448)}><SortHead label="ชื่อหมวดหมู่" field="name" firstDir="asc" current={เรียง} supported={Array.isArray(d?.rows)} onSort={setเรียง} fallbackTitle="กำลังโหลดรายชื่อหมวด — เรียงได้เมื่อโหลดครบ" /></th>
                   <th className={THR_KANIT} style={กว้างZ(175)}>จำนวน SKU</th>
                   <th className={THR_KANIT} style={กว้างZ(233)}>มูลค่าสินค้าคงเหลือ</th>
                   <th className={THR_KANIT} style={กว้างZ(233)}>มูลค่าสินค้าพร้อมขาย</th>
