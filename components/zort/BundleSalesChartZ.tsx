@@ -68,12 +68,7 @@ export default function BundleSalesChartZ({ ชื่อ, ชุด, ลูก�
 
   return (
     <>
-    {/* จุดบอกหน้า 3 จุดบนขอบการ์ด (ZORT ภาพ 6 ธ.ค.: อ่อน · น้ำเงินเข้ม · น้ำเงิน) — นอกพื้นที่กราฟ */}
-    <svg width={30} height={6} viewBox="470 0 30 6" className="absolute left-[470px] top-0 pointer-events-none" aria-hidden="true">
-      <circle cx={475} cy={3} r={3} fill="#d2dbfc" />
-      <circle cx={485} cy={3} r={3} fill="#435cac" />
-      <circle cx={495} cy={3} r={3} fill="#4364e4" />
-    </svg>
+    {/* 31 ธ.ค. c12 แถว 65 (s2250 วัด3): จุดบอกหน้า 3 จุดบนขอบการ์ด (จากภาพ ZORT 6 ธ.ค.) เอาออก — ZORT ปัจจุบันไม่มี */}
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="absolute pointer-events-none" style={{ left: OX, top: OY }}
       role="img" aria-label={`กราฟยอดขาย ${ชื่อ}`}>
       <rect x={L} y={103 - OY} width={24} height={12} fill={สีเส้น} />
