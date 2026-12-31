@@ -105,6 +105,11 @@ const เหตุผู้ติดต่อ = {
 }
 
 const zw = (n: number) => (เหมือนZORT ? { width: n } : undefined)
+/** โหมด ZORT: ความสูงแถวรายชื่อตามเนื้อแถวจริงจากท่อ (ภาพ s2340/z37 · แถวโซเชียลของเรา = แถว 19 ที่ ZORT สูง 54)
+ *  แท็ก: อาร์เรย์มีของ = ไอคอน 40 · อาร์เรย์ว่าง = ไม่มีแท็กจริง 38 · null (API ไม่ส่ง) = ช่องแท็ก "—" สูงเท่าแถวมีแท็ก 40
+ *  โซเชียล: มีช่องทาง = บรรทัดใต้ชื่อ +14 · null = ไม่วาด (ไม่รู้ ไม่ใช่ไม่มี) */
+const สูงแถวZ = (r: { tags?: string[] | null; social?: { facebook?: boolean | null; line?: boolean | null; instagram?: boolean | null } | null }) =>
+  (Array.isArray(r.tags) && r.tags.length === 0 ? 38 : 40) + (r.social && (r.social.line || r.social.facebook || r.social.instagram) ? 14 : 0)
 export default function CoreContactsPage() {
   const router = useRouter()
   const [data, setData] = useState<Resp | null>(null)
@@ -564,7 +569,7 @@ export default function CoreContactsPage() {
                       detail={q ? 'ค้นได้จาก ชื่อ · เบอร์โทร · รหัสผู้ติดต่อ' : 'ยังไม่มีรายชื่อในคลังเงา — ต้องสั่งซิงก์ก่อน'} />
                   )}
                   {rows.map((r, i) => (
-                    <tr key={r.id} style={เหมือนZORT ? { height: 40 } : undefined} /* 29 ธ.ค. zc1b/z37: แถว ZORT ห่าง 38–40 (เฉลี่ย 40.4 · แถวมีไอคอน Tag สูง 40) ⇒ 40 */ className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${เลือก.เลือกอยู่(r) ? 'bg-[#eef1fa]' : ''}`}>
+                    <tr key={r.id} style={เหมือนZORT ? { height: สูงแถวZ(r) } : undefined} /* 1 ม.ค. s2340/z37: ZORT สูงตามเนื้อแถว — ไม่มีแท็ก 38 · มีแท็ก 40 · มีบรรทัดโซเชียลใต้ชื่อ 54 (เดิมตั้ง 40 ทุกแถว) */ className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${เลือก.เลือกอยู่(r) ? 'bg-[#eef1fa]' : ''}`}>
                       <td className={TD_NO}>{offset + i + 1}</td>
                       <td className={`${TD_CHECK} ${เหมือนZORT ? 'lg:[&_input]:-translate-x-[2px]' : ''}`}>{/* 30 ธ.ค. zc1j/z37: กล่องติ๊กแถว ZORT x305–317 ซ้ายกว่ากล่องหัวตาราง (x307) 2px ⇒ เลื่อนเฉพาะกล่องซ้าย 2 (ไม่เปลี่ยนความกว้างคอลัมน์ · หัวตารางคงเดิม) */}
                         <RowCheck label={`เลือก ${r.name ?? r.code ?? ''}`}
@@ -587,6 +592,10 @@ export default function CoreContactsPage() {
                         {r.branchName && <span className={เหมือนZORT ? 'text-[12px] text-[#3e3e3e]' /* 19 ธ.ค. ภาพคู่: ZORT วงเล็บสาขา 12px สีเข้ม */ : 'text-gray-400'}> ({r.branchName})</span>}
                         {/* แถว 37 (c9 30 ธ.ค. ภาพ v1640/z37): ZORT มีไอคอนป้าย Tag เส้นฟ้า 12px ต่อท้ายชื่อ ห่าง ~10px (x516–527 y371–382 · #6380ef)
                             แถวที่มีไอคอนสูง 40 ไม่มีสูง 37 · วาดเอง ไม่ใช้ไอคอน ZORT · ชี้ดูชื่อแท็ก · tags null/[] = ไม่วาด */}
+                        {/* 1 ม.ค. (คุณ1 สั่ง แถว 37): โครงแท็กแบบ ZORT — API ไม่ส่งแท็ก (null) ⇒ ช่องเดียวกับไอคอนแสดง "—" ไม่เดาว่ามี/ไม่มี */}
+                        {เหมือนZORT && !Array.isArray(r.tags) && (
+                          <span className="ml-[10px] text-[12px] text-[#868e96]" title="แท็ก: ไม่รู้ — API ของ ZORT ไม่ส่งแท็กของผู้ติดต่อ (ไม่ได้แปลว่าไม่มีแท็ก)" aria-label="แท็ก: ไม่รู้">—</span>
+                        )}
                         {Array.isArray(r.tags) && r.tags.length > 0 && (
                           <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6380ef" strokeWidth="1" strokeLinejoin="round" className="inline-block align-[-1px] ml-[10px]" role="img" aria-label={`Tag: ${r.tags.join(', ')}`}>
                             <title>{`Tag: ${r.tags.join(', ')}`}</title>
@@ -596,10 +605,10 @@ export default function CoreContactsPage() {
                         {/* 📐 โหมด ZORT (ภาพ /Contact/list 6 ธ.ค.): ใต้ชื่อมีไอคอนช่องทางโซเชียล + ชื่อ (เทาเล็ก)
                             ท่อส่งแค่ true/false ไม่ส่งชื่อบัญชี ⇒ แสดงไอคอน + ชื่อผู้ติดต่อ · null = ไม่แสดง (ยังไม่ซิงก์ ไม่ใช่ไม่มี) */}
                         {เหมือนZORT && r.social && (r.social.line || r.social.facebook || r.social.instagram) && (
-                          <span className="block text-[11px] leading-[14px] text-[#868e96] mt-[1px]">
-                            {r.social.line && <span aria-label="LINE" title="เชื่อมต่อ LINE" className="inline-block w-[10px] h-[10px] rounded-full bg-[#06C755] align-middle mr-1" />}
-                            {r.social.facebook && <span aria-label="Facebook" title="เชื่อมต่อ Facebook" className="inline-block w-[10px] h-[10px] rounded-full bg-[#1877F2] align-middle mr-1" />}
-                            {r.social.instagram && <span aria-label="Instagram" title="เชื่อมต่อ Instagram" className="inline-block w-[10px] h-[10px] rounded-full bg-[#E1306C] align-middle mr-1" />}
+                          <span className="block text-[11px] leading-[14px] text-[#868e96] mt-[1px] whitespace-nowrap">
+                            {r.social.line && <svg width="10" height="10" viewBox="0 0 10 10" role="img" aria-label="LINE" className="inline-block align-middle mr-1"><title>เชื่อมต่อ LINE</title><circle cx="5" cy="5" r="5" fill="#06C755" /></svg>}
+                            {r.social.facebook && <svg width="10" height="10" viewBox="0 0 10 10" role="img" aria-label="Facebook" className="inline-block align-middle mr-1"><title>เชื่อมต่อ Facebook</title><circle cx="5" cy="5" r="5" fill="#1877F2" /></svg>}
+                            {r.social.instagram && <svg width="10" height="10" viewBox="0 0 10 10" role="img" aria-label="Instagram" className="inline-block align-middle mr-1"><title>เชื่อมต่อ Instagram</title><circle cx="5" cy="5" r="5" fill="#E1306C" /></svg>}
                             {r.name}
                           </span>
                         )}
