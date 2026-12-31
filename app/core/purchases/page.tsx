@@ -514,7 +514,7 @@ export default function CorePurchasesPage() {
 
           <SortNotApplied show={เรียงไม่ติด} />
           <TableWrap>
-            <table className="w-full min-w-[900px]">
+            <table className={`w-full min-w-[900px] ${เหมือนZORT ? '[&_tbody_tr]:!h-[40px]' : ''}`}>{/* 31 ธ.ค. c3 (ส้ม · ตัวปิด c2c ภาพ s2200/z27): แถว ZORT ห่างกัน 40 พอดี (y323→1083 ใน 19 แถว) ของเรา 41.3 */}
               {/* 🔃 หัวคอลัมน์ที่ **จอ ZORT กดเรียงได้** มี tooltip บอกว่าของเรายังเรียงไม่ได้
                   (ยิงทดสอบ 16 ก.ย. 2569: ท่อเส้นนี้เมิน `sort=` ทุกค่า รวมค่ามั่ว ⇒ ทำปุ่มไว้ = ปุ่มหลอก)
                   ⚠️ ลอกไปใช้จออื่นได้เฉพาะคอลัมน์ที่ **ไปวัดจอ ZORT มาแล้วจริง ๆ** ห้ามเดา */}
@@ -524,20 +524,20 @@ export default function CorePurchasesPage() {
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Buy/list ที่ 1280 (21 ต.ค. 2569) # 31 · ติ๊ก 22 · วันที่ 124 · รายการ 142 · ผู้ติดต่อ 342 · มูลค่า 91 · สถานะ 95 · ชำระ 113 */}
                   {/* 📏 29 ธ.ค. 2569 ภาพ ZORT ล่าสุด (ชื่อผู้ติดต่อถูกปิดเป็น ••••• ⇒ ตารางกระจายใหม่): # 48 · ติ๊ก 22 · 198 · 228 · 155 · 105 · 148 · 184 · ท้าย 77 (วัดจากตำแหน่งหัวคอลัมน์ในภาพ) */}
                   {/* 📏 (เดิม) 30 พ.ย. 2569: th ZORT /Buy/list วัดตรงที่ 1440 — # 36 · ติ๊ก 22 · 144 · 164 · 396 · 105 · 110 · 131 · ท้าย 57 */}
-                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 48 : 44 }}>#</th>
+                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 108 : 44 }}>#</th>{/* 31 ธ.ค. c3 (ส้ม · ตัวปิด c2c ภาพ s2200/z27): ตำแหน่งหัว/จุดปิดในภาพ ZORT ⇒ # 108 · ติ๊ก 22 · 133 · 144 · 180 · 105 · 188 · 191 · 94 (รวม 1165 เท่าเดิม) */}
                   <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
                     <RowCheck label="เลือกทั้งหน้า"
                       checked={แสดง.length > 0 && picked.length === แสดง.length}
                       indeterminate={picked.length > 0 && picked.length < แสดง.length}
                       onChange={(v) => setPicked(v ? แสดง.map((r) => String(r.number)) : [])} />
                   </th>
-                  <th className={TH} style={zw(198)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={zw(228)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={zw(155)}><SortHead label="ผู้ติดต่อ" field="vendor" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={zw(133)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={zw(144)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={zw(180)}><SortHead label="ผู้ติดต่อ" field="vendor" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={THR} style={zw(105)}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={THC} style={zw(148)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={THC} style={zw(184)}><SortHead label="ชำระเงิน" field="payment" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={{ width: เหมือนZORT ? 77 : 40 }}></th>
+                  <th className={THC} style={zw(188)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={THC} style={zw(191)}><SortHead label="ชำระเงิน" field="payment" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={{ width: เหมือนZORT ? 94 : 40 }}></th>
                 </tr>
               </thead>
               <tbody>
@@ -556,7 +556,7 @@ export default function CorePurchasesPage() {
                 {แสดง.map((r, i) => (
                   <tr key={r.number} className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${picked.includes(String(r.number)) ? 'bg-[#eef1fa]' : ''}`}>
                     <td className={TD_NO}>{(กรองในเครื่อง ? หน้ากรอง * perPage : offset) + i + 1}</td>
-                    <td className={TD_CHECK}>
+                    <td className={`${TD_CHECK} ${เหมือนZORT ? 'relative -top-[7px]' : ''}`}>{/* 31 ธ.ค. c3: ภาพ s2200/z27 ช่องติ๊ก ZORT สูงกว่าเรา 7px เทียบจุดปิดแถวเดียวกัน */}
                       <RowCheck label={`เลือก ${r.number}`}
                         checked={picked.includes(String(r.number))}
                         onChange={(v) => setPicked((old) => (v ? [...old, String(r.number)] : old.filter((x) => x !== String(r.number))))} />

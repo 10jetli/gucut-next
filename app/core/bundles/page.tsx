@@ -474,16 +474,16 @@ export default function CoreBundlesPage() {
           )}
           <SortNotApplied show={เรียงไม่ติด} />
           <TableWrap>
-            <table className="w-full min-w-[940px]">
+            <table className={`w-full min-w-[940px] ${เหมือนZORT ? '[&_tbody_td]:!py-[15px]' : ''}`}>{/* 31 ธ.ค. c3 (ส้ม · ตัวปิด c2c ภาพ s2200/z32): แถว ZORT สูง 58/68 ของเรา 44/52 (ลายเดียวกัน ต่างคงที่ 14) ⇒ ช่องบนล่างเซลล์ 8→15 */}
               {/* 🔃 ช่องที่ **จอ ZORT กดเรียงได้** (วัดจอจริง 16 ก.ย. 2569) — ของเรายังเรียงไม่ได้
                   เพราะท่อเมิน `sort` ⇒ ติด tooltip บอก ไม่ทำปุ่มหลอก · ติดเฉพาะช่องที่วัดมาแล้ว */}
               <thead className={เหมือนZORT ? 'bg-white' : 'bg-white border-b border-gray-200'}>
-                <tr>
+                <tr className={เหมือนZORT ? '[&>th]:!pb-[6px]' : ''}>{/* 31 ธ.ค. c3 กว้างคอลัมน์ใต้ตัวปิด c2c (ภาพ s2200/z32 จุด # x236–268 ติ๊ก 275 รหัส 298 ชื่อ 430 ขอบเลข 661/782/894/1005 กลางวันหมดอายุ 1073 ป้าย 1190 Connect 1303 ⋮ 1375): # 44 รหัส 132 ชื่อชุด 136 ราคารวม 114 ราคาขาย 121 คงเหลือ 112 พร้อมขาย 111 วันหมดอายุ 121 สถานะ 113 Marketplace 113 ท้าย 35 (รวม 1165) · ช่อง ⋮ ไม่มีช่องซ้ายขวา เลื่อนซ้าย 2 · ป้ายสถานะ Lato นำ (ไทยตกไป Kanit เท่าเดิม · จุดปิด ZORT กว้าง 33 เรา 19) · ป้ายสถานะ Lato นำ (ไทยตกไป Kanit เท่าเดิม) จุดปิดของ ZORT กว้าง 33 เรา 19 · (s2200/z32 ตัวปิด c2c): หัว ZORT บรรทัดแรก y290 ท้าย y322 แถวแรกจุด y356 · เรา 292/324/364 ⇒ ช่องบนหัวสองบรรทัด 14→12 · ช่องล่างหัว 12→6 */}
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Bundle/list ที่ 1280 (21 ต.ค. 2569) · # รวมช่องติ๊ก 13 ของ ZORT (24+13) */}
                   {/* 📏 th ZORT /Bundle/list วัดตรงที่ 1440 (30 พ.ย.): # 24 · ติ๊ก 13 · 134 · 137 · 123 · 123 · 112 · 112 · 123 กลาง · 113 กลาง · 112 กลาง · ท้าย 38 */}
                   {/* 📏 19 ธ.ค. ภาพคู่: ช่องติ๊กของเรากว้างจริง 22 (ZORT 13) ⇒ ชื่อชุดเริ่มขวากว่า ZORT 12px และตัดบรรทัดเพิ่ม (แถวสูงกว่า 20px)
                       ⇒ รหัส 125 (ตัดกลางคำแบบ ZORT '00073-OnlyMachin|e') · ชื่อชุด 137 (ค่าวัดเดิม) ให้ชื่อตัดบรรทัดตรงภาพ ZORT (ไม่แตะช่องติ๊กกลางที่จออื่นใช้) */}
-                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 24 : 44 }}>#</th>
+                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: 44 }}>#</th>
                   {/* ☑️ ZORT มีช่องติ๊กหลัง # (คำสั่งชุดของ ZORT เขียนกลับ ⇒ เราคัดลอกรหัสที่เลือกได้อย่างเดียว) */}
                   {/* 📏 แถว 32 (ภาพ ZORT r2112/z32): ช่องติ๊ก 13 แล้วรหัสเริ่ม x275 · ของเราเป้ากด min-w 22 ดันรหัสไป x284 ⇒ ปลด min-w เฉพาะจอนี้ (แบบ /core/files · เป้ากดยังสูง 22)
                       แล้วคืน 9px ให้คอลัมน์รหัส 125→133 ให้ชื่อชุดยังเริ่ม x409 ตัดบรรทัดเท่าเดิม 
@@ -491,22 +491,22 @@ export default function CoreBundlesPage() {
                       📏 30 ธ.ค. v2110/z32 ขอบขวาคอลัมน์ ZORT (จากตัวเลขชิดขวา): ราคารวม 665 ราคาขาย 793 คงเหลือ 908 พร้อมขาย 1023 · กลางวันหมดอายุ 1079 สถานะ 1186 ปุ่ม Connect 1288 เมนู 1367
                       เรา 674/797/906/1015 ⇒ ความกว้าง รหัส 116 ราคารวม 114 ราคาขาย 128 คงเหลือ/พร้อมขาย 115 วันหมดอายุ 113 สถานะ 100 Marketplace 105 ท้าย 54 (ผลรวมเท่าเดิม) */}
                   {เหมือนZORT && <th className={`${TH_CHECK} [&_*]:!min-w-0 !align-bottom`} style={กว้างช่องติ๊ก(13)}><RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} /></th>}
-                  <th className={TH} style={zw(118)}><SortHead label="รหัส" field="sku" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569) · ขอฝั่งท่อไว้แล้ว" /></th>
-                  <th className={TH} style={zw(148)}><SortHead label="สินค้าเป็นชุด" field="name" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569) · ขอฝั่งท่อไว้แล้ว" /></th>
+                  <th className={TH} style={zw(132)}><SortHead label="รหัส" field="sku" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569) · ขอฝั่งท่อไว้แล้ว" /></th>
+                  <th className={TH} style={zw(136)}><SortHead label="สินค้าเป็นชุด" field="name" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle="จอ ZORT กดหัวคอลัมน์นี้เพื่อเรียงได้ — ของเรายังเรียงไม่ได้ เพราะท่อเส้นนี้ไม่รับ sort (ยิงทดสอบ 16 ก.ย. 2569) · ขอฝั่งท่อไว้แล้ว" /></th>
                   <th className={THR} style={zw(114)}>ราคาสินค้ารวม</th>
-                  <th className={THR} style={zw(126)}>ราคาขาย</th>
+                  <th className={THR} style={zw(121)}>ราคาขาย</th>
                   {/* 🕰 สองคอลัมน์นี้คือของที่แถบอายุข้างบนกำกับอยู่ — ใส่นาฬิกาให้ชี้ตรงกัน
                       ไม่งั้นแถบลอยอยู่ข้างบนแล้วคนเดาไม่ออกว่ามันพูดถึงคอลัมน์ไหน */}
-                  <th className={THR} style={zw(115)} title={`ตัวเลขนี้ซิงก์จาก ZORT${รอบสต็อก ? ` ${รอบสต็อก}` : ''}${stock.state === 'ok' ? ` — ล่าสุด ${thaiMoment(stock.syncedThai)} (${agoText(stock.ageMinutes)})` : ' — ดูอายุที่แถบเหนือตาราง'}`}>
+                  <th className={THR} style={zw(112)} title={`ตัวเลขนี้ซิงก์จาก ZORT${รอบสต็อก ? ` ${รอบสต็อก}` : ''}${stock.state === 'ok' ? ` — ล่าสุด ${thaiMoment(stock.syncedThai)} (${agoText(stock.ageMinutes)})` : ' — ดูอายุที่แถบเหนือตาราง'}`}>
                     คงเหลือ <span className={`opacity-50 font-normal ${เหมือนZORT ? 'zort-note-inline' : ''}`}>🕰</span>
                   </th>
-                  <th className={THR} style={zw(115)} title={`ตัวเลขนี้ซิงก์จาก ZORT${รอบสต็อก ? ` ${รอบสต็อก}` : ''}${stock.state === 'ok' ? ` — ล่าสุด ${thaiMoment(stock.syncedThai)} (${agoText(stock.ageMinutes)})` : ' — ดูอายุที่แถบเหนือตาราง'} · และ 0 อาจหมายถึงติดลบ เพราะ ZORT API ไม่ส่งค่าติดลบของพร้อมขาย`}>
+                  <th className={THR} style={zw(111)} title={`ตัวเลขนี้ซิงก์จาก ZORT${รอบสต็อก ? ` ${รอบสต็อก}` : ''}${stock.state === 'ok' ? ` — ล่าสุด ${thaiMoment(stock.syncedThai)} (${agoText(stock.ageMinutes)})` : ' — ดูอายุที่แถบเหนือตาราง'} · และ 0 อาจหมายถึงติดลบ เพราะ ZORT API ไม่ส่งค่าติดลบของพร้อมขาย`}>
                     พร้อมขาย <span className={`opacity-50 font-normal ${เหมือนZORT ? 'zort-note-inline' : ''}`}>🕰</span>
                   </th>
-                  <th className={`${หัวC} ${เหมือนZORT ? '!pt-[14px]' : ''}`} style={zw(113)}>{/* 📏 30 ธ.ค. v2110/z32: หัวตาราง ZORT จบ y320 เรา y318 ⇒ ช่องบนหัวสองบรรทัด 12→14 */}{เหมือนZORT ? <>วันหมดอายุ<br />รายการ</> : "วันหมดอายุรายการ"}</th>{/* 29 ธ.ค. z32: หัวช่องนี้ของ ZORT ขึ้น 2 บรรทัด ⇒ หัวตารางสูงกว่าเรา 21 */}
-                  <th className={หัวC} style={zw(100)}>สถานะ</th>
-                  <th className={เหมือนZORT ? หัวC : TH} style={zw(105)}>Marketplace</th>
-                  <th className={TH} style={{ width: เหมือนZORT ? 54 : 40 }}></th>
+                  <th className={`${หัวC} ${เหมือนZORT ? '!pt-[12px]' : ''}`} style={zw(121)}>{/* 📏 30 ธ.ค. v2110/z32: หัวตาราง ZORT จบ y320 เรา y318 ⇒ ช่องบนหัวสองบรรทัด 12→14 */}{เหมือนZORT ? <>วันหมดอายุ<br />รายการ</> : "วันหมดอายุรายการ"}</th>{/* 29 ธ.ค. z32: หัวช่องนี้ของ ZORT ขึ้น 2 บรรทัด ⇒ หัวตารางสูงกว่าเรา 21 */}
+                  <th className={หัวC} style={zw(113)}>สถานะ</th>
+                  <th className={เหมือนZORT ? หัวC : TH} style={zw(113)}>Marketplace</th>
+                  <th className={TH} style={{ width: เหมือนZORT ? 35 : 40 }}></th>
                 </tr>
               </thead>
               <tbody>
@@ -592,7 +592,7 @@ export default function CoreBundlesPage() {
                            ⇒ กว้างคงที่ 80 ให้ตัด 2 บรรทัดเท่า ZORT */
                         /* 🔄 ภาพ ZORT 29 พ.ย. 2569: ป้ายบรรทัดเดียวแล้ว */
                         /* 🔄 30 ธ.ค. ภาพ ZORT v2110/z32: กลับเป็น 2 บรรทัด "เปิดการใช้ / งาน" ป้ายกว้าง 86 สูง 36 (x1143–1228) — ของเราบรรทัดเดียว 87×22 ⇒ เลิก nowrap ให้ตัดตามคอลัมน์ 100 แบบ ZORT · ช่องบนล่าง 3→2 · เลิกเลื่อนลง 1 (ป้ายเรา y330 ZORT y329) */
-                        ? <span className="inline-block rounded-[24px] px-2.5 py-[2px] text-[12px] leading-[16px] font-['Kanit',sans-serif]"
+                        ? <span className="inline-block rounded-[24px] px-2.5 py-[2px] text-[12px] leading-[16px] font-['Lato','Kanit',sans-serif]"
                             style={r.active === false ? { color: '#6b7280', background: '#f3f4f6' } : { color: 'rgb(31,144,112)', background: 'rgb(206,255,241)' }}>
                             {r.active === false ? 'ปิดการใช้งาน' : 'เปิดการใช้งาน'}
                           </span>
@@ -603,18 +603,18 @@ export default function CoreBundlesPage() {
                     {/* ⚠️ ZORT โชว์ไอคอนร้านมาร์เก็ตเพลสตรงนี้ แต่ **API ไม่ส่งข้อมูลนี้มาเลย**
                         (Bundle/GetBundles ไม่มีช่อง marketplace) ⇒ มีหัวคอลัมน์ให้ผังตรง
                         แต่ใส่ขีด และเขียนเหตุผลไว้ใต้ตาราง — เหมือนที่ทำกับมูลค่ารายคลัง */}
-                    <td className={`${TD} ${เหมือนZORT ? 'text-center' : ''}`}>
+                    <td className={`${TD} ${เหมือนZORT ? 'text-center' : ''}`}>{/* 31 ธ.ค. c3 (s2200/z32): ตารางตั้งบนล่างเซลล์ 15 ⇒ แถวมีโลโก้หักขอบ -7 บนล่าง ให้สูง 68 เท่า ZORT (15-7+2+16+1+28+5-7+15) · ปุ่มเลื่อนลง top 10 (ไม่กินที่) ตามภาพ: ปุ่ม ZORT ต่ำกว่าเรา 9 */}
                       {เหมือนZORT ? (
                         /* 19 ธ.ค. ภาพคู่: ZORT มีปุ่ม Connect ทุกแถว (ใต้โลโก้ถ้ามี) = ผูกสินค้ากับร้านบนแพลตฟอร์ม (เขียนเข้า ZORT) ⇒ วาดตามผังแต่กดไม่ได้
                            แถวที่รู้แน่ว่าไม่ได้ลงขาย (รายการว่าง) ไม่ใส่ขีด แบบ ZORT · แถวที่ไม่รู้ (ไม่มีข้อมูล) ยังขึ้นขีด */
-                        <span className={`flex flex-col items-center relative top-[1px] ${Array.isArray(r.marketplaces) && r.marketplaces.length > 0 ? 'gap-[1px] pt-[2px] pb-[5px]' : 'gap-1'}`}>{/* 📏 30 ธ.ค. v2110/z32: แถวที่มีโลโก้ ZORT สูง 68 (โลโก้เริ่ม +11 ปุ่ม +28 จากขอบแถว) เราสูง 66 (+9/+31) ⇒ แถวมีโลโก้: บน 2 ช่อง 1 ล่าง 5 = เนื้อ 52 · ปุ่ม Connect: ตั้งความกว้างคอลัมน์ตาม ZORT แล้วกลางคอลัมน์ตรงเอง ⇒ เลิกเลื่อน left 3 */}{/* 📏 แถว 32 ภาพ z32: ปุ่ม Connect ZORT x1271–1333 y348 · ของเรา x1266–1331 y347 ⇒ ขวา 3 ลง 1 · px 10→9 */}
-                          {!(Array.isArray(r.marketplaces) && r.marketplaces.length === 0) && <MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} />}
+                        <span className={`flex flex-col items-center relative ${Array.isArray(r.marketplaces) && r.marketplaces.length > 0 ? 'top-[10px] -my-[7px] gap-[1px] pt-[2px] pb-[5px]' : 'top-[1px] gap-1'}`}>{/* 📏 30 ธ.ค. v2110/z32: แถวที่มีโลโก้ ZORT สูง 68 (โลโก้เริ่ม +11 ปุ่ม +28 จากขอบแถว) เราสูง 66 (+9/+31) ⇒ แถวมีโลโก้: บน 2 ช่อง 1 ล่าง 5 = เนื้อ 52 · ปุ่ม Connect: ตั้งความกว้างคอลัมน์ตาม ZORT แล้วกลางคอลัมน์ตรงเอง ⇒ เลิกเลื่อน left 3 */}{/* 📏 แถว 32 ภาพ z32: ปุ่ม Connect ZORT x1271–1333 y348 · ของเรา x1266–1331 y347 ⇒ ขวา 3 ลง 1 · px 10→9 */}
+                          {!(Array.isArray(r.marketplaces) && r.marketplaces.length === 0) && <span className="h-4 flex items-center">{/* กล่องโลโก้สูงคงที่ 16 เท่าโลโก้ (ZORT กล่องโลโก้กินที่แม้รูปถูกซ่อน) */}<MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} /></span>}
                           <button type="button" disabled title="เชื่อมสินค้ากับ Marketplace ต้องทำที่ ZORT — ระบบเรายังเขียนเข้า ZORT ไม่ได้"
                             className="shrink-0 h-[28px] px-[9px] font-['Kanit',sans-serif] text-[12px] font-medium text-[#3e3e3e] bg-white border border-[#adb5bd] rounded-full cursor-not-allowed">Connect</button>
                         </span>
                       ) : <MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} />}
                     </td>
-                    <td className={`${TD} ${เหมือนZORT ? 'text-center !pr-4' : 'text-right'}`}>{/* 📏 30 ธ.ค. z32: ปุ่ม ⋮ ZORT x1351 เราชิดขวา x1359 ⇒ ช่องขวา 8→16 */}
+                    <td className={`${TD} ${เหมือนZORT ? 'text-center !px-0 relative -left-[2px]' : 'text-right'}`}>{/* 📏 30 ธ.ค. z32: ปุ่ม ⋮ ZORT x1351 เราชิดขวา x1359 ⇒ ช่องขวา 8→16 */}
                       <RowMenu
                         items={[
                           /* ⋮ ลำดับและคำตาม ZORT (อ่าน `<ul>` แถวจริงบน /Bundle/list 15 ต.ค. 2569 23:3x · อ่านอย่างเดียว) 5 รายการ
@@ -662,7 +662,7 @@ export default function CoreBundlesPage() {
           </TableWrap>
           {/* 📐 โหมด ZORT: แถบเลขหน้านอกตาราง (เลขหน้าซ้าย · 'จำนวน N รายการ | จำนวนต่อหน้า' ขวา) */}
           {เหมือนZORT && (
-            <div className="mt-[20px]">
+            <div className="mt-[29px]">{/* 31 ธ.ค. c3 (s2200/z32): แถบเลขหน้า ZORT y1587 เรา y1578 หลังแถวตรงกันแล้ว ⇒ 20→29 */}
               <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={rows.length}
                 total={typeof จำนวนแท็บนี้ === 'number' ? จำนวนแท็บนี้ : null}
                 disabled={loading} onGo={(off) => load(off)}
