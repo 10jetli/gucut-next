@@ -11,9 +11,9 @@ import Link from 'next/link'
 const เหตุ = 'ZORT ไม่เปิดข้อมูลการตั้งค่าการเชื่อมต่อทาง API — ดูที่ ZORT · จอนี้ไม่ส่งอะไรเข้า ZORT'
 const แท็บ = ['ทั่วไป', 'ใบเสร็จรับเงินและรายจ่าย', 'ใบแจ้งหนี้และบันทึกรายจ่าย', 'รายการถูก Masking ข้อมูล', 'การส่งข้อมูล'] as const
 
-function วิทยุ({ ป้าย }: { ป้าย: string }) {
+function วิทยุ({ ป้าย, ล่าง1 }: { ป้าย: string; ล่าง1?: boolean }) {
   return (
-    <label className="flex items-center gap-[12px] h-[27.5px] text-[16px] font-medium text-[#3e3e3e] cursor-not-allowed" title={เหตุ}>{/* 9 ธ.ค. ภาพคู่ 11:21: ป้ายตัวเลือก ZORT ใหญ่กว่า */}
+    <label className={`${ล่าง1 ? 'relative top-[1px] ' : ''}flex items-center gap-[12px] h-[27.5px] text-[16px] font-medium text-[#3e3e3e] cursor-not-allowed`} title={เหตุ}>{/* 9 ธ.ค. ภาพคู่ 11:21: ป้ายตัวเลือก ZORT ใหญ่กว่า */}
       <input type="radio" disabled className="appearance-none w-[13px] h-[13px] rounded-full border border-[#767676] bg-white relative top-[-0.5px]" />{ป้าย}
     </label>
   )
@@ -32,7 +32,7 @@ export default function PeakSettings() {
         <p className="text-[12px] text-amber-800" title={`${เหตุ} · ไม่มีตัวเลือกถูกเลือก = ไม่รู้ค่าที่ตั้งไว้ (ไม่ใช่ว่าไม่ได้ตั้ง)`}>⚠️ ค่าอยู่ที่ ZORT</p>
       </div>
       <div className="mt-[25px] bg-white rounded-[6px]">
-        <div className="flex gap-[2px] h-[47px] items-end font-[Kanit,sans-serif] text-[16px]">
+        <div className="flex gap-[4px] h-[47px] items-end font-[Kanit,sans-serif] text-[16px] tracking-[-0.12px]">{/* 1 ม.ค. c2 (ภาพ z2812c/z85): ข้อความแท็บ ZORT เริ่ม x314/510/718/925 (เรา 312/508/716/923) ⇒ ช่องห่าง 2→4 · ข้อความแท็บ ZORT แคบกว่าเรา ~2% (159 vs 162) ⇒ ชิดตัวอักษร -0.12px */}
           {แท็บ.map((t) => (
             <button key={t} type="button" onClick={() => setเปิด(t)}
               className={เปิด === t ? 'px-[16px] pb-[9px] border-b-[3px] border-[#4165ed] text-[#4165ed]' : 'px-[16px] pb-[11px] text-[#adb5bd]'}>{t}</button>
@@ -45,7 +45,7 @@ export default function PeakSettings() {
             {/* 20 ธ.ค. ภาพ ZORT ea_z: หัวข้อในการ์ด = Kanit 20/400 (หมึกกว้าง 264 สูง 20 · ทดลองวาดเทียบ: Kanit20/400 ต่าง 692 จุด · Boon22/500 เดิม 2247) · บรรทัด 30 + ล่าง 13 = สูงเท่าเดิม 43 หมึกเริ่ม y242 เท่าเดิม */}
             <div>
               <p className="font-[Kanit,sans-serif] text-[20px] leading-[30px] font-medium text-[#3e3e3e] mb-[13px]">การอัพเดทข้อมูลเอกสารอัตโนมัติ</p>
-              {['ไม่มีการอัพเดท', 'อัพเดทข้อมูลรายวันไป PEAK', 'อัพเดทข้อมูลรายเดือนไป PEAK', 'อัพเดทข้อมูลรายชั่วโมงไป PEAK'].map((t) => <วิทยุ key={t} ป้าย={t} />)}
+              {['ไม่มีการอัพเดท', 'อัพเดทข้อมูลรายวันไป PEAK', 'อัพเดทข้อมูลรายเดือนไป PEAK', 'อัพเดทข้อมูลรายชั่วโมงไป PEAK'].map((t, i) => <วิทยุ key={t} ป้าย={t} ล่าง1={i === 3} />)}{/* 1 ม.ค. c2: ตัวเลือกที่ 4 ของ ZORT ข้อความ y369 (เรา 368 · สูงแถว 27.5 ปัดลง) ⇒ ลง 1px */}
             </div>
             <div className="!mt-[32px]">
               <p className="font-[Kanit,sans-serif] text-[20px] leading-[30px] font-medium text-[#3e3e3e] mb-[14px]">กำหนดหมายเลขรายการโดย</p>
