@@ -320,7 +320,7 @@ export default function BranchDetailPage() {
           <Card padded={false}>
             <div className={`flex flex-wrap items-center gap-3 px-4 md:px-5 pt-4 ${เหมือนZORT ? 'pb-0' : 'pb-2'}`}>
               {เหมือนZORT
-                ? <div className="mr-auto"><ZortCardTitle วงฟอร์ม รูป="↗">สินค้าขายดีย้อนหลัง {ขายดีช่วง === 1 ? 'วันนี้' : `${ขายดีช่วง} วัน`}</ZortCardTitle></div>
+                ? <div className="mr-auto relative -top-[5px]">{/* ภาพ z111 (v2015 · live 31 ธ.ค.): หัวการ์ดตัวหนังสือ 799 ตัวเลือก 796–835 (สูงกว่ากึ่งกลางตัวเลือก ~9 แบบการ์ดเคลื่อนไหว) · ของเรา 804 ⇒ ยก 5 (จำลอง 14.8→14.7) */}<ZortCardTitle วงฟอร์ม รูป="↗">สินค้าขายดีย้อนหลัง {ขายดีช่วง === 1 ? 'วันนี้' : `${ขายดีช่วง} วัน`}</ZortCardTitle></div>
                 : <p className="text-[14px] font-semibold text-gray-900 mr-auto">สินค้าขายดีย้อนหลัง {ขายดีช่วง === 1 ? 'วันนี้' : `${ขายดีช่วง} วัน`}</p>}
               <select value={ขายดีช่วง} onChange={(e) => setขายดีช่วง(Number(e.target.value))}
                 /* 📏 โหมดเหมือน ZORT: ตัวเลือกช่วงวัน 84×40 Boon 14 (DOM /Warehouse/Details 21 ต.ค. 2569 · เดิม 74×28 ตัว 12) — ตัวช่วยร่วม คลาสตัวเลือก */
