@@ -532,7 +532,7 @@ export default function LedgerScreen({
   return (
     <div className={กรอบแคบ
       /* 📏 กรอบแคบ: ZORT กว้างเนื้อหา 906 ไม่รวมช่องใน (ภาพ 1600: 359→1491 = 1132 = 906×1.25) · ของเรามี p-6 ข้างละ 24 ⇒ กรอบ 954 ให้เนื้อหาได้ 906 */
-      ? 'px-4 md:px-6 pt-2 pb-6 max-w-[954px] mx-auto' : 'p-4 md:p-6'}>
+      ? 'px-4 md:px-6 pt-2 pb-6 max-w-[954px] mx-auto relative -left-[7px]' : 'p-4 md:p-6'}>{/* 31 ธ.ค. c3 (ส้ม · ตัวปิด c2c ภาพ s2200/z41): หัวจอ ZORT x361 ปุ่ม x1167 หัวคอลัมน์ 414·738·1010 ของเรา 368·1173·421·746·1018 ⇒ เลื่อนกรอบซ้าย 7 (ช่องติ๊กหัวตารางชดเชยขวา 8 ให้คงที่ x376) */}
       {ลิงก์กลับZORT && <Link href={ลิงก์กลับZORT.href} className={ZORT_BACK_LINK}>‹ {ลิงก์กลับZORT.label}</Link>}
       <PageHead
         /* กรอบแคบ (แอป Chakra ของ ZORT): หัวจอตัวเล็กกว่าจออื่น ไม่หนามาก (ภาพ /SalePage/List) */
@@ -749,7 +749,7 @@ export default function LedgerScreen({
             <tr>
               {/* เซลเพจของ ZORT ขึ้นต้นด้วยช่องติ๊ก ไม่มีเลขลำดับ (ภาพ /SalePage/List) */}
               {เหมือนZORT && ไม่มีเลขลำดับZORT ? null : กรอบแคบ && เหมือนZORT
-                ? <th className={TH_NO} style={{ width: 46 }}><input type="checkbox" readOnly checked={false} className="w-5 h-5 align-middle" aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>
+                ? <th className={TH_NO} style={{ width: 46 }}><input type="checkbox" readOnly checked={false} className="w-5 h-5 align-middle relative left-[8px]" aria-label="เลือกทั้งหมด (ยังไม่มีแถว)" /></th>
                 : <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : กว้างเลขลำดับ ? '!text-center' : ''}`} style={{ width: กว้างเลขลำดับ ?? 44 }}>#</th>}
               {/* 📐 ZORT บางจอมีช่องติ๊กต่อจาก # (/Sell/list?&sttype=1 วัด th 30 พ.ย.: # 33 + ช่องติ๊ก 22) — กดเลือกทั้งหมดไม่ได้ (ไม่มีงานกลุ่ม) */}
               {เหมือนZORT && !!ช่องว่างหลังเลข && !ติ๊กก่อนช่องว่าง && <th aria-hidden style={{ width: ช่องว่างหลังเลข }} />}
