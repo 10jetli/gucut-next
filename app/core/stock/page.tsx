@@ -1030,7 +1030,7 @@ function CoreStockInner() {
                         detail="ลองล้างคำค้น หรือเปลี่ยนแท็บ · ถ้าเพิ่งเพิ่มสินค้าที่ ZORT ต้องรอรอบซิงก์ถัดไป" />
                 )}
                 {rows.map((r, i) => (
-                  <tr key={r.sku || `z${r.zortId}`} className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${picked.includes(คีย์แถว(r)) ? 'bg-[#eef1fa]' : ''}`}>
+                  <tr key={r.sku || `z${r.zortId}`} style={เหมือนZORT ? { height: 48 } /* 31 ธ.ค. แถว 30 ตัวปิด c2c (m2150/z30 ซ่อนช่องรูปทั้งสองฝั่ง): แถว ZORT สูง 48 ข้อความบน +12 · ของเรา 44 ⇒ สูงขั้นต่ำ 48 (แถวที่มีรูป 50×50 สูงเกินอยู่แล้ว ไม่เปลี่ยน) */ : undefined} className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${picked.includes(คีย์แถว(r)) ? 'bg-[#eef1fa]' : ''}`}>
                     <td className={TD_NO}>{offset + i + 1}</td>
                     <td className={TD_CHECK}>
                       {r.noSku && !เหมือนZORT ? null : <RowCheck label={`เลือก ${r.noSku ? 'สินค้าไม่มีรหัส' : r.sku}`}
