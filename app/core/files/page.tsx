@@ -253,7 +253,7 @@ export default function FilesPage() {
                 {เหมือนZORT && <td className={`${TD_CHECK} !text-left [&_*]:!min-w-0`}><RowCheck label={`เลือก ${f.filename || f.fileid}`} checked={เลือก.เลือกอยู่(f)} onChange={(v) => เลือก.สลับ(f, v)} /></td>}
                 <td className={`${TD} ${เหมือนZORT ? '!pl-[9px]' : ''}`}>{/* DOM ZORT 6 ธ.ค.: ชื่อไฟล์ห่างช่องติ๊ก ~9px สีลิงก์ฟ้า */}
                   {/* โหมด ZORT: ชื่อไฟล์สีฟ้าแบบ ZORT — แต่ไม่เป็นลิงก์ (เรามีแค่รายชื่อ ไม่มีตัวไฟล์) · title บอกว่าเปิดดูที่ ZORT */} {/* ตรวจ4 28 ธ.ค.: โหมด ZORT ชื่อไฟล์ไม่ตัดบรรทัด (ZORT แถวเดียว) · เดิม break-all ตัดเมื่อช่องแคบลง */}
-                  <span className={`${เหมือนZORT ? "whitespace-nowrap text-[#337ab7] cursor-help" : "break-all"}`} title={เหมือนZORT ? 'ระบบเรามีแค่รายชื่อไฟล์ — เปิดดูตัวไฟล์ได้ที่หน้ารายละเอียดใบขาย (กดเลขที่ใบ) หรือที่ ZORT' : undefined}>{f.filename || <span className="text-gray-400">(ไม่มีชื่อไฟล์)</span>}</span>
+                  <span aria-disabled="true" className={`${เหมือนZORT ? "whitespace-nowrap text-[#337ab7] cursor-help" : "break-all"}`} title={เหมือนZORT ? 'ระบบเรามีแค่รายชื่อไฟล์ — เปิดดูตัวไฟล์ได้ที่หน้ารายละเอียดใบขาย (กดเลขที่ใบ) หรือที่ ZORT' : undefined}>{f.filename || <span className="text-gray-400">(ไม่มีชื่อไฟล์)</span>}</span>
                   <span className={`block text-[11px] text-gray-400 ${เหมือนZORT ? 'zort-note' : ''}`}>{f.kind || '—'} · {ขนาด(f.bytes)}</span>
                 </td>
                 {/* 📐 โหมดเหมือน ZORT: ประเภท = ประเภทไฟล์ของ ZORT (zortUploadType) · ชนิดเอกสารที่ผูก (รายการขาย) + JPG/PNG อยู่ใน title */}

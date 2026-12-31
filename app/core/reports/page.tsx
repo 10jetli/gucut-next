@@ -864,7 +864,7 @@ export default function CoreProductReportPage() {
                 </table>
               </TableWrap>
               <div className="flex justify-end items-center px-5 h-[75px]">
-                <span className={`${ZORT_EXPORT_BTN} cursor-not-allowed`} title="ยังไม่มีข้อมูลล็อตให้ส่งออก"><ไอคอนไฟล์ />Download Excel</span>
+                <span aria-disabled="true" className={`${ZORT_EXPORT_BTN} cursor-not-allowed`} title="ยังไม่มีข้อมูลล็อตให้ส่งออก"><ไอคอนไฟล์ />Download Excel</span>
               </div>
             </Card>
           ) : (

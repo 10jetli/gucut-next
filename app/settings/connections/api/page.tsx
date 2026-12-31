@@ -133,7 +133,7 @@ export default function ApiReference() {
             ))}
             {/* API Log 1336-1389 y799-812 — ไม่มีหน้า log ฝั่งเรา ⇒ ข้อความสีลิงก์ ไม่พาไปไหน */}
             <div className="mt-[34px] -mr-[19px] flex justify-end">
-              <span title="บันทึกการเรียก API ดูที่ ZORT" className="inline-flex items-center gap-[2px] h-[20px] text-[16px] text-[#337ab7] underline cursor-not-allowed">API Log
+              <span aria-disabled="true" title="บันทึกการเรียก API ดูที่ ZORT" className="inline-flex items-center gap-[2px] h-[20px] text-[16px] text-[#337ab7] underline cursor-not-allowed">API Log
               </span>
             </div>
           </div>

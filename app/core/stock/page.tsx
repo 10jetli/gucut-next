@@ -897,7 +897,7 @@ function CoreStockInner() {
                    และซ่อนทิ้งก็ไม่ได้ เพราะคนที่ชิน ZORT จะหาแล้วไม่เจอ แล้วนึกว่าระบบเราทำไม่ได้ */}
             <span title="มุมมองรายการ — จอนี้มีมุมมองเดียว"
               className={เหมือนZORT ? 'text-[12.5px] leading-none pl-2 pr-1 py-1 text-[#4165ed]' : 'text-[12.5px] leading-none px-2 py-1 rounded border border-gray-300 bg-gray-100 text-gray-600'}>{เหมือนZORT ? <svg aria-hidden width="18" height="16" viewBox="0 0 18 16" className="inline-block align-[-3px]" fill="currentColor">{/* ภาพ REA 1 ธ.ค.: ไอคอนรายการ = จุด+เส้น 3 แถว */}{[2, 8, 14].map((y) => <g key={y}><circle cx="2" cy={y} r="1.6" /><rect x="6" y={y - 1} width="12" height="2" rx="1" /></g>)}</svg> : '☰'}</span>
-            <span title="มุมมองตารางรูป — ยังไม่ได้ทำ (ไม่ใช่ทำไม่ได้) · ตอนนี้ดูรูปได้ในหน้ารายละเอียดสินค้า"
+            <span aria-disabled="true" title="มุมมองตารางรูป — ยังไม่ได้ทำ (ไม่ใช่ทำไม่ได้) · ตอนนี้ดูรูปได้ในหน้ารายละเอียดสินค้า"
               className={เหมือนZORT ? /* ระยะไอคอนตาม ZORT (ภาพ v0145: รายการ x1351–1367 · ตาราง x1379–1397) */ 'text-[12.5px] leading-none pl-[1px] pr-1 -mr-[6px] py-1 text-[#9aa5b1] cursor-not-allowed' : 'text-[12.5px] leading-none px-2 py-1 rounded border border-gray-200 bg-gray-50 text-gray-300 cursor-not-allowed'}>{เหมือนZORT ? <svg aria-hidden width="17" height="16" viewBox="0 0 17 16" className="inline-block align-[-3px]" fill="currentColor">{/* ภาพ REA 1 ธ.ค.: ไอคอนตาราง = จุดสี่เหลี่ยม 3×3 */}{[0, 6, 12].flatMap((y) => [0, 6, 12].map((x) => <rect key={`${x}-${y}`} x={x} y={y} width="4.5" height="4" rx="0.8" />))}</svg> : '▦'}</span>
           </div>
 

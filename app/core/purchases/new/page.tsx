@@ -302,7 +302,7 @@ function NewPurchaseOrderInner() {
           <div>
             <div className="grid grid-cols-1 sm:grid-cols-[129px_minmax(0,403px)] gap-x-[15px] items-start mb-[26px]">
               <span className="pt-1 font-semibold">ช่องทางจัดส่ง</span>
-              <span className="flex items-center justify-between h-[34px] mt-[5px] px-3 border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed" title={`ช่องทางจัดส่ง — ${เหตุช่องใบซื้อ}`}>ไม่ระบุ<span aria-hidden className="w-0 h-0 border-x-[4px] border-x-transparent border-t-[5px] border-t-[#343a40]" /></span>
+              <span aria-disabled="true" className="flex items-center justify-between h-[34px] mt-[5px] px-3 border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed" title={`ช่องทางจัดส่ง — ${เหตุช่องใบซื้อ}`}>ไม่ระบุ<span aria-hidden className="w-0 h-0 border-x-[4px] border-x-transparent border-t-[5px] border-t-[#343a40]" /></span>
             </div>
             <label className="grid grid-cols-1 sm:grid-cols-[129px_minmax(0,403px)] gap-x-[15px] items-start">
               <span className="pt-0 font-semibold">หมายเหตุ</span>
@@ -316,7 +316,7 @@ function NewPurchaseOrderInner() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_246px] gap-x-[30px] items-start">
               <span className="sm:text-right pt-0.5 relative -top-[3px]"><b>ค่าส่ง</b> <span className="text-[14px] text-[#868e96]">(ที่ถูกเก็บจากผู้ติดต่อ)</span>{/* ข้อความตามจอ ZORT /Buy/Add (เหมือน /Buy/Edit) */}
-                <span className="flex items-center justify-end gap-1 mt-1 text-[14px] cursor-not-allowed"><input type="checkbox" disabled className="w-[13px] h-[13px]" />ภาษีมูลค่าเพิ่ม</span></span>
+                <span aria-disabled="true" title={`ภาษีมูลค่าเพิ่มของค่าส่ง — ${เหตุช่องใบซื้อ}`} className="flex items-center justify-end gap-1 mt-1 text-[14px] cursor-not-allowed"><input type="checkbox" disabled className="w-[13px] h-[13px]" />ภาษีมูลค่าเพิ่ม</span></span>
               <input disabled aria-label="ค่าส่ง (ยังส่งไม่ได้)" placeholder="0.00" className="h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-right cursor-not-allowed" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_246px] gap-x-[30px] mt-[18px] leading-[34px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
@@ -362,7 +362,7 @@ function NewPurchaseOrderInner() {
             <span className="font-medium">การโอนสินค้า</span>
             <div>
               <label className="flex items-center gap-2"><input type="radio" disabled checked={!quick} readOnly className="w-[13px] h-[13px]" />รอโอนสินค้า</label>
-              <span className="flex items-center justify-between w-[200px] h-[34px] mt-[7px] mb-[26px] ml-[25px] pl-[7px] pr-[10px] text-[14px] border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed">ไม่ระบุ<span aria-hidden className="w-0 h-0 border-x-[4px] border-x-transparent border-t-[5px] border-t-[#343a40]" /></span>
+              <span aria-disabled="true" title={`คลังที่รับของ — ${เหตุช่องใบซื้อ}`} className="flex items-center justify-between w-[200px] h-[34px] mt-[7px] mb-[26px] ml-[25px] pl-[7px] pr-[10px] text-[14px] border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed">ไม่ระบุ<span aria-hidden className="w-0 h-0 border-x-[4px] border-x-transparent border-t-[5px] border-t-[#343a40]" /></span>
               <label className="flex items-center gap-2"><input type="radio" disabled checked={quick} readOnly className="w-[13px] h-[13px]" />โอนทันทีเข้าคลังสินค้า</label>
             </div>
           </div>

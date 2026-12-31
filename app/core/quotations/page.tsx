@@ -580,7 +580,7 @@ export default function QuotationsPage() {
                  ทำให้กดได้ทั้งที่ไม่มีหน้าที่ 2 = ปุ่มหลอก · ซ่อนทิ้ง = ผังไม่ตรง
                  ⇒ โชว์ตามผังแต่ล็อกไว้ พร้อมเหตุผลตอนชี้ค้าง (ท่าเดียวกับ dropdown คลังสินค้า) */}
           <div className={`flex flex-wrap items-center gap-3 ${เหมือนZORT ? 'mt-[16px]' : 'mt-3'}`}>{/* DOM ZORT /Quotation/list 6 ธ.ค.: เลขหน้า/จำนวนต่อหน้า y582 · Export y634 · ท้ายหน้า y725 */}
-            <span
+            <span aria-disabled="true"
               title="จอนี้ดึงใบเสนอราคาครั้งเดียวทั้งหมด จึงมีหน้าเดียวเสมอ"
               className={เหมือนZORT ? 'text-[12.5px] text-[#3e3e3e] bg-[#e9ecef] border border-[#ccc] rounded px-2.5 py-1' : 'text-[12.5px] text-gray-400 bg-gray-50 border border-gray-200 rounded px-2.5 py-1 cursor-not-allowed'}
             >

@@ -274,7 +274,7 @@ export default function NewSalePage() {
           <แถวZ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={26} ช่องกว้าง={315} label="ช่องทางการขาย"><span className="relative block">{/* ภาพ ZORT 9 ธ.ค.: ช่องนี้เป็นกล่องเลือก "กรุณาเลือก" + ลูกศร · ของเราพิมพ์ชื่อช่องทางได้ (ไม่มีรายการช่องทางจากท่อ) */}<input className={`${inp} !h-[34px] pr-7`} value={channel} onChange={(e) => setChannel(e.target.value)} placeholder="กรุณาเลือก" title="พิมพ์ชื่อช่องทางการขาย เช่น หน้าร้าน" /><svg aria-hidden className="pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2 text-[#adb5bd]" width="9" height="6" viewBox="0 0 9 6" fill="currentColor"><path d="M0 0h9L4.5 6z" /></svg></span></แถวZ>
           <ยังส่งไม่ได้ ป้ายกว้าง={173} ป้ายลง={8} ห่างล่าง={19} ช่องกว้าง={315} label="ประเภทภาษี" ชนิด="select" จาง="รวมภาษีมูลค่าเพิ่ม 7%" />
           {/* ZORT มีแถว ตัวแทนจำหน่าย: 'ไม่มี' + ลิงก์ เลือกตัวแทน — ท่อยังไม่รับ ⇒ ลิงก์ปิด (เหตุใน title) */}
-          <แถวZ ป้ายกว้าง={173} ป้ายลง={1} ห่างล่าง={21} label="ตัวแทนจำหน่าย"><span className="block pt-0 text-[16px] leading-[22px] text-[#3e3e3e]">ไม่มี <span className="text-[#4165ed] opacity-60 cursor-not-allowed" title="ระบบยังส่งตัวแทนจำหน่ายเข้า ZORT ไม่ได้ — เลือกที่ ZORT">เลือกตัวแทน</span></span></แถวZ>
+          <แถวZ ป้ายกว้าง={173} ป้ายลง={1} ห่างล่าง={21} label="ตัวแทนจำหน่าย"><span className="block pt-0 text-[16px] leading-[22px] text-[#3e3e3e]">ไม่มี <span aria-disabled="true" className="text-[#4165ed] opacity-60 cursor-not-allowed" title="ระบบยังส่งตัวแทนจำหน่ายเข้า ZORT ไม่ได้ — เลือกที่ ZORT">เลือกตัวแทน</span></span></แถวZ>
         </div>
         <div>
           <div className="pb-[2px]"><หัวมีไอคอน วงฟอร์ม รูป="👤">ลูกค้า</หัวมีไอคอน></div>{/* 19 ธ.ค. ภาพ ZORT: แถวลูกค้าต่ำกว่าเรา 7 */}
@@ -342,7 +342,7 @@ export default function NewSalePage() {
           <div>
             <div className="grid grid-cols-1 sm:grid-cols-[129px_minmax(0,403px)] gap-x-[15px] items-start mb-[26px]">
               <span className="pt-1 font-semibold">ช่องทางจัดส่ง</span>
-              <span className="flex items-center justify-between h-[34px] mt-[5px] px-3 border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed" title="ช่องทางจัดส่ง — ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ (ZORT ตั้งต้น 'ไม่ระบุ')">ไม่ระบุ<span aria-hidden className="w-0 h-0 border-x-[4px] border-x-transparent border-t-[5px] border-t-[#343a40]" /></span>
+              <span aria-disabled="true" className="flex items-center justify-between h-[34px] mt-[5px] px-3 border border-[#ced4da] rounded-[4px] bg-white cursor-not-allowed" title="ช่องทางจัดส่ง — ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ (ZORT ตั้งต้น 'ไม่ระบุ')">ไม่ระบุ<span aria-hidden className="w-0 h-0 border-x-[4px] border-x-transparent border-t-[5px] border-t-[#343a40]" /></span>
             </div>
             <label className="grid grid-cols-1 sm:grid-cols-[129px_minmax(0,403px)] gap-x-[15px] items-start">
               <span className="pt-0 relative -top-[6px] font-semibold">หมายเหตุ</span>
@@ -356,7 +356,7 @@ export default function NewSalePage() {
             </label>
             <label className="grid grid-cols-1 sm:grid-cols-[1fr_246px] gap-x-[30px] items-start">
               <span className="sm:text-right pt-0.5 relative -top-[3px]"><b>ค่าส่ง</b> <span className="text-[14px] text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span>
-                <span className="flex items-center justify-end gap-1 mt-1 text-[14px] cursor-not-allowed" title="ภาษีมูลค่าเพิ่มของค่าส่ง — ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้"><input type="checkbox" disabled className="w-[13px] h-[13px]" />ภาษีมูลค่าเพิ่ม</span></span>
+                <span aria-disabled="true" className="flex items-center justify-end gap-1 mt-1 text-[14px] cursor-not-allowed" title="ภาษีมูลค่าเพิ่มของค่าส่ง — ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้"><input type="checkbox" disabled className="w-[13px] h-[13px]" />ภาษีมูลค่าเพิ่ม</span></span>
               <input className={`${inp} !h-[40px] text-right`} value={shipping} onChange={(e) => setShipping(e.target.value)} inputMode="decimal" placeholder="0.00" />
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_246px] gap-x-[30px] mt-[18px] leading-[34px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
@@ -431,11 +431,11 @@ export default function NewSalePage() {
           <div className="pb-[3px]"><หัวมีไอคอน วงฟอร์ม รูป="📍">ข้อมูลที่อยู่ผู้รับ</หัวมีไอคอน></div>
           <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={6} ช่องกว้าง={315} label="ชื่อผู้รับ" />
           {/* ZORT: ใต้ชื่อผู้รับมีลิงก์ 'คัดลอกจากข้อมูลลูกค้า' — ช่องผู้รับยังส่งไม่ได้ ⇒ ปิด */}
-          <p className="ml-[174px] mb-[24px] text-[12px] text-[#868e96] cursor-not-allowed" title="ช่องผู้รับยังส่งเข้า ZORT ไม่ได้ — คัดลอกไม่ได้">⧉ คัดลอกจากข้อมูลลูกค้า</p>
+          <p aria-disabled="true" className="ml-[174px] mb-[24px] text-[12px] text-[#868e96] cursor-not-allowed" title="ช่องผู้รับยังส่งเข้า ZORT ไม่ได้ — คัดลอกไม่ได้">⧉ คัดลอกจากข้อมูลลูกค้า</p>
           <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={20} ช่องกว้าง={315} label="เบอร์โทรศัพท์ผู้รับ" />
           <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={20} ช่องกว้าง={315} label="อีเมลผู้รับ" />
           <แถวZ ป้ายกว้าง={173} ห่างล่าง={19} ช่องกว้าง={315} label="ที่อยู่/จัดส่ง"><textarea className={`${inp} !h-[130px]`} value={address} onChange={(e) => setAddress(e.target.value)} />
-            <span title="ตรวจสอบที่อยู่ — ยังไม่มีในจอนี้" className="mt-[5px] mb-[7px] h-[28px] w-[150px] inline-flex items-center justify-center border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed">ตรวจสอบที่อยู่</span></แถวZ>{/* 29 ธ.ค.: ปุ่มที่กดไม่ได้ = span แบบ /Sell/Edit (sales/edit) */}
+            <span aria-disabled="true" title="ตรวจสอบที่อยู่ — ยังไม่มีในจอนี้" className="mt-[5px] mb-[7px] h-[28px] w-[150px] inline-flex items-center justify-center border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed">ตรวจสอบที่อยู่</span></แถวZ>{/* 29 ธ.ค.: ปุ่มที่กดไม่ได้ = span แบบ /Sell/Edit (sales/edit) */}
         </div>
         <div>
           <div className="pb-[3px]"><หัวมีไอคอน วงฟอร์ม รูป="🚚">ข้อมูลการจัดส่งสินค้า</หัวมีไอคอน></div>

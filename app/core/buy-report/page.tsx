@@ -546,7 +546,7 @@ export default function BuyReportPage() {
                 {เหมือนZORT && (
                   <span className="flex items-center gap-2 text-[#4165ed]">
                     <svg aria-label="กราฟเส้น (กำลังแสดง)" role="img" width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M1 1v12h14" /><path d="M3 10l3-4 3 2 5-6" /></svg>
-                    <span title="กราฟแท่ง — จอนี้ยังมีแต่กราฟเส้น" className="opacity-30 cursor-not-allowed"><svg aria-hidden width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M1 1v12h14" /><path d="M4 12V8M7 12V5M10 12V7M13 12V3" /></svg></span>
+                    <span aria-disabled="true" title="กราฟแท่ง — จอนี้ยังมีแต่กราฟเส้น" className="opacity-30 cursor-not-allowed"><svg aria-hidden width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M1 1v12h14" /><path d="M4 12V8M7 12V5M10 12V7M13 12V3" /></svg></span>
                   </span>
                 )}
                 <span className={เหมือนZORT ? 'flex items-center' : 'contents'}>

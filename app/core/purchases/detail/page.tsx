@@ -425,7 +425,7 @@ function Inner() {
             {/* 📏 แนบไฟล์ใต้หัวจอแบบ ZORT (Kanit 12 #868e96) · ยังแนบไม่ได้ (เขียนกลับ ZORT) ⇒ กดไม่ได้ เหตุใน title */}
             {/* 29 ธ.ค. วัด3: ZORT มีไอคอนไฟล์มีบวก (เส้นเทา ~10×13) หน้าคำว่าแนบไฟล์ · อีโมจิ 📎 ของตัวกลางไม่ขึ้นในจอ ZORT-mode
                 ⇒ วาดไอคอนเองเฉพาะจอนี้ (ตัวกลาง AttachLinkOff ใช้ร่วม 4 จอ ไม่แตะ) · ยังกดไม่ได้เหมือนเดิม เหตุใน title */}
-            <span title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
+            <span aria-disabled="true" title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
               className="inline-flex items-center gap-[4px] font-['Kanit',sans-serif] text-[12px] text-[#868e96] cursor-not-allowed mr-3">
               <svg aria-hidden width="10" height="13" viewBox="0 0 10 13" fill="none" stroke="currentColor" strokeWidth="1" strokeLinejoin="round">
                 <path d="M.5.5h6l3 3v9h-9z" /><path d="M6.5.5v3h3" /><path d="M5 6v4.5M2.75 8.25h4.5" />
@@ -481,14 +481,14 @@ function Inner() {
           {/* 29 ธ.ค. วัด3 (ส้ม): ZORT ปุ่ม 3-4 ไม่เทา ⇒ โหมด ZORT เป็นปุ่มกดได้แบบ 1-2 (เปิดเมนู) · ของที่ยังทำไม่ได้เทาอยู่ในเมนูพร้อมเหตุ ไม่ซ่อน */}
           {เหมือนZORT
             ? <RowMenu label="Accounting" items={[{ label: 'ส่งเอกสารเข้า PEAK', disabled: 'ยังทำไม่ได้ — ส่งเอกสารเข้า PEAK รายใบ ของเรายังไม่มีทาง (รอตัดสินคู่กับแผนเลิกใช้ ZORT)' }]} />
-            : <span title="ยังทำไม่ได้ — ส่งเอกสารเข้า PEAK รายใบ ของเรายังไม่มีทาง (รอตัดสินคู่กับแผนเลิกใช้ ZORT)"
+            : <span aria-disabled="true" title="ยังทำไม่ได้ — ส่งเอกสารเข้า PEAK รายใบ ของเรายังไม่มีทาง (รอตัดสินคู่กับแผนเลิกใช้ ZORT)"
               className={DETAIL_BTN_OFF}>Accounting<ลูกศรลง /></span>}
-          {!เหมือนZORT && <span title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
+          {!เหมือนZORT && <span aria-disabled="true" title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
             className="text-[12.5px] text-gray-300 cursor-not-allowed">📎 แนบไฟล์</span>}
           {/* 📐 โหมดเหมือน ZORT: ภาพ /Buy/Details 20 ต.ค. 2569 ปุ่มนี้อยู่ติดกับ Accounting (ไม่ได้ชิดขวาอย่างที่จดไว้ 16 ต.ค.) */}
           {เหมือนZORT
             ? <ปุ่มบอกเหตุ label="ดูกิจกรรมของรายการ" เหตุ="ยังดูที่นี่ไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ" />
-            : <span title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
+            : <span aria-disabled="true" title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
               className={`ml-auto ${DETAIL_BTN_OFF}`}>ดูกิจกรรมของรายการ</span>}
         </div>
       )}
@@ -711,7 +711,7 @@ function Inner() {
                                     <div className="text-[12px] leading-[17px] text-[#868e96]">{p.date && /^\d{4}-\d{2}-\d{2}/.test(p.date) ? thaiDate(p.date.slice(0, 10)) : '—'}</div>
                                   </td>
                                   <td className="w-[164px] p-[8px] text-right">{typeof p.amount === 'number' ? `${p.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 })} บาท` : <span className="text-gray-300" title="ZORT ไม่ส่งยอดของรายการนี้">—</span>}</td>
-                                  <td className="p-[8px] text-right"><span className="text-[#adb5bd] cursor-not-allowed" title="พิมพ์/ลบรายการชำระ ยังทำในจอนี้ไม่ได้ (ลบ = เขียนกลับ ZORT) — ทำที่ ZORT">พิมพ์ | ลบ</span></td>
+                                  <td className="p-[8px] text-right"><span aria-disabled="true" className="text-[#adb5bd] cursor-not-allowed" title="พิมพ์/ลบรายการชำระ ยังทำในจอนี้ไม่ได้ (ลบ = เขียนกลับ ZORT) — ทำที่ ZORT">พิมพ์ | ลบ</span></td>
                                 </tr>))
                               : <tr><td colSpan={3} className="h-[46px] px-2 pt-[10px] align-top text-gray-300 cursor-help" title={Array.isArray(d.payments) ? 'ZORT ไม่มีรายการชำระของใบนี้' : `ยังไม่รู้รายการชำระของใบนี้${d.paymentsNote ? ` — ${d.paymentsNote}` : ' (ท่อยังไม่ส่ง)'}`}>—</td></tr>}
                               </tbody>
@@ -722,7 +722,7 @@ function Inner() {
                           {/* 📏 bdi_z2: แถวป้าย 16 + ปุ่ม "+ เพิ่มค่าใช้จ่ายอื่น" 111×28 ชิดขวา · กล่องลง 15 · ปุ่มเป็นการเขียนกลับ ZORT ⇒ ตัวจาง กดไม่ได้ */}
                           <div className="mt-[14px] mb-[20px] flex items-center justify-between">
                             <span className="text-[16px] leading-6">ค่าใช้จ่ายอื่น</span>
-                            <span title="ยังทำไม่ได้ — เพิ่มค่าใช้จ่ายอื่นของใบ = เขียนกลับ ZORT" className="inline-flex items-center h-[28px] px-[9px] font-['Kanit',sans-serif] text-[13px] text-[#adb5bd] bg-white border border-[#adb5bd] rounded cursor-not-allowed">+ เพิ่มค่าใช้จ่ายอื่น</span>
+                            <span aria-disabled="true" title="ยังทำไม่ได้ — เพิ่มค่าใช้จ่ายอื่นของใบ = เขียนกลับ ZORT" className="inline-flex items-center h-[28px] px-[9px] font-['Kanit',sans-serif] text-[13px] text-[#adb5bd] bg-white border border-[#adb5bd] rounded cursor-not-allowed">+ เพิ่มค่าใช้จ่ายอื่น</span>
                           </div>
                           <div className="h-[38px] border border-[#dee2e6] rounded-[6px] grid place-items-center text-gray-300 cursor-help" title="ท่อเส้น ?purchase= ยังไม่ส่งค่าใช้จ่ายอื่นของใบ — ไม่ใช่ว่าไม่มี">—</div>
                         </div>}
@@ -743,7 +743,7 @@ function Inner() {
                   <p className="font-['Kanit',sans-serif] font-medium mb-[8px]">{d.status === 'Success' ? 'โอนสินค้าแล้ว' : 'การโอน'}</p>
                   <table className="w-full border-collapse text-[14px]">{/* 29 ธ.ค. DOM ZORT (zc1h/dom67): แถบโอน = table 1035 > thead > tr สูง 52 > th 785 (ข้อความโอนเข้า) + th 250 (ปุ่มพิมพ์ 50×28 ชิดขวา) · p 12/8 */}
                     <thead><tr className="bg-[#e9ecef] h-[52px]"><th className="px-2 py-[12px] text-left font-['Kanit',sans-serif] font-normal"><span>โอนเข้า : {d.warehouse ? (ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[d.warehouse] ? ชื่อคลัง.names[d.warehouse] : d.warehouse) : '—'} (<span className="text-gray-300 cursor-help" title="ท่อไม่ส่งวันที่โอนสินค้า">—</span>)</span></th>
-                      <th className="w-[250px] px-2 py-[12px] text-right font-normal">{/* bdi_z2: ปุ่ม "พิมพ์" 50×28 · พิมพ์ใบโอนของ ZORT = ยังไม่มี ⇒ จาง กดไม่ได้ */}<span title="ยังทำไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบโอนสินค้าของใบนี้" className="inline-flex items-center h-[28px] px-[11px] text-[13px] text-[#adb5bd] bg-white border border-[#adb5bd] rounded cursor-not-allowed">พิมพ์</span></th></tr></thead>
+                      <th className="w-[250px] px-2 py-[12px] text-right font-normal">{/* bdi_z2: ปุ่ม "พิมพ์" 50×28 · พิมพ์ใบโอนของ ZORT = ยังไม่มี ⇒ จาง กดไม่ได้ */}<span aria-disabled="true" title="ยังทำไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบโอนสินค้าของใบนี้" className="inline-flex items-center h-[28px] px-[11px] text-[13px] text-[#adb5bd] bg-white border border-[#adb5bd] rounded cursor-not-allowed">พิมพ์</span></th></tr></thead>
                   </table>
                 </div>
               </section>

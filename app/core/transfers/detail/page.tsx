@@ -150,10 +150,10 @@ function Inner() {
           {/* 🖨 CEO ใบ 1208-004802: พิมพ์ใบโอนจากข้อมูลที่จออ่านแล้ว (PrintSheet · ไม่มีราคา) */}
           {d && !wrongLevel && Array.isArray(d.lines)
             ? <button type="button" onClick={() => window.print()} title="พิมพ์ใบโอนสินค้าจากข้อมูลที่จออ่านมา" className={`${DETAIL_BTN} ${เหมือนZORT ? '!pl-[10px] !pr-[13px]' : ''}`}><span className={เหมือนZORT ? '-mr-[1px]' : ''}>🖨</span> พิมพ์เอกสาร</button>
-            : <span title="พิมพ์ไม่ได้ — ยังอ่านใบ/บรรทัดสินค้าไม่สำเร็จ (ไม่รู้ ≠ ไม่มีสินค้า)" className={DETAIL_BTN_OFF}>🖨 พิมพ์เอกสาร</span>}
-          <span title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
+            : <span aria-disabled="true" title="พิมพ์ไม่ได้ — ยังอ่านใบ/บรรทัดสินค้าไม่สำเร็จ (ไม่รู้ ≠ ไม่มีสินค้า)" className={DETAIL_BTN_OFF}>🖨 พิมพ์เอกสาร</span>}
+          <span aria-disabled="true" title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
             className={DETAIL_BTN_OFF}>ดูกิจกรรมของรายการ</span>
-          {!เหมือนZORT && <span title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
+          {!เหมือนZORT && <span aria-disabled="true" title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
             className="text-[12.5px] text-gray-300 cursor-not-allowed">📎 แนบไฟล์</span>}
         </div>
       )}

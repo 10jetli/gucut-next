@@ -232,7 +232,7 @@ export default function EditProductPage() {
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">แก้ไข - {product?.name || sku}</h1>
         <div className="mt-[28px] flex items-end border-b border-[#dee2e6] text-[16px]">
           <span className="h-[47px] leading-[47px] px-[16px] text-[#4165ed] border-b-[3px] border-[#4165ed]">ข้อมูล ZORT</span>
-          <span className="h-[47px] leading-[47px] px-[16px] font-light text-[#adb5bd] cursor-not-allowed" title="ข้อมูล Marketplace ของสินค้ายังแก้ผ่าน API ไม่ได้">ข้อมูล Marketplace</span>
+          <span aria-disabled="true" className="h-[47px] leading-[47px] px-[16px] font-light text-[#adb5bd] cursor-not-allowed" title="ข้อมูล Marketplace ของสินค้ายังแก้ผ่าน API ไม่ได้">ข้อมูล Marketplace</span>
           {product && (
             <span data-zone="แถบเตือนเขียนเข้า ZORT (ด่านความปลอดภัย · ตามคำสั่งคุณหนึ่ง 81c5f87a)" className="ml-auto self-center max-w-[640px] text-right text-[12px] leading-[16px] text-amber-800">
               ⚠️ แก้ใน ZORT โดยตรง · id {product.id} · <b>ส่งเฉพาะช่องที่เปลี่ยน</b> ช่องที่ลบให้ว่างจะไม่ถูกส่ง · ตอนส่งจริงท่อเช็คอีกรอบว่า id นี้ยังเป็นรหัส {product.sku} (ไม่ตรง = ไม่แก้) · เลขอ้างอิง {editRef} (กันส่งซ้ำ)
@@ -259,7 +259,7 @@ export default function EditProductPage() {
               {แถว('รหัสสินค้า', <input value={product?.sku ?? sku} disabled readOnly title="เปลี่ยนรหัสผ่าน API ไม่ได้ — รหัสคือกุญแจของทั้งระบบ" className={ช่อง} />)}
               {แถว(<>ชื่อสินค้า <span className="text-red-500">*</span></>, <input value={f.name} disabled={!product} onChange={set('name')} className={ช่อง} />)}
               {แถว('หมวดหมู่', <><input disabled readOnly value={ค่าZ(product?.category)} placeholder="ไม่มีหมวดหมู่" title={ล็อก} className={ช่อง} />
-                <span className="block text-[14px] leading-[23px] mt-[4px] font-normal text-[#337ab7] cursor-not-allowed" title="สร้างหมวดหมู่ = เขียนเข้า ZORT — จอนี้ยังทำไม่ได้">+เพิ่มหมวดหมู่</span></>)}
+                <span aria-disabled="true" className="block text-[14px] leading-[23px] mt-[4px] font-normal text-[#337ab7] cursor-not-allowed" title="สร้างหมวดหมู่ = เขียนเข้า ZORT — จอนี้ยังทำไม่ได้">+เพิ่มหมวดหมู่</span></>)}
               {แถว('ราคาขาย', <input value={เลข2(f.price, orig.price)} disabled={!product} inputMode="decimal" onChange={setเลข('price')} className={`${ช่อง} !max-w-[177px]`} />)}
               {แถว('ราคาซื้อ', <input value={เลข2(f.cost, orig.cost)} disabled={!product} inputMode="decimal" onChange={setเลข('cost')} title="ZORT มีแค่ราคาซื้อที่ตั้งไว้ ไม่ใช่ต้นทุนเฉลี่ย" className={`${ช่อง} !max-w-[177px]`} />)}
               {แถว('น้ำหนัก (กรัม)', <input disabled readOnly value={ค่าZ(product?.weight, true)} title={ล็อก} className={`${ช่อง} !max-w-[150px]`} />)}

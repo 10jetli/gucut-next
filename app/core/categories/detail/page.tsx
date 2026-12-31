@@ -223,7 +223,7 @@ function Inner() {
           <Link href={`/core/categories/edit?name=${encodeURIComponent(catName)}`} title="แก้หมวดต้องเขียนกลับ ZORT — หน้าแก้ไขเปิดดูได้ แต่บันทึกไม่ได้" className={`${DETAIL_BTN} inline-flex items-center gap-1 font-['Kanit',sans-serif] !pl-[9px]`}>
             <IconEditBox />แก้ไข
           </Link>
-          <span title="ยังทำไม่ได้ — ลบหมวดต้องทำใน ZORT" className={`${DETAIL_BTN_OFF} inline-flex items-center gap-1 !pl-[10px] !pr-[11px]`}>
+          <span aria-disabled="true" title="ยังทำไม่ได้ — ลบหมวดต้องทำใน ZORT" className={`${DETAIL_BTN_OFF} inline-flex items-center gap-1 !pl-[10px] !pr-[11px]`}>
             <IconTrash />ลบ
           </span>
           {!เหมือนZORT && <Link href={`/core/stock?category=${encodeURIComponent(catName)}`} className={`${DETAIL_BTN} font-['Kanit',sans-serif]`}>เปิดในจอสินค้า</Link>}{/* CEO ใบ 1207-041648: โหมด ZORT ย้ายเข้าลิงก์ที่ชื่อหมวด (หัวจอ) แทนปุ่มแยก — ความสามารถยังอยู่ */}

@@ -43,7 +43,7 @@ export default function SalePageCreate() {
             <label className={ป้าย}>คลังสินค้า <span className="text-red-500">*</span></label>
             <select disabled title={เหตุ} className={`${ช่อง} appearance-auto`}><option>เลือกคลังสินค้า</option></select>
             <p className={ป้าย} style={{ marginTop: 16 }}>สินค้าคงเหลือ</p>
-            <span className="flex items-center gap-3 h-[24px] text-[16px] text-[#3e3e3e] cursor-not-allowed" title={เหตุ}>
+            <span aria-disabled="true" className="flex items-center gap-3 h-[24px] text-[16px] text-[#3e3e3e] cursor-not-allowed" title={เหตุ}>
               <span className="w-[34px] h-[20px] rounded-full bg-[#ced4da] relative" aria-hidden><span className="absolute left-[2px] top-[2px] w-[16px] h-[16px] rounded-full bg-white" /></span>
               สินค้าคงเหลือติดลบได้ (สำหรับสินค้า pre-order)
             </span>
@@ -61,7 +61,7 @@ export default function SalePageCreate() {
             </div>
             <label className={ป้าย} style={{ marginTop: 32 }}>รูป Slideshow <span className="text-red-500">*</span></label>
             <p className="text-[14px] text-[#3e3e3e] leading-[21px]">แนะนำภาพขนาด 600x600 pixels และเป็นสี่เหลี่ยมจัตุรัส<br />นามสกุลไฟล์ที่ต้องการ jpg, png ขนาดไฟล์ไม่เกิน 1000 kB.<br />ใส่ได้สูงสุด 8 รูป.</p>
-            <div style={{ marginTop: 15 }} className="h-[120px] border border-dashed border-[#4165ed] rounded-[6px] bg-[#4165ed1a] flex flex-col items-center justify-center text-[#4165ed] cursor-not-allowed" title={เหตุ}>
+            <div aria-disabled="true" style={{ marginTop: 15 }} className="h-[120px] border border-dashed border-[#4165ed] rounded-[6px] bg-[#4165ed1a] flex flex-col items-center justify-center text-[#4165ed] cursor-not-allowed" title={เหตุ}>
               <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden><path d="M13 1v24M1 13h24" stroke="currentColor" strokeWidth="2" /></svg>
               <span className="text-[14px] mt-1">ลาก&amp;วาง รูปของคุณที่นี่ หรือ กดเพื่อ browse...</span>
             </div>

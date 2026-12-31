@@ -201,11 +201,11 @@ function Inner() {
           ทุกปุ่มยังทำไม่ได้จากจอนี้ ⇒ วาดไว้ขนาดเดียวกับ ZORT แต่กดไม่ได้ เหตุใน title */}
       {เหมือนZORT && (
         <div className="flex flex-wrap items-center gap-1 mt-[25px] mb-[25px]" title="ภาพรวมรายคน · ข้อมูลติดต่อ + ประวัติการซื้อจากคลังเงา">{/* 29 ธ.ค. z70: ZORT ปุ่มห่าง 4 · ไม่มี ⓘ ท้ายแถว ⇒ คำอธิบายเป็น title ของแถว */}
-          <span title="ยังทำไม่ได้ — เปิดใบซื้อจากผู้ติดต่อคนนี้ต้องเขียนกลับ ZORT" className={DETAIL_BTN_OFF}>ซื้อสินค้าเข้า</span>
-          <span title="ยังทำไม่ได้จากจอนี้ — เปิดบิลที่เครื่องคิดเงิน (POS) แล้วเลือกลูกค้าเอง" className={DETAIL_BTN_OFF}>ขายสินค้าออก</span>
-          <span title="ยังทำไม่ได้ — ประวัติการแก้เก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ" className={DETAIL_BTN_OFF}>ดูกิจกรรมของรายการ</span>
+          <span aria-disabled="true" title="ยังทำไม่ได้ — เปิดใบซื้อจากผู้ติดต่อคนนี้ต้องเขียนกลับ ZORT" className={DETAIL_BTN_OFF}>ซื้อสินค้าเข้า</span>
+          <span aria-disabled="true" title="ยังทำไม่ได้จากจอนี้ — เปิดบิลที่เครื่องคิดเงิน (POS) แล้วเลือกลูกค้าเอง" className={DETAIL_BTN_OFF}>ขายสินค้าออก</span>
+          <span aria-disabled="true" title="ยังทำไม่ได้ — ประวัติการแก้เก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ" className={DETAIL_BTN_OFF}>ดูกิจกรรมของรายการ</span>
           {/* 6 ธ.ค.: แก้ไข → หน้าแก้ไขแบบ ZORT (ช่องปิด+เตือน) */}<Link href={`/core/customers/edit?${sp.get('id') ? `id=${encodeURIComponent(sp.get('id')!)}` : `name=${encodeURIComponent(key)}`}`} title="แก้ผู้ติดต่อต้องเขียนกลับ ZORT — หน้าแก้ไขเปิดดูได้ แต่บันทึกไม่ได้" className="ml-auto inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] text-[#868e96] px-3 hover:underline"><IconEditBox />แก้ไข</Link>
-          <span title="ยังทำไม่ได้ — ลบผู้ติดต่อต้องทำใน ZORT" className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] text-gray-400 px-3 cursor-not-allowed"><IconTrash />ลบ</span>
+          <span aria-disabled="true" title="ยังทำไม่ได้ — ลบผู้ติดต่อต้องทำใน ZORT" className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] text-gray-400 px-3 cursor-not-allowed"><IconTrash />ลบ</span>
         </div>
       )}
 

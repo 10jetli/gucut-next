@@ -129,10 +129,10 @@ function Inner() {
             /* 🖨 8 ธ.ค. (CEO ใบ 1208-004802 · แบบเดียวกับใบเสนอราคา/ใบโอน/ใบสั่งซื้อ) */
             Array.isArray(d.lines) ? { label: 'พิมพ์เอกสาร', onClick: () => window.print() } : { label: 'พิมพ์เอกสาร', disabled: 'ท่อไม่ส่งบรรทัดสินค้ามา — พิมพ์ไม่ได้ (ไม่รู้ ≠ ไม่มีสินค้า)' },
           ]} />
-          <span title="ยังทำไม่ได้ — ส่งเอกสารเข้า PEAK รายใบ ของเรายังไม่มีทาง (รอตัดสินคู่กับแผนเลิกใช้ ZORT)"
+          <span aria-disabled="true" title="ยังทำไม่ได้ — ส่งเอกสารเข้า PEAK รายใบ ของเรายังไม่มีทาง (รอตัดสินคู่กับแผนเลิกใช้ ZORT)"
             className={DETAIL_BTN_OFF}>Accounting</span>
           {/* ZORT มีปุ่มนี้ต่อท้ายแถบ (อ่าน DOM 19 ต.ค. 2569) — เหตุเดียวกับจอใบโอน/ใบเสนอราคา */}
-          {เหมือนZORT && <span title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
+          {เหมือนZORT && <span aria-disabled="true" title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
             className={`${DETAIL_BTN} !text-gray-400 cursor-not-allowed`}>ดูกิจกรรมของรายการ</span>}
         </div>
       )}

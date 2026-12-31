@@ -272,7 +272,7 @@ export default function NewProductPage() {
           <div>
             <div className="grid grid-cols-4 w-[412px] max-w-full gap-[4px] xl:mt-[43px] xl:-ml-[5px]" aria-label="รูปสินค้า (อัปตอนสร้างยังไม่ได้)">{/* 5 ธ.ค. DOM ZORT: ช่อง 100×100 + ป้าย 17 · ห่างแถว 121 */}{/* ภาพ 29 พ.ย.: ช่องรูป 100×114 · ห่าง 4 */}
               {['รูปสินค้าหลัก', 'รูปภาพ 1', 'รูปภาพ 2', 'รูปภาพ 3', 'รูปภาพ 4', 'รูปภาพ 5', 'รูปภาพ 6', 'รูปภาพ 7', 'รูปภาพ 8'].map((t) => (
-                <div key={t} title="อัปรูปตอนสร้างยังไม่ได้ — ใส่ทีหลังที่จอแก้สินค้า" className="h-[117px] flex flex-col border border-dashed border-[#dee2e6] bg-[#f8f9fa] text-center cursor-not-allowed">{/* ภาพ ZORT 14:32: ช่องเริ่ม x855 ขอบประ · วงบวกเข้ม 24px กลาง y270 · ป้าย 12px */}
+                <div aria-disabled="true" key={t} title="อัปรูปตอนสร้างยังไม่ได้ — ใส่ทีหลังที่จอแก้สินค้า" className="h-[117px] flex flex-col border border-dashed border-[#dee2e6] bg-[#f8f9fa] text-center cursor-not-allowed">{/* ภาพ ZORT 14:32: ช่องเริ่ม x855 ขอบประ · วงบวกเข้ม 24px กลาง y270 · ป้าย 12px */}
                   <div className="flex-1 grid place-items-center pb-[9px]"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3e3e3e" strokeWidth="1.8" aria-hidden><circle cx="12" cy="12" r="11" /><path d="M12 6.5v11M6.5 12h11" /></svg></div>
                   <div className="bg-[#e9ecef] text-[13px] text-[#6c757d] leading-[17px]">{t}</div>
                 </div>

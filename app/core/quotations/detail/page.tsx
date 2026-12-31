@@ -123,7 +123,7 @@ function Inner() {
           /* 📐 โหมดเหมือน ZORT: แนบไฟล์อยู่ใต้หัวจอ (ไม่ใช่ท้ายแถวปุ่ม) */
           /* 29 ธ.ค. วัด3 (ส้ม · ภาพ ZORT v2215/z98): ZORT ใต้หัวจอมีแค่ไอคอนไฟล์มีบวก + คำว่าแนบไฟล์ (ไม่มี ⓘ) · อีโมจิ 📎 ของตัวกลางไม่ขึ้น
              ⇒ วาดไอคอนเองแบบจอ /Buy/Details · ที่มาของข้อมูลย้ายเข้า title ของบรรทัดเดียวกัน · ยังกดไม่ได้เหมือนเดิม */
-          ? <span title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ · ดึงสดจาก ZORT รายใบ · จอแสดงช่องตามที่ ZORT ส่งจริง ไม่ตีความแทน"
+          ? <span aria-disabled="true" title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ · ดึงสดจาก ZORT รายใบ · จอแสดงช่องตามที่ ZORT ส่งจริง ไม่ตีความแทน"
               className="inline-flex items-center gap-[4px] font-['Kanit',sans-serif] text-[12px] text-[#868e96] cursor-not-allowed mr-3">
               <svg aria-hidden width="10" height="13" viewBox="0 0 10 13" fill="none" stroke="currentColor" strokeWidth="1" strokeLinejoin="round">
                 <path d="M.5.5h6l3 3v9h-9z" /><path d="M6.5.5v3h3" /><path d="M5 6v4.5M2.75 8.25h4.5" />
@@ -145,9 +145,9 @@ function Inner() {
             ['พิมพ์เอกสาร', !d ? 'ยังอ่านใบไม่สำเร็จ — พิมพ์ไม่ได้' : wrongLevel ? 'ข้อมูลใบจากท่อผิดชั้น — พิมพ์ไม่ได้จนกว่าจะอ่านใหม่' : บรรทัดพิมพ์ === null ? 'ท่อไม่ส่งบรรทัดสินค้ามา — พิมพ์ไม่ได้ (ไม่รู้ ≠ ไม่มีสินค้า)' : null, () => window.print()],
             ['พิมพ์เอกสาร + จัดเก็บ', 'ยังทำไม่ได้ — จัดเก็บไฟล์ไว้ในระบบไฟล์ของ ZORT = เขียนกลับ', undefined],
           ] as const).map(([label, disabled, onClick]) => ({ label, disabled: disabled ?? undefined, onClick }))} />
-          <span title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
+          <span aria-disabled="true" title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
             className={DETAIL_BTN_OFF}>ดูกิจกรรมของรายการ</span>
-          {!เหมือนZORT && <span title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
+          {!เหมือนZORT && <span aria-disabled="true" title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
             className="text-[12.5px] text-gray-300 cursor-not-allowed">📎 แนบไฟล์</span>}
         </div>
       )}

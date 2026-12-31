@@ -201,7 +201,7 @@ export default function BranchDetailPage() {
         {!เหมือนZORT && <Link href="/core/branches" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับไปรายการคลัง</Link>}
         {/* 🧰 ปุ่มแบบ ZORT: โอนสินค้าเข้า · โอนสินค้าออก · มูลค่าสินค้าคงเหลือ · แก้ไข · ลบ (ปุ่ม "โหลดใหม่" ของเราเอาออก — ZORT ไม่มี) */}
         {(['โอนสินค้าเข้า', 'โอนสินค้าออก'] as const).map((t) => (
-          <span key={t} title="ยังทำไม่ได้ — สร้างใบโอนต้องเขียนกลับ ZORT (จอรายการโอนของเราอ่านอย่างเดียว)"
+          <span aria-disabled="true" key={t} title="ยังทำไม่ได้ — สร้างใบโอนต้องเขียนกลับ ZORT (จอรายการโอนของเราอ่านอย่างเดียว)"
             className={DETAIL_BTN_OFF}>{t}</span>
         ))}
         <Link href="/core/reports" className={เหมือนZORT ? `${DETAIL_BTN} !inline-flex items-center gap-[6px]` : DETAIL_BTN}>{เหมือนZORT && <ไอคอนไฟล์ />}มูลค่าสินค้าคงเหลือ</Link>{/* c3 ตรวจคำ: ZORT มีไอคอนไฟล์ Excel หน้าปุ่ม (ภาพ dep0600/z111) · ไอคอนวาดเอง */}
@@ -212,7 +212,7 @@ export default function BranchDetailPage() {
             className={เหมือนZORT ? "ml-auto inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] text-[#3e3e3e] px-3 hover:underline" : 'text-[12.5px] text-gray-600 bg-white border border-gray-200 rounded px-3 py-1.5'}>
             {เหมือนZORT && <IconEdit />}{t}</Link>
         ) : (
-          <span key={t} title="ยังทำไม่ได้ — แก้/ลบคลังต้องทำใน ZORT"
+          <span aria-disabled="true" key={t} title="ยังทำไม่ได้ — แก้/ลบคลังต้องทำใน ZORT"
             className={เหมือนZORT ? `${i === 0 ? 'ml-auto ' : ''}inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] text-gray-400 px-3 cursor-not-allowed` : 'text-[12.5px] text-gray-300 bg-white border border-gray-200 rounded px-3 py-1.5 cursor-not-allowed'}>
             {/* ZORT มีไอคอนดินสอ/ถังขยะหน้าคำ (ภาพ /Warehouse/Details 20 ต.ค. 2569) — วาดเอง ไม่ใช้ฟอนต์ไอคอนของ ZORT */}
             {เหมือนZORT && (i === 0

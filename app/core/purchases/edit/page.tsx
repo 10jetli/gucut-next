@@ -112,7 +112,7 @@ function เนื้อ() {
         </div>
       </div>
       <div className="mt-[30px] bg-white rounded-[6px] px-[20px] pt-[23px] pb-[20px]">{/* 19 ธ.ค. ภาพ ZORT: หัวสินค้าลง 5 */}{/* 6 ธ.ค. ขอบภาพ ZORT: การ์ดบน 163–760 · การ์ดสินค้า 790–1351 · การ์ดจัดส่ง 1381–1565 */}
-        <div className="pl-[3px]"><หัว รูป="📦" ขวา={<span title={เหตุ} className="h-[39px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
+        <div className="pl-[3px]"><หัว รูป="📦" ขวา={<span aria-disabled="true" title={เหตุ} className="h-[39px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
         <div className="overflow-x-auto -mt-[5px]">{/* ขอบล่างหัวยุบรวม ⇒ ค่าลบให้ตารางอยู่ที่เดิม */}
           <table className="w-full min-w-[1124px] text-[14px] text-[#3e3e3e]">
             <thead><tr className="bg-[#e9ecef] h-[36px] text-left [&>th]:font-semibold [&>th]:text-[12px]">{/* c11 30 ธ.ค. ภาพ ZORT v2030/z68: จุดปิดหัวตาราง ZORT เล็กกว่าเรามาก (ห่าง 4.75 vs 8.75) ⇒ 15→12px · ช่องจำนวน/ราคา ZORT ห่าง 8.2 vs 7.8 ⇒ 15px (1.1→0.9) */}{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 (เหมือนแก้ไขใบเสนอราคา) */}
@@ -125,7 +125,7 @@ function เนื้อ() {
                 <Fragment key={i}>
                 <tr className="align-middle h-[49px] [&>td]:pt-[7px]">{/* 19 ธ.ค. ภาพ ZORT: แถวสินค้าต่ำกว่าเรา 3 · c11 30 ธ.ค. ภาพ ZORT v1415/z68 (เทียบจากขอบการ์ด): ปุ่มเลือกสินค้า 39 (เรา 40) · ▲▼ ต่ำกว่า ZORT 1 ⇒ แถวสูง 49 ช่องกรอกที่เดิม · # / เลือก / รวม / หน่วย ลงตาม ZORT */}
                   <td rowSpan={2} className="text-center text-[11px] text-[#868e96] !align-middle !pt-[12px]">{i + 1}</td>
-                  <td rowSpan={2} className="pl-[17px] !align-middle !pt-[5px]"><span className="h-[28px] px-2 inline-flex items-center border border-[#adb5bd] rounded-[3px] text-[13px] font-medium cursor-not-allowed" title={เหตุ}>เลือก</span></td>
+                  <td rowSpan={2} className="pl-[17px] !align-middle !pt-[5px]"><span aria-disabled="true" className="h-[28px] px-2 inline-flex items-center border border-[#adb5bd] rounded-[3px] text-[13px] font-medium cursor-not-allowed" title={เหตุ}>เลือก</span></td>
                   <td className="px-1"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></td>
                   <td className="px-1"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full`} /></td>
                   <td className="px-1"><input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH', { minimumFractionDigits: 2 }) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right !rounded-r-none font-medium !text-[15px]`} /></td>
@@ -141,14 +141,14 @@ function เนื้อ() {
                   <td className="text-center pr-[14px] text-[#4165ed]" aria-hidden>✕</td>
                 </tr>
                 {/* ภาพ ZORT /Buy/Edit 22:53: หน่วยสินค้าใต้ช่องส่วนลด (ชิดขวา) · ท่อ lines[].unit — ไม่รู้ = ขีด */}
-                <tr className="h-[22px] align-top"><td colSpan={2} />{/* ภาพ ZORT z68 (dep0650 28 ธ.ค.): ปุ่ม ▲▼ ของช่องจำนวนอยู่ใต้ช่อง (34×38 สองปุ่ม ห่าง 4 ชิดขวา) · แถวสินค้าสูงขึ้น 18 · # กับ เลือก อยู่กลางสองแถว */}<td className="px-1"><span aria-hidden className="flex justify-end gap-[4px]">{['up', 'down'].map((k) => <span key={k} title={เหตุ} className="w-[34px] h-[38px] border border-[#ced4da] rounded-[4px] bg-white grid place-items-center cursor-not-allowed"><span className={`w-0 h-0 border-x-[5px] border-x-transparent ${k === 'up' ? 'border-b-[5px] border-b-[#212529]' : 'border-t-[5px] border-t-[#212529]'}`} /></span>)}</span></td><td /><td className="px-1 text-right text-[14px] leading-[16px] text-[#3e3e3e]">{typeof l.unit === 'string' && l.unit.trim() ? l.unit.trim() : <span className="text-gray-300" title="ท่อไม่ส่งหน่วยของบรรทัดนี้">—</span>}</td><td colSpan={2} /></tr>
+                <tr className="h-[22px] align-top"><td colSpan={2} />{/* ภาพ ZORT z68 (dep0650 28 ธ.ค.): ปุ่ม ▲▼ ของช่องจำนวนอยู่ใต้ช่อง (34×38 สองปุ่ม ห่าง 4 ชิดขวา) · แถวสินค้าสูงขึ้น 18 · # กับ เลือก อยู่กลางสองแถว */}<td className="px-1"><span aria-hidden className="flex justify-end gap-[4px]">{['up', 'down'].map((k) => <span aria-disabled="true" key={k} title={เหตุ} className="w-[34px] h-[38px] border border-[#ced4da] rounded-[4px] bg-white grid place-items-center cursor-not-allowed"><span className={`w-0 h-0 border-x-[5px] border-x-transparent ${k === 'up' ? 'border-b-[5px] border-b-[#212529]' : 'border-t-[5px] border-t-[#212529]'}`} /></span>)}</span></td><td /><td className="px-1 text-right text-[14px] leading-[16px] text-[#3e3e3e]">{typeof l.unit === 'string' && l.unit.trim() ? l.unit.trim() : <span className="text-gray-300" title="ท่อไม่ส่งหน่วยของบรรทัดนี้">—</span>}</td><td colSpan={2} /></tr>
                 </Fragment>
               ))}
               {d && บรรทัด.length === 0 && <tr><td colSpan={9} className="py-6 text-center text-[#868e96]">{Array.isArray(d.lines) ? 'ใบนี้ไม่มีรายการสินค้า' : 'ท่อไม่ส่งรายการสินค้าของใบนี้ — ไม่ใช่ว่าไม่มีสินค้า'}</td></tr>}
             </tbody>
           </table>
         </div>
-        <p className="mt-[23px] pl-[8px] text-[16px] leading-[21px] text-[#868e96] cursor-not-allowed" title={เหตุ}>＋ เพิ่มสินค้า</p>
+        <p aria-disabled="true" className="mt-[23px] pl-[8px] text-[16px] leading-[21px] text-[#868e96] cursor-not-allowed" title={เหตุ}>＋ เพิ่มสินค้า</p>
         {/* DOM ZORT /Buy/Edit 6 ธ.ค. ส่วนล่าง (ผังเดียวกับแก้ไขใบเสนอราคา): ช่องทางจัดส่ง select 403×34 · ส่วนลด/ค่าส่ง ห่าง 60 ช่อง 259 · ก่อนภาษี/ภาษี ห่าง 34 · แถบสุทธิ */}
         <div className="mt-[33px] border-t border-[#e9ecef] pt-[20px] grid xl:grid-cols-[578px_1fr] gap-y-4 text-[16px] text-[#3e3e3e]">
           <div>

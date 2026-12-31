@@ -83,7 +83,7 @@ function เนื้อ() {
         <แถว ป้าย="อ้างอิง"><input disabled readOnly value={d?.reference ?? ''} placeholder={d && d.reference == null ? '—' : undefined} title={d && d.reference == null ? 'ZORT ไม่ส่งเลขอ้างอิงของใบนี้มา (ไม่รู้)' : เหตุ} className={`${ช่อง} w-full max-w-[320px]`} /></แถว>
       </div>
       <div className="mt-[30px] bg-white rounded-[6px] pl-[20px] pr-[20px] pt-[18px] pb-[20px]">{/* DOM ZORT 6 ธ.ค.: ตาราง 250–1390 (1140) */}
-        <div><หัว ระยะ="mb-[17px]" จัด="ml-[4px] top-[4px] gap-[12px]" รูป={<svg width="14" height="13" viewBox="0 0 14 13" fill="none" stroke="#4165ed" strokeWidth="1.2"><rect x="0.6" y="0.6" width="12.8" height="11.8" rx="1.6" /><path d="M0.6 4.6h12.8M7 0.6v4" /></svg>} ขวา={<span title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
+        <div><หัว ระยะ="mb-[17px]" จัด="ml-[4px] top-[4px] gap-[12px]" รูป={<svg width="14" height="13" viewBox="0 0 14 13" fill="none" stroke="#4165ed" strokeWidth="1.2"><rect x="0.6" y="0.6" width="12.8" height="11.8" rx="1.6" /><path d="M0.6 4.6h12.8M7 0.6v4" /></svg>} ขวา={<span aria-disabled="true" title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] table-fixed text-[13px] text-[#3e3e3e]">
             <thead><tr className="bg-[#e9ecef] h-[36px] text-left text-[14px] [&>th]:font-medium">{/* DOM ZORT: หัวตาราง 14/400 สูง 36 · # 12 เทา */}
@@ -93,13 +93,13 @@ function เนื้อ() {
               {บรรทัด.map((l, i) => (
                 <tr key={i} className="align-top h-[113px]">{/* ภาพ ZORT 28 ธ.ค.: แถว 113 (ปุ่ม ▲▼ อยู่ใต้ช่องจำนวน) */}
                   <td className="pt-[48px] pl-[10px] text-center text-[12px] text-[#868e96]">{i + 1}</td>
-                  <td className="pt-[42px] pl-[18px]"><span className="h-[28px] w-[41px] justify-center inline-flex items-center border border-[#adb5bd] rounded-[3px] text-[12px] font-medium cursor-not-allowed" title={เหตุ}>เลือก</span></td>
+                  <td className="pt-[42px] pl-[18px]"><span aria-disabled="true" className="h-[28px] w-[41px] justify-center inline-flex items-center border border-[#adb5bd] rounded-[3px] text-[12px] font-medium cursor-not-allowed" title={เหตุ}>เลือก</span></td>
                   <td className="px-1 pt-[8px]"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></td>
                   <td className="px-1 pt-[8px]"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full`} /></td>
                   <td className="px-1 pt-[8px]">{/* ภาพ ZORT 28 ธ.ค.: ช่องจำนวน 204 ขอบ #ccc · ปุ่ม ▲ ▼ 34×39 ใต้ช่อง ห่าง 4 · หน่วยชิดขวาใต้ปุ่ม — ของเรากดไม่ได้ (ไม่แก้ใบใน ZORT) */}
                     <input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toFixed(2) : '—'} title={เหตุ} className={`${ช่อง} block w-[204px] text-right !text-[16px] !border-[#cccccc] !rounded-none`} />
                     <div aria-hidden className="flex gap-[4px] -mt-px">
-                      {['M0 5 4.5 0 9 5z', 'M0 0 4.5 5 9 0z'].map((p) => <span key={p} title={เหตุ} className="w-[34px] h-[39px] grid place-items-center border border-[#cccccc] bg-white cursor-not-allowed"><svg width="9" height="5" viewBox="0 0 9 5" fill="#333333"><path d={p} /></svg></span>)}
+                      {['M0 5 4.5 0 9 5z', 'M0 0 4.5 5 9 0z'].map((p) => <span aria-disabled="true" key={p} title={เหตุ} className="w-[34px] h-[39px] grid place-items-center border border-[#cccccc] bg-white cursor-not-allowed"><svg width="9" height="5" viewBox="0 0 9 5" fill="#333333"><path d={p} /></svg></span>)}
                     </div>
                     <p className="text-right text-[11px] text-[#868e96] mt-[3px] -mr-[3px]">{l.unit || ''}</p>
                   </td>
@@ -110,7 +110,7 @@ function เนื้อ() {
             </tbody>
           </table>
         </div>
-        <p className="mt-[9px] h-[39px] inline-flex items-center pl-[12px] pr-[10px] text-[16px] text-[#8691a6] cursor-not-allowed" title={เหตุ}><svg aria-hidden width="11" height="11" viewBox="0 0 11 11" stroke="currentColor" strokeWidth="1.4" className="mr-[7px]"><path d="M5.5 0v11M0 5.5h11" /></svg>เพิ่มสินค้า</p>
+        <p aria-disabled="true" className="mt-[9px] h-[39px] inline-flex items-center pl-[12px] pr-[10px] text-[16px] text-[#8691a6] cursor-not-allowed" title={เหตุ}><svg aria-hidden width="11" height="11" viewBox="0 0 11 11" stroke="currentColor" strokeWidth="1.4" className="mr-[7px]"><path d="M5.5 0v11M0 5.5h11" /></svg>เพิ่มสินค้า</p>
         <div className="mt-[22px] border-t border-[#eeeeee] pt-[20px] flex items-start">
           <span className="w-[154px] shrink-0 pl-[14px] relative -top-px text-[16px] font-semibold text-[#3e3e3e]">หมายเหตุ</span>
           <textarea disabled readOnly value={d?.note ?? ''} placeholder={d && d.note == null ? '—' : undefined} title={d && d.note == null ? 'ZORT ไม่ส่งหมายเหตุของใบนี้มา (ไม่รู้)' : เหตุ} className="w-full max-w-[386px] h-[130px] border border-[#adb5bd] rounded-[4px] bg-white px-3 pt-[14px] pb-2 text-[14px] cursor-not-allowed" />

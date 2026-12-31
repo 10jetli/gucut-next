@@ -346,7 +346,7 @@ function DetailInner() {
           )}
           {/* ZORT มีลิงก์ "แนบไฟล์" ใต้ชื่อจอ (อ่าน HTML 16 ต.ค. 2569 · openUpload) — แนบไฟล์ = เขียนกลับ ZORT ⇒ สีเทาพร้อมเหตุ */}
           {order && (
-            <span title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ (จอนี้อ่านอย่างเดียว) · สลิปที่ลูกค้าส่งมาดูได้ในกล่องสลิปข้างล่าง"
+            <span aria-disabled="true" title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ (จอนี้อ่านอย่างเดียว) · สลิปที่ลูกค้าส่งมาดูได้ในกล่องสลิปข้างล่าง"
               className={เหมือนZORT ? "inline-block mt-[8px] ml-[4px] font-['Kanit',sans-serif] text-[12px] text-[#868e96] cursor-not-allowed" : 'inline-block mt-1 ml-2 text-[12.5px] text-gray-300 cursor-not-allowed'}>📎 แนบไฟล์</span>
           )}
         </div>
@@ -365,7 +365,7 @@ function DetailInner() {
           )}
           {/* ZORT มี "Share Link" ใต้ตัวเลื่อนใบ (openPublicLink · ลิงก์สาธารณะของ ZORT) — ท่อยังไม่ส่ง sharelink ⇒ สีเทาพร้อมเหตุ */}
           {order && (
-            <span title="ยังทำไม่ได้ — ลิงก์สาธารณะของใบ (sharelink) ท่อยังไม่ส่งมา · ขอไว้ในรายชื่อช่องที่จอรอแล้ว"
+            <span aria-disabled="true" title="ยังทำไม่ได้ — ลิงก์สาธารณะของใบ (sharelink) ท่อยังไม่ส่งมา · ขอไว้ในรายชื่อช่องที่จอรอแล้ว"
               className="text-[12.5px] text-gray-300 cursor-not-allowed">🔗 Share Link</span>
           )}
         </div>
@@ -409,16 +409,16 @@ function DetailInner() {
           ]} />
           {/* 28 ธ.ค. t1 ภาพ z2812c/z100 (ใบ Lazada ถูกยกเลิก): แถวปุ่ม ZORT มี 4 ปุ่ม คำสั่ง · พิมพ์เอกสาร · ส่ง SMS ให้ลูกค้า · ดูกิจกรรมของรายการ
               ⇒ ใบที่ถูกยกเลิก โหมด ZORT ไม่โชว์ บริการส่งสินค้า · ปุ่มช่องทาง · Accounting (ใบสถานะอื่นคงเดิม) */}
-          {!(เหมือนZORT && order.status === 'Voided') && <span title="ยังทำไม่ได้ — ZORT เปิดหน้าจองขนส่ง (มีค่าใช้จ่ายจริง) · ของเราจองผ่าน L Shipping Point ของ ZORT"
+          {!(เหมือนZORT && order.status === 'Voided') && <span aria-disabled="true" title="ยังทำไม่ได้ — ZORT เปิดหน้าจองขนส่ง (มีค่าใช้จ่ายจริง) · ของเราจองผ่าน L Shipping Point ของ ZORT"
             className={DETAIL_BTN_OFF}>บริการส่งสินค้า</span>}
-          <span title="ยังทำไม่ได้ — SMS ส่งจากระบบของ ZORT (คิดเงินตามข้อความ) · จอนี้อ่านอย่างเดียว"
+          <span aria-disabled="true" title="ยังทำไม่ได้ — SMS ส่งจากระบบของ ZORT (คิดเงินตามข้อความ) · จอนี้อ่านอย่างเดียว"
             className={DETAIL_BTN_OFF}>ส่ง SMS ให้ลูกค้า<ลูกศรลง /></span>
           {order.channel && !(เหมือนZORT && order.status === 'Voided') && (
             <span className="text-[12.5px] text-gray-700 bg-white border border-gray-300 rounded px-3 py-1.5">{order.channel}</span>
           )}
-          {!(เหมือนZORT && order.status === 'Voided') && <span title="ยังทำไม่ได้ — ส่งเอกสารเข้า PEAK รายใบ ของเรายังไม่มีทาง (รอตัดสินคู่กับแผนเลิกใช้ ZORT)"
+          {!(เหมือนZORT && order.status === 'Voided') && <span aria-disabled="true" title="ยังทำไม่ได้ — ส่งเอกสารเข้า PEAK รายใบ ของเรายังไม่มีทาง (รอตัดสินคู่กับแผนเลิกใช้ ZORT)"
             className={DETAIL_BTN_OFF}>Accounting<ลูกศรลง /></span>}
-          <span title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
+          <span aria-disabled="true" title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
             className={เหมือนZORT ? DETAIL_BTN_OFF : `ml-auto ${DETAIL_BTN_OFF}`} /* ZORT: ติดกับปุ่มอื่น ไม่ชิดขวา (ภาพ 20 ต.ค. 2569) */>ดูกิจกรรมของรายการ</span>
         </div>
       )}

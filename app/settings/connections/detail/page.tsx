@@ -233,7 +233,7 @@ function เนื้อ() {
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
           <Link href={`/settings/connections/detail?group=social&name=${encodeURIComponent(ชื่อ)}&edit=1`} className={ปุ่ม.replace('cursor-not-allowed', 'hover:bg-gray-50')}>{ไอคอนแก้}แก้ไข</Link>
-          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={ปุ่ม}>{ไอคอนลบ}ลบ</span>{/* 27 ธ.ค. t5: ไอคอนเส้นแบบหน้า 81 ตามภาพ dpm_z2 · ยังกดไม่ได้ (span ไม่มีคำสั่ง) */}
+          <span aria-disabled="true" title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={ปุ่ม}>{ไอคอนลบ}ลบ</span>{/* 27 ธ.ค. t5: ไอคอนเส้นแบบหน้า 81 ตามภาพ dpm_z2 · ยังกดไม่ได้ (span ไม่มีคำสั่ง) */}
         </div>
         <div className="mt-[25px] bg-white rounded-[6px] px-[40px] pt-[36px] pb-[44px] min-h-[320px]">{/* 29 ธ.ค. c12 z2812c/z82: หัวข้อในการ์ดขึ้น 2 (ZORT 275/394 เรา 277/396) · การ์ดสูง 320 (ZORT y238–556 เรา –555) */}{/* ภาพ ZORT: การ์ดสูง 319 (รายชื่อผู้ใช้ 3 แถว) · เราไม่รู้ว่าติ๊กใคร ⇒ "—" แต่คงความสูงเท่า ZORT */}
           <p className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">ตั้งค่าคลังสินค้า/สาขา</p>
@@ -277,13 +277,13 @@ function เนื้อ() {
           {ผิด && <p className="text-[12.5px] text-amber-800">⚠️ อ่านสถานะการเชื่อมต่อของระบบเราไม่ได้ — {ผิด}</p>}{/* 18 ธ.ค. ย้ายขึ้นแถวหัว: เห็นเสมอเหมือนเดิม แต่ไม่ดันผังหน้าลง */}
         </div>
         <div className="mt-[25px] flex flex-wrap items-center gap-[9px]">
-          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed !px-[11px]`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการขาย{ลูกศรลง}</span>
-          <span title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed !px-[10.5px]`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการซื้อ{ลูกศรลง}</span>
+          <span aria-disabled="true" title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed !px-[11px]`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการขาย{ลูกศรลง}</span>
+          <span aria-disabled="true" title="ส่งข้อมูลเข้า PEAK ต้องสั่งที่ ZORT" className={`${ปุ่ม} cursor-not-allowed !px-[10.5px]`}><ไอคอนZ k="🖨" size={15} color="#3e3e3e" />ส่งข้อมูลรายการซื้อ{ลูกศรลง}</span>
           {/* ตรวจ 06:34 P2: หน้าแก้ไขมีเฉพาะ PEAK (หน้านั้นเขียน PEAK ตายตัว) ⇒ บัญชีอื่นกดไม่ได้ */}
           {(ชื่อ || 'PEAK') === 'PEAK'
             ? <Link href="/settings/connections/peak" className={`${ปุ่ม} hover:bg-gray-50`}><ไอคอนZ k="✎" size={16} color="#3e3e3e" />แก้ไข</Link>
-            : <span title="หน้าแก้ไขของการเชื่อมต่อนี้ยังไม่มี — แก้ที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}><ไอคอนZ k="✎" size={16} color="#3e3e3e" />แก้ไข</span>}
-          <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}><ไอคอนZ k="🗑" size={16} color="#3e3e3e" />ลบ</span>
+            : <span aria-disabled="true" title="หน้าแก้ไขของการเชื่อมต่อนี้ยังไม่มี — แก้ที่ ZORT" className={`${ปุ่ม} cursor-not-allowed text-[#868e96]`}><ไอคอนZ k="✎" size={16} color="#3e3e3e" />แก้ไข</span>}
+          <span aria-disabled="true" title="ลบการเชื่อมต่อต้องทำที่ ZORT" className={`${ปุ่ม} cursor-not-allowed`}><ไอคอนZ k="🗑" size={16} color="#3e3e3e" />ลบ</span>
         </div>
         <div className="mt-[25px] bg-white rounded-[6px]">
           <div className="flex gap-[2px] h-[47px] items-end font-[Kanit,sans-serif] text-[16px]">{/* 27 ธ.ค. t5: แบบหน้า 85 (ZORT ไม่มีเส้นเทาใต้แถบ · ตัวอักษรต่ำลง 2) */}
@@ -322,7 +322,7 @@ function เนื้อ() {
           : <h1 className="text-[24px] leading-[36px] font-semibold text-[#3e3e3e]" title={ป้ายชื่อ !== ชื่อ ? ชื่อ : undefined}>{ป้ายชื่อ}</h1>}{/* ZORT id_z: ป้ายแพลตฟอร์ม x239-341 y111-127 · ของเราเป็นตัวหนังสือ ไม่ลอกโลโก้ · 31 ธ.ค. c12 (ตรวจ5): ใช้ชื่อร้านจากข้อมูลจริง zortName แบบหน้ารายการ (เช่น Shopee-gucut) ไม่มีค่อยใช้ชื่อเดิม */}
         {/* เห็นเสมอ: เหตุที่ทุกช่องเป็น — */}
         <p className="text-[12px] text-amber-800" title={เหตุ}>⚠️ ค่าอยู่ที่ ZORT</p>{/* 28 ธ.ค. t5: ย่อป้ายแบบหน้า 81/82 · ข้อความเต็มใน title */}
-        <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className="ml-auto mr-[31px] inline-flex items-center gap-[8px] font-['Kanit',sans-serif] text-[16px] leading-[20px] text-[#868e96] cursor-not-allowed"><svg width="15" height="16" viewBox="0 0 15 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M0 2.6h15M5.5 2.6V.6h4v2M1.8 3v12.4h11.4V3M5 5.2v8.3M7.5 5.2v8.3M10 5.2v8.3" /></svg>ลบการเชื่อมต่อ</span>{/* ภาพ id_z: x1245-1363 · ไอคอนเส้นเทา · ยังกดไม่ได้ · 31 ธ.ค. c12: ถังขยะ 15×16 สามเส้นตามภาพ v2015/z80 (x1245-1259 y118-133 · เดิม ไอคอนZ 12×12) วาดเอง */}
+        <span aria-disabled="true" title="ลบการเชื่อมต่อต้องทำที่ ZORT" className="ml-auto mr-[31px] inline-flex items-center gap-[8px] font-['Kanit',sans-serif] text-[16px] leading-[20px] text-[#868e96] cursor-not-allowed"><svg width="15" height="16" viewBox="0 0 15 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M0 2.6h15M5.5 2.6V.6h4v2M1.8 3v12.4h11.4V3M5 5.2v8.3M7.5 5.2v8.3M10 5.2v8.3" /></svg>ลบการเชื่อมต่อ</span>{/* ภาพ id_z: x1245-1363 · ไอคอนเส้นเทา · ยังกดไม่ได้ · 31 ธ.ค. c12: ถังขยะ 15×16 สามเส้นตามภาพ v2015/z80 (x1245-1259 y118-133 · เดิม ไอคอนZ 12×12) วาดเอง */}
       </div>
       {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
       {/* 9 ธ.ค. ภาพคู่ 12:42: แถบชื่อ ZORT ลงกว่า 11 ตัว 18 · แถบหมายเหตุสูง 54 ตัว 15 · ระยะห่างการ์ด 21 */}
@@ -334,7 +334,7 @@ function เนื้อ() {
           <div key={t} className={`bg-white rounded-[6px] px-[20px] pt-[18px] ${t === 'นำเข้าข้อมูลรายการขายย้อนหลัง' ? 'pb-[43px]' : 'pb-[54px]'}`}>{/* ZORT การ์ดสูง 210 · 30 ธ.ค. c12 แถว 80: ป้ายแถวขึ้น 2 (ZORT y388/415 เรา 390/417) ⇒ หัว mb15 pb54 · การ์ดย้อนหลังมีบรรทัดวันที่ 26 ⇒ pb43 สูงเท่าเดิม */}
             <div className={`flex items-center justify-between ${t === 'นำเข้าข้อมูลรายการขายย้อนหลัง' ? 'mb-0' : 'mb-[15px]'}`}>
               <หัว รูป="⇄" ภาพ={ไอคอนกราฟ}>{t}</หัว>
-              <span title="ซิงค์ต้องสั่งที่ ZORT" className="relative top-[1px] mr-[4px] h-[28px] pl-[9px] pr-[7px] inline-flex items-center gap-[7px] border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">{ไอคอนซิงค์}อัพเดท</span>{/* ป้ายปุ่มตาม ZORT (ภาพ 9 ธ.ค.) · 30 ธ.ค. c12 id_z: กรอบ x702-773 y332-359 ตัวกว้าง 33 ⇒ ตัว 14 ขึ้น 1 · ไอคอน x712 ตัวหนังสือ x731 ⇒ ช่อง 7 ขอบใน 8/7 */}
+              <span aria-disabled="true" title="ซิงค์ต้องสั่งที่ ZORT" className="relative top-[1px] mr-[4px] h-[28px] pl-[9px] pr-[7px] inline-flex items-center gap-[7px] border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">{ไอคอนซิงค์}อัพเดท</span>{/* ป้ายปุ่มตาม ZORT (ภาพ 9 ธ.ค.) · 30 ธ.ค. c12 id_z: กรอบ x702-773 y332-359 ตัวกว้าง 33 ⇒ ตัว 14 ขึ้น 1 · ไอคอน x712 ตัวหนังสือ x731 ⇒ ช่อง 7 ขอบใน 8/7 */}
             </div>
             {/* 30 ธ.ค. c12 แถว 80: ZORT id_z มีบรรทัดวันที่ในวงเล็บใต้หัวการ์ดนี้ (x848 y602-612 แถวล่างเลื่อนลง 11) · เราไม่รู้วันที่ ⇒ (—) */}
             {t === 'นำเข้าข้อมูลรายการขายย้อนหลัง' && <p className="h-[26px] pt-[2px] text-[14px] leading-[18px] text-[#868e96]" title={เหตุ}>(—)</p>}
@@ -353,7 +353,7 @@ function เนื้อ() {
           ? <Link href="/settings/connections/peak" className="mr-[13px] inline-flex items-center gap-[3px] font-['Kanit',sans-serif] text-[14px] text-[#868e96] hover:underline">{ไอคอนดินสอ}แก้ไข</Link>
           : (กลุ่ม === 'marketplace' || กลุ่ม === 'website')
             ? <Link href={`/settings/connections/detail?group=${encodeURIComponent(กลุ่ม)}&name=${encodeURIComponent(ชื่อ)}&edit=1`} className="mr-[13px] inline-flex items-center gap-[3px] font-['Kanit',sans-serif] text-[14px] text-[#868e96] hover:underline">{ไอคอนดินสอ}แก้ไข</Link>
-            : <span title="แก้การตั้งค่าต้องทำที่ ZORT" className="mr-[13px] inline-flex items-center gap-[3px] text-[14px] text-[#868e96] cursor-not-allowed">{ไอคอนดินสอ}แก้ไข</span>}
+            : <span aria-disabled="true" title="แก้การตั้งค่าต้องทำที่ ZORT" className="mr-[13px] inline-flex items-center gap-[3px] text-[14px] text-[#868e96] cursor-not-allowed">{ไอคอนดินสอ}แก้ไข</span>}
       </div>
       <div className="mt-[33px] bg-white rounded-[6px] px-[20px] pt-[38px] pb-[26px] min-h-[556px]">{/* 30 ธ.ค. c12 id_z: วงกลมหัว ZORT y913 เรา 915 ⇒ pt38 */}
         {['รายการสินค้าอัตโนมัติ', 'รายการขายอัตโนมัติ'].map((t, i) => (
