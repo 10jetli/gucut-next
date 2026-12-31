@@ -29,7 +29,7 @@ export default function SettingsRolesPage() {
         title="สิทธิ์การใช้งาน"
         summary={เหมือนZORT
           /* 📐 โหมดเหมือน ZORT: หัวจอ ZORT มีแค่ "จำนวน N รายการ" ⇒ คำอธิบายเข้า ⓘ */
-          ? <>จำนวน {ROLES.length} รายการ{' '}<span className="zort-note-inline text-gray-400 cursor-help" title="ครบสามชั้นเท่า ZORT แล้ว (14 ก.ย. 2569) — Admin · พนักงาน · บัญชี">ⓘ</span></>
+          ? <>{`จำนวน ${ROLES.length} รายการ`}{' '}<span className="zort-note-inline text-gray-400 cursor-help" title="ครบสามชั้นเท่า ZORT แล้ว (14 ก.ย. 2569) — Admin · พนักงาน · บัญชี">ⓘ</span></>
           : <>จำนวน {ROLES.length} รายการ{' | '}
           <span className="text-gray-400">
             ครบสามชั้นเท่า ZORT แล้ว (14 ก.ย. 2569) — Admin · พนักงาน · บัญชี
@@ -84,11 +84,12 @@ export default function SettingsRolesPage() {
 
       {/* 📏 ZORT: แถบเลขหน้าห่างตาราง 21 · ปุ่มเลขหน้าพื้นเทาขอบเทา (ภาพเดียวกัน) */}
       {/* 📏 ZORT: ท้ายหน้าห่างแถบเลขหน้า 80 (จอที่ไม่มีปุ่ม Export · วัด DOM 30 พ.ย.) ⇒ เติม 21 */}
-      <div className={`${แถบเลขหน้านิ่ง} ${เหมือนZORT ? 'mb-[21px]' : ''}`}>
-        <span className={ปุ่มเลขหน้านิ่ง}>1</span>
+      <div className={`${แถบเลขหน้านิ่ง} ${เหมือนZORT ? 'mb-[28px]' : ''}`}>
+        {/* 1 ม.ค. c11 (แถว 58 ตัวปิด c2c): ปุ่มเลข 1 ขนาดเดียวกับจอผู้ใช้งาน (ZORT ภาพ s2200/z58 หมึก x230–254 เท่าแถว 57) · เดิม ปุ่มเลขหน้านิ่ง กว้าง 34 เยื้องขวา 13 */}
+        <span className={เหมือนZORT ? 'w-[25px] h-[27px] inline-flex items-center justify-center rounded-[3px] border border-[#adb5bd] bg-[#dee2e6] text-[12px] text-[#3e3e3e]' : ปุ่มเลขหน้านิ่ง}>1</span>
         {เหมือนZORT
           /* ZORT: 'จำนวน N รายการ | จำนวนต่อหน้า' + กล่องเลือก [20] (ภาพ /Setting/UserRolelist) · สิทธิ์มี 3 ชั้น อยู่หน้าเดียวเสมอ */
-          ? <span className="flex items-center gap-2 text-[14px] font-light text-[#868e96]">จำนวน {ROLES.length} รายการ | จำนวนต่อหน้า
+          ? <span className="flex items-center gap-2 text-[14px] font-light text-[#868e96]">{`จำนวน ${ROLES.length} รายการ | จำนวนต่อหน้า`}{/* 1 ม.ค. c11: ข้อความก้อนเดียว (ZORT เป็นโหนดเดียว) ⇒ ตัวปิด c2c ปิดเลขแบบเดียวกันสองฝั่ง */}
               <select defaultValue="20" aria-label="จำนวนต่อหน้า" className="font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white">
                 {['10', '20', '50', '100'].map((n) => <option key={n}>{n}</option>)}
               </select></span>

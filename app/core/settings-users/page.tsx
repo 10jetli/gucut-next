@@ -267,7 +267,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
         /* 28 ธ.ค. t5: ภาพ z57 — ปุ่ม 1 กว้าง 25 สูง 27 พื้น #dee2e6 · ขวา "จำนวน N รายการ | จำนวนต่อหน้า" + กล่องเลือก 20 (60×28) · ผู้ใช้ไม่ถึงหน้าเดียว ⇒ กล่องเลือกปิดไว้ */
         <div className="relative mt-5 mb-[28px] flex items-center justify-between">{/* 31 ธ.ค. c20 (คุณ1 วัดจริง 5.5): ⓘ ลอย absolute แล้วท้ายเว็บขึ้นสูงกว่า ZORT 28px (เลขหน้า→ท้ายเว็บ ZORT 89 เรา 61) ⇒ คืนช่องว่าง 28 ใต้แถบ · ⓘ ยังอยู่ในช่องนี้ · c16 จำลอง 0.7 */}
           <span className="w-[25px] h-[27px] inline-flex items-center justify-center rounded-[3px] border border-[#adb5bd] bg-[#dee2e6] text-[12px] text-[#3e3e3e]">1</span>
-          <span className="inline-flex items-center gap-[10px] text-[14px] text-[#868e96]">จำนวน {rows.length} รายการ | จำนวนต่อหน้า
+          <span className="inline-flex items-center gap-[10px] text-[14px] text-[#868e96]">{`จำนวน ${rows.length} รายการ | จำนวนต่อหน้า`}{/* 1 ม.ค. c11: ข้อความก้อนเดียว (ZORT เป็นโหนดเดียว) ⇒ ตัวปิด c2c ปิดเลขแบบเดียวกันสองฝั่ง */}
             <select disabled aria-label="จำนวนต่อหน้า" title="ผู้ใช้มีไม่ถึงหน้าเดียว" className="w-[60px] h-[28px] pl-[14px] rounded-[4px] border border-[#ced4da] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed disabled:opacity-100"><option>20</option></select>
           </span>
           {/* 31 ธ.ค. c20 (คุณ1/c16): ⓘ หมายเหตุสิทธิ์ เดิมเป็นบรรทัด <p> ใต้เลขหน้าดันท้ายเว็บลง 3px ⇒ ลอย absolute ใต้ปุ่มเลขหน้า แบบแถว 92 (เห็นเสมอ คำเต็มใน title) */}
