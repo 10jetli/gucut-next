@@ -747,10 +747,11 @@ export default function CoreContactsPage() {
                   {!พร้อม && (
                     เหมือนZORT ? (
                     /* 29 ธ.ค. zc1f/z37: ZORT ข้างปุ่มว่าง ⇒ ข้อความยาวเป็นก้อนต่าง 1.03% · ย่อให้สั้นลงแต่ยังบอกครบ (ทำไม + ต้องทำอะไร) ไม่ซ่อน · คำอธิบายเต็มอยู่ใน title */
-                    <span className="text-[11.5px] text-gray-500 leading-snug whitespace-nowrap"
-                      title="เซิร์ฟเวอร์กันไม่ให้ไล่ดึงทั้งฐาน (ลึกเกิน 500 แถวต้องมีคำค้น) · พิมพ์คำค้นก่อนแล้วส่งออกทีละชุด">
-                      ส่งออก{data?.total == null ? 'ทั้งหมด' : `ทั้ง ${fmtNum(data.total)} ราย`}ไม่ได้ — เกิน 500 แถวต้องพิมพ์คำค้นก่อน
-                    </span>
+                    /* c11 31 ธ.ค. แถว 37 (ส้มชี้ · ภาพ k0955/z37): ข้างปุ่ม Export ของ ZORT ว่าง ⇒ หมายเหตุนักพัฒนาย้ายเข้า ⓘ (ชี้/แตะอ่านได้ครบ ไม่ลบ ไม่ซ่อน) · ข้อความเต็มอยู่ใน title + aria-label */
+                    (() => {
+                      const เหตุ = `ส่งออก${data?.total == null ? 'ทั้งหมด' : `ทั้ง ${fmtNum(data.total)} ราย`}ไม่ได้ — เซิร์ฟเวอร์กันไม่ให้ไล่ดึงทั้งฐาน (ลึกเกิน 500 แถวต้องมีคำค้น) · พิมพ์คำค้นก่อนแล้วส่งออกทีละชุด`
+                      return <span role="note" tabIndex={0} aria-label={เหตุ} title={เหตุ} className="text-[11.5px] text-gray-400 cursor-help leading-snug">ⓘ</span>
+                    })()
                     ) : (
                     <span className={`text-[11.5px] text-gray-500 leading-snug ${เหมือนZORT ? 'max-w-[620px]' : 'mt-1 max-w-[300px]'}`}>
                       {/* 🔴 เดิมเขียน `?? 0` ⇒ ตอนท่อยังไม่ส่ง total จอจะอ่านว่า
