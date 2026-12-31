@@ -57,7 +57,7 @@ function ผังZORT() {
       {/* r63/r65 วัด2: การ์ดเราเริ่ม y128 · ZORT y140 ⇒ ห่างหัวจอ 28 (mt-3 เดิมยุบรวมกับ mb-4 ของ PageHead ไม่ขยับ จึงใช้ mt-7) */}
       <div className="mt-7 bg-white rounded-[4px] pt-[18px] pb-[17px] px-4" data-zone="การ์ดขั้นตอนวางแผนซื้อซ้ำ (ผัง ZORT)">
         <p className="text-center text-[17px] leading-[24px] font-semibold text-[#3e3e3e]">ขั้นตอนวางแผนซื้อซ้ำ</p>
-        <div className="flex items-start justify-center gap-x-[90px] gap-y-3 flex-wrap mt-[18px]">
+        <div className="flex items-start justify-center gap-x-[86px] gap-y-3 flex-wrap mt-[18px]">
           {ขั้น.map((t, i) => (
             <div key={t} className="contents">
               {i > 0 && <span className="w-4 text-center text-[#c4c4c4] text-[18px] leading-none mt-[16px]" aria-hidden>→</span>}
@@ -66,7 +66,7 @@ function ผังZORT() {
                 {i === 0
                   ? <Link href="/core/leadtime" className="inline-flex w-[46px] h-[46px] rounded-full bg-[#d0daff] items-center justify-center" title="ไปที่กลุ่ม Lead Time"><ไอคอนขั้น k={0} /></Link>
                   : <span className="inline-flex w-[46px] h-[46px] rounded-full bg-[#d0daff] items-center justify-center"><ไอคอนขั้น k={i as 1 | 2} /></span>}
-                <p className="text-[14px] leading-[20px] text-[#868e96] mt-[9px] whitespace-nowrap">{t}</p>
+                <p className="font-[Kanit,sans-serif] text-[14px] leading-[20px] text-[#868e96] mt-[9px] whitespace-nowrap">{t}</p>{/* 31 ธ.ค. c7 แถว 53 (ตาส้ม s2200 ป้ายจางกว่า): ป้ายขั้น Kanit แบบ ZORT (กว้าง 95/74/120 vs ZORT 96/73/120) · ช่องห่าง 90→86 ให้วงกลมตรงที่เดิม (x509/785/1073) */}
               </div>
             </div>
           ))}
