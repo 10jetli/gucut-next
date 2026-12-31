@@ -336,7 +336,7 @@ export default function ReorderPage() {
           </ZortLookFold>
 
           <div className="bg-white border border-gray-200 rounded-md px-4 py-3 mb-3 flex items-center justify-between gap-3 flex-wrap">
-            <p className="text-[14px] font-semibold text-gray-800">โกดัง</p>
+            <p className="text-[14px] font-semibold text-gray-800">ทุกคลัง</p>
             <p className="text-[12.5px] text-gray-500">
               คลังสินค้า/สาขา: <b className="text-gray-700">ทุกคลังรวมกัน</b>
               {/* 🔴 **แก้คำ 6 ก.ย. 2569 — ข้อสรุปเดิมถูก แต่คำเดิมกว้างเกินหลักฐาน**
