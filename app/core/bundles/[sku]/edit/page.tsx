@@ -404,7 +404,9 @@ export default function EditBundlePage() {
           {result?.stale && (
             <div className="text-[12.5px] text-amber-900 bg-amber-50 border border-amber-300 rounded px-3.5 py-2.5">
               ⚠️ <b>ค่าใน ZORT ไม่ตรงกับที่จอนี้เห็นตอนกด</b> — มีคนแก้คาบเกี่ยว ท่อจึงไม่เขียนทับให้
-              <span className="block mt-1">กด “ดึงค่าปัจจุบันใหม่” ก่อน แล้วค่อยแก้ซ้ำ</span>
+              <span className="block mt-1">กด{' '}
+                <button type="button" onClick={() => { setResult(null); void load() }} disabled={loading || busy} className="underline font-semibold disabled:opacity-50">ดึงค่าปัจจุบันใหม่</button>
+                {' '}ก่อน แล้วค่อยแก้ซ้ำ</span>
             </div>
           )}
           {/* 🔴 เกณฑ์นี้ต้องอ่าน **สองค่า** ไม่ใช่ค่าเดียว (ฝั่งท่อแก้คำผมเอง 12 ต.ค. 2569)
