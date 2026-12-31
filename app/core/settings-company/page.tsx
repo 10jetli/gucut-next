@@ -23,6 +23,7 @@
 //    ฝั่งท่อไม่ส่งมาให้เลย (ตกลงกัน 6 ก.ย.) ⇒ ส่งมาก็จะไปโผล่ในไฟล์ฝั่งนี้แทน = ย้ายปัญหา
 import { StMark } from '@/components/layout/TopBarActions'
 import { useCallback, useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox from '@/components/ui/ErrorBox'
 import { PageHead, BtnGhost, Pill, TableWrap, TH, THR, TD, TDR } from '@/components/zort'
@@ -210,7 +211,7 @@ function แถวZ({ ป้าย, ค่า, ว่าง, สูง = 40 }: {
     </div>
   )
 }
-function การ์ดบริษัทZORT({ d }: { d: Resp | null }) {
+function การ์ดบริษัทZORT({ d, แถบเตือน }: { d: Resp | null; แถบเตือน?: ReactNode }) {
   const s = d?.seller
   const ไม่แสดงที่อยู่ = 'ไม่แสดง — ร้านสั่งไม่ลงที่อยู่บนระบบ'
   return (
@@ -246,9 +247,11 @@ function การ์ดบริษัทZORT({ d }: { d: Resp | null }) {
         <แถวZ ป้าย="อีเมล" ค่า={s?.email} />
         <แถวZ ป้าย="โทรสาร (Fax)" ว่าง="ระบบเรายังไม่เก็บช่องนี้" />
         <แถวZ ป้าย="Website" ว่าง="ระบบเรายังไม่เก็บช่องนี้" />
-        <div className="pl-[15px] pt-[10px]">
+        {/* 📐 แถบเตือนอยู่ข้างปุ่มบันทึก (แถวเดียวกัน สูงไม่เกินปุ่ม 42) ⇒ การ์ดสูงเท่าเดิม · คุณ1 ตัดสินแถว 56 (31 ธ.ค.) */}
+        <div className="pl-[15px] pt-[10px] flex items-center gap-[20px]">
           <button type="button" disabled aria-disabled="true" title="จอนี้อ่านอย่างเดียว — ข้อมูลนิติบุคคลแก้ที่ไฟล์ต้นทาง ไม่ใช่ที่นี่"
-            className="rounded-full w-[101px] h-[42px] text-[16px] text-white bg-[#4165ed] cursor-not-allowed font-['Kanit',sans-serif]">บันทึก</button>
+            className="shrink-0 rounded-full w-[101px] h-[42px] text-[16px] text-white bg-[#4165ed] cursor-not-allowed font-['Kanit',sans-serif]">บันทึก</button>
+          {แถบเตือน}
         </div>
         {/* โลโก้ขวาบน — ZORT ป้ายที่ x1124 y251 · กรอบรูปใต้ป้าย */}
         <div className="hidden xl:block absolute left-[666px] top-[71px] w-[200px] text-center">
@@ -269,6 +272,8 @@ export default function SettingsCompanyPage() {
   const [d, setD] = useState<Resp | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  /* โหมด ZORT: เอกสารตามกฎหมาย + หมายเหตุท้ายหน้า พับไว้ตั้งแต่แรก กาง/พับด้วยปุ่มในแถบเตือนบนการ์ด */
+  const [เปิดเอกสาร, setเปิดเอกสาร] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -290,9 +295,83 @@ export default function SettingsCompanyPage() {
      ก่อน endpoint ขึ้นเว็บ จะไม่มี seller/licensee ⇒ จอขึ้นสถานะรอ ไม่ใช่พัง
      (บทเรียน orderfacets: ยิงเส้นที่ยังไม่ deploy ได้ 200 พร้อม body คนละชุด) */
   const ready = !!(d?.seller || d?.licensee)
-  // กล่องเอกสารพับในโหมดเหมือน ZORT — แต่ใบที่หมดอายุ/เหลือไม่ถึงเกณฑ์ต้องกางให้เห็นเอง
-  const มีใบใกล้หมด = [d?.licenses, d?.trademarks, (d as { distributorships?: Doc[] } | null | undefined)?.distributorships]
-    .some((ชุด) => Array.isArray(ชุด) && ชุด.some((x) => ['red', 'orange'].includes(expiryTone(x.expires).tone)))
+  /* ⚠️ คุณ1 ตัดสินแถว 56 (31 ธ.ค. 2569): โหมด ZORT ย่อกล่องเอกสารหมดอายุเหลือบรรทัดเดียวที่เห็นตลอด + ปุ่ม "ดูรายการ" (ค่าเริ่ม = พับ)
+     ห้ามซ่อนคำเตือน ห้ามย้ายไปหลัง ⓘ · จำนวนนับสดจากรายการจริงทุกครั้ง (ไม่มีรายการเลย = "—" พร้อมเหตุ)
+     "หมดอายุ" = ผ่านวันสุดท้ายไปแล้ว · "หมดอายุวันนี้"/เหลือ ≤60 วัน นับเป็นใกล้หมดอายุ (ใบยังใช้ได้) */
+  const ชุดเอกสาร = [d?.licenses, d?.trademarks, (d as { distributorships?: Doc[] } | null | undefined)?.distributorships]
+    .filter((x): x is Doc[] => Array.isArray(x))
+  const สถานะเอกสาร = ชุดเอกสาร.flat().map((x) => expiryTone(x.expires))
+  const นับหมดอายุ = ชุดเอกสาร.length ? สถานะเอกสาร.filter((t) => t.text.startsWith('หมดอายุแล้ว')).length : null
+  const นับใกล้หมด = สถานะเอกสาร.filter((t) => ['red', 'orange'].includes(t.tone) && !t.text.startsWith('หมดอายุแล้ว')).length
+  const แถบเตือนZ = (
+    <p className="text-[12px] leading-[18px] text-amber-800 font-['Boon',sans-serif]">
+      ⚠️ เอกสารหมดอายุ {นับหมดอายุ === null ? <span title="ท่อยังไม่ส่งรายการเอกสารตามกฎหมายมา — นับไม่ได้">—</span> : fmtNum(นับหมดอายุ)} รายการ
+      {นับใกล้หมด > 0 && <> · ใกล้หมดอายุ {fmtNum(นับใกล้หมด)} รายการ</>}
+      {' · '}ไม่แสดงที่อยู่/ไม่มีปุ่มแก้ โดยตั้งใจ{' '}
+      <button type="button" aria-expanded={เปิดเอกสาร} aria-controls="เอกสารตามกฎหมาย" onClick={() => setเปิดเอกสาร((v) => !v)}
+        className="underline text-[#4165ed]">{เปิดเอกสาร ? 'ซ่อนรายการ' : 'ดูรายการ'}</button>
+    </p>
+  )
+  /* 🔴 สองนิติบุคคล — ห้ามยุบรวม · ฟอร์มข้างบนคือ "ผู้ขาย" เท่านั้น */
+  const เนื้อเอกสาร = (
+    <>
+          <div className="mb-5">
+            <PartyCard
+              role="ผู้ผลิต/ผู้นำเข้า · ผู้ถือใบอนุญาตเลื่อยโซ่ยนต์ — คนละนิติบุคคลกับผู้ขายข้างบน"
+              title="ผู้ผลิต"
+              p={d?.licensee}
+              warn="ใบอนุญาตเลื่อยโซ่ยนต์ทุกฉบับออกในนามนิติบุคคลนี้ ไม่ใช่ของร้าน — สิ่งที่เป็นของร้านคือหนังสือแต่งตั้งตัวแทนจำหน่าย ห้ามเขียนสลับกัน"
+            />
+          </div>
+
+          <DocTable title="ใบอนุญาตเลื่อยโซ่ยนต์ (ของผู้ผลิต)" rows={d?.licenses}
+            empty="ท่อยังไม่ส่งรายการใบอนุญาตมา" />
+          <DocTable title="เครื่องหมายการค้า" rows={d?.trademarks}
+            empty="ท่อยังไม่ส่งรายการเครื่องหมายการค้ามา" />
+          <DocTable title="หนังสือแต่งตั้งตัวแทนจำหน่าย (ของร้าน)" rows={d?.distributorships}
+            empty="ท่อยังไม่ส่งรายการหนังสือแต่งตั้งมา" />
+
+          {/* ⚠️ **ส่วนนี้ยังไม่เคยขึ้นจอเลยสักครั้ง** (ตรวจ 18 ก.ย. 2569)
+              เส้น `shopinfo=1` ส่งมาแค่ `seller · licensee · licenses · trademarks · distributorships`
+              (ดู gucut-web/scripts/gen-shop-data.mjs) — **ไม่มีช่อง `registry`**
+              ⇒ เก็บโค้ดไว้ได้ แต่ห้ามนับว่า "จอนี้มีบัญชีทะเบียนราชการแล้ว"
+                 ของที่มีในโค้ดแต่ไม่มีวันแสดง = ของที่ไม่มีอยู่จริงสำหรับคนใช้
+              ⇒ ถ้าอยากได้จริง ต้องขอฝั่งท่อเพิ่มช่องนี้ก่อน แล้วค่อยมาบอกว่าทำเสร็จ */}
+          {!!d?.registry?.entries?.length && (
+            <div className="bg-white border border-gray-200 rounded-md p-4 mb-4">
+              <p className="text-[15px] font-semibold text-gray-800 mb-1">บัญชีทะเบียนราชการ</p>
+              {d.registry.source && (
+                <p className="text-[11.5px] text-gray-500 mb-2 leading-relaxed">
+                  {d.registry.source}
+                  {d.registry.checkedAt && <> · ตรวจกับต้นทางล่าสุด {thai(d.registry.checkedAt)}</>}
+                </p>
+              )}
+              <TableWrap>
+                <table className="w-full text-[12.5px]">
+                  <thead><tr>
+                    <th className={THR}>ลำดับ</th><th className={TH}>จังหวัด</th>
+                    <th className={TH}>ชื่อผู้ประกอบการ</th><th className={TH}>สถานะ</th>
+                  </tr></thead>
+                  <tbody>
+                    {d.registry.entries.map((r, i) => (
+                      <tr key={`${r.no ?? i}-${r.province ?? ''}`} className="border-t border-gray-100">
+                        <td className={TDR}>{typeof r.no === 'number' ? fmtNum(r.no) : '—'}</td>
+                        <td className={TD}>{r.province || '—'}</td>
+                        <td className={TD}>{r.name || '—'}</td>
+                        <td className={TD}>{r.role || '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </TableWrap>
+              <p className="text-[11.5px] text-gray-500 mt-2 leading-relaxed">
+                ⚠️ รายชื่อนี้เป็น<b>ของทางราชการ</b> — เราคัดมาแสดง ไม่ได้เป็นคนออกให้
+                {' '}⇒ ถ้าต้องใช้อ้างอิงจริง ให้ดูจากประกาศต้นทางเสมอ
+              </p>
+            </div>
+          )}
+    </>
+  )
 
   return (
     <div className="p-4 md:p-6">
@@ -310,9 +389,9 @@ export default function SettingsCompanyPage() {
 
       <div className={เหมือนZORT ? 'flex flex-wrap items-stretch mt-[28px]' : 'flex gap-5 items-start'}>
         <SettingsNav active="company" />
-        {เหมือนZORT && ready && <การ์ดบริษัทZORT d={d} />}
+        {เหมือนZORT && ready && <การ์ดบริษัทZORT d={d} แถบเตือน={แถบเตือนZ} />}
 
-        <div className={เหมือนZORT && ready ? 'basis-full min-w-0 mt-[11px]' : 'flex-1 min-w-0'}>{/* โหมด ZORT: เนื้อเดิม (เอกสารตามกฎหมาย ฯลฯ) อยู่ใต้การ์ด ไม่ลบ · ห่างการ์ด 11px (การ์ดยาวขึ้น 13px ตาม ZORT ความสูงรวมเท่าเดิม) */}
+        <div className={เหมือนZORT && ready ? `basis-full min-w-0 ${เปิดเอกสาร ? 'mt-[11px]' : ''}` : 'flex-1 min-w-0'}>{/* โหมด ZORT: เนื้อเดิม (เอกสารตามกฎหมาย ฯลฯ) อยู่ใต้การ์ด ไม่ลบ · ห่างการ์ด 11px (การ์ดยาวขึ้น 13px ตาม ZORT ความสูงรวมเท่าเดิม) */}
           {error && <ErrorBox title="ดึงข้อมูลบริษัทไม่ได้">{error}</ErrorBox>}
           {loading && !d && <LoadingState />}
           {!loading && !error && !ready && (
@@ -383,73 +462,15 @@ export default function SettingsCompanyPage() {
               mutedWhy="ที่อยู่เว็บอ่านจาก env ฝั่งหน้าร้าน — ห้ามพิมพ์ตายตัว (กติการ้านต้นแบบ)" />
           </div>
           )}
-          {/* 🔴 สองนิติบุคคล — ห้ามยุบรวม · ฟอร์มข้างบนคือ "ผู้ขาย" เท่านั้น */}
-          <ZortLookFold
-            เปิดไว้={มีใบใกล้หมด}
-            tone={มีใบใกล้หมด ? 'amber' : 'gray'}
-            สรุป={มีใบใกล้หมด ? '⚠️ มีเอกสารตามกฎหมายหมดอายุหรือใกล้หมดอายุ' : 'ⓘ ผู้ผลิต/ผู้ถือใบอนุญาต และเอกสารตามกฎหมาย'}>
-          <div className="mb-5">
-            <PartyCard
-              role="ผู้ผลิต/ผู้นำเข้า · ผู้ถือใบอนุญาตเลื่อยโซ่ยนต์ — คนละนิติบุคคลกับผู้ขายข้างบน"
-              title="ผู้ผลิต"
-              p={d?.licensee}
-              warn="ใบอนุญาตเลื่อยโซ่ยนต์ทุกฉบับออกในนามนิติบุคคลนี้ ไม่ใช่ของร้าน — สิ่งที่เป็นของร้านคือหนังสือแต่งตั้งตัวแทนจำหน่าย ห้ามเขียนสลับกัน"
-            />
-          </div>
-
-          <DocTable title="ใบอนุญาตเลื่อยโซ่ยนต์ (ของผู้ผลิต)" rows={d?.licenses}
-            empty="ท่อยังไม่ส่งรายการใบอนุญาตมา" />
-          <DocTable title="เครื่องหมายการค้า" rows={d?.trademarks}
-            empty="ท่อยังไม่ส่งรายการเครื่องหมายการค้ามา" />
-          <DocTable title="หนังสือแต่งตั้งตัวแทนจำหน่าย (ของร้าน)" rows={d?.distributorships}
-            empty="ท่อยังไม่ส่งรายการหนังสือแต่งตั้งมา" />
-
-          {/* ⚠️ **ส่วนนี้ยังไม่เคยขึ้นจอเลยสักครั้ง** (ตรวจ 18 ก.ย. 2569)
-              เส้น `shopinfo=1` ส่งมาแค่ `seller · licensee · licenses · trademarks · distributorships`
-              (ดู gucut-web/scripts/gen-shop-data.mjs) — **ไม่มีช่อง `registry`**
-              ⇒ เก็บโค้ดไว้ได้ แต่ห้ามนับว่า "จอนี้มีบัญชีทะเบียนราชการแล้ว"
-                 ของที่มีในโค้ดแต่ไม่มีวันแสดง = ของที่ไม่มีอยู่จริงสำหรับคนใช้
-              ⇒ ถ้าอยากได้จริง ต้องขอฝั่งท่อเพิ่มช่องนี้ก่อน แล้วค่อยมาบอกว่าทำเสร็จ */}
-          {!!d?.registry?.entries?.length && (
-            <div className="bg-white border border-gray-200 rounded-md p-4 mb-4">
-              <p className="text-[15px] font-semibold text-gray-800 mb-1">บัญชีทะเบียนราชการ</p>
-              {d.registry.source && (
-                <p className="text-[11.5px] text-gray-500 mb-2 leading-relaxed">
-                  {d.registry.source}
-                  {d.registry.checkedAt && <> · ตรวจกับต้นทางล่าสุด {thai(d.registry.checkedAt)}</>}
-                </p>
-              )}
-              <TableWrap>
-                <table className="w-full text-[12.5px]">
-                  <thead><tr>
-                    <th className={THR}>ลำดับ</th><th className={TH}>จังหวัด</th>
-                    <th className={TH}>ชื่อผู้ประกอบการ</th><th className={TH}>สถานะ</th>
-                  </tr></thead>
-                  <tbody>
-                    {d.registry.entries.map((r, i) => (
-                      <tr key={`${r.no ?? i}-${r.province ?? ''}`} className="border-t border-gray-100">
-                        <td className={TDR}>{typeof r.no === 'number' ? fmtNum(r.no) : '—'}</td>
-                        <td className={TD}>{r.province || '—'}</td>
-                        <td className={TD}>{r.name || '—'}</td>
-                        <td className={TD}>{r.role || '—'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </TableWrap>
-              <p className="text-[11.5px] text-gray-500 mt-2 leading-relaxed">
-                ⚠️ รายชื่อนี้เป็น<b>ของทางราชการ</b> — เราคัดมาแสดง ไม่ได้เป็นคนออกให้
-                {' '}⇒ ถ้าต้องใช้อ้างอิงจริง ให้ดูจากประกาศต้นทางเสมอ
-              </p>
-            </div>
-          )}
-          </ZortLookFold>
+          {เหมือนZORT ? (เปิดเอกสาร && <div id="เอกสารตามกฎหมาย">{เนื้อเอกสาร}</div>) : เนื้อเอกสาร}
         </>
       )}
 
         </div>
       </div>
 
+      {/* โหมด ZORT + การ์ดขึ้นแล้ว: หมายเหตุนี้สรุปอยู่ในแถบเตือนบนการ์ด ("ไม่แสดงที่อยู่/ไม่มีปุ่มแก้ โดยตั้งใจ") · กดดูรายการแล้วขึ้นเต็ม */}
+      {(!(เหมือนZORT && ready) || เปิดเอกสาร) && (
       <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
         ⚠️ <b>ไม่มีที่อยู่ของทั้งสองนิติบุคคลโดยตั้งใจ</b> — เจ้าของร้านสั่งไม่ให้ที่อยู่เป็นสาธารณะ
         และฝั่งท่อไม่ส่งมาให้เลย (ส่งมาก็จะไปติดในไฟล์ฝั่งนี้แทน = ย้ายปัญหา ไม่ใช่แก้) ·
@@ -457,6 +478,7 @@ export default function SettingsCompanyPage() {
         (ค่าที่เดินตามเวลาต้องคิดตอนแสดงเสมอ) · แก้ข้อมูลต้องแก้ที่ไฟล์ต้นทางฝั่งหน้าร้าน
         <b> จอนี้ไม่มีปุ่มแก้โดยตั้งใจ</b> — เอกสารตามกฎหมายไม่ควรแก้ผ่านหน้าเว็บ
       </p>
+      )}
     </div>
   )
 }
