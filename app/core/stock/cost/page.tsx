@@ -251,7 +251,7 @@ export default function ProductCostPage() {
                 <td className={TD}>
                   <input type="text" readOnly value="" aria-label={`ราคา/หน่วย ${r.sku}`}
                     title={`${เหตุบันทึก}${r.buy === null ? '' : ` · ราคาซื้อตั้งต้นปัจจุบัน ${r.buy.toLocaleString('en-US')}`}`}
-                    className="block w-[168px] h-[26px] px-1 border border-[#767676] bg-white text-[14px] cursor-not-allowed" />
+                    className="block w-[168px] h-[26px] px-1 border border-[#767676] rounded-[1.5px] bg-white text-[14px] cursor-not-allowed" />{/* 31 ธ.ค. c15: มุมช่อง ZORT ตัดมุม 1 จุด (ภาพ z96) · ลองบน dev 0/1/1.25/1.5/2/3px — 1.5px พิกเซลต่าง (เกณฑ์ 40) ในคอลัมน์ช่องน้อยสุด 390→197 */}
                 </td>
               </tr>
             ))}
