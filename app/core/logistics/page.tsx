@@ -96,6 +96,8 @@ interface Resp {
    ยิงทดสอบ 18 ก.ย. 2569: เส้น `list=logistics` รับครบทุกค่า `limitClamped=false`
    ⇒ ค่าตั้งต้นคง 50 ไว้เหมือนเดิม */
 const PAGE_เริ่มต้น = 50
+/** ท่อ ?zortshipments รับ limit ได้สูงสุดเท่านี้ต่อคำขอ (zort-shipments.mjs ของ c9) — ใช้ทั้งเลขหน้าและ Export */
+const พัสดุต่อคำขอสูงสุด = 100
 /* คำสถานะมาจาก `lib/zort-words.ts` ที่เดียว — เดิมไฟล์นี้มีแผนที่คำของตัวเอง
    ⇒ ค่าเดียวกันแปลไม่เหมือนกันข้ามจอ และค่าที่ไม่อยู่ในแผนที่หลุดเป็นอังกฤษออกจอ
    (ใบ t_mu23dljn · ทุกคำในไฟล์นั้นอ่านมาจากจอ ZORT จริง ไม่มีคำไหนแปลเอง) */
@@ -109,6 +111,7 @@ const statusTh = (s?: string) => {
 const เหตุปิดส่งสินค้า = {
   คำค้นเดียว: 'ท่อมีคำค้นช่องเดียว (q) — พิมพ์เลขรายการหรือชื่อผู้รับในช่องค้นหาด้านบนได้เลย ยังแยกเป็นรายช่องไม่ได้',
   สถานะ: 'กระจกเก็บแต่สถานะใบขาย ไม่มีสถานะการส่งของขนส่ง ⇒ ทำตัวเลือกไปก็กดแล้วไม่ตรงความหมาย',
+  ขนส่งพัสดุ: 'รายการพัสดุจาก ZORT (ท่อ zortshipments) กรองได้แค่ช่วงวันที่กับเลขพัสดุ ยังกรองขนส่งไม่ได้',
 }
 
 export default function LogisticsPage() {
@@ -125,17 +128,23 @@ export default function LogisticsPage() {
   const [ดูชุดเรา, setดูชุดเรา] = useState(false)
   const ซ่อนชุดเรา = เหมือนZORT && !ดูชุดเรา
   /* 🚚 โหมด ZORT: แถวพัสดุจริงจาก ZORT (ท่อ ?zortshipments=1) · null = ยังไม่ได้/อ่านไม่ได้ ⇒ คงบรรทัด "—" · ZORT ล้ม (503 unknown) ห้ามแปลว่าว่าง */
-  const [พัสดุ, setพัสดุ] = useState<{ rows: ShipRow[]; count: number | null; page: number; per: number; tracking: string } | null>(null)
+  const [พัสดุ, setพัสดุ] = useState<{ rows: ShipRow[]; count: number | null; page: number; per: number; tracking: string; from: string; to: string } | null>(null)
+  /* 31 ธ.ค. c13 ตรวจใช้งานแถว 23: ค้นหาขั้นสูง (ช่วงวันที่) เดิมกรองแต่ชุดใบขายของเราที่ซ่อนอยู่ ⇒ มุมมองแบบ ZORT กดแล้วตารางพัสดุไม่ขยับ
+     ⇒ ส่ง from/to ไปท่อ ?zortshipments (ท่อ c9 รับ from/to = วันสร้างพัสดุ และสะท้อน applied.from/to กลับมา) · ช่วงที่ใช้ล่าสุดเก็บใน ref ให้เลขหน้า/ค้นเลขพัสดุคงช่วงเดิม */
+  const วันพัสดุ = useRef({ from: '', to: '' })
   /* 🔍 30 ธ.ค. t5 (คุณ1 ตัดสินแถว 23): ช่องค้นโหมด ZORT → ส่ง tracking= ไปท่อ c9 (ท่อรับเฉพาะเลขพัสดุเต็ม A-Z a-z 0-9 - _ ยาว 4–40 · ไม่มีค้นข้อความ)
      คำที่ไม่ใช่รูปเลขพัสดุ ⇒ ไม่ยิงท่อ บอกเหตุแทน · ห้ามโชว์แถวชุดเดิมเหมือนกรองแล้ว */
   const [ค้นพัสดุผิด, setค้นพัสดุผิด] = useState('')
   const [พัสดุผิด, setพัสดุผิด] = useState('')
   const [พัสดุโหลด, setพัสดุโหลด] = useState(false)
   /* 30 ธ.ค. c7: ภาพ ZORT dep0720/z23 = 20 ต่อหน้า (1,861 รายการ ⇒ 94 หน้า) ⇒ รายการพัสดุตั้งต้น 20 (ชุดใบขายของเราคง PAGE_เริ่มต้น) */
-  const loadพัสดุ = useCallback(async (page = 1, per = 20, tracking = '') => {
+  const loadพัสดุ = useCallback(async (page = 1, per = 20, tracking = '', วัน?: { from: string; to: string }) => {
     setพัสดุโหลด(true)
+    const w = วัน ?? วันพัสดุ.current
     try {
-      const qs = new URLSearchParams({ zortshipments: '1', page: String(page), limit: String(Math.min(per, 100)), ...(tracking ? { tracking } : {}) })
+      const qs = new URLSearchParams({ zortshipments: '1', page: String(page), limit: String(Math.min(per, พัสดุต่อคำขอสูงสุด)), ...(tracking ? { tracking } : {}) })
+      if (w.from) qs.set('from', w.from)
+      if (w.to) qs.set('to', w.to)
       const res = await fetch(`/api/web/core?${qs}`)
       const j = await res.json().catch(() => null)
       /* fallthrough:true = ท่อรุ่นที่ขึ้นอยู่ยังไม่มีเส้นนี้ (คำตอบหน้าแรก HTTP 200) ⇒ ไม่ใช่ "ว่าง" */
@@ -143,7 +152,10 @@ export default function LogisticsPage() {
       if (!res.ok || !j || j.error || j.ok !== true || !Array.isArray(j.rows)) throw new Error(j?.error ?? `HTTP ${res.status}`)
       /* ท่อรุ่นที่ไม่รู้จัก tracking จะเมินเงียบแล้วส่งชุดเต็มมา ⇒ ต้องสะท้อน applied.tracking กลับมา ไม่งั้นถือว่าค้นไม่ได้ */
       if (tracking && !(Array.isArray(j.applied?.tracking) && j.applied.tracking.includes(tracking))) throw new Error('ท่อไม่ยืนยันว่ากรองเลขพัสดุ (applied.tracking ไม่ตรง) — ยังค้นเลขพัสดุไม่ได้')
-      setพัสดุ({ rows: j.rows, count: typeof j.count === 'number' ? j.count : null, page, per, tracking })
+      /* ท่อที่เมินช่วงวันที่จะส่งชุดเต็มมาเงียบ ๆ ⇒ ต้องสะท้อน applied.from/to ตรงค่าที่ส่ง ไม่งั้นถือว่ากรองวันที่ไม่ได้ */
+      if ((w.from && j.applied?.from !== w.from) || (w.to && j.applied?.to !== w.to)) throw new Error('ท่อไม่ยืนยันว่ากรองช่วงวันที่ (applied.from/to ไม่ตรง) — รายการพัสดุยังกรองวันที่ไม่ได้')
+      วันพัสดุ.current = w
+      setพัสดุ({ rows: j.rows, count: typeof j.count === 'number' ? j.count : null, page, per, tracking, from: w.from, to: w.to })
       setพัสดุผิด('')
     } catch (e) {
       setพัสดุ(null)
@@ -526,22 +538,26 @@ export default function LogisticsPage() {
               onChange: (v) => setFCarrier(String(v)),
               width: 200,
               options: [{ value: '', label: 'ทั้งหมด' }, ...carrierOpts.map((g) => ({ value: g.carrier, label: `${g.carrier} (${fmtNum(g.c)})` }))],
+              /* มุมมองแบบ ZORT: ตารางพัสดุจากท่อ ?zortshipments กรองขนส่งไม่ได้ ⇒ ปิดพร้อมเหตุ ไม่ให้เป็นช่องที่กดแล้วตารางไม่ขยับ */
+              ...(ซ่อนชุดเรา ? { ปิดไว้: เหตุปิดส่งสินค้า.ขนส่งพัสดุ } : {}),
             },
             { label: 'สถานะรายการ', kind: 'select', value: '', onChange: () => {}, width: 140, ปิดไว้: เหตุปิดส่งสินค้า.สถานะ },
           ]}
-          onApply={() => load(0)}
+          onApply={() => { load(0); if (ซ่อนชุดเรา) void loadพัสดุ(1, พัสดุ?.per ?? 20, พัสดุ?.tracking ?? '', { from: fFrom, to: fTo }) }}
           onClear={() => {
             setFFrom(''); setFTo(''); setFCarrier('')
             load(0, only, { from: '', to: '', carrier: '' })
+            if (ซ่อนชุดเรา) void loadพัสดุ(1, พัสดุ?.per ?? 20, พัสดุ?.tracking ?? '', { from: '', to: '' })
           }}
           canClear={Boolean(fFrom || fTo || fCarrier)}
-          serverFiltered="คำค้นหา · แท็บ · ช่วงวันที่ · ขนส่ง"
+          serverFiltered={ซ่อนชุดเรา ? 'เลขพัสดุ · ช่วงวันที่' : 'คำค้นหา · แท็บ · ช่วงวันที่ · ขนส่ง'}
           notAvailable={[
             { what: 'รายการ · ชื่อผู้รับ แยกช่อง', why: เหตุปิดส่งสินค้า.คำค้นเดียว },
             { what: 'สถานะการส่ง 5 ค่าแบบ ZORT', why: เหตุปิดส่งสินค้า.สถานะ },
             { what: 'ขนส่งแบบติ๊กหลายเจ้า', why: 'ท่อรับทีละเจ้า' },
+            ...(ซ่อนชุดเรา ? [{ what: 'ขนส่ง (ตารางพัสดุจาก ZORT)', why: เหตุปิดส่งสินค้า.ขนส่งพัสดุ }] : []),
           ]}
-          extraNote={<>วันที่ = <b>วันส่งสินค้า</b> ถ้าใบยังไม่มีวันส่งใช้<b>วันที่สั่ง</b> (วันเดียวกับคอลัมน์วันที่ในตาราง) · ตัวเลือกขนส่งมาจากช่วงวันที่ตอนยังไม่เลือกขนส่ง</>}
+          extraNote={ซ่อนชุดเรา ? <>วันที่ = <b>วันที่สร้างรายการพัสดุใน ZORT</b> (วันเดียวกับคอลัมน์วันที่ในตาราง)</> : <>วันที่ = <b>วันส่งสินค้า</b> ถ้าใบยังไม่มีวันส่งใช้<b>วันที่สั่ง</b> (วันเดียวกับคอลัมน์วันที่ในตาราง) · ตัวเลือกขนส่งมาจากช่วงวันที่ตอนยังไม่เลือกขนส่ง</>}
         />
       )}
       {ตัวกรองที่ท่อไม่ได้ใช้.length > 0 && (
@@ -835,6 +851,46 @@ export default function LogisticsPage() {
                 ⇒ ไฟล์ต้องเขียนกำกับว่าเป็นข้อมูลลูกค้า และต้องไม่มีที่อยู่/เบอร์ (จอนี้ไม่มีอยู่แล้ว)
                 🔴 ขอบเขตต้องเป็นชุดเดียวกับที่จอกรองอยู่เป๊ะ — แท็บ `only` เป็นตัวกรองฝั่งท่อ
                    ลืมส่งไปในไฟล์ = ไฟล์กลายเป็นทั้งกองทั้งที่จอโชว์แค่ "ยังไม่มีเลขพัสดุ" */}
+            {/* 31 ธ.ค. c13 ตรวจใช้งานแถว 23: มุมมองแบบ ZORT ตาราง = พัสดุจาก ZORT แต่ปุ่มเดิมส่งออกชุดใบขายของเรา (คนละชุดกับที่เห็น)
+                ⇒ มุมมองนี้ส่งออกรายการพัสดุชุดเดียวกับตาราง (ท่อ ?zortshipments ทีละหน้า · ช่วงวันที่/เลขพัสดุเดียวกับจอ) · ช่องที่ท่อไม่มีเว้นว่าง */}
+            {ซ่อนชุดเรา ? (
+            <ExportButton
+              label="📗 Export to Excel"
+              disabled={พัสดุโหลด || !มีแถวพัสดุ}
+              spec={{
+                filename: 'บริการขนส่ง-พัสดุZORT',
+                scope: ['รายการพัสดุจาก ZORT',
+                  พัสดุ?.tracking ? `เลขพัสดุ ${พัสดุ.tracking}` : '',
+                  พัสดุ?.from || พัสดุ?.to ? `${พัสดุ?.from || 'เริ่มแรก'} ถึง ${พัสดุ?.to || 'ล่าสุด'}` : ''].filter(Boolean).join(' · '),
+                title: 'บริการขนส่ง (รายการพัสดุจาก ZORT)',
+                note: 'ไฟล์นี้มีชื่อผู้รับซึ่งเป็นข้อมูลลูกค้า — ห้ามส่งต่อออกนอกร้าน · อ่านจาก ZORT ตรง ไม่เก็บไว้ที่เรา',
+                filters: [
+                  ['เลขพัสดุ', พัสดุ?.tracking || '(ไม่ได้ค้น)'],
+                  ['ตั้งแต่วันที่ (วันสร้างพัสดุ)', พัสดุ?.from || '(ไม่จำกัด)'],
+                  ['ถึงวันที่ (วันสร้างพัสดุ)', พัสดุ?.to || '(ไม่จำกัด)'],
+                ],
+                limit: พัสดุต่อคำขอสูงสุด,
+                fetchPage: async (off, limit) => {
+                  const qs = new URLSearchParams({ zortshipments: '1', page: String(Math.floor(off / limit) + 1), limit: String(limit) })
+                  if (พัสดุ?.tracking) qs.set('tracking', พัสดุ.tracking)
+                  if (พัสดุ?.from) qs.set('from', พัสดุ.from)
+                  if (พัสดุ?.to) qs.set('to', พัสดุ.to)
+                  const res = await fetch(`/api/web/core?${qs}`)
+                  const j = await res.json().catch(() => null)
+                  if (!res.ok || !j || j.ok !== true || !Array.isArray(j.rows)) throw new Error(j?.error ?? `HTTP ${res.status}`)
+                  return { rows: j.rows as ShipRow[], total: typeof j.count === 'number' ? j.count : null, done: j.rows.length < limit }
+                },
+                header: ['เลขพัสดุ', 'เลข shipment', 'วันที่', 'ชื่อผู้รับ', 'ขนส่ง', 'เก็บเงินปลายทาง', 'ยอดเก็บเงินปลายทาง', 'สถานะ', 'หมายเลขออเดอร์'],
+                toRow: (s: ShipRow) => [
+                  s.trackingNumber ?? null, s.shipmentNumber ?? null, s.createdatetimeString ?? null, s.recipientName ?? null, s.carrierName ?? null,
+                  s.isCOD === true ? 'ใช่' : s.isCOD === false ? 'ไม่' : null,
+                  typeof s.codAmount === 'number' ? s.codAmount : null,
+                  s.status ? (สถานะพัสดุ[s.status] ?? s.status) : null,
+                  (s.referenceFrom === 'zort' && s.reference) || null,
+                ],
+              }}
+            />
+            ) : (
             <ExportButton
               label="📗 Export to Excel"
               disabled={loading || !data || !!error}
@@ -885,6 +941,7 @@ export default function LogisticsPage() {
                 ],
               }}
             />
+            )}
           </div>
 
           <p className={`text-[12.5px] text-gray-500 mt-2 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
