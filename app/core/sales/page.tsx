@@ -1401,7 +1401,7 @@ export default function CoreSalesPage() {
         <>
           {/* ผัง ZORT (ภาพ 01): ปุ่มรีเฟรชวงกลมมุมขวาแถบแท็บ — ชั้นแถบแท็บ จุดบอดประจำ (จอที่ 5) */}
           {/* 📐 โหมดเหมือน ZORT (ภาพ /Quotation/list · /Sell/list 19 ต.ค. 2569): แถบแท็บอยู่บนการ์ดขาวเดียวกับตาราง ไม่มีช่องซ้าย (วัด DOM: ระยะเยื้องมาจากช่องในของปุ่มแท็บเอง) (ใบเสนอราคา 29.0 → 15.2) */}
-          <div className={เหมือนZORT ? 'flex items-center justify-between gap-3 bg-white pr-4 -mb-[2px] relative' : 'flex items-end justify-between gap-3'}>
+          <div className={เหมือนZORT ? 'flex items-center justify-between gap-3 bg-white pr-5 -mb-[2px] relative' : 'flex items-end justify-between gap-3'}>
             <Tabs
               /* 📐 โหมดเหมือน ZORT: ZORT ไม่มีแท็บ Returned/ยกเลิก (ใบเหล่านั้นอยู่ใน ทั้งหมด) แต่มี 'จัดส่งด่วน' ⓘ
                  ⇒ ซ่อนสองแท็บของเรา (ยกเว้นกำลังเลือกอยู่) · จัดส่งด่วน วาดไว้แต่กดไม่ได้ เพราะ API ไม่มีข้อมูลจัดส่งด่วน */
@@ -1432,9 +1432,12 @@ export default function CoreSalesPage() {
               </details>
             )}
             <button onClick={() => load(0)} disabled={loading} aria-label="โหลดใหม่" title="โหลดใหม่"
-              className={`${เหมือนZORT ? 'w-[26px] h-[24px] text-[13px] ' : 'mb-2 w-7 h-7 '}shrink-0 grid place-items-center rounded border border-gray-300
-                bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed`}>
-              {loading ? '⏳' : '⟳'}
+              /* 31 ธ.ค. c13 ภาพ v0020/z21: ปุ่ม ZORT 26×22 ขอบ #adb5bd ไอคอนลูกศรวน (ไอคอน ไม่ใช่ตัวอักษร) ขวาสุด x1375 = ห่างขอบการ์ด 20 (pr-5) · ของเรา ⟳ ตัวอักษร ขอบจาง สูง 24 ห่าง 17 */
+              className={`${เหมือนZORT ? 'w-[26px] h-[22px] text-[13px] border-[#adb5bd] text-[#555] ' : 'mb-2 w-7 h-7 border-gray-300 text-gray-500 '}shrink-0 grid place-items-center rounded border
+                bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed`}>
+              {loading ? '⏳' : เหมือนZORT
+                ? <svg aria-hidden width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M10 6a4 4 0 1 1-1.2-2.85" /><path d="M9.6 1.2v2.4H7.2" strokeLinejoin="round" /></svg>
+                : '⟳'}
             </button>
           </div>
 
@@ -1631,7 +1634,8 @@ export default function CoreSalesPage() {
                     <td className={เหมือนZORT ? TD_NO : `${TD} text-gray-400`}>{offset + i + 1}</td>
                     {/* ⚠️ ทั้งแถวกดแล้วเปิดรายละเอียด ⇒ ช่องติ๊กต้อง stopPropagation
                         ไม่งั้นติ๊กทีเดียวได้ทั้งติ๊กและเด้งเข้าใบ (ผู้ใช้จะงงว่าทำไมจอเปลี่ยน) */}
-                    <td className={TD_CHECK} onClick={(e) => e.stopPropagation()}>
+                    {/* 31 ธ.ค. c13 ภาพ v0020/z21: ช่องติ๊กแถว ZORT บนสุด y354 ของเรา y360 (ตัวหนังสือแถวตรงกัน) ⇒ ลดช่องบน 6 เฉพาะจอนี้ */}
+                    <td className={เหมือนZORT ? `${TD_CHECK} !pt-[2px]` : TD_CHECK} onClick={(e) => e.stopPropagation()}>
                       <RowCheck label={`เลือก ${r.number}`}
                         checked={picked.includes(r.id)}
                         onChange={(v) => setPicked((old) => (v ? [...old, r.id] : old.filter((x) => x !== r.id)))} />
@@ -1799,7 +1803,7 @@ export default function CoreSalesPage() {
                         <span className="inline-flex items-center gap-1.5 text-[#495057]">
                           {typeof r.payCount === 'number' && (
                             <span title={`การชำระเงิน ${r.payCount.toLocaleString('th-TH')} รายการ`} className={r.payCount > 0 || เหมือนZORT ? '' : 'opacity-30'}>{/* ZORT ไอคอนเข้มเสมอ (ภาพ 1 ธ.ค.) — จำนวนอยู่ใน title */}
-                              <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10.5h18" /></svg>
+                              {/* 31 ธ.ค. c13 ภาพ v0020/z21: ไอคอนบัตร ZORT 14×11 แถบดำหนา + ขีดสั้นมุมล่างซ้าย (ของเรา 13×9 เส้นบาง) */}<svg aria-hidden width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="0.65" y="0.65" width="12.7" height="9.7" rx="1.3" /><path d="M0.65 3.4h12.7" strokeWidth="2.2" /><path d="M2.6 7.6h3" /></svg>
                             </span>
                           )}
                           {typeof r.hasLink === 'number' && (
