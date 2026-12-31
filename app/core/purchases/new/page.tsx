@@ -217,7 +217,7 @@ function NewPurchaseOrderInner() {
             <ยังส่งไม่ได้ ป้ายกว้าง={173} ห่างล่าง={20} ช่องกว้าง={315} label="อ้างอิง" />
             <แถวZ ป้ายกว้าง={173} ห่างล่าง={19} ช่องกว้าง={315} label="ประเภทภาษี">{/* 31 ธ.ค. วัด3: select disabled ทั้งกล่องจาง ภาพ ZORT ขอบ/ลูกศรเข้ม ⇒ กรอบและลูกศรแบบปกติ · ตัวหนังสือยังจาง = ค่าตั้งต้นของ ZORT ยังไม่ใช่ค่าที่ส่ง (ห้ามทำเป็นค่าจริง) · กดแล้วบอกเหตุ */}
               <span role="button" tabIndex={0} aria-disabled="true" aria-label="ประเภทภาษี (ยังส่งไม่ได้)" title="ประเภทภาษี: รวมภาษีมูลค่าเพิ่ม 7% คือค่าตั้งต้นของ ZORT — ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ กรอกที่ ZORT" onClick={() => alert('ประเภทภาษี: ระบบยังส่งช่องนี้เข้า ZORT ไม่ได้ — กรอกที่ ZORT')}
-                className="flex items-center justify-between w-full h-[40px] px-3 border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#adb5bd] cursor-pointer">รวมภาษีมูลค่าเพิ่ม 7%<svg aria-hidden width="10" height="7" viewBox="0 0 10 7" fill="none" stroke="#343a40" strokeWidth="2"><path d="M1 1l4 4 4-4" /></svg></span>
+                className="flex items-center justify-between w-full h-[40px] px-3 border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#adb5bd] cursor-pointer">รวมภาษีมูลค่าเพิ่ม 7%<svg aria-hidden width="8" height="5" viewBox="0 0 8 5" fill="none" stroke="#343a40" strokeWidth="1.8"><path d="M.8.8 4 4 7.2.8" /></svg></span>
             </แถวZ>
             {/* หมายเหตุย้ายไปใต้ตารางสินค้า ตำแหน่งเดียวกับ ZORT (5 ธ.ค.) */}
           </div>
@@ -319,7 +319,7 @@ function NewPurchaseOrderInner() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_246px] gap-x-[30px] items-start">
               <span className="sm:text-right pt-0.5 relative -top-[3px]"><b>ค่าส่ง</b> <span className="text-[14px] text-[#868e96]">(ที่ถูกเก็บจากผู้ติดต่อ)</span>{/* ข้อความตามจอ ZORT /Buy/Add (เหมือน /Buy/Edit) */}
-                <span aria-disabled="true" title={`ภาษีมูลค่าเพิ่มของค่าส่ง — ${เหตุช่องใบซื้อ}`} className="flex items-center justify-end gap-1 mt-1 text-[14px] cursor-not-allowed"><input type="checkbox" disabled className="w-[13px] h-[13px]" />ภาษีมูลค่าเพิ่ม</span></span>
+                <span aria-disabled="true" title={`ภาษีมูลค่าเพิ่มของค่าส่ง — ${เหตุช่องใบซื้อ}`} className="flex items-center justify-end gap-1 mt-1 text-[14px] cursor-not-allowed"><span role="checkbox" aria-checked="false" aria-disabled="true" onClick={() => alert(`ภาษีมูลค่าเพิ่มของค่าส่ง — ${เหตุช่องใบซื้อ}`)} className="w-[13px] h-[13px] shrink-0 border border-[#767676] rounded-[2px] bg-white cursor-pointer" />{/* 31 ธ.ค. วัด3 rc21m: ขอบเข้มแบบ ZORT (เดิม disabled จาง) */}ภาษีมูลค่าเพิ่ม</span></span>
               <input disabled aria-label="ค่าส่ง (ยังส่งไม่ได้)" placeholder="0.00" className="h-[40px] border border-[#ced4da] rounded-[4px] bg-white px-3 text-right cursor-not-allowed" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_246px] gap-x-[30px] mt-[18px] leading-[34px]" title="ประเภทภาษีของใบยังส่งเข้า ZORT ไม่ได้ ⇒ จอไม่รู้ยอดก่อนภาษี/ภาษี — ดูเลขจริงที่ ZORT หลังบันทึก">
