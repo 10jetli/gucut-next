@@ -20,7 +20,6 @@ import ErrorBox, { isSkip } from '@/components/ui/ErrorBox'
 import { fmtMoney, fmtNum, ต้นเดือนย้อนหลังแบบZORT, วันนี้วันไทย } from '@/lib/format'
 import { PageHead, BtnGhost, Pill, TableWrap, TH, TD, DETAIL_BTN } from '@/components/zort'
 import ZortKpiCards from '@/components/zort/ZortKpiCards'
-import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
 import { คลาสตัวเลือก } from '@/components/zort/formCtl'
 import ZortCardTitle from '@/components/zort/ZortCardTitle'
 import { CategoryWarehousePieZ } from '@/components/zort/WarehouseDetailZ'
@@ -223,9 +222,12 @@ function Inner() {
           <Link href={`/core/categories/edit?name=${encodeURIComponent(catName)}`} title="แก้หมวดต้องเขียนกลับ ZORT — หน้าแก้ไขเปิดดูได้ แต่บันทึกไม่ได้" className={`${DETAIL_BTN} inline-flex items-center gap-1 font-['Kanit',sans-serif] !pl-[9px]`}>
             <IconEditBox />แก้ไข
           </Link>
-          <span aria-disabled="true" title="ยังทำไม่ได้ — ลบหมวดต้องทำใน ZORT" className={`${DETAIL_BTN_OFF} inline-flex items-center gap-1 !pl-[10px] !pr-[11px]`}>
+          {/* 31 ธ.ค. c21 (ส้ม ภาพ m2140/z92 ตัวปิดเฉพาะข้อมูล): ปุ่ม ลบ ของ ZORT สีปกติ เหมือน แก้ไข ⇒ วาดสีปกติ · กดแล้วบอกตรง ๆ ว่าลบที่นี่ไม่ได้ (ไม่ใช่ปุ่มหลอกเงียบ) */}
+          <button type="button" title="ลบหมวดต้องทำใน ZORT — ระบบเรายังเขียนกลับ ZORT ไม่ได้"
+            onClick={() => window.alert(`ยังลบหมวด "${catName}" จากระบบเราไม่ได้ — ลบหมวดต้องทำใน ZORT (ระบบเรายังเขียนกลับ ZORT ไม่ได้)`)}
+            className={`${DETAIL_BTN} inline-flex items-center gap-1 font-['Kanit',sans-serif] !pl-[10px] !pr-[11px]`}>
             <IconTrash />ลบ
-          </span>
+          </button>
           {!เหมือนZORT && <Link href={`/core/stock?category=${encodeURIComponent(catName)}`} className={`${DETAIL_BTN} font-['Kanit',sans-serif]`}>เปิดในจอสินค้า</Link>}{/* CEO ใบ 1207-041648: โหมด ZORT ย้ายเข้าลิงก์ที่ชื่อหมวด (หัวจอ) แทนปุ่มแยก — ความสามารถยังอยู่ */}
         </div>
       )}
@@ -299,7 +301,7 @@ function Inner() {
           {/* 📈 ยอดขาย — การ์ดกราฟรายเดือนตามผัง ZORT (ตัวเลือก salesoption: ยอดขาย · กำไรจากการขาย) */}
           <div className={เหมือนZORT ? 'bg-white rounded-[6px] mb-4 mt-[31px]' : 'bg-white border border-gray-200 rounded-md mb-4'}>
             <div className={เหมือนZORT ? 'flex flex-wrap items-center gap-3 px-5 pt-[20px] pb-2' : 'flex flex-wrap items-center gap-3 px-4 pt-3 pb-2'}>{/* 7 ธ.ค. ภาพคู่: แถวหัวการ์ดกราฟ ZORT ต่ำกว่า 12 */}
-              {เหมือนZORT ? <div className="mr-auto ml-[4px]"><ZortCardTitle วง28 รูป="▥">ยอดขาย</ZortCardTitle></div> : <p className="text-[14px] font-semibold text-gray-900 mr-auto">ยอดขาย</p>}
+              {เหมือนZORT ? <div className="mr-auto ml-[4px]" title={ที่มายอดรายเดือน}><ZortCardTitle วง28 รูป="▥">ยอดขาย</ZortCardTitle></div> : <p className="text-[14px] font-semibold text-gray-900 mr-auto">ยอดขาย</p>}
               {/* 📏 ZORT ตัวเลือกนี้ Boon 14 สูง 40 กว้าง 130 (DOM 20 ต.ค. 2569) */}
               <select value="sales" onChange={() => { /* มีค่าเดียวที่ทำได้จริง */ }}
                 className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white max-w-full min-w-0", 'w-[130px] max-w-full')}>
@@ -317,7 +319,7 @@ function Inner() {
               /* โหมดเหมือน ZORT: กราฟมีแกนตั้ง + เส้นตาราง + คำอธิบายสี + ชื่อแกน "เดือน" (ZortBarChart)
                  · หมายเหตุที่มาของยอดยังอยู่ใต้กราฟ — ยอดของเราต่างจาก ZORT ได้ ต้องบอก */
               if (เหมือนZORT) return (
-                <div className="px-5 pb-[20px]">
+                <div className="px-5 pb-[46px]">{/* 31 ธ.ค. c21 (วัด3 rc21h): หมายเหตุใต้กราฟพับเข้า ⓘ แล้วการ์ดเตี้ยลง 26 ⇒ ช่องล่าง 20→46 ให้การ์ดสูงเท่า ZORT (กราฟ→ขอบล่าง 38) */}
                   {/* 📏 DOM ZORT /Product/CategoryDetail 20 ต.ค. 2569 (จอ 1280 CSS): กราฟ svg 777×265 เว้นข้างการ์ด ~96 · พื้นที่แท่งสูง ~165
                       (ลูกศร ‹ เลื่อนเดือนของ ZORT ไม่ทำ — ของเรายังไม่มีชุดเดือนก่อนหน้าให้เลื่อน = ปุ่มหลอก) */}
                   {/* 📏 วัดซ้ำ 21 ต.ค. 2569 (การ์ดกราฟทั้งสองฝั่งเริ่ม y370–374 หัว y396 ตรงกัน): ZORT เส้น 150K y494 ของเรา y457 ⇒ เว้นบน 37
@@ -334,7 +336,8 @@ function Inner() {
                   </div>
                   </div>
                   {/* ที่มาของยอด = คำเตือนว่ายอดอาจสูงกว่า ZORT ⇒ ต้องเห็นเสมอ · ZORT ไม่มีบรรทัดนี้ ⇒ โซนชั้นอนุมัติล่วงหน้า (กรอบ = บรรทัด) */}
-                  <p className="text-[11px] text-gray-400 mt-2" data-zone="คำเตือนที่มายอดรายเดือนของเรา (ZORT ไม่มี · ชั้นอนุมัติล่วงหน้า · 7 ธ.ค.)">{ที่มายอดรายเดือน}</p>
+                  {/* 31 ธ.ค. c21 (ส้ม ภาพ m2140/z92): บรรทัดนี้ดันทั้งหน้าลง · ZORT ไม่มี ⇒ พับเข้าปุ่ม ⓘ (zort-note กดแล้วกางครบ) + ข้อความเดียวกันอยู่ใน title ของชื่อการ์ด "ยอดขาย" */}
+                  <p className="zort-note text-[11px] text-gray-400 mt-2" data-zone="คำเตือนที่มายอดรายเดือนของเรา (ZORT ไม่มี · ชั้นอนุมัติล่วงหน้า · 7 ธ.ค.)">{ที่มายอดรายเดือน}</p>
                 </div>
               )
               return (
@@ -357,7 +360,7 @@ function Inner() {
           </div>
 
           {/* 📐 โหมด ZORT (REA ev_1d6f042b · /Product/CategoryDetail 1 ธ.ค.): การ์ดขายดี กับ มูลค่าคงเหลือรายคลัง วางคู่ครึ่งต่อครึ่ง */}
-          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-start [&>*]:min-w-0 lg:[&>*:first-child]:min-h-[488px] mt-[29px] mb-[30px]' : ''}>{/* ภาพ ZORT /Product/CategoryDetail 9 ธ.ค.: การ์ดคู่สูง 489 (5 ธ.ค. 546 — ตามจำนวนแถวขายดี) ห่างการ์ดกราฟ 33 */}
+          <div className={เหมือนZORT ? 'lg:grid lg:grid-cols-2 lg:gap-[30px] lg:items-start [&>*]:min-w-0 mt-[29px] mb-[30px]' : ''}>{/* 31 ธ.ค. c21 (ภาพ m2140/z92 ตัวปิดเฉพาะข้อมูล): การ์ดขายดี ZORT สูงตามเนื้อหา 408 (หัวบรรทัดเดียว + ปุ่มหน้า→ขอบล่าง 26) ⇒ เลิกบังคับสูง 488 · ช่องล่างปุ่มหน้า 2→25 */}{/* ภาพ ZORT /Product/CategoryDetail 9 ธ.ค.: การ์ดคู่สูง 489 (5 ธ.ค. 546 — ตามจำนวนแถวขายดี) ห่างการ์ดกราฟ 33 */}
           {/* 🏆 สินค้าขายดีย้อนหลัง — ผังเดียวกับ ZORT (ชื่อสินค้า · จำนวนที่ขายได้ · ยอดขาย · เรียงจำนวนที่ขายได้) */}
           <div className={เหมือนZORT ? 'bg-white rounded-[6px] mb-4 lg:mb-0' : 'bg-white border border-gray-200 rounded-md mb-4'}>{/* ตรวจ 23:03 P3: จอเล็กมีระยะ */}
             <div className={`flex flex-wrap items-center gap-3 pt-3 pb-2 ${เหมือนZORT ? 'pl-[23px] pr-[20px]' : 'px-4'}`}>{/* ภาพคู่ 9 ธ.ค. 09:10: ไอคอนหัวการ์ด ZORT x33 ของเรา x26 · ช่องเลือกเกินขวา 4 */}
@@ -380,10 +383,9 @@ function Inner() {
                 {/* วัดภาพ ZORT 9 ธ.ค.: ตารางขายดีมีขอบข้าง 20 · คอลัมน์จำนวน 95 ยอดขาย 78 (หัวจำนวนตัดสองบรรทัด) · ยอดขายสีลิงก์ · ท้าย: ปุ่มหน้า 1 ซ้าย + Download Excel ขวา */}
                 <div className={เหมือนZORT ? 'px-[20px] mt-[16px]' : ''}>
                 <TableWrap แถว36>{/* 29 ธ.ค. c2 ภาพ z92: แถวชื่อบรรทัดเดียวสูง 36 (กล่องตารางปกติบังคับ 41) */}
-                  <table className={เหมือนZORT ? 'w-full table-fixed' : 'w-full'}>
-                    {เหมือนZORT && <colgroup><col /><col style={{ width: 50 }} /><col style={{ width: 61 }} /></colgroup>}{/* 31 ธ.ค. c21 (คุณ1 · ภาพ v0928/z92 เทียบ live m1745): ZORT ตัดเลขทศนิยมในช่องจำนวน/ยอดเป็นสองบรรทัดหลังจุด ⇒ คอลัมน์จำนวน 56 → 50 (เนื้อ 34 แคบกว่าเลขทศนิยมสามหลักนิดเดียว · ชื่อกว้างขึ้น 6 ตรง ZORT) ขอบขวาเลขยังที่เดิม + จำนวน/ยอดใช้ break-all แบบ ZORT */}{/* 29 ธ.ค. c2 ภาพ z92: จำนวนชิดขวา x707 ยอดขาย 768 ชื่อยาวถึง 657 ในบรรทัดแรก ⇒ คอลัมน์ 56/61 */}
+                  <table className="w-full">{/* 31 ธ.ค. c21 (ส้ม ภาพ m2140/z92 ตัวปิดเฉพาะข้อมูล): ZORT ตารางนี้กว้างตามเนื้อหา (ไม่ล็อกคอลัมน์) — หัวบรรทัดเดียว ชื่อสินค้ากว้างกว่า ⇒ เลิก table-fixed + ความกว้าง 50/61 + หัวตัดสองบรรทัด */}{/* 31 ธ.ค. c21 (คุณ1 · ภาพ v0928/z92 เทียบ live m1745): ZORT ตัดเลขทศนิยมในช่องจำนวน/ยอดเป็นสองบรรทัดหลังจุด ⇒ คอลัมน์จำนวน 56 → 50 (เนื้อ 34 แคบกว่าเลขทศนิยมสามหลักนิดเดียว · ชื่อกว้างขึ้น 6 ตรง ZORT) ขอบขวาเลขยังที่เดิม + จำนวน/ยอดใช้ break-all แบบ ZORT */}{/* 29 ธ.ค. c2 ภาพ z92: จำนวนชิดขวา x707 ยอดขาย 768 ชื่อยาวถึง 657 ในบรรทัดแรก ⇒ คอลัมน์ 56/61 */}
                     <thead className={เหมือนZORT ? undefined : 'bg-white border-b border-gray-200'}>
-                      <tr><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right ${เหมือนZORT ? '!whitespace-normal' : ''}`}>{เหมือนZORT ? <><span className="inline-block whitespace-nowrap -ml-[38px]">จำนวนที่ขาย</span>ได้</> : 'จำนวนที่ขายได้'}</th><th className={`${TH} text-right ${เหมือนZORT ? '!whitespace-normal' : ''}`}>ยอดขาย</th></tr>{/* 30 ธ.ค. c1 (c3 ตรวจคำ ภาพ zc6/z92): ZORT ตัดหัว "จำนวนที่ขาย/ได้" · "ยอด/ขาย" ทั้งที่คอลัมน์แคบ (ตัวเลขตัดบรรทัด) ⇒ คงกว้าง 56/61 · "จำนวนที่ขาย" ไม่ตัดและล้นซ้ายเข้าช่องว่างของหัวชื่อสินค้า */}
+                      <tr><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right`}>จำนวนที่ขายได้</th><th className={`${TH} text-right`}>ยอดขาย</th></tr>{/* 30 ธ.ค. c1 (c3 ตรวจคำ ภาพ zc6/z92): ZORT ตัดหัว "จำนวนที่ขาย/ได้" · "ยอด/ขาย" ทั้งที่คอลัมน์แคบ (ตัวเลขตัดบรรทัด) ⇒ คงกว้าง 56/61 · "จำนวนที่ขาย" ไม่ตัดและล้นซ้ายเข้าช่องว่างของหัวชื่อสินค้า */}
                     </thead>
                     <tbody>
                       {ขายดี.rows.length === 0 && (
@@ -403,7 +405,7 @@ function Inner() {
                 
                 {/* 📤 Download Excel ใต้ตารางสินค้าขายดีแบบ ZORT (REA อ่าน /Product/CategoryDetail 20 ต.ค. 2569)
                     ยิงคำขอเองครบทุกหน้า (offset ต่อจาก nextOffset) ด้วยหมวด/ช่วง/ร้านเดียวกับตาราง — ไม่ใช่เอาแค่กลุ่มแรกบนจอ */}
-                <div className={เหมือนZORT ? 'px-[20px] pt-[18px] pb-[2px] flex items-center justify-between' : 'px-4 pb-3'}>
+                <div className={เหมือนZORT ? 'px-[20px] pt-[18px] pb-[25px] flex items-center justify-between' : 'px-4 pb-3'}>
                   {เหมือนZORT && <span className="flex gap-[8px]" title={ขายดี.more ? 'แบ่งหน้าจากกลุ่มแรกที่ท่อส่งมา (ท่อยังมีต่อ — Download Excel ดึงครบ)' : undefined}>{Array.from({ length: Math.max(1, Math.ceil(ขายดี.rows.length / 6)) }, (_, i) => (
                     <button key={i} type="button" onClick={() => setหน้าขายดี(i)} className={`inline-grid place-items-center w-[25px] h-[25px] rounded-[3px] border border-[#adb5bd] text-[12px] text-[#3e3e3e] ${i === หน้าขายดี ? 'bg-[#e9ecef]' : 'bg-white'}`}>{i + 1}</button>
                   ))}</span>}

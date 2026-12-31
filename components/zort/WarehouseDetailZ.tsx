@@ -325,7 +325,8 @@ export function CategoryWarehousePieZ({ category }: { category: string }) {
   const รวม = รู้.reduce((a, r) => a + (r.value as number), 0)
   return (
     <div className="bg-white rounded-[6px] px-5 pt-4 pb-5 min-h-[369px]">{/* z92 29 ธ.ค.: การ์ดนี้สูง 369 ไม่ยืดตามการ์ดขายดี */}
-      <span className="block pl-[4px]"><ZortCardTitle วง28 รูป="🛒">มูลค่าสินค้าคงเหลือ รายคลัง</ZortCardTitle></span>{/* ภาพ ZORT 9 ธ.ค.: การ์ดนี้ใช้ไอคอนรถเข็น */}
+      {/* 31 ธ.ค. c21 (ส้ม ภาพ m2140/z92): คำเตือน "ไม่รู้มูลค่าของคลัง …" ZORT ไม่มี ⇒ พับเข้าปุ่ม ⓘ (zort-note) · ข้อความเดียวกันอยู่ใน title ของชื่อการ์ด เห็นได้เสมอเมื่อชี้ */}
+      <span className="block pl-[4px]" title={ไม่รู้.length ? `⚠️ ไม่รู้มูลค่าของคลัง ${ไม่รู้.map((r) => r.name).join(' · ')} (ไม่อยู่ในวง · ไม่ใช่ 0)` : undefined}><ZortCardTitle วง28 รูป="🛒">มูลค่าสินค้าคงเหลือ รายคลัง</ZortCardTitle></span>{/* ภาพ ZORT 9 ธ.ค.: การ์ดนี้ใช้ไอคอนรถเข็น */}
       {เหตุ ? <p className="mt-[100px] text-center text-[12.5px] text-amber-800">⚠️ ยังวาดวงกลมไม่ได้ — {เหตุ} · ไม่ใช่ว่ามูลค่าเป็นศูนย์</p>
         : !ผล ? <p className="mt-6 text-[12.5px] text-gray-400">กำลังโหลด…</p>
         : รู้.length === 0 ? (ไม่รู้.length
@@ -348,7 +349,7 @@ export function CategoryWarehousePieZ({ category }: { category: string }) {
               </g>
             </svg>
             <div className="ml-[115px] mt-[5px] space-y-[45px] empty:hidden">
-              {ไม่รู้.length > 0 && <p className="text-[11.5px] text-amber-800">⚠️ ไม่รู้มูลค่าของคลัง {ไม่รู้.map((r) => r.name).join(' · ')} (ไม่อยู่ในวง · ไม่ใช่ 0)</p>}
+              {ไม่รู้.length > 0 && <p className="zort-note text-[11.5px] text-amber-800">⚠️ ไม่รู้มูลค่าของคลัง {ไม่รู้.map((r) => r.name).join(' · ')} (ไม่อยู่ในวง · ไม่ใช่ 0)</p>}
               {ศูนย์.length > 0 && <p className="text-[11.5px] text-gray-600">มูลค่าเป็น 0 ที่ {ศูนย์.map((r) => r.name).join(' · ')} (ไม่อยู่ในวง)</p>}
               {ติดลบ.length > 0 && <p className="text-[11.5px] text-amber-800">⚠️ มูลค่าติดลบ (ไม่อยู่ในวง): {ติดลบ.map((r) => `${r.name} ${fmtMoney(r.value as number)}`).join(' · ')}</p>}
             </div>
@@ -359,7 +360,7 @@ export function CategoryWarehousePieZ({ category }: { category: string }) {
             <div className="font-['Arial',sans-serif] text-[12px] leading-[20px] text-[#3e3e3e]">
               {รู้.map((r, i) => <p key={r.code} title={`${r.name}: ${fmtMoney(r.value as number)} บาท (${((r.value as number) / รวม * 100).toFixed(1)}%)`}><span className="inline-block w-3 h-3 rounded-full align-middle mr-1.5" style={{ background: สีวงที่(i) }} />{r.name}</p>)}
             </div>
-            {ไม่รู้.length > 0 && <p className="basis-full text-[11.5px] text-amber-800">⚠️ ไม่รู้มูลค่าของคลัง {ไม่รู้.map((r) => r.name).join(' · ')} (ไม่อยู่ในวง · ไม่ใช่ 0)</p>}
+            {ไม่รู้.length > 0 && <p className="zort-note basis-full text-[11.5px] text-amber-800">⚠️ ไม่รู้มูลค่าของคลัง {ไม่รู้.map((r) => r.name).join(' · ')} (ไม่อยู่ในวง · ไม่ใช่ 0)</p>}
             {ศูนย์.length > 0 && <p className="basis-full text-[11.5px] text-gray-600">มูลค่าเป็น 0 ที่ {ศูนย์.map((r) => r.name).join(' · ')} (ไม่อยู่ในวง) {/* ตรวจ 23:28 P3 */}</p>}
             {ติดลบ.length > 0 && <p className="basis-full text-[11.5px] text-amber-800">⚠️ มูลค่าติดลบ (ไม่อยู่ในวง): {ติดลบ.map((r) => `${r.name} ${fmtMoney(r.value as number)}`).join(' · ')}</p>}
           </div>
