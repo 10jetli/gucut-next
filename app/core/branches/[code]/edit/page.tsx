@@ -36,7 +36,8 @@ export default function EditWarehouse() {
     }).catch((e) => { if (!dead) { setผิด(String(e instanceof Error ? e.message : e)); setW(null) } })
     return () => { dead = true }
   }, [code])
-  const ประเภท = w?.isPos === false ? 'ทั่วไป' : '—'
+  /* 31 ธ.ค. c8 ตรวจหน้าผ่าน (แถว 112): เดิม isPos=false ⇒ "ทั่วไป" = เดาค่า · ZORT GetWarehouses ไม่ส่งประเภทคลัง ⇒ "—" (ชุดเดียวกับหน้ารายการคลัง c10 31 ธ.ค.) */
+  const ประเภท = '—'
   return (
     <div className="pt-[22px] pl-[24px] pb-[59px]" title={เหตุ}>
       <Link href={`/core/branches/${encodeURIComponent(code)}`} className="inline-flex items-center gap-1 text-[14px] text-[#4165ed] hover:underline">‹ กลับ</Link>
@@ -51,7 +52,7 @@ export default function EditWarehouse() {
       <div className="mt-[29px] bg-white rounded-[6px] pl-[5px] pr-6 pt-[35px] pb-[24px] flex flex-wrap gap-x-[156px]">{/* 30 ธ.ค. c8 แถว 112 (z2812b/z112): คอลัมน์รูปโลโก้ ZORT หัว x1081 กรอบ x1049 เราเดิม x1092/x1060 ⇒ ช่องห่าง 167→156 */}{/* DOM ZORT 6 ธ.ค.: การ์ด y164 · ป้าย x235 16px · ช่อง x418 กว้าง 475 · แถวห่าง 60 · โลโก้ x1060 */}
         <div className="w-[658px] max-w-full">
           <แถว ป้าย="ประเภท">
-            <select disabled title={w?.isPos ? 'คลังนี้เป็นจุดขาย — ยังไม่ได้ดูว่า ZORT เรียกประเภทนี้ว่าอะไร จึงไม่เดา' : เหตุ} className={`${ช่อง} w-full appearance-auto`}><option>{w === undefined ? 'กำลังโหลด…' : ประเภท}</option></select>
+            <select disabled title={w ? 'ZORT ไม่ส่งประเภทคลังมาให้ (ไม่รู้ ไม่ใช่ว่าไม่มี) · ' + เหตุ : เหตุ} className={`${ช่อง} w-full appearance-auto`}><option>{w === undefined ? 'กำลังโหลด…' : ประเภท}</option></select>
           </แถว>
           <แถว ป้าย="รหัสคลัง/สาขา"><input disabled readOnly value={w?.code ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></แถว>
           <แถว ป้าย="ชื่อคลัง/สาขา"><input disabled readOnly value={w?.name ?? ''} title={เหตุ} className={`${ช่อง} w-full`} /></แถว>
