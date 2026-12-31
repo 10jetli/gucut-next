@@ -63,7 +63,11 @@ export default function ZortApiSettings() {
   return (
     <div className="pt-[22px] pl-[24px] pr-[39px] pb-[55px]">{/* 29 ธ.ค. t5: ภาพ z2812c/z84 ขอบขวาการ์ด x1395 (ของเดิม 1410) */}{/* ระยะหัวจอเดียวกับหน้า PEAK (/Integration/EditAccounting) ซึ่งวัดผ่านแล้ว */}
       <Link href="/settings/connections" className="relative top-[3px] inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>กลับ</Link>{/* 28 ธ.ค. t5: ลูกศรเส้น + Kanit แบบหน้า 85 (ภาพ z21m_editapi x230-268) */}
-      <h1 className="mt-[2px] -mb-[1px] text-[30px] leading-[44px] font-medium text-[#3e3e3e]">ตั้งค่า ZORT API</h1>
+      <div className="flex flex-wrap items-center gap-x-4 mt-[2px] -mb-[1px]">
+        <h1 className="text-[30px] leading-[44px] font-medium text-[#3e3e3e]">ตั้งค่า ZORT API</h1>
+        {/* 31 ธ.ค. คุณ1-ZORT อนุมัติ (audit-c5 ข้อ 3): ป้ายสั้นเห็นเสมอแบบหน้า 85 · ข้อความเต็มใน title และหมายเหตุ ⓘ ท้ายหน้า */}
+        <p className="text-[12px] text-amber-800" title={`${เหตุ} · ช่องที่ขึ้น — = ไม่รู้ค่าที่ตั้งไว้ (ไม่ใช่ว่าไม่ได้ตั้ง)`}>⚠️ ค่าอยู่ที่ ZORT</p>
+      </div>
       <div className="mt-[23px] bg-white rounded-[6px]">
         <div className="flex gap-[4px] border-b border-[#e9ecef] h-[46px] items-end font-[Kanit,sans-serif] text-[16px]">
           {แท็บ.map((t) => (
@@ -85,7 +89,7 @@ export default function ZortApiSettings() {
             </div>
             <div className="relative mt-[26px] h-[20px] flex items-center justify-end">
               {/* 29 ธ.ค. t5: ภาพ ZORT ใหม่ z2812c/z84 ไม่มีจุดสามจุดแล้ว (ภาพเก่า z21m มี) ⇒ เอาออก */}
-              <span className="relative -top-[3px] text-[16px] text-[#337ab7] underline cursor-not-allowed" title={เหตุ}>API Log</span>
+              <span role="link" aria-disabled="true" className="relative -top-[3px] text-[16px] text-[#337ab7] underline cursor-not-allowed" title={เหตุ}>API Log</span>
             </div>
             <div className="mt-[19px] border-t border-[#e9ecef]" />
             <หัวในการ์ด className="mt-[16px]">คลัง/สาขา</หัวในการ์ด>
