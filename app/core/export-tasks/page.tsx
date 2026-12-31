@@ -10,7 +10,7 @@ const เหตุ = 'ZORT ไม่เปิดรายการงาน (Tas
 //   แบ่งหน้า ห่างการ์ด 20 · กล่อง 25×27 ขอบ #adb5bd พื้นหน้าที่เลือก #dee2e6
 export default function ExportTasks() {
   return (
-    <div className="pt-[22px] pl-[24px] pr-[39px] pb-10">{/* ขวา 39 ⇒ การ์ดจบ x1395 ตามภาพ ZORT z115 (28 ธ.ค.) */}
+    <div className="pt-[22px] pl-[24px] pr-[39px] pb-[52px]">{/* ขวา 39 ⇒ การ์ดจบ x1395 ตามภาพ ZORT z115 (28 ธ.ค.) · ล่าง 52 (c19 31 ธ.ค.): ภาพ dep0720/z115 ขอบล่างแบ่งหน้า→บรรทัดแรกท้ายหน้า 89px ของเรา 77 ⇒ +12 */}
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[2px]" title={เหตุ}>การจัดการ Task</h1>
         {/* ZORT ไม่มีข้อความข้างหัว (ภาพ vae) ⇒ เหตุที่ตารางว่างย้ายไปเป็น title ของหัว · แถวว่างในตารางยังบอก "ดูรายการ Task ที่ ZORT" ให้เห็นเสมอ (ซ่อน ไม่ใช่ลบ) */}
