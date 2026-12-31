@@ -42,6 +42,7 @@ export default function SuspendButton({ id, name, active }: { id?: string; name:
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 grid place-items-center bg-black/40 text-left">
           <div className="w-[420px] max-w-[92vw] rounded-md bg-white p-5 shadow-lg font-['Kanit','Boon',sans-serif] text-[#3e3e3e]">
             <h2 className="text-[18px] font-medium mb-2">{active ? `ระงับการใช้งานของ “${name}”?` : `เปิดใช้งาน “${name}” อีกครั้ง?`}</h2>
+            <p className="text-[14px] mb-2">ผู้ใช้: <b>{name}</b> (เพิ่มจากหน้าเว็บ)</p>
             <p className="text-[14px] mb-1">{active
               ? 'ล็อกอินครั้งใหม่จะถูกปฏิเสธทันที · เครื่องที่ยังค้างล็อกอินอยู่จะหลุดเมื่อโทเคนหมดอายุ (ไม่เกิน 8 ชั่วโมง) · เปิดกลับได้ทีหลัง'
               : 'คนนี้จะล็อกอินด้วยรหัสเดิมได้ทันที'}</p>

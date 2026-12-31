@@ -2,7 +2,7 @@
 //
 // GET    → รายชื่อ (ไม่มี salt/hash และไม่มีเงาของรหัสเลย) + บอกว่าที่เก็บอ่านได้ไหม
 // POST   { name, password, role? } → เพิ่ม · role = 'staff' (ค่าเริ่มต้น) | 'account'
-// PATCH  { id, active }          → ปิด/เปิดการใช้งาน
+// PATCH  { id, active }          → ปิด/เปิดการใช้งาน (เฉพาะผู้ใช้จากเว็บ · admin/env ห้าม)
 // DELETE ?id=…                   → ลบบันทึกทิ้ง (มีไว้เก็บบัญชีทดสอบ — คนจริงให้ "ปิด" พอ)
 //
 // 🔴 **ด่านแอดมินตรวจสองชั้นโดยตั้งใจ**
@@ -64,6 +64,12 @@ export async function PATCH(req: NextRequest) {
   const id = String(body?.id ?? '')
   if (!id || typeof body?.active !== 'boolean') {
     return NextResponse.json({ error: 'ต้องส่ง id และ active (true/false)' }, { status: 400 })
+  }
+  /* 🔐 31 ธ.ค. c20 (คุณ1): ห้ามระงับเจ้าของร้าน/ตัวเอง — เจ้าของร้าน (admin) มีคนเดียวคือ SITE_PASSWORD ใน env
+     ไม่ได้อยู่ในที่เก็บนี้ และคนเรียกเส้นนี้ได้ต้องเป็น admin เท่านั้น (isAdmin ข้างบน) ⇒ ผู้ใช้จากเว็บระงับตัวเองไม่ได้ (403)
+     กันซ้ำอีกชั้น: กุญแจแถวของหน้าเว็บ (admin · env-<n>) ห้ามส่งเข้ามา — ผู้ใช้ env ระงับที่ Netlify เท่านั้น */
+  if (id === 'admin' || /^env-/.test(id)) {
+    return NextResponse.json({ error: 'ระงับเจ้าของร้าน/ผู้ใช้จาก env จากหน้านี้ไม่ได้' }, { status: 400 })
   }
   try {
     const ok = await setStaffUserActive(id, body.active)
