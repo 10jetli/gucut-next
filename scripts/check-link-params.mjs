@@ -51,6 +51,22 @@ function pageFileOf(route) {
   return null
 }
 
+/** ปลายทาง "อ่านคีย์นี้จริง" ไหม — สามรูป
+ *  ① `.get('คีย์')` (useSearchParams · URLSearchParams)
+ *  ② เพจเซิร์ฟเวอร์อ่านจาก prop `searchParams`: `searchParams.k` · `searchParams?.k` · `searchParams?.['k']`
+ *  ③ แตกค่า: `const { k } = searchParams` · `= await searchParams` · `{ searchParams: { k } }`
+ *  🔴 31 ธ.ค. c8 (คุณ1 สั่ง): เดิมรู้จักแค่ ① ⇒ /core/settings-users/detail?k= แดงทั้งที่อ่านจริง (รูป ②) */
+function อ่านคีย์(src, key) {
+  const q = `['"\`]${key}['"\`]`
+  if (new RegExp(`get\\(\\s*${q}\\s*\\)`).test(src)) return true
+  if (new RegExp(`searchParams\\??\\.\\s*${key}\\b`).test(src)) return true
+  if (new RegExp(`searchParams\\??\\.?\\[\\s*${q}\\s*\\]`).test(src)) return true
+  const คำ = new RegExp(`(^|[\\s,{])${key}\\s*[,}:=]`)
+  for (const m of src.matchAll(/\{([^{}]*)\}\s*=\s*(?:await\s+)?(?:props\.)?searchParams\b/g)) if (คำ.test(m[1])) return true
+  for (const m of src.matchAll(/searchParams\s*:\s*\{([^{}]*)\}/g)) if (คำ.test(m[1])) return true
+  return false
+}
+
 const พบ = []
 let ตรวจไป = 0
 /* 🔒 ไม่มีไฟล์ให้ตรวจ = ไม่ผ่าน (ดู scripts/lib/ต้องมีของให้ตรวจ.mjs) */
@@ -65,7 +81,8 @@ for (const file of ไฟล์ที่ตรวจ) {
      📏 วัดก่อนขยาย: มีของจริงหลุดตะแกรง **2 จุด** (`/core/purchases/new?quick=`)
         และทั้งสองจุด **ปลายทางอ่านจริง** ⇒ ขยายแล้ว **เสียงรบกวนเพิ่ม 0**
      🔑 ไม่มีบั๊กสดวันนี้ แต่รูปที่มองไม่เห็นคือรูปที่จะหลุดวันหน้า — และจะหลุดเงียบ */
-  for (const m of src.matchAll(/href=\{?\s*['"`]?(\/[a-zA-Z0-9\-/_.$\[\]{}]+)\?([a-zA-Z_][\w]*)=/g)) {
+  /* 31 ธ.ค. c8 (คุณ1 สั่ง): นับ router.push / router.replace ที่เป็นสตริง/เทมเพลตด้วย — เมนู ⋮ ใช้รูปนี้ (เช่น แพ็คสินค้า ในรายการขาย) */
+  for (const m of src.matchAll(/(?:href=\{?\s*['"`]?|router\.(?:push|replace)\(\s*['"`])(\/[a-zA-Z0-9\-/_.$\[\]{}]+)\?([a-zA-Z_][\w]*)=/g)) {
     let [, route, key] = m
     if (route.includes('${') || route.includes('[')) {
       /* เส้นทางที่ประกอบจากตัวแปร — ตัดส่วนที่เป็นตัวแปรออกแล้วหาเพจจากส่วนคงที่ */
@@ -75,7 +92,7 @@ for (const file of ไฟล์ที่ตรวจ) {
     if (!target) continue                       // ไม่ใช่เพจในโปรเจกต์นี้ (แคตตาล็อก static ฯลฯ)
     ตรวจไป++
     const เป้า = ตัดคอมเมนต์(readFileSync(target, 'utf8'))
-    const อ่าน = new RegExp(`get\\(\\s*['"\`]${key}['"\`]\\s*\\)`).test(เป้า)
+    const อ่าน = อ่านคีย์(เป้า, key)
     const คีย์ยกเว้น = `${route.replace(/^\//, '')}?${key}`
     if (!อ่าน && !ยกเว้น[คีย์ยกเว้น]) {
       พบ.push(`${rel} → ${route}?${key}=  (ปลายทาง ${target.slice(ROOT.length)} ไม่ได้อ่าน '${key}')`)
@@ -88,7 +105,7 @@ if (พบ.length) {
   const uniq = Array.from(new Set(พบ))
   console.error('\n🔴 ลิงก์ส่งค่าไป แต่จอปลายทางไม่ได้อ่านค่านั้น ⇒ กดแล้วไม่ถึงของที่สัญญาไว้')
   for (const x of uniq) console.error('   ' + x)
-  console.error('\n   วิธีแก้: ให้จอปลายทางอ่านค่าจาก URL (sp.get(…) หรือ URLSearchParams(window.location.search))')
+  console.error('\n   วิธีแก้: ให้จอปลายทางอ่านค่าจาก URL (sp.get(…) · URLSearchParams(window.location.search) · หรือ prop searchParams ของเพจเซิร์ฟเวอร์)')
   console.error('   ถ้าลิงก์นั้นตั้งใจไม่ให้ปลายทางอ่าน ให้ใส่เหตุผลใน `ยกเว้น` ของ scripts/check-link-params.mjs')
   process.exit(1)
 }
