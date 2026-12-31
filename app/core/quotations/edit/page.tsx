@@ -8,6 +8,7 @@
 // ค่า: /api/web/core?quotation= (ชุดเดียวกับหน้ารายละเอียด) — ช่องที่ท่อไม่ส่ง = ว่าง/“—” ไม่เดา
 // 🔴 ใบเสนอราคาเป็นของ ZORT — แก้ต้องเขียนกลับ ZORT (EditQuotation ตอบ Invalid ID ทุกแบบ · ดูหัวไฟล์ /new) ⇒ ทุกช่องปิด + เตือนเห็นเสมอ
 import ไอคอนZ from '@/components/zort/ZortIcon'
+import { ลายในวง } from '@/components/zort/ZortCardTitle'
 import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import { วันที่ZORT } from '@/lib/zort-date'
 import Link from 'next/link'
@@ -49,7 +50,7 @@ function หัว({ รูป, children, ขวา }: { รูป: string; chil
   return (
     <div className="flex items-center justify-between -mt-[7px] mb-[20px]">
       <p className="flex items-center gap-[10px] text-[20px] font-semibold text-[#3e3e3e]">
-        <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center"><ไอคอนZ k={รูป} size={15} color="#4165ed" /></span>{children}{/* 9 ธ.ค.: เดิมพิมพ์อีโมจิดิบ (ขึ้นสีเข้มทึบ) ⇒ ไอคอนเส้นแบบ ZORT */}
+        <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center"><ลายในวง><ไอคอนZ k={รูป} size={15} color="#4165ed" /></ลายในวง></span>{children}{/* 9 ธ.ค.: เดิมพิมพ์อีโมจิดิบ (ขึ้นสีเข้มทึบ) ⇒ ไอคอนเส้นแบบ ZORT */}
       </p>{ขวา}
     </div>
   )
@@ -107,11 +108,12 @@ function เนื้อ() {
         <div>
           <หัว รูป="👤">ลูกค้า</หัว>
           <แถว กว้างป้าย={172} ป้าย={<span className="relative top-[8px]">ประเภทผู้เสียภาษี</span>} สูง={56}>{/* ภาพ ZORT 19 ธ.ค.: ป้ายแถววิทยุอยู่บรรทัดเดียวกับวิทยุ (ลง 8) */}
-            <span className="flex flex-wrap gap-x-[17px] pt-[9px] text-[15px] leading-[23px] text-[#3e3e3e]" title="ท่อไม่ส่งประเภทผู้เสียภาษี — ไม่เลือกให้ (ไม่เดา)">
-              {['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'].map((t) => <label key={t} className="inline-flex items-center gap-1 cursor-not-allowed"><input type="radio" disabled className="w-[13px] h-[13px]" />{t}</label>)}
+            <span className="flex flex-wrap gap-x-[17px] pt-[9px] text-[15px] leading-[23px] text-[#3e3e3e]" title="ZORT API ไม่มีช่องประเภทผู้เสียภาษีของใบ (ดู fields ของท่อ 31 ธ.ค.) — ไม่เลือกให้ (ไม่เดา) · จอนี้ดูอย่างเดียว">
+              {/* 31 ธ.ค. c10 s2340/z99: วิทยุสีปกติแบบ ZORT (เดิม disabled เทา) · ยังไม่ติ๊กเพราะไม่มีข้อมูล ห้ามเดา */}
+              {['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'].map((t) => <label key={t} className="inline-flex items-center gap-1"><input type="radio" readOnly checked={false} tabIndex={-1} onClick={(e) => e.preventDefault()} className="w-[13px] h-[13px]" />{t}</label>)}
             </span>
           </แถว>
-          <แถว กว้างป้าย={172} ป้าย="ชื่อลูกค้า" สูง={61}><span className="flex gap-[6px]"><input disabled readOnly value={s(d?.customer)} title={เหตุ} className={`${ช่อง} w-[268px]`} /><span aria-hidden title="ค้นจากรายชื่อผู้ติดต่อ — จอนี้ดูอย่างเดียว" className="w-[41px] h-[40px] shrink-0 border border-[#ced4da] rounded-[4px] bg-[#e9ecef] grid place-items-center text-[14px] text-[#868e96]">⌕</span></span></แถว>{/* ภาพ ZORT: ช่องชื่อ 268 + ปุ่มผู้ติดต่อ 41 */}
+          <แถว กว้างป้าย={172} ป้าย="ชื่อลูกค้า" สูง={61}><span className="flex gap-[6px]"><input disabled readOnly value={s(d?.customer)} title={เหตุ} className={`${ช่อง} w-[268px]`} /><span aria-hidden title="ค้นจากรายชื่อผู้ติดต่อ — จอนี้ดูอย่างเดียว" className="w-[41px] h-[40px] shrink-0 border border-[#adb5bd] rounded-[4px] bg-white grid place-items-center text-[#868e96]"><ไอคอนZ k="👤" size={14} color="#868e96" /></span>{/* 31 ธ.ค. c10 s2340/z99: ZORT ปุ่มกรอบขาว (เดิมพื้นเทา) */}</span></แถว>{/* ภาพ ZORT: ช่องชื่อ 268 + ปุ่มผู้ติดต่อ 41 */}
           <แถว กว้างป้าย={172} ป้าย="รหัสลูกค้า"><input disabled readOnly value="" title="ท่อไม่ส่งรหัสลูกค้าของใบ" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
           <แถว กว้างป้าย={172} ป้าย="เบอร์โทรศัพท์ลูกค้า"><input disabled readOnly value={s(d?.customerPhone)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
           <แถว กว้างป้าย={172} ป้าย="เบอร์มือถือลูกค้า"><input disabled readOnly value="" title="ท่อไม่ส่งเบอร์มือถือแยก" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
@@ -156,13 +158,13 @@ function เนื้อ() {
             ขวา: ส่วนลด/ค่าส่ง ห่าง 60 (ช่อง x1116 กว้าง 259 สูง 40) · ก่อนภาษี/ภาษี ห่าง 34 · แถบ มูลค่ารวมสุทธิ */}
         <div className="mt-[34px] border-t border-[#e9ecef] pt-[20px] grid xl:grid-cols-[578px_1fr] gap-y-4 text-[16px] text-[#3e3e3e]">
           <div>
-            <div className="flex items-start h-[60px]"><span className="w-[144px] shrink-0 font-medium leading-[23px]">ช่องทางจัดส่ง</span><span role="textbox" aria-readonly="true" aria-label="ช่องทางจัดส่ง" title="ท่อไม่ส่งช่องทางจัดส่งของใบ" className={`${ช่อง} !h-[34px] w-full max-w-[403px] flex items-center justify-between`}>—<span aria-hidden className="text-[9px] text-[#3e3e3e]">▼</span></span></div>
+            <div className="flex items-start h-[60px]"><span className="w-[144px] shrink-0 font-medium leading-[23px]">ช่องทางจัดส่ง</span><span role="textbox" aria-readonly="true" aria-label="ช่องทางจัดส่ง" title={d?.saleschannel === '' ? 'ใบนี้ไม่ได้เลือกช่องทางจัดส่ง (ท่อส่ง saleschannel ว่าง)' : typeof d?.saleschannel === 'string' ? เหตุ : 'ท่อไม่ส่งช่องทางจัดส่งของใบ'} className={`${ช่อง} !h-[34px] w-full max-w-[403px] flex items-center justify-between`}>{/* 31 ธ.ค. c10 s2340/z99 */}{d?.saleschannel === '' ? 'ไม่ระบุ' : typeof d?.saleschannel === 'string' ? d.saleschannel : '—'}<span aria-hidden className="text-[9px] text-[#3e3e3e]">▼</span></span></div>
             <div className="flex items-start"><span className="w-[144px] shrink-0 font-medium leading-[23px]">หมายเหตุ</span><textarea disabled readOnly value="" title="ท่อไม่ส่งหมายเหตุของใบ" className="w-full max-w-[403px] h-[130px] border border-[#adb5bd] rounded-[4px] bg-white px-3 py-2 text-[13px] cursor-not-allowed" /></div>
           </div>
           <div>
             <div className="flex items-start justify-end gap-[30px] h-[60px]"><span className="font-semibold leading-[23px]">ส่วนลด</span><input disabled readOnly value={เงิน(d?.discountAmount)} title={เหตุ} className={`${ช่อง} w-[259px] text-right`} /></div>
             <div className="flex items-start justify-end gap-[30px] h-[48px]">
-              <span className="text-right leading-[23px]"><b>ค่าส่ง</b> <span className="text-[14px] text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span><br /><label className="inline-flex items-center gap-1 text-[14px] cursor-not-allowed"><input type="checkbox" disabled className="w-[12px] h-[12px]" />ภาษีมูลค่าเพิ่ม <span className="text-[#868e96]" title="ท่อไม่ส่งว่าค่าส่งคิด VAT ไหม — ช่องไม่ติ๊กไม่ได้แปลว่าไม่มี">(ไม่รู้)</span></label></span>
+              <span className="text-right leading-[23px]"><b>ค่าส่ง</b> <span className="text-[14px] text-[#868e96]">(ที่เรียกเก็บจากลูกค้า)</span><br /><label className="inline-flex items-center gap-1 text-[14px]"><input type="checkbox" readOnly checked={false} tabIndex={-1} onClick={(e) => e.preventDefault()} className="w-[12px] h-[12px]" />ภาษีมูลค่าเพิ่ม <span className="text-[#868e96] text-[11px] cursor-help" title="ไม่รู้ — ท่อไม่ส่งว่าค่าส่งคิด VAT ไหม · ช่องไม่ติ๊กไม่ได้แปลว่าไม่มี">ⓘ</span>{/* 31 ธ.ค. c10 s2340/z99: ส้มให้ย้าย (ไม่รู้) เข้า ⓘ */}</label></span>
               <input disabled readOnly value={เงิน(d?.shippingAmount)} title={เหตุ} className={`${ช่อง} w-[259px] text-right`} />
             </div>
             <div className="flex justify-end gap-[30px] h-[34px] items-center"><span>มูลค่ารวมก่อนภาษี</span><span className="w-[259px] text-right pr-0" title="คิดจาก มูลค่ารวมสุทธิ − ภาษี">{เงิน(ก่อนภาษี)}</span></div>
