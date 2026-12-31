@@ -311,7 +311,7 @@ function เนื้อ() {
     )
   }
   return (
-    <div className="pt-[22px] pl-[24px] pr-[39px] pb-[29px]" title={เหตุ}>
+    <div className="pt-[22px] pl-[24px] pr-[39px] pb-[24px]" title={เหตุ}>{/* 31 ธ.ค. c7 แถว 80 (ตาส้ม s2200/z80): แถบว่าง→Copyright ZORT 59 เรา 64 ⇒ ท้าย 29→24 */}
       <Link href="/settings/connections" className="relative top-[3px] inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] leading-[20px] text-[#337ab7] hover:underline"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className="mr-[3px]"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>การเชื่อมต่อ</Link>
       <div className="flex flex-wrap items-center gap-x-4 mt-[4px]">
         {ชื่อ === 'TikTok Shop'
@@ -355,9 +355,9 @@ function เนื้อ() {
             ? <Link href={`/settings/connections/detail?group=${encodeURIComponent(กลุ่ม)}&name=${encodeURIComponent(ชื่อ)}&edit=1`} className="mr-[13px] inline-flex items-center gap-[3px] font-['Kanit',sans-serif] text-[14px] text-[#868e96] hover:underline">{ไอคอนดินสอ}แก้ไข</Link>
             : <span aria-disabled="true" title="แก้การตั้งค่าต้องทำที่ ZORT" className="mr-[13px] inline-flex items-center gap-[3px] text-[14px] text-[#868e96] cursor-not-allowed">{ไอคอนดินสอ}แก้ไข</span>}
       </div>
-      <div className="mt-[33px] bg-white rounded-[6px] px-[20px] pt-[38px] pb-[26px] min-h-[556px]">{/* 30 ธ.ค. c12 id_z: วงกลมหัว ZORT y913 เรา 915 ⇒ pt38 */}
+      <div className="mt-[33px] bg-white rounded-[6px] px-[20px] pt-[38px] pb-[22px] min-h-[523px]">{/* 31 ธ.ค. c7 แถว 80 (s2200/z80): การ์ด ZORT 875–1398 สูง 523 ใต้กล่องรายการขายเหลือ 20 (เดิมเรา 556 · ใต้กล่อง 50) */}{/* 30 ธ.ค. c12 id_z: วงกลมหัว ZORT y913 เรา 915 ⇒ pt38 */}
         {['รายการสินค้าอัตโนมัติ', 'รายการขายอัตโนมัติ'].map((t, i) => (
-          <div key={t} className={i === 0 ? 'min-h-[168px]' : ''}>{/* 31 ธ.ค. c12 v2015/z80: หัวกลุ่มสอง ZORT ต่ำกว่าเรา 4 (164 → 168) */}
+          <div key={t} className={i === 0 ? 'min-h-[163px]' : ''}>{/* 31 ธ.ค. c7 s2200/z80: หัวกลุ่มสอง ZORT y1081 เรา 1086 ⇒ 168→163 */}{/* 31 ธ.ค. c12 v2015/z80: หัวกลุ่มสอง ZORT ต่ำกว่าเรา 4 (164 → 168) */}
             <หัว รูป="▤" ภาพ={i === 0 ? ไอคอนร้าน : ไอคอนคลิปบอร์ด} ช่อง={17}>{t}</หัว>
             <p className="mt-[10px] pl-[40px] text-[14px] text-[#868e96]" title={เหตุ}>—</p>
           </div>
