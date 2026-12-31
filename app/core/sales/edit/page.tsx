@@ -99,6 +99,7 @@ function เนื้อ() {
   const ค = (v?: string | null) => (ct === undefined ? 'กำลังโหลด…' : v == null ? '—' : String(v) === '' ? (เหมือนZORT ? '' : '(ZORT ไม่มีค่า)') : String(v))  /* โหมด ZORT: ZORT ส่ง "" ⇒ ช่องว่างแบบจอ ZORT (แนวคำตัดสิน 1219-1940) · ไม่รู้ยังเป็น — */
   /** tooltip ตามสถานะจริง — ไม่บอกว่า ZORT ไม่ส่ง ระหว่างที่ยังโหลด/อ่านไม่ได้ */
   const เหตุสถานะ = (ไม่ส่ง: string) => (ct === undefined ? 'กำลังโหลดข้อมูลจาก ZORT…' : ct === null ? `${ctErr} — ไม่ใช่ว่าว่าง` : ไม่ส่ง)
+  const เหตุภาษีดิบ = 'เลขประเภทภาษีดิบจาก ZORT — ยังไม่ยืนยันความหมายกับจอ ZORT (ยังไม่ได้เทียบว่าเลขไหน = รวม/แยก/ไม่มี)'
   const เหตุค = ctErr ? `${ctErr} — ไม่ใช่ว่าว่าง` : 'ข้อมูลจาก ZORT (อ่านสดรายใบ)'
   const กลับ = id ? `/core/sales/detail?id=${encodeURIComponent(id)}` : '/core/sales'
   const บรรทัด = items ?? []
@@ -128,7 +129,9 @@ function เนื้อ() {
           <แถว เยื้อง={15} ป้าย="ช่องทางการขาย">{เหมือนZORT /* ภาพ ZORT: กล่องเลือกสูง 34 ขอบจาง ลูกศร ▼ เล็ก (แบบหน้า /Quotation/Edit) */
             ? <span role="textbox" aria-readonly="true" aria-label="ช่องทางการขาย" title={เหตุ} className={`${ช่อง} w-full max-w-[315px] !h-[34px] !border-[#cccccc] flex items-center justify-between`}>{s(o?.channel) || '—'}<span aria-hidden className="text-[9px] text-[#3e3e3e]">▼</span></span>
             : <select disabled title={เหตุ} className={`${ช่อง} w-full max-w-[315px] appearance-auto disabled:opacity-100 disabled:text-[#3e3e3e]`}><option>{s(o?.channel) || '—'}</option></select>}</แถว>
-          <แถว เยื้อง={15} ป้าย="ประเภทภาษี"><select disabled title={ct?.vatType == null ? เหตุสถานะ('ZORT ไม่ส่งประเภทภาษีของใบนี้') : 'เลขประเภทภาษีดิบจาก ZORT — ยังไม่ยืนยันความหมายกับจอ ZORT (ยังไม่ได้เทียบว่าเลขไหน = รวม/แยก/ไม่มี)'} className={`${ช่อง} w-full max-w-[315px] appearance-auto disabled:opacity-100 disabled:text-[#3e3e3e]`}><option>{ct === undefined ? 'กำลังโหลด…' : ct?.vatType == null ? '—' : `ประเภท ${ct.vatType}`}</option></select></แถว>
+          <แถว เยื้อง={15} ป้าย="ประเภทภาษี"><span className="relative block max-w-[315px]"><select disabled title={ct?.vatType == null ? เหตุสถานะ('ZORT ไม่ส่งประเภทภาษีของใบนี้') : เหตุภาษีดิบ} className={`${ช่อง} w-full appearance-auto disabled:opacity-100 disabled:text-[#3e3e3e]`}><option>{ct === undefined ? 'กำลังโหลด…' : ct?.vatType == null ? '—' : `ประเภท ${ct.vatType}`}</option></select>
+            {/* row 101 (คุณ1): หมายเหตุ "ยังไม่ยืนยันความหมาย" ต้องเห็นบนจอ ไม่ใช่แค่ tooltip ⇒ ⓘ เล็กข้างกล่อง (ข้อความเต็มใน title) */}
+            {ct && ct.vatType != null && <span role="img" aria-label={เหตุภาษีดิบ} title={เหตุภาษีดิบ} className="absolute left-full top-1/2 -translate-y-1/2 ml-[6px] text-[13px] leading-none text-amber-700 cursor-help">ⓘ</span>}</span></แถว>
           <แถว เยื้อง={15} ป้าย="ตัวแทนจำหน่าย" สูง={40}><p className="text-[14px] leading-[23px] text-[#3e3e3e]" title={เหตุค}>{ct === undefined ? 'กำลังโหลด…' : ct?.agent == null ? '—' : ct.agent || 'ไม่มี'}{/* "" = ไม่มี — ตั้งใจให้ตรงคำบนจอ ZORT (ตัวแทนจำหน่าย: ไม่มี) */} <span className="text-[#4165ed] cursor-not-allowed" title={เหตุ}>เลือกตัวแทน</span></p></แถว>{/* แก้ป้าย 6 ธ.ค.: ZORT คือ ตัวแทนจำหน่าย (เดิมอ่านผิดเป็น ส่วนลดจ่าย) */}
         </div>
         <div>
