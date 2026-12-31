@@ -279,7 +279,7 @@ function Inner() {
               )}
             </div>
             <div><p className="text-gray-400 text-[11.5px]">เลขพัสดุ</p>
-              {d.tracking ? <span className="font-mono">{d.tracking}</span> : <span className="text-gray-300">ไม่มี</span>}</div>
+              {d.tracking ? <span className="font-mono">{d.tracking}</span> : <span className="text-gray-300 cursor-help" title="ท่อไม่ส่งเลขพัสดุ">—</span>}</div>{/* 31 ธ.ค. c8 (คุณ1 อนุมัติ): เดิม "ไม่มี" ขัดกฎไม่รู้ห้ามเขียนไม่มี */}
           </div>}
           {/* 📐 โหมดเหมือน ZORT: หัวการ์ด "สินค้า" Kanit 20 เหนือตาราง */}
           <กล่องสินค้า>

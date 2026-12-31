@@ -341,7 +341,7 @@ function DetailInner() {
           {/* 28 ธ.ค. t1 ภาพ z2812c/z100: ใต้ชื่อจอ ZORT มีแค่ แนบไฟล์ (x235) ไม่มีป้ายสาขา ⇒ โหมด ZORT ซ่อนป้าย (สาขายังอยู่หลัง ⓘ ในการ์ดข้อมูล) */}
           {order && !เหมือนZORT && (
             <span className="inline-block mt-1 text-[11.5px] text-gray-500 border border-gray-300 rounded px-1.5 py-0.5">
-              {order.source === 'z2' ? 'สาขา 2' : 'สาขา 1'}
+              {/* 31 ธ.ค. c8 ตรวจหน้าผ่าน (คุณ1 อนุมัติ): เดิมค่าอื่นทั้งหมดกลายเป็นสาขา 1 = เดา ⇒ z1/z2 เท่านั้น อื่น "—" */}{order.source === 'z1' ? 'สาขา 1' : order.source === 'z2' ? 'สาขา 2' : <span title={`ท่อส่งที่มาเป็น "${order.source ?? ''}" — ไม่รู้ว่าสาขาไหน`}>—</span>}
             </span>
           )}
           {/* ZORT มีลิงก์ "แนบไฟล์" ใต้ชื่อจอ (อ่าน HTML 16 ต.ค. 2569 · openUpload) — แนบไฟล์ = เขียนกลับ ZORT ⇒ สีเทาพร้อมเหตุ */}
@@ -507,7 +507,7 @@ function DetailInner() {
                     ย้ายลงมาจากการ์ดบนสุด เพื่อเอาที่ว่างให้การ์ดที่ ZORT ใช้จริง */}
                 {/* โหมด ZORT: อยู่หลัง ⓘ (สาขามีป้ายใต้หัวจออยู่แล้ว) */}
                 <div className={เหมือนZORT ? 'zort-note' : undefined}><Field label="ที่มาของข้อมูล +เรา"
-                  value={order.source === 'z2' ? 'ZORT สาขา 2' : 'ZORT สาขา 1'} /></div>
+                  value={order.source === 'z1' ? 'ZORT สาขา 1' : order.source === 'z2' ? 'ZORT สาขา 2' : <span title={`ท่อส่งที่มาเป็น "${order.source ?? ''}" — ไม่รู้ว่าสาขาไหน`}>—</span>} /></div>
               </div>
             </Card>
             <Card title="ลูกค้า" icon="👤" หัวเยื้อง={เหมือนZORT ? 48 : 40}>{/* 29 ธ.ค. t1 z2812c/z100: วงหัว ลูกค้า ZORT x861 (เรา 853) */}
