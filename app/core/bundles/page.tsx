@@ -630,7 +630,8 @@ export default function CoreBundlesPage() {
                             ['อัพเดทจำนวนสินค้าไปช่องทางการขายอื่น', 'ไม่ทำจากจอนี้ — เป็นการดันสต็อกขึ้นมาร์เก็ตเพลสจริง · ใช้จอดันสต็อกของเราที่มีด่านกันพลาด'],
                           ] as const).map(([label, disabled]) => ({ label, disabled })),
                           { label: 'คัดลอกรหัสชุด', onClick: () => { navigator.clipboard?.writeText(r.sku).catch(() => {}) } },
-                          { label: 'ดูในจอสินค้า', onClick: () => { window.location.href = `/core/stock?q=${encodeURIComponent(r.sku)}` } },
+                          /* c15 31 ธ.ค. (ตรวจ2 ข้อ D): เดิมไป /core/stock?q=<รหัสชุด> ได้ 0 รายการ ทางตัน ⇒ ปิดพร้อมเหตุ */
+                          { label: 'ดูในจอสินค้า', disabled: 'ยังทำไม่ได้ — รหัสชุดไม่อยู่ในรายการคลังสินค้า (ค้นรหัสชุดในจอคลังแล้วไม่เจอ) · ดูคงเหลือรายคลังของชุดได้ในหน้ารายละเอียดชุดนี้' },
                         ]}
                       />
                     </td>

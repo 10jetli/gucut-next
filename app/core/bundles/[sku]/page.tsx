@@ -404,7 +404,8 @@ export default function BundleDetailPage() {
                 <span className="absolute left-0 top-full mt-1 z-20 w-[230px] bg-white border border-gray-200 rounded-lg shadow-[0_12px_32px_-12px_rgba(15,23,42,0.3)] py-1 block">
                   {/* ✅ ZORT มี doSell() เปิดบิลขายจากหน้านี้ — ของเราพาไปเครื่องคิดเงินพร้อมเติมรหัสให้ */}
                   <Link href={`/core/pos?sku=${encodeURIComponent(sku)}`} className="block px-3.5 py-2 text-[12.5px] text-gray-800 hover:bg-gray-50">ขายสินค้า (เปิดบิล)</Link>
-                  <Link href={`/core/stock?q=${encodeURIComponent(sku)}`} className="block px-3.5 py-2 text-[12.5px] text-gray-800 hover:bg-gray-50">ดูในจอคลังสินค้า</Link>
+                  {/* c15 31 ธ.ค. (ตรวจ2 ข้อ D): เดิมลิงก์ /core/stock?q=<รหัสชุด> ได้ 0 รายการ ทางตัน ⇒ ปิดพร้อมเหตุ (คงเหลือรายคลังของชุดอยู่ในหน้านี้แล้ว) */}
+                  <span title="ยังทำไม่ได้ — รหัสชุดไม่อยู่ในรายการคลังสินค้า (ค้นรหัสชุดในจอคลังแล้วไม่เจอ) · ดูคงเหลือรายคลังของชุดได้ในหน้ารายละเอียดชุดนี้" className="block px-3.5 py-2 text-[12.5px] text-gray-300 cursor-not-allowed">ดูในจอคลังสินค้า</span>
                   <button type="button" onClick={() => { navigator.clipboard?.writeText(sku).catch(() => {}); setMenu('') }}
                     className="block w-full text-left px-3.5 py-2 text-[12.5px] text-gray-800 hover:bg-gray-50">คัดลอกรหัสชุด</button>
                 </span>
@@ -418,7 +419,8 @@ export default function BundleDetailPage() {
               </button>
               {menu === 'print' && (
                 <span className="absolute left-0 top-full mt-1 z-20 w-[230px] bg-white border border-gray-200 rounded-lg shadow-[0_12px_32px_-12px_rgba(15,23,42,0.3)] py-1 block">
-                  <Link href={`/core/stock/print?sku=${encodeURIComponent(sku)}`} className="block px-3.5 py-2 text-[12.5px] text-gray-800 hover:bg-gray-50">พิมพ์ฉลากบาร์โค้ด</Link>
+                  {/* c15 31 ธ.ค. (ตรวจ2 ข้อ E): เดิมลิงก์ /core/stock/print?sku=<รหัสชุด> ขึ้น "ZORT ไม่มีสินค้ารหัสนี้" + 500 ⇒ ปิดพร้อมเหตุเดียวกับ ⋮ พิมพ์ในรายการชุด */}
+                  <span title="ยังทำไม่ได้ — ยังไม่มีหน้าพิมพ์ของสินค้าเป็นชุด" className="block px-3.5 py-2 text-[12.5px] text-gray-300 cursor-not-allowed">พิมพ์ฉลากบาร์โค้ด</span>
                 </span>
               )}
             </span>
