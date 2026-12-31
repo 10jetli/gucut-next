@@ -302,7 +302,7 @@ function Inner() {
               <table className="w-full min-w-[480px]">
                 <thead className={`bg-white ${เหมือนZORT ? '' : 'border-b border-gray-200'}`}>{/* ZORT หัวตารางสูง 44 ไม่มีเส้นใต้ (ภาพ z2812b/z114) */}
                   {/* 📐 ผัง ZORT `/Warehouse/TransferDetails` (อ่าน 16 ต.ค. 2569): # · รหัสสินค้า · ชื่อสินค้า · จำนวน + บรรทัด จำนวนทั้งหมด */}
-                  <tr><th className={เหมือนZORT ? `${TH_NO} !px-[5px] !text-center` : TH}>#</th>{/* c21 31 ธ.ค. ภาพ s2200/z114: ตาราง ZORT กว้างอัตโนมัติ คอลัมน์ # กว้างตามเนื้อ ⇒ เลิก w-[43px] */}{/* ภาพคู่ 06:21: # กึ่งกลาง x35 · รหัสเริ่ม x68 ⇒ กว้าง 50 */}<th className={TH}>รหัสสินค้า</th><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right`}>จำนวน</th></tr>
+                  <tr><th className={เหมือนZORT ? `${TH_NO} w-[43px] !px-[5px] !text-center` : TH}>#</th>{/* ภาพคู่ 06:21: # กึ่งกลาง x35 · รหัสเริ่ม x68 ⇒ กว้าง 50 */}<th className={TH}>รหัสสินค้า</th><th className={TH}>ชื่อสินค้า</th><th className={`${TH} text-right`}>จำนวน</th></tr>
                 </thead>
                 <tbody>
                   {d.lines.map((l, i) => (
