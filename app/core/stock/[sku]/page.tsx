@@ -13,9 +13,9 @@
 //    ⇒ กลับด้านกับกรณี ZZFAKE999 ที่ซ่อนแล้วบอกว่าซ่อน · อันนี้โชว์ว่ากดได้ทั้งที่กดไม่ได้
 import ZortBarChart from '@/components/zort/ZortBarChart'
 import ZortCardTitle from '@/components/zort/ZortCardTitle'
-import { SHARE_LINK_Z, DETAIL_BTN_OFF } from '@/components/zort/headBtn'
+import { SHARE_LINK_Z } from '@/components/zort/headBtn'
 import { IconEdit, IconTrash, IconPrint, IconShare, IconPlusCircle } from '@/components/zort/ButtonIcons'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { fmtMoney, fmtNum, thaiDateUtc } from '@/lib/format'
@@ -165,6 +165,20 @@ function SalesBars({ points, mode }: { points: MonthPoint[]; mode: 'amount' | 'q
         )
       })}
     </svg>
+  )
+}
+
+/** ปุ่มแถบบนแบบ ZORT ที่ของเรายังทำไม่ได้ — หน้าตาปุ่มกดได้ กดแล้วบอกเหตุใต้ปุ่ม (ไม่หลอกว่าทำงาน · ไม่ยิงคำขอ) · ท่าเดียวกับ /core/purchases/detail */
+function ปุ่มบอกเหตุ({ label, เหตุ, ไอคอน }: { label: string; เหตุ: string; ไอคอน?: ReactNode }) {
+  const [เปิด, setเปิด] = useState(false)
+  return (
+    <span className="relative inline-block">
+      <button type="button" aria-expanded={เปิด} title={เหตุ} onClick={() => setเปิด((v) => !v)} onBlur={() => setเปิด(false)}
+        className={`${DETAIL_BTN} inline-flex items-center gap-1`}>{ไอคอน}{label}</button>
+      {เปิด && (
+        <span role="status" className="absolute left-0 top-full mt-1 z-20 w-[280px] whitespace-normal bg-white border border-[#adb5bd] rounded shadow px-3 py-2 text-[12.5px] text-[#3e3e3e]">{เหตุ}</span>
+      )}
+    </span>
   )
 }
 
@@ -455,12 +469,15 @@ export default function ProductDetailPage() {
                 ⚠️ **เสียงเตือนปลอมทำให้คนเลิกเชื่อตัวเตือนทั้งระบบ** ซึ่งแพงกว่าปุ่มที่ใช้ไม่ได้มาก
                 (stock_moves ไม่ได้ผิด — มันมีไว้สำหรับของที่เราเป็นเจ้าของเอง เช่น POS หน้าร้าน
                  หน้า /core/moves จึงยังใช้ได้ตามปกติ แค่ห้ามให้จอกระจกชี้ไปที่นั่น) */}
-            <span aria-disabled="true"
+            {/* 31 ธ.ค. c12 แถว 93 (s2250): ZORT ปุ่มนี้ไม่เทา ⇒ โหมด ZORT หน้าตาปุ่มกดได้ กดแล้วบอกเหตุใต้ปุ่ม (ไม่พาไป /core/moves · ไม่ยิงอะไร) */}
+            {เหมือนZORT
+              ? <ปุ่มบอกเหตุ ไอคอน={<IconPlusCircle />} label="ปรับจำนวน" เหตุ="ต้องปรับที่ ZORT ก่อน · ปรับที่นี่อย่างเดียวจะทำให้สองระบบไม่ตรงกัน และตัวเทียบยอดจะขึ้นส่วนต่างทุกวัน" />
+              : <span aria-disabled="true"
               title="ต้องปรับที่ ZORT ก่อน · ปรับที่นี่อย่างเดียวจะทำให้สองระบบไม่ตรงกัน และตัวเทียบยอดจะขึ้นส่วนต่างทุกวัน"
-              className={เหมือนZORT ? `${DETAIL_BTN_OFF} inline-flex items-center gap-1` : 'text-[12.5px] text-gray-300 bg-gray-50 border border-gray-200 rounded px-3 py-1.5 cursor-not-allowed'}
+              className={'text-[12.5px] text-gray-300 bg-gray-50 border border-gray-200 rounded px-3 py-1.5 cursor-not-allowed'}
             >
-              {เหมือนZORT && <IconPlusCircle />}ปรับจำนวน
-            </span>
+              ปรับจำนวน
+            </span>}
             <Link href={`/core/stock/print?sku=${encodeURIComponent(sku)}`}
               className={`${DETAIL_BTN} inline-flex items-center gap-1`}>
               {เหมือนZORT && <IconPrint />}พิมพ์เอกสาร
@@ -469,12 +486,14 @@ export default function ProductDetailPage() {
             <RowMenu label="อัพเดทช่องทางอื่น" items={productMenuItems(sku, (href) => router.push(href))
               .filter((it) => it.label.endsWith('ไปช่องทางการขายอื่น'))} />
             {/* ZORT มีปุ่มนี้ — ประวัติว่าใครแก้อะไรเมื่อไหร่ · คลังเงาไม่ได้เก็บเลย */}
-            <span aria-disabled="true"
+            {เหมือนZORT
+              ? <ปุ่มบอกเหตุ label="ดูกิจกรรมของรายการ" เหตุ="คลังเงาไม่ได้เก็บประวัติว่าใครแก้อะไรเมื่อไหร่ — ดูได้ที่ ZORT เท่านั้น" />
+              : <span aria-disabled="true"
               title="คลังเงาไม่ได้เก็บประวัติว่าใครแก้อะไรเมื่อไหร่ — ดูได้ที่ ZORT เท่านั้น"
-              className={เหมือนZORT ? DETAIL_BTN_OFF : 'text-[12.5px] text-gray-300 bg-gray-50 border border-gray-200 rounded px-3 py-1.5 cursor-not-allowed'}
+              className={'text-[12.5px] text-gray-300 bg-gray-50 border border-gray-200 rounded px-3 py-1.5 cursor-not-allowed'}
             >
               ดูกิจกรรมของรายการ
-            </span>
+            </span>}
           </div>
 
           {/* 📐 โหมดเหมือน ZORT — วัด DOM /Product/Details 19 ต.ค. 2569 (สินค้า 00817 อ่านอย่างเดียว):
@@ -496,10 +515,11 @@ export default function ProductDetailPage() {
                        จะให้ตรงต้องเกลี่ยที่ท่อ (ขยับเงินรายสินค้าทุกการ์ด) — รอท่านประธานตัดสิน ⇒ ระหว่างนี้บอกบนจอ */
                     /* 📏 CEO ยิงองค์ประกอบท้ายบิลสองใบ 21 ต.ค. 20:18: ship_amount 350 / 1,441 · bill_discount 0 · ส่วนลดบรรทัด 0 ⇒ ของที่เกลี่ย = **ค่าส่งล้วน**
                        ⇒ ป้ายต้องนำด้วยค่าส่ง (ไม่ใช่ส่วนลด) · ค่าส่งไม่ใช่รายได้จากสินค้า ⇒ ลอกหรือไม่ลอกให้ท่านประธานตัดสิน */
-                    ใต้: 'ก่อนเกลี่ยค่าส่ง (ZORT เกลี่ยลงบรรทัด)',
+                    /* 31 ธ.ค. c12 แถว 93 (ส้ม s2250): บรรทัด "ก่อนเกลี่ยค่าส่ง" ย้ายเข้า ⓘ (zort-note ใต้การ์ด) — ZORT ไม่มีบรรทัดนี้บนจอ */
                     เหตุ: `ร้านออนไลน์ z1 (ร้านเดียวกับ ZORT)${thisMonth != null ? ` · รวมสองร้าน ${fmtMoney(thisMonth)} บาท` : ''} · ยอดบรรทัดสินค้า (totalprice) ตัดใบยกเลิก ยังรวมใบค้างจ่าย · ไม่เกลี่ยค่าส่งท้ายบิลแบบ ZORT — ZORT เกลี่ยค่าส่ง (และส่วนลดท้ายบิลถ้ามี) ลงบรรทัดตามสัดส่วนยอด เลขจึงต่างได้` },
                 ]} />
                 </div>
+                <p className="zort-note mt-[4px] text-right text-[11.5px] text-[#868e96]">ยอดขายเดือนนี้ของเรา = ก่อนเกลี่ยค่าส่ง (ZORT เกลี่ยค่าส่งท้ายบิลลงบรรทัดตามสัดส่วนยอดบรรทัด) ⇒ อาจต่ำกว่าเลขของ ZORT</p>
                 {/* กล่องพับที่มาของเลข ย้ายไปท้ายจอ (21 ต.ค. 2569) — ใต้การ์ดดันกล่องรายละเอียดลง ~16 จาก ZORT · ยังเห็นบนจอ ไม่ถอด */}
                 <ClampedNote resp={คำตอบสต็อก} ขอ={{ limit: 20, q: sku }} />
               </>
@@ -753,8 +773,9 @@ export default function ProductDetailPage() {
                     <div className="flex items-center gap-[12px] mt-[10px]">{/* ZORT: ลูกศร ‹ › ใต้กราฟ ซ้าย = ย้อนเดือน · มีแค่ 12 เดือนที่เรามี */}
                       <button type="button" aria-label="เดือนก่อนหน้า" disabled={chartถอย >= chart.length - 4} onClick={() => setChartถอย((v) => v + 1)}
                         className="w-[36px] h-[32px] grid place-items-center rounded-[4px] text-[#3e3e3e] hover:bg-[#f1f3f9] disabled:opacity-30"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg></button>
-                      <button type="button" aria-label="เดือนถัดไป" disabled={chartถอย <= 0} onClick={() => setChartถอย((v) => v - 1)}
-                        className="w-[24px] h-[32px] grid place-items-center rounded-[4px] text-[#3e3e3e] hover:bg-[#f1f3f9] disabled:opacity-30"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg></button>
+                      {/* 31 ธ.ค. c12 แถว 93: ZORT เดือนล่าสุดมีแค่ ‹ ⇒ › ขึ้นเฉพาะเมื่อถอยไปแล้ว */}
+                      {chartถอย > 0 && <button type="button" aria-label="เดือนถัดไป" disabled={chartถอย <= 0} onClick={() => setChartถอย((v) => v - 1)}
+                        className="w-[24px] h-[32px] grid place-items-center rounded-[4px] text-[#3e3e3e] hover:bg-[#f1f3f9] disabled:opacity-30"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg></button>}
                     </div>
                   )}
                   <div className={เหมือนZORT ? 'zort-note' : undefined}><SalesBars points={chart} mode={chartMode} /></div>
@@ -890,10 +911,11 @@ export default function ProductDetailPage() {
               <label className={`${ป้ายกรอง} ${เหมือนZORT ? "ml-[13px]" : ""}`}>คลังสินค้า/สาขา</label>
               {/* ⚠️ ท่อส่ง warehouses: null มา = **ไม่มีข้อมูลรายคลังเลย** ไม่ใช่ "มีแต่ยังไม่ได้ต่อ"
                   ทำ dropdown ที่เลือกได้แล้วไม่มีอะไรเปลี่ยน คือของหลอก ⇒ ล็อกไว้พร้อมเหตุผล */}
+              {/* 31 ธ.ค. c12 แถว 93: โหมด ZORT ไม่ล็อกเทา — ตัวเลือกเดียว "ทั้งหมด" = ข้อมูลจริงที่เรามี (สต็อกรวม) · ไม่ใส่คลังที่กรองไม่ได้ */}
               <select
-                disabled
+                disabled={!เหมือนZORT}
                 title="คลังเงาเก็บสต็อกรวมทั้งร้าน (ทุกคลังรวมกัน) — ตรวจระดับพารามิเตอร์แล้ว 10 ก.ย. 2569: ZORT เมินตัวกรองคลัง (ใส่ warehouseid แล้วเลขไม่เปลี่ยน)"
-                className={`font-['Lato','Boon',sans-serif] border rounded px-2.5 py-1 bg-gray-50 text-gray-400 cursor-not-allowed max-w-full ${เหมือนZORT ? 'h-[40px] w-[150px] text-[14px] border-[#ced4da]' : 'h-7 text-[12px] border-[#ccc]'}`}
+                className={`font-['Lato','Boon',sans-serif] border rounded px-2.5 py-1 max-w-full ${เหมือนZORT ? 'h-[40px] w-[150px] text-[14px] bg-white text-[#3e3e3e] border-[#adb5bd]' : 'h-7 text-[12px] border-[#ccc] bg-gray-50 text-gray-400 cursor-not-allowed'}`}
               >
                 <option>ทั้งหมด</option>
               </select>

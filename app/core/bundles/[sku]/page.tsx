@@ -295,8 +295,9 @@ export default function BundleDetailPage() {
         <table className="w-full min-w-[620px]">
           <thead className={เหมือนZORT ? 'bg-[#e8ecef] h-[44px]' : 'bg-white border-b border-gray-200'}>
             <tr>
-              <th className={TH_NO} style={{ width: เหมือนZORT ? 21 : 44 }}>#</th>
-              <th className={TH}>รหัส</th>
+              {/* 31 ธ.ค. c12 แถว 65 (s2250): ZORT ช่อง # กว้าง 20% ตัว # กลางช่อง (x622) · รหัส 25% (x715) · ชื่อสินค้าเริ่ม x918 — เดิมเรา # 21px ⇒ รหัส x598 ชื่อ x843 */}
+              <th className={เหมือนZORT ? `${TH_NO} !text-center` : TH_NO} style={{ width: เหมือนZORT ? '20%' : 44 }}>#</th>
+              <th className={TH} style={เหมือนZORT ? { width: '25%' } : undefined}>รหัส</th>
               <th className={TH}>ชื่อสินค้า</th>
               <th className={THR}>จำนวน</th>
             </tr>
@@ -313,7 +314,7 @@ export default function BundleDetailPage() {
             )}
             {items.map((it, i) => (
               <tr key={`${it.sku}-${i}`} className={เหมือนZORT ? '!h-[36px] even:bg-[#f8f9fa] hover:bg-[#eef1fa]' : 'border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]'}>
-                <td className={`${TD} text-gray-400`}>{it.line ?? i + 1}</td>
+                <td className={`${TD} text-gray-400 ${เหมือนZORT ? 'text-center' : ''}`}>{it.line ?? i + 1}</td>
                 <td className={`${TD} whitespace-nowrap`}>
                   <Link href={`/core/stock?q=${encodeURIComponent(it.sku)}`} className="text-[#337ab7] hover:underline">
                     {it.sku}
@@ -761,7 +762,7 @@ export default function BundleDetailPage() {
           <div className={เหมือนZORT ? 'bg-white rounded-[6px] shadow-sm pt-[17px] mt-[29px] overflow-hidden' : undefined}>{/* ZORT: ตารางชิดขอบการ์ด หัวมีช่องใน 20 */}
           {เหมือนZORT ? (
             <div className="flex items-center justify-between gap-3 mb-[23px] px-5">{/* ภาพ ZORT 23:28: ขอบการ์ด→หัวตาราง 80 */}
-              <ZortCardTitle รูป="▤" วงเล็ก>รายงาน: รายการขายเท่านั้น</ZortCardTitle>{/* ภาพ ZORT bd_z2: วง 26 ชื่อ x63 */}
+              <ZortCardTitle รูป="▥" วงเล็ก>รายงาน: รายการขายเท่านั้น</ZortCardTitle>{/* ภาพ ZORT bd_z2: วง 26 ชื่อ x63 · 31 ธ.ค. c12 แถว 65: ZORT ลายในวงเป็นกราฟแท่ง (เดิมกล่อง ▤) */}
               <span className="flex items-center gap-2 font-['Kanit',sans-serif] font-medium text-[14px] text-[#3e3e3e]"><span className="relative top-[2px]">คลังสินค้า/สาขา</span>
                 <select disabled title="ยังกรองรายการขายของชุดตามคลังไม่ได้ — แสดงทุกคลัง" className="text-[13px] border border-[#adb5bd] rounded px-3 h-[40px] bg-white w-[150px]"><option>ทั้งหมด</option></select></span>
             </div>
