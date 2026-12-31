@@ -72,7 +72,7 @@ function เนื้อ() {
         <หัว รูป="📄" ระยะ="-mt-[5px] mb-[21px]" จัด="ml-[19px] top-[2px] gap-[16px]">ข้อมูล</หัว>{/* 6 ธ.ค. ภาพ ZORT: หัวข้อมูลสูงกว่าของเรา 5 แถวล่างตรงแล้ว */}
         <แถว ป้าย="รายการ"><input disabled readOnly value={d?.number ?? ''} title={เหตุ} className={`${ช่อง} w-full max-w-[320px]`} /></แถว>
         <แถว ป้าย="จาก" สูง={47}><p className="text-[14px] leading-[23px] text-[#3e3e3e]">{คลัง(d?.from) || (d ? '—' : '')}</p></แถว>
-        <แถว ป้าย="ไป"><select disabled title={เหตุ} className={`${ช่อง} w-full max-w-[320px] appearance-auto`}><option>{คลัง(d?.to) || '—'}</option></select></แถว>
+        <แถว ป้าย="ไป"><select disabled title={d && !d.to ? 'ไป: ZORT ไม่ส่งคลังปลายทางของใบนี้มา (ไม่รู้) — ไม่เดาเป็นคลังแรกในรายการ' : เหตุ} className={`${ช่อง} w-full max-w-[320px] appearance-auto`}><option>{คลัง(d?.to) || '—'}</option></select></แถว>
         <แถว ป้าย="วันที่" สูง={54}>
           <span className="inline-flex">
             <input disabled readOnly value={วันที่ZORT(d?.date)} title={เหตุ} className={`${ช่อง} w-[240px] !h-[34px] !border-[#cccccc] !rounded-r-none !bg-[#eeeeee]`} />
