@@ -1907,7 +1907,9 @@ export default function CoreSalesPage() {
           {/* 📐 ภาพ ZORT /Sell/list 21 ธ.ค. 2569 (ส้ม x_sell3/s06): แถบเลขหน้าอยู่นอกตาราง · 1–10 … 59 60 … 115 116 117 ชิดซ้าย ไม่มีลูกศร
                 ขวา 'จำนวน 2,328 รายการ | จำนวนต่อหน้า [20]' · ใช้ผังเดียวกับ /Buy/list (PageNav ผังZORT) */}
           {เหมือนZORT && data.total > 0 && (
-            <div className="mt-[20px]">
+            /* 31 ธ.ค. c16 แถว 21 (ส้ม s0340): ZORT ป้าย 'จำนวน N รายการ | จำนวนต่อหน้า' ชิดขวา (x1111-1390) ของเราติดหลังปุ่ม (x≈800)
+               ⇒ ดันกล่องขวาของ PageNav ไปชิดขวาจากฝั่งจอนี้ (ไม่แตะ PageNav กลาง) */
+            <div className="mt-[20px] [&>div>div:last-child]:ml-auto [&>div>div:last-child]:text-right">
               <PageNav ผังZORT โครงZORT offset={offset} perPage={perPage} rowsOnPage={rows.length}
                 total={typeof data.total === 'number' ? data.total : null}
                 disabled={loading} onGo={(off) => load(off)}
