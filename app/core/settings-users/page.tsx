@@ -50,6 +50,8 @@ function thaiDay(iso: string) {
 
 
 
+const ที่มาผู้ใช้ = 'บัญชีหลังร้านของเรา (ไม่ใช่รายชื่อผู้ใช้ใน ZORT) · รวมทั้งผู้ใช้จาก Netlify env และผู้ใช้ที่เพิ่มจากหน้าเว็บ'
+const หมายเหตุสิทธิ์ = 'สิทธิ์ของแต่ละคนดูที่หน้า สิทธิ์การใช้งาน · คนละระบบกับ "ลงเวลาพนักงาน" — จอนี้คือสิทธิ์เข้าหลังร้าน การลงเวลาใช้ PIN คนละชุด (หน้า ลงเวลาพนักงาน)'
 const เตือนรหัสรวม = 'รหัสรวมรุ่นเก่า (STAFF_PASSWORD) ยังเปิดอยู่ — ใครรู้รหัสนี้ก็เข้าได้และแยกไม่ออกว่าเป็นใคร · ตั้งรหัสรายคนครบแล้วควรถอดออก'
 
 export default async function SettingsUsersPage({ searchParams }: { searchParams?: { q?: string | string[]; qname?: string | string[] } }) {
@@ -87,7 +89,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
                31 ธ.ค. c14 (คุณ1/ส้ม k0955 บรรทัดรอง): เดิมคำ "บัญชีหลังร้านของเรา…" ยังโชว์บนบรรทัด ⇒ ย้ายเข้า title ของ ⓘ ที่เห็นเสมอ (ไม่ใช้ zort-note-inline ซึ่งซ่อนไว้)
                คำเตือน STAFF_PASSWORD (เดิมกล่องเหลืองใต้ตาราง) ⇒ ⚠️ เห็นเสมอข้าง ⓘ คำเตือนเต็มอยู่ใน title · ไม่แสดงค่ารหัสใด ๆ */
             : เหมือนZORT
-              ? <span data-zone="ส่วนเสริมหัวจอ: ⓘ ที่มาผู้ใช้ + ⚠️ รหัสรวมรุ่นเก่า" data-zone-ink="1">{' '}<span className="text-gray-400 cursor-help" title="บัญชีหลังร้านของเรา (ไม่ใช่รายชื่อผู้ใช้ใน ZORT) · รวมทั้งผู้ใช้จาก Netlify env และผู้ใช้ที่เพิ่มจากหน้าเว็บ" aria-label="บัญชีหลังร้านของเรา (ไม่ใช่รายชื่อผู้ใช้ใน ZORT)">ⓘ</span>
+              ? <span data-zone="ส่วนเสริมหัวจอ: ⓘ ที่มาผู้ใช้ + ⚠️ รหัสรวมรุ่นเก่า" data-zone-ink="1">{' '}<span className="text-gray-400 cursor-help" title={ที่มาผู้ใช้} aria-label="บัญชีหลังร้านของเรา (ไม่ใช่รายชื่อผู้ใช้ใน ZORT)">ⓘ</span>
                   {legacyStaff.set && <span className="ml-1 text-amber-700 cursor-help" role="img" title={เตือนรหัสรวม} aria-label={เตือนรหัสรวม}>⚠️</span>}</span>
               : <>{' | '}<span className="text-gray-400">รวมทั้งผู้ใช้จาก Netlify env และผู้ใช้ที่เพิ่มจากหน้าเว็บ</span></>}</>}
         actions={
@@ -222,7 +224,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
                     <span className={เหมือนZORT ? 'text-[#3e3e3e]' : r.createdAt ? 'text-gray-700' : 'text-gray-300'}>{r.createdAt ? thaiDay(r.createdAt) : '—'}</span>
                   </td>
                   <td className={TD} title="ระบบเรายังไม่บันทึกเวลาล็อกอิน — ทั้งสองแหล่ง"><span className={เหมือนZORT ? 'text-[#3e3e3e]' : 'text-gray-300'}>—</span></td>
-                  <td className={TD} title={เหมือนZORT ? r.role : undefined}><span className={เหมือนZORT ? 'block truncate text-[#3e3e3e]' : 'text-gray-700'}>{r.role}</span></td>{/* 30 ธ.ค. c14: ภาพ z57 แถวบรรทัดเดียว — สิทธิ์ยาว (พนักงาน — เฉพาะโอนสินค้า) เดิมขึ้น 2 บรรทัดดันแถวสูง ⇒ บรรทัดเดียวตัด … ชื่อเต็มอยู่ใน title (ไม่ลบข้อความ) */}
+                  <td className={TD} title={เหมือนZORT ? r.role : undefined}><span className={เหมือนZORT ? 'block truncate text-[#3e3e3e]' : 'text-gray-700'}>{เหมือนZORT ? r.role.split(' — ')[0] : r.role}</span></td>{/* 31 ธ.ค. c14 (คุณ1/ส้ม v0958): ZORT ป้ายสั้น พนักงาน/บัญชี/Admin ⇒ โชว์คำก่อน ' — ' คำเต็ม (ขอบเขตสิทธิ์) อยู่ใน title ไม่ลบความหมาย · 30 ธ.ค. c14: ภาพ z57 แถวบรรทัดเดียว — สิทธิ์ยาว (พนักงาน — เฉพาะโอนสินค้า) เดิมขึ้น 2 บรรทัดดันแถวสูง ⇒ บรรทัดเดียวตัด … ชื่อเต็มอยู่ใน title (ไม่ลบข้อความ) */}
                   <td className={TD}>
                     {/* ป้ายสถานะแบบ ZORT — ของเรา "ใช้งานได้" = ตั้งรหัสครบ · ไม่ครบ = เข้าไม่ได้จริง */}
                     {r.ok
@@ -267,12 +269,14 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
         </p>
       )}
 
-      <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
+      {/* โหมดเหมือน ZORT (31 ธ.ค. c14 · คุณ1): หมายเหตุนี้ย้ายเข้า ⓘ ที่เห็นเสมอ ตรงที่เดิม คำเต็มอยู่ใน title (ไม่ลบ) · ลิงก์ สิทธิ์การใช้งาน อยู่ในเมนูตั้งค่า */}
+      {เหมือนZORT && <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed"><span className="cursor-help" title={หมายเหตุสิทธิ์} aria-label={หมายเหตุสิทธิ์}>ⓘ</span></p>}
+      {!เหมือนZORT && <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
         สิทธิ์ของแต่ละคนดูที่{' '}
         <Link href="/core/settings-roles" className="text-[#337ab7] hover:underline">สิทธิ์การใช้งาน</Link> ·
         <b> คนละระบบกับ &ldquo;ลงเวลาพนักงาน&rdquo;</b> — จอนี้คือสิทธิ์เข้าหลังร้าน
         การลงเวลาใช้ PIN คนละชุด (<Link href="/site/attendance" className="text-[#337ab7] hover:underline">ลงเวลาพนักงาน</Link>)
-      </p>
+      </p>}
     </div>
   )
 }
