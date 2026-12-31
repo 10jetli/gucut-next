@@ -348,3 +348,8 @@ export function getNavItems(role: 'admin' | 'staff' | null): NavItem[] {
   if (role === 'staff') return [TRANSFER]
   return NAV_ITEMS
 }
+
+/** หน้าที่ ZORT ไม่นับเข้ากลุ่มเมนูใด (เมนูหุบทุกกลุ่ม ไม่มีแถบน้ำเงิน) — ตรงทั้งเส้นเท่านั้น
+ *  📐 แถว 96: ZORT /Product/GetEditCostProduct (ภาพ dep0600/z96) ทุกกลุ่มหุบ · ของเรา /core/stock/cost เคยถูกจับเป็นลูกของ /core/stock
+ *  (คุณ1-ZORT อนุญาต c15 31 ธ.ค.) */
+export const หน้าไม่นับเข้ากลุ่ม: readonly string[] = ['/core/stock/cost']

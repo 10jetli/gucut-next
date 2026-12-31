@@ -3,7 +3,7 @@
 // state การย่อ/ขยาย sidebar และการกางเมนูย่อยอยู่ที่นี่
 import { useEffect, useMemo, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { getNavItems } from '@/lib/nav-config'
+import { getNavItems, หน้าไม่นับเข้ากลุ่ม } from '@/lib/nav-config'
 import { เรียงแบบZORT } from '@/lib/เมนูเรียงแบบzort'
 import Sidebar from './Sidebar'
 import TopBar from './TopBar'
@@ -140,9 +140,9 @@ export default function AppShell({ children, role }: AppShellProps) {
   /** หน้าย่อยที่ไม่มีในเมนู แต่ ZORT นับเป็นของเมนูนั้น (เปิดกลุ่ม + แถบน้ำเงิน) — REA 1 ธ.ค.:
    *  /Contact/CommissionList · /Dropship/CommissionTemplatelist ⇒ 'ตัวแทนจำหน่าย' */
   const หน้าย่อยของ: Record<string, string[]> = { '/core/soon/dealer': ['/core/commissions'] }
-  const isActive = (href: string) =>
+  const isActive = (href: string) => !หน้าไม่นับเข้ากลุ่ม.includes(pathname) && (
     (ตรง(href) && (pathname === href || !allHrefs.some((h) => h.length > href.length && ตรง(h))))
-    || ((หน้าย่อยของ[href] ?? []).some((p) => pathname === p || pathname.startsWith(p + '/')) && !allHrefs.some((h) => h !== href && ตรง(h) && h !== '/core'))
+    || ((หน้าย่อยของ[href] ?? []).some((p) => pathname === p || pathname.startsWith(p + '/')) && !allHrefs.some((h) => h !== href && ตรง(h) && h !== '/core')))
 
   /* 📏 **แถบเมนู 200px — วัดจาก DOM ของ ZORT ตรง ๆ ไม่ใช่จากภาพ** (15 ต.ค. 2569)
      ของจริงที่วัดได้: รายการในเมนูของ ZORT `x=0 กว้าง=200` (ยืนยัน 2 จอ)
