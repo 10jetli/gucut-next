@@ -115,7 +115,7 @@ function เนื้อ() {
               <span className="text-[#868e96] text-[11px] cursor-help self-center" title="ติ๊ก ไม่ระบุ เพราะท่อ (ZORT API) ไม่ส่งประเภทผู้เสียภาษีของใบ — ไม่ได้แปลว่าลูกค้าเป็นประเภทใด">ⓘ</span>
             </span>
           </แถว>
-          <แถว กว้างป้าย={172} ป้าย="ชื่อลูกค้า" สูง={61}><span className="flex gap-[6px]"><input disabled readOnly value={s(d?.customer)} title={เหตุ} className={`${ช่อง} w-[268px]`} /><span aria-hidden title="ค้นจากรายชื่อผู้ติดต่อ — จอนี้ดูอย่างเดียว" className="w-[41px] h-[40px] shrink-0 border border-[#adb5bd] rounded-[4px] bg-white grid place-items-center text-[#868e96]"><ไอคอนZ k="👤" size={14} color="#868e96" /></span>{/* 31 ธ.ค. c10 s2340/z99: ZORT ปุ่มกรอบขาว (เดิมพื้นเทา) */}</span></แถว>{/* ภาพ ZORT: ช่องชื่อ 268 + ปุ่มผู้ติดต่อ 41 */}
+          <แถว กว้างป้าย={172} ป้าย="ชื่อลูกค้า" สูง={61}><span className="flex items-start">{/* 1 ม.ค. c10 ภาพ s0100/z99: ช่อง 248 แล้วกล่องปุ่มติดกัน 67×32 ต่ำกว่าช่อง 4 ขอบ #ccc ไอคอนสมุดรายชื่อชิดล่าง (แบบแถว 26) · ปุ่มสีปกติ กดแล้วบอกเหตุ */}<input disabled readOnly value={s(d?.customer)} title={เหตุ} className={`${ช่อง} w-[248px]`} /><button type="button" onClick={() => alert('ค้นจากรายชื่อผู้ติดต่อ — จอนี้ดูอย่างเดียว แก้ที่ ZORT')} title="ค้นจากรายชื่อผู้ติดต่อ — จอนี้ดูอย่างเดียว แก้ที่ ZORT" aria-label="ค้นจากรายชื่อผู้ติดต่อ" className="w-[67px] h-[32px] mt-[4px] shrink-0 inline-flex justify-center pt-[18px] border border-[#cccccc] bg-white text-[#868e96] overflow-visible"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden><rect x="2.5" y="1.5" width="11" height="13" rx="1.5" /><circle cx="8" cy="6.5" r="2" /><path d="M4.8 11.5c.6-1.5 1.8-2.2 3.2-2.2s2.6.7 3.2 2.2" /></svg></button></span></แถว>
           <แถว กว้างป้าย={172} ป้าย="รหัสลูกค้า"><input disabled readOnly value="" title="ท่อไม่ส่งรหัสลูกค้าของใบ" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
           <แถว กว้างป้าย={172} ป้าย="เบอร์โทรศัพท์ลูกค้า"><input disabled readOnly value={s(d?.customerPhone)} title={เหตุ} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
           <แถว กว้างป้าย={172} ป้าย="เบอร์มือถือลูกค้า"><input disabled readOnly value="" title="ท่อไม่ส่งเบอร์มือถือแยก" className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
@@ -128,10 +128,10 @@ function เนื้อ() {
         <div className="pl-[3px]"><หัว รูป="📦" ขวา={<span aria-disabled="true" title={เหตุ} className="h-[40px] px-4 inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[15px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</span>}>สินค้า</หัว></div>
         <div className="overflow-x-auto -mt-[5px]">{/* ขอบล่างหัว 20 ยุบรวมกับ mt (margin collapse) ⇒ ใช้ค่าลบ: ห่างจริง 12 · ภาพ ZORT 19 ธ.ค. */}
           <table className="w-full min-w-[1124px] text-[14px] text-[#3e3e3e]">
-            <thead><tr className="bg-[#e9ecef] h-[36px] text-left [&>th]:font-semibold [&>th]:text-[15px]">{/* DOM ZORT 6 ธ.ค.: คอลัมน์ 24/78/177/253/111/131/142/163/45 */}
-              <th className="w-[24px] text-center !text-[11px] text-[#868e96] !font-normal">#</th><th className="w-[77px]" aria-hidden /><th className="w-[176px] px-1">รหัส</th><th className="w-[248px] px-1">ชื่อสินค้า <span className="text-[#ff7f7f]">*</span></th>
-              <th className="w-[130px] px-1 text-right">จำนวน <span className="text-[#ff7f7f]">*</span></th><th className="w-[128px] px-1 text-right">มูลค่าต่อหน่วย <span className="text-[#ff7f7f]">*</span></th>
-              <th className="w-[139px] px-1 text-right">ส่วนลดต่อหน่วย</th><th className="w-[158px] px-1 text-right">รวม</th><th className="w-[45px]" aria-hidden />
+            <thead><tr className="bg-[#e9ecef] h-[36px] text-left [&>th]:font-semibold [&>th]:text-[15px]">{/* 1 ม.ค. c10 ภาพ s0100/z99: ช่องรหัส x357–528 ชื่อ 537–786 จำนวน 795–916 มูลค่า 925–1051 ส่วนลด 1060–1198 ⇒ คอลัมน์ 24/79/180/258/130/135/147/127/45 (รวมเท่าเดิม 1125) */}
+              <th className="w-[24px] text-center !text-[11px] text-[#868e96] !font-normal">#</th><th className="w-[79px]" aria-hidden /><th className="w-[180px] px-1">รหัส</th><th className="w-[258px] px-1">ชื่อสินค้า <span className="text-[#ff7f7f]">*</span></th>
+              <th className="w-[130px] px-1 text-right">จำนวน <span className="text-[#ff7f7f]">*</span></th><th className="w-[135px] px-1 text-right">มูลค่าต่อหน่วย <span className="text-[#ff7f7f]">*</span></th>
+              <th className="w-[147px] px-1 text-right">ส่วนลดต่อหน่วย</th><th className="w-[127px] px-1 text-right">รวม</th><th className="w-[45px]" aria-hidden />
             </tr></thead>
             <tbody>
               {บรรทัด.map((l, i) => (
@@ -141,14 +141,14 @@ function เนื้อ() {
                   <td className="px-1"><input disabled readOnly value={l.sku ?? ''} title={เหตุ} className={`${ช่อง} w-full !bg-white !text-[#868e96] !border-[#dee2e6] !text-[14px]`} /></td>
                   <td className="px-1"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full !bg-white !text-[#868e96] !border-[#dee2e6] !text-[14px]`} /></td>
                   <td className="px-1"><input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toFixed(2) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right`} />
-                    <span aria-hidden className="flex gap-[4px] text-[8px] leading-none text-[#333]">{/* ปุ่มขึ้นลงของ ZORT อยู่ใต้ช่อง 35×39 · 34×39 ขอบ #ccc · จอนี้ดูอย่างเดียว ⇒ ไม่มีการทำงาน */}
-                      <span className="w-[35px] h-[39px] border border-[#cccccc] rounded-[4px] grid place-items-center cursor-not-allowed">▲</span>
-                      <span className="w-[34px] h-[39px] border border-[#cccccc] rounded-[4px] grid place-items-center cursor-not-allowed">▼</span>
+                    <span aria-hidden className="flex gap-[4px] leading-none text-[#333]">{/* ปุ่มขึ้นลงของ ZORT อยู่ใต้ช่อง 35×39 · 34×39 ขอบ #ccc · จอนี้ดูอย่างเดียว ⇒ ไม่มีการทำงาน */}
+                      <span className="w-[35px] h-[39px] border border-[#cccccc] rounded-[4px] grid place-items-center cursor-not-allowed"><svg width="8" height="5" viewBox="0 0 8 5" fill="currentColor" className="translate-y-[1px]"><path d="M0 5L4 0L8 5Z" /></svg></span>{/* 1 ม.ค. c10 s0100: ZORT สามเหลี่ยมทึบกว้าง 6–7 สูง 5 · กล่องที่สอง 35 (x834–868) (เดิมตัวอักษร 8px เล็กกว่า) */}
+                      <span className="w-[35px] h-[39px] border border-[#cccccc] rounded-[4px] grid place-items-center cursor-not-allowed"><svg width="8" height="5" viewBox="0 0 8 5" fill="currentColor" className="translate-y-[1px]"><path d="M0 0L8 0L4 5Z" /></svg></span>
                     </span></td>
                   <td className="px-1"><input disabled readOnly value={เงิน(l.pricePerUnit)} title={l.kind === 'bundle' ? 'ราคาต่อชุด = รวมชิ้นส่วน ÷ จำนวนชุด (ZORT ไม่ส่งราคาชุด · อาจต่าง 0.01)' : เหตุ} className={`${ช่อง} w-full text-right`} /></td>
                   <td className="px-1"><input disabled readOnly value={l.discountAmount == null ? '—' : l.discountAmount === 0 ? '' : เงิน(l.discountAmount)} title={l.discountAmount == null ? 'ท่อไม่ส่งส่วนลด — ไม่ใช่ 0' : l.discountAmount === 0 ? 'ไม่มีส่วนลด (0)' : เหตุ} /* ตรวจ 02:44 P2: 0 = '-' · null = '—' แบบหน้ารายละเอียด */ className={`${ช่อง} w-full text-right`} /></td>
-                  <td className="px-1 text-right pr-[2px]">{เงิน(l.total)}</td>
-                  <td className="text-center pr-[14px] text-[#4165ed] cursor-not-allowed" title={เหตุ} aria-hidden>✕</td>{/* audit-c6: ✕ ไม่ได้ลบจริง — บอกเหตุ */}
+                  <td className="px-1 text-right pr-[2px] leading-[40px]">{เงิน(l.total)}</td>{/* 1 ม.ค. c10 s0100: ZORT รวม/✕ อยู่กลางช่อง y845–884 (เดิมชิดบน สูงกว่า ~10) */}
+                  <td className="text-center pr-[14px] leading-[40px] text-[#4165ed] cursor-not-allowed" title={เหตุ} aria-hidden>✕</td>{/* audit-c6: ✕ ไม่ได้ลบจริง — บอกเหตุ */}
                 </tr>
               ))}
               {d && บรรทัด.length === 0 && <tr><td colSpan={9} className="py-6 text-center text-[#868e96]">{Array.isArray(d.displayLines) || Array.isArray(d.lines) ? 'ใบนี้ไม่มีรายการสินค้า' : 'ท่อไม่ส่งรายการสินค้าของใบนี้ — ไม่ใช่ว่าไม่มีสินค้า'}</td></tr>}
