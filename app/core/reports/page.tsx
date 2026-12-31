@@ -646,15 +646,16 @@ export default function CoreProductReportPage() {
                       const ตอนนี้: สถานะเรียง = เรียงจม ?? (!เหมือนZORT && ได้('lastsold') ? { sort: 'lastsold', dir: 'desc' } : null) /* โหมด ZORT: ยังไม่กด = ไม่มีลูกศร (ภาพ ZORT 7 ธ.ค. · ลำดับตั้งต้นยังเป็นวันที่ขายล่าสุด ใหม่→เก่า) */
                       const กด = (n: { sort: string; dir: 'asc' | 'desc' }) => { เรียงจมRef.current = n; setเรียงจม(n); loadDeadPage(0) }
                       const เหตุ = 'ท่อรุ่นที่ขึ้นอยู่ยังเรียงช่องนี้ไม่ได้ (เรียงได้แค่ตามวันที่ขายล่าสุด) · ขอฝั่งท่อแล้ว'
-                      const หัว = (label: string, field: string, cls: string, first: 'asc' | 'desc') => (
-                        <th className={cls}><SortHead label={label} field={field} firstDir={first} current={ตอนนี้} supported={ได้(field)} onSort={กด} fallbackTitle={เหตุ} /></th>
+                      const หัว = (label: string, field: string, cls: string, first: 'asc' | 'desc', กว้าง?: number) => (
+                        <th className={cls} style={เหมือนZORT && กว้าง ? { width: กว้าง } : undefined}><SortHead label={label} field={field} firstDir={first} current={ตอนนี้} supported={ได้(field)} onSort={กด} fallbackTitle={เหตุ} /></th>
                       )
                       return (
                         <>
-                          {หัว('รหัสสินค้า', 'sku', TH_KANIT, 'asc')}
-                          {หัว('สินค้า', 'name', TH_KANIT, 'asc')}
-                          {หัว('วันที่ขายล่าสุด', 'lastsold', TH_KANIT, 'desc')}
-                          {หัว('จำนวนคงเหลือ', 'qty', THR_KANIT, 'desc')}
+                          {/* 1 ม.ค. c2 (แถว 18 · ภาพ s2200/z18): หัวคอลัมน์ ZORT เริ่ม x238/412/544 · คงเหลือจบ x997 · มูลค่าจบ x1386 (เรา 238/355/829 · 1126) ⇒ กว้าง 174/132/319/150 */}
+                          {หัว('รหัสสินค้า', 'sku', TH_KANIT, 'asc', 174)}
+                          {หัว('สินค้า', 'name', TH_KANIT, 'asc', 132)}
+                          {หัว('วันที่ขายล่าสุด', 'lastsold', TH_KANIT, 'desc', 319)}
+                          {หัว('จำนวนคงเหลือ', 'qty', THR_KANIT, 'desc', 150)}
                           {หัว('มูลค่าสินค้าคงเหลือ (บาท)', 'value', THR_KANIT, 'desc')}
                         </>
                       )
@@ -788,7 +789,7 @@ export default function CoreProductReportPage() {
                  การ์ด "สต็อกที่ต้องดู" ของเราพับเข้าปุ่มสลับที่หัวการ์ด (CEO ใบ 1207-114121 ข้อ 2 · ไม่ถอดความสามารถ) */}
           {เหมือนZORT && (
             <Card padded={false} className="mt-[30px]">
-              <div className="flex flex-wrap items-center gap-3 px-5 min-h-[80px]">{/* ภาพ 7 ธ.ค.: หัวการ์ด 80 · แถว 56 */}
+              <div className="flex flex-wrap items-center gap-x-[24px] gap-y-3 px-5 min-h-[80px]">{/* ภาพ 7 ธ.ค.: หัวการ์ด 80 · แถว 56 · 1 ม.ค. c2 s2200/z18: ตัวเลือกสองตัว ZORT x951–1150 / x1175–1374 ขอบ #adb5bd สูง 40 แบบการ์ดสินค้าจม ⇒ ช่องห่าง 24 + คลาสตัวเลือกเดียวกัน */}
                 <div className="mr-auto flex items-center gap-2">
                   <ZortCardTitle รูป="▥">สินค้าใกล้หมด</ZortCardTitle>
                   <span className="text-[13px] text-[#868e96] cursor-help" title="เกณฑ์: คงเหลือ (ไม่ใช่พร้อมขาย) มากกว่า 0 และไม่เกินสิบ เรียงคงเหลือมาก→น้อย แล้วสินค้าใหม่ก่อน — อนุมานจากการเทียบกับ ZORT 7 ธ.ค. 2569 (จำนวนรหัส/เลขหน้า/ลำดับแถวแรกตรงกัน) เพราะ ZORT ไม่เปิดช่องเกณฑ์ทาง API · ตรวจหน้าสุดท้าย 7 ธ.ค.: ต่างจาก ZORT หนึ่งรหัส (00753) ยังไม่ทราบเหตุ — ไม่ได้ตัดทิ้ง">ⓘ</span>
@@ -797,10 +798,10 @@ export default function CoreProductReportPage() {
                       className="zort-note-inline text-[12px] text-[#4165ed] hover:underline">{เปิดสต็อกต้องดู ? 'ซ่อนสต็อกที่ต้องดู' : 'สต็อกที่ต้องดู ▾'}</button>
                   )}
                 </div>
-                <select disabled title="ZORT สลับ สินค้าใกล้หมด/สินค้าหมด ได้ — ของเรายังมีแบบเดียว" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px] disabled:opacity-100 disabled:text-[#3e3e3e] cursor-not-allowed">
+                <select disabled title="ZORT สลับ สินค้าใกล้หมด/สินค้าหมด ได้ — ของเรายังมีแบบเดียว" className={`${คลาสตัวเลือก("text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e]", 'w-[200px]')} w-[200px] disabled:opacity-100 disabled:text-[#3e3e3e] cursor-not-allowed`}>
                   <option>สินค้าใกล้หมด</option>
                 </select>
-                <select disabled title="ตัวกรองคลังยังไม่ทำ — ตัวเลขเป็นรวมทุกคลัง" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px] disabled:opacity-100 disabled:text-[#3e3e3e] cursor-not-allowed">
+                <select disabled title="ตัวกรองคลังยังไม่ทำ — ตัวเลขเป็นรวมทุกคลัง" className={`${คลาสตัวเลือก("text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e]", 'w-[200px]')} w-[200px] disabled:opacity-100 disabled:text-[#3e3e3e] cursor-not-allowed`}>
                   <option>ทั้งหมด</option>
                 </select>
               </div>
