@@ -84,9 +84,10 @@ export default function CategoryMovesZ({ category }: { category: string }) {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[620px] table-fixed">
           {/* วัดภาพ ZORT z92 29 ธ.ค.: หัวคอลัมน์เริ่ม 38·108·188·505·569 · จำนวน ชิดขวาจบ 779 · จาก 795 · ไป 914 · วันที่ 1027 (เดิม 9 ธ.ค. 71·79·315·71·220·54·133·99) */}
-          <colgroup>{[70, 80, 317, 64, 169, 56, 119, 113].map((w, i) => <col key={i} style={{ width: w }} />)}<col /></colgroup>
+          {/* 31 ธ.ค. c16 ภาพ z92 ทั้งแบบปิด (v2015) และไม่ปิด (zc6) ตรงกัน: ชื่อสินค้าตัดที่ x659 · ป้ายสถานะ 690–741 อยู่กลางคอลัมน์ ⇒ ชื่อ 294 · สถานะ 87 จัดกลาง (รวมเท่าเดิม 381 · คอลัมน์หลังรายการขยับตามตัวปิดฝั่ง ZORT จึงไม่แตะ) */}
+          <colgroup>{[70, 80, 294, 87, 169, 56, 119, 113].map((w, i) => <col key={i} style={{ width: w }} />)}<col /></colgroup>
           <thead className="bg-[#e9ecef]">
-            <tr>{['ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า', 'สถานะ', 'รายการ', 'จำนวน', 'จาก', 'ไป', 'วันที่'].map((h) => <th key={h} className={`${TH} !px-[9px] ${h === 'จำนวน' ? 'text-right !pr-[7px]' : 'text-left'}`}>{h}</th>)}</tr>
+            <tr>{['ประเภท', 'รหัสสินค้า', 'ชื่อสินค้า', 'สถานะ', 'รายการ', 'จำนวน', 'จาก', 'ไป', 'วันที่'].map((h) => <th key={h} className={`${TH} !px-[9px] ${h === 'จำนวน' ? 'text-right !pr-[7px]' : h === 'สถานะ' ? 'text-center' : 'text-left'}`}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {!มีแถว ? (
@@ -96,8 +97,8 @@ export default function CategoryMovesZ({ category }: { category: string }) {
               <tr key={`${r.ref}-${r.sku}-${i}`} className="align-top even:bg-[#f8f9fa] text-[14px] leading-5 text-[#3e3e3e] [&>td]:px-[9px] [&>td]:py-2">
                 <td>{r.type ? (ชนิด[r.type] ?? r.type) : '—'}</td>
                 <td className="break-words">{r.sku ? <Link href={`/core/stock?q=${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{r.sku}</Link> : '—'}</td>
-                <td className="break-all">{ขีด(r.name)}</td>{/* ภาพ ZORT z92: ชื่อตัดกลางคำ (Ti/tanium) */}
-                <td>{r.status ? <span className={`inline-block px-2 rounded-full text-[12px] leading-[20px] ${/void|cancel/i.test(r.status) ? 'bg-red-50 text-red-700' : r.status === 'Success' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{สถานะ[r.status] ?? r.status}</span> : '—'}</td>{/* ภาพ ZORT z92: ป้ายเขียว "สำเร็จ" */}
+                <td className="break-all">{r.name && r.sku ? <Link href={`/core/stock?q=${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{r.name}</Link> : ขีด(r.name)}</td>{/* ภาพ ZORT z92: ชื่อตัดกลางคำ (Ti/tanium) */}
+                <td className="text-center">{r.status ? <span className={`inline-block px-3 py-1 rounded-[24px] text-[14px] leading-[14px] ${/void|cancel/i.test(r.status) ? 'bg-red-50 text-red-700' : r.status === 'Success' ? 'bg-[#cefff1] text-[#1f9070]' : 'bg-amber-50 text-amber-800'}`}>{สถานะ[r.status] ?? r.status}</span> : '—'}</td>{/* ภาพ ZORT z92: ป้ายเขียว "สำเร็จ" */}
                 <td className="break-words" title={r.party ? `คู่ค้า: ${r.party}` : undefined}><span className="text-[#4165ed]">{ขีด(r.ref)}</span></td>{/* ZORT ไม่โชว์คู่ค้าในช่องนี้ ⇒ ย้ายเข้า title */}
                 <td className="text-right tabular-nums !pr-[7px]" title={typeof r.qty === 'number' ? `${ทิศตายตัว.has(r.type) ? (r.type === 'sale' ? 'ออก ' : 'เข้า ') : ''}${fmtNum(ทิศตายตัว.has(r.type) ? Math.abs(r.qty) : r.qty)}${r.unit ? ` ${r.unit}` : ''}` : 'ไม่รู้จำนวน'}>
                   {typeof r.qty === 'number' ? fmtNum(ทิศตายตัว.has(r.type) ? Math.abs(r.qty) : r.qty) : '—'}
