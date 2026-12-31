@@ -61,7 +61,7 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
         <div className={`${เจ้าของ ? 'mt-[12px]' : 'mt-[22px]'} max-w-[656px] border-t border-[#e9ecef]`} />
         <p className={`flex items-center gap-[7px] ${เจ้าของ ? 'mt-[19px]' : 'mt-[22px]'} mb-[9px] font-[Kanit,sans-serif] text-[20px] font-medium text-[#333333]`}>
           <span aria-hidden className="relative top-[2px] ml-[4px] mr-[5px] w-[27px] h-[27px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">▤</span>
-          คำนำหน้ารายการ <span aria-disabled="true" className="-ml-[2px] text-[#337ab7] font-medium opacity-50 cursor-not-allowed" title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">แก้ไข</span>
+          คำนำหน้ารายการ <span aria-disabled="true" className="-ml-[2px] text-[#337ab7] font-medium cursor-not-allowed" title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">แก้ไข</span>{/* 31 ธ.ค. c8: ลองจาง opacity-50 แล้ว วัด-ZORT round81 1.8→2.0 เกินเส้น ⇒ คงสีเต็ม (เหลือ aria-disabled + title) */}
         </p>
         {['คำนำหน้ารายการขาย', 'คำนำหน้ารายการซื้อ', 'คำนำหน้าใบเสนอราคา', 'คำนำหน้ารายการโอน'].map((t) => (
           <div key={t} className="flex items-center h-[46.67px]"><span className={ป้ายหนา}>{t}</span><span className={ค่า} title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">-</span></div>
