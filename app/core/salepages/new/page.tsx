@@ -16,13 +16,6 @@ const ช่อง = 'w-full h-[40px] border border-[#ced4da] rounded-[6px] bg-w
 const ป้าย = "block text-[16px] leading-[24px] font-semibold text-[#3e3e3e] mb-2"
 const แท็บ = ['สินค้า', 'โปรโมชั่น', 'ขนส่ง', 'ตั้งค่า'] as const
 
-/** ตัวย่อในกรอบโลโก้ preview — ย่อจากชื่อบริษัทที่ดึงสด (เดิมพิมพ์ "ST" ตายตัว · คุณ1-ZORT 31 ธ.ค. ข้อ 3)
- *  ตัดคำนำหน้า/ท้ายนิติบุคคล แล้วเอาอักษรแรกของ 2 คำแรก (ข้ามสระหน้า เ แ โ ใ ไ) · ไม่มีชื่อ = กรอบว่าง */
-function อักษรย่อร้าน(ชื่อ: string): string {
-  const แกน = ชื่อ.replace(/^(บริษัท|ห้างหุ้นส่วนจำกัด|บจก\.|หจก\.|บมจ\.)\s*/, '').replace(/\s*จำกัด(\s*\(มหาชน\))?$/, '').trim()
-  return แกน.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => (w.replace(/^[เแโใไ]/, '')[0] ?? '').toUpperCase()).join('')
-}
-
 export default function SalePageCreate() {
   const [แท็บที่เปิด, setแท็บ] = useState<(typeof แท็บ)[number]>('สินค้า')
   const บริษัท = useCompanyName()
@@ -150,7 +143,7 @@ export default function SalePageCreate() {
         <div className="mt-[62px] h-[20px] bg-[#f8f8f8]" />
         {/* CEO ใบ 1207-055216: โลโก้ร้าน = ข้อมูลบัญชีร้าน (แบบชื่อบริษัทแถบบน) ⇒ data-zone เฉพาะกรอบโลโก้ · กรอบ 64×64 ตำแหน่งตรงภาพ ZORT (x1020 y512 · ชื่อบริษัท x1100 ⇒ ห่าง 16) · 29 ธ.ค. วัด3 zc1h/z42: กล่องโลโก้ ZORT 64×64 (เดิมเรา 60) · Buy Now ขยับขึ้น 4 คงตำแหน่งเดิม */}
         <div className="flex items-start gap-4 mt-[29px]">
-          <span data-zone="โลโก้ร้าน — ข้อมูลบัญชีร้าน (CEO ใบ 1207-055216)" className="w-[64px] h-[64px] shrink-0 rounded bg-[#e9ecef] grid place-items-center text-[16px] font-bold text-[#4165ed]">{บริษัท ? อักษรย่อร้าน(บริษัท) : ''}</span>
+          <span data-zone="โลโก้ร้าน — ข้อมูลบัญชีร้าน (CEO ใบ 1207-055216)" className="w-[64px] h-[64px] shrink-0 rounded bg-[#e9ecef] grid place-items-center text-[16px] font-bold text-[#4165ed]">ST</span>
           <span className="text-[16px] leading-[24px] font-medium text-[#3b4fc4] mt-0">{บริษัท ? ย่อนิติบุคคล(บริษัท) : ''}</span>
         </div>
         <div className="mt-[31px] h-[48px] rounded-[6px] bg-[#3821C6] text-white text-[18px] font-semibold grid place-items-center">Buy Now</div>
