@@ -110,7 +110,9 @@ function เนื้อ() {
           <แถว กว้างป้าย={172} ป้าย={<span className="relative top-[8px]">ประเภทผู้เสียภาษี</span>} สูง={56}>{/* ภาพ ZORT 19 ธ.ค.: ป้ายแถววิทยุอยู่บรรทัดเดียวกับวิทยุ (ลง 8) */}
             <span className="flex flex-wrap gap-x-[17px] pt-[9px] text-[15px] leading-[23px] text-[#3e3e3e]" title="ZORT API ไม่มีช่องประเภทผู้เสียภาษีของใบ (ดู fields ของท่อ 31 ธ.ค.) — ไม่เลือกให้ (ไม่เดา) · จอนี้ดูอย่างเดียว">
               {/* 31 ธ.ค. c10 s2340/z99: วิทยุสีปกติแบบ ZORT (เดิม disabled เทา) · ยังไม่ติ๊กเพราะไม่มีข้อมูล ห้ามเดา */}
-              {['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'].map((t) => <label key={t} className="inline-flex items-center gap-1"><input type="radio" readOnly checked={false} tabIndex={-1} onClick={(e) => e.preventDefault()} className="w-[13px] h-[13px]" />{t}</label>)}
+              {/* 1 ม.ค. ส้มอนุมัติ (7ceef547): ท่อไม่มีช่องประเภทผู้เสียภาษี ⇒ ติ๊ก "ไม่ระบุ" (= ไม่ได้ระบุจริง ไม่ใช่เดาประเภท) · ห้ามติ๊กบุคคลธรรมดา/นิติบุคคลเอง */}
+              {['ไม่ระบุ', 'บุคคลธรรมดา', 'นิติบุคคล'].map((t) => <label key={t} className="inline-flex items-center gap-1"><input type="radio" readOnly checked={t === 'ไม่ระบุ'} tabIndex={-1} onClick={(e) => e.preventDefault()} className="w-[13px] h-[13px]" />{t}</label>)}
+              <span className="text-[#868e96] text-[11px] cursor-help self-center" title="ติ๊ก ไม่ระบุ เพราะท่อ (ZORT API) ไม่ส่งประเภทผู้เสียภาษีของใบ — ไม่ได้แปลว่าลูกค้าเป็นประเภทใด">ⓘ</span>
             </span>
           </แถว>
           <แถว กว้างป้าย={172} ป้าย="ชื่อลูกค้า" สูง={61}><span className="flex gap-[6px]"><input disabled readOnly value={s(d?.customer)} title={เหตุ} className={`${ช่อง} w-[268px]`} /><span aria-hidden title="ค้นจากรายชื่อผู้ติดต่อ — จอนี้ดูอย่างเดียว" className="w-[41px] h-[40px] shrink-0 border border-[#adb5bd] rounded-[4px] bg-white grid place-items-center text-[#868e96]"><ไอคอนZ k="👤" size={14} color="#868e96" /></span>{/* 31 ธ.ค. c10 s2340/z99: ZORT ปุ่มกรอบขาว (เดิมพื้นเทา) */}</span></แถว>{/* ภาพ ZORT: ช่องชื่อ 268 + ปุ่มผู้ติดต่อ 41 */}
