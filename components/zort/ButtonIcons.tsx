@@ -16,6 +16,11 @@ export function IconTrash() {
   return <svg {...เส้น} strokeLinecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg>
 }
 
+/** ถังขยะทรงสูงแบบปุ่มลบหัวจอรายละเอียดคลัง ZORT (ภาพ m1610: เส้นกว้าง 12 สูง 15) — ส้ม 31 ธ.ค. */
+export function IconTrashTall() {
+  return <svg aria-hidden width={19} height={19} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><path d="M4.4 5h15.2M9.5 5V3h5v2M6 5l1 17h10l1-17M10 9.5v8M14 9.5v8" /></svg>
+}
+
 export function IconPrint() {
   return <svg {...เส้น} strokeLinejoin="round"><path d="M7 9V4h10v5" /><rect x="4" y="9" width="16" height="7" rx="1.5" /><path d="M7 14h10v6H7z" /></svg>
 }

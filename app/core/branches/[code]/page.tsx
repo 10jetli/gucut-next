@@ -20,7 +20,7 @@
 // ✅ **ส่วนที่มีของจริง**: ยอดขายของคลังนี้ — `list=orderfacets&warehouses=1` ส่ง `byWarehouse`
 //    (ใบ·ยอด รายคลัง) ⇒ ตารางที่ ② กับ ④ ของ ZORT แยกรายสินค้า ของเราได้แค่ยอดรวมของคลัง
 //    ⇒ เขียนกำกับว่าได้ถึงระดับไหน **ห้ามปล่อยให้คนอ่านว่าเป็นรายสินค้า**
-import { IconEdit, IconTrash } from '@/components/zort/ButtonIcons'
+import { IconEdit, IconEditBox, IconTrash, IconTrashTall } from '@/components/zort/ButtonIcons'
 import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
@@ -81,8 +81,9 @@ function กล่องยอดขายคลัง({ isPos, ยอด, ย�
 }) {
   return (
     <>
+  {/* ส้ม 31 ธ.ค. (วัด3 ดูด้วยตา): บรรทัดสรุปนี้ ZORT ไม่มี ⇒ โหมด ZORT พับไว้หลังปุ่ม ⓘ ลอย (zort-note) · ถามยอดไม่สำเร็จ = คำเตือน ยังขึ้นบนจอ */}
   {/* 📐 โหมดเหมือน ZORT: ZORT ไม่มีการ์ดยอดขาย 30 วัน ⇒ พับ แต่บรรทัดสรุปยังบอกยอด (ล้ม/ยังโหลด = บอกตามจริง) */}
-  <ZortLookFold tone="gray" สรุป={<>{เหมือนZORT && <>ประเภท: {isPos === undefined ? 'ยังไม่รู้ (ท่อไม่ส่งธง isPos)' : isPos ? 'จุดขาย (เปิดบิลได้)' : 'คลัง (ไม่ใช่จุดขาย)'} · </>}ยอดขายของคลังนี้ · 30 วันล่าสุด: {ยอดล้ม ? 'ถามไม่สำเร็จ — ยังไม่รู้' : ยอด ? (ยอด.amount === null ? 'ยังไม่รู้ยอด' : `${fmtMoney(ยอด.amount)} บาท`) + (ยอด.orders === null ? '' : ` · ${fmtNum(ยอด.orders)} ใบ`) : 'กำลังถาม…'}</>}>
+  <ZortLookFold tone="gray" ซ่อนได้={!ยอดล้ม} สรุป={<>{เหมือนZORT && <>ประเภท: {isPos === undefined ? 'ยังไม่รู้ (ท่อไม่ส่งธง isPos)' : isPos ? 'จุดขาย (เปิดบิลได้)' : 'คลัง (ไม่ใช่จุดขาย)'} · </>}ยอดขายของคลังนี้ · 30 วันล่าสุด: {ยอดล้ม ? 'ถามไม่สำเร็จ — ยังไม่รู้' : ยอด ? (ยอด.amount === null ? 'ยังไม่รู้ยอด' : `${fmtMoney(ยอด.amount)} บาท`) + (ยอด.orders === null ? '' : ` · ${fmtNum(ยอด.orders)} ใบ`) : 'กำลังถาม…'}</>}>
   <Card>
     <p className="text-[14px] font-semibold text-gray-900 mb-1">ยอดขายของคลังนี้ · 30 วันล่าสุด</p>
     {ยอดล้ม
@@ -187,6 +188,8 @@ export default function BranchDetailPage() {
     } catch (e) { setขายดี(null); setขายดีล้ม(e instanceof Error ? e.message : String(e)) }
   }, [code])
   useEffect(() => { void โหลดขายดี(ขายดีช่วง) }, [โหลดขายดี, ขายดีช่วง])
+  /* โหมด ZORT: บรรทัดช่วงวันใต้หัวการ์ดขายดี ZORT ไม่มี ⇒ พับหลังปุ่ม ⓘ ลอย · ท่อไม่ได้เรียงตามยอดเงิน = คำเตือน ต้องขึ้นบนจอ ไม่พับ */
+  const ซ่อนช่วงขายดี = เหมือนZORT && !ขายดีล้ม && !!ขายดี && ขายดี.เรียง === 'amount'
 
   return (
     <div className={`p-4 md:p-6 space-y-4 ${เหมือนZORT ? 'lg:!pr-[39px]' : ''}`}>{/* ภาพ ZORT /Warehouse/Details?&wid=197288 (NEW) 19 ธ.ค. 16:1x (อ่านอย่างเดียว): การ์ดจบขวา x1395 (ของเรา 1410) ⇒ โหมด ZORT เว้นขวา 39 */}
@@ -197,7 +200,7 @@ export default function BranchDetailPage() {
         ? <><span className="text-[#337ab7]">{wh?.name || code}</span> <span className="text-[16px] text-[#828282] font-normal">(รหัส : {code})</span></>
         : `${wh?.name || code} (รหัส : ${code})`}
         summary="รายละเอียดคลังสินค้า" />
-      <div className={`flex flex-wrap items-center gap-2 ${เหมือนZORT ? '!mt-[21px] pb-[8px]' : ''}`}>{/* 20 ธ.ค. ภาพ ZORT wd_z: แถวปุ่ม y193-232 (ของเรา 201-240) การ์ดเริ่ม 256 ตรงแล้ว ⇒ ยกขึ้น 8 แล้วเติม pb 8 ให้การ์ดอยู่ที่เดิม (pb ไม่ยุบรวมกับ space-y แบบ mb) */}
+      <div className={`flex flex-wrap items-center ${เหมือนZORT ? 'gap-x-[4px] gap-y-2 !mt-[21px] pb-[8px]' : 'gap-2'}`}>{/* ส้ม 31 ธ.ค. ภาพ m1610: ZORT ปุ่มห่างกัน 4 (ของเรา 8) */}{/* 20 ธ.ค. ภาพ ZORT wd_z: แถวปุ่ม y193-232 (ของเรา 201-240) การ์ดเริ่ม 256 ตรงแล้ว ⇒ ยกขึ้น 8 แล้วเติม pb 8 ให้การ์ดอยู่ที่เดิม (pb ไม่ยุบรวมกับ space-y แบบ mb) */}
         {!เหมือนZORT && <Link href="/core/branches" className="text-[12.5px] text-[#337ab7] hover:underline">← กลับไปรายการคลัง</Link>}
         {/* 🧰 ปุ่มแบบ ZORT: โอนสินค้าเข้า · โอนสินค้าออก · มูลค่าสินค้าคงเหลือ · แก้ไข · ลบ (ปุ่ม "โหลดใหม่" ของเราเอาออก — ZORT ไม่มี) */}
         {(['โอนสินค้าเข้า', 'โอนสินค้าออก'] as const).map((t) => (
@@ -209,15 +212,15 @@ export default function BranchDetailPage() {
         {(['แก้ไข', 'ลบ'] as const).map((t, i) => i === 0 ? (
           /* 6 ธ.ค.: แก้ไข → หน้าแก้ไขแบบ ZORT (ช่องปิด+เตือน) · ลบ ยังเป็นตัวเทากดไม่ได้ */
           <Link key={t} href={`/core/branches/${encodeURIComponent(code)}/edit`} title="แก้คลังต้องทำใน ZORT — หน้าแก้ไขเปิดดูได้ แต่บันทึกไม่ได้"
-            className={เหมือนZORT ? "ml-auto inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] text-[#3e3e3e] px-3 hover:underline" : 'text-[12.5px] text-gray-600 bg-white border border-gray-200 rounded px-3 py-1.5'}>
-            {เหมือนZORT && <IconEdit />}{t}</Link>
+            className={เหมือนZORT ? "ml-auto inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] text-[#868e96] px-3 hover:text-[#3e3e3e] hover:underline" : 'text-[12.5px] text-gray-600 bg-white border border-gray-200 rounded px-3 py-1.5'}>
+            {/* ส้ม 31 ธ.ค. ภาพ m1610: ZORT แก้ไข = ไอคอนกรอบ+ดินสอ สีเทา #868e96 ทั้งไอคอนและคำ */}{เหมือนZORT && <IconEditBox />}{t}</Link>
         ) : (
           <span aria-disabled="true" key={t} title="ยังทำไม่ได้ — แก้/ลบคลังต้องทำใน ZORT"
-            className={เหมือนZORT ? `${i === 0 ? 'ml-auto ' : ''}inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] text-gray-400 px-3 cursor-not-allowed` : 'text-[12.5px] text-gray-300 bg-white border border-gray-200 rounded px-3 py-1.5 cursor-not-allowed'}>
+            className={เหมือนZORT ? `${i === 0 ? 'ml-auto ' : 'ml-[4px] '}inline-flex items-center gap-[3px] font-['Kanit',sans-serif] text-[14px] text-gray-400 px-3 cursor-not-allowed` : 'text-[12.5px] text-gray-300 bg-white border border-gray-200 rounded px-3 py-1.5 cursor-not-allowed'}>
             {/* ZORT มีไอคอนดินสอ/ถังขยะหน้าคำ (ภาพ /Warehouse/Details 20 ต.ค. 2569) — วาดเอง ไม่ใช้ฟอนต์ไอคอนของ ZORT */}
             {เหมือนZORT && (i === 0
               ? <IconEdit />
-              : <IconTrash />)}
+              : <IconTrashTall />)}
             {t}</span>
         ))}
       </div>
@@ -318,7 +321,7 @@ export default function BranchDetailPage() {
           <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] items-start !mt-[31px]' /* ภาพ ZORT wd_z: การ์ดคู่ห่างการ์ดบน 31 (ของเรา 28) */ : ''}>
           {เหมือนZORT && <WarehouseCatPieZ code={wh.code} />}
           <Card padded={false}>
-            <div className={`flex flex-wrap items-center gap-3 px-4 md:px-5 pt-4 ${เหมือนZORT ? 'pb-0' : 'pb-2'}`}>
+            <div className={`flex flex-wrap items-center gap-3 px-4 md:px-5 pt-4 ${เหมือนZORT ? (ซ่อนช่วงขายดี ? 'pb-[20px]' : 'pb-0') : 'pb-2'}`}>{/* ส้ม 31 ธ.ค.: บรรทัดช่วงวันพับหลังปุ่ม ⓘ ⇒ เติมระยะเท่าบรรทัดนั้น (สูง 16 + ล่าง 4) หัวตารางอยู่ที่เดิม */}
               {เหมือนZORT
                 ? <div className="mr-auto relative -top-[5px]">{/* ภาพ z111 (v2015 · live 31 ธ.ค.): หัวการ์ดตัวหนังสือ 799 ตัวเลือก 796–835 (สูงกว่ากึ่งกลางตัวเลือก ~9 แบบการ์ดเคลื่อนไหว) · ของเรา 804 ⇒ ยก 5 (จำลอง 14.8→14.7) */}<ZortCardTitle วงฟอร์ม รูป="↗">สินค้าขายดีย้อนหลัง {ขายดีช่วง === 1 ? 'วันนี้' : `${ขายดีช่วง} วัน`}</ZortCardTitle></div>
                 : <p className="text-[14px] font-semibold text-gray-900 mr-auto">สินค้าขายดีย้อนหลัง {ขายดีช่วง === 1 ? 'วันนี้' : `${ขายดีช่วง} วัน`}</p>}
@@ -334,7 +337,7 @@ export default function BranchDetailPage() {
               : !ขายดี ? <div className="px-4 pb-4"><LoadingState text="กำลังถามสินค้าขายดี…" /></div>
               : (
                 <>
-                  <p className={`px-4 md:px-5 text-[11.5px] text-gray-500 ${เหมือนZORT ? 'leading-[16px] pb-[4px]' : 'pb-2'}`}>{/* ภาพ ZORT z111: หัวการ์ด→หัวตาราง 76 (ZORT ไม่มีบรรทัดช่วงวัน · เราคงไว้ แต่บีบให้ระยะรวมเท่า ZORT) */}ช่วง {thaiDate(ขายดี.from)} – {thaiDate(ขายดี.to)} · คิดจากบรรทัดสินค้าในใบขายที่ตัดของจากคลังนี้
+                  <p className={`px-4 md:px-5 text-[11.5px] text-gray-500 ${เหมือนZORT ? 'leading-[16px] pb-[4px]' : 'pb-2'} ${ซ่อนช่วงขายดี ? 'zort-note' : ''}`}>{/* ภาพ ZORT z111: หัวการ์ด→หัวตาราง 76 (ZORT ไม่มีบรรทัดช่วงวัน · เราคงไว้ แต่บีบให้ระยะรวมเท่า ZORT) */}ช่วง {thaiDate(ขายดี.from)} – {thaiDate(ขายดี.to)} · คิดจากบรรทัดสินค้าในใบขายที่ตัดของจากคลังนี้
                     {/* 🔑 เรียงตามยอดขายแบบ ZORT ด้วย sort=amount (ท่อเพิ่มให้ 16 ต.ค. 2569 · มีตัวตัดสินเสมอกัน ⇒ ไล่หน้าไม่ซ้ำ/ไม่หาย)
                         ท่อตอบว่าเรียงอย่างอื่น ⇒ บอกตรง ๆ ไม่เรียงเองในหน้าเดียว (จะผิดข้ามหน้า) */}
                     {' '}· {ขายดี.เรียง === 'amount'

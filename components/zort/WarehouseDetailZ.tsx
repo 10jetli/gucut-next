@@ -9,7 +9,7 @@
  */
 import { คลาสตัวเลือก } from './formCtl'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import ZortCardTitle from './ZortCardTitle'
 import ZortPie from './ZortPie'
 import ExportButton from './ExportButton'
@@ -233,6 +233,19 @@ export function WarehouseMovesZ({ code }: { code: string }) {
         )}
       {เปิดใบ?.msg && <p className="px-5 pt-3 text-[12px] text-amber-800">⚠️ เปิดใบ {เปิดใบ.ref} ไม่ได้ — {เปิดใบ.msg}</p>}
       <div className={`flex items-center justify-between px-5 ${เหมือนZORT ? 'pt-[19px] pb-[25px]' : 'py-4'}`}>{/* ภาพ ZORT wd_z: ปุ่มเลขหน้า 25×27 ห่าง 8 · c15 ตัวปิด C′: ใต้ตาราง→เลขหน้า ZORT 27 (เรา 24) · ใต้ตาราง→ขอบการ์ด ZORT 71 (เรา 59) ⇒ บน +3 ล่าง +9 */}
+        {เหมือนZORT ? (
+          /* ส้ม 31 ธ.ค. (ภาพ m1610 · วัด3 ดูด้วยตา): โครงแบบ ZORT = ปุ่มอินไลน์ต่อกันในกล่องเดียว ไม่ห่อทีละปุ่ม · คั่นด้วย "..." เป็นข้อความเปล่า
+             ปุ่ม Lato 12 #3e3e3e ขอบ #adb5bd สูง 28 · หน้าปัจจุบันพื้น #dee2e6 กดไม่ได้ · ห่างกัน mr 4 + ช่องว่าง (ชุดคลาสเดียวกับ PageNav โครงZORT · ไม่แตะ PageNav) */
+          <div className="overflow-hidden whitespace-nowrap text-[16px] leading-[28px] text-[#3e3e3e]">
+            {ปุ่ม.map((i, k) => (
+              <Fragment key={i}>
+                {k > 0 && i - ปุ่ม[k - 1] > 1 && '... '}
+                <button type="button" onClick={() => setหน้า(i)} disabled={i === หน้า} aria-current={i === หน้า ? 'page' : undefined}
+                  className={`inline-block align-top mr-[4px] px-2 py-[7px] rounded border border-[#adb5bd] font-['Lato','Boon',sans-serif] text-[12px] leading-none text-[#3e3e3e] ${i === หน้า ? 'bg-[#dee2e6]' : 'bg-white hover:bg-gray-50'}`}>{i + 1}</button>{' '}
+              </Fragment>
+            ))}
+          </div>
+        ) : (
         <div className="flex gap-[8px]">
           {ปุ่ม.map((i, k) => (
             <span key={i} className="flex gap-[8px]">
@@ -241,6 +254,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
             </span>
           ))}
         </div>
+        )}
         <ExportButton เมนูZORT={!เหมือนZORT} label="Download Excel" spec={{ /* ZORT r111: ปุ่มนี้ไม่มี ▾ */
           filename: `เคลื่อนไหวคลัง-${code}${ประเภท ? `-${ประเภท}` : ''}`,
           title: `สินค้าเคลื่อนไหวทั้งหมด คลัง ${code}`,
