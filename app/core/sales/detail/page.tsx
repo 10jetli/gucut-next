@@ -265,6 +265,25 @@ function DetailInner() {
 
   useEffect(() => { load(); loadNav() }, [load, loadNav])
 
+  /* 31 ธ.ค. c14 แถว100 (ส้ม 6357f107 · ภาพ m2150/z100): ป้าย "canceled" เหนือหัว ข้อมูล ของ ZORT = สถานะดิบของช่องทาง
+     ท่อ ?order= ไม่ส่ง แต่แถวในรายการ (list=orders) มี integrationStatus จริง (วัด 31 ธ.ค.: Lazada ยกเลิก 3 ใบ = "canceled" ทุกใบ · Shopee = "CANCELLED")
+     ⇒ ค้นใบนี้ด้วยเลขรายการ + วันของใบ แล้วใช้ค่าจากแถวที่ id ตรงกันเท่านั้น · หาไม่เจอ/ค่าว่าง ⇒ ไม่โชว์ป้าย (ไม่เดา) */
+  const [สถานะช่องทาง, setสถานะช่องทาง] = useState<string | null>(null)
+  useEffect(() => {
+    setสถานะช่องทาง(null)
+    if (!order?.number || !order.id) return
+    const qs = new URLSearchParams({ list: 'orders', q: order.number, cancelled: '1', limit: '5' })
+    const วัน = String(order.order_date || '').slice(0, 10)
+    if (/^\d{4}-\d{2}-\d{2}$/.test(วัน)) { qs.set('from', วัน); qs.set('to', วัน) }
+    let ยกเลิก = false
+    fetch(`/api/web/core?${qs}`).then((r) => r.json()).then((d) => {
+      const แถว = (Array.isArray(d?.rows) ? d.rows : []).find((r: { id?: string }) => r.id === order.id) as { integrationStatus?: string | null } | undefined
+      const v = typeof แถว?.integrationStatus === 'string' ? แถว.integrationStatus.trim() : ''
+      if (!ยกเลิก) setสถานะช่องทาง(v || null)
+    }).catch(() => {})
+    return () => { ยกเลิก = true }
+  }, [order?.id, order?.number, order?.order_date])
+
   const backHref = (() => {
     const qs = new URLSearchParams()
     for (const k of ['from', 'to', 'channel', 'status', 'q', 'cancelled']) {
@@ -477,14 +496,18 @@ function DetailInner() {
 
           {/* การ์ดคู่: ข้อมูล / ลูกค้า
               📐 โหมดเหมือน ZORT (วัด 19 ต.ค. 2569): ZORT เป็น **การ์ดเดียว** กว้างเต็ม ข้อมูลซ้าย ลูกค้าขวา ⇒ พื้นขาวที่กล่องนอก · ไม่มีช่องคั่น */}
-          <div className={`grid grid-cols-1 md:grid-cols-2 ${เหมือนZORT ? `gap-0 bg-white rounded-[6px] ${order.tag ? 'pt-[28px] pb-[16px]' : 'pt-[33px] pb-2'} min-h-[246px] !mt-[32px]` : 'gap-4'}`}>
+          <div className={`grid grid-cols-1 md:grid-cols-2 ${เหมือนZORT ? `gap-0 bg-white rounded-[6px] ${(order.tag || สถานะช่องทาง) ? 'pt-[28px] pb-[16px]' : 'pt-[33px] pb-2'} min-h-[246px] !mt-[32px]` : 'gap-4'}`}>
             {/* 28 ธ.ค. t1 ภาพ z2812c/z100: แถวป้าย (Tag) ของใบอยู่เหนือหัว ข้อมูล/ลูกค้า ตัวอักษร y412–424 · หัว y442 · การ์ดสูง 320
-                โชว์เฉพาะป้ายที่ท่อส่งมาจริง (order.tag) · ป้ายสถานะช่องทางของ ZORT (เช่น canceled) ท่อเส้น ?order= ไม่ส่ง ⇒ ไม่ใส่ */}
-            {เหมือนZORT && order.tag && (
-              <div className="md:col-span-2 h-[13px] leading-[13px] flex gap-[24px] pl-[120px] -mb-[7px] relative z-[1] text-[12px] text-[#4165ed]">{/* 29 ธ.ค. c3 แถว100 ภาพ c3n/z100: ป้ายของ ZORT เริ่ม x258 (ป้าย canceled ของช่องทางมาก่อน — ท่อไม่ส่ง ไม่ใส่) ป้าย TaxInvoice x350 · ตัวอักษรต่ำกว่าเรา 4 หัว ข้อมูล สูงกว่าเรา 3 ⇒ pt+4 · -mb 7 · pb+3 ให้การ์ดสูงเท่าเดิม · กากบาทหลังป้าย = ปุ่มเอาป้ายออกของ ZORT (เขียนเข้า ZORT จอนี้ทำไม่ได้ ⇒ ปุ่มปิด) */}
+                โชว์เฉพาะป้ายที่ท่อส่งมาจริง (order.tag) · ป้ายสถานะช่องทางของ ZORT (เช่น canceled) ท่อเส้น ?order= ไม่ส่ง ⇒ 31 ธ.ค. c14 อ่านจาก integrationStatus ของแถวในรายการแทน (ดู สถานะช่องทาง) */}
+            {เหมือนZORT && (order.tag || สถานะช่องทาง) && (
+              <div className={`md:col-span-2 h-[13px] leading-[13px] flex gap-[24px] ${สถานะช่องทาง ? 'pl-[28px]' : 'pl-[120px]'} -mb-[7px] relative z-[1] text-[12px] text-[#4165ed]`}>{/* 31 ธ.ค. c14 m2150/z100: ป้าย canceled เริ่ม x259 ก่อน TaxInvoice x351 ห่าง 24 · ไม่มีกากบาท ⇒ มีสถานะช่องทาง เลื่อนแถวซ้าย 92 */}
+                {สถานะช่องทาง && (
+                  <span className="inline-flex items-center gap-[5px]" title="สถานะดิบจากช่องทาง (integrationStatus จากรายการขาย)"><svg aria-hidden width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M1.5 8.5V2.5a1 1 0 0 1 1-1h6l6 6-7 7z" /><circle cx="5" cy="5" r="1.2" /></svg>{สถานะช่องทาง}</span>
+                )}
+                {order.tag && <>{/* 29 ธ.ค. c3 แถว100 ภาพ c3n/z100: ป้ายของ ZORT เริ่ม x258 (ป้าย canceled ของช่องทางมาก่อน — ท่อไม่ส่ง ไม่ใส่) ป้าย TaxInvoice x350 · ตัวอักษรต่ำกว่าเรา 4 หัว ข้อมูล สูงกว่าเรา 3 ⇒ pt+4 · -mb 7 · pb+3 ให้การ์ดสูงเท่าเดิม · กากบาทหลังป้าย = ปุ่มเอาป้ายออกของ ZORT (เขียนเข้า ZORT จอนี้ทำไม่ได้ ⇒ ปุ่มปิด) */}
                 {String(order.tag).split(',').map((t) => t.trim()).filter(Boolean).map((t) => (
                   <span key={t} className="inline-flex items-center gap-[5px]"><svg aria-hidden width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M1.5 8.5V2.5a1 1 0 0 1 1-1h6l6 6-7 7z" /><circle cx="5" cy="5" r="1.2" /></svg>{t}<button type="button" disabled aria-label={`เอาป้าย ${t} ออก`} title="เขียนเข้า ZORT — จอนี้ทำไม่ได้" className="ml-[3px] text-[13px] leading-[13px] cursor-not-allowed">×</button></span>
-                ))}
+                ))}</>}
               </div>
             )}
             {/* 20 ธ.ค. c3 ผังก่อนข้อมูล: ZORT sd_z มีแถวป้ายเหนือหัว ข้อมูล/ลูกค้า (ป้ายของ ZORT ไม่ใช้) ⇒ หัวลง 25 (ZORT หัว y445 · เรา 420) · เว้นที่ว่างไว้ ไม่ใส่ป้ายเดา */}
