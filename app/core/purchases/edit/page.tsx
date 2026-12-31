@@ -21,6 +21,8 @@ interface Resp {
   /** ท่ออ่านสดจาก ZORT GetPurchaseOrderDetail (gucut-web d7c940a6 + แถว 68) · null/ไม่มีคีย์ = ไม่รู้ ⇒ เว้นว่าง ห้ามแต่ง */
   vatType?: string | number | null; vatAmount?: number | null; amountPretax?: number | null
   reference?: string | null; discount?: string | null; shippingAmount?: number | null
+  /** ส่วนลดรายบรรทัด — ท่อเส้นเดียวกัน (?purchase=) ส่งมาแล้วตั้งแต่ 29 ธ.ค. (หน้ารายละเอียดแถว 67 ใช้อยู่) · จับคู่ด้วย sku ที่ไม่ซ้ำ ไม่งั้นเว้นว่าง */
+  lineDiscounts?: { sku: string | null; discount: string | null; discountAmount: number | null }[] | null
 }
 const เงิน = (n?: number | null) => (typeof n === 'number' ? n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—')
 const s = (v?: string | null) => (v == null ? '' : String(v))
@@ -128,8 +130,14 @@ function เนื้อ() {
                   <td className="px-1"><input disabled readOnly value={l.name ?? ''} title={l.name ?? ''} className={`${ช่อง} w-full`} /></td>
                   <td className="px-1"><input disabled readOnly value={typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH', { minimumFractionDigits: 2 }) : '—'} title={เหตุ} className={`${ช่อง} w-full text-right !rounded-r-none font-medium !text-[15px]`} /></td>
                   <td className="px-1"><input disabled readOnly value={เงิน(l.price)} title={เหตุ} className={`${ช่อง} w-full text-right font-medium !text-[15px]`} /></td>
-                  <td className="px-1"><input disabled readOnly value="" placeholder="จำนวนเงิน หรือ %" title="ท่อไม่ส่งส่วนลดต่อหน่วยของใบซื้อ — ช่องว่างไม่ได้แปลว่าไม่มีส่วนลด" className={`${ช่อง} w-full text-right`} /></td>
-                  <td className="px-1 text-right pr-[8px] relative top-[2px]" title="จำนวน × มูลค่าต่อหน่วย (ไม่หักส่วนลด — ท่อไม่ส่ง)">{typeof l.qty === 'number' && typeof l.price === 'number' ? เงิน(l.qty * l.price) : '—'}</td>
+                  {/* ส่วนลดรายบรรทัด: กฎเดียวกับหน้ารายละเอียด (แถว 67) — sku ตรงแถวเดียวเท่านั้น · ซ้ำ/ไม่เจอ/ไม่ส่ง = ว่าง ไม่เดา */}
+                  {(() => {
+                    const คู่ = l.sku && Array.isArray(d?.lineDiscounts) ? d!.lineDiscounts!.filter((x) => x.sku === l.sku) : []
+                    const ส = คู่.length === 1 ? คู่[0] : null
+                    const ค่า = ส ? (ส.discount && ส.discount.trim() ? ส.discount.trim() : typeof ส.discountAmount === 'number' ? เงิน(ส.discountAmount) : '') : ''
+                    return <td className="px-1"><input disabled readOnly value={ค่า} placeholder="จำนวนเงิน หรือ %" title={ค่า ? `ส่วนลดบรรทัดนี้จาก ZORT · ${เหตุ}` : 'ยังไม่รู้ส่วนลดของบรรทัดนี้ (ท่อไม่ส่ง หรือจับคู่บรรทัดกับ ZORT ไม่ได้) — ช่องว่างไม่ได้แปลว่าไม่มีส่วนลด'} className={`${ช่อง} w-full text-right`} /></td>
+                  })()}
+                  <td className="px-1 text-right pr-[8px] relative top-[2px]" title="จำนวน × มูลค่าต่อหน่วย (ยังไม่หักส่วนลดรายบรรทัด)">{typeof l.qty === 'number' && typeof l.price === 'number' ? เงิน(l.qty * l.price) : '—'}</td>
                   <td className="text-center pr-[14px] text-[#4165ed]" aria-hidden>✕</td>
                 </tr>
                 {/* ภาพ ZORT /Buy/Edit 22:53: หน่วยสินค้าใต้ช่องส่วนลด (ชิดขวา) · ท่อ lines[].unit — ไม่รู้ = ขีด */}
