@@ -303,7 +303,7 @@ function เนื้อ() {
           : <h1 className="text-[24px] leading-[36px] font-semibold text-[#3e3e3e]">{ชื่อ || '—'}</h1>}{/* ZORT id_z: ป้ายแพลตฟอร์ม x239-341 y111-127 · ของเราเป็นตัวหนังสือ ไม่ลอกโลโก้ */}
         {/* เห็นเสมอ: เหตุที่ทุกช่องเป็น — */}
         <p className="text-[12px] text-amber-800" title={เหตุ}>⚠️ ค่าอยู่ที่ ZORT</p>{/* 28 ธ.ค. t5: ย่อป้ายแบบหน้า 81/82 · ข้อความเต็มใน title */}
-        <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className="ml-auto mr-[31px] inline-flex items-center gap-[8px] font-['Kanit',sans-serif] text-[16px] leading-[20px] text-[#868e96] cursor-not-allowed"><ไอคอนZ k="🗑" size={16} color="#868e96" />ลบการเชื่อมต่อ</span>{/* ภาพ id_z: x1245-1363 · ไอคอนเส้นเทา · ยังกดไม่ได้ */}
+        <span title="ลบการเชื่อมต่อต้องทำที่ ZORT" className="ml-auto mr-[31px] inline-flex items-center gap-[8px] font-['Kanit',sans-serif] text-[16px] leading-[20px] text-[#868e96] cursor-not-allowed"><svg width="15" height="16" viewBox="0 0 15 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M0 2.6h15M5.5 2.6V.6h4v2M1.8 3v12.4h11.4V3M5 5.2v8.3M7.5 5.2v8.3M10 5.2v8.3" /></svg>ลบการเชื่อมต่อ</span>{/* ภาพ id_z: x1245-1363 · ไอคอนเส้นเทา · ยังกดไม่ได้ · 31 ธ.ค. c12: ถังขยะ 15×16 สามเส้นตามภาพ v2015/z80 (x1245-1259 y118-133 · เดิม ไอคอนZ 12×12) วาดเอง */}
       </div>
       {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
       {/* 9 ธ.ค. ภาพคู่ 12:42: แถบชื่อ ZORT ลงกว่า 11 ตัว 18 · แถบหมายเหตุสูง 54 ตัว 15 · ระยะห่างการ์ด 21 */}
