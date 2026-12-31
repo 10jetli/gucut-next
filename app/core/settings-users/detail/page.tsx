@@ -4,9 +4,10 @@
 //   เส้นคั่นครึ่งการ์ด · หัวมีไอคอน "คำนำหน้ารายการ แก้ไข" · คำนำหน้ารายการขาย/ซื้อ/ใบเสนอราคา/รายการโอน
 // ?k= กุญแจแถวจาก lib/user-rows.ts (admin · env-<n> · web-<id>) — ชุดเดียวกับหน้ารายการ
 // 🔴 ผู้ใช้ของเรามี 2 แหล่ง: env (แก้ที่ Netlify แล้ว deploy) · เว็บ (ปิดใช้งานได้ที่หน้าเพิ่มผู้ใช้งาน)
-//    จอนี้ **ไม่แก้อะไร** — ช่อง/ปุ่มปิด + เตือนเห็นเสมอ · ระบบเราไม่มีอีเมล/คำนำหน้ารายการต่อผู้ใช้ = "—" ไม่เดา
+//    จอนี้แก้ได้อย่างเดียว = ระงับ/เปิดใช้งานผู้ใช้จากเว็บ (31 ธ.ค. c20) · ที่เหลือ ช่อง/ปุ่มปิด + เตือนเห็นเสมอ · ระบบเราไม่มีอีเมล/คำนำหน้ารายการต่อผู้ใช้ = "—" ไม่เดา
 import Link from 'next/link'
 import { buildUserRows } from '@/lib/user-rows'
+import SuspendButton from './SuspendButton'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,7 +21,7 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
   const { envRows, webRows, webErr } = await buildUserRows()
   const r = [...envRows, ...webRows].find((x) => x.key === k)
   const เหตุ = r?.source === 'web'
-    ? 'ผู้ใช้นี้เพิ่มจากหน้าเว็บ — ปิดใช้งาน/รีเซ็ตรหัสได้ที่หน้าผู้ใช้งาน · จอนี้แก้อะไรไม่ได้'
+    ? 'ผู้ใช้นี้เพิ่มจากหน้าเว็บ — ระงับ/เปิดใช้งานได้ที่ปุ่มมุมขวาบน · รีเซ็ตรหัสที่หน้าผู้ใช้งาน · เปลี่ยนสิทธิ์จากจอนี้ไม่ได้ (ระบบยังไม่มีทางเปลี่ยนสิทธิ์หลังเพิ่ม)'
     : 'ผู้ใช้นี้ตั้งใน Netlify env — แก้ต้องแก้ env แล้ว deploy ใหม่ · จอนี้แก้อะไรไม่ได้'
   if (!r) return (
     <div className="pt-[22px] pl-[24px] pb-10 text-[14px]">
@@ -37,12 +38,9 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
       <div className="flex flex-wrap items-end gap-x-4">
         <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-[1px]">ผู้ใช้งาน</h1>
         {/* เห็นเสมอ: จอนี้ไม่บันทึกอะไร */}
-        <p className="text-[12px] text-amber-800" title={เหตุ}>⚠️ จอนี้แก้ไม่ได้</p>{/* ตรวจ5: ย่อเป็นป้ายสั้น ข้อความเต็มอยู่ใน title */}
-        {เจ้าของ ? null : r.source === 'web' && r.active === false
-          ? <span title="ผู้ใช้นี้ถูกปิดใช้งานแล้ว" className="ml-auto -mt-[38px] mb-[11px] inline-flex items-center justify-center w-[159px] h-[42px] rounded-full font-[Kanit,sans-serif] font-medium bg-[#dee2e6] text-white text-[16px] cursor-not-allowed">ถูกระงับแล้ว</span>
-          : r.source === 'web'
-          ? <Link href="/core/settings-users/add" title="ปิดใช้งานผู้ใช้จากหน้าเว็บทำที่หน้าเพิ่มผู้ใช้งาน" className="ml-auto -mt-[38px] mb-[11px] inline-flex items-center justify-center w-[159px] h-[42px] rounded-full font-[Kanit,sans-serif] font-medium bg-[#f25757] text-white text-[16px] hover:bg-[#e04848]">ระงับการใช้งาน</Link>
-          : <span aria-disabled="true" title="ผู้ใช้จาก env ระงับได้ด้วยการลบค่าใน Netlify แล้ว deploy" className="ml-auto -mt-[38px] mb-[11px] inline-flex items-center justify-center w-[159px] h-[42px] rounded-full font-[Kanit,sans-serif] font-medium bg-[#f25757] text-white text-[16px] opacity-50 cursor-not-allowed">{/* 31 ธ.ค. c8 (ตรวจ5/คุณ1): กดไม่ได้ ⇒ จางแบบ "ยืนยันอีเมล" หน้า 55 */}ระงับการใช้งาน</span>}
+        <p className="text-[12px] text-amber-800" title={เหตุ}>⚠️ {r.source === 'web' && !เจ้าของ ? 'แก้สิทธิ์จากจอนี้ไม่ได้' : 'จอนี้แก้ไม่ได้'}</p>{/* ตรวจ5: ย่อเป็นป้ายสั้น ข้อความเต็มอยู่ใน title */}
+        {/* 31 ธ.ค. c20: ปุ่มระงับทำงานจริง (PATCH /api/staff-users) แทนลิงก์ไปหน้าเพิ่ม · ผู้ใช้ env ปุ่ม disabled + เหตุ (จาง opacity-50 + aria-disabled ตามงาน c8 b28772db คงไว้ใน SuspendButton) · ถูกระงับแล้ว = ปุ่มเปิดใช้งาน */}
+        {เจ้าของ ? null : <SuspendButton id={r.source === 'web' ? r.id : undefined} name={r.name} active={r.active !== false} />}
       </div>
       <div className="mt-[28px] bg-white rounded-[6px] pl-[20px] pr-6 pt-[10px] pb-[42px]">
         <div className="flex items-center h-[42px]"><span className={ป้าย}>อีเมล</span><span className={ค่า} title="ระบบเราไม่เก็บอีเมลของผู้ใช้หลังร้าน">-</span></div>
