@@ -506,8 +506,8 @@ export default function QuotationsPage() {
                             ['ลบรายการ', 'ยังทำไม่ได้ — ลบใบต้องทำใน ZORT (ย้อนไม่ได้)'],
                           ] as const).map(([label, disabled]) => ({ label, disabled })),
                         ].flatMap((it) => it.label === 'คัดลอก'
-                          /* 6 ธ.ค.: แก้ไข (ลำดับตาม ZORT ต่อจาก คัดลอก) → หน้าแก้ไขแบบ ZORT · ช่องปิด+เตือน */
-                          ? [it, { label: 'แก้ไข', onClick: () => { window.location.href = `/core/quotations/edit?id=${encodeURIComponent(String(r.id))}` } }]
+                          /* แก้ไข (ลำดับตาม ZORT ต่อจาก คัดลอก) · 31 ธ.ค. ตรวจ1: ให้เหมือน ⋮ ในรายการขาย = เทาพร้อมเหตุ (หน้าแก้ไขล็อกทุกช่อง กดไปก็แก้ไม่ได้) */
+                          ? [it, { label: 'แก้ไข', disabled: 'ยังทำไม่ได้ — แก้ใบเสนอราคาต้องเขียนกลับ ZORT (จอนี้อ่านอย่างเดียว)' }]
                           : [it])}
                       />
                     </td>

@@ -1833,8 +1833,8 @@ export default function CoreSalesPage() {
                           { label: 'พิมพ์เอกสาร', คั่น: true, onClick: () => { window.open(`/core/sales/print?ids=${encodeURIComponent(r.id)}`, '_blank', 'noopener') } },
                           { label: 'พิมพ์ใบจ่าหน้าจดหมาย/กล่อง', disabled: 'ยังทำไม่ได้ — ต้องใช้ที่อยู่เต็มของลูกค้า ซึ่งเราไม่ได้เก็บ (รอตัดสินเรื่องข้อมูลส่วนบุคคล)' },
                           { label: 'พิมพ์ฉลากจัดส่ง', disabled: 'ยังทำไม่ได้ — ต้องใช้ที่อยู่เต็มของลูกค้า ซึ่งเราไม่ได้เก็บ (รอตัดสินเรื่องข้อมูลส่วนบุคคล)' },
-                          /* 📦 ของเรามีจอแพ็คแล้ว ⇒ ลิงก์ไปได้จริง */
-                          { label: 'แพ็คสินค้า', คั่น: true, onClick: () => router.push('/core/packing') },
+                          /* 📦 ของเรามีจอแพ็คแล้ว ⇒ ลิงก์ไปได้จริง · ส่งเลขใบไปจอใบแพ็ค (ZORT ⋮ แพ็คสินค้า → /Pickandpack/Details?tid=<ใบ> · ของเรา /core/packing/details?id=) */
+                          { label: 'แพ็คสินค้า', คั่น: true, onClick: () => router.push(`/core/packing/details?id=${encodeURIComponent(r.id)}`) },
                           { label: 'เพิ่ม Tag', disabled: 'ยังทำไม่ได้ — ต้องเขียนกลับ ZORT (จอนี้อ่านอย่างเดียว)', คั่น: true },
                           { label: 'ส่ง SMS ยืนยันการสั่งซื้อ', disabled: 'ยังทำไม่ได้ — SMS ส่งจากระบบของ ZORT (คิดเงินตามข้อความ) · จอนี้อ่านอย่างเดียว', คั่น: true },
                           { label: 'ส่ง SMS ยืนยันการส่งสินค้า', disabled: 'ยังทำไม่ได้ — SMS ส่งจากระบบของ ZORT (คิดเงินตามข้อความ) · จอนี้อ่านอย่างเดียว' },
