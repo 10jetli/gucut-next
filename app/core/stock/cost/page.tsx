@@ -219,9 +219,11 @@ export default function ProductCostPage() {
           className="mt-[12px] text-[12px] text-[#337ab7] hover:underline">{เปิดExcel ? 'ปิดเครื่องมือวาง Excel' : 'เครื่องมือวาง Excel'}</button>
       </div>
       <SearchRow value={zq} onChange={setZq} onSubmit={() => void loadZ(zq, 0)} zortPlaceholder="ค้นหา" placeholder="ค้นรหัสหรือชื่อสินค้า (กด Enter)" />
-      <div className="flex justify-end gap-[17px] mr-[13px] mb-[24px]">
-        <button type="button" disabled title={เหตุบันทึก} className={ปุ่มZ}>ใช้ราคาซื้อตั้งต้นทั้งหมด</button>
-        <button type="button" disabled title={เหตุบันทึก} className={ปุ่มZ}>ใช้ราคาทุนสินค้าเฉลี่ย</button>
+      {/* 31 ธ.ค. c15 (ภาพทางการ dep0600/z96 · lshot2k VH4738): ขอบปุ่ม ZORT x1051–1183 · 1200–1318 · 1336–1382 — ของเรา 1049–1180 · 1198–1317 · 1335–1381
+          ⇒ ขวาเข้า 12 · ปุ่ม 1 กว้าง 133 · ปุ่ม 2 กว้าง 119 ห่างปุ่ม 1 16 (ตัวอักษร/ข้อความเดิม ไม่ย่อ) */}
+      <div className="flex justify-end gap-[17px] mr-[12px] mb-[24px]">
+        <button type="button" disabled title={เหตุบันทึก} className={`${ปุ่มZ} w-[133px] !px-0`}>ใช้ราคาซื้อตั้งต้นทั้งหมด</button>
+        <button type="button" disabled title={เหตุบันทึก} className={`${ปุ่มZ} w-[119px] !px-0 -ml-px`}>ใช้ราคาทุนสินค้าเฉลี่ย</button>
         <button type="button" disabled title={เหตุบันทึก} className={ปุ่มZ}>บันทึก</button>
       </div>
     </div>
