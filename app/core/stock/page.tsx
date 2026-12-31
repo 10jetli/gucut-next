@@ -284,6 +284,9 @@ function CoreStockInner() {
   const [data, setData] = useState<Resp | null>(null)
   /** แถบท้ายตาราง (ซ่อนในโหมด ZORT) บอกมาร์เก็ตเพลสที่ดึงไม่สำเร็จ/ไม่ได้เชื่อม ⇒ นับเป็นคำเตือนบนปุ่ม ⓘ (ตรวจ 10:39) */
   const ตลาดเตือน = Object.keys(data?.marketplacesFailed ?? {}).length + Object.keys(data?.marketplacesNotConnected ?? {}).length > 0
+  /** 31 ธ.ค. แถว 30: โหมด ZORT แถบ "คอลัมน์ Marketplace เป็นภาพเก่า" ZORT ไม่มี ⇒ ย้ายเข้าส่วน ⓘ ใต้ตาราง และนับบนปุ่ม (คำเตือนจริง ไม่ลบ) */
+  const ตลาดเก่า = data?.marketplacesStale === true
+  const คำเตือนรวม = จำนวนเตือน + (ตลาดเตือน ? 1 : 0) + (เหมือนZORT && ตลาดเก่า ? 1 : 0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   // ⚠️ ค่าเริ่มต้นคือซ่อน — แต่ต้องกดดูได้เสมอ ของที่ซ่อนแล้วเปิดดูไม่ได้คือของที่หายไป
@@ -706,8 +709,10 @@ function CoreStockInner() {
                    (บั๊กคลาสเดียวกับปุ่มสร้างรายการซื้อที่ลิงก์ผิดมา 8 วัน) · นำเข้า Excel ยังพาไปหน้า soon เพราะจอยังไม่มี */}
             {เหมือนZORT && (
               <button type="button" onClick={() => { const เปิด = !ดูเพิ่ม; setดูเพิ่ม(เปิด); if (เปิด) requestAnimationFrame(() => เลื่อนไปส่วนเพิ่ม.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }} aria-expanded={ดูเพิ่ม} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37"
-                className={`mr-2 text-[12.5px] hover:underline ${จำนวนเตือน + (ตลาดเตือน ? 1 : 0) > 0 ? 'text-amber-800 font-semibold' : 'text-gray-500'}`}>
-                {จำนวนเตือน + (ตลาดเตือน ? 1 : 0) > 0 ? `⚠️ ⓘ คำเตือน ${จำนวนเตือน + (ตลาดเตือน ? 1 : 0)} ข้อ` : 'ⓘ ข้อมูลเพิ่มเติม'}
+                title={คำเตือนรวม > 0 ? `คำเตือน ${คำเตือนรวม} ข้อ — กดดูใต้ตาราง` : 'ข้อมูลเพิ่มเติม (ZORT ไม่มี) — กดดูใต้ตาราง'} aria-label={คำเตือนรวม > 0 ? `คำเตือน ${คำเตือนรวม} ข้อ` : 'ข้อมูลเพิ่มเติม'}
+                className={`mr-2 text-[12.5px] hover:underline ${คำเตือนรวม > 0 ? 'text-amber-800 font-semibold' : 'text-gray-500'}`}>
+                {/* 31 ธ.ค. แถว 30 (ส้ม · ตัวปิด c2b m2140): ZORT ไม่มีปุ่มนี้ ⇒ พับเหลือ ⚠️ⓘ + จำนวน (ไม่ซ่อน · สีเตือนเดิม) ข้อความเต็มอยู่ใน title/aria-label */}
+                {คำเตือนรวม > 0 ? `⚠️ⓘ ${คำเตือนรวม}` : 'ⓘ'}
               </button>
             )}
             <ImportButton kind="product" />
@@ -903,8 +908,9 @@ function CoreStockInner() {
                 🔴 เดิมชี้ /core/channels (เขียนไว้ก่อนมีจอ /core/marketplace) ⇒ ชื่อเดียวกับเมนูซ้ายแต่พาไปคนละหน้า
                 ⇒ ปลายทางต้องตรงกับเมนูที่ใช้ชื่อเดียวกัน (lib/nav-config.ts) */}
             <Link href="/core/marketplace"
-              /* โหมด ZORT: ปุ่มกว้างคงที่ 144 เท่า ZORT (ภาพ r2112 กับ v0145: ZORT กว้าง 144 ทั้งตอนมีและไม่มีข้อความ) */
-              className={เหมือนZORT ? "inline-flex items-center justify-center w-[144px] h-[26px] px-[8px] font-['Kanit',sans-serif] text-[13px] font-normal text-[#3e3e3e] bg-white border border-[#ced4da] rounded-[4px] hover:bg-gray-50" : 'text-[12.5px] text-gray-700 bg-white border border-gray-300 rounded px-2.5 py-1 hover:bg-gray-50'}>
+              /* โหมด ZORT: ปุ่มกว้างคงที่ 144 เท่า ZORT (ภาพ r2112 กับ v0145: ZORT กว้าง 144 ทั้งตอนมีและไม่มีข้อความ)
+                 31 ธ.ค. ตัวปิด c2b เปิดข้อความ (m2140/z30): ZORT บรรทัดเดียว ตัวหนังสือ x1200–1324 (กว้าง 125) · ของเรา 13px กว้าง 137 ตัดสองบรรทัด ⇒ 12px (126) ไม่ตัดบรรทัด */
+              className={เหมือนZORT ? "inline-flex items-center justify-center w-[144px] h-[26px] px-[8px] font-['Kanit',sans-serif] text-[12px] whitespace-nowrap font-normal text-[#3e3e3e] bg-white border border-[#ced4da] rounded-[4px] hover:bg-gray-50" : 'text-[12.5px] text-gray-700 bg-white border border-gray-300 rounded px-2.5 py-1 hover:bg-gray-50'}>
               Marketplace Dashboard
             </Link>
             {/* ⚠️ ZORT มีไอคอนสลับ "มุมมองรายการ / มุมมองตาราง" — เรามีแต่มุมมองรายการ
@@ -948,7 +954,7 @@ function CoreStockInner() {
               <br />⇒ ตัวเลขสรุปกับแถวที่เห็นอาจมาคนละกติกา <b>อย่าเพิ่งเชื่อเลขบนจอนี้</b> จนกว่าจะแจ้งฝั่งท่อ
             </p>
           )}
-          <MarketStaleBar stale={data.marketplacesStale} staleMs={data.marketplacesStaleMs} at={data.marketplacesAt} />
+          {!เหมือนZORT && <MarketStaleBar stale={data.marketplacesStale} staleMs={data.marketplacesStaleMs} at={data.marketplacesAt} />}
 
           {/* ☑️ แถบคำสั่งของแถวที่เลือก — โผล่เมื่อเลือกแล้วเท่านั้น (เหมือน ZORT)
               🔴 มีเฉพาะคำสั่งที่ **ทำได้จริง** · คำสั่งของ ZORT ที่เรายังทำไม่ได้เขียนบอกไว้ตรง ๆ */}
@@ -956,7 +962,7 @@ function CoreStockInner() {
 
           <TableWrap>
             <table className="w-full min-w-[920px]">
-              <thead className="bg-white border-b border-gray-200">
+              <thead className={เหมือนZORT ? 'bg-white' /* 31 ธ.ค. แถว 30 (m2140/z30): ZORT หัวตารางไม่มีเส้นใต้ แถวแรกต่อพื้นหัวทันที */ : 'bg-white border-b border-gray-200'}>
                 {/* 🔃 **กดหัวคอลัมน์เพื่อเรียง — เปิด/ปิดจาก `sortsSupported` ที่ท่อประกาศในรอบนั้น**
                     🔴 ของเดิมเปิดให้กดแค่ 2 ช่อง (รหัส · คงเหลือ) เพราะวัดไว้เมื่อ **16 ก.ย. 2569** ว่า
                        ท่อรับแค่ `qty · sold · sku` ส่วนที่เหลือ **ตกกลับเป็น qty เงียบ ๆ**
@@ -970,7 +976,7 @@ function CoreStockInner() {
                   {/* 📐 ลำดับ `#` ก่อนช่องติ๊ก — ตาม ZORT (`th.index` แล้ว `th.chk` · อ่าน thead จริง 15 ต.ค. 2569) */}
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Product/list ที่ 1280 (21 ต.ค. 2569) # 27 · รหัส 100 · ชื่อ 353 · ซื้อ 67 · ขาย 74 · คงเหลือ 88 · พร้อมขาย 99 · Marketplace 131
                       ช่องติ๊กคงเป้ากด 32 (ZORT 22) — เป้านิ้วสำคัญกว่าพิกเซล */}
-                  <th className={TH_NO} style={{ width: เหมือนZORT ? 31 : 44 }}>#</th>
+                  <th className={TH_NO} style={{ width: เหมือนZORT ? 59 : 44 }}>#</th>
                   <th className={TH_CHECK} style={กว้างช่องติ๊ก(25)}>
                     {/* ติ๊กทั้งหน้า — **ทั้งหน้าเท่านั้น ไม่ใช่ทั้งคลัง** (ZORT ก็เลือกได้แค่หน้าที่เห็น) */}
                     <RowCheck label="เลือกทั้งหน้า"
@@ -987,8 +993,8 @@ function CoreStockInner() {
                       ? <div className="w-0 min-w-full flex justify-end whitespace-nowrap text-[13px]"><หัวเรียง ชื่อ={ชื่อ} /></div>
                       : <หัวเรียง ชื่อ={ชื่อ} />}</th>
                   ))}
-                  <th className={เหมือนZORT ? THR : TH} style={กว้างZ(157)}>Marketplace</th>{/* ภาพ REA 1 ธ.ค.: หัว Marketplace ชิดขวา */}
-                  <th className={`${TH} ${เหมือนZORT ? '!text-right' : ''}`} style={{ width: เหมือนZORT ? 105 : 40 }}>{/* 29 ธ.ค. แถว 30: ปุ่มรีเซ็ต ZORT ชิดขวา x1360–1388 */}{/* 19 ธ.ค. 05:00 ภาพคู่ที่ 1440: ช่องท้าย ZORT กว้างกว่า ⇒ Marketplace ของเราล้นขวา 15–23px */}
+                  <th className={เหมือนZORT ? THR : TH} style={กว้างZ(152)}>Marketplace</th>{/* ภาพ REA 1 ธ.ค.: หัว Marketplace ชิดขวา */}
+                  <th className={`${TH} ${เหมือนZORT ? '!text-right' : ''}`} style={{ width: เหมือนZORT ? 60 : 40 }}>{/* 29 ธ.ค. แถว 30: ปุ่มรีเซ็ต ZORT ชิดขวา x1360–1388 */}{/* 19 ธ.ค. 05:00 ภาพคู่ที่ 1440: ช่องท้าย ZORT กว้างกว่า ⇒ Marketplace ของเราล้นขวา 15–23px */}
                     {/* ผัง ZORT: ปุ่ม "รีเซ็ตการเรียงลำดับข้อมูล" ที่หัวคอลัมน์สุดท้าย (อ่าน th.action 16 ต.ค. 2569)
                         กลับไปลำดับตั้งต้นของ ZORT = พร้อมขายน้อยก่อน · ช่อง "เรียง" ข้างช่องค้นยังเก็บไว้เพราะมี "ขายดีก่อน" ที่ร้านใช้ (ZORT ไม่มี) */}
                     <button type="button" title="รีเซ็ตการเรียงลำดับข้อมูล" aria-label="รีเซ็ตการเรียงลำดับข้อมูล"
@@ -997,7 +1003,7 @@ function CoreStockInner() {
                       /* 📏 โหมดเหมือน ZORT: ปุ่มสูง 21 (4+11+4+2) ดันหัวแถวเป็น 46 · ZORT 45 ⇒ ช่องในบนล่าง 3 ⇒ 19 (วัด DOM 21 ต.ค. 2569) */
                       className={เหมือนZORT
                         /* ภาพ REA 1 ธ.ค.: ปุ่มขอบเข้ม ไอคอนเรียง+กากบาท ไม่จางแม้อยู่ลำดับตั้งต้น (กดแล้วไม่มีอะไรเปลี่ยน = ปิดไว้ แต่หน้าตาตาม ZORT) */
-                        ? 'inline-grid place-items-center w-[26px] h-[21px] rounded-[4px] border border-[#3e3e3e] bg-white text-[#3e3e3e] hover:bg-gray-50'
+                        ? /* 31 ธ.ค. แถว 30 (m2140/z30): ปุ่ม ZORT x1359–1386 y314–338 = 28×25 ขอบเทาอ่อน ⇒ หัวแถวสูง 49 */ 'inline-grid place-items-center w-[28px] h-[25px] rounded-[4px] border border-[#adb5bd] bg-white text-[#3e3e3e] hover:bg-gray-50'
                         : 'text-[11px] leading-none px-1.5 py-1 rounded border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40'}>
                       {เหมือนZORT ? <svg aria-hidden width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M1 2h6M1 6h4M1 10h2" /><path d="M3 1v10" /><circle cx="10.5" cy="8" r="2.8" /><path d="M9.3 6.8l2.4 2.4M11.7 6.8l-2.4 2.4" /></svg> : '⇅✕'}
                     </button>
@@ -1176,7 +1182,7 @@ function CoreStockInner() {
                     </td>
                     </>)}
                     <td className={TD}>
-                      <span className={เหมือนZORT ? 'flex items-center justify-end gap-2 w-full' : 'inline-flex items-center gap-2'}>
+                      <span className={เหมือนZORT ? 'flex items-center justify-end gap-2 w-full [&_img]:!w-[14px] [&_img]:!h-[14px]' : 'inline-flex items-center gap-2'}>{/* 31 ธ.ค. แถว 30 (m2140/z30): โลโก้ช่องทาง ZORT 14×14 ห่าง Connect 8 · ของเรา 16 */}
                       {/* ภาพ ZORT x_prod/s00 แถว 7–8: แถวไม่มีรหัสไม่มีขีด มีแต่ปุ่ม Connect (21 ธ.ค. ตรวจ2) */}
                       {r.noSku && เหมือนZORT ? null : r.noSku ? <span className="text-gray-400" title="ไม่มีรหัสให้จับคู่ — ไม่รู้ว่าลงขายที่ไหน (ไม่ใช่ไม่ได้ลงขาย)">—</span>
                         : (เหมือนZORT && Array.isArray(r.marketplaces) && r.marketplaces.length === 0) ? null /* 19 ธ.ค. ภาพคู่: แถวที่รู้แน่ว่าไม่ได้ลงขาย ZORT มีแต่ปุ่ม Connect ไม่มีขีด */
@@ -1200,6 +1206,13 @@ function CoreStockInner() {
 
             {/* โหมด ZORT: แถบสรุปท้ายตาราง (คำอธิบายของเรา) อยู่หลังปุ่ม ⓘ เดียวกับส่วนข้อมูลเพิ่มเติม · ตัวแบ่งหน้าใช้ผัง ZORT ใต้ตารางแทน */}
             <div ref={เลื่อนไปส่วนเพิ่ม} className={`flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 border-t border-gray-200 bg-white ${เหมือนZORT && !ดูเพิ่ม ? 'hidden' : ''}`}>
+              {เหมือนZORT && ตลาดเก่า && (
+                /* 31 ธ.ค. แถว 30: แถบภาพเก่าย้ายมาอยู่ในส่วน ⓘ (ปุ่มด้านบนนับเป็นคำเตือน 1 ข้อ) — ข้อความเดียวกับแถบเดิม */
+                <p className="basis-full text-[12.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-3 py-1.5">
+                  🕰 <b>คอลัมน์ Marketplace เป็นภาพเก่า{typeof data.marketplacesStaleMs === 'number' && Number.isFinite(data.marketplacesStaleMs) && data.marketplacesStaleMs >= 0 ? ` ${Math.round(data.marketplacesStaleMs / 60000).toLocaleString('th-TH')} นาที` : ' (ไม่รู้ว่าเก่าแค่ไหน)'}</b>
+                  {' '}— ระบบกำลังกวาดรอบใหม่ รีเฟรชอีกครั้งในสักครู่จะได้ของสด · สินค้าที่เพิ่งลง/เพิ่งถอดจากมาร์เก็ตเพลสในช่วงนี้ อาจยังไม่สะท้อนในโลโก้ที่เห็น
+                </p>
+              )}
               <span className="text-[12.5px] text-gray-500">
                 {/* 🔴 แท็บว่าง ⇒ เดิมขึ้น "แสดง 1–0 จาก 0 รายการ" (กดทดลองแท็บ ปิดใช้งาน 16 ต.ค. 2569) — เลขถูกแต่ประโยคพัง
                     คลาสเดียวกับที่จอชุดสินค้าแก้ไปแล้ว */}
@@ -1415,7 +1428,10 @@ const รูปย่อZ = เหมือนZORT ? 'w-[50px] h-[50px] rounded-
 /* 29 ธ.ค. แถว 30 ภาพคู่ที่ 1440 (การ์ดแคบลง 15 ตาม ZORT): ใส่ความกว้างจริงที่ ZORT วาด (ขอบขวาหัว ZORT ราคาซื้อ 885 · ราคาขาย 984 · คงเหลือ 1074 · พร้อมขาย 1179 · Marketplace 1331 · ท้าย 1395) # 31 ติ๊ก 25 (ที่เคยได้หลังกระจาย) ผลรวม = ตาราง 1165 ⇒ ไม่ถูกกระจายตามสัดส่วนอีก */
 /* 30 ธ.ค. c15 แถว 30 (ภาพ v0145/z30 VH1995): ZORT วาดตารางกว้างตามเนื้อหา ⇒ หัวจบ x883/935/1025/1131/1283 · ปุ่มรีเซ็ต x1364
    ⇒ ราคาขาย 99→53 (999,999 ตัด 2 บรรทัดแบบ ZORT) · Marketplace 152→157 · ช่องท้าย 64→105 (ผลรวมเท่าเดิม ชื่อสินค้าไม่ขยับ) */
-const กว้างหัวZ = { 'รหัส': 98, 'ชื่อสินค้า': 424, 'ราคาซื้อ': 77, 'ราคาขาย': 53, 'คงเหลือ': 90, 'พร้อมขาย': 105 } as const
+/* 31 ธ.ค. แถว 30 ตัวปิด c2b (m2140/z30 VH1995 · ข้อความหัว/เลขเปิดอ่านได้): ZORT ตอนนี้ # กว้างขึ้น (เลข x245 ติ๊ก x295 รหัส x324 ชื่อ x423)
+   และเลขชิดขวาจบ ราคาซื้อ 895 · ราคาขาย 987 · คงเหลือ 1074 · พร้อมขาย 1174 · Connect 1316 ⇒ # 31→59 (เลขจัดกลาง ศูนย์กลาง x260) · รหัส 98→100 · ชื่อ 424→399
+   · ซื้อ 77→92 · ขาย 53→92 · คงเหลือ 90→85 · พร้อมขาย 105→101 · Marketplace 157→152 · ท้าย 105→60 (ผลรวม 1165 เท่าเดิม · วัดสองรอบบน dev 3126) */
+const กว้างหัวZ = { 'รหัส': 100, 'ชื่อสินค้า': 399, 'ราคาซื้อ': 92, 'ราคาขาย': 92, 'คงเหลือ': 85, 'พร้อมขาย': 101 } as const
 
 export default function CoreStockPage() {
   // useSearchParams ต้องอยู่ใน Suspense ไม่งั้น build ของ Next ตก (แพตเทิร์นเดียวกับ sales/detail)
