@@ -112,6 +112,8 @@ function กล่องยอดขายคลัง({ isPos, ยอด, ย�
         : <LoadingState text="กำลังถามยอดขายรายคลัง…" />}
   </Card>
   </ZortLookFold>
+  {/* วัด3 31 ธ.ค. maskcmp: พับบรรทัดนี้แล้วท้ายหน้าขยับขึ้นราว 33 ⇒ เว้นที่แทน (สูง 17 + ระยะ space-y 16) · เปิดปุ่ม ⓘ แล้วบรรทัดจริงขึ้นแทน ตัวเว้นหาย */}
+  {เหมือนZORT && !ยอดล้ม && <div aria-hidden className="h-[17px] [body.show-notes_&]:hidden" />}
     </>
   )
 }
