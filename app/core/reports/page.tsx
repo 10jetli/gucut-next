@@ -871,7 +871,7 @@ export default function CoreProductReportPage() {
           <Card padded={false} className="mt-4">
             <div className="flex flex-wrap items-center gap-3 px-4 md:px-5 pt-4 pb-2">
               <p className="text-[15px] font-semibold text-gray-900 mr-auto">ล็อตใกล้หมดอายุ</p>
-              <select disabled className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2.5 py-1 bg-gray-50 text-gray-400 max-w-full", 'w-[200px] max-w-full disabled:bg-[#e9ecef]')}>
+              <select disabled title="ระบบเรายังไม่เก็บล็อต — ตัวกรองคลังยังไม่มีผล" className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2.5 py-1 bg-gray-50 text-gray-400 max-w-full", 'w-[200px] max-w-full disabled:bg-[#e9ecef]')}>
                 <option>ทั้งหมด</option>
                 {(whs ?? []).map((w) => <option key={w.code}>{w.name || w.code}</option>)}
               </select>
