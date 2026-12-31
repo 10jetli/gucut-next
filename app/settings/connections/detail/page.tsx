@@ -13,6 +13,7 @@ import type { ReactNode } from 'react'
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
 
 const เหตุ = 'ZORT ไม่เปิดข้อมูลการตั้งค่าการเชื่อมต่อทาง API — ดูที่ ZORT'
 interface Conn { name: string; zortName?: string | null; connected: boolean | null; detail?: string; lastChecked?: string; retired?: boolean; tokenExpiresAtUtc?: string | null; tokenExpired?: boolean | null; timedOut?: boolean }
@@ -78,6 +79,19 @@ function เนื้อ() {
     return () => { dead = true }
   }, [ชื่อ, กลุ่ม])
   const ป้ายชื่อ = (c?.zortName && c.zortName.trim()) || ชื่อ || '—'
+  /* 31 ธ.ค. c17 แถว 86: กล่องคลังของหน้าแก้ไข Social ใช้รายชื่อคลังจริงจากท่อ (list=warehouses) เป็นตัวเลือกแบบ ZORT
+     · คลังที่ผูกอยู่ ZORT ไม่เปิด API ⇒ ค่าที่เลือกยังเป็น "—" (ไม่เดา "ไม่ระบุ") · อ่านไม่ได้ ⇒ บอกใน title */
+  const โหมดแก้Social = กลุ่ม === 'social' && sp.get('edit') === '1'
+  const [คลัง, setคลัง] = useState<{ names: Record<string, string>; อ่านไม่ได้: boolean } | null>(null)
+  useEffect(() => {
+    if (!โหมดแก้Social) return
+    let dead = false
+    fetch('/api/web/core?list=warehouses').then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((j) => { if (!dead) setคลัง(ชื่อคลังจากคำตอบ(j)) })
+    return () => { dead = true }
+  }, [โหมดแก้Social])
+  const รายชื่อคลัง = Object.entries(คลัง?.names ?? {})
+  const เหตุคลัง = `${เหตุ} (คลังที่ผูกกับการเชื่อมต่อนี้)${คลัง === null ? '' : คลัง.อ่านไม่ได้ ? ' · อ่านรายชื่อคลังจากท่อไม่ได้' : ` · ตัวเลือก = คลังจริง ${รายชื่อคลัง.length} แห่งจากท่อ`}`
   /* 9 ธ.ค.: การเชื่อมต่อบัญชี (PEAK) ZORT ใช้อีกหน้า — /Integration/DetailAccounting (ภาพ 20261206/ida.png)
      ผัง: ‹ กลับ · "ตั้งค่า PEAK" (+โลโก้ — เราไม่ใช้รูปโลโก้ ตาม CEO) · ปุ่ม ส่งข้อมูลรายการขาย▾ · ส่งข้อมูลรายการซื้อ▾ · แก้ไข · ลบ
      · แท็บ 5 แท็บ (ทั่วไป · ใบเสร็จรับเงินและรายจ่าย · ใบแจ้งหนี้และบันทึกรายจ่าย · รายการถูก Masking ข้อมูล · การส่งข้อมูล)
@@ -187,7 +201,7 @@ function เนื้อ() {
         </div>
         <div className="mt-[24px] bg-white rounded-[6px] px-[40px] pt-[36px] pb-[44px] min-h-[317px]">
           <p className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">ตั้งค่าคลังสินค้า/สาขา</p>
-          <select disabled title={เหตุ} className="mt-[16px] w-[200px] h-[40px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#868e96] cursor-not-allowed disabled:opacity-100"><option>—</option></select>{/* 📏 29 ธ.ค. t3: ภาพ epm_z กล่อง y256–295 ขอบ #adb5bd เต็มสี (เดิม disabled จางเหลือ #c5cad0) · ลิงก์กลับ y87 (เดิม 84) */}
+          <select disabled title={เหตุคลัง} defaultValue="" className="mt-[16px] w-[200px] h-[40px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#868e96] cursor-not-allowed disabled:opacity-100"><option value="">—</option>{รายชื่อคลัง.map(([code, n]) => <option key={code} value={code}>{n}</option>)}</select>{/* 📏 29 ธ.ค. t3: ภาพ epm_z กล่อง y256–295 ขอบ #adb5bd เต็มสี (เดิม disabled จางเหลือ #c5cad0) · ลิงก์กลับ y87 (เดิม 84) */}
           <p className="mt-[26px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">กำหนดผู้ใช้งาน</p>
           <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>—</p>
           <p className="mt-[6px] text-[12px] text-amber-800" title={`${เหตุ} — แก้ที่ ZORT`}>⚠️ ค่าอยู่ที่ ZORT</p>{/* ตรวจ5: ย่อป้ายแบบหน้า DetailPermissionMessenger */}
