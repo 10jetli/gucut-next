@@ -371,7 +371,7 @@ export default function CoreBranchesPage() {
                           className={ROW_LINK} style={ปิดใช้(w) ? { color: '#f25757' } : undefined}>{w.name || w.code}</Link>
                       </td>
                       <td className={TD}>
-                        <span className="text-gray-600">ทั่วไป</span>
+                        {/* 31 ธ.ค. c10 (คุณ1 ตัดสิน): เดิมพิมพ์ "ทั่วไป" ตายตัวทุกแถว = ข้อมูลปลอม · ZORT GetWarehouses ไม่ส่งประเภทคลัง ⇒ "—" (ตรงหน้าแก้ไขแถว 112) */}<span className="text-gray-600" title="ZORT ไม่ส่งประเภทคลังมาให้">—</span>
                         {/* ⚠️ ธงนี้มาจากเซิร์ฟเวอร์ ไม่ได้เดาจากรหัส — โกดังเปิดบิลขายไม่ได้ */}
                         <span className={`${เหมือนZORT ? 'zort-note-inline ' : ''}ml-1.5 text-[10px] rounded px-1.5 py-0.5 ${
                           w.isPos ? 'text-emerald-800 bg-emerald-100' : 'text-gray-600 bg-gray-100'
@@ -419,8 +419,9 @@ export default function CoreBranchesPage() {
                                ตัวที่ทำไม่ได้เป็นสีเทาพร้อมเหตุ · โอนเข้า/ออก พาไปจอสร้างใบโอน (จอนั้นไม่เขียนเอง) */
                             ...(เหมือนZORT ? [
                               { label: 'ดูภาพรวม', disabled: 'ยังไม่มีภาพรวมรายคลัง — ZORT เมินตัวกรองคลัง (ตรวจ 10 ก.ย. 2569) เลขที่ได้จะเป็นของทั้งร้าน' },
-                              { sep: true, label: 'โอนสินค้าเข้า', onClick: () => { window.location.href = '/core/transfers/new' } },
-                              { label: 'โอนสินค้าออก', onClick: () => { window.location.href = '/core/transfers/new' } },
+                              /* 31 ธ.ค. c10 (คุณ1 อนุมัติ): ส่งคลังของแถวตามทิศ — โอนเข้า = ปลายทาง (to) · โอนออก = ต้นทาง (from) · หน้าใบโอนเลือกให้เฉพาะรหัสที่มีจริง */
+                              { sep: true, label: 'โอนสินค้าเข้า', onClick: () => { window.location.href = `/core/transfers/new?to=${encodeURIComponent(w.code)}` } },
+                              { label: 'โอนสินค้าออก', onClick: () => { window.location.href = `/core/transfers/new?from=${encodeURIComponent(w.code)}` } },
                               { label: 'โอนสินค้าออกทั้งหมด', disabled: 'ยังทำไม่ได้ — โอนทั้งคลังต้องเขียนกลับ ZORT ทีละหลายพันรายการ ทำที่ ZORT' },
                               /* 31 ธ.ค. c10 (ตรวจ2): แก้ไข เดิมกดไม่ได้ ⇒ พาไปจอแก้ไขคลังของแถวนี้ (แถว 112 · จอนั้นช่องปิดหมด + เตือนว่าแก้ที่ ZORT ไม่ส่งอะไรเข้า ZORT) */
                               { sep: true, label: 'แก้ไข', onClick: () => { window.location.href = `/core/branches/${encodeURIComponent(w.code)}/edit` } },

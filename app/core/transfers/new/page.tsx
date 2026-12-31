@@ -75,7 +75,11 @@ export default function AddTransfer() {
       const ws: คลัง[] = w.warehouses.map((x: { code: string; name?: string }) => ({ code: String(x.code), name: String(x.name || x.code) }))
       setคลังทั้งหมด(ws)
       /* ZORT ตั้งต้น จาก/ไป = ตัวเลือกแรกทั้งคู่ */
-      if (ws[0]) { setจาก(ws[0].code); setไป(ws[0].code) }
+      /* 31 ธ.ค. c10 (คุณ1 อนุมัติ): มาจากเมนู ⋮ หน้าคลัง (แถว 35) ⇒ ?to=รหัส (โอนเข้า) / ?from=รหัส (โอนออก)
+         เลือกให้เฉพาะรหัสที่มีจริงในรายชื่อคลัง · ไม่ตรง/ไม่ส่ง = ตัวเลือกแรกเหมือนเดิม · ค่าในจอเท่านั้น ไม่ส่งอะไรเข้า ZORT */
+      const qs = new URLSearchParams(window.location.search)
+      const มีจริง = (c: string | null) => (c && ws.some((x) => x.code === c) ? c : null)
+      if (ws[0]) { setจาก(มีจริง(qs.get('from')) ?? ws[0].code); setไป(มีจริง(qs.get('to')) ?? ws[0].code) }
     }).catch((e) => { if (!dead) { setคลังผิด(String(e instanceof Error ? e.message : e)); setคลังทั้งหมด([]) } })
     return () => { dead = true }
   }, [])
