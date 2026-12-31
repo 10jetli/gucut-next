@@ -1952,13 +1952,15 @@ export default function CoreSalesPage() {
             {เหมือนZORT && !เปิดเพิ่มเติม && (() => {
               const กอง = Array.isArray(data.shipStatusGroups) ? data.shipStatusGroups.filter((g) => g && g.group) : []
               const รวมกอง = กอง.reduce((n, g) => n + Number(g.count || 0), 0)
-              const ทั้งช่วง = Number(data.total ?? 0)
-              const ครบช่วง = ทั้งช่วง > 0 && รวมกอง === ทั้งช่วง
-              const ป้ายไม่ตรง = !!String(data.shipStatusScope ?? '').trim() && !ครบช่วง
+              /* ไม่รู้ ≠ 0: ท่อไม่ส่ง total ⇒ null แล้วเตือนว่าเทียบไม่ได้ (เดิมกลายเป็น 0 แล้วขึ้น "ไม่ครอบคลุม"/"ป้ายไม่ตรง" ทั้งที่ไม่รู้) */
+              const ทั้งช่วง = typeof data.total === 'number' && Number.isFinite(data.total) ? data.total : null
+              const ครบช่วง = ทั้งช่วง !== null && ทั้งช่วง > 0 && รวมกอง === ทั้งช่วง
+              const ป้ายไม่ตรง = ทั้งช่วง !== null && !!String(data.shipStatusScope ?? '').trim() && !ครบช่วง
               const ปิดไม่มีเลข = rows.filter(isMismatch).length
               const เตือน: string[] = []
               if (กอง.length > 0 && ป้ายไม่ตรง) เตือน.push('🔴 ป้ายขอบเขตกับตัวเลขในการ์ดสถานะไม่ตรงกัน')
-              if (กอง.length > 0 && !ครบช่วง && !ป้ายไม่ตรง) เตือน.push('⚠️ การ์ดสถานะยังไม่ครอบคลุมทั้งช่วง')
+              if (กอง.length > 0 && ทั้งช่วง === null) เตือน.push('⚠️ ไม่รู้ยอดใบทั้งช่วง (ท่อไม่ส่ง total) — เทียบการ์ดสถานะกับทั้งช่วงไม่ได้')
+              if (กอง.length > 0 && ทั้งช่วง !== null && !ครบช่วง && !ป้ายไม่ตรง) เตือน.push('⚠️ การ์ดสถานะยังไม่ครอบคลุมทั้งช่วง')
               if (กอง.some((g) => g.unverified)) เตือน.push('⚠️ มีกองที่รหัสยังไม่ได้เทียบคู่มือทางการ')
               if (ปิดไม่มีเลข > 0) เตือน.push(`⚠️ พบ ${ปิดไม่มีเลข.toLocaleString('th-TH')} ใบปิดแล้วแต่ยังไม่มีเลขพัสดุในหน้านี้`)
               /* 30 ธ.ค. (c13 · เว็บจริงหลังด่าน 1905 ก้อน 1.09@280,1792 = บรรทัดนี้): บรรทัดที่เห็นเหลือ หัวข้อ + คำเตือนทุกข้อ + ⓘ
