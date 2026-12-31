@@ -1137,7 +1137,8 @@ function CoreStockInner() {
                     {/* 📐 โหมดเหมือน ZORT: ตัวเลข+หน่วยสีตามเกณฑ์ ZORT (≤0 แดง · 1–4 เหลือง · ≥5 เขียว · ตัวกลาง qtyColor) · ป้าย "ติดลบ" ไม่มีในจอ ZORT (สีแดง+เครื่องหมายลบบอกแล้ว) */}
                     {เหมือนZORT ? (
                     <td className={TDR}>
-                      <QtyZ n={r.qty} unit={r.unit} href={`/core/stock/${encodeURIComponent(r.sku)}`} title="ดูสต็อกรายคลังของสินค้านี้" />
+                      {/* ตรวจ2 31 ธ.ค. (เว็บจริง): แถวไม่มีรหัส (noSku) เดิมเลขเป็นลิงก์ไป /core/stock/ = วนกลับหน้าเดิม ⇒ ไม่มีรหัสไม่ทำลิงก์ (ชื่อสินค้าก็กดไม่ได้เหมือนกัน) */}
+                      <QtyZ n={r.qty} unit={r.unit} href={r.noSku ? undefined : `/core/stock/${encodeURIComponent(r.sku)}`} title={r.noSku ? undefined : "ดูสต็อกรายคลังของสินค้านี้"} />
                     </td>
                     ) : (
                     <td className={TDR}>
@@ -1154,7 +1155,7 @@ function CoreStockInner() {
                     <td className={TDR}>
                       {typeof r.available === 'number'
                         ? (เหมือนZORT
-                          ? <QtyZ n={r.available} unit={r.unit} href={`/core/stock/${encodeURIComponent(r.sku)}`} title="ดูสต็อกรายคลังของสินค้านี้" />
+                          ? <QtyZ n={r.available} unit={r.unit} href={r.noSku ? undefined : `/core/stock/${encodeURIComponent(r.sku)}`} title={r.noSku ? undefined : "ดูสต็อกรายคลังของสินค้านี้"} />
                           : <Num v={r.available} />)
                         : <span className="text-gray-300">—</span>}
                     </td>
