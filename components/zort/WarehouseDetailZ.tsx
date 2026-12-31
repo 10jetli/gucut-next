@@ -15,6 +15,8 @@ import ZortPie from './ZortPie'
 import ExportButton from './ExportButton'
 import { fmtMoney, fmtNum } from '@/lib/format'
 import { relDay } from './index'
+import Link from 'next/link'
+import { findOrderId } from '@/lib/open-order'
 
 const สีหลัก = ['#97aefc', '#f2938c', '#3b8df0', '#f6c344', '#13af82', '#a78bfa', '#ef7d32', '#6b7280', '#5ec2e6', '#e57fb7']
 /** ตรวจ 21:38 P3: เกิน 10 หมวดไม่วนสีซ้ำ — สีที่ 11+ เดินวงล้อสีแบบมุมทอง (ไม่ชนกันในวงเดียว) */
@@ -144,6 +146,14 @@ export function WarehouseMovesZ({ code }: { code: string }) {
   const [d, setD] = useState<{ rows: แถวเคลื่อน[]; total: number | null; มีต่อ: boolean; ร้าน: string; แหล่ง: 'zort' | 'กระจก' } | null>(null)
   const [รู้จำนวน, setรู้จำนวน] = useState<{ key: string; total: number | null } | null>(null)
   const [เหตุ, setเหตุ] = useState('')
+  /** ตรวจใช้งาน 31 ธ.ค.: ZORT กดรหัส/ชื่อ/เลขใบในตารางนี้ได้ — ใบขายต้องหา id จริงจากเลขใบก่อน (lib/open-order) เปิดไม่ได้ = บอกเหตุ ไม่เดา */
+  const [เปิดใบ, setเปิดใบ] = useState<{ ref: string; msg: string } | null>(null)
+  const เปิดใบขาย = async (ref: string) => {
+    setเปิดใบ({ ref, msg: '' })
+    const r = await findOrderId(ref)
+    if (r.ok) window.location.href = `/core/sales/detail?id=${encodeURIComponent(r.id)}`
+    else setเปิดใบ({ ref, msg: r.msg })
+  }
   const url = (limit: number, offset: number, zort = true) => `/api/web/core?${new URLSearchParams({ list: 'warehousemoves', warehouse: code, ...(zort ? { source: 'zort' } : {}), limit: String(limit), offset: String(offset), ...(ประเภท ? { type: ประเภท } : {}) })}`
   useEffect(() => { setหน้า(0) }, [ประเภท, code])
   useEffect(() => {
@@ -207,10 +217,12 @@ export function WarehouseMovesZ({ code }: { code: string }) {
                   <tr key={`${r.ref}-${r.sku}-${i}`} className={`align-top ${เหมือนZORT ? 'even:bg-[#f8f9fa] [&>td]:!py-[8px]' : 'border-b border-[#e8ecf8]'}`}>{/* ภาพ ZORT wd_z: แถว 56 สลับพื้น #f8f9fa ไม่มีเส้น (ของเรา 59 มีเส้น) */}
                     <td className="px-2 py-[9px] whitespace-nowrap" title={r.at ?? r.day ?? undefined}>{r.day ? relDay(r.day.slice(0, 10)) : '—'}</td>{/* ZORT: วันนี้/เมื่อวานนี้ (relDay คิดวันไทย) */}
                     <td className="px-2 py-[9px]">{r.type ? (ชนิด[r.type] ?? r.type) : '—'}</td>
-                    <td className="px-2 py-[9px] text-[#4165ed]">{ขีด(r.sku)}</td>
-                    <td className={`px-2 py-[9px] text-[#337ab7] ${เหมือนZORT ? 'pr-9' : ''}`}>{ขีด(r.name)}</td>{/* ภาพ ZORT v2015/z111: ชื่อตัดบรรทัดที่ x≈825 (ขอบคอลัมน์ 862) ⇒ เว้นขวา ~36 — “(3/8p)” แล้วขึ้น “ขนาดเล็ก…” บรรทัดใหม่แบบ ZORT (คะแนน dev 15.2→15.0) */}
+                    <td className="px-2 py-[9px] text-[#4165ed]">{r.sku ? <Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="hover:underline">{r.sku}</Link> : '—'}</td>
+                    <td className={`px-2 py-[9px] text-[#337ab7] ${เหมือนZORT ? 'pr-9' : ''}`}>{r.sku && r.name ? <Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="hover:underline">{r.name}</Link> : ขีด(r.name)}</td>{/* ภาพ ZORT v2015/z111: ชื่อตัดบรรทัดที่ x≈825 (ขอบคอลัมน์ 862) ⇒ เว้นขวา ~36 — “(3/8p)” แล้วขึ้น “ขนาดเล็ก…” บรรทัดใหม่แบบ ZORT (คะแนน dev 15.2→15.0) */}
                     <td className="px-2 py-[9px] text-right tabular-nums" title={typeof r.qty === 'number' && เหมือนZORT && ทิศตายตัว.has(r.type) ? `${r.type === 'sale' ? 'ออก' : 'เข้า'} ${fmtNum(Math.abs(r.qty))}` : typeof r.qty === 'number' && เหมือนZORT && ทิศปรับ(r) ? `ปรับ${ทิศปรับ(r)} ${fmtNum(Math.abs(r.qty))}` : undefined}>{typeof r.qty === 'number' ? (เหมือนZORT && ทิศปรับ(r) ? <span className="underline">{fmtNum(Math.abs(r.qty))}</span> : fmtNum(เหมือนZORT && ทิศตายตัว.has(r.type) ? Math.abs(r.qty) : r.qty)) : '—'}</td>{/* ตรวจ2 30 ธ.ค. ภาพ z111: แถวปรับ ZORT เลขไม่มีเครื่องหมาย ขีดเส้นใต้ · ทิศไปอยู่ช่องจาก/ไป (ปรับเข้า/ปรับออก) */}{/* ZORT: แถวขาย/ซื้อไม่มีเครื่องหมาย (ทิศอยู่ในช่องประเภท) · ปรับ/โอน/ยอดยกมา คงเครื่องหมาย — ทิศอ่านจากชื่อไม่ได้ (ผู้ตรวจ 1731) */}
-                    <td className="px-2 py-[9px]"><span className="text-[#4165ed]">{ขีด(r.ref)}</span>{r.party && <span className="block text-[11.5px] text-[#868e96]">{r.party}</span>}</td>
+                    <td className="px-2 py-[9px]">{r.ref && r.type === 'sale' ? <button type="button" onClick={() => void เปิดใบขาย(r.ref as string)} disabled={เปิดใบ?.ref === r.ref && !เปิดใบ.msg} className="text-left text-[#4165ed] hover:underline disabled:opacity-50">{r.ref}</button>
+                      : r.ref && r.type === 'purchase' ? <Link href={`/core/purchases/detail?no=${encodeURIComponent(r.ref)}`} className="text-[#4165ed] hover:underline">{r.ref}</Link>
+                      : <span className="text-[#4165ed]">{ขีด(r.ref)}</span>}{/* โอน/ปรับ: ยังไม่ยืนยันว่า ref ผูกใบไหน ⇒ ข้อความ (เดา = พาไปผิดใบ) */}{r.party && <span className="block text-[11.5px] text-[#868e96]">{r.party}</span>}</td>
                     <td className="px-2 py-[9px]">{r.status ? <span className={`inline-block px-2 rounded-full text-[12px] ${/void|cancel/i.test(r.status) ? 'bg-red-50 text-red-700' : r.status === 'Success' ? 'bg-[#e6f7f1] text-[#13af82]' : 'bg-amber-50 text-amber-800'}`}>{สถานะ[r.status] ?? r.status}</span> : '—'}</td>
                     <td className="px-2 pr-5 py-[9px] whitespace-nowrap">{เหมือนZORT && ทิศปรับ(r) ? `ปรับ${ทิศปรับ(r)}` : r.from && r.to ? `${r.from} → ${r.to}` : r.to ? `→ ${r.to}` : r.from && r.type === 'transfer' ? `${r.from} →` : '-'}</td>
                   </tr>
@@ -219,6 +231,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
             </table>
           </div>
         )}
+      {เปิดใบ?.msg && <p className="px-5 pt-3 text-[12px] text-amber-800">⚠️ เปิดใบ {เปิดใบ.ref} ไม่ได้ — {เปิดใบ.msg}</p>}
       <div className="flex items-center justify-between px-5 py-4">{/* ภาพ ZORT wd_z: ปุ่มเลขหน้า 25×27 ห่าง 8 */}
         <div className="flex gap-[8px]">
           {ปุ่ม.map((i, k) => (
