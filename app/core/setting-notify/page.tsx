@@ -271,7 +271,8 @@ function แถบแท็บZORT({ แท็บ, ตั้ง }: { แท็�
       ))}
       {/* ช่องแจ้งเตือนจริงของร้าน (Telegram · Web Push · LINE) — ของเราเอง ZORT ไม่มี ⇒ data-zone (CEO อนุมัติ 18:37) */}
       <button type="button" data-zone="แท็บช่องแจ้งเตือนของร้าน (เสริมของ GUCUT)" onClick={() => ตั้ง('gucut')}
-        className={`ml-auto h-[47px] px-[16px] text-[14px] ${แท็บ === 'gucut' ? 'text-[#4165ed] border-b-2 border-[#4165ed]' : 'text-[#337ab7]'}`}>ช่องแจ้งเตือนของร้าน (GUCUT) +เรา</button>
+        title="ช่องแจ้งเตือนของร้าน (GUCUT) — Telegram · Web Push · LINE ของเราเอง ZORT ไม่มี" aria-label="ช่องแจ้งเตือนของร้าน (GUCUT) — ของเราเอง ZORT ไม่มี"
+        className={`ml-auto h-[47px] px-[16px] text-[14px] ${แท็บ === 'gucut' ? 'text-[#4165ed] border-b-2 border-[#4165ed]' : 'text-[#337ab7]'}`}>+เรา</button>{/* 31 ธ.ค. c7 แถว 59 (ตาส้ม s2200): ป้ายยาวเกินภาพ ZORT ⇒ ย่อเหลือ "+เรา" ชื่อเต็มอยู่ใน title + aria-label (ไม่ลบแท็บ ไม่ซ่อน) */}
     </div>
   )
 }
