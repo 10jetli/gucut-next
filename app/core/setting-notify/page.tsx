@@ -230,7 +230,8 @@ export default function SettingNotifyPage() {
   return (
     <div className="px-[24px] pt-[24px] pb-[46px] font-['Kanit','Boon',sans-serif]">
       <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mb-[28px]">ตั้งค่าการแจ้งเตือน</h1>
-      <แถบแท็บZORT แท็บ={แท็บZORT} ตั้ง={setแท็บZORT} />
+      {/* 1 ม.ค. c7 แถว 59 (ตาส้ม s2340): ZORT ไม่มีแท็บที่ 4 ⇒ จอหลักโหมด ZORT ไม่วาดแท็บ "+เรา" · ทางเข้าย้ายไปปุ่ม ⓘ ข้างปุ่มบันทึก (ฟังก์ชันคงเดิม) */}
+      <แถบแท็บZORT แท็บ={แท็บZORT} ตั้ง={setแท็บZORT} มีแท็บเรา={false} />
       <div className="flex bg-white rounded-[6px] shadow-sm mt-[28px] min-h-[427px]">
         <div className="w-[200px] shrink-0 border-r border-[#e8ecf8] py-0">
           {ชนิดZORT.map((x, i) => (
@@ -252,6 +253,10 @@ export default function SettingNotifyPage() {
           <div className="flex items-center gap-3 mt-[33px]">
             <button type="button" disabled title="ZORT ไม่มี API ตั้งค่าการแจ้งเตือน — ยังไม่บันทึกเข้า ZORT" className="rounded-full w-[101px] h-[42px] text-[16px] text-white bg-[#4165ed] cursor-not-allowed">บันทึก</button>
             <span data-zone="ป้ายโหมดดูตัวอย่าง (CEO สั่งให้บอกว่ายังไม่บันทึกเข้า ZORT — อนุมัติโซน 20:26)" className="text-[12px] text-amber-800">โหมดดูตัวอย่าง ยังไม่บันทึกเข้า ZORT (ZORT ไม่มี API ตั้งค่านี้)</span>
+            {/* ทางเข้าช่องแจ้งเตือนจริงของร้าน (Telegram · Web Push · LINE) ย้ายจากแท็บ "+เรา" มาเป็น ⓘ — กดแล้วเปิดแท็บเดิม (CEO อนุมัติโซน 18:37) */}
+            <button type="button" data-zone="แท็บช่องแจ้งเตือนของร้าน (เสริมของ GUCUT)" onClick={() => setแท็บZORT('gucut')}
+              title="ช่องแจ้งเตือนของร้าน (GUCUT) — Telegram · Web Push · LINE ของเราเอง ZORT ไม่มี" aria-label="ช่องแจ้งเตือนของร้าน (GUCUT) — Telegram · Web Push · LINE ของเราเอง ZORT ไม่มี"
+              className="text-[14px] leading-[20px] text-[#337ab7] cursor-pointer">ⓘ</button>
           </div>
           </div>
         </div>
@@ -261,7 +266,7 @@ export default function SettingNotifyPage() {
 }
 
 const ชนิดZORT = ['ยอดขายประจำวัน', 'ยอดขายประจำเดือน', 'สินค้าใกล้หมด', 'สินค้าหมดแล้ว', 'แจ้งการชำระเงิน', 'มีลูกค้าที่สินค้าใกล้หมด', 'อนุมัติใบเสนอราคา']
-function แถบแท็บZORT({ แท็บ, ตั้ง }: { แท็บ: string; ตั้ง: (v: string) => void }) {
+function แถบแท็บZORT({ แท็บ, ตั้ง, มีแท็บเรา = true }: { แท็บ: string; ตั้ง: (v: string) => void; มีแท็บเรา?: boolean }) {
   const ล = [['program', 'โปรแกรม'], ['email', 'อีเมล'], ['app', 'แอปพลิเคชันมือถือ']] as const
   return (
     <div className="flex items-end border-b border-[#dee2e6] text-[16px]">
@@ -270,9 +275,9 @@ function แถบแท็บZORT({ แท็บ, ตั้ง }: { แท็�
           className={`h-[47px] px-[16px] ${แท็บ === id ? 'text-[#4165ed] border-b-2 border-[#4165ed]' : 'text-[#adb5bd] font-light'}`}>{ป้าย}</button>
       ))}
       {/* ช่องแจ้งเตือนจริงของร้าน (Telegram · Web Push · LINE) — ของเราเอง ZORT ไม่มี ⇒ data-zone (CEO อนุมัติ 18:37) */}
-      <button type="button" data-zone="แท็บช่องแจ้งเตือนของร้าน (เสริมของ GUCUT)" onClick={() => ตั้ง('gucut')}
+      {มีแท็บเรา && <button type="button" data-zone="แท็บช่องแจ้งเตือนของร้าน (เสริมของ GUCUT)" onClick={() => ตั้ง('gucut')}
         title="ช่องแจ้งเตือนของร้าน (GUCUT) — Telegram · Web Push · LINE ของเราเอง ZORT ไม่มี" aria-label="ช่องแจ้งเตือนของร้าน (GUCUT) — ของเราเอง ZORT ไม่มี"
-        className={`ml-auto h-[47px] px-[16px] text-[14px] ${แท็บ === 'gucut' ? 'text-[#4165ed] border-b-2 border-[#4165ed]' : 'text-[#337ab7]'}`}>+เรา</button>{/* 31 ธ.ค. c7 แถว 59 (ตาส้ม s2200): ป้ายยาวเกินภาพ ZORT ⇒ ย่อเหลือ "+เรา" ชื่อเต็มอยู่ใน title + aria-label (ไม่ลบแท็บ ไม่ซ่อน) */}
+        className={`ml-auto h-[47px] px-[16px] text-[14px] ${แท็บ === 'gucut' ? 'text-[#4165ed] border-b-2 border-[#4165ed]' : 'text-[#337ab7]'}`}>+เรา</button>}{/* 31 ธ.ค. c7 แถว 59 (ตาส้ม s2200): ป้ายยาวเกินภาพ ZORT ⇒ ย่อเหลือ "+เรา" ชื่อเต็มอยู่ใน title + aria-label (ไม่ลบแท็บ ไม่ซ่อน) */}
     </div>
   )
 }
