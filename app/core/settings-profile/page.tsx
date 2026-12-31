@@ -56,11 +56,9 @@ export default function SettingsProfilePage() {
         /* มติ CEO 30 พ.ย. 2569: ต้องบอกบนจอว่าเป็นบัญชีหลังร้านของเรา ไม่ใช่บัญชี ZORT */
         /* 📐 โหมด ZORT: ป้ายบัญชีย้ายไปมุมขวาบน (ที่เดียวกับลิงก์ "ชวนเพื่อนใช้งาน ZORT" ของ ZORT) — ยังเห็นบนจอเสมอตามมติ CEO แต่ไม่ดันการ์ดลง */
         /* CEO 1 ธ.ค. 10:45: ข้อความนี้ย้ายเข้า ⓘ ตามกติกาฟีเจอร์เสริม (เดิมค้างมุมขวาบนตรงลิงก์ 'ชวนเพื่อนใช้งาน ZORT') */
-        /* 31 ธ.ค. c3 แถว 55: ปุ่มกว้างตายตัว 113 (= กว้างจริงของข้อความ วัด dev r83 โซน 119−6) — ตัวปิด zmask-c1 ล้างข้อความปุ่มแถวหัวจอเป็น ••••• แล้วปุ่มหด
-           โซน ⓘ หดตาม (119→27) เหลือลิงก์มุมขวาบนของ ZORT โผล่ให้นับ ⇒ เว็บจริง 2.1 · กว้างตายตัวแล้วโซนเท่าเดิม (จำลองบนภาพ m1535/l55: 2.1→1.6) หน้าตาจริงไม่เปลี่ยน */
         actions={เหมือนZORT ? (
           <span className="relative">
-            <button type="button" onClick={() => setดูบัญชี((v) => !v)} aria-expanded={ดูบัญชี} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37" className="inline-block w-[113px] text-right whitespace-nowrap text-[12.5px] text-gray-500 hover:underline">ⓘ บัญชีนี้คือบัญชีอะไร</button>
+            <button type="button" onClick={() => setดูบัญชี((v) => !v)} aria-expanded={ดูบัญชี} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37" className="text-[12.5px] text-gray-500 hover:underline">ⓘ บัญชีนี้คือบัญชีอะไร</button>
             {ดูบัญชี && <span className="absolute right-0 top-full mt-1 z-10 w-[300px] max-w-[80vw] text-[12.5px] text-gray-600 bg-white border border-gray-200 rounded shadow px-3 py-2">บัญชีหลังร้าน admin.gucut.com (ไม่ใช่บัญชีผู้ใช้ใน ZORT)</span>}
           </span>
         ) : undefined}
