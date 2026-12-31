@@ -299,6 +299,19 @@ interface Resp {
 const baht = (n?: number) =>
   typeof n === 'number' ? n.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'
 
+/** รวมรายบรรทัด = จำนวน × ราคา − ส่วนลด (คุณ1 ตัดสิน 31 ธ.ค. 2569) · ใช้ทั้งตารางและใบพิมพ์
+ *  หักเฉพาะ discountAmount ที่เป็นตัวเลข · จับคู่บรรทัดด้วย sku ที่ไม่ซ้ำ (กฎเดียวกับคอลัมน์ส่วนลด)
+ *  ส่วนลดเป็น % หรือไม่รู้ ⇒ ค่า null (จอขึ้น — พร้อมเหตุ) ไม่คิดแทน ZORT */
+function รวมบรรทัด(l: Line, lds: Resp['lineDiscounts']): { ค่า: number | null; เหตุ: string } {
+  if (typeof l.qty !== 'number' || typeof l.price !== 'number') return { ค่า: null, เหตุ: 'ท่อไม่ส่งจำนวนหรือราคาของบรรทัดนี้ — รวมไม่ได้' }
+  const คู่ = l.sku && Array.isArray(lds) ? lds.filter((x) => x.sku === l.sku) : []
+  const ส = คู่.length === 1 ? คู่[0] : null
+  if (!ส) return { ค่า: null, เหตุ: 'ยังไม่รู้ส่วนลดของบรรทัดนี้ (ท่อไม่ส่ง หรือจับคู่บรรทัดกับ ZORT ไม่ได้) — ยังรวมไม่ได้' }
+  if (ส.discount && ส.discount.includes('%')) return { ค่า: null, เหตุ: 'ส่วนลดบรรทัดนี้เป็น % — จอนี้ไม่คิดแทน ZORT' }
+  if (typeof ส.discountAmount !== 'number' || !Number.isFinite(ส.discountAmount)) return { ค่า: null, เหตุ: 'ท่อไม่ส่งจำนวนเงินส่วนลดของบรรทัดนี้ — ยังรวมไม่ได้' }
+  return { ค่า: l.qty * l.price - ส.discountAmount, เหตุ: 'จำนวน × ราคา − ส่วนลด (discountAmount จาก ZORT)' }
+}
+
 function Inner() {
   const sp = useSearchParams()
   /** โหมด ZORT (CEO 13:17): เครื่องมือรับของ/ตรวจนับ = ปุ่ม 'รับสินค้า' ในแถวปุ่มหัวใบ เปิดแผ่นลอยเต็ม ๆ (ไม่ใช่กล่องกลางจอ · ไม่ซ่อนใน ⓘ) */
@@ -435,7 +448,7 @@ function Inner() {
         party={[['ผู้ขาย', d.vendor ?? ''], ['คลัง', d.warehouse ?? '']]} money note={d.note ?? null}
         rows={d.lines.map((l) => ({ sku: l.sku ?? null, name: l.name ?? null, unit: l.unit ?? null,
           qty: typeof l.qty === 'number' ? l.qty.toLocaleString('th-TH') : '—', price: fmtMoney2(l.price ?? null),
-          total: typeof l.qty === 'number' && typeof l.price === 'number' ? fmtMoney2(l.qty * l.price) : '—' }))}
+          total: (() => { const ร = รวมบรรทัด(l, d.lineDiscounts); return ร.ค่า !== null ? fmtMoney2(ร.ค่า) : '—' })() }))}
         totals={[['มูลค่ารวมสุทธิ', fmtMoney2(typeof d.amount === 'number' ? d.amount : null)]]} />
     )}
     <div className={`p-4 md:p-6 print:hidden ${เหมือนZORT ? 'md:pr-[39px]' : 'max-w-[900px]'}`}>{/* 📏 20 ธ.ค. ภาพ ZORT bdi_z2: การ์ดทุกใบจบขวา 1395 (ห่างขอบ 45 = มีแถบเลื่อน 15) · ของเราจบ 1410 ⇒ ขวา 39 + main 6 */}
@@ -673,9 +686,12 @@ function Inner() {
                             ? <td className={`py-1 pr-2 text-right tabular-nums ${เลขZ}`}>{ค่า}</td>
                             : <td className="py-1 pr-2 text-right text-gray-300" title="ยังไม่รู้ส่วนลดของบรรทัดนี้ (ท่อยังไม่ส่ง หรือจับคู่บรรทัดกับ ZORT ไม่ได้)">—</td>
                         })()}
-                        <td className={`py-1 pr-2 text-right tabular-nums ${เลขZ}`}>
-                          {baht((Number(l.qty) || 0) * (Number(l.price) || 0))}
-                        </td>
+                        {(() => {
+                          const ร = รวมบรรทัด(l, d.lineDiscounts)
+                          return ร.ค่า !== null
+                            ? <td className={`py-1 pr-2 text-right tabular-nums ${เลขZ}`} title={ร.เหตุ}>{baht(ร.ค่า)}</td>
+                            : <td className="py-1 pr-2 text-right text-gray-300 cursor-help" title={ร.เหตุ}>—</td>
+                        })()}
                       </tr>
                     ))}
                   </tbody>
