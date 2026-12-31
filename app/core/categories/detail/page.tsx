@@ -253,14 +253,19 @@ function Inner() {
             const เดือนผิด = เดือน?.ผิด ? `ยังไม่รู้ — ${เดือน.ผิด}` : 'ยังไม่รู้'
             const ก่อน = เดือน ? เดือน.ก่อน : undefined, นี้ = เดือน ? เดือน.นี้ : undefined
             return (
-              <div className="mb-4">
+              <div className="mb-4 relative">
                 <ZortKpiCards ขนาดเลข={20} items={[
                   { ป้าย: 'สินค้าคงเหลือ (บาท)', วง: '#ebf6ff', สี: '#2f8dde', รูป: '📋', ขนาดรูป: 30, ค่า: ค่า(NUM(cat?.zortValue)), ว่าง: NUM(cat?.zortValue) == null, เหตุ: 'คัดจากจอ ZORT (เก่าได้ ซื้อของเข้าแล้วต้องคัดใหม่)' },
                   { ป้าย: 'สินค้าพร้อมขาย (บาท)', วง: '#cefff1', สี: '#13af82', รูป: '🧺', ขนาดรูป: 32, ค่า: ค่า(NUM(cat?.zortAvailable)), ว่าง: NUM(cat?.zortAvailable) == null, เหตุ: 'คัดจากจอ ZORT (เก่าได้)' },
                   { ป้าย: 'ยอดขายเดือนที่แล้ว (บาท)', วง: '#ebf6ff', สี: '#2f8dde', รูป: '🛍', ขนาดรูป: 32, ค่า: ค่า(ก่อน), ว่าง: ก่อน == null, เหตุ: ก่อน === null ? เดือนผิด : 'ร้าน z1 · ตัดใบค้างจ่ายแล้ว · ยังไม่หักใบคืน ⇒ ZORT ต่ำกว่าได้' },
                   { ป้าย: 'ยอดขายเดือนนี้ (บาท)', วง: '#ffebeb', สี: '#f25757', รูป: '💲', ขนาดรูป: 30, ค่า: ค่า(นี้), ว่าง: นี้ == null, เหตุ: นี้ === null ? เดือนผิด : 'ร้าน z1 · ตัดใบค้างจ่ายแล้ว · ยังไม่หักใบคืน ⇒ ZORT ต่ำกว่าได้' },
                 ]} />
-                {/* กล่องพับที่มาของเลข ย้ายไปท้ายจอ (21 ต.ค. 2569) — ใต้การ์ดดันกราฟลง ~20 จาก ZORT · ยังเห็นบนจอ ไม่ถอด */}
+                {/* กล่องพับที่มาของเลข ย้ายไปท้ายจอ (21 ต.ค. 2569) → 31 ธ.ค. ย้ายเข้า ⓘ นี้ (ลอยในช่องว่างใต้การ์ด ไม่ดันผัง) */}
+                <span className="absolute right-[2px] -bottom-[15px] text-[11px] leading-[13px] text-gray-400 cursor-help" title={[
+                  'ที่มาของเลข · ยอดขายของเราสูงกว่า ZORT ได้ (ยังไม่หักใบคืน)',
+                  'สองใบแรกคัดจากจอ ZORT (เก่าได้ ซื้อของเข้าแล้วต้องคัดใหม่) · ยอดขาย: ร้าน z1 · ตัดใบค้างจ่ายแล้ว · ยังไม่หักใบคืน ⇒ ZORT ต่ำกว่าได้',
+                  `ระบบเราคิดเอง (ไม่ใช่เลข ZORT): ${catSkus === null ? '' : `SKU ${fmtNum(catSkus)} · `}มูลค่าคงเหลือตามทุนในกระจก ${NUM(cat?.onhand_value) === null ? '—' : fmtMoney(cat!.onhand_value as number)} · พร้อมขาย ${NUM(cat?.available_value) === null ? '—' : fmtMoney(cat!.available_value as number)} · ตามราคาขาย ${NUM(cat?.onhand_value_sell) === null ? '—' : fmtMoney(cat!.onhand_value_sell as number)}${NUM(cat?.zortSkus) !== null ? ` · ZORT นับ SKU ${fmtNum(cat!.zortSkus as number)}` : ''}`,
+                ].join('\n')}>ⓘ</span>
               </div>
             )
           })()}
@@ -519,21 +524,8 @@ function Inner() {
             </div>
           )}
           </ZortLookFold>
-          {/* 📐 โหมดเหมือน ZORT: กล่องพับที่มาของเลขบนการ์ด (เดิมอยู่ใต้การ์ด) */}
-          {เหมือนZORT && (
-                <div className="mt-[8px]">{/* 9 ธ.ค.: ใต้การ์ดเคลื่อนไหว — ท้ายเว็บตรง ZORT */}
-                  <ZortLookFold tone="gray" สรุป="ที่มาของเลข · ยอดขายของเราสูงกว่า ZORT ได้ (ยังไม่หักใบคืน)">
-                    <p className="mt-1">สองใบแรกคัดจากจอ ZORT (เก่าได้ ซื้อของเข้าแล้วต้องคัดใหม่) · ยอดขาย: ร้าน z1 · ตัดใบค้างจ่ายแล้ว · ยังไม่หักใบคืน ⇒ ZORT ต่ำกว่าได้</p>
-                    <p className="mt-1">
-                      ระบบเราคิดเอง (ไม่ใช่เลข ZORT): {catSkus === null ? '' : <>SKU <b>{fmtNum(catSkus)}</b> · </>}
-                      มูลค่าคงเหลือตามทุนในกระจก <b>{NUM(cat?.onhand_value) === null ? '—' : fmtMoney(cat!.onhand_value as number)}</b> ·
-                      {' '}พร้อมขาย <b>{NUM(cat?.available_value) === null ? '—' : fmtMoney(cat!.available_value as number)}</b> ·
-                      {' '}ตามราคาขาย <b>{NUM(cat?.onhand_value_sell) === null ? '—' : fmtMoney(cat!.onhand_value_sell as number)}</b>
-                      {NUM(cat?.zortSkus) !== null && <> · ZORT นับ SKU <b>{fmtNum(cat!.zortSkus as number)}</b></>}
-                    </p>
-                  </ZortLookFold>
-                </div>
-          )}
+          {/* 31 ธ.ค. c16 (คุณ1 ภาพคู่ v0928): กล่องพับ "ที่มาของเลข" ใต้การ์ดเคลื่อนไหว ZORT ไม่มี ⇒ ย้ายเข้า title ของ ⓘ ที่เห็นเสมอ มุมขวาล่างแถวการ์ด (ไม่ลบ ข้อความครบเท่าเดิม) */}
+          {เหมือนZORT && <div className="h-[30px]" aria-hidden />}{/* คงระยะการ์ดเคลื่อนไหว→ท้ายเว็บเท่า ZORT (ภาพ v0928: Copyright y2712 · ถอดกล่องพับแล้วท้ายเว็บขึ้น 33) */}
         </>
       )}
     </div>

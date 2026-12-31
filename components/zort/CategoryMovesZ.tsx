@@ -63,7 +63,7 @@ export default function CategoryMovesZ({ category }: { category: string }) {
   }, [category, ประเภท, หน้า, รอบ])
 
   const หน้าทั้งหมด = d?.total != null ? Math.max(1, Math.ceil(d.total / ต่อหน้า)) : หน้า + (d?.มีต่อ ? 2 : 1)
-  const ปุ่ม = (() => { const n = หน้าทั้งหมด; if (n <= 9) return Array.from({ length: n }, (_, i) => i); return Array.from(new Set([0, 1, 2, หน้า - 1, หน้า, หน้า + 1, n - 2, n - 1].filter((i) => i >= 0 && i < n))).sort((a, b) => a - b) })()
+  const ปุ่ม = (() => { const n = หน้าทั้งหมด; if (n <= 10) return Array.from({ length: n }, (_, i) => i); const กลาง = Math.floor(n / 2); return Array.from(new Set([0, 1, 2, 3, 4, กลาง - 1, กลาง, n - 3, n - 2, n - 1, หน้า - 1, หน้า, หน้า + 1].filter((i) => i >= 0 && i < n))).sort((a, b) => a - b) })()
   const มีแถว = !!d && d.rows.length > 0
   const ปิดเหตุ = 'ยังรีเฟรชไม่ได้ — ท่อไม่ส่งรายการเคลื่อนไหวรายเอกสาร'
   const ไอคอนรีเฟรช = <svg aria-hidden width="17" height="14" viewBox="0 0 17 14" fill="none" stroke="#868e96" strokeWidth="1.3" strokeLinecap="round"><path d="M14.5 5.5A6 6 0 0 0 3.3 4M2.5 8.5A6 6 0 0 0 13.7 10" /><path d="M14.8 1.8v3.9h-3.9M2.2 12.2V8.3h3.9" /></svg>
@@ -111,13 +111,14 @@ export default function CategoryMovesZ({ category }: { category: string }) {
           </tbody>
         </table>
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-3 pl-4 pr-[20px] pt-[22px] pb-[23px]">
+      {/* 31 ธ.ค. c16 แถบเลขหน้าตามภาพ ZORT ไม่ปิด zc6/z92: 1 2 3 4 5 … 351 352 … 701 702 703 (ต้น 5 · กลาง 2 · ท้าย 3) · ปุ่มเริ่ม x250 สูง 28 ห่าง 8 · เลข 1 หลักกว้าง 25 / 3 หลัก 39 · ขอบ #adb5bd · หน้าปัจจุบัน #dee2e6 · "..." สีเข้มไม่มีระยะเพิ่ม */}
+      <div className="flex flex-wrap items-center justify-end gap-3 pl-[20px] pr-[20px] pt-[22px] pb-[23px]">
         {มีแถว && หน้าทั้งหมด > 1 && (
           <div className="mr-auto flex flex-wrap gap-[8px]">
             {ปุ่ม.map((i, k) => (
               <span key={i} className="flex gap-[8px]">
-                {k > 0 && i - ปุ่ม[k - 1] > 1 && <span className="px-1 text-[12px] text-gray-400">…</span>}
-                <button type="button" onClick={() => setหน้า(i)} className={`min-w-[25px] h-[27px] px-1 text-[12px] border border-[#ced4da] rounded-[3px] ${i === หน้า ? 'bg-[#e9ecef]' : 'bg-white'}`}>{i + 1}</button>
+                {k > 0 && i - ปุ่ม[k - 1] > 1 && <span className="self-center text-[12px] text-[#3e3e3e]">...</span>}
+                <button type="button" onClick={() => setหน้า(i)} className={`min-w-[25px] h-[28px] px-[9px] text-[12px] text-[#3e3e3e] border border-[#adb5bd] rounded-[3px] ${i === หน้า ? 'bg-[#dee2e6]' : 'bg-white'}`}>{i + 1}</button>
               </span>
             ))}
           </div>
