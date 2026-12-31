@@ -259,7 +259,7 @@ export default function CoreBranchesPage() {
               กล่องขาว p-3 ขอบมน 6 มีเงา · Boon 16 #3e3e3e · บรรทัดเดียว "มูลค่าสินค้าคงเหลือ + เวลาคัด" คำอธิบายเข้า ⓘ
               ⚠️ ถ้าไม่รู้เวลาคัด หรือรอบคัดอ่านไม่สำเร็จ ยังขึ้นบนจอเหมือนเดิม (ห้ามซ่อน) */}
           {เหมือนZORT && valueCollectedAt && !valuesError ? (
-            <div className="bg-white shadow rounded-[6px] px-4 py-[14px] mb-5 text-[16px] text-[#3e3e3e] flex items-center justify-between gap-3">
+            <div className="bg-white shadow rounded-[6px] pl-[12px] pr-4 py-[14px] mb-5 text-[16px] text-[#3e3e3e] flex items-center justify-between gap-3">
               <span>
               มูลค่าสินค้าคงเหลือ วันที่อัพเดทล่าสุด: {valueCollectedAt}{' '}
               <span className="zort-note-inline text-gray-400 cursor-help text-[14px]"
@@ -317,13 +317,14 @@ export default function CoreBranchesPage() {
             {/* 📏 โหมด ZORT: th วัดจาก /Warehouse/list ที่ 1440 (30 พ.ย.) · แถวสูง 38 · หัวไม่มีเส้นใต้
                 · ภาพ ZORT z35 (28 ธ.ค.): แถวห่าง 38 (344/382/420/458) แต่ TableWrap บังคับ 41.3 ชนะ h-[38px] ของตาราง ⇒ ส่ง แถว38 */}
             <table className={`w-full min-w-[820px] ${เหมือนZORT ? '[&_tbody_tr]:h-[38px]' : ''}`}>
+              {/* c8 1 ม.ค. (ตัวปิด c2c): ZORT ตารางยืดตามข้อความ ⇒ ช่อง # ถูก ••••• ดันกว้าง ~72 · เคลื่อนไหวล่าสุดแคบลงเท่ากัน (วัดหมึกหัวตาราง+แถว s2200/z35) */}
               <thead className={เหมือนZORT ? 'bg-white' : 'bg-white border-b border-gray-200'}>
                 <tr>
-                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 32 : 44 }}>#</th>
-                  <th className={TH} style={เหมือนZORT ? { width: 118 } : undefined}><SortHead label="รหัส" field="code" firstDir="asc" current={เรียง} supported={rows.length > 0} onSort={setเรียง} fallbackTitle="กำลังโหลดรายชื่อคลัง" /></th>
-                  <th className={TH} style={เหมือนZORT ? { width: 378 } : undefined}><SortHead label="ชื่อคลัง/สาขา" field="name" firstDir="asc" current={เรียง} supported={rows.length > 0} onSort={setเรียง} fallbackTitle="กำลังโหลดรายชื่อคลัง" /></th>
-                  <th className={TH} style={เหมือนZORT ? { width: 118 } : undefined}>ประเภท</th>
-                  <th className={THR} style={เหมือนZORT ? { width: 236 } : undefined}>มูลค่าสินค้าคงเหลือ</th>
+                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 72 : 44 }}>#</th>
+                  <th className={TH} style={เหมือนZORT ? { width: 119 } : undefined}><SortHead label="รหัส" field="code" firstDir="asc" current={เรียง} supported={rows.length > 0} onSort={setเรียง} fallbackTitle="กำลังโหลดรายชื่อคลัง" /></th>
+                  <th className={TH} style={เหมือนZORT ? { width: 382 } : undefined}><SortHead label="ชื่อคลัง/สาขา" field="name" firstDir="asc" current={เรียง} supported={rows.length > 0} onSort={setเรียง} fallbackTitle="กำลังโหลดรายชื่อคลัง" /></th>
+                  <th className={TH} style={เหมือนZORT ? { width: 120 } : undefined}>ประเภท</th>
+                  <th className={THR} style={เหมือนZORT ? { width: 238 } : undefined}>มูลค่าสินค้าคงเหลือ</th>
                   {/* ✅ ท่อส่งข้อมูลช่องนี้แล้ว 15 ก.ย. 2569 (`movedAt`)
                       🔴 **คำเดิมตรงนี้เดาสาเหตุของสี — แก้แล้ว**
                          เคยเขียนว่า "ZORT ขึ้นแดงเมื่อคลังนั้นไม่ขยับนาน"
@@ -333,7 +334,7 @@ export default function CoreBranchesPage() {
                          ⇒ เกณฑ์อาจเป็น "เก่าเกิน N วัน" หรือ "คลังไม่มีของ" ก็ได้
                       ⇒ **ยังไม่ทำสีคอลัมน์นี้** · ตั้งเกณฑ์วันเองแล้วจะเป็นการเดาที่ดูเหมือนลอกมา
                          ต้องรอเจอคลังที่สี่ (เก่านาน แต่มีของ) หรือถามฝั่ง ZORT ก่อน */}
-                  <th className={`${TH} ${เหมือนZORT ? '!text-center' : ''}`} style={เหมือนZORT ? { width: 251 } : undefined}>เคลื่อนไหวล่าสุด</th>
+                  <th className={`${TH} ${เหมือนZORT ? '!text-center' : ''}`} style={เหมือนZORT ? { width: 202 } : undefined}>เคลื่อนไหวล่าสุด</th>
                   <th className={TH} style={{ width: เหมือนZORT ? 47 : 40 }}></th>
                   {/* 🔵 **สองคอลัมน์นี้ ZORT ไม่มี — เราเพิ่มเอง** (ตกลงกับฝั่งท่อ 4 ก.ย. 2569)
                       เหตุผลที่เก็บไว้: กฎ "เหมือน ZORT 100%" มีไว้กันคนใช้ต้องเรียนใหม่
