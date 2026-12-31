@@ -152,7 +152,7 @@ function เนื้อ() {
     })
     const หัวการ์ด = (t: string) => (
       <div className="-ml-[7px] flex items-center gap-[12px] h-[30px]">{/* 20 ธ.ค. c3 z20_ie: วง ZORT x254–280 สูง 27 · หัวข้อเริ่ม x294 บน y353 (เรา วง 261–290 สูง 30 · หัวข้อ 302/355) */}
-        <span aria-hidden className="w-[27px] h-[27px] rounded-full bg-[#e0e7fd] grid place-items-center"><ไอคอนZ k="▤" size={15} color="#4165ed" /></span>
+        <span aria-hidden className="relative -top-[1px] w-[27px] h-[27px] rounded-full bg-[#d0daff] grid place-items-center">{ไอคอนร้าน}</span>{/* 31 ธ.ค. c6 แถว 83 ภาพ s2200/z83: ZORT วง #d0daff y350–376 ลายกล่องมีฝาแบ่ง (เดิมลูกบาศก์ วง #e0e7fd ต่ำ 1) */}
         <span className="relative -top-[2px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#333]">{t}</span>
       </div>)
     return (

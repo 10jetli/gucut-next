@@ -14,10 +14,10 @@ const ตัวเลือกที่สาม: Record<string, string> = {
   'หน้าผู้ติดต่อ': 'ดูข้อมูลเท่านั้น', 'การเงินพื้นฐาน': 'บางส่วน', 'ตั้งค่า': 'บางส่วน',
 }
 
-function หัว({ รูป, children }: { รูป: string; children: string }) {
+function หัว({ รูป, children }: { รูป: ReactNode; children: string }) {
   return (
     <p className="flex items-center gap-[10px] h-[30px] text-[17px] font-semibold text-[#3e3e3e]">
-      <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">{รูป}</span>
+      <span aria-hidden className="self-start w-[27px] h-[27px] ml-[1px] mr-[2px] shrink-0 rounded-full bg-[#d0daff] text-[#4165ed] text-[13px] flex items-center justify-center">{รูป}</span>{/* 31 ธ.ค. c6 แถว 102/103 ภาพ s2200: วง ZORT 27 #d0daff ขอบบนเท่าเดิม x254–280 (เดิม 30 #e0e7fd) */}
       {children}
     </p>
   )
@@ -73,7 +73,7 @@ export default function RoleFormZ({ หัวเรื่อง, ชื่อส
             <span className={`w-[199px] ${ค่าตั้งต้นไม่มี ? 'pr-[28px]' : 'pr-[19px]'} text-right text-[16px] font-medium text-[#3e3e3e]`}>ชื่อสิทธิ์การใช้งาน<span className="text-red-500">*</span></span>
             <input disabled readOnly value={ชื่อสิทธิ์} title={เหตุ} className={`${ค่าตั้งต้นไม่มี ? 'w-[330px]' : 'w-[318px] ml-[8px]'} h-[40px] border border-[#adb5bd] rounded-[4px] px-3 text-[14px] cursor-not-allowed ${ชื่อสิทธิ์ ? 'bg-[#eeeeee]' : 'bg-white'}`} />
           </div>
-          <div className={ชื่อสิทธิ์ || เต็ม ? 'mt-[31px]' : ค่าตั้งต้นไม่มี ? 'mt-[51px]' : 'mt-[47px]'}>{/* ฟอร์มเพิ่ม: ภาพ ZORT 8 ธ.ค. 02:52 แถวแรก y376 ของเรา y372 */}<div className="-ml-[13px]"><หัว รูป="👁">กำหนดสิทธิ์ต่างๆ</หัว></div></div>
+          <div className={ชื่อสิทธิ์ || เต็ม ? 'mt-[31px]' : ค่าตั้งต้นไม่มี ? 'mt-[51px]' : 'mt-[47px]'}>{/* ฟอร์มเพิ่ม: ภาพ ZORT 8 ธ.ค. 02:52 แถวแรก y376 ของเรา y372 */}<div className="-ml-[13px]"><หัว รูป={<svg aria-hidden width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#4165ed" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round"><path d="M.8 6C2.8 2.6 5.2 1 8 1s5.2 1.6 7.2 5c-2 3.4-4.4 5-7.2 5S2.8 9.4.8 6z" /><circle cx="8" cy="6" r="2.6" /><circle cx="8" cy="6" r=".5" /></svg>}>กำหนดสิทธิ์ต่างๆ</หัว></div></div>
           <div className="mt-0">
             {ผังสิทธิ์ZORT.map((หมวด, i) => {
               const ที่สาม = ตัวเลือกที่สาม[หมวด.ชื่อ]

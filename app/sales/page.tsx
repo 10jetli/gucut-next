@@ -1016,14 +1016,16 @@ export default function SalesReportPage() {
               {คำค้น && !whQบนท่อ && <p role="note" className="text-[12px] text-amber-800 pb-2">⚠️ ท่อยังไม่รองรับค้นทั้งช่วง — ผลนี้กรองเฉพาะ 10 แถวของหน้าที่เปิด รหัสที่อยู่หน้าอื่นจะไม่ขึ้น</p>}
               {whItemsErr && <p className="text-[12.5px] text-red-700 py-2">⚠️ ดึงยอดรายสินค้าไม่สำเร็จ: {whItemsErr} — <b>ไม่ได้แปลว่าไม่มียอด</b></p>}
               <div className="-mx-5 overflow-x-auto">
-                <table className="w-full min-w-[720px] text-[14px] text-[#3e3e3e]">
+                <table className="w-full min-w-[720px] text-[14px] text-[#3e3e3e] table-fixed">
+                  {/* 31 ธ.ค. c6 แถว 72 ภาพ s2200/z72: คอลัมน์ ZORT 229 · 352 · 229 · 308 · ที่เหลือ (หัว สินค้า x467 · จำนวนจบ 802 · ยอดขายจบ 1110 · % เริ่ม 1128 แถบฟ้า) — เดิมคอลัมน์ % แคบ 112 ชิดขวา */}
+                  <colgroup><col style={{ width: '19.6%' }} /><col style={{ width: '30.1%' }} /><col style={{ width: '19.6%' }} /><col style={{ width: '26.4%' }} /><col /></colgroup>
                   <thead className="bg-[#e8ecef]">
                     <tr className="h-[44px] text-[#337ab7] font-semibold">
                       <th className="text-left pl-2 font-semibold">รหัสสินค้า</th>
                       <th className="text-left px-2 font-semibold">สินค้า</th>
                       <th className="text-right px-2 font-semibold">จำนวน</th>
                       <th className="text-right px-2 font-semibold whitespace-nowrap">ยอดขาย(บาท)</th>
-                      <th className="text-left pl-2 pr-5 font-semibold w-[112px] whitespace-nowrap text-[#3e3e3e]">ยอดขาย (%)</th>
+                      <th className="text-left pl-2 pr-5 font-semibold whitespace-nowrap text-[#3e3e3e]">ยอดขาย (%)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1401,7 +1403,7 @@ export default function SalesReportPage() {
               <Card padded={false}>
                 {/* ⑧ ไอคอนวงกลม + ⑥ แถบเครื่องมือเหนือตาราง ([สินค้า ▾] + ช่องค้นหา) — สเปกข้อ 6 กับ 8 */}
                 <div className={`flex flex-wrap items-center gap-2 px-4 md:px-5 ${เหมือนZORT ? 'pt-5 pb-5' /* ZORT ภาพ z2812c/z16: ตัวเลือก y768–808 (การ์ด 748) · หัวตาราง y828 */ : 'pt-4'}`}>
-                  {เหมือนZORT ? <span className="mr-auto [&>span>span:first-child]:!w-[27px] [&>span>span:first-child]:!h-[27px] [&>span>span:first-child]:ml-[4px] [&>span>span:last-child]:relative [&>span>span:last-child]:-top-[2px]"><ZortCardTitle รูป="🧾">ยอดขาย</ZortCardTitle></span> : (
+                  {เหมือนZORT ? <span className="mr-auto [&>span>span:first-child]:!w-[27px] [&>span>span:first-child]:!h-[27px] [&>span>span:first-child]:ml-[4px] [&>span>span:last-child]:relative [&>span>span:last-child]:-top-[2px]"><ZortCardTitle รูป="▥">ยอดขาย</ZortCardTitle></span> : (
                   <p className="text-[15px] font-semibold text-gray-900 flex items-center gap-2 mr-auto">
                     <span className="w-7 h-7 rounded-full bg-violet-50 flex items-center justify-center text-[14px]">🧾</span>
                     ยอดขาย
@@ -1623,10 +1625,11 @@ export default function SalesReportPage() {
                     {เหมือนZORT && <colgroup><col style={{ width: '11.76%' }} /><col style={{ width: '35.71%' }} /><col style={{ width: '17.08%' }} /><col style={{ width: '17.68%' }} /><col /></colgroup>}
                     <thead className="bg-white border-b border-gray-200">
                       <tr className={เหมือนZORT ? '[&>th]:!pt-[11px] [&>th]:!pb-[12px]' : undefined}>{/* 29 ธ.ค. ภาพ z2812c/z16: หัวตาราง y828–872 สูง 44 (รวมเส้นล่าง) */}
-                        <th className={TH_KANIT}>รหัสสินค้า</th>
-                        <th className={TH_KANIT}>สินค้า</th>
-                        <th className={THR_KANIT}>จำนวน</th>
-                        <th className={THR_KANIT}>ยอดขาย(บาท)</th>
+                        {/* 31 ธ.ค. c6 แถว 16 ภาพ s2200/z16: ZORT หัว 4 ช่องแรกสี #337ab7 · ยอดขาย (%) สีเข้ม */}
+                        <th className={`${TH_KANIT} ${เหมือนZORT ? '!text-[#337ab7]' : ''}`}>รหัสสินค้า</th>
+                        <th className={`${TH_KANIT} ${เหมือนZORT ? '!text-[#337ab7]' : ''}`}>สินค้า</th>
+                        <th className={`${THR_KANIT} ${เหมือนZORT ? '!text-[#337ab7]' : ''}`}>จำนวน</th>
+                        <th className={`${THR_KANIT} ${เหมือนZORT ? '!text-[#337ab7]' : ''}`}>ยอดขาย(บาท)</th>
                         <th className={เหมือนZORT ? TH_KANIT : THR_KANIT}>ยอดขาย (%)</th>
                       </tr>
                     </thead>
@@ -1923,7 +1926,7 @@ export default function SalesReportPage() {
                 หัว="ยอดขายตามคลัง/สาขา"
                 ชื่อช่องค้น="ค้นสินค้า"
                 ตาราง={ตารางสินค้าZ}
-                ส่งออก={<ExportButton เมนูZORT label="Export สรุปยอดขายตามคลัง/สาขา ไฟล์ Excel" spec={{
+                ส่งออก={<ExportButton เมนูZORT ไม่มีลูกศร label="Export สรุปยอดขายตามคลัง/สาขา ไฟล์ Excel" spec={{
                   filename: 'ยอดขายตามคลัง',
                   title: 'ยอดขายตามคลัง/สาขา',
                   scope: `ช่วง ${report.range.from} – ${report.range.to} · ทุกร้าน`,

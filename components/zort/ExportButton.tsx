@@ -56,10 +56,12 @@ export function ไอคอนไฟล์() {
   return <svg aria-hidden width="11" height="13" viewBox="0 0 11 13" fill="none" stroke="#3e3e3e" strokeWidth="1"><path d="M1 .5h6l3.5 3.5v8.5h-9.5z" /><path d="M3 6l4 4M7 6l-4 4" /></svg>
 }
 
-export default function ExportButton<T>({ spec, disabled, label = '📤 ส่งออก Excel', onDone, เมนูZORT }: {
+export default function ExportButton<T>({ spec, disabled, label = '📤 ส่งออก Excel', onDone, เมนูZORT, ไม่มีลูกศร = false }: {
   spec: ExportSpec<T>
   /** โหมดเหมือน ZORT: ปุ่มเป็นเมนู แบบสรุป (= ไฟล์นี้) / แบบละเอียด (ของเรายังไม่มี ⇒ กดไม่ได้พร้อมเหตุ) */
   เมนูZORT?: boolean
+  /** 31 ธ.ค. c6 (ส้มอนุมัติ): ซ่อน ▾ ของปุ่มเมนู — ไม่ส่ง = เหมือนเดิม · ใช้แถว 72 BranchReport (ZORT ไม่มี ▾) */
+  ไม่มีลูกศร?: boolean
   disabled?: boolean
   label?: string
   /** แจ้งจอเมื่อได้ไม่ครบ — จอควรขึ้นให้เห็นด้วย ไม่ใช่ซ่อนไว้ในไฟล์อย่างเดียว */
@@ -133,7 +135,7 @@ export default function ExportButton<T>({ spec, disabled, label = '📤 ส่�
           className={ZORT_EXPORT_BTN}>
           <ไอคอนไฟล์ />
           {busy ? `กำลังรวบรวม… ${got.toLocaleString('th-TH')} แถว` : label.replace(อีโมจินำหน้า, '')}
-          {เมนูZORT && <span aria-hidden className="text-[9px]">▾</span>}
+          {เมนูZORT && !ไม่มีลูกศร && <span aria-hidden className="text-[9px]">▾</span>}
         </button>
         {เมนูZORT && เมนูเปิด && (
           <span className="absolute left-0 top-full mt-1 z-10 flex flex-col min-w-[120px] bg-white border border-gray-200 rounded shadow">

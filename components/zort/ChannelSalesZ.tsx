@@ -319,7 +319,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
       {แทนรายงาน ?? <>
       <section className="bg-white rounded-[6px] p-5 shadow-[0_3px_6px_#4165ed1a]">{/* 29 ธ.ค. ภาพ r2112: การ์ดรายงานจบ x1395 */}{/* 9 ธ.ค. ภาพคู่ SaleschannelReport: การ์ดรายงานขวาสุด x1409 เท่าการ์ดยอดขาย (ของเรา 1394) */}
         <div className="flex flex-wrap items-center gap-3 mb-[20px]">{/* ภาพปล่อย POST 7 ธ.ค.: หัวการ์ดรายงานถึงหัวตาราง 80 */}
-          <div className="mr-auto"><ZortCardTitle รูป="▤">รายงาน</ZortCardTitle></div>
+          <div className="mr-auto"><ZortCardTitle รูป="▥" วงฟอร์ม>รายงาน</ZortCardTitle></div>{/* 31 ธ.ค. c6 แถว 72/74 ภาพ s2200: ZORT การ์ดรายงาน วง 27 ลายกราฟแท่ง (เดิมวง 34 ลูกบาศก์) */}
           {ตัวเลือก ?? (
           <select className="text-[12px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[230px]" defaultValue="all" aria-label="กลุ่มรายงาน">
             <option value="all">ทั้งหมด</option>
