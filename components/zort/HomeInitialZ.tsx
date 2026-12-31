@@ -105,7 +105,7 @@ export default function HomeInitialZ() {
       {/* บทความ / คู่มือ — ZORT ใส่เนื้อหาของเขาเอง ⇒ เราวาดกรอบว่างขนาดเท่ากัน (คำตัดสิน ④) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-[30px] mt-[48px]" aria-hidden>
         <div>
-          <h2 className={`${หัวข้อ} mb-[17px]`}>บทความ</h2>
+          <h2 className={`${หัวข้อ} mb-[17px]`}>บทความที่จะช่วยทำให้ธุรกิจคุณดีขึ้น</h2>{/* 31 ธ.ค. c2 แถว 15: หัวข้อตามภาพ z2812c/z15 (ZORT หมึก x231–513 · เดิมเรา "บทความ" x231–298) — หัวข้อเป็นป้ายผัง ไม่ใช่เนื้อหาบทความ (เนื้อหายังไม่ลอกตามคำตัดสิน ④) */}
           <div className="bg-white h-[120px] flex">
             <div className="w-[230px] shrink-0 bg-[#d9d9d9]" />
             <div className="flex-1 p-5 space-y-[10px]">{เส้นว่าง('90%')}{เส้นว่าง('45%')}</div>
@@ -116,7 +116,7 @@ export default function HomeInitialZ() {
           </div>
         </div>
         <div>
-          <h2 className={`${หัวข้อ} mb-[17px]`}>คู่มือการใช้งาน</h2>
+          <h2 className={`${หัวข้อ} mb-[17px]`}>คู่มือการใช้งาน Tips สำหรับคุณ</h2>{/* 31 ธ.ค. c2 แถว 15: หัวข้อตามภาพ z15 (ZORT หมึก x829–1077 · เดิมเรา x829–945) */}
           <div className="bg-white">
             {[57, 57, 75, 57].map((h, i) => (
               <div key={i} className="px-5 flex items-center border-b border-[#dee2e6]" style={{ height: h }}>{เส้นว่าง(['70%', '80%', '85%', '75%'][i])}</div>
