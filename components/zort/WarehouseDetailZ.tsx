@@ -189,9 +189,9 @@ export function WarehouseMovesZ({ code }: { code: string }) {
   /** แถวปรับสต็อก: ทิศจากข้อมูลจริง (คลังปลายทาง = เข้า · ต้นทาง = ออก · ไม่รู้คลังใช้เครื่องหมาย qty) · ไม่รู้ทิศ = null ⇒ คง "-" ไม่เดา */
   const ทิศปรับ = (r: แถวเคลื่อน): 'เข้า' | 'ออก' | null => r.type !== 'adjust' ? null : r.to === code ? 'เข้า' : r.from === code ? 'ออก' : typeof r.qty === 'number' && r.qty !== 0 ? (r.qty > 0 ? 'เข้า' : 'ออก') : null
   return (
-    <div className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
+    <div className={`bg-white rounded-[6px] ${เหมือนZORT ? '' : 'shadow-[0_3px_6px_#4165ed1a]'}`}>{/* c15 ตัวปิด C′: การ์ดนี้ใน ZORT ไม่มีเงา */}
       <div className={`flex items-center justify-between gap-3 px-5 ${เหมือนZORT ? 'pt-5 pb-[4px]' : 'pt-4 pb-3'}`}>{/* ภาพ z111 dep0600: ตัวเลือกห่างขอบการ์ดบน 20 · ขอบการ์ด→หัวตาราง 80 */}
-        <ZortCardTitle วงฟอร์ม รูป="▦">สินค้าเคลื่อนไหวทั้งหมด</ZortCardTitle>
+        <ZortCardTitle วงฟอร์ม รูป={เหมือนZORT ? '📋' : '▦'}>สินค้าเคลื่อนไหวทั้งหมด</ZortCardTitle>{/* ZORT: ไอคอนหัวการ์ดนี้เป็นกระดานรายการ (คลิปบอร์ด) */}
         <select value={ประเภท} onChange={(e) => setประเภท(e.target.value)} aria-label="ประเภทการเคลื่อนไหว"
           className={คลาสตัวเลือก('h-10 w-[190px] border border-[#ccc] rounded px-2.5 text-[14px] bg-white text-[#555]', 'w-[190px]')}>{/* ภาพ z111 dep0600: ขอบตัวเลือก #adb5bd (ตัวช่วยร่วม) */}
           <option value="">ทั้งหมด</option>
@@ -232,7 +232,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
           </div>
         )}
       {เปิดใบ?.msg && <p className="px-5 pt-3 text-[12px] text-amber-800">⚠️ เปิดใบ {เปิดใบ.ref} ไม่ได้ — {เปิดใบ.msg}</p>}
-      <div className="flex items-center justify-between px-5 py-4">{/* ภาพ ZORT wd_z: ปุ่มเลขหน้า 25×27 ห่าง 8 */}
+      <div className={`flex items-center justify-between px-5 ${เหมือนZORT ? 'pt-[19px] pb-[25px]' : 'py-4'}`}>{/* ภาพ ZORT wd_z: ปุ่มเลขหน้า 25×27 ห่าง 8 · c15 ตัวปิด C′: ใต้ตาราง→เลขหน้า ZORT 27 (เรา 24) · ใต้ตาราง→ขอบการ์ด ZORT 71 (เรา 59) ⇒ บน +3 ล่าง +9 */}
         <div className="flex gap-[8px]">
           {ปุ่ม.map((i, k) => (
             <span key={i} className="flex gap-[8px]">
