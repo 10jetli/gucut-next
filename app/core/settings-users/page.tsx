@@ -249,7 +249,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
                         : <span className="inline-block text-[11.5px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-2 py-0.5">ใช้งานได้</span>)
                       : <span className="inline-block text-[11.5px] text-red-700 bg-red-50 border border-red-200 rounded px-2 py-0.5" title={r.passNote}>เข้าไม่ได้ — {r.passNote}</span>}
                   </td>
-                  {เหมือนZORT && <td className="px-2 pt-2 pb-[12px] text-[14px] leading-5 text-right align-top [&_button]:!h-[28px] [&_button]:!px-[8px]">{/* 30 ธ.ค. c4 dep0720/z57: ปุ่ม ZORT 83×28 ห่างบน 8 ล่าง 12 ⇒ แถวมีปุ่มสูง 48 (เดิม 87×29 แถว 45) · จำลองบนเว็บจริง 5 แถว 23.4→22.6 · ตัดเส้นใต้หัวตารางแย่ลง ไม่ทำ */}{r.key === 'admin' ? null /* 31 ธ.ค. c20: ภาพ ZORT v0958/z57 แถว Admin ไม่มีปุ่มรีเซ็ต (เจ้าของร้านเปลี่ยนรหัสที่ข้อมูลส่วนตัว) · ของเรารหัสเจ้าของร้านอยู่ใน env รีเซ็ตจากจอไม่ได้อยู่แล้ว */ : <ResetPasswordButton id={r.source === 'web' ? r.id : undefined} name={r.name} />}</td>}
+                  {เหมือนZORT && <td className={r.key === 'admin' ? 'px-2' /* 31 ธ.ค. c20 (c16 วัด): แถวไม่มีปุ่ม ZORT สูง 38 ⇒ ไม่ใส่ pt-2/pb-12 ของปุ่ม */ : "px-2 pt-2 pb-[12px] text-[14px] leading-5 text-right align-top [&_button]:!h-[28px] [&_button]:!px-[8px]"}>{/* 30 ธ.ค. c4 dep0720/z57: ปุ่ม ZORT 83×28 ห่างบน 8 ล่าง 12 ⇒ แถวมีปุ่มสูง 48 (เดิม 87×29 แถว 45) · จำลองบนเว็บจริง 5 แถว 23.4→22.6 · ตัดเส้นใต้หัวตารางแย่ลง ไม่ทำ */}{r.key === 'admin' ? null /* 31 ธ.ค. c20: ภาพ ZORT v0958/z57 แถว Admin ไม่มีปุ่มรีเซ็ต (เจ้าของร้านเปลี่ยนรหัสที่ข้อมูลส่วนตัว) · ของเรารหัสเจ้าของร้านอยู่ใน env รีเซ็ตจากจอไม่ได้อยู่แล้ว */ : <ResetPasswordButton id={r.source === 'web' ? r.id : undefined} name={r.name} />}</td>}
                 </tr>
               ))}
               {rows.length === 0 && (
@@ -265,11 +265,13 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
       {/* แถบล่างตามผัง — เลขหน้าล็อกไว้เพราะผู้ใช้มีไม่ถึงหน้าเดียว (โชว์ตามผัง ไม่แกล้งกดได้) */}
       {เหมือนZORT ? (
         /* 28 ธ.ค. t5: ภาพ z57 — ปุ่ม 1 กว้าง 25 สูง 27 พื้น #dee2e6 · ขวา "จำนวน N รายการ | จำนวนต่อหน้า" + กล่องเลือก 20 (60×28) · ผู้ใช้ไม่ถึงหน้าเดียว ⇒ กล่องเลือกปิดไว้ */
-        <div className="mt-5 flex items-center justify-between">
+        <div className="relative mt-5 flex items-center justify-between">
           <span className="w-[25px] h-[27px] inline-flex items-center justify-center rounded-[3px] border border-[#adb5bd] bg-[#dee2e6] text-[12px] text-[#3e3e3e]">1</span>
           <span className="inline-flex items-center gap-[10px] text-[14px] text-[#868e96]">จำนวน {rows.length} รายการ | จำนวนต่อหน้า
             <select disabled aria-label="จำนวนต่อหน้า" title="ผู้ใช้มีไม่ถึงหน้าเดียว" className="w-[60px] h-[28px] pl-[14px] rounded-[4px] border border-[#ced4da] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed disabled:opacity-100"><option>20</option></select>
           </span>
+          {/* 31 ธ.ค. c20 (คุณ1/c16): ⓘ หมายเหตุสิทธิ์ เดิมเป็นบรรทัด <p> ใต้เลขหน้าดันท้ายเว็บลง 3px ⇒ ลอย absolute ใต้ปุ่มเลขหน้า แบบแถว 92 (เห็นเสมอ คำเต็มใน title) */}
+          <span className="absolute left-0 top-full mt-3 text-[11.5px] leading-none text-gray-400 cursor-help" title={หมายเหตุสิทธิ์} aria-label={หมายเหตุสิทธิ์}>ⓘ</span>
         </div>
       ) : (
       <div className={แถบเลขหน้านิ่ง}>
@@ -286,7 +288,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
       )}
 
       {/* โหมดเหมือน ZORT (31 ธ.ค. c14 · คุณ1): หมายเหตุนี้ย้ายเข้า ⓘ ที่เห็นเสมอ ตรงที่เดิม คำเต็มอยู่ใน title (ไม่ลบ) · ลิงก์ สิทธิ์การใช้งาน อยู่ในเมนูตั้งค่า */}
-      {เหมือนZORT && <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed"><span className="cursor-help" title={หมายเหตุสิทธิ์} aria-label={หมายเหตุสิทธิ์}>ⓘ</span></p>}
+
       {!เหมือนZORT && <p className="text-[11.5px] text-gray-400 mt-3 leading-relaxed">
         สิทธิ์ของแต่ละคนดูที่{' '}
         <Link href="/core/settings-roles" className="text-[#337ab7] hover:underline">สิทธิ์การใช้งาน</Link> ·
