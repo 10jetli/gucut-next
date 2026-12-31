@@ -103,6 +103,9 @@ export default function CoreProductReportPage() {
   /* ↕️ หัวคอลัมน์สินค้าจมกดเรียงแบบ ZORT (5 หัว) — ref เพราะสามที่ (โหลดแรก · ไล่หน้า · ส่งออก) ต้องใช้ลำดับเดียวกันเสมอ */
   const [เรียงจม, setเรียงจม] = useState<สถานะเรียง>(null)
   const เรียงจมRef = useRef<สถานะเรียง>(null)
+  /* ตรวจ3 31 ธ.ค. (เว็บจริง): สลับช่วงสินค้าจมเร็ว ๆ แล้วคำตอบเก่ากลับมาทีหลัง ⇒ ตัวเลือกขึ้น "1 ปี" แต่ตารางเป็นของ "3 เดือน" (147 หน้า)
+     ⇒ นับรอบคำขอสินค้าจม · คำตอบที่ไม่ใช่รอบล่าสุดทิ้ง ไม่เอาขึ้นจอ (ใช้ทั้งโหลดทั้งจอและไล่หน้า) */
+  const รอบจมRef = useRef(0)
   /** แถวแรกของหน้าที่เปิดอยู่ (ค่าที่ท่อตอบกลับ ไม่ใช่ค่าที่จอขอ) */
   const [deadBusy, setDeadBusy] = useState(false)
   /** 🏬 มูลค่าคงเหลือรายคลัง (ZORT มีการ์ดนี้) · `stockValue: null` = ยังไม่รู้ ห้ามนับเป็น 0 */
@@ -168,6 +171,7 @@ export default function CoreProductReportPage() {
   const [error, setError] = useState('')
 
   const load = useCallback(async (days = deadDays) => {
+    const รอบ = ++รอบจมRef.current
     setLoading(true)
     setError('')
     try {
@@ -182,6 +186,7 @@ export default function CoreProductReportPage() {
            ⚠️ คลังที่ ZORT ไม่ส่งตัวเลขมา (`stockValue: null`) = **ยังไม่รู้ ไม่ใช่ 0** ⇒ แยกแถวไว้ */
         fetch('/api/web/core?list=warehouses').then((r) => r.json()).catch(() => null),
       ])
+      if (รอบ !== รอบจมRef.current) return
       if (sRes?.error) throw new Error(sRes.error)
       setStock(sRes)
       /* 🔴 **ดึงไม่ได้ ≠ ไม่มีข้อมูล** (แก้ 5 ก.ย. 2569 ตอนไล่ตรวจทั้งระบบ)
@@ -199,12 +204,13 @@ export default function CoreProductReportPage() {
       setDead(dRes && !dRes.error ? dRes : null)
       setDeadErr(!dRes ? 'ยิงไปที่ท่อสินค้าจมไม่สำเร็จ' : (typeof dRes.error === 'string' ? dRes.error : ''))
     } catch (e) {
+      if (รอบ !== รอบจมRef.current) return
       /* ตรวจ3 21 ธ.ค.: เดิม setStock(null) ⇒ ท่อสะดุดครั้งเดียวตอนเปลี่ยนตัวเลือกสินค้าจม (dev 3123 เจอ 500 list=stock เป็นพัก ๆ)
          ทั้งจอหายเหลือกล่องแดง ไม่มีปุ่มลองใหม่ (ปุ่มรีเฟรชถูกเอาออกแล้ว) ต้องโหลดหน้าใหม่เอง
          ⇒ เก็บตัวเลขรอบก่อนไว้ + กล่องแดงบอกตรง ๆ ว่าเป็นของรอบก่อน + ปุ่มลองใหม่ */
       setError(String(e instanceof Error ? e.message : e))
     } finally {
-      setLoading(false)
+      if (รอบ === รอบจมRef.current) setLoading(false)
     }
   }, [deadDays])
 
@@ -212,12 +218,14 @@ export default function CoreProductReportPage() {
 
   /* 📄 ไล่หน้าสินค้าจม — ยิงเฉพาะเส้นนี้ ไม่โหลดทั้งจอใหม่ · offset มาจาก nextOffset ของท่อ (ห้ามบวก limit เอง) */
   const loadDeadPage = useCallback(async (offset: number) => {
+    const รอบ = ++รอบจมRef.current
     setDeadBusy(true)
     try {
       const r = await fetch(`/api/web/core?list=deadstock&${deadQs(deadDays, เรียงจมRef.current)}&offset=${offset}`).then((x) => x.json()).catch(() => null)
+      if (รอบ !== รอบจมRef.current) return
       setDead(r && !r.error ? r : null)
       setDeadErr(!r ? 'ยิงไปที่ท่อสินค้าจมไม่สำเร็จ' : (typeof r.error === 'string' ? r.error : ''))
-    } finally { setDeadBusy(false) }
+    } finally { if (รอบ === รอบจมRef.current) setDeadBusy(false) }
   }, [deadDays])
 
   function downloadStockValue() {
@@ -613,7 +621,7 @@ export default function CoreProductReportPage() {
               {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="▥">สินค้าจม</ZortCardTitle></div> : <p className="text-[15px] font-semibold text-gray-900 mr-auto">สินค้าจม</p>}
               <select
                 value={deadDays}
-                onChange={(e) => { const d = Number(e.target.value); setDeadDays(d); load(d) }}
+                onChange={(e) => { setDeadDays(Number(e.target.value)) /* load เปลี่ยนตาม deadDays ⇒ useEffect โหลดให้เองรอบเดียว (เดิมเรียก load(d) ซ้ำ = ยิง 8 เส้นต่อการเลือกครั้งเดียว) */ }}
                 className={คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2.5 py-1 bg-white", 'w-[200px]')}
               >
                 {DEAD_RANGES.map((r) => <option key={r.days} value={r.days}>{r.label}</option>)}
