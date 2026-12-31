@@ -24,7 +24,7 @@ import { reconcileOrder } from '@/lib/order-money'
 import SlipBox from '@/components/zort/SlipBox'
 import LoadingState from '@/components/ui/LoadingState'
 import ErrorBox from '@/components/ui/ErrorBox'
-import { TH_NO, Pill, toneOfStatus, TH, THR, TD, TDR, TD_NO, ZORT_BLUE, thaiDate, RowMenu, PILL_ZORT_CLASS , ZORT_ICON_BG, ลูกศรลง } from '@/components/zort'
+import { TH_NO, Pill, toneOfStatus, TH, THR, TD, TDR, TD_NO, ZORT_BLUE, thaiDate, RowMenu, PILL_ZORT_CLASS , ZORT_ICON_BG, ลูกศรลง, DETAIL_BTN } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { useSkuImages, pickImage } from '@/lib/sku-images'
 import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
@@ -436,15 +436,29 @@ function DetailInner() {
               ⇒ ใบที่ถูกยกเลิก โหมด ZORT ไม่โชว์ บริการส่งสินค้า · ปุ่มช่องทาง · Accounting (ใบสถานะอื่นคงเดิม) */}
           {!(เหมือนZORT && order.status === 'Voided') && <span aria-disabled="true" title="ยังทำไม่ได้ — ZORT เปิดหน้าจองขนส่ง (มีค่าใช้จ่ายจริง) · ของเราจองผ่าน L Shipping Point ของ ZORT"
             className={DETAIL_BTN_OFF}>บริการส่งสินค้า</span>}
+          {/* 31 ธ.ค. c14 แถว100 (ส้ม f85a2dd3 แนวเดียวกับปุ่ม ลบ แถว 92): โหมด ZORT ปุ่มสีปกติแบบ ZORT แต่กดแล้วขึ้นแค่ข้อความบอกเหตุ
+              ไม่ยิงอะไร ไม่ส่ง SMS ไม่เปิดหน้าใหม่ · โหมดเดิมคงปุ่มเทา */}
+          {เหมือนZORT ? (
+            <button type="button" title="ยังใช้ไม่ได้ในระบบเรา — SMS ส่งจากระบบของ ZORT (คิดเงินตามข้อความ)"
+              onClick={() => window.alert('ส่ง SMS ให้ลูกค้า ยังใช้ไม่ได้ในระบบเรา\nSMS ส่งจากระบบของ ZORT (คิดเงินตามข้อความ) — ต้องทำใน ZORT')}
+              className={DETAIL_BTN}>ส่ง SMS ให้ลูกค้า<ลูกศรลง /></button>
+          ) : (
           <span aria-disabled="true" title="ยังทำไม่ได้ — SMS ส่งจากระบบของ ZORT (คิดเงินตามข้อความ) · จอนี้อ่านอย่างเดียว"
             className={DETAIL_BTN_OFF}>ส่ง SMS ให้ลูกค้า<ลูกศรลง /></span>
+          )}
           {order.channel && !(เหมือนZORT && order.status === 'Voided') && (
             <span className="text-[12.5px] text-gray-700 bg-white border border-gray-300 rounded px-3 py-1.5">{order.channel}</span>
           )}
           {!(เหมือนZORT && order.status === 'Voided') && <span aria-disabled="true" title="ยังทำไม่ได้ — ส่งเอกสารเข้า PEAK รายใบ ของเรายังไม่มีทาง (รอตัดสินคู่กับแผนเลิกใช้ ZORT)"
             className={DETAIL_BTN_OFF}>Accounting<ลูกศรลง /></span>}
+          {เหมือนZORT ? (/* 31 ธ.ค. c14 แถว100: แนวเดียวกับ ส่ง SMS ข้างบน · ZORT ติดกับปุ่มอื่น ไม่ชิดขวา (ภาพ 20 ต.ค. 2569) */
+            <button type="button" title="ยังใช้ไม่ได้ในระบบเรา — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
+              onClick={() => window.alert('ดูกิจกรรมของรายการ ยังใช้ไม่ได้ในระบบเรา\nประวัติการแก้ใบเก็บอยู่ที่ ZORT — ต้องดูใน ZORT')}
+              className={DETAIL_BTN}>ดูกิจกรรมของรายการ</button>
+          ) : (
           <span aria-disabled="true" title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
-            className={เหมือนZORT ? DETAIL_BTN_OFF : `ml-auto ${DETAIL_BTN_OFF}`} /* ZORT: ติดกับปุ่มอื่น ไม่ชิดขวา (ภาพ 20 ต.ค. 2569) */>ดูกิจกรรมของรายการ</span>
+            className={`ml-auto ${DETAIL_BTN_OFF}`}>ดูกิจกรรมของรายการ</span>
+          )}
         </div>
       )}
 
@@ -564,13 +578,13 @@ function DetailInner() {
               <table className={`w-full min-w-[720px] ${เหมือนZORT ? 'zort-note-cols8 !w-[1125px] [body.show-notes_&]:!w-full' : ''}`}>{/* 29 ธ.ค. t1 ภาพ z2812c/z100: ตาราง ZORT x250–1375 (กว้าง 1125) · ขอบขวาหัวคอลัมน์ จำนวน 931 · มูลค่าต่อหน่วย 1109 · ส่วนลด 1304 · รวม 1375 · # กว้าง 32 กลาง · รหัส 99 · รูปสินค้า 50 หน้าชื่อ ห่าง 9 · 29 ธ.ค. ภาพ zc1d/z100 (zmask-c1 ใบเดียวกัน tid 318949779): ZORT จัดคอลัมน์ใหม่ # 92 · รหัส 114 · ขอบขวา จำนวน 1023 · มูลค่า 1140 · ส่วนลด 1257 · รวม 1375 */}{/* 29 ธ.ค. 21:0x ส้ม แถว100 ภาพ ZORT ใหม่ c3n/z100 (zmask-c1 ล่าสุด · ตาราง ZORT จัดกว้างตามเนื้อหา ⇒ ผังขยับตามตัวปิด): # 32 · รหัส 99 (ตรงผังจริง z2812c) · ขอบขวา จำนวน 974 · มูลค่า 1150 · ส่วนลด 1303 · รวม 1375 · ช่อง # ZORT ตัดท้ายเป็น … · ตัวเลขในตาราง Lato */}
                 <thead className={เหมือนZORT ? 'bg-[#e8ecef]' : 'border-b border-gray-200'}>{/* 20 ธ.ค. c3 sd_z: หัวตารางพื้นเทา #e8ecef แถบ 63–107 ไม่มีเส้นใต้ */}
                   <tr>
-                    <th className={เหมือนZORT ? `${TH_NO} !text-center !px-0` : TH_NO} style={{ width: เหมือนZORT ? 32 : 44 }}>#</th>
-                    <th className={TH} style={เหมือนZORT ? { width: 99 } : undefined}>รหัส</th>
+                    <th className={เหมือนZORT ? `${TH_NO} !text-center !px-0` : TH_NO} style={{ width: เหมือนZORT ? 72 : 44 }}>#</th>{/* 31 ธ.ค. c14 แถว100 ภาพ m2150/z100 (ตัวปิด c2c · # 32 จริงกว้าง ~40 ตาม ••••• + ช่องใน 5) : วัดหมึกหัวตาราง+แถวแรก # ของ ZORT อยู่ขวาเรา 13 · รหัส 28 · ชื่อ 18 · จำนวน ซ้าย 21 · มูลค่า/หน่วย ซ้าย 40 · ส่วนลด ซ้าย 20 ⇒ กว้าง # 32→72 · รหัส 99→89 · มูลค่า/หน่วย 176→157 · ส่วนลด 153→173 · รวม 72→92 */}
+                    <th className={TH} style={เหมือนZORT ? { width: 89 } : undefined}>รหัส</th>
                     <th className={TH}>ชื่อสินค้า</th>
                     <th className={THR} style={เหมือนZORT ? { width: 85 } : undefined}>จำนวน</th>
-                    <th className={THR} style={เหมือนZORT ? { width: 176 } : undefined}>มูลค่าต่อหน่วย</th>
-                    <th className={THR} style={เหมือนZORT ? { width: 153 } : undefined}>ส่วนลดต่อหน่วย</th>
-                    <th className={THR} style={เหมือนZORT ? { width: 72 } : undefined}>รวม</th>
+                    <th className={THR} style={เหมือนZORT ? { width: 157 } : undefined}>มูลค่าต่อหน่วย</th>
+                    <th className={THR} style={เหมือนZORT ? { width: 173 } : undefined}>ส่วนลดต่อหน่วย</th>
+                    <th className={THR} style={เหมือนZORT ? { width: 92 } : undefined}>รวม</th>
                     {/* 🔴 **ต้นทุนกับที่มาอยู่คอลัมน์เดียวกันโดยตั้งใจ** — แยกคอลัมน์แล้วคนจะอ่านต้นทุน
                         โดยไม่เห็นที่มา ซึ่งเป็นข้อห้ามของสัญญา (เลขเท่ากันแต่เชื่อถือได้ไม่เท่ากัน) */}
                     <th className={THR}>ต้นทุนบรรทัด (ที่มา)</th>
