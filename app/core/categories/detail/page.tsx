@@ -253,7 +253,7 @@ function Inner() {
             const เดือนผิด = เดือน?.ผิด ? `ยังไม่รู้ — ${เดือน.ผิด}` : 'ยังไม่รู้'
             const ก่อน = เดือน ? เดือน.ก่อน : undefined, นี้ = เดือน ? เดือน.นี้ : undefined
             return (
-              <div className="mb-4 relative">
+              <div className="relative mb-4 translate-y-[2px] [&_h2]:-translate-y-px [&_p:not(.absolute)]:-translate-y-[3px]">{/* 31 ธ.ค. c16 r92 ภาพ v0928/z92 เทียบ live: แถวการ์ด ZORT ต่ำกว่า 2 (ขอบบน 250 · ของเรา 248) ⇒ ขยับภาพลง 2 (translate ไม่ดันผัง — mb ชนขอบบนการ์ดกราฟ ลด mb ไม่ได้ผล) · ป้ายเรา 273→ZORT 274 · เลข 298→297 ⇒ ขยับเฉพาะภาพ ไม่ดันผัง */}
                 <ZortKpiCards ขนาดเลข={20} items={[
                   { ป้าย: 'สินค้าคงเหลือ (บาท)', วง: '#ebf6ff', สี: '#2f8dde', รูป: '📋', ขนาดรูป: 30, ค่า: ค่า(NUM(cat?.zortValue)), ว่าง: NUM(cat?.zortValue) == null, เหตุ: 'คัดจากจอ ZORT (เก่าได้ ซื้อของเข้าแล้วต้องคัดใหม่)' },
                   { ป้าย: 'สินค้าพร้อมขาย (บาท)', วง: '#cefff1', สี: '#13af82', รูป: '🧺', ขนาดรูป: 32, ค่า: ค่า(NUM(cat?.zortAvailable)), ว่าง: NUM(cat?.zortAvailable) == null, เหตุ: 'คัดจากจอ ZORT (เก่าได้)' },
