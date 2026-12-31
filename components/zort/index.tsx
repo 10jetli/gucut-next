@@ -708,6 +708,7 @@ export function RowMenu({ items, label, กว้าง, แถวคั่น, 
                 ? (
                   <span
                     key={it.label}
+                    aria-disabled="true"
                     title={it.disabled}
                     className={`block w-full text-left cursor-not-allowed ${เหมือนZORT ? `text-[13px] px-5 text-[#adb5bd] ${แถวคั่น ? `leading-[44px] ${i < items.length - 1 ? 'border-b border-[#e9ecef]' : ''}` : 'leading-[26px]'}` : 'text-[12.5px] text-gray-300 px-3 py-1.5'}`}
                   >

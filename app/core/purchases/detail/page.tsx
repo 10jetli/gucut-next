@@ -34,6 +34,7 @@ import PrintSheet, { PrintBlocked } from '@/components/zort/PrintSheet'
 import PillSend from '@/components/ui/PillSend'
 import ZortChatCard from '@/components/zort/ZortChatCard'
 import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
+import { เหตุปิดรับของ, ค้างรับ } from '@/lib/purchase-receive'
 
 /* ── รับของ / ตรวจนับสินค้าเข้า (soon: stock-count · งานกระดาน t_mu0tx40g · 14 ก.ย. 2569) ──
    ท่อ (gucut-web): GET ?zortpo=<เลขที่ใบ> → id ของ ZORT (กระจกไม่มี id · เลขที่ใบซ้ำได้ ท่อไม่เดา)
@@ -55,7 +56,7 @@ interface ZortPoResp { ok?: boolean; found?: boolean; purchaseOrder?: ZortPo; er
      ⇒ อาจได้ **ใบคนละใบของอีกร้าน** แล้วจอขึ้นว่า "ใบนี้ใน ZORT: id ___"
      ⇒ วันที่เปิดปุ่มส่งจริง = **รับของเข้าผิดร้าน** โดยจอดูปกติทุกประการ
    ⚠️ ตอนนี้ยังไม่เกิดความเสียหายเพราะปุ่มส่งจริงปิดอยู่ — แก้ก่อนเปิดปุ่ม */
-function ReceiveBox({ number, store, lines }: { number: string; store?: string | null; lines: Line[] }) {
+function ReceiveBox({ number, store, lines, status }: { number: string; store?: string | null; lines: Line[]; status?: string | null }) {
   /* 🔴 **ปิดไว้ก่อนเมื่อไม่รู้ร้าน (fail-closed)** — แก้ 15 ก.ย. 2569 ตามที่ฝั่งท่อทัก
      รุ่นแรกเขียนว่า `!store || store === 'z1'` = ไม่รู้ร้านก็เปิดกล่องให้ (fail-open)
      วันนี้ยังไม่มีรู เพราะ `?purchase=` ส่ง `store` มาทุกครั้งที่สำเร็จ (ตั้งแต่ท่อ 0932fac)
@@ -68,8 +69,12 @@ function ReceiveBox({ number, store, lines }: { number: string; store?: string |
   const [poErr, setPoErr] = useState('')
   const [poLoading, setPoLoading] = useState(true)
   const [mode, setMode] = useState<'partial' | 'all'>('partial')
+  /* 31 ธ.ค. แถว 67 (ตรวจ5): รับบางส่วน ⇒ ค่าเริ่ม = จำนวนที่ยังค้างรับ (ไม่ใช่ทั้งใบ) · ไม่รู้ยอดรับแล้ว ⇒ ช่องว่าง (ไม่เดา) */
   const [counts, setCounts] = useState<Record<string, string>>(() =>
-    Object.fromEntries(lines.filter((l) => l.sku).map((l) => [String(l.sku), ''])))
+    Object.fromEntries(lines.filter((l) => l.sku).map((l) => {
+      const ค้าง = ค้างรับ(l.qty, l.received)
+      return [String(l.sku), ค้าง != null && ค้าง > 0 ? String(ค้าง) : '']
+    })))
   const [date, setDate] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -94,6 +99,11 @@ function ReceiveBox({ number, store, lines }: { number: string; store?: string |
   }, [number, store])
   useEffect(() => { if (writable) findPo() }, [findPo, writable])
 
+  /* 🔴 31 ธ.ค. แถว 67 (ตรวจ5): ใบ "สำเร็จ" = รับครบแล้ว ⇒ ปิดทั้งปุ่มทดลองและปุ่มจริง กันรับซ้ำสต็อกเบิ้ล
+     ตัดสินจากสถานะกระจก + สถานะที่ถามสด ZORT · ทางไหนบอกปิด ⇒ ปิด (lib/purchase-receive.ts · เทสต์ scripts/tests/purchase-receive.test.mjs) */
+  const ปิดรับ = เหตุปิดรับของ(status, po?.status)
+  /** มีบรรทัดที่รับไปแล้วบางส่วน ⇒ "รับครบทั้งใบ" (ไม่ส่ง items) จะรับซ้ำส่วนที่รับแล้ว */
+  const รับไปบางส่วน = lines.some((l) => typeof l.received === 'number' && l.received > 0)
   const items = useMemo(() => Object.entries(counts)
     .map(([sku, v]) => ({ sku, qty: Number(v.trim()) }))
     .filter((x) => x.qty > 0 && Number.isFinite(x.qty)), [counts])
@@ -103,6 +113,8 @@ function ReceiveBox({ number, store, lines }: { number: string; store?: string |
   const send = useCallback(async (confirm: boolean) => {
     setErr(''); setRes(null)
     if (!po) return
+    if (ปิดรับ) { setErr(ปิดรับ.เหตุ); return }
+    if (mode === 'all' && รับไปบางส่วน) { setErr('ใบนี้รับไปแล้วบางส่วน — รับครบทั้งใบจะรับซ้ำ ให้ใส่จำนวนที่ค้างรับแทน'); return }
     if (mode === 'partial' && !items.length) { setErr('ใส่จำนวนที่นับได้อย่างน้อย 1 รหัส (หรือเลือกรับครบทั้งใบ)'); return }
     const bad = Object.entries(counts).filter(([, v]) => v.trim() !== '' && (!Number.isFinite(Number(v)) || Number(v) < 0))
     if (bad.length) { setErr(`จำนวนไม่ถูกต้อง: ${bad.map(([s]) => s).join(', ')}`); return }
@@ -125,7 +137,7 @@ function ReceiveBox({ number, store, lines }: { number: string; store?: string |
       if (!confirm && r?.dryRun && r?.ok !== false) setOkDry(sig)
       if (confirm && r?.ok) setOkDry('')
     } catch (e) { setErr(String(e instanceof Error ? e.message : e)) } finally { setBusy(false) }
-  }, [po, mode, items, counts, date, ref, sig, store])
+  }, [po, mode, items, counts, date, ref, sig, store, ปิดรับ, รับไปบางส่วน])
 
   /* 🔴 **ใบของร้านที่เขียนเข้า ZORT ไม่ได้ ⇒ ไม่แสดงกล่องนี้เลย**
      แสดงแล้วปิดปุ่มไม่พอ — คนจะกรอกจำนวนจนเสร็จแล้วค่อยรู้ว่าส่งไม่ได้
@@ -159,6 +171,12 @@ function ReceiveBox({ number, store, lines }: { number: string; store?: string |
   return (
     <section className="mt-4 rounded border-2 border-amber-200 bg-amber-50/40 p-3">
       <h2 className="mb-1 text-[14px] font-semibold">📦 รับของ / ตรวจนับสินค้าเข้า (ส่งเข้า ZORT)</h2>
+      {/* ⚠️ เห็นเสมอ (ไม่พับ ไม่รอถาม ZORT) — ใบที่รับครบ/ยกเลิกแล้ว ห้ามรับซ้ำ */}
+      {ปิดรับ && (
+        <p role="alert" className="mb-2 text-[13px] text-red-900 bg-red-50 border border-red-300 rounded px-3 py-2">
+          ⚠️ <b>{ปิดรับ.ป้าย}</b> — {ปิดรับ.เหตุ}
+        </p>
+      )}
       <p className="text-[12.5px] text-amber-900 leading-relaxed">
         {/* 🔴 ถ้อยคำเดิมอ่านได้สองทาง: "ยิงจริงแล้ว(เคยทดลอง)" กับ "ถ้ายิงจริง"
             ⇒ ทางแรกคือการอ้างหลักฐานที่ไม่มีอยู่ · ปุ่มส่งจริงของจอนี้ยังปิดอยู่
@@ -189,7 +207,8 @@ function ReceiveBox({ number, store, lines }: { number: string; store?: string |
               <input type="radio" checked={mode === 'partial'} onChange={() => setMode('partial')} /> รับตามจำนวนที่นับได้
             </label>
             <label className="flex items-center gap-1.5">
-              <input type="radio" checked={mode === 'all'} onChange={() => setMode('all')} /> รับครบทั้งใบ
+              <input type="radio" checked={mode === 'all'} onChange={() => setMode('all')}
+                disabled={รับไปบางส่วน} title={รับไปบางส่วน ? 'ใบนี้รับไปแล้วบางส่วน — รับครบทั้งใบจะรับซ้ำ' : undefined} /> รับครบทั้งใบ
             </label>
             <label className="flex items-center gap-1.5">
               วันที่รับ <input value={date} onChange={(e) => setDate(e.target.value)} placeholder="ปปปป-ดด-วว (ไม่ใส่ = วันนี้)"
@@ -204,6 +223,7 @@ function ReceiveBox({ number, store, lines }: { number: string; store?: string |
                     <th className={TH}>รหัส</th>
                     <th className={TH}>ชื่อสินค้า</th>
                     <th className={THR}>สั่งไว้ (กระจก)</th>
+                    <th className={THR}>ค้างรับ</th>
                     <th className={THR} style={{ width: 130 }}>นับได้</th>
                   </tr>
                 </thead>
@@ -213,6 +233,9 @@ function ReceiveBox({ number, store, lines }: { number: string; store?: string |
                       <td className="py-1 pr-2 font-mono text-[12.5px]">{l.sku}</td>
                       <td className="py-1 pr-2">{l.name || '—'}</td>
                       <td className="py-1 pr-2 text-right tabular-nums">{baht(l.qty)}</td>
+                      {(() => { const ค้าง = ค้างรับ(l.qty, l.received); return ค้าง != null
+                        ? <td className="py-1 pr-2 text-right tabular-nums">{baht(ค้าง)}</td>
+                        : <td className="py-1 pr-2 text-right text-gray-300 cursor-help" title="ยังไม่รู้ว่ารับไปแล้วเท่าไร (ท่อ ?purchase= ยังไม่ส่งจำนวนที่รับแล้วรายบรรทัด) — ไม่ใช่ว่ายังไม่รับ">—</td> })()}
                       <td className="py-1 text-right">
                         <input value={counts[String(l.sku)] ?? ''} inputMode="decimal"
                           onChange={(e) => setCounts((c) => ({ ...c, [String(l.sku)]: e.target.value }))}
@@ -227,13 +250,14 @@ function ReceiveBox({ number, store, lines }: { number: string; store?: string |
           {err && <p className="mt-2 text-[12.5px] text-red-800 bg-red-50 border border-red-200 rounded px-3 py-2">{err}</p>}
           <WriteResult r={res} />
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button onClick={() => send(false)} disabled={busy || !ref}
+            <button onClick={() => send(false)} disabled={busy || !ref || !!ปิดรับ} title={ปิดรับ ? ปิดรับ.เหตุ : undefined}
               className="text-[14px] font-semibold text-gray-800 bg-white border-2 border-gray-300 rounded-full px-6 py-2 disabled:opacity-50">
               {busy ? 'กำลังส่ง…' : '🧪 ทดลองรับของ (ยังไม่เข้า ZORT)'}
             </button>
-            <PillSend พร้อมส่งจริง={!!ref && dryOk && REAL_SEND_ENABLED} กำลังส่ง={busy}
+            <PillSend พร้อมส่งจริง={!!ref && dryOk && REAL_SEND_ENABLED && !ปิดรับ} กำลังส่ง={busy} title={ปิดรับ ? ปิดรับ.เหตุ : undefined}
               onClick={() => send(true)}>รับของเข้า ZORT จริง</PillSend>
-            {REAL_SEND_ENABLED && !dryOk && <span className="text-[12.5px] text-gray-500">{okDry === '' ? 'ต้องกดทดลองให้ผ่านก่อน' : 'จำนวนเปลี่ยนหลังทดลอง — ต้องทดลองใหม่'}</span>}
+            {ปิดรับ && <span className="text-[12.5px] text-red-800">ปิดทั้งสองปุ่ม — {ปิดรับ.ป้าย}</span>}
+            {!ปิดรับ && REAL_SEND_ENABLED && !dryOk && <span className="text-[12.5px] text-gray-500">{okDry === '' ? 'ต้องกดทดลองให้ผ่านก่อน' : 'จำนวนเปลี่ยนหลังทดลอง — ต้องทดลองใหม่'}</span>}
           </div>
         </>
       )}
@@ -250,7 +274,9 @@ function mirrorAt(v?: string | null): string | null | undefined {
   return m ? `${thaiDate(m[1])} ${m[2]}` : v
 }
 
-interface Line { line?: number; sku?: string; name?: string; qty?: number; price?: number; unit?: string | null }
+interface Line { line?: number; sku?: string; name?: string; qty?: number; price?: number; unit?: string | null
+  /** จำนวนที่รับแล้วของบรรทัด — ท่อยังไม่ส่ง (31 ธ.ค. 2569) · ไม่มี = ไม่รู้ ⇒ ช่องค้างรับขึ้น — ห้ามเดาเป็น 0 */
+  received?: number | null }
 interface Resp {
   number?: string; vendor?: string | null; poDate?: string | null
   status?: string | null; paymentStatus?: string | null; warehouse?: string | null
@@ -753,7 +779,7 @@ function Inner() {
 
           {/* รับของ/ตรวจนับ — เปิดได้เฉพาะใบที่มีเลขที่ใบ (ท่อหา id ของ ZORT จากเลขนี้) */}
           {/* 🏬 ส่งร้านของใบ (ค่าที่ท่อตอบ) เข้าไปด้วย — ไม่ใช่ค่าที่อ่านจาก URL */}
-          {!เหมือนZORT && (d.number || no) && <ReceiveBox number={d.number || no} store={d.store} lines={d.lines ?? []} />}
+          {!เหมือนZORT && (d.number || no) && <ReceiveBox number={d.number || no} store={d.store} lines={d.lines ?? []} status={d.status} />}
           {เหมือนZORT && เคยเปิดรับ && (d.number || no) && (
             <div key={`${d.store ?? ''}|${d.number || no}`} className={`fixed inset-0 z-50 bg-black/30 justify-end ${เปิดรับ ? 'flex' : 'hidden'}`} aria-hidden={!เปิดรับ} onClick={() => setเปิดรับ(false)} role="dialog" aria-modal="true" aria-label="รับสินค้า / ตรวจนับสินค้าเข้า">
               <div className="h-full w-full max-w-[760px] bg-[#eef1f8] overflow-y-auto p-4 md:p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
@@ -761,7 +787,7 @@ function Inner() {
                   <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">รับสินค้า · {d.number || no}</h2>
                   <button type="button" onClick={() => setเปิดรับ(false)} aria-label="ปิด" className="text-[22px] leading-none text-gray-500 hover:text-gray-800">×</button>
                 </div>
-                <ReceiveBox number={d.number || no} store={d.store} lines={d.lines ?? []} />
+                <ReceiveBox number={d.number || no} store={d.store} lines={d.lines ?? []} status={d.status} />
               </div>
             </div>
           )}
