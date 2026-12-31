@@ -8,7 +8,7 @@
 //              → ตาราง: # · วันที่ · รายการ · ลูกค้า · ช่องทาง · มูลค่า · สถานะ
 import { HEAD_BTN } from '@/components/zort/headBtn'
 import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import SortHead, { SortNotApplied, type สถานะเรียง } from '@/components/zort/SortHead'
 import { SALE_STATUS, PAY_STATUS, zortWord } from '@/lib/zort-words'
 import { สร้างแถบแท็บขาย, คำนำหน้าแท็บชำระเงิน, แท็บชำระเงินของZORT, อ่านเงินตามการชำระ, รายชื่อสถานะของแท็บ } from '@/lib/sales-tabs'
@@ -305,6 +305,9 @@ function สีวันส่งZORT(day: string): string {
   const วันนี้ = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
   return day >= วันนี้ ? 'text-[#d33535]' : 'text-[#1f9070]'
 }
+
+/** 31 ธ.ค. c13: รถเส้น (รูปเดียวกับ ZortIcon 🚚) เป็นไอคอน CSS mask ใช้ในช่องสถานะโหมด ZORT */
+const รถCSS: CSSProperties = (() => { const u = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>')}")`; return { WebkitMaskImage: u, maskImage: u, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' } })()
 
 export default function CoreSalesPage() {
   const router = useRouter()
@@ -1728,7 +1731,7 @@ export default function CoreSalesPage() {
                         ? <span className={สีวันส่งZORT(String(r.ship_date).slice(0, 10))}>{วันส่งแบบZORT(String(r.ship_date).slice(0, 10))}</span>
                         : thaiDate(r.ship_date)) : เหมือนZORT && 'ship_date' in r /* ตรวจ 12:01 P3: ท่อไม่ส่งฟิลด์ = ยังไม่รู้ ⇒ '—' ไม่ใช่ 'ไม่มีวันส่ง' */
                           /* ZORT (ภาพ 1 ธ.ค. REA ev_0e8b4856): ไม่มีวันส่ง = ลิงก์จาง '✎ แก้ไข' · ของเราอ่านอย่างเดียว ⇒ ปิดไว้พร้อมเหตุ */
-                          ? <span aria-disabled="true" className="text-[11px] text-[#adb5bd] cursor-not-allowed" title="ยังไม่มีวันส่งสินค้า — แก้ได้ที่ ZORT (จอนี้อ่านอย่างเดียว)">✎ แก้ไข</span>
+                          ? <span aria-disabled="true" className="text-[11px] text-[#adb5bd] cursor-not-allowed" title="ยังไม่มีวันส่งสินค้า — แก้ได้ที่ ZORT (จอนี้อ่านอย่างเดียว)">{/* 31 ธ.ค. c13 ภาพ k0955/z21: ZORT เป็นไอคอนดินสอในกรอบ + คำ แก้ไข (ไม่ใช่ตัวอักษร ✎) */}<span className="inline-block align-[-1px] mr-[3px]"><ไอคอนZ k="✎" size={11} color="#adb5bd" /></span>แก้ไข</span>
                           : <span className="text-gray-300">—</span>}
                       {(r.is_cod === 1 || r.is_cod === true) && (
                         <div className="mt-0.5"><span className={COD_BADGE}>COD</span></div>
@@ -1767,7 +1770,8 @@ export default function CoreSalesPage() {
                           ].filter(Boolean).join('\n')}
                         >
                           {/* โหมดเหมือน ZORT: รถเส้นวาดเอง (ZortIcon) แทนอีโมจิ · โหมดปกติคงอีโมจิ + คำ */}
-                          {เหมือนZORT ? <span className="inline-block align-[-2px]" data-zone-ink="1" data-zone="ฟีเจอร์เสริมของเรา: สถานะขนส่งฝั่งแพลตฟอร์ม (กติกา CEO 02:37)"><ไอคอนZ k="🚚" size={15} color="#868e96" /></span> : <>🚚 {r.shipStatus}</>}
+                          {/* 31 ธ.ค. c13 (ส้ม ชี้ ภาพ k0955/z21): ช่องสถานะ ZORT เป็นก้อนเดียว ป้าย+คลัง ไม่มีไอคอนกราฟิกในช่อง ⇒ รถวาดเป็นไอคอน CSS (mask-image รูปเส้นเดิมของ ZortIcon) แทน svg ในช่อง · ไอคอนยังเห็นเท่าเดิม คำเต็มอยู่ใน title */}
+                          {เหมือนZORT ? <span aria-hidden className="inline-block align-[-2px] w-[15px] h-[15px] bg-[#868e96]" style={รถCSS} data-zone-ink="1" data-zone="ฟีเจอร์เสริมของเรา: สถานะขนส่งฝั่งแพลตฟอร์ม (กติกา CEO 02:37)" /> : <>🚚 {r.shipStatus}</>}
                           {/* จุดส้ม = คำแปลยังไม่ยืนยัน (รหัสตัวเลขของ TikTok)
                               ต้องมีอะไรบอกสายตา ไม่งั้นคนเชื่อคำแปล TikTok เท่ากับ Shopee */}
                           {r.shipStatusUnverified && <span className="text-amber-600"> •</span>}
@@ -1963,11 +1967,11 @@ export default function CoreSalesPage() {
               const ข้อความ = `ข้อมูลเพิ่มเติม (ZORT ไม่มีส่วนนี้)${เตือน.length ? ` · ${เตือน.join(' · ')}` : ''}`
               const ข้อความเต็ม = `ข้อมูลเพิ่มเติม (ZORT ไม่มีส่วนนี้): สถานะออเดอร์ฝั่งแพลตฟอร์ม · ตรวจช่องทางที่ปิดแล้ว · ตรวจใบปิดแล้วไม่มีเลขพัสดุ${เตือน.length ? ` · ${เตือน.join(' · ')}` : ''}`
               return (
-                <p className="ml-2 flex-1 min-w-0 text-[12px] leading-[16px] text-gray-500 truncate" title={ข้อความเต็ม}>
-                  {ข้อความ}{' '}
-                  <button type="button" onClick={() => setเปิดเพิ่มเติม(true)} aria-expanded={false}
-                    aria-label="เปิดดูข้อมูลเพิ่มเติม" className="hover:underline">ⓘ</button>
-                </p>
+                /* 31 ธ.ค. c13 (คุณ1/ส้ม รอบ gate-0812 ข้อ ค): ZORT ข้างปุ่ม Export ไม่มีอะไร ⇒ ข้อความ+คำเตือนย้ายเข้า title ของปุ่ม ⓘ (ไม่ลบ)
+                   กด ⓘ = กางส่วนข้อมูลเพิ่มเติมเต็มที่เดิม · มีคำเตือน ⇒ ⓘ เป็นสีส้มเข้ม (บอกด้วยสีว่ามีเรื่องต้องดู) */
+                <button type="button" onClick={() => setเปิดเพิ่มเติม(true)} aria-expanded={false}
+                  title={`${ข้อความเต็ม}\n(กดเพื่อเปิดดู)`} aria-label={`เปิดดู ${ข้อความ}`}
+                  className={`ml-2 text-[13px] leading-[16px] hover:underline ${เตือน.length ? 'text-amber-700' : 'text-gray-400'}`}>ⓘ</button>
               )
             })()}
           </div>
