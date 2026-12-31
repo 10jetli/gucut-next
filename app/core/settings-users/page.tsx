@@ -54,7 +54,7 @@ const ที่มาผู้ใช้ = 'บัญชีหลังร้า�
 const หมายเหตุสิทธิ์ = 'สิทธิ์ของแต่ละคนดูที่หน้า สิทธิ์การใช้งาน · คนละระบบกับ "ลงเวลาพนักงาน" — จอนี้คือสิทธิ์เข้าหลังร้าน การลงเวลาใช้ PIN คนละชุด (หน้า ลงเวลาพนักงาน)'
 const เตือนรหัสรวม = 'รหัสรวมรุ่นเก่า (STAFF_PASSWORD) ยังเปิดอยู่ — ใครรู้รหัสนี้ก็เข้าได้และแยกไม่ออกว่าเป็นใคร · ตั้งรหัสรายคนครบแล้วควรถอดออก'
 
-export default async function SettingsUsersPage({ searchParams }: { searchParams?: { q?: string | string[]; qname?: string | string[] } }) {
+export default async function SettingsUsersPage({ searchParams }: { searchParams?: { q?: string | string[]; qname?: string | string[]; sort?: string | string[] } }) {
   /* ช่องค้นหลัก (q) กับช่อง "ชื่อ" ในแผงค้นหาขั้นสูง (qname) — ค่าที่ส่งซ้ำมาเป็นอาเรย์ได้ ⇒ หยิบตัวแรกที่ไม่ว่าง ห้ามเรียก .toLowerCase() บนอาเรย์ */
   const ค่าแรก = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ''
   const q = (ค่าแรก(searchParams?.qname).trim() || ค่าแรก(searchParams?.q)).trim().toLowerCase()
@@ -75,6 +75,20 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
     const เวลา = (r: { createdAt?: string | null }) => { const t = r.createdAt ? new Date(r.createdAt).getTime() : NaN; return Number.isNaN(t) ? -Infinity : t }
     rows.sort((x, y) => เวลา(y) - เวลา(x) || 0)
   }
+  /* 31 ธ.ค. c10 (คุณ1 ตรวจใช้งานได้เหมือน ZORT): หัว "ชื่อผู้ใช้งาน" ของ ZORT /User/list เป็นลิงก์สีน้ำเงิน (ภาพ 81 / z57) = กดเรียงตามชื่อ
+     ⇒ ?sort=name (ก→ฮ / A→Z) · ?sort=name_desc (กลับด้าน) · ไม่ส่ง = เรียงตามเดิม · เรียงอย่างเดียว ไม่ตัด ไม่ยุบแถว */
+  const เรียง = ค่าแรก(searchParams?.sort)
+  if (เรียง === 'name' || เรียง === 'name_desc') {
+    rows.sort((x, y) => x.name.localeCompare(y.name, 'th') * (เรียง === 'name' ? 1 : -1))
+  }
+  const ลิงก์เรียงชื่อ = (() => {
+    const u = new URLSearchParams()
+    const qq = ค่าแรก(searchParams?.q); const qn = ค่าแรก(searchParams?.qname)
+    if (qq) u.set('q', qq)
+    if (qn) u.set('qname', qn)
+    u.set('sort', เรียง === 'name' ? 'name_desc' : 'name')
+    return `/core/settings-users?${u.toString()}`
+  })()
 
   return (
     <div className="p-4 md:p-6">
@@ -187,7 +201,9 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
             <thead className="bg-white border-b border-gray-200">
               <tr>
                 {/* 📏 ความกว้างตาม DOM ZORT /User/list ที่ 1280 (21 ต.ค. 2569): 271 · 217 · 217 · 108 · 108 (+ ปุ่มรีเซ็ตรหัสผ่าน 100 — ของเราไม่มีคำสั่งนี้ ไม่วาดช่องว่าง) */}
-                <th className={TH} style={กว้างZ(330)}>ชื่อผู้ใช้งาน</th>{/* 31 ธ.ค. c14 (คุณ1): ภาพ ZORT v0958/p0955 หัวคอลัมน์เริ่ม x239·569·834·1099·1231 (ของเรา 557·811·1065·1192) ⇒ 330·265·265·132·88·100 (รวม 1180 เท่าเดิม) · จำลองบนภาพ v0958 19.7→13.5 · p0955 24.5→19.5 */}{/* 📏 วัดซ้ำ DOM ZORT /User/list ที่ 1440 (30 พ.ย. 23:55): 318 · 254 · 254 · 127 · 127 · 100 */}
+                <th className={TH} style={กว้างZ(330)} aria-sort={เรียง === 'name' ? 'ascending' : เรียง === 'name_desc' ? 'descending' : undefined}>{เหมือนZORT
+                  ? <Link href={ลิงก์เรียงชื่อ} className="text-[#337ab7] hover:underline" title={เรียง === 'name' ? 'เรียงชื่อ ฮ→ก' : 'เรียงชื่อ ก→ฮ'}>ชื่อผู้ใช้งาน</Link>
+                  : 'ชื่อผู้ใช้งาน'}</th>{/* 31 ธ.ค. c14 (คุณ1): ภาพ ZORT v0958/p0955 หัวคอลัมน์เริ่ม x239·569·834·1099·1231 (ของเรา 557·811·1065·1192) ⇒ 330·265·265·132·88·100 (รวม 1180 เท่าเดิม) · จำลองบนภาพ v0958 19.7→13.5 · p0955 24.5→19.5 */}{/* 📏 วัดซ้ำ DOM ZORT /User/list ที่ 1440 (30 พ.ย. 23:55): 318 · 254 · 254 · 127 · 127 · 100 */}
                 {/* 🔴 คอลัมน์แหล่งที่มา — ไม่ใช่ของประดับ: แก้/ปิดผู้ใช้สองแหล่งทำคนละวิธี */}
                 {/* 📐 โหมดเหมือน ZORT: ZORT ไม่มีคอลัมน์นี้ ⇒ ซ่อน · แหล่งที่มาย้ายไปอยู่ใน title ของชื่อ (ยังอ่านได้ ไม่ลบ) */}
                 {!เหมือนZORT && <th className={TH}>เพิ่มจากไหน</th>}
