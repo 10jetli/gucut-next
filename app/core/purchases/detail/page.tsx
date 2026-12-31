@@ -646,19 +646,19 @@ function Inner() {
                   <thead>
                     <tr className={เหมือนZORT ? 'bg-[#e9ecef] text-left text-[#3e3e3e]' : 'border-b border-gray-200 text-left text-gray-500'}>
                       {/* 📏 20 ธ.ค. ภาพ ZORT bdi_z2: # Lato 12 เทา กว้าง 28 · รหัส 89 · มูลค่าต่อหน่วย 158 · ส่วนลด 174 · รวม 97 (ขวาสุดเว้น 8 ทั้งหัวและแถว) */}
-                      <th className={เหมือนZORT ? TH_NO : TH} style={เหมือนZORT ? { width: 28 } : undefined}>#</th>
+                      <th className={เหมือนZORT ? TH_NO : TH} style={เหมือนZORT ? { width: 73 } : undefined}>#</th>{/* 31 ธ.ค. c10 (ภาพ s2200/z67 ตัวปิดเฉพาะข้อมูล หัวตารางอ่านได้): # กลาง x286 · รหัส x331 ⇒ ช่อง # 73 (เดิม 28 จากภาพที่หัวถูกปิด) */}
                       <th className={TH} style={เหมือนZORT ? { width: 89 } : undefined}>รหัส</th>
                       <th className={TH}>ชื่อสินค้า</th>
                       <th className={THR}>จำนวน</th>
-                      <th className={THR} style={เหมือนZORT ? { width: 157 } : undefined}>มูลค่าต่อหน่วย</th>
-                      <th className={THR} style={เหมือนZORT ? { width: 117 } : undefined}>ส่วนลดต่อหน่วย</th>
-                      <th className={THR} style={เหมือนZORT ? { width: 118 } : undefined}>รวม</th>{/* 29 ธ.ค. c3-tblnum ภาพ ZORT ตัวปิด c1 priv/v2120/z67: ขอบขวาคอลัมน์ จำนวน 983 · มูลค่า 1140 · ส่วนลด 1257 · รวม 1375 ⇒ 157/117/118 (เดิม 158/174/97 จาก bdi_z2 ที่ยังไม่ปิด — ตาราง ZORT กว้างตามเนื้อ ตัวปิดทำคอลัมน์ไหล) ⇒ จำนวนเยื้องซ้าย 37 หายไป */}
+                      <th className={THR} style={เหมือนZORT ? { width: 158 } : undefined}>มูลค่าต่อหน่วย</th>
+                      <th className={THR} style={เหมือนZORT ? { width: 173 } : undefined}>ส่วนลดต่อหน่วย</th>
+                      <th className={THR} style={เหมือนZORT ? { width: 91 } : undefined}>รวม</th>{/* 31 ธ.ค. c10 s2200/z67: ขอบขวาข้อความ จำนวน 943 · มูลค่า 1101 · ส่วนลด 1274 · รวม 1365 ⇒ 158/173/91 */}{/* 29 ธ.ค. c3-tblnum ภาพ ZORT ตัวปิด c1 priv/v2120/z67: ขอบขวาคอลัมน์ จำนวน 983 · มูลค่า 1140 · ส่วนลด 1257 · รวม 1375 ⇒ 157/117/118 (เดิม 158/174/97 จาก bdi_z2 ที่ยังไม่ปิด — ตาราง ZORT กว้างตามเนื้อ ตัวปิดทำคอลัมน์ไหล) ⇒ จำนวนเยื้องซ้าย 37 หายไป */}
                     </tr>
                   </thead>
                   <tbody>
                     {d.lines.map((l, i) => (
                       <tr key={`${l.sku ?? i}-${l.line ?? i}`} className={`border-b border-gray-100 last:border-0 ${เหมือนZORT ? '[&>td]:py-[10px] [&>td]:align-top' : ''}`}>
-                        <td className={เหมือนZORT ? `${TD_NO} max-w-[28px] truncate` : TD_NO}>{l.line ?? i + 1}</td>{/* z67: ช่อง # ZORT ตัดเป็น •… ในกว้าง 28 (ของเราล้นทับรหัส) */}
+                        <td className={TD_NO}>{l.line ?? i + 1}</td>{/* z67: ช่อง # ZORT ตัดเป็น •… ในกว้าง 28 (ของเราล้นทับรหัส) */}
                         <td className={เหมือนZORT ? 'py-1 px-2 text-[14px]' : 'py-1 pr-2 font-mono text-[12.5px]'}>{/* z67: รหัสในแถว ZORT ตรงหัวคอลัมน์ x287 (ของเรา 279 เพราะไม่มีช่องในซ้าย) */}
                           {/* เลขรหัสสินค้าเข้าจอสินค้าได้ — แบบแผน "ทุกตัวระบุตัวตนต้องกดได้" */}
                           {l.sku
@@ -736,8 +736,8 @@ function Inner() {
                     </div>
                     {หัว === 'การชำระเงิน'
                       ? <div className="font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]">
-                          <div className="mt-[13px] mb-[13px]">{/* 📏 bdi_z2: ป้ายสถานะขนาดตาม ZORT */}{(d.paymentStatus ? <span className={`inline-block rounded-[24px] px-2 py-1 text-[16px] leading-6 ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text))}`}>{zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text}</span> : <span className="text-gray-300">—</span>)}</div>
-                          <p className="flex justify-between max-w-[488px] mb-[21px] text-[16px]">{/* 29 ธ.ค. zc1h: กล่องชำระเริ่ม y1214 ห่างล่างการ์ด 40 */}{/* bdi1_8: กล่องชำระต่ำลง 4 ⇒ การ์ดสูง 318 เท่า ZORT */}<span>จำนวนเงินที่ชำระ</span><span className="text-[16px]">{/* คุณ1 31 ธ.ค.: รวมจาก payments (เห็นยอดจ่ายบางส่วนด้วย) · ไม่มี payments / มีรายการที่ไม่มียอด ⇒ — ไม่เดา */}{(() => {
+                          <div className="mt-[15px] mb-[19px]">{/* 31 ธ.ค. c10 s2200/z67: ป้ายสถานะต่ำกว่าเรา 2 · ป้าย จำนวนเงินที่ชำระ ต่ำกว่า 8 */}{/* 📏 bdi_z2: ป้ายสถานะขนาดตาม ZORT */}{(d.paymentStatus ? <span className={`inline-block rounded-[24px] px-2 py-1 text-[16px] leading-6 ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text))}`}>{zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text}</span> : <span className="text-gray-300">—</span>)}</div>
+                          <p className="flex justify-between max-w-[488px] mb-[13px] text-[16px]">{/* 29 ธ.ค. zc1h: กล่องชำระเริ่ม y1214 ห่างล่างการ์ด 40 */}{/* bdi1_8: กล่องชำระต่ำลง 4 ⇒ การ์ดสูง 318 เท่า ZORT */}<span>จำนวนเงินที่ชำระ</span><span className="text-[16px]">{/* คุณ1 31 ธ.ค.: รวมจาก payments (เห็นยอดจ่ายบางส่วนด้วย) · ไม่มี payments / มีรายการที่ไม่มียอด ⇒ — ไม่เดา */}{(() => {
                             const ps = Array.isArray(d.payments) ? d.payments : null
                             if (!ps || ps.length === 0) return <span className="text-gray-300 cursor-help" title={ps ? 'ZORT ไม่มีรายการชำระของใบนี้' : 'ท่อไม่ส่งรายการชำระ — ยังไม่รู้ยอดที่ชำระ'}>—</span>
                             if (ps.some((p) => typeof p.amount !== 'number' || !Number.isFinite(p.amount))) return <span className="text-gray-300 cursor-help" title="มีรายการชำระที่ท่อไม่ส่งยอดมา — รวมไม่ได้">—</span>
@@ -769,7 +769,7 @@ function Inner() {
                           {/* 📏 bdi_z2: แถวป้าย 16 + ปุ่ม "+ เพิ่มค่าใช้จ่ายอื่น" 111×28 ชิดขวา · กล่องลง 15 · ปุ่มเป็นการเขียนกลับ ZORT ⇒ ตัวจาง กดไม่ได้ */}
                           <div className="mt-[14px] mb-[20px] flex items-center justify-between">
                             <span className="text-[16px] leading-6">ค่าใช้จ่ายอื่น</span>
-                            <span aria-disabled="true" title="ยังทำไม่ได้ — เพิ่มค่าใช้จ่ายอื่นของใบ = เขียนกลับ ZORT" className="inline-flex items-center h-[28px] px-[9px] font-['Kanit',sans-serif] text-[13px] text-[#adb5bd] bg-white border border-[#adb5bd] rounded cursor-not-allowed">+ เพิ่มค่าใช้จ่ายอื่น</span>
+                            {/* 31 ธ.ค. c10 s2200/z67: ปุ่ม ZORT สีปกติ (ตัว #3e3e3e ขอบ #adb5bd) ⇒ วาดสีปกติ · กดแล้วบอกตรง ๆ ว่าทำที่นี่ไม่ได้ ไม่ยิงอะไร */}<button type="button" title="เพิ่มค่าใช้จ่ายอื่นต้องทำใน ZORT — ระบบเรายังเขียนกลับ ZORT ไม่ได้" onClick={() => window.alert('ยังเพิ่มค่าใช้จ่ายอื่นจากระบบเราไม่ได้ — ต้องทำใน ZORT (ระบบเรายังเขียนกลับ ZORT ไม่ได้)')} className="inline-flex items-center h-[28px] px-[9px] font-['Kanit',sans-serif] text-[13px] text-[#3e3e3e] bg-white border border-[#adb5bd] rounded">+ เพิ่มค่าใช้จ่ายอื่น</button>
                           </div>
                           <div className="h-[38px] border border-[#dee2e6] rounded-[6px] grid place-items-center text-gray-300 cursor-help" title="ท่อเส้น ?purchase= ยังไม่ส่งค่าใช้จ่ายอื่นของใบ — ไม่ใช่ว่าไม่มี">—</div>
                         </div>}
@@ -790,7 +790,7 @@ function Inner() {
                   <p className="font-['Kanit',sans-serif] font-medium mb-[8px]">{d.status === 'Success' ? 'โอนสินค้าแล้ว' : 'การโอน'}</p>
                   <table className="w-full border-collapse text-[14px]">{/* 29 ธ.ค. DOM ZORT (zc1h/dom67): แถบโอน = table 1035 > thead > tr สูง 52 > th 785 (ข้อความโอนเข้า) + th 250 (ปุ่มพิมพ์ 50×28 ชิดขวา) · p 12/8 */}
                     <thead><tr className="bg-[#e9ecef] h-[52px]"><th className="px-2 py-[12px] text-left font-['Kanit',sans-serif] font-normal"><span>โอนเข้า : {d.warehouse ? (ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[d.warehouse] ? ชื่อคลัง.names[d.warehouse] : d.warehouse) : '—'} (<span className="text-gray-300 cursor-help" title="ท่อไม่ส่งวันที่โอนสินค้า">—</span>)</span></th>
-                      <th className="w-[250px] px-2 py-[12px] text-right font-normal">{/* bdi_z2: ปุ่ม "พิมพ์" 50×28 · พิมพ์ใบโอนของ ZORT = ยังไม่มี ⇒ จาง กดไม่ได้ */}<span aria-disabled="true" title="ยังทำไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบโอนสินค้าของใบนี้" className="inline-flex items-center h-[28px] px-[11px] text-[13px] text-[#adb5bd] bg-white border border-[#adb5bd] rounded cursor-not-allowed">พิมพ์</span></th></tr></thead>
+                      <th className="w-[250px] px-2 py-[12px] text-right font-normal">{/* bdi_z2: ปุ่ม "พิมพ์" 50×28 · พิมพ์ใบโอนของ ZORT = ยังไม่มี ⇒ จาง กดไม่ได้ */}<button type="button" title="ของเรายังไม่มีหน้าพิมพ์ใบโอนสินค้าของใบนี้" onClick={() => window.alert('ยังพิมพ์ใบโอนสินค้าจากระบบเราไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบโอน (พิมพ์ได้ใน ZORT)')} className="inline-flex items-center h-[28px] px-[11px] text-[13px] text-[#3e3e3e] bg-white border border-[#adb5bd] rounded">พิมพ์</button></th></tr></thead>
                   </table>
                 </div>
               </section>
