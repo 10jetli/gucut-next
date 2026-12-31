@@ -133,6 +133,30 @@ export default function NewProductPage() {
     fetch('/api/web/core?list=warehouses').then((r) => r.json()).catch(() => null)
       .then((j) => setชื่อคลังทั้งหมด(Object.values(ชื่อคลังจากคำตอบ(j).names)))
   }, [])
+  /* 31 ธ.ค. c14 แถว 31 (ส้ม bda98895 · c13 ตรวจ): ZORT เติมรหัสสินค้าให้เองตอนเปิดฟอร์ม ⇒ เติมจากลำดับจริงในระบบเรา
+     ZORT ใช้ P+เลขนับภายในของ ZORT (เลขนี้ไม่มีในข้อมูลเรา มีรหัส P แค่ตัวเดียว ⇒ คิดเลขของ ZORT ไม่ได้ ห้ามเดา)
+     ⇒ ใช้ลำดับของร้าน: รหัสตัวเลข 5 หลัก (2,584 จาก 2,900 ตัว) ตัวมากที่สุด + 1 จาก list=zortproducts เรียง sku มากไปน้อย (GET เดิม)
+     ไม่ซ้ำของเดิมแน่ (มากกว่าตัวมากสุด) · เติมเฉพาะตอนช่องยังว่าง (พิมพ์ก่อนโหลดเสร็จ = ไม่ทับ) · หาไม่ได้/ท่อไม่เรียงให้ ⇒ ว่างเหมือนเดิม */
+  const [รหัสแนะนำ, setรหัสแนะนำ] = useState<{ รหัส: string; จาก: string } | null>(null)
+  useEffect(() => {
+    let เลิก = false
+    ;(async () => {
+      for (let off = 0; off < 1000 && !เลิก; off += 200) {
+        const j = await fetch(`/api/web/core?list=zortproducts&sort=sku&dir=desc&limit=200&offset=${off}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+        if (เลิก || !j || j.applied?.sort !== 'sku' || j.applied?.dir !== 'desc' || !Array.isArray(j.rows)) return
+        const พบ = (j.rows as { sku?: unknown }[]).map((r) => r?.sku).find((x): x is string => typeof x === 'string' && /^\d{5}$/.test(x))
+        if (พบ) {
+          const ถัด = String(Number(พบ) + 1).padStart(5, '0')
+          if (ถัด.length !== 5) return
+          setรหัสแนะนำ({ รหัส: ถัด, จาก: พบ })
+          setF((v) => (v.sku ? v : { ...v, sku: ถัด }))
+          return
+        }
+        if (j.nextOffset == null || j.rows.length === 0) return
+      }
+    })()
+    return () => { เลิก = true }
+  }, [])
   const [res, setRes] = useState<WriteResp | null>(null)
   const [okDry, setOkDry] = useState('')
   /** ส่งจริงไปแล้วในหน้านี้ ⇒ ปิดปุ่มถาวรจนกว่าจะเปิดหน้าใหม่ (ดูเหตุผลที่ setLocked) */
@@ -274,8 +298,8 @@ export default function NewProductPage() {
               </span>
             </แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={361} label="รหัสสินค้า">{/* 1 ม.ค. c14 ส้ม e532ed32 ภาพ s0000/z31: ป้ายรหัสสินค้าของ ZORT ไม่มีดอกจัน (ยังบังคับตอนกดบันทึกเหมือนเดิม) */}{/* คำเตือนเห็นเสมอ — วางขวาช่อง 200 (ที่ว่างในแถว 361 แบบ ZORT) ไม่ดันแถวล่าง */}
-              <span className="flex items-center gap-2 w-[361px] max-w-full"><input className={`${FORM_INPUT} peer !w-[200px] shrink-0`} value={f.sku} onChange={set('sku')} placeholder="เช่น 03731" title="รหัสสินค้า: ตั้งผิดแล้วแก้ยาก ใช้เป็นกุญแจของทั้งระบบ" />
-                {/* โหมด ZORT: ZORT ไม่มีคำในที่ว่างขวาช่อง ⇒ คำเตือนโผล่ตอนกำลังกรอก (โฟกัสหรือมีค่า · ไม่ดันผัง) + อยู่ใน title ของช่องเสมอ · โหมดปกติเห็นตลอด */}<span className={`text-[11px] leading-[14px] text-gray-500 ${เหมือนZORT ? 'peer-placeholder-shown:invisible peer-focus:!visible' : ''}`}>ตั้งผิดแล้วแก้ยาก ใช้เป็นกุญแจของทั้งระบบ</span></span></แถวZ>
+              <span className="flex items-center gap-2 w-[361px] max-w-full"><input className={`${FORM_INPUT} peer !w-[200px] shrink-0`} value={f.sku} onChange={set('sku')} placeholder="เช่น 03731" title={รหัสแนะนำ && f.sku === รหัสแนะนำ.รหัส ? `รหัสสินค้า: เติมให้อัตโนมัติ = ถัดจาก ${รหัสแนะนำ.จาก} (รหัสตัวเลข 5 หลักที่มากที่สุดในระบบเรา) · ZORT เติมเป็น P+เลขนับของ ZORT ซึ่งระบบเราไม่รู้ จึงใช้ลำดับของร้านแทน · แก้ได้ · ตั้งผิดแล้วแก้ยาก ใช้เป็นกุญแจของทั้งระบบ` : 'รหัสสินค้า: ตั้งผิดแล้วแก้ยาก ใช้เป็นกุญแจของทั้งระบบ'} />
+                {/* โหมด ZORT: ZORT ไม่มีคำในที่ว่างขวาช่อง ⇒ คำเตือนโผล่ตอนกำลังกรอก (โฟกัสหรือมีค่า · ไม่ดันผัง) + อยู่ใน title ของช่องเสมอ · โหมดปกติเห็นตลอด */}<span className={`text-[11px] leading-[14px] text-gray-500 ${เหมือนZORT ? (รหัสแนะนำ && f.sku === รหัสแนะนำ.รหัส ? 'invisible peer-focus:!visible' : 'peer-placeholder-shown:invisible peer-focus:!visible') : ''}`}>ตั้งผิดแล้วแก้ยาก ใช้เป็นกุญแจของทั้งระบบ</span></span></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={356} label="ชื่อสินค้า" required><input className={FORM_INPUT} value={f.name} onChange={set('name')} title="ชื่อที่จะโชว์" /></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={23} ช่องกว้าง={356} label="หมวดหมู่"><input className={FORM_INPUT} value={f.category} onChange={set('category')} placeholder="ไม่มีหมวดหมู่" title="ต้องเป็นชื่อที่มีอยู่แล้วใน ZORT (คำเตือนเต็มอยู่ท้ายจอ)" /><button type="button" disabled title="สร้างหมวดหมู่ใหม่ = เขียนเข้า ZORT — จอนี้ยังทำไม่ได้ · สร้างที่ ZORT ก่อน แล้วพิมพ์ชื่อหมวดที่มีอยู่ (ต้องเป็นชื่อที่มีอยู่แล้วใน ZORT)" className="mt-1 font-normal text-[14px] leading-[18px] text-[#337ab7] cursor-not-allowed">+เพิ่มหมวดหมู่</button></แถวZ>
             <แถวZ ป้ายกว้าง={128} ห่างล่าง={20} ช่องกว้าง={200} label="หน่วย"><input className={FORM_INPUT} value={f.unit} onChange={set('unit')} placeholder="ตัวอย่าง: ชิ้น, ตัว" /></แถวZ>
