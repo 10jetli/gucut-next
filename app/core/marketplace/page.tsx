@@ -243,7 +243,7 @@ export default function MarketplaceDashboardPage() {
                   </div>
                   <div className="flex items-end justify-between gap-2 mt-[20px]" title={typeof c?.variants === 'number' ? `คิดเป็น ${fmtNum(c.variants)} ตัวเลือก (แพลตฟอร์มขายที่ระดับตัวเลือก)` : undefined}>
                     <span className="min-w-0">
-                      <h2 className="block text-[18px] leading-[20px] font-medium text-[#3e3e3e] truncate"><span className="block w-[260px] truncate" data-zone-ink="1" data-zone="ชื่อร้านในการ์ด (ข้อมูลบัญชี — CEO 01:31 ข · ตรวจสไตล์แทน)">{c?.store || p.name}</span></h2>
+                      <h2 className="block text-[18px] leading-[20px] font-medium text-[#3e3e3e] truncate"><span className="block w-[260px] truncate" data-zone-ink="1" data-zone="ชื่อร้านในการ์ด (ข้อมูลบัญชี — CEO 01:31 ข · ตรวจสไตล์แทน)">{c?.store || '—' /* audit-c6 31 ธ.ค.: ท่อไม่ส่งชื่อร้าน — ไม่เอาชื่อแพลตฟอร์มมาแทน */}</span></h2>
                       <span className="block mt-[4px] text-[14px] leading-[20px] text-[#868e96]" title="จำนวนลิสติ้งที่ลงขายจริง — ZORT นับสินค้าที่เชื่อมต่อไว้ (รวมที่ปิดขาย) จึงมากกว่า">จำนวนสินค้าที่ลงขาย</span>
                     </span>
                     <span data-zone-ink="1" data-zone="ตัวเลขจำนวนสินค้า (ข้อมูลสด นับคนละอย่างโดยตั้งใจ — CEO 01:31 ข · ตรวจสไตล์แทน)" className="text-[18px] leading-[18px] font-semibold text-[#3e3e3e] shrink-0 min-w-[70px] text-right font-['Lato','Kanit',sans-serif]">{hasNumber ? fmtNum(listed) : '—'}</span>
@@ -282,7 +282,7 @@ export default function MarketplaceDashboardPage() {
                     /* 📐 ผังการ์ด ZORT: ชื่อร้านตัวหนา + ป้ายจำนวนใต้ชื่อ (ซ้าย) · ตัวเลขชิดขวาแถวเดียวกัน (ภาพ /Marketplace/Dashboard 29 พ.ย. 2569) */
                     <div className="flex items-end justify-between gap-2 mt-2">
                       <span className="min-w-0">
-                        <span className="block text-[15px] font-semibold text-[#3e3e3e] truncate">{c?.store || p.name}</span>
+                        <span className="block text-[15px] font-semibold text-[#3e3e3e] truncate">{c?.store || '—' /* audit-c6 31 ธ.ค.: ท่อไม่ส่งชื่อร้าน — ไม่เอาชื่อแพลตฟอร์มมาแทน */}</span>
                         <span className="block text-[12.5px] text-gray-500" title="จำนวนลิสติ้งที่ลงขายจริง — ZORT นับสินค้าที่เชื่อมต่อไว้ ซึ่งไม่เปิดให้ดึง">จำนวนสินค้าที่ลงขาย</span>
                       </span>
                       <span className="text-[18px] font-semibold text-[#3e3e3e] leading-none shrink-0">{hasNumber ? fmtNum(listed) : '—'}</span>
