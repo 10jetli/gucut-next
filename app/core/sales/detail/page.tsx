@@ -18,8 +18,7 @@ import { Suspense, useCallback, useEffect, useState } from 'react'
 import { SALE_DETAIL_PAY_STATUS, SALE_DETAIL_TRANSFER_STATUS, zortWord } from '@/lib/zort-words'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { fmtMoney, ต้นเดือนย้อนหลังแบบZORT } from '@/lib/format'
-import { เลื่อนวัน } from '@/lib/sale-link'
+import { fmtMoney } from '@/lib/format'
 import { กำไรบรรทัด } from '@/lib/line-profit'
 import { reconcileOrder } from '@/lib/order-money'
 import SlipBox from '@/components/zort/SlipBox'
@@ -226,14 +225,10 @@ function DetailInner() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  /* 31 ธ.ค. c4 แถว100 (ส้ม 8ec1f8fd · ภาพ s2340/z100): เปิดใบตรง (ไม่มี i ใน URL) ZORT ก็ยังขึ้น "539 จาก 2,533 ‹ ›"
-     = ลำดับในรายการขายชุดตั้งต้น (ย้อนหลัง 3 เดือนแบบ ZORT · รวมใบยกเลิก · ร้านของใบ · เรียงวันใหม่→เก่า)
-     📏 ยิงท่อจริงผ่าน dev 1 ม.ค. 2570 00:1x: ช่วง 1 ก.ย.–31 ธ.ค. ใบนี้ลำดับ 538 จาก 2,532 (ZORT 539 จาก 2,533 ต่างหนึ่งใบตามรอบซิงก์)
-     ⇒ คิดจากรายการจริง: ลำดับ = จำนวนใบหลังวันของใบ + ตำแหน่งในวันเดียวกัน · แล้วยืนยันด้วยการขอแถวที่ลำดับนั้นต้องเป็นใบนี้ (loadNav)
-     ไม่อยู่ในช่วง/หาไม่เจอ/ท่อไม่บอกจำนวน ⇒ ไม่โชว์เลข (ไม่เดา) */
-  const [ชุดตั้งต้น, setชุดตั้งต้น] = useState<{ i: number; qs: Record<string, string> } | null>(null)
-  const ลำดับ = idx >= 0 ? idx : (ชุดตั้งต้น?.i ?? -1)
-  const ตัวกรอง = useCallback((k: string): string | null => (idx >= 0 ? sp.get(k) : (ชุดตั้งต้น?.qs[k] ?? null)), [idx, sp, ชุดตั้งต้น])
+  /* 1 ม.ค. c4 แถว100 (ส้ม 26deb7dc · วัด3 s0340/z100 เปิดใบจากลิงก์ตรง /Sell/Details?&tid=): ZORT ไม่มี "x จาก y ‹ ›"
+     (ภาพ s2340 ที่มีเลขเปิดมาจากหน้ารายการ) ⇒ ตัวเลื่อนขึ้นเฉพาะเมื่อกดมาจากรายการขาย (มี i ใน URL) · เลิกคิดลำดับเองตอนเปิดใบตรง */
+  const ลำดับ = idx
+  const ตัวกรอง = useCallback((k: string): string | null => sp.get(k), [sp])
   // ตัวกรองเดิมของรายการที่กดเข้ามา — ต้องส่งต่อ ไม่งั้นใบถัดไปจะเป็นคนละชุด (รวม store: รายการขายส่งร้านมาด้วย ขาดแล้วชุดรวมสองร้าน)
   const listQs = useCallback((extra: Record<string, string>) => {
     const qs = new URLSearchParams({ list: 'orders' })
@@ -271,8 +266,6 @@ function DetailInner() {
       const d = await res.json()
       const rows: Order[] = Array.isArray(d?.rows) ? d.rows : []
       const at = rows.findIndex((r) => r.id === id)
-      // ลำดับที่คิดเองต้องยืนยันได้ว่าแถวตรงนั้นคือใบนี้ ไม่งั้นไม่โชว์เลข
-      if (idx < 0 && rows[ลำดับ - off]?.id !== id) { setNav(null); return }
       setNav({
         prev: at > 0 ? rows[at - 1] : undefined,
         next: at >= 0 && at + 1 < rows.length ? rows[at + 1] : undefined,
@@ -282,34 +275,11 @@ function DetailInner() {
     } catch {
       setNav(null) // เลื่อนใบไม่ได้ไม่ควรทำให้ทั้งหน้าพัง
     }
-  }, [ลำดับ, idx, id, listQs])
+  }, [ลำดับ, id, listQs])
 
   useEffect(() => { load() }, [load])
   useEffect(() => { loadNav() }, [loadNav])
 
-  useEffect(() => {
-    setชุดตั้งต้น(null)
-    if (idx >= 0 || !order?.id || order.id !== id) return
-    const วัน = String(order.order_date || '').slice(0, 10)
-    const from = ต้นเดือนย้อนหลังแบบZORT(3)
-    const to = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10) // วันไทยวันนี้ (สูตรเดียวกับรายการขาย)
-    if (!from || !/^\d{4}-\d{2}-\d{2}$/.test(วัน) || วัน < from || วัน > to) return
-    const qs: Record<string, string> = { from, to, cancelled: '1' }
-    if (order.source === 'z1' || order.source === 'z2') qs.store = order.source
-    let ยกเลิก = false
-    const ถาม = (x: Record<string, string>) => fetch(`/api/web/core?${new URLSearchParams({ list: 'orders', ...qs, ...x })}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-    ;(async () => {
-      const วันถัดไป = เลื่อนวัน(วัน, 1)
-      const หลัง = วันถัดไป <= to ? await ถาม({ from: วันถัดไป, limit: '1' }) : { total: 0 }
-      const ในวัน = await ถาม({ from: วัน, to: วัน, limit: '200' })
-      const แถว: { id?: string }[] = Array.isArray(ในวัน?.rows) ? ในวัน.rows : []
-      const at = แถว.findIndex((r) => r.id === order.id)
-      if (typeof หลัง?.total !== 'number' || at < 0) return
-      if (!ยกเลิก) setชุดตั้งต้น({ i: หลัง.total + at, qs })
-    })().catch(() => {})
-    return () => { ยกเลิก = true }
-  }, [idx, id, order?.id, order?.order_date, order?.source])
 
   /* 31 ธ.ค. c14 แถว100 (ส้ม 6357f107 · ภาพ m2150/z100): ป้าย "canceled" เหนือหัว ข้อมูล ของ ZORT = สถานะดิบของช่องทาง
      ท่อ ?order= ไม่ส่ง แต่แถวในรายการ (list=orders) มี integrationStatus จริง (วัด 31 ธ.ค.: Lazada ยกเลิก 3 ใบ = "canceled" ทุกใบ · Shopee = "CANCELLED")
@@ -419,7 +389,7 @@ function DetailInner() {
         <div className="flex flex-col items-end gap-2">
           {nav && ลำดับ >= 0 && (เหมือนZORT ? (
             /* โหมด ZORT (ภาพ s2340/z100): "539 จาก 2,533" Kanit 12 สีเทา #868e96 · ลูกศรเส้นบาง ไม่มีกรอบ ห่างกัน ~27 */
-            <div className="flex items-center h-[24px] relative top-[4px] mr-[6px] font-['Kanit',sans-serif] text-[12px] text-[#868e96]" title={idx < 0 ? 'ลำดับในรายการขายชุดตั้งต้น (ย้อนหลัง 3 เดือน · รวมใบยกเลิก · ร้านของใบนี้ · ใหม่→เก่า)' : undefined}>
+            <div className="flex items-center h-[24px] relative top-[4px] mr-[6px] font-['Kanit',sans-serif] text-[12px] text-[#868e96]">
               <span className="tabular-nums">{(ลำดับ + 1).toLocaleString('en-US')} จาก {nav.total === null ? '?' : nav.total.toLocaleString('en-US')}</span>
               {[nav.prev ? { o: nav.prev, i: ลำดับ - 1 } : null, nav.next ? { o: nav.next, i: ลำดับ + 1 } : null].map((ไป, n) => {
                 const ลูกศร = <svg aria-hidden width="9" height="12" viewBox="0 0 9 12" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"><path d={n === 0 ? 'M7 1L1.5 6 7 11' : 'M2 1l5.5 5L2 11'} /></svg>
@@ -442,8 +412,8 @@ function DetailInner() {
             </div>
           ))}
           {/* ZORT มี "Share Link" ใต้ตัวเลื่อนใบ (openPublicLink · ลิงก์สาธารณะของ ZORT) — ท่อยังไม่ส่ง sharelink ⇒ สีเทาพร้อมเหตุ */}
-          {/* 31 ธ.ค. c14 แถว100 ภาพ m2140/z100: ZORT มีแถว "ลำดับ จาก ทั้งหมด ‹ ›" เหนือ Share Link เสมอ · ของเราไม่รู้ลำดับเมื่อเปิดใบตรง (ไม่มี i ใน URL) ⇒ ไม่ใส่เลข เว้นที่ไว้ให้ Share Link อยู่ตำแหน่งเดียวกับ ZORT */}
-          {เหมือนZORT && order && !(nav && ลำดับ >= 0) && <div aria-hidden className="h-[24px]" />}
+          {/* 1 ม.ค. c4 (ส้ม 26deb7dc · s0340/z100): เปิดใบตรง ZORT ไม่มีแถวตัวเลื่อน Share Link ขึ้นไปอยู่บนสุด (y89) ⇒ ไม่เว้นที่ · เว้นเฉพาะตอนกดมาจากรายการแต่เลขยังโหลดไม่เสร็จ */}
+          {เหมือนZORT && order && ลำดับ >= 0 && !nav && <div aria-hidden className="h-[24px]" />}
           {order && (เหมือนZORT
             /* โหมด ZORT: ลิงก์เทาแบบหน้ารายละเอียดสินค้า/ชุด (SHARE_LINK_Z) · ทำงานจริง = คัดลอกลิงก์หน้านี้ (ลิงก์สาธารณะของ ZORT ท่อยังไม่ส่ง sharelink) */
             ? <button type="button" onClick={() => { navigator.clipboard?.writeText(window.location.href).catch(() => {}) }}
