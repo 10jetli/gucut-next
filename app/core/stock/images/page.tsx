@@ -184,7 +184,7 @@ export default function ProductImagesPage() {
                     className={`block bg-white rounded p-5 ${เหมือนZORT ? "pb-[23.5px] float-left w-[269px] ml-[30px] mb-[20px]" : ""} hover:shadow-md transition-shadow`}
                     style={{ boxShadow: '0 3px 6px rgba(65,101,237,.1)' }}
                   >
-                    <span className="grid place-items-center h-[230px] border border-dashed border-[#ced4da] rounded-[3px] overflow-hidden">
+                    <span className={`grid place-items-center h-[230px] border rounded-[3px] overflow-hidden ${เหมือนZORT ? "border-solid border-[#dee2e6]" : "border-dashed border-[#ced4da]"}`}>{/* c21 31 ธ.ค. (ส้ม · วัด3 ดูตา s2250/z91): กรอบรูป ZORT เส้นทึบ ของเราเดิมเส้นประ · สี #dee2e6 = สีกรอบที่วัดได้จากภาพ ZORT z2912 */}
                       {src ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={src} alt={r.name || r.sku} loading="lazy" className="max-w-full max-h-full object-contain" />
