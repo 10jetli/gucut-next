@@ -1608,8 +1608,10 @@ export default function CoreSalesPage() {
                   <th className={THR}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={THC}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={THC}><SortHead label="ชำระเงิน" field="payStatus" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  {เหมือนZORT && <th className={TH} aria-label="การชำระเงินและลิงก์"></th>}
-                  <th className={TH} style={เหมือนZORT ? undefined : { width: 40 }}></th>
+                  {/* 31 ธ.ค. c16 (แถว 21 ภาพ s2200/z21 ตัวปิด c2c): กล่องเทาช่องนี้ ZORT x1266 กว้าง 66 (เรา 58) · ช่อง ⋮ ZORT x1350 กว้าง 38 (เรา 42)
+                      ⇒ ช่องลิงก์กว้าง 82 ช่อง ⋮ 54 (กว้างรวมเท่าเดิม ตารางจัดที่เหลือเอง) */}
+                  {เหมือนZORT && <th className={TH} style={{ width: 82 }} aria-label="การชำระเงินและลิงก์"></th>}
+                  <th className={TH} style={{ width: เหมือนZORT ? 54 : 40 }}></th>
                 </tr>
               </thead>
               <tbody>

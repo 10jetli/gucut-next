@@ -183,10 +183,10 @@ function TrendSalesChart({ rows }: { rows: MonthlyRow[] }) {
   const x = (i: number) => padL + (เหมือนZORT ? ((i + 0.5) * (W - padL - padR)) / Math.max(1, n) : (n === 1 ? (W - padL - padR) / 2 : (i * (W - padL - padR)) / (n - 1)))
   const y = (v: number) => H - padY - (v / max) * (H - padY * 2)
   const ย่อ = (v: number) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)} ล.` : v >= 1e3 ? `${Math.round(v / 1e3)}k` : String(Math.round(v)))
-  return (
-    <div>
+  const กราฟ = (
+    <>
       {/* โหมด ZORT: ป้ายเป็นเส้น+จุดแบบ ZORT · หน่วยบาทอยู่ใน title (ทุกเส้นหน่วยเดียวกัน) */}
-      <div className={`flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] ${เหมือนZORT ? 'mt-[32px] -mb-[10px] ml-[46px] text-[13px] text-[#3e3e3e]' : 'mb-1'}`}>
+      <div className={`flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] ${เหมือนZORT ? '-mb-[10px] ml-[46px] text-[13px] text-[#3e3e3e]' : 'mb-1'}`}>
         {เส้น.map((l) => (
           เหมือนZORT
             ? <span key={l.key} title={`${l.label} (บาท)`} className="inline-flex items-center gap-1.5"><svg width="22" height="8" aria-hidden><line x1="0" x2="22" y1="4" y2="4" stroke={l.color} strokeWidth="2" strokeDasharray={l.dash} /><circle cx="11" cy="4" r="3" fill={l.color} /></svg>{l.label}</span>
@@ -216,6 +216,19 @@ function TrendSalesChart({ rows }: { rows: MonthlyRow[] }) {
         {!เหมือนZORT && <text x={2} y={y(max) + 4} className="fill-gray-400 text-[10px]">{ย่อ(max)} ฿</text>}
       </svg>
       <p className={เหมือนZORT ? 'text-center text-[12px] italic font-semibold text-[#3e3e3e] mt-[2px]' : 'text-center text-[11px] text-gray-400 -mt-1'}>ช่วงเวลา</p>
+    </>
+  )
+  return (
+    <div>
+      {/* 31 ธ.ค. c16 (แถว 19 ภาพ s2200/z19 ตัวปิด c2c): ZORT วาดป้ายเส้น+กราฟ+ป้ายแกน "ช่วงเวลา" ใน <canvas> ใบเดียว 528×300 (x848 y280)
+          ⇒ โหมด ZORT ห่อทั้งชุดใน svg ขนาดเดียวกัน (เนื้อในเหมือนเดิมทุกเส้น ข้อมูลจริงชุดเดิม) · นอกโหมดผังเดิม */}
+      {เหมือนZORT ? (
+        <svg width={528} height={300} className="block -ml-[4px] mt-[17px] overflow-visible" role="group" aria-label="กราฟแนวโน้มยอดขายพร้อมป้ายเส้น">
+          <foreignObject x={0} y={0} width={528} height={300}>
+            <div className="pt-[15px] pl-[4px] w-[524px]">{กราฟ}</div>
+          </foreignObject>
+        </svg>
+      ) : กราฟ}
       {/* ตารางตัวเลขใต้กราฟ — เส้นบอกทิศ ตัวเลขบอกขนาด · คอลัมน์รวมมาจาก totalSales ของท่อ ไม่ได้บวกเอง
           📐 โหมดเหมือน ZORT: ZORT ไม่มีตารางนี้ ⇒ พับไว้ (ตัวเลขยังเปิดอ่านได้) */}
       {/* โหมดเหมือน ZORT: ZORT ไม่มีตารางนี้ ⇒ พับหลังปุ่ม ⓘ (ซ่อนได้) · นอกโหมดแสดงเต็มเหมือนเดิม */}
@@ -831,7 +844,7 @@ export default function CoreCustomersPage() {
                   return (
                     <>
                       <TrendChart rows={rows} by={ยอด ? 'sales' : 'people'} />
-                      <div className={`flex justify-end ${เหมือนZORT ? 'mt-[33px]' : 'mt-2'}`}>
+                      <div className={`flex justify-end ${เหมือนZORT ? (ยอด ? 'mt-[9px]' : 'mt-[33px]') : 'mt-2'}`}>{/* แถว 19: กล่องกราฟ ZORT จบ y580 ปุ่มเริ่ม y589 */}
                         <div className="inline-flex border border-gray-300 rounded overflow-hidden text-[12px]">
                           {ปุ่ม.map((b) => (
                             <button key={b.k} type="button" disabled={!b.ใช้ได้}

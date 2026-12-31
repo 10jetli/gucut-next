@@ -70,7 +70,7 @@ export default function FinOverviewZ() {
   const เหตุ = ชุด.map((s) => (s.ผล && 'เหตุ' in s.ผล ? `${s.n}: ${s.ผล.เหตุ}` : '')).filter(Boolean)
   const พร้อม = รับ && จ่าย && เหตุ.length === 0
   const ค่า = ชุด.map((s) => เดือน.map((m) => (s.ผล && 'ค่า' in s.ผล ? s.ผล.ค่า[m] ?? 0 : 0)))
-  const W = 560, H = 300, L = 46, R = 20, T = 44, B = 63 /* ภาพ ZORT: พื้นกราฟ y267→451 */
+  const W = 534, H = 300, L = 46, R = 20, T = 48, B = 68 /* ภาพ ZORT: พื้นกราฟ y267→451 · 31 ธ.ค. c16 (แถว 45 ภาพ s2200/z45 ตัวปิด c2c): กล่องกราฟ ZORT 534×300 ที่ y216 ⇒ viewBox กว้างเท่าจอ (สเกล 1) สูง 300 · เดิม 560 ย่อเหลือสูง 288 */
   const max = Math.max(1, ...ค่า.flat())
   const ขั้น = max <= 40 ? 10 : ขั้นแกน(max)
   const ยอด = Math.max(40, Math.ceil(max / ขั้น) * ขั้น)
@@ -114,9 +114,9 @@ export default function FinOverviewZ() {
         ) : !พร้อม ? (
           <p className="mt-6 text-[12.5px] text-amber-800">⚠️ <b>ยังวาดกราฟไม่ได้</b> — {เหตุ.join(' · ')} · ไม่ใช่ว่ายอดเป็นศูนย์</p>
         ) : (
-          <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-[22px] font-['Lato','Boon',sans-serif]" role="img" aria-label="กราฟรายได้อื่น รายจ่ายอื่น รายเดือน">
+          <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block max-w-full h-auto mt-[16px] font-['Lato','Boon',sans-serif]" role="img" aria-label="กราฟรายได้อื่น รายจ่ายอื่น รายเดือน">
             {ชุด.map((s, i) => (
-              <g key={s.n} transform={`translate(${L + 30 + i * 105},14)`}>
+              <g key={s.n} transform={`translate(${L + 30 + i * 105},19)`}>
                 <line x1={0} x2={22} y1={0} y2={0} stroke={s.สี} strokeWidth={2} /><circle cx={11} cy={0} r={3} fill={s.สี} />
                 <text x={27} y={4} className="fill-[#3e3e3e] text-[11px]">{s.n}</text>
               </g>

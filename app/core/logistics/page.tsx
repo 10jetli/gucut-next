@@ -673,7 +673,7 @@ export default function LogisticsPage() {
               <tbody>
                 {ซ่อนชุดเรา ? (
                   มีแถวพัสดุ ? พัสดุ!.rows.map((s, i) => (
-                    <tr key={s.id ?? s.trackingNumber ?? i} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
+                    <tr key={s.id ?? s.trackingNumber ?? i} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]" style={เหมือนZORT ? { height: 39 } : undefined}>{/* 31 ธ.ค. c16 (แถว 23 ภาพ s2200/z23 ตัวปิด c2c): แถว ZORT ห่าง 39 (272→428 ทุก 4 แถว = 156) · TableWrap ตั้งขั้นต่ำ 41.3 ⇒ ตารางเราสูงเกิน ~46 ต่อ 20 แถว · ขั้นต่ำ 39 (แถวที่เนื้อสูงกว่ายังสูงตามเนื้อ) */}
                       <td className={TD}>
                         <span className="flex items-start gap-1.5" title={s.carrierName || 'ไม่ระบุขนส่ง'}>
                           <span className="mt-0.5 shrink-0"><CarrierMark name={s.carrierName ?? undefined} /></span>
@@ -694,12 +694,12 @@ export default function LogisticsPage() {
                       <td className={`${TD} max-w-[200px] truncate`}>{s.recipientName || <span className="text-gray-300">—</span>}</td>
                       {/* ZORT API ไม่มีจำนวนใบขายต่อพัสดุ (c9 ตรวจเอกสาร) ⇒ ขีด ไม่เดา */}
                       <td className={`${TD} text-center font-['Lato','Boon',sans-serif]`}><span className="text-gray-300">—</span></td>
-                      <td className={`${TD} text-center`}>
+                      <td className={`${TD} text-center ${เหมือนZORT ? '[&>span]:align-top' : ''}`}>
                         {s.isCOD === true ? <span className={COD_BADGE} title={typeof s.codAmount === 'number' ? `เก็บเงินปลายทาง ${fmtNum(s.codAmount)} บาท` : undefined}>COD</span>
                           : s.isCOD === false ? <span className="text-gray-400 text-[12.5px]">โอน/ชำระก่อน</span>
                           : <span className="text-gray-300">—</span>}
                       </td>
-                      <td className={`${TD} text-center`}>{s.status ? <Pill tone={s.status === 'Shipping' ? 'blue' : toneOfStatus(s.status)}>{สถานะพัสดุ[s.status] ?? s.status}</Pill> : <span className="text-gray-300">—</span>}</td>
+                      <td className={`${TD} text-center ${เหมือนZORT ? '[&>span]:align-top' : ''}`}>{/* 31 ธ.ค. c16 แถว 23: ป้ายชิดบน (เหตุผลดูช่องสถานะในตารางใบด้านล่าง) */}{s.status ? <Pill tone={s.status === 'Shipping' ? 'blue' : toneOfStatus(s.status)}>{สถานะพัสดุ[s.status] ?? s.status}</Pill> : <span className="text-gray-300">—</span>}</td>
                       <td className={`${TD} whitespace-nowrap text-center font-['Lato','Boon',sans-serif]`}>{/* 30 ธ.ค. c9 ตรวจ: เลข 8 หลักในจอ ZORT ไม่ตรงช่องไหนของท่อ · reference ที่เติมจากกระจก (SO-…) ไม่ใช่ค่าที่ ZORT แสดง ⇒ ใช้เฉพาะ referenceFrom === 'zort' ไม่งั้น "—" */}
                         {(s.referenceFrom === 'zort' && s.reference) || <span className="text-gray-300">—</span>}</td>
                       <td aria-hidden className={TD} />
@@ -728,7 +728,7 @@ export default function LogisticsPage() {
                     detail={q ? 'ลองพิมพ์คำสั้นลง หรือค้นด้วยเลขพัสดุเต็ม' : 'ยังไม่มีใบที่มีเลขพัสดุในเงื่อนไขนี้'} />
                 )}
                 {rows.map((r) => (
-                  <tr key={r.id} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
+                  <tr key={r.id} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]" style={เหมือนZORT ? { height: 39 } : undefined}>
                     <td className={TD}>
                       {/* ZORT โชว์เลขพัสดุสองบรรทัด (ลิงก์ + เลขเดิมซ้ำตัวเล็ก) และมีโลโก้ขนส่งข้างหน้า
                           ⇒ บรรทัดล่างของเราใส่ **ชื่อขนส่ง** แทนการซ้ำเลขเดิม
@@ -770,13 +770,13 @@ export default function LogisticsPage() {
                     <td className={`${TD} max-w-[200px] truncate`}>{r.receiver || <span className="text-gray-300">—</span>}</td>
                     {/* ไม่รู้จำนวนรายการในใบ ⇒ ขีด (0 แปลว่าใบนี้ไม่มีสินค้าเลย ซึ่งคนละเรื่อง) */}
                     <td className={เหมือนZORT ? `${TD} text-center font-['Lato','Boon',sans-serif]` : TDR}>{typeof r.lines === 'number' ? fmtNum(r.lines) : <span className="text-gray-300">—</span>}</td>
-                    <td className={เหมือนZORT ? `${TD} text-center` : TD}>
+                    <td className={เหมือนZORT ? `${TD} text-center [&>span]:align-top` : TD}>
                       {/* ⚠️ COD = เก็บเงินปลายทาง (ยังไม่ได้เงิน) ไม่ใช่ "จ่ายแล้ว" — ห้ามใช้สีเขียว */}
                       {r.isCod
                         ? <span className={COD_BADGE}>COD</span>
                         : <span className="text-gray-400 text-[12.5px]">โอน/ชำระก่อน</span>}
                     </td>
-                    <td className={เหมือนZORT ? `${TD} text-center` : TD}><Pill tone={toneOfStatus(r.status ?? '')}>{statusTh(r.status)}</Pill></td>
+                    <td className={เหมือนZORT ? `${TD} text-center [&>span]:align-top` : TD}>{/* 31 ธ.ค. c16 (แถว 23 ภาพ s2200/z23): ป้าย inline-block สูง 22 ชิดฐานบรรทัด ดันกล่องบรรทัดเป็น 25 ⇒ แถว 41 (ZORT 39) · ชิดบนแทน */}<Pill tone={toneOfStatus(r.status ?? '')}>{statusTh(r.status)}</Pill></td>
                     {/* กดเลขที่ใบ → จอรายละเอียด (ลอกจาก ZORT ที่กดแถวแล้วไป /Logistics/Details) */}
                     <td className={`${TD} whitespace-nowrap ${เหมือนZORT ? "text-center font-['Lato','Boon',sans-serif]" : ''}`}>{/* ZORT: กลาง Lato (DOM 1 ธ.ค.) · ของเราคงเป็นลิงก์ไปจอรายละเอียด (ต่างโดยตั้งใจ) */}
                       <Link href={`/core/logistics/${encodeURIComponent(r.number)}`}
