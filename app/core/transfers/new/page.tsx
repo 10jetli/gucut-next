@@ -63,6 +63,7 @@ export default function AddTransfer() {
   const [หมายเหตุ, setหมายเหตุ] = useState('')
   const [แถวสินค้า, setแถวสินค้า] = useState<บรรทัด[]>(() => [แถวว่าง()])
   const ช่องรหัส = useRef<Record<number, HTMLInputElement | null>>({})
+  const ช่องวัน = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
     /* วันที่ตั้งต้น = วันนี้ตามเวลาไทย (แบบ ZORT) · ทำในจอหลังโหลด กันวันของเครื่องเซิร์ฟเวอร์ไม่ตรง */
@@ -110,9 +111,17 @@ export default function AddTransfer() {
         <แถว ป้าย="ไป"><เลือกคลัง ค่า={ไป} ตั้ง={setไป} รายชื่อ={คลังทั้งหมด} ผิด={คลังผิด} /></แถว>
         <แถว ป้าย="วันที่" สูง={54}>
           <span className="inline-flex">
-            <input readOnly value={วันนี้} title="วันที่ของใบ (ตั้งต้น = วันนี้)" className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none !bg-[#eeeeee] !border-[#cccccc] cursor-default`} />
-            <span className="w-[39px] h-[34px] border border-l-0 border-[#cccccc] flex items-center justify-center text-[#868e96]" aria-hidden>✖</span>
-            <span className="w-[39px] h-[34px] border border-l-0 border-[#cccccc] rounded-r-[4px] flex items-center justify-center text-[#868e96]" aria-hidden>▦</span>
+            <input readOnly value={วันนี้} title="วันที่ของใบ (ตั้งต้น = วันนี้) · กดปฏิทินเพื่อเลือกวัน · กด ✖ เพื่อล้าง" className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none !bg-[#eeeeee] !border-[#cccccc] cursor-default`} />
+            {/* 31 ธ.ค. ตรวจ2/คุณ1: ✖ กับปฏิทินเดิมเป็นรูปเฉย ๆ ⇒ ใช้ได้จริง (ล้างค่า / เปิดตัวเลือกวันที่ของเบราว์เซอร์) · ขนาด/สีเดิม ภาพไม่เปลี่ยน */}
+            <button type="button" aria-label="ล้างวันที่" title="ล้างวันที่" onClick={() => setวันนี้('')}
+              className="w-[39px] h-[34px] border border-l-0 border-[#cccccc] flex items-center justify-center text-[#868e96]"><span aria-hidden>✖</span></button>
+            <button type="button" aria-label="เลือกวันที่" title="เลือกวันที่"
+              onClick={() => { const el = ช่องวัน.current; if (!el) return; try { el.showPicker() } catch { el.focus(); el.click() } }}
+              className="relative w-[39px] h-[34px] border border-l-0 border-[#cccccc] rounded-r-[4px] flex items-center justify-center text-[#868e96]">
+              <span aria-hidden>▦</span>
+              <input ref={ช่องวัน} type="date" tabIndex={-1} aria-hidden onChange={(e) => { if (e.target.value) setวันนี้(วันที่ZORT(e.target.value)) }}
+                className="absolute inset-0 w-full h-full opacity-0 pointer-events-none" />
+            </button>
           </span>
         </แถว>
         <แถว ป้าย="อ้างอิง" ป้ายลง={8} /* 29 ธ.ค. c8: ZORT ป้ายกลางช่อง (ตัวอักษร y479 · เดิม 471) */><input value={อ้างอิง} onChange={(e) => setอ้างอิง(e.target.value)} className={`${ช่อง} w-full max-w-[315px]`} /></แถว>
@@ -170,9 +179,11 @@ export default function AddTransfer() {
 
       <div className="mt-[30px] flex items-center gap-3">
         <Link href="/core/transfers" className="ml-[31px] text-[16px] font-semibold text-[#868e96] hover:underline">กลับ</Link>
-        {/* คำบอกว่าจอนี้ไม่สร้างใบเอง เห็นเสมอที่ช่อง รายการ (placeholder) + title ปุ่ม */}
+        {/* 31 ธ.ค. ตรวจ2 ข้อ 1 + คุณ1: เดิมคำเตือนมีแค่ title ปุ่ม (คอมเมนต์อ้าง placeholder ช่อง รายการ ซึ่งไม่มีแล้ว) ⇒ ค่าที่กรอกหายเงียบ
+            ⇒ บรรทัด ⚠️ เห็นเสมอแบบหน้า edit · อยู่แถวเดียวกับปุ่ม ⇒ หน้าไม่สูงขึ้น · ปุ่มยังพาไปเครื่องมือโอนเดิม (คุณ1 ตัดสิน 31 ธ.ค.: ยังคง /catalog) */}
+        <p data-zone="บรรทัดเตือนบันทึกจากจอนี้ไม่ได้ (ตรวจ2 31 ธ.ค.)" className="ml-auto text-right text-[12px] text-amber-800">⚠️ หน้านี้ยังบันทึกใบโอนไม่ได้ ให้ใช้เครื่องมือโอนสินค้า · กดบันทึกแล้วจะไปที่นั่น <span className="text-gray-600">(ค่าที่กรอกในหน้านี้ไม่ถูกส่งไป ต้องกรอกใหม่)</span></p>
         <Link href={เครื่องมือโอน} title={เหตุบันทึก}
-          className="ml-auto w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] inline-flex items-center justify-center hover:opacity-90">บันทึก</Link>
+          className="w-[101px] h-[42px] shrink-0 rounded-full bg-[#4165ed] text-white text-[16px] inline-flex items-center justify-center hover:opacity-90">บันทึก</Link>
       </div>
     </div>
   )

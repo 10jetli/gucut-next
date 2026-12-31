@@ -600,11 +600,14 @@ export default function CoreTransfersPage() {
                             ['คัดลอก', 'ยังทำไม่ได้ — สร้างใบโอนใหม่ใน ZORT = เขียนกลับ (จอนี้อ่านอย่างเดียว)'],
                             ['พิมพ์เอกสาร', ''],
                             ['เพิ่ม Tag', 'ยังทำไม่ได้ — ต้องเขียนกลับ ZORT (จอนี้อ่านอย่างเดียว)'],
-                            ['แก้ไข', 'ยังทำไม่ได้ — แก้ใบโอนต้องเขียนกลับ ZORT (จอนี้อ่านอย่างเดียว)'],
+                            ['แก้ไข', ''],
                             ['ยกเลิก', 'ยังทำไม่ได้ — ยกเลิกใบโอนต้องทำใน ZORT (สต็อกขยับกลับ ย้อนไม่ได้)'],
                           ] as const).map(([label, disabled]) => label === 'พิมพ์เอกสาร'
                             /* เดิมเทาว่า "ยังไม่มีหน้าพิมพ์ใบโอน" — เท็จตั้งแต่ CEO ใบ 1208-004802 (หน้ารายละเอียดพิมพ์ได้แล้ว) ⇒ พาไปพิมพ์ที่นั่น (ตรวจ2 21 ธ.ค.) */
                             ? { label, disabled: r.id === null || r.id === undefined ? 'ใบนี้ไม่มีเลขอ้างอิงให้เปิดหน้ารายละเอียด' : undefined, onClick: () => { window.location.href = `/core/transfers/detail?id=${encodeURIComponent(String(r.id))}&print=1` } }
+                            : label === 'แก้ไข'
+                            /* 31 ธ.ค. ตรวจ2/คุณ1: แก้ไข → หน้าแก้ไขเดียวกับปุ่มในหน้ารายละเอียด (/core/transfers/edit?id= · หน้านั้นช่องปิด+เตือนเอง เพราะแก้ต้องเขียนกลับ ZORT) */
+                            ? { label, disabled: r.id === null || r.id === undefined ? 'ใบนี้ไม่มีเลขอ้างอิงให้เปิดหน้าแก้ไข' : undefined, onClick: () => { window.location.href = `/core/transfers/edit?id=${encodeURIComponent(String(r.id))}` } }
                             : { label, disabled }),
                           /* โหมด ZORT: 5 รายการของ ZORT ขึ้นก่อนตามภาพ x_t2b/tlmenu_1 · ของเราเพิ่มไว้ท้าย */
                           ...(เหมือนZORT ? [{ label: 'คัดลอกเลขที่ใบ', onClick: () => { navigator.clipboard?.writeText(r.number).catch(() => {}) } }] : []),
