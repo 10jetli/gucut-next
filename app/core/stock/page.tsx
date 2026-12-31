@@ -38,7 +38,8 @@ import ZortNoImage from '@/components/zort/ZortNoImage'
 interface Row {
   /** โหมด ZORT (list=zortproducts · CEO 6 ธ.ค.): categoryid/productid ของ ZORT · noSku = สินค้าไม่มีรหัสใน ZORT (sku ว่างบนจอ · ไม่มีหน้ารายละเอียด) */
   zortId?: string | null; noSku?: boolean
-  sku: string; name: string; qty: number; price: number; sold: number
+  /** 31 ธ.ค. c2 (คุณ1 อนุมัติ แถว 30): qty/price = null เมื่อท่อไม่ส่งค่า (ไม่รู้ ≠ 0) แบบเดียวกับ buy/available */
+  sku: string; name: string; qty: number | null; price: number | null; sold: number
   /** 🖼️ รูปจาก ZORT (ท่อ fc52832 + e2e9634) — `imageFile` คือรูป**ย่อในถังเรา** ใช้กับตารางยาวได้
    *  `imagePath` เป็นไฟล์ดิบ **ห้ามใช้ในตารางนี้** · `''` = ZORT ไม่มีรูป · `null` = ยังไม่รู้
    *  ลำดับทั้งหมดอยู่ที่ `lib/sku-images.ts` ที่เดียว (มีเทสคุม) */
@@ -345,7 +346,7 @@ function CoreStockInner() {
           d.rows = z.rows.map((r: Record<string, unknown>) => ({
             zortId: r.zortId == null ? null : String(r.zortId), noSku: r.sku == null,
             sku: r.sku == null ? '' : String(r.sku), name: String(r.name ?? ''),
-            qty: typeof r.onhand === 'number' ? r.onhand : 0, price: typeof r.sellprice === 'number' ? r.sellprice : 0, sold: 0,
+            qty: typeof r.onhand === 'number' ? r.onhand : null, price: typeof r.sellprice === 'number' ? r.sellprice : null, sold: 0, /* 31 ธ.ค. c2: ขาดช่อง = null ไม่ใช่ 0 */
             buy: typeof r.purchasePrice === 'number' ? r.purchasePrice : null,
             available: typeof r.available === 'number' ? r.available : null,
             unit: (r.unit as string) ?? null, category: (r.category as string) ?? null, active: (r.active as boolean) ?? null,
@@ -1127,10 +1128,10 @@ function CoreStockInner() {
                         ? fmtMoney(r.buy)
                         : <span className="text-gray-300">—</span>}
                     </td>
-                    <td className={เหมือนZORT ? `${TDR} !whitespace-normal break-all` : TDR}>{r.price ? fmtMoney(r.price) : '0'}</td>
+                    <td className={เหมือนZORT ? `${TDR} !whitespace-normal break-all` : TDR}>{typeof r.price === 'number' ? (r.price ? fmtMoney(r.price) : '0') : <span className="text-gray-300" title="ZORT ไม่ส่งค่า">—</span>}</td>
                     {/* 📐 โหมดเหมือน ZORT: บริการไม่มีสต็อกจริง ⇒ ZORT เขียน N/A ทั้งคงเหลือและพร้อมขาย · เลขจริงอยู่ใน title (ไม่หาย) */}
                     {เหมือนZORT && r.service ? (<>
-                      <td className={TDR} title={`บริการ — ไม่มีสต็อกจริง (เลขในระบบ ${r.qty})`}>N/A</td>
+                      <td className={TDR} title={typeof r.qty === 'number' ? `บริการ — ไม่มีสต็อกจริง (เลขในระบบ ${r.qty})` : undefined}>N/A</td>
                       <td className={TDR} title={typeof r.available === 'number' ? `บริการ — ไม่มีสต็อกจริง (เลขในระบบ ${r.available})` : undefined}>N/A</td>
                     </>) : (<>
                     {/* 📐 โหมดเหมือน ZORT: ตัวเลข+หน่วยสีตามเกณฑ์ ZORT (≤0 แดง · 1–4 เหลือง · ≥5 เขียว · ตัวกลาง qtyColor) · ป้าย "ติดลบ" ไม่มีในจอ ZORT (สีแดง+เครื่องหมายลบบอกแล้ว) */}
@@ -1142,7 +1143,7 @@ function CoreStockInner() {
                     <td className={TDR}>
                       <Num v={r.qty} zeroRed />
                       {r.unit && <span className="ml-1 text-[11.5px] text-gray-400">{r.unit}</span>}
-                      {r.qty < 0 && (
+                      {typeof r.qty === 'number' && r.qty < 0 && (
                         <span className="ml-1.5 text-[10px] font-semibold text-red-600 bg-red-50 rounded px-1 py-0.5">
                           ติดลบ
                         </span>
@@ -1280,8 +1281,8 @@ function CoreStockInner() {
                 /* 🔴 ราคาทุน/พร้อมขาย เป็น null ได้ ⇒ เว้นว่าง **ห้ามใส่ 0**
                    (281 ตัวยังไม่กรอกราคาทุน · 155 ตัวไม่มีพร้อมขายในทะเบียน) */
                 toRow: (r: Row) => [
-                  r.sku, r.name, r.qty, r.available ?? null, r.unit ?? null,
-                  r.price, r.buy ?? null, r.sold,
+                  r.sku, r.name, r.qty ?? null, r.available ?? null, r.unit ?? null,
+                  r.price ?? null, r.buy ?? null, r.sold, /* 31 ธ.ค. c2: ไม่รู้ = เว้นว่าง ไม่ใช่ 0 */
                   r.service ? 'บริการ' : r.active === false ? 'ปิดใช้งาน' : 'ใช้งาน',
                 ],
               }}
