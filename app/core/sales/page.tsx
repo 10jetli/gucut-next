@@ -7,6 +7,7 @@
 //              → แถวค้นหา + ตัวเลือกช่วงเวลา → แท็บสถานะมีจำนวนในวงเล็บ
 //              → ตาราง: # · วันที่ · รายการ · ลูกค้า · ช่องทาง · มูลค่า · สถานะ
 import { HEAD_BTN } from '@/components/zort/headBtn'
+import { วันแรกที่มีข้อมูล, เลื่อนวัน } from '@/lib/sale-link'
 import { ชื่อคลังจากคำตอบ } from '@/lib/warehouse-names'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import SortHead, { SortNotApplied, type สถานะเรียง } from '@/components/zort/SortHead'
@@ -1622,7 +1623,22 @@ export default function CoreSalesPage() {
                     title={data?.applied?.q
                       ? `ไม่พบใบขายที่ตรงกับคำค้น “${data.applied.q}”`
                       : 'ไม่พบใบขายในเงื่อนไขนี้'}
-                    detail="ลองเปลี่ยนแท็บ ช่วงเวลา หรือช่องทาง · ออเดอร์ใหม่จากมาร์เก็ตเพลสจะเข้ามาในรอบซิงก์ถัดไป" />
+                    detail="ลองเปลี่ยนแท็บ ช่วงเวลา หรือช่องทาง · ออเดอร์ใหม่จากมาร์เก็ตเพลสจะเข้ามาในรอบซิงก์ถัดไป"
+                    /* 🔎 ลิงก์จากจออื่นส่งช่วงแคบ (เดือนของเลขใบ / 90 วัน) — ไม่ส่ง from=2020 อีกแล้ว
+                       (ตรวจ4 31 ธ.ค. 2569 เว็บจริง: from=2020-01-01 ⇒ D1 429 ทุกครั้ง · ช่วง 1 เดือนเจอทันที)
+                       ⇒ ไม่เจอในช่วงแคบ ให้**คนกดขยายเอง**ทีละ 1 ปี ไม่ใช่ยิงทั้งฐานอัตโนมัติ */
+                    action={(() => {
+                      const จากตอนนี้ = advFrom || วันเริ่มของช่วง(days)
+                      if (!data?.applied?.q || จากตอนนี้ <= วันแรกที่มีข้อมูล) return undefined
+                      const จากใหม่ = [เลื่อนวัน(จากตอนนี้, -365), วันแรกที่มีข้อมูล].sort()[1]
+                      return (
+                        <button type="button" disabled={loading}
+                          className="text-[12.5px] text-[#337ab7] hover:underline disabled:opacity-50"
+                          onClick={() => { setAdvFrom(จากใหม่); setAdvOpen(true); load(0, { from: จากใหม่ }) }}>
+                          ค้นช่วงกว้างขึ้น (ย้อนไปถึง {จากใหม่})
+                        </button>
+                      )
+                    })()} />
                 )}
                 {rows.map((r, i) => (
                   <tr
