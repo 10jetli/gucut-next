@@ -198,13 +198,13 @@ function เนื้อ() {
               <svg width="68" height="30" viewBox="0 0 68 30" aria-hidden="true"><path d="M13 0C20 0 26 1.5 26 3.5V17C26 23.5 19.5 27.5 13 30 6.5 27.5 0 23.5 0 17V3.5C0 1.5 6 0 13 0Z" fill="#23af14" /><path d="M9 7h3.5v10H18v3H9z" fill="#fff" /><g fill="#23af14" fontSize="9" fontWeight="700"><text x="34" y="9">LINE</text><text x="34" y="18">Official</text><text x="34" y="27">Account</text></g></svg>
             </span>
           )}
+          <p className="text-[12px] text-amber-800" title={`${เหตุ} — แก้ที่ ZORT`}>⚠️ ค่าอยู่ที่ ZORT</p>{/* 31 ธ.ค. c17 แถว 86: ย้ายจากในการ์ดมาข้างป้ายแบบหน้า DetailPermissionMessenger (แถว 82) — ช่องรายชื่อผู้ใช้ในการ์ดเป็นข้อมูลที่ตัวปิดแถว 86 ปิดทั้งช่อง ป้ายต้องอยู่นอกช่องเพื่อยังเห็นและยังวัด · ข้อความเต็มใน title */}
         </div>
         <div className="mt-[24px] bg-white rounded-[6px] px-[40px] pt-[36px] pb-[44px] min-h-[317px]">
           <p className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">ตั้งค่าคลังสินค้า/สาขา</p>
           <select disabled title={เหตุคลัง} defaultValue="" className="mt-[16px] w-[200px] h-[40px] px-[12px] border border-[#adb5bd] rounded-[4px] bg-white text-[14px] text-[#868e96] cursor-not-allowed disabled:opacity-100"><option value="">—</option>{รายชื่อคลัง.map(([code, n]) => <option key={code} value={code}>{n}</option>)}</select>{/* 📏 29 ธ.ค. t3: ภาพ epm_z กล่อง y256–295 ขอบ #adb5bd เต็มสี (เดิม disabled จางเหลือ #c5cad0) · ลิงก์กลับ y87 (เดิม 84) */}
           <p className="mt-[26px] font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e]">กำหนดผู้ใช้งาน</p>
           <p className="mt-[14px] text-[14px] text-[#868e96]" title={เหตุ}>—</p>
-          <p className="mt-[6px] text-[12px] text-amber-800" title={`${เหตุ} — แก้ที่ ZORT`}>⚠️ ค่าอยู่ที่ ZORT</p>{/* ตรวจ5: ย่อป้ายแบบหน้า DetailPermissionMessenger */}
         </div>
         <button type="button" disabled title={เหตุ} className="mt-[20px] block w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
         {c === null && !ผิด && <p className="mt-2 text-[12.5px] text-amber-800">⚠️ ไม่พบการเชื่อมต่อ “{ชื่อ || '—'}” ในรายการ</p>}
