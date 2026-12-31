@@ -402,8 +402,8 @@ export default function ProductDetailPage() {
 
       {!loading && !row && !error && (
         <div className="bg-white border border-gray-200 rounded-md p-6 mt-3 text-[12.5px] text-gray-500">
-          ไม่พบรหัส <b>{sku}</b> ในคลังเงา — อาจเป็นสินค้าที่ <b>ไม่มีรหัสใน ZORT</b> (มี 226 ตัว
-          ซึ่งเก็บเข้ากระจกไม่ได้เลย) หรือรหัสพิมพ์ผิด
+          ไม่พบรหัส <b>{sku}</b> ในคลังเงา — อาจเป็นสินค้าที่ <b>ไม่มีรหัสใน ZORT</b> (สินค้ากลุ่มนี้
+          เก็บเข้ากระจกไม่ได้เลย) หรือรหัสพิมพ์ผิด
         </div>
       )}
 
@@ -538,7 +538,7 @@ export default function ProductDetailPage() {
                 <>
                   <p className="text-[28px] font-semibold text-right leading-none mt-1 text-gray-300">-</p>
                   <p className="text-[11.5px] text-gray-400 text-right mt-1">
-                    กด &quot;ดูกราฟยอดขาย&quot; ด้านล่าง แล้วเลขนี้จะขึ้นเอง
+                    {เหมือนZORT ? <>เลขนี้จะขึ้นเองเมื่อกราฟยอดขายโหลดเสร็จ</> : <>กดปุ่ม &quot;แสดงกราฟ&quot; ด้านล่าง แล้วเลขนี้จะขึ้นเอง</>}
                   </p>
                 </>
               ) : (
@@ -776,7 +776,7 @@ export default function ProductDetailPage() {
               )
               : (
                 <div className="py-10 text-center">
-                  <p className="text-[12.5px] text-gray-600">กดปุ่ม <b>แสดงกราฟ</b> เพื่อคิดยอดขายรายเดือน</p>
+                  <p className="text-[12.5px] text-gray-600">{เหมือนZORT ? <>ยังไม่มีกราฟยอดขายรายเดือน — จอนี้โหลดเองตอนเปิดหน้า</> : <>กดปุ่ม <b>แสดงกราฟ</b> เพื่อคิดยอดขายรายเดือน</>}</p>
                   {/* ⚠️ บอกด้วยว่าทำไมไม่โหลดเอง — ไม่งั้นดูเหมือนจอโหลดไม่ขึ้น */}
                   <p className="text-[11.5px] text-gray-400 mt-1">
                     ยิงครั้งเดียวได้ครบ 12 เดือน — แต่ไม่โหลดเองตอนเปิดหน้า
@@ -891,7 +891,7 @@ export default function ProductDetailPage() {
                   ทำ dropdown ที่เลือกได้แล้วไม่มีอะไรเปลี่ยน คือของหลอก ⇒ ล็อกไว้พร้อมเหตุผล */}
               <select
                 disabled
-                title="คลังเงาเก็บสต็อกรวมทั้งร้าน (3 คลัง: โกดัง + จุดขาย 2) — ตรวจระดับพารามิเตอร์แล้ว 10 ก.ย. 2569: ZORT เมินตัวกรองคลัง (ใส่ warehouseid แล้วเลขไม่เปลี่ยน)"
+                title="คลังเงาเก็บสต็อกรวมทั้งร้าน (ทุกคลังรวมกัน) — ตรวจระดับพารามิเตอร์แล้ว 10 ก.ย. 2569: ZORT เมินตัวกรองคลัง (ใส่ warehouseid แล้วเลขไม่เปลี่ยน)"
                 className={`font-['Lato','Boon',sans-serif] border rounded px-2.5 py-1 bg-gray-50 text-gray-400 cursor-not-allowed max-w-full ${เหมือนZORT ? 'h-[40px] w-[150px] text-[14px] border-[#ced4da]' : 'h-7 text-[12px] border-[#ccc]'}`}
               >
                 <option>ทั้งหมด</option>
@@ -1021,6 +1021,9 @@ export default function ProductDetailPage() {
                 <b> รายการซื้อเท่านั้น</b>
               </p>
             )}
+            {ซ่อนรอโอน > 0 && เหมือนZORT && (/* คุณ1 31 ธ.ค. (audit ข): ตัดแถวทิ้งต้องเห็นเสมอ ไม่ใช่อยู่หลัง ⓘ อย่างเดียว */
+              <p className="text-[12px] text-amber-700 px-4 pt-2" role="status">⚠️ ซ่อนแถวรอโอน (Waiting) {fmtNum(ซ่อนรอโอน)} แถว</p>
+            )}
             {ซ่อนรอโอน > 0 && (
               <p className="zort-note text-[12.5px] text-gray-600 bg-gray-50 border-t border-gray-200 px-4 py-2.5 leading-relaxed">
                 ซ่อนใบที่ยังรอโอน <b>{fmtNum(ซ่อนรอโอน)}</b> แถว ตามค่าตั้งต้นของ ZORT — เลือกตัวกรอง <b>การเคลื่อนไหวที่รอโอนเท่านั้น</b> เพื่อดู
@@ -1049,7 +1052,7 @@ export default function ProductDetailPage() {
               คอลัมน์ <b>จาก · ไป · คงเหลือ</b> ขีดไว้ทุกแถว — <b>จาก/ไป</b> ต้องใช้ข้อมูลรายคลัง
               ซึ่งไม่มี · <b>คงเหลือ</b> เป็นยอดสะสมที่ต้องนับจากความเคลื่อนไหว<b>ทุกใบ</b>
               ตารางนี้ยังขาดใบ &quot;ปรับ&quot; และ &quot;ยกมา&quot; ของ ZORT ⇒ <b>ใส่ตัวเลขไปก็ผิด</b> ·
-              และจะขาดใบ &quot;ปรับ&quot; 194 ใบเสมอ เพราะ API ของ ZORT เองไม่ส่งออกมา
+              และจะขาดใบ &quot;ปรับ&quot; บางส่วนเสมอ เพราะ API ของ ZORT เองไม่ส่งออกมา
             </p>
           </Card>
 
@@ -1070,7 +1073,7 @@ export default function ProductDetailPage() {
           {/* 📐 โหมดเหมือน ZORT: กล่องพับที่มาของเลขพร้อมขาย/ยอดขายเดือนนี้ (เดิมอยู่ใต้การ์ด KPI) — อธิบายว่าทำไมเลขต่างจาก ZORT */}
           {เหมือนZORT && (
             <div className="mt-4 zort-note">
-              <ZortLookFold tone="gray" สรุป={<>ที่มาของเลขพร้อมขาย · ยอดขายเดือนนี้{thisMonth == null ? ' (กด "ดูกราฟยอดขาย" ด้านบนแล้วเลขจะขึ้นเอง)' : ''}</>}>
+              <ZortLookFold tone="gray" สรุป={<>ที่มาของเลขพร้อมขาย · ยอดขายเดือนนี้{thisMonth == null ? ' (เลขจะขึ้นเองเมื่อกราฟยอดขายโหลดเสร็จ)' : ''}</>}>
                 <div className="mt-2 text-left"><StockSource row={row} ป้าย={ป้ายที่มา} /></div>
               </ZortLookFold>
             </div>
