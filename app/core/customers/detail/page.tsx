@@ -807,7 +807,7 @@ function Inner() {
                   <th className="text-right px-2 w-[100px]">จำนวน</th><th className="text-right px-2 w-[199px]">ยอดขาย(บาท)</th>
                   <th className="text-left pl-2 pr-5 w-[240px] !text-[#3e3e3e]">ยอดขาย (%)</th>
                 </tr></thead>
-                <tbody><tr><td colSpan={5} className={`h-[59px] text-center font-['Boon',sans-serif] text-[16px] ${Array.isArray(d.products?.rows) ? 'text-[#3e3e3e]' : 'text-amber-800'}`}>
+                <tbody><tr><td colSpan={5} className={`h-[61px] text-center font-['Boon',sans-serif] text-[16px] ${Array.isArray(d.products?.rows) ? 'text-[#3e3e3e]' : 'text-amber-800'}`}>
                   {Array.isArray(d.products?.rows) ? 'ไม่มีข้อมูล' : '⚠️ ท่อยังไม่ส่งยอดรายสินค้า — ไม่ใช่ว่าไม่มียอด'}
                 </td></tr></tbody>
               </table>
