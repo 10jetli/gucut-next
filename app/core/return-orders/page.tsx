@@ -547,24 +547,24 @@ export default function ReturnOrdersPage() {
           <SortNotApplied show={เรียงไม่ติด} />
             {/* DOM ZORT /Buy/list?sttype=1 6 ธ.ค.: หัวสูง 47 · ความกว้างคอลัมน์ตาม DOM */}
             <TableWrap>
-            <table className="w-full min-w-[860px]">
+            <table className={`w-full min-w-[860px] ${เหมือนZORT ? '[&_tbody_tr]:!h-[40px]' : ''}`}>{/* 31 ธ.ค. c3 (ภาพ s2200/z24 ตัวปิด c2c): แถว ZORT สูง 40 · ไม่มีบรรทัดคลังใต้ป้ายสถานะ */}
               <thead className="bg-white border-b border-gray-200">
                 <tr className={เหมือนZORT ? '[&>th]:h-[47px]' : ''}>
-                  <th className={TH_NO} style={{ width: เหมือนZORT ? 35 : 44 }}>#</th>
+                  <th className={`${TH_NO} ${เหมือนZORT ? "!text-center" : ""}`} style={{ width: เหมือนZORT ? 97 : 44 }}>#</th>{/* 31 ธ.ค. c3 (ส้ม · ตัวปิด c2c ภาพ s2200/z24 หัวตารางอ่านได้): # จัดกลาง 97 · ติ๊ก 30 · 120 · 130 · 120 · 156 · 84 · 173 · 172 · 83 (รวม 1165 เท่าเดิม) */}
                   {/* ☑️ ZORT มีช่องติ๊กหลังเลขลำดับ (คำสั่งชุดของ ZORT เขียนกลับ ⇒ ของเราคัดลอกเลขที่ใบได้อย่างเดียว) */}
-                  {เหมือนZORT && <th className={TH_CHECK} style={กว้างช่องติ๊ก(29)}>
+                  {เหมือนZORT && <th className={TH_CHECK} style={กว้างช่องติ๊ก(30)}>
                     <RowCheck label="เลือกทั้งหน้า" checked={rows.length > 0 && picked.length === rows.length}
                       indeterminate={picked.length > 0 && picked.length < rows.length}
                       onChange={(v) => setPicked(v ? rows.map((r) => String(r.number)) : [])} />
                   </th>}
-                  <th className={TH} style={zw(139)}>{หัวเรียง('วันที่', 'date', 'desc')}</th>
-                  <th className={TH} style={zw(268)}>{หัวเรียง('รายการ', 'number')}</th>
-                  <th className={TH} style={zw(233)}>อ้างอิง</th>
-                  <th className={TH} style={zw(75)}>{หัวเรียง('ลูกค้า', 'customer')}</th>
+                  <th className={TH} style={zw(120)}>{หัวเรียง('วันที่', 'date', 'desc')}</th>
+                  <th className={TH} style={zw(130)}>{หัวเรียง('รายการ', 'number')}</th>
+                  <th className={TH} style={zw(120)}>อ้างอิง</th>
+                  <th className={TH} style={zw(156)}>{หัวเรียง('ลูกค้า', 'customer')}</th>
                   <th className={THR} style={zw(84)}>{หัวเรียง('มูลค่า', 'amount', 'desc')}</th>
-                  <th className={THC} style={zw(114)}>{หัวเรียง('สถานะ', 'status')}</th>
-                  <th className={THC} style={zw(130)}>{หัวเรียง('ชำระเงิน', 'paid')}</th>
-                  <th className={TH} style={{ width: เหมือนZORT ? 58 : 40 }}></th>{/* ความกว้างคอลัมน์: 29 ธ.ค. วัดจากตำแหน่งหัวคอลัมน์ในภาพ ZORT ล่าสุด (ชื่อลูกค้าถูกปิดเป็น ••••• ⇒ ตารางกระจายใหม่) # 35 · ติ๊ก 29 · 139 · 268 · 233 · 75 · 84 · 114 · 130 · 58 · เดิมตาม DOM 30 พ.ย. */}
+                  <th className={THC} style={zw(173)}>{หัวเรียง('สถานะ', 'status')}</th>
+                  <th className={THC} style={zw(172)}>{หัวเรียง('ชำระเงิน', 'paid')}</th>
+                  <th className={TH} style={{ width: เหมือนZORT ? 83 : 40 }}></th>{/* ความกว้างคอลัมน์: 29 ธ.ค. วัดจากตำแหน่งหัวคอลัมน์ในภาพ ZORT ล่าสุด (ชื่อลูกค้าถูกปิดเป็น ••••• ⇒ ตารางกระจายใหม่) # 35 · ติ๊ก 29 · 139 · 268 · 233 · 75 · 84 · 114 · 130 · 58 · เดิมตาม DOM 30 พ.ย. */}
                 </tr>
               </thead>
               <tbody>{เหมือนZORT && shown.length > 0 && <tr hidden aria-hidden />}{/* แถวซ่อน: ให้แถวแรกเป็นแถวสีเทาเหมือน ZORT */}
@@ -611,14 +611,14 @@ export default function ReturnOrdersPage() {
                         จอรายละเอียดของใบเดียวกันเขียนไว้ว่า "ท่อยังไม่ได้ตั้งชื่อช่องยอดคืน จอจะไม่เดา"
                         ⇒ สองจอต้องพูดให้เข้ากัน ไม่งั้นคนอ่านไม่รู้ว่าตกลงระบบรู้หรือไม่รู้ (14 ก.ย. 2569) */}
                     <td className={TDR}>{typeof r.amount === 'number' ? fmtMoney(r.amount) : DASH}</td>
-                    <td className={เหมือนZORT ? TDC : TD}>{/* ZORT: สถานะจัดกลาง */}
+                    <td className={เหมือนZORT ? TDC : TD} title={เหมือนZORT && r.warehouse ? (ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[r.warehouse] ? `คลัง ${ชื่อคลัง.names[r.warehouse]}` : `รหัสคลัง ${r.warehouse}`) : undefined}>{/* ZORT: สถานะจัดกลาง · โหมด ZORT: ชื่อคลังย้ายไปเป็นข้อความเมื่อชี้ (ภาพ ZORT 31 ธ.ค. ไม่มีบรรทัดคลัง) */}
                       {/* 🔴 เดิมโชว์ค่าดิบ ("Success") — คำอังกฤษบนจอคือเรื่องที่ท่านประธานทักไว้
                           ⚠️ คำนี้ **ยืมจากใบ PO บนจอ `/Buy/list` ของ ZORT** เพราะยังไม่เคยเห็นแถว CN- บนจอเขา
                              (ดูที่มาใน lib/zort-words.ts — เจอแถว CN เมื่อไหร่ต้องกลับมาแก้) */}
                       {/* 🔴 tone() เทียบคำไทยตรงเป๊ะ ⇒ ต้องส่งคำที่แปลแล้ว ไม่ใช่ค่าดิบ (เดิมส่ง Success ⇒ เทาทุกแถว · เจอ 18 ต.ค. 2569) */}
                       {r.status ? <Pill tone={tone(zortWord(RETURN_ORDER_STATUS, r.status).text)}>{zortWord(RETURN_ORDER_STATUS, r.status).text}</Pill> : DASH}
                       {/* ZORT โชว์ชื่อโกดังเป็นบรรทัดย่อยใต้สถานะ */}
-                      {r.warehouse && (ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[r.warehouse]
+                      {r.warehouse && !เหมือนZORT && (ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[r.warehouse]
                         ? <div className={คลังใต้ป้าย}>{ชื่อคลัง.names[r.warehouse]}</div>
                         : <div className="text-[11.5px] text-gray-400 mt-0.5"
                             title={ชื่อคลัง === null ? 'กำลังอ่านชื่อคลัง' : 'ดึงชื่อคลังไม่ได้รอบนี้ — นี่คือรหัสคลัง ไม่ใช่ชื่อ'}>
