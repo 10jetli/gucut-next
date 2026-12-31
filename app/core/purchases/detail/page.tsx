@@ -737,7 +737,12 @@ function Inner() {
                     {หัว === 'การชำระเงิน'
                       ? <div className="font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]">
                           <div className="mt-[13px] mb-[13px]">{/* 📏 bdi_z2: ป้ายสถานะขนาดตาม ZORT */}{(d.paymentStatus ? <span className={`inline-block rounded-[24px] px-2 py-1 text-[16px] leading-6 ${PILL_ZORT_CLASS(toneOfStatus(zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text))}`}>{zortWord(PURCHASE_DETAIL_PAY_STATUS, d.paymentStatus).text}</span> : <span className="text-gray-300">—</span>)}</div>
-                          <p className="flex justify-between max-w-[488px] mb-[21px] text-[16px]">{/* 29 ธ.ค. zc1h: กล่องชำระเริ่ม y1214 ห่างล่างการ์ด 40 */}{/* bdi1_8: กล่องชำระต่ำลง 4 ⇒ การ์ดสูง 318 เท่า ZORT */}<span>จำนวนเงินที่ชำระ</span><span className="text-[16px]">{d.paymentStatus === 'Paid' && typeof d.amount === 'number' ? d.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : <span className="text-gray-300 cursor-help" title="ท่อไม่ส่งยอดที่ชำระ">—</span>}</span></p>
+                          <p className="flex justify-between max-w-[488px] mb-[21px] text-[16px]">{/* 29 ธ.ค. zc1h: กล่องชำระเริ่ม y1214 ห่างล่างการ์ด 40 */}{/* bdi1_8: กล่องชำระต่ำลง 4 ⇒ การ์ดสูง 318 เท่า ZORT */}<span>จำนวนเงินที่ชำระ</span><span className="text-[16px]">{/* คุณ1 31 ธ.ค.: รวมจาก payments (เห็นยอดจ่ายบางส่วนด้วย) · ไม่มี payments / มีรายการที่ไม่มียอด ⇒ — ไม่เดา */}{(() => {
+                            const ps = Array.isArray(d.payments) ? d.payments : null
+                            if (!ps || ps.length === 0) return <span className="text-gray-300 cursor-help" title={ps ? 'ZORT ไม่มีรายการชำระของใบนี้' : 'ท่อไม่ส่งรายการชำระ — ยังไม่รู้ยอดที่ชำระ'}>—</span>
+                            if (ps.some((p) => typeof p.amount !== 'number' || !Number.isFinite(p.amount))) return <span className="text-gray-300 cursor-help" title="มีรายการชำระที่ท่อไม่ส่งยอดมา — รวมไม่ได้">—</span>
+                            return ps.reduce((a, p) => a + (p.amount as number), 0).toLocaleString('th-TH', { maximumFractionDigits: 2 })
+                          })()}</span></p>
                           {/* กล่องประวัติการชำระ (ZORT: ชำระเงินแล้ว N รายการ · ช่องทาง · ยอด · วันที่ · พิมพ์|ลบ)
                               29 ธ.ค. 2569: ท่ออ่านสดจาก ZORT (payments) · ไม่รู้ (null/ท่อเก่าไม่ส่ง) หรือ ZORT ไม่มีรายการ ⇒ '—' ห้ามแต่ง
                               พิมพ์|ลบ = งานของ ZORT (ลบ = เขียนกลับ) ⇒ ตัวจาง กดไม่ได้ */}
