@@ -18,7 +18,9 @@ const ตารางว่างแบบZORT: Record<string, { cols: string[];
   'order-page': { cols: ['ชื่อ', 'ส่วนลดตั้งต้น'], createLabel: 'เพิ่มหน้าสั่งซื้อ', ว่าง: ['เพิ่ม หน้าสั่งซื้อได้ที่นี่', 'เพื่อสร้างหน้าสั่งซื้อ (E-catalog) ให้กับตัวแทน/ลูกค้า'], purpose: 'หน้าสั่งซื้อ (E-catalog) ให้ตัวแทนหรือลูกค้า' },
 }
 
-const กว้างZORT: Record<string, number[]> = { 'customer-group': [283, 687], dealer: [223, 224, 224], 'order-page': [242, 690] }
+const กว้างZORT: Record<string, number[]> = { 'customer-group': [492, 506], dealer: [146, 418, 210], 'order-page': [242, 690] }
+/* 📏 1 ม.ค. c18 ภาพ ZORT ล่าสุด s2200/z38 z39 (VH900): ZORT กลับไปใช้ความกว้างแบบ 30 พ.ย. — กลุ่มลูกค้า # x273 · หัว x332 / x824 ⇒ # 94 · 492 · 506 · ท้าย 88
+   ตัวแทน # x266 · ติ๊ก x315–327 · หัว x449 / x595 / x1013 · ปุ่มคอลัมน์ x1223 ⇒ # 80 · ติ๊ก 22 · ว่าง 108 · 146 · 418 · 210 · ท้าย 196 (รวม 1180 เท่าเดิม) */
 
 export default function SoonPage({ params, searchParams }: { params: { key: string }; searchParams?: { why?: string } }) {
   const info = SOON[params.key]
@@ -36,11 +38,11 @@ export default function SoonPage({ params, searchParams }: { params: { key: stri
         /* ตำแหน่งคอลัมน์วัดจากภาพจอ ZORT (กว้าง 1440) */
         /* 📏 th ของ ZORT วัดตรงที่ 1440 (30 พ.ย. 2569): กลุ่มลูกค้า # 94·492·506·ท้าย 88 · ตัวแทน # 77·ว่าง 132·147·418·206·ท้าย 200 · หน้าสั่งซื้อ # 128·242·690(กลาง)·ท้าย 120 */
         cols={ว่าง.cols.map((label, i) => ({ label, กว้าง: (กว้างZORT[params.key] ?? [])[i], กลาง: params.key === 'order-page' && i === 1, เรียงได้: params.key === 'dealer' && i === 0 }))}
-        คอลัมน์ท้ายว่าง={({ 'customer-group': 88, dealer: 249, 'order-page': 120 } as Record<string, number>)[params.key]}
+        คอลัมน์ท้ายว่าง={({ 'customer-group': 88, dealer: 196, 'order-page': 120 } as Record<string, number>)[params.key]}
         /* 📏 28 ธ.ค. t1 ภาพ z2812c/z38 กลุ่มลูกค้า (VH900): # x288–294 · หัวคอลัมน์ x360 / x643 ⇒ # 122 · 283 · 687 · ท้าย 88 */
         /* 📏 28 ธ.ค. t1 ภาพ z2812c/z39 (VH900): # x275 · ติ๊ก x334–346 · หัวคอลัมน์ x499/722/946 · ปุ่มคอลัมน์ x1169 ⇒ # 99 · ติ๊ก 22 · ว่าง 139 · 223/224/224 · ท้าย 249 */
         ช่องติ๊กหลังเลข={params.key === 'dealer' ? 22 : undefined}
-        ช่องว่างหลังเลข={params.key === 'dealer' ? 139 : undefined}
+        ช่องว่างหลังเลข={params.key === 'dealer' ? 108 : undefined}
         ติ๊กก่อนช่องว่าง={params.key === 'dealer'}
         ปุ่มคอลัมน์={params.key === 'dealer'}
         ท้ายหน้าเว้นเพิ่ม={params.key === 'customer-group' || params.key === 'order-page' ? 14 : undefined}
@@ -48,7 +50,7 @@ export default function SoonPage({ params, searchParams }: { params: { key: stri
         /* ZORT /Contact/Agentlist: ปุ่มนำเข้า + ลิงก์ 'คอมมิชชั่น' ต่อท้ายบรรทัดสรุป (หน้าคอมมิชชั่นของเรามีแล้ว) */
         withImport={params.key === 'dealer' ? 'ปิด' : undefined}
         ลิงก์หัวจอ={params.key === 'dealer' ? [{ label: 'คอมมิชชั่น', href: '/core/commissions' }, { label: 'รูปแบบคอมมิชชั่น', href: '/core/commissions/templates' }] : undefined}
-        กว้างเลขลำดับ={({ 'customer-group': 122, dealer: 99, 'order-page': 128 } as Record<string, number>)[params.key]}
+        กว้างเลขลำดับ={({ 'customer-group': 94, dealer: 80, 'order-page': 128 } as Record<string, number>)[params.key]}
         createLabel={ว่าง.createLabel}
         ป๊อปอัปสร้าง={ป๊อปอัปZORT[params.key]}
         ป๊อปอัปนำเข้า={params.key === 'dealer' ? ป๊อปอัปZORT['dealer-import'] : undefined}
