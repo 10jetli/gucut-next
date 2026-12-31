@@ -14,6 +14,8 @@
 //    ⇒ ตรวจตอนกดกระดิ่งเท่านั้น แล้วจำผลไว้ใน sessionStorage ให้หน้าอื่นใช้ต่อ (ปิดแท็บก็หาย)
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { ที่มาข้อมูลเฉพาะหน้า } from './ที่มาข้อมูลเฉพาะหน้า'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { ป้ายจากทะเบียน } from '@/lib/nav-config'
 
@@ -388,12 +390,16 @@ export function StMark({ size = 15, color = '#1f6fd0', spacing }: { size?: numbe
 
 /** เนื้อหา 'ข้อมูลในหน้าจอมาจากไหน' — ใช้ทั้งปุ่ม ? (โหมดปกติ) และปุ่ม ⓘ ลอย (โหมด ZORT · CEO 07:56 ก) */
 export function ที่มาข้อมูล({ onGo }: { onGo?: () => void }) {
+  /* หน้าที่ดึงสดจาก ZORT ส่งข้อความของตัวเองผ่าน ที่มาข้อมูลเฉพาะหน้า (ตรวจ3 แถว 29) · หน้าอื่นใช้ข้อความกลางเดิม */
+  const เฉพาะหน้า = ที่มาข้อมูลเฉพาะหน้า[usePathname() ?? '']
   return (
     <>
           <p className="text-[12.5px] font-semibold text-gray-800 mb-2">ข้อมูลในหน้าจอมาจากไหน</p>
       <p className="text-[12.5px] text-gray-600 leading-relaxed">
+        {เฉพาะหน้า ?? (<>
         ตัวเลขทั้งหมดอ่านจาก <b>คลังของเราเอง</b> ไม่ได้ดึงสดจาก ZORT
         — คลังเราเก็บออเดอร์และภาพถ่ายสต็อกไว้เอง แล้วเทียบกับ ZORT ทุกวันเพื่อพิสูจน์ว่าตรงกัน
+        </>)}
       </p>
       <p className="text-[12.5px] text-gray-600 leading-relaxed mt-2">
         เมนูที่แสดง<b>จางและมีจุดเล็ก</b>คือหน้าที่ยังไม่ได้ทำเนื้อหา กดเข้าไปจะบอกว่าจะทำอะไร
