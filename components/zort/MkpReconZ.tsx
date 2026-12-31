@@ -10,7 +10,7 @@
         (เป็นการนับ ไม่ใช่ยอดเงิน) · หมายเลขธุรกรรม/จำนวนเงินโอน ท่อไม่มี ⇒ "—"
       · Shopee (wallet-txn) · TikTok (statement) — ยังไม่จับคู่กับคอลัมน์ ZORT ⇒ แถวว่างพร้อมเหตุ
    ⚠️ ปุ่ม Download/รออนุมัติ ของ ZORT = ส่งออก/อนุมัติฝั่ง ZORT ⇒ ของเราทำเป็นปุ่มปิด (ไม่มีอะไรให้ดาวน์โหลด) */
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import ZortCardTitle from './ZortCardTitle'
 import { ไอคอนไฟล์ } from './ExportButton'
 
@@ -23,7 +23,7 @@ const ร้าน = [
 
 const โซน = 'ค่ารายงานการเงินมาร์เก็ตเพลส — ข้อมูลต่าง/ยังไม่รู้ (CEO ใบ 1207-090048 · 7 ธ.ค.)'
 const TH = "font-normal font-['Kanit',sans-serif] text-[#3e3e3e] text-[14px] px-2" /* 18 ธ.ค. วัดหน้า ZORT ที่โหลดครบ: หัวตาราง Kanit 14/400 */
-const ปุ่มปิด = "inline-flex items-center gap-1 h-[28px] px-2 border border-[#adb5bd] rounded-[4px] text-[12px] font-['Kanit',sans-serif] text-[#3e3e3e] bg-white cursor-not-allowed"
+const ปุ่มปิด = "inline-flex items-center gap-1 h-[28px] px-2 border border-[#adb5bd] rounded-[4px] text-[12px] font-['Kanit',sans-serif] text-[#3e3e3e] bg-white "
 
 function เลขเรียง({ เลข }: { เลข: string[] }) {
   return (
@@ -82,21 +82,21 @@ export default function MkpReconZ() {
     : เลือก !== 'lazada' ? `${ร้านนี้.name}: ยังไม่ได้จับคู่ข้อมูลการเงินกับคอลัมน์ของ ZORT (ห้ามแต่งตัวเลข)`
     : 'ยังไม่มีรอบบัญชีของ Lazada ในกระจก (ย้อนสองสัปดาห์)'
   type รอบที่แสดง = ReturnType<typeof หารอบ>
-  const หัวการ์ด = (ชื่อการ์ด: string, รอบ: รอบที่แสดง, setช่วง: (v: string) => void, รอง?: string) => (
+  const หัวการ์ด = (ชื่อการ์ด: string, รอบ: รอบที่แสดง, setช่วง: (v: string) => void, รอง?: ReactNode) => (
     /* 18 ธ.ค. วัดหน้า ZORT ที่โหลดครบ: หัว→หัวตาราง การ์ดโอนเงิน 76 · การ์ดค่าส่ง 55 */
     /* 30 ธ.ค. c10 ภาพ z73-c1: หัวการ์ดโอนเงิน ZORT 845→939 = 94 ของเรา 96 ⇒ pb 22→20 */
     /* 29 ธ.ค. c10 ภาพ z2912/z73: การ์ดโอนเงิน หัวสูง 94 กล่องรอบบัญชีชิดล่างแนวบรรทัดรอง (y879–919) โลโก้อยู่แนวบรรทัดชื่อ · การ์ดค่าส่ง หัวสูง 80 (บน/ล่าง 20) */
     <div className={`flex flex-wrap gap-3 px-5 ${รอง !== undefined ? 'items-end pt-[17px] pb-[20px]' : 'items-center pt-[20px] pb-[20px]'}`}>
-      <div className={`mr-auto flex gap-2 ${รอง !== undefined ? 'items-start' : 'items-center'}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={ร้านนี้.logo} alt="" className={`w-[30px] h-[30px] rounded-full object-contain ${รอง !== undefined ? 'mt-[3px]' : ''}`} />
-        <div>
+      <div className="mr-auto">{/* 31 ธ.ค. ส้ม s2200 (ภาพ z73 + r2112): บรรทัดรอง ZORT เริ่มชิดซ้ายการ์ด x250 ใต้โลโก้ (ไม่เยื้องตามชื่อ) ⇒ โลโก้+ชื่ออยู่แถวเดียว บรรทัดรองแยกลงมา */}
+        <div className={`flex gap-2 ${รอง !== undefined ? 'items-start' : 'items-center'}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={ร้านนี้.logo} alt="" className={`w-[30px] h-[30px] rounded-full object-contain ${รอง !== undefined ? 'mt-[3px]' : ''}`} />
           <p className="text-[20px] font-medium text-[#3e3e3e] font-['Kanit',sans-serif] leading-[30px]">{ชื่อการ์ด}
             {/* 18 ธ.ค. ภาพคู่: คำเตือนกระจกย้ายมาท้ายหัวบรรทัดเดียวกัน (ยังเห็นบนจอ) — ไม่ดันการ์ดสูงกว่า ZORT */}
-            {ตัดหน้า && <span className="ml-2 align-middle text-[11.5px] font-normal font-['Boon',sans-serif] text-amber-700" title="กระจกการเงิน Lazada: ซิงก์ล่าสุดไม่ครบช่วง หรือยังไม่รู้ (mirrorTruncated) ⇒ รอบ/เลขออเดอร์อาจยังไม่ครบ">⚠️ กระจกอาจยังไม่ครบ ⓘ</span>}</p>
-          {รอง !== undefined && <p className="text-[15px] text-[#3e3e3e] mt-[2px]" data-zone={โซน}>{รอง}</p>}
-          {แถวเสีย > 0 && <p className="text-[11.5px] text-amber-700">⚠️ ข้ามรอบรูปแบบผิด {แถวเสีย.toLocaleString('th-TH')} รอบ</p>}
+            {ตัดหน้า && <span className="zort-note-inline ml-2 align-middle text-[11.5px] font-normal font-['Boon',sans-serif] text-amber-700" title="กระจกการเงิน Lazada: ซิงก์ล่าสุดไม่ครบช่วง หรือยังไม่รู้ (mirrorTruncated) ⇒ รอบ/เลขออเดอร์อาจยังไม่ครบ">⚠️ กระจกอาจยังไม่ครบ ⓘ</span>}</p>
         </div>
+        {รอง !== undefined && <p className="text-[15px] text-[#3e3e3e] mt-[2px]" data-zone={โซน}>{รอง}</p>}
+        {แถวเสีย > 0 && <p className="zort-note text-[11.5px] text-amber-700">⚠️ ข้ามรอบรูปแบบผิด {แถวเสีย.toLocaleString('th-TH')} รอบ</p>}
       </div>
       {/* 📏 29 ธ.ค. t3: ภาพ ZORT r2112/z73 กล่องรอบบัญชี x919–1134 ห่างช่องค้น 25 (เดิม 12) · ตัวอักษร 14 */}
       <select className="text-[14px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[216px] mr-[13px]" aria-label="รอบบัญชี" value={รอบ?.ชื่อ ?? ''} onChange={(e) => setช่วง(e.target.value)} disabled={!รอบทั้งหมด?.length || เลือก !== 'lazada'}>
@@ -109,9 +109,11 @@ export default function MkpReconZ() {
       </span>
     </div>
   )
+  /* 31 ธ.ค. ส้ม s2200 (ตัวปิดเฉพาะข้อมูล): ปุ่ม Download ของ ZORT สีปกติ ⇒ ของเราสีปกติ กดแล้วบอกตรง ๆ ว่ายังไม่มีไฟล์ (ไม่ยิงอะไร) */
+  const แจ้งดาวน์โหลด = () => window.alert('ยังดาวน์โหลดไฟล์ของรอบนี้จากระบบเราไม่ได้ — ZORT ดึงไฟล์จาก Lazada เอง ของเรายังไม่มีไฟล์นี้')
   const ท้าย = (
     <div className="px-5 pt-4 pb-[24px]">{/* 29 ธ.ค. c10 ภาพ z2912/z73: ปุ่ม 1 กว้าง 25 สูง 28 ขอบ #adb5bd พื้น #dee2e6 · ใต้ปุ่มถึงขอบการ์ด 24 */}
-      <span className="inline-grid place-items-center w-[25px] h-[28px] border border-[#adb5bd] rounded-[3px] bg-[#dee2e6] text-[12px] text-[#3e3e3e]" aria-hidden>1</span>
+      <nav aria-label="เลขหน้า" className="inline-flex"><span className="inline-grid place-items-center w-[25px] h-[28px] border border-[#adb5bd] rounded-[3px] bg-[#dee2e6] text-[12px] text-[#3e3e3e]" aria-current="page">1</span></nav>
     </div>
   )
   return (
@@ -125,12 +127,12 @@ export default function MkpReconZ() {
       </section>
 
       <section className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
-        {หัวการ์ด('รายงานการโอนเงิน', รอบโอน, setช่วงโอน, `จำนวน ${ผล === null || พลาด || เลือก !== 'lazada' ? '—' : แถวโอน.length.toLocaleString('th-TH')} รายการ, มูลค่าทั้งหมด ${รอบโอน && รอบโอน.ยอด !== null ? รอบโอน.ยอด.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'} บาท`)}
+        {หัวการ์ด('รายงานการโอนเงิน', รอบโอน, setช่วงโอน, <>จำนวน <span>{ผล === null || พลาด || เลือก !== 'lazada' ? '—' : แถวโอน.length.toLocaleString('th-TH')}</span> รายการ, มูลค่าทั้งหมด <span>{รอบโอน && รอบโอน.ยอด !== null ? รอบโอน.ยอด.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span> บาท</>)}
         <div className="overflow-x-auto min-h-[164px]">{/* 30 ธ.ค. c10 ภาพ z73-c1: ZORT ใต้หัวตารางถึงปุ่มเลขหน้า 136 ทั้งโอนเงิน (แถวสูง 57) และค่าส่ง (แถวสูง 35) ⇒ ตารางมีความสูงขั้นต่ำ · 44 หัว + 120 (ปุ่มห่างอีก 16 จาก pt-4) · ของเราเดิมปุ่มชิดแถว 60–70 */}
           <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
-            <thead className="bg-[#e8ecef]"><tr className="h-[44px]">
-              {/* 30 ธ.ค. c10 ภาพ z73-c1 (v1950): ZORT ตารางโอนเงินกว้างคอลัมน์ 354·296·76·104·134·216 (กลางหัวคอลัมน์ x407·732·918·1008·1127 ตรงกลางค่าในแถว · ข้อมูลรอบเดียวกับของเรา) · เดิม 289·243·152·217·…·120 จากภาพ z2912 */}<th className={`${TH} w-[354px]`}>รอบบัญชี</th><th className={`${TH} w-[296px]`}>หมายเลขธุรกรรม</th><th className={`${TH} w-[76px]`}>จำนวนรายการ</th>
-              <th className={`${TH} w-[104px]`}>รายการ</th><th className={TH}>จำนวนเงิน</th><th className="w-[216px]" />
+            <thead className="bg-[#e8ecef]"><tr className="h-[44px]">{/* 31 ธ.ค. ส้ม s2200 (ตัวปิดเฉพาะข้อมูล): ZORT ตารางปกติ คอลัมน์กว้างตามเนื้อหา (z73 กลางหัว โอนเงิน x314·534·787·975·1135 · ค่าส่ง x282·412·535·666·878·1082·1207) ⇒ เลิกตรึงความกว้างคอลัมน์ */}
+              {/* 30 ธ.ค. c10 ภาพ z73-c1 (v1950): ZORT ตารางโอนเงินกว้างคอลัมน์ 354·296·76·104·134·216 (กลางหัวคอลัมน์ x407·732·918·1008·1127 ตรงกลางค่าในแถว · ข้อมูลรอบเดียวกับของเรา) · เดิม 289·243·152·217·…·120 จากภาพ z2912 */}<th className={TH}>รอบบัญชี</th><th className={TH}>หมายเลขธุรกรรม</th><th className={TH}>จำนวนรายการ</th>
+              <th className={TH}>รายการ</th><th className={TH}>จำนวนเงิน</th><th />
             </tr></thead>
             <tbody>
               {แถวโอน.length ? แถวโอน.map((รอบ) => (
@@ -140,7 +142,7 @@ export default function MkpReconZ() {
                   <td className="py-2 px-2" data-zone={โซน}>{รอบ.จำนวน === null ? '—' : รอบ.จำนวน.toLocaleString('th-TH')}</td>
                   <td className="py-2 px-2" data-zone={โซน}><เลขเรียง เลข={รอบ.เลข} /></td>
                   <td className="py-2 px-2" data-zone={โซน}>{รอบ.ยอด !== null ? รอบ.ยอด.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}{รอบ.ยังไม่จ่าย && <span className="block text-[11.5px] text-amber-700" title="สถานะต้นทาง Lazada: Not Paid — ยอดยังไม่นิ่ง/ยังไม่โอน">ยังไม่จ่าย ⓘ</span>}</td>{/* CEO ใบ 1207-142223: ถ่ายคู่รอบ 05 Dec + 04 Dec ยอดตรง ZORT ⇒ แสดงได้ ไม่ติด ⓘ */}
-                  <td className="py-2 px-2"><span className={ปุ่มปิด} title="ZORT ดาวน์โหลดไฟล์ของรอบจาก Lazada — ของเรายังไม่มีไฟล์นี้"><ไอคอนไฟล์ />Download</span></td>
+                  <td className="py-2 px-2"><button type="button" className={ปุ่มปิด} title="ZORT ดาวน์โหลดไฟล์ของรอบจาก Lazada — ของเรายังไม่มีไฟล์นี้" onClick={แจ้งดาวน์โหลด}><ไอคอนไฟล์ />Download</button></td>
                 </tr>
               )) : (
                 <tr><td colSpan={6} className="py-6 text-center text-[12.5px] text-gray-500" data-zone={โซน}>{เหตุว่าง}</td></tr>
@@ -155,10 +157,10 @@ export default function MkpReconZ() {
         {หัวการ์ด('รายงานค่าส่ง', รอบค่าส่ง, setช่วงค่าส่ง)}
         <div className="overflow-x-auto min-h-[164px]">{/* 30 ธ.ค. c10 ภาพ z73-c1: ZORT ใต้หัวตารางถึงปุ่มเลขหน้า 136 ทั้งโอนเงิน (แถวสูง 57) และค่าส่ง (แถวสูง 35) ⇒ ตารางมีความสูงขั้นต่ำ · 44 หัว + 120 (ปุ่มห่างอีก 16 จาก pt-4) · ของเราเดิมปุ่มชิดแถว 60–70 */}
           <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
-            <thead className="bg-[#e8ecef]"><tr className="h-[44px]">
-              {/* 30 ธ.ค. c10 ภาพ z73-c1 (v1950): ZORT ตารางค่าส่งกว้างคอลัมน์ 240·204·68·74·220·148·76·150 (กลางหัว x350·572·708·779·926·1110·1222) · หัวแคบตัดสองบรรทัดในแถบสูง 44 เท่าเดิม · เดิม 208·175·156·138·…·100 */}<th className={`${TH} w-[240px]`}>รอบบัญชี</th><th className={`${TH} w-[204px]`}>หมายเลขธุรกรรม</th><th className={`${TH} w-[68px]`}>รายการ</th>
-              <th className={`${TH} w-[74px]`}>ค่าส่งเก็บจากลูกค้า</th><th className={`${TH} w-[220px]`}>ค่าส่งออกโดย Marketplace</th>
-              <th className={`${TH} w-[148px]`}>ค่าจัดส่งตามจริง</th><th className={TH}>ส่วนต่าง</th><th className="w-[150px]" />
+            <thead className="bg-[#e8ecef]"><tr className="h-[44px]">{/* 31 ธ.ค. ส้ม s2200 (ตัวปิดเฉพาะข้อมูล): ZORT ตารางปกติ คอลัมน์กว้างตามเนื้อหา (z73 กลางหัว โอนเงิน x314·534·787·975·1135 · ค่าส่ง x282·412·535·666·878·1082·1207) ⇒ เลิกตรึงความกว้างคอลัมน์ */}
+              {/* 30 ธ.ค. c10 ภาพ z73-c1 (v1950): ZORT ตารางค่าส่งกว้างคอลัมน์ 240·204·68·74·220·148·76·150 (กลางหัว x350·572·708·779·926·1110·1222) · หัวแคบตัดสองบรรทัดในแถบสูง 44 เท่าเดิม · เดิม 208·175·156·138·…·100 */}<th className={TH}>รอบบัญชี</th><th className={TH}>หมายเลขธุรกรรม</th><th className={TH}>รายการ</th>
+              <th className={TH}>ค่าส่งเก็บจากลูกค้า</th><th className={TH}>ค่าส่งออกโดย Marketplace</th>
+              <th className={TH}>ค่าจัดส่งตามจริง</th><th className={TH}>ส่วนต่าง</th><th />
             </tr></thead>
             <tbody>
               {แถวค่าส่ง.length ? แถวค่าส่ง.map((รอบ) => (
@@ -169,7 +171,7 @@ export default function MkpReconZ() {
                   {[0, 1, 2, 3].map((i) => (
                     <td key={i} className="py-2 px-2 text-gray-400" data-zone={โซน} title="ค่าส่งของ Lazada ยังไม่มีสูตรที่พิสูจน์แล้ว — ไม่แต่งตัวเลข">—</td>
                   ))}
-                  <td className="py-2 px-2"><span className={ปุ่มปิด} title="ZORT ดาวน์โหลดไฟล์ของรอบจาก Lazada — ของเรายังไม่มีไฟล์นี้"><ไอคอนไฟล์ />Download</span></td>
+                  <td className="py-2 px-2"><button type="button" className={ปุ่มปิด} title="ZORT ดาวน์โหลดไฟล์ของรอบจาก Lazada — ของเรายังไม่มีไฟล์นี้" onClick={แจ้งดาวน์โหลด}><ไอคอนไฟล์ />Download</button></td>
                 </tr>
               )) : (
                 <tr><td colSpan={8} className="py-6 text-center text-[12.5px] text-gray-500" data-zone={โซน}>{เหตุว่าง}</td></tr>
