@@ -579,7 +579,9 @@ export default function CoreBundlesPage() {
                           : <Qty n={r[k]} unit={r.unit} maybeNegative={k === 'available'} />}
                       </td>
                     ))}
-                    <td className={`${TD} ${เหมือนZORT ? 'text-center' : 'text-gray-400'}`}>-</td>
+                    <td className={`${TD} ${เหมือนZORT ? 'text-center' : 'text-gray-400'}`}
+                      /* 31 ธ.ค. c2 (ตรวจหน้าผ่าน แถว 32): ขีดนี้พิมพ์ตายตัว — ท่อยังไม่ส่งวันหมดอายุรายการมา ⇒ บอกใน title ว่าไม่ได้แปลว่าไม่มี */
+                      title="ระบบเรายังไม่ได้ดึงวันหมดอายุรายการจาก ZORT — ขีดนี้ไม่ได้แปลว่าชุดนี้ไม่มีวันหมดอายุ">-</td>
                     <td className={`${TD} ${เหมือนZORT ? 'text-center' : ''}`}>
                       {/* ⚠️ คอมเมนต์เดิมเขียนว่า "ZORT เป็นตัวหนังสือเขียว ไม่ใช่ป้ายกลม" — ผิด
                           วัด DOM 18 ต.ค. 2569: span.z-badge--success ขอบมน 24px พื้น rgb(206,255,241) ⇒ ในโหมดเหมือน ZORT ทำเป็นป้าย
