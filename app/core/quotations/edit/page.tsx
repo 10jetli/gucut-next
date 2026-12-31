@@ -102,7 +102,7 @@ function เนื้อ() {
             : <select disabled title="ท่อไม่ส่งช่องทางการขายของใบ" className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>—</option></select>}</แถว>
           <แถว กว้างป้าย={173} ป้าย="ประเภทภาษี">{ป้ายภาษี(d)
             ? <select disabled title="ดูอย่างเดียว — แก้ที่ ZORT" className={`${ช่อง} w-full max-w-[315px] appearance-auto disabled:opacity-100 disabled:text-[#3e3e3e]`}><option>{ป้ายภาษี(d)}</option></select>
-            : <select disabled title="ท่อไม่ส่งประเภทภาษีของใบ" className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>{typeof d?.vatAmount === 'number' ? (d.vatAmount > 0 ? 'มีภาษีมูลค่าเพิ่ม (ไม่รู้ว่ารวมหรือแยก)' : 'ไม่มีภาษี') : '—'}</option></select>}</แถว>
+            : <select disabled title="ท่อไม่ส่งประเภทภาษีของใบ" className={`${ช่อง} w-full max-w-[315px] appearance-auto`}><option>{typeof d?.vatAmount === 'number' ? (d.vatAmount > 0 ? 'มีภาษีมูลค่าเพิ่ม (ไม่รู้ว่ารวมหรือแยก)' : '—' /* audit-c6: ภาษี 0 แต่ไม่รู้ประเภท ⇒ ไม่เดาว่า ไม่มีภาษี */) : '—'}</option></select>}</แถว>
         </div>
         <div>
           <หัว รูป="👤">ลูกค้า</หัว>
@@ -144,7 +144,7 @@ function เนื้อ() {
                   <td className="px-1"><input disabled readOnly value={เงิน(l.pricePerUnit)} title={l.kind === 'bundle' ? 'ราคาต่อชุด = รวมชิ้นส่วน ÷ จำนวนชุด (ZORT ไม่ส่งราคาชุด · อาจต่าง 0.01)' : เหตุ} className={`${ช่อง} w-full text-right`} /></td>
                   <td className="px-1"><input disabled readOnly value={l.discountAmount == null ? '—' : l.discountAmount === 0 ? '' : เงิน(l.discountAmount)} title={l.discountAmount == null ? 'ท่อไม่ส่งส่วนลด — ไม่ใช่ 0' : l.discountAmount === 0 ? 'ไม่มีส่วนลด (0)' : เหตุ} /* ตรวจ 02:44 P2: 0 = '-' · null = '—' แบบหน้ารายละเอียด */ className={`${ช่อง} w-full text-right`} /></td>
                   <td className="px-1 text-right pr-[2px]">{เงิน(l.total)}</td>
-                  <td className="text-center pr-[14px] text-[#4165ed]" aria-hidden>✕</td>
+                  <td className="text-center pr-[14px] text-[#4165ed] cursor-not-allowed" title={เหตุ} aria-hidden>✕</td>{/* audit-c6: ✕ ไม่ได้ลบจริง — บอกเหตุ */}
                 </tr>
               ))}
               {d && บรรทัด.length === 0 && <tr><td colSpan={9} className="py-6 text-center text-[#868e96]">{Array.isArray(d.displayLines) || Array.isArray(d.lines) ? 'ใบนี้ไม่มีรายการสินค้า' : 'ท่อไม่ส่งรายการสินค้าของใบนี้ — ไม่ใช่ว่าไม่มีสินค้า'}</td></tr>}
@@ -166,7 +166,7 @@ function เนื้อ() {
               <input disabled readOnly value={เงิน(d?.shippingAmount)} title={เหตุ} className={`${ช่อง} w-[259px] text-right`} />
             </div>
             <div className="flex justify-end gap-[30px] h-[34px] items-center"><span>มูลค่ารวมก่อนภาษี</span><span className="w-[259px] text-right pr-0" title="คิดจาก มูลค่ารวมสุทธิ − ภาษี">{เงิน(ก่อนภาษี)}</span></div>
-            <div className="flex justify-end gap-[30px] h-[34px] items-center"><span>ภาษีมูลค่าเพิ่ม (7%)</span><span className="w-[259px] text-right pr-0">{เงิน(d?.vatAmount)}</span></div>
+            <div className="flex justify-end gap-[30px] h-[34px] items-center"><span>ภาษีมูลค่าเพิ่ม{typeof d?.vatpercent === 'number' ? ` (${d.vatpercent}%)` : ''}</span>{/* audit-c6: เดิมเขียน 7% ตายตัว */}<span className="w-[259px] text-right pr-0">{เงิน(d?.vatAmount)}</span></div>
             <div className="mt-[13px] ml-auto -mr-[15px] max-w-[577px] h-[56px] bg-[#e9ecef] flex items-center justify-end gap-[30px] pr-[15px]">{/* ภาพ ZORT 19 ธ.ค.: แถบ x813–1390 ค่าชิดขวา x1375 */}
               <span className="font-bold text-[18px]">มูลค่ารวมสุทธิ</span><span className="w-[260px] text-right text-[21px] font-semibold">{เงิน(d?.amount)}</span>
             </div>
