@@ -683,7 +683,7 @@ export default function LogisticsPage() {
                           : s.isCOD === false ? <span className="text-gray-400 text-[12.5px]">โอน/ชำระก่อน</span>
                           : <span className="text-gray-300">—</span>}
                       </td>
-                      <td className={`${TD} text-center`}>{s.status ? <Pill tone={toneOfStatus(s.status)}>{สถานะพัสดุ[s.status] ?? s.status}</Pill> : <span className="text-gray-300">—</span>}</td>
+                      <td className={`${TD} text-center`}>{s.status ? <Pill tone={s.status === 'Shipping' ? 'blue' : toneOfStatus(s.status)}>{สถานะพัสดุ[s.status] ?? s.status}</Pill> : <span className="text-gray-300">—</span>}</td>
                       <td className={`${TD} whitespace-nowrap text-center font-['Lato','Boon',sans-serif]`}>{/* 30 ธ.ค. c9 ตรวจ: เลข 8 หลักในจอ ZORT ไม่ตรงช่องไหนของท่อ · reference ที่เติมจากกระจก (SO-…) ไม่ใช่ค่าที่ ZORT แสดง ⇒ ใช้เฉพาะ referenceFrom === 'zort' ไม่งั้น "—" */}
                         {(s.referenceFrom === 'zort' && s.reference) || <span className="text-gray-300">—</span>}</td>
                       <td aria-hidden className={TD} />
@@ -820,7 +820,7 @@ export default function LogisticsPage() {
           {/* 30 ธ.ค. c7: ภาพ ZORT dep0720/z23 แถบเลขหน้าอยู่นอกการ์ด เลขหน้าชิดซ้าย ขวา 'จำนวน N รายการ | จำนวนต่อหน้า [20]' ป้ายชิดขวาสุด ⇒ PageNav ผังZORT (justify-between แบบ /Buy/list) ไม่ใช้ โครงZORT ที่ป้ายติดปุ่ม
               count = null ⇒ ส่ง null ให้ PageNav เขียนว่าไม่รู้จำนวน ไม่เดา */}
           {มีแถวพัสดุ && (
-            <div className="mt-[20px]">
+            <div className="mt-[22px]">{/* 31 ธ.ค. c13: ภาพ dep0720/z23 กรอบเลขหน้า y1351 (เดิมเรา 1349) */}
               <PageNav ผังZORT offset={(พัสดุ!.page - 1) * พัสดุ!.per} perPage={พัสดุ!.per} rowsOnPage={พัสดุ!.rows.length}
                 total={พัสดุ!.count}
                 disabled={พัสดุโหลด} onGo={(off) => { void loadพัสดุ(Math.floor(off / พัสดุ!.per) + 1, พัสดุ!.per, พัสดุ!.tracking) }}
@@ -829,7 +829,8 @@ export default function LogisticsPage() {
           )}
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) */}
-          <div className="mt-3 flex items-center gap-2">
+          {/* 31 ธ.ค. c13: ภาพ dep0720/z23 ปุ่ม Export ห่างกรอบเลขหน้า 25px (เดิมเรา 13px) ⇒ โหมด ZORT เว้น 24px */}
+          <div className={`${เหมือนZORT ? 'mt-[24px]' : 'mt-3'} flex items-center gap-2`}>
             {/* 📤 ท่านประธานอนุมัติ 18 ก.ย. 2569 ให้ส่งออกได้ทุกจอ **รวมจอนี้ที่มีชื่อผู้รับ**
                 ⇒ ไฟล์ต้องเขียนกำกับว่าเป็นข้อมูลลูกค้า และต้องไม่มีที่อยู่/เบอร์ (จอนี้ไม่มีอยู่แล้ว)
                 🔴 ขอบเขตต้องเป็นชุดเดียวกับที่จอกรองอยู่เป๊ะ — แท็บ `only` เป็นตัวกรองฝั่งท่อ
