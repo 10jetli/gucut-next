@@ -27,11 +27,16 @@ const ไอคอนหน้า = (d: ReactNode) => (
 const ไอคอนกราฟ = ไอคอนหน้า(<><path d="M0.8 2.5V13.2H15" /><path d="M2.7 7.8L5.2 5.8L7.7 7.3L11.7 4.3" /><path d="M10.3 3.6H12.4V5.7" /></>)
 const ไอคอนร้าน = ไอคอนหน้า(<><rect x={0.8} y={1.8} width={13.4} height={12.4} rx={1} /><path d="M0.8 6.5H14.2M7.9 1.8V6.5" /></>)
 const ไอคอนคลิปบอร์ด = ไอคอนหน้า(<><rect x={2.5} y={3.4} width={10} height={11} rx={0.8} /><rect x={5.5} y={1.5} width={4} height={2.4} rx={0.5} /><path d="M4.6 7.6H6M7.2 7.6H10.4M4.6 10.6H10.4" /></>)
-/* ปุ่ม อัพเดท: ZORT เป็นลูกศรวนสองเส้น 12×11 สีเข้ม (เดิมเราใช้อักษร ⟳) */
+/* ปุ่ม อัพเดท: ZORT เป็นลูกศรวนสองเส้น สีเข้ม (เดิมเราใช้อักษร ⟳)
+   31 ธ.ค. c12 v0958/z80: วงกว้าง 11 สูง 11 (x712-722 y340-350) หัวลูกศรทึบขวาบน/ซ้ายล่าง · กล่อง 11×12 ให้กึ่งกลางลงพิกเซลเต็ม · วาดเอง (เดิม 12×12 หัวเส้น) */
 const ไอคอนซิงค์ = (
-  <svg aria-hidden width={12} height={12} viewBox="0 0 12 12" fill="none" stroke="#3e3e3e" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M10.4 4.6A4.7 4.7 0 0 0 1.9 4" /><path d="M10.6 1.4V4.6H7.4" /><path d="M1.6 7.4A4.7 4.7 0 0 0 10.1 8" /><path d="M1.4 10.6V7.4H4.6" />
+  <svg aria-hidden width={11} height={12} viewBox="0 0 11 12" fill="none" stroke="#3e3e3e" strokeWidth={1.4}>
+    <path d="M.5 4.6A5.1 5.1 0 0 1 9.9 2.95M10.5 6.4A5.1 5.1 0 0 1 1.1 8.05" /><path d="M11 .6V4.6H7.4zM0 10.4V6.4h3.6z" fill="#3e3e3e" stroke="none" />
   </svg>
+)
+/* ลิงก์ แก้ไข หัว รายละเอียดการตั้งค่า: ZORT เป็นดินสอในกรอบ 16×14 (x1334-1349 y824-837) ตัวหนังสือ x1354-1380 · วาดเอง (เดิมอักษร ✎) */
+const ไอคอนดินสอ = (
+  <svg aria-hidden width={16} height={14} viewBox="0 0 16 14" fill="none" stroke="currentColor" strokeWidth={1.3} strokeLinejoin="round"><path d="M7 2.5H1.2v10.8H12V8" /><path d="M6 9.6l.8-2.9L13 .6l2.2 2.2L9 9z" /></svg>
 )
 
 function หัว({ รูป, ภาพ, children, ช่อง = 12 }: { รูป: string; ภาพ?: ReactNode; children: string; ช่อง?: number }) {
@@ -315,7 +320,7 @@ function เนื้อ() {
           <div key={t} className={`bg-white rounded-[6px] px-[20px] pt-[18px] ${t === 'นำเข้าข้อมูลรายการขายย้อนหลัง' ? 'pb-[43px]' : 'pb-[54px]'}`}>{/* ZORT การ์ดสูง 210 · 30 ธ.ค. c12 แถว 80: ป้ายแถวขึ้น 2 (ZORT y388/415 เรา 390/417) ⇒ หัว mb15 pb54 · การ์ดย้อนหลังมีบรรทัดวันที่ 26 ⇒ pb43 สูงเท่าเดิม */}
             <div className={`flex items-center justify-between ${t === 'นำเข้าข้อมูลรายการขายย้อนหลัง' ? 'mb-0' : 'mb-[15px]'}`}>
               <หัว รูป="⇄" ภาพ={ไอคอนกราฟ}>{t}</หัว>
-              <span title="ซิงค์ต้องสั่งที่ ZORT" className="relative top-[1px] mr-[4px] h-[28px] pl-[8px] pr-[7px] inline-flex items-center gap-[7px] border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">{ไอคอนซิงค์}อัพเดท</span>{/* ป้ายปุ่มตาม ZORT (ภาพ 9 ธ.ค.) · 30 ธ.ค. c12 id_z: กรอบ x702-773 y332-359 ตัวกว้าง 33 ⇒ ตัว 14 ขึ้น 1 · ไอคอน x712 ตัวหนังสือ x731 ⇒ ช่อง 7 ขอบใน 8/7 */}
+              <span title="ซิงค์ต้องสั่งที่ ZORT" className="relative top-[1px] mr-[4px] h-[28px] pl-[9px] pr-[7px] inline-flex items-center gap-[7px] border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e] cursor-not-allowed">{ไอคอนซิงค์}อัพเดท</span>{/* ป้ายปุ่มตาม ZORT (ภาพ 9 ธ.ค.) · 30 ธ.ค. c12 id_z: กรอบ x702-773 y332-359 ตัวกว้าง 33 ⇒ ตัว 14 ขึ้น 1 · ไอคอน x712 ตัวหนังสือ x731 ⇒ ช่อง 7 ขอบใน 8/7 */}
             </div>
             {/* 30 ธ.ค. c12 แถว 80: ZORT id_z มีบรรทัดวันที่ในวงเล็บใต้หัวการ์ดนี้ (x848 y602-612 แถวล่างเลื่อนลง 11) · เราไม่รู้วันที่ ⇒ (—) */}
             {t === 'นำเข้าข้อมูลรายการขายย้อนหลัง' && <p className="h-[26px] pt-[2px] text-[14px] leading-[18px] text-[#868e96]" title={เหตุ}>(—)</p>}
@@ -331,10 +336,10 @@ function เนื้อ() {
         <p className="font-['Kanit',sans-serif] text-[20px] leading-[22px] font-medium text-[#3e3e3e]">รายละเอียดการตั้งค่า</p>
         {ชื่อ === 'PEAK'
           /* 6 ธ.ค.: PEAK มีหน้าตั้งค่าแบบ ZORT /Integration/EditAccounting (ทุกช่องไม่เลือก — ZORT ไม่เปิด API) */
-          ? <Link href="/settings/connections/peak" className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] text-[#868e96] hover:underline">✎ แก้ไข</Link>
+          ? <Link href="/settings/connections/peak" className="mr-[13px] inline-flex items-center gap-[3px] font-['Kanit',sans-serif] text-[14px] text-[#868e96] hover:underline">{ไอคอนดินสอ}แก้ไข</Link>
           : (กลุ่ม === 'marketplace' || กลุ่ม === 'website')
-            ? <Link href={`/settings/connections/detail?group=${encodeURIComponent(กลุ่ม)}&name=${encodeURIComponent(ชื่อ)}&edit=1`} className="inline-flex items-center gap-1 font-['Kanit',sans-serif] text-[14px] text-[#868e96] hover:underline">✎ แก้ไข</Link>
-            : <span title="แก้การตั้งค่าต้องทำที่ ZORT" className="inline-flex items-center gap-1 text-[14px] text-[#868e96] cursor-not-allowed">✎ แก้ไข</span>}
+            ? <Link href={`/settings/connections/detail?group=${encodeURIComponent(กลุ่ม)}&name=${encodeURIComponent(ชื่อ)}&edit=1`} className="mr-[13px] inline-flex items-center gap-[3px] font-['Kanit',sans-serif] text-[14px] text-[#868e96] hover:underline">{ไอคอนดินสอ}แก้ไข</Link>
+            : <span title="แก้การตั้งค่าต้องทำที่ ZORT" className="mr-[13px] inline-flex items-center gap-[3px] text-[14px] text-[#868e96] cursor-not-allowed">{ไอคอนดินสอ}แก้ไข</span>}
       </div>
       <div className="mt-[33px] bg-white rounded-[6px] px-[20px] pt-[38px] pb-[26px] min-h-[556px]">{/* 30 ธ.ค. c12 id_z: วงกลมหัว ZORT y913 เรา 915 ⇒ pt38 */}
         {['รายการสินค้าอัตโนมัติ', 'รายการขายอัตโนมัติ'].map((t, i) => (
