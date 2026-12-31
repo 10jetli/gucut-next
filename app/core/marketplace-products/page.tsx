@@ -511,12 +511,14 @@ export default function MarketplaceProductsPage() {
                 <tr>
                   {/* 📏 โหมด ZORT: กว้างคอลัมน์ตาม DOM /Marketplace/List 1 ธ.ค. — # 51 · รหัส 122 · ชื่อ 194 · ลิงก์ 365 · วางจำหน่าย 399 · ช่องท้ายว่าง 49 */}
                   {/* 29 ธ.ค. ภาพ z44 (ZORT ตารางว่างรอเลือกร้าน): ตารางว่างกว้างคอลัมน์ต่างจากตอนมีแถว — # 99 · รหัส 227 · ชื่อ 227 · ลิงก์ 355 · วางจำหน่ายชิดซ้าย มี ⓘ เป็นไอคอนแยก */}
-                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center' : ''}`} style={{ width: ว่างZ ? 99 : เหมือนZORT ? 51 : 44 }}>#</th>
-                  <th className={TH} style={ว่างZ ? { width: 227 } : เหมือนZORT ? { width: 122 } : undefined}>รหัส</th>
-                  <th className={TH} style={ว่างZ ? { width: 227 } : เหมือนZORT ? { width: 194 } : undefined}>ชื่อสินค้า</th>
+                  {/* 1 ม.ค. c15: ZORT ตารางกว้างตามหัว — 99/227/227/355 วัดตอนตัวปิด c1 (หัวเป็น •••••) · ภาพ s2200 ตัวปิด c2c โชว์หัวจริง หมึกหัว ZORT # 253 · รหัส 290 · ชื่อ 411 · ลิงก์ 605 · วางจำหน่าย 1104 (ตาราง 230–1410 ช่องใน 8)
+                      ⇒ # 51 · รหัส 122 · ชื่อ 194 (= ค่าตอนมีแถว · ตรวจ4 OCR ยืนยัน z2812c+s2200) · ลิงก์ 499 · วางจำหน่ายได้ที่เหลือ 265 · ช่องท้าย 49 */}
+                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center' : ''}`} style={{ width: ว่างZ ? 51 : เหมือนZORT ? 51 : 44 }}>#</th>
+                  <th className={TH} style={ว่างZ ? { width: 122 } : เหมือนZORT ? { width: 122 } : undefined}>รหัส</th>
+                  <th className={TH} style={ว่างZ ? { width: 194 } : เหมือนZORT ? { width: 194 } : undefined}>ชื่อสินค้า</th>
                   {/* ผังภาพ 83: "ลิงก์ Marketplace" — เราไม่มี URL รายตัว (API ไม่ส่ง)
                       ใช้โลโก้บอกว่าลงที่ไหนแทน ซึ่งตอบคำถามเดียวกัน · คอลัมน์คงเหลือเป็นของเกินผัง เก็บไว้ */}
-                  <th className={TH} style={ว่างZ ? { width: 355 } : เหมือนZORT ? { width: 365 } : undefined}>ลิงก์ Marketplace</th>
+                  <th className={TH} style={ว่างZ ? { width: 499 } : เหมือนZORT ? { width: 365 } : undefined}>ลิงก์ Marketplace</th>
                   <th className={`${TH} ${เหมือนZORT && !ว่างZ ? '!text-center' : ''}`} title="ZORT มีสวิตช์เปิด/ปิดวางจำหน่าย — ของเราอ่านได้อย่างเดียว สั่งเปิดปิดต้องทำใน ZORT">{ว่างZ ? <>วางจำหน่ายสินค้า<span aria-label="ข้อมูลเพิ่ม" className="ml-[3px] after:content-['ⓘ']" /></> : 'วางจำหน่ายสินค้า ⓘ'}</th>
                   {/* 📐 โหมดเหมือน ZORT: ZORT ไม่มีคอลัมน์คงเหลือ ⇒ ไม่วาดคอลัมน์ · ยอดคงเหลือยังอยู่ใน title ของชื่อสินค้า และในไฟล์ Export */}
                   {!เหมือนZORT && <th className={THR}>คงเหลือ</th>}
