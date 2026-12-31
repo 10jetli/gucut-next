@@ -108,7 +108,7 @@ function Inner() {
         party={[['ลูกค้า', d.customer ?? '']]} rows={แถวพิมพ์} money
         totals={named ? [['ส่วนลด', fmtMoney2(d.discountAmount ?? null)], ['ค่าส่ง', fmtMoney2(d.shippingAmount ?? null)], ['ภาษีมูลค่าเพิ่ม', fmtMoney2(d.vatAmount ?? null)], ['มูลค่ารวมสุทธิ', fmtMoney2(d.amount ?? null)]] : [['มูลค่ารวมสุทธิ', '—']]} />
     )}
-    <div className={`p-4 md:p-6 print:hidden ${เหมือนZORT ? '' : 'max-w-[860px]'}`}>{/* 30 ธ.ค. ภาพ ZORT v2245/z98 (zmask-c1 VH1475): การ์ดจบ x1410 เท่าขอบขวา 24 เดิม · ภาพ dep0700 เก่าจบ 1394 (น่าจะติดแถบเลื่อน 15px) ⇒ เลิก pr-39 */}
+    <div className={`p-4 md:p-6 print:hidden ${เหมือนZORT ? 'md:pr-[39px]' : 'max-w-[860px]'}`}>{/* 31 ธ.ค. c10 s2340/z98 (zmask-c2e): ZORT การ์ดจบ x1394 อีกรอบ (ภาพมีแถบเลื่อน 15) ของเราจบ 1409 ⇒ คืน pr-39 แบบ purchases/detail */}{/* 30 ธ.ค. ภาพ ZORT v2245/z98 (zmask-c1 VH1475): การ์ดจบ x1410 เท่าขอบขวา 24 เดิม · ภาพ dep0700 เก่าจบ 1394 (น่าจะติดแถบเลื่อน 15px) ⇒ เลิก pr-39 */}
       {/* 📐 โหมดเหมือน ZORT (วัด /Quotation/Details 19 ต.ค. 2569 · ใบ QT-202506001): ลิงก์กลับ Kanit 14 · จอกว้างเต็ม */}
       <p className={เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px] mb-[1px]" : 'text-[12.5px] mb-2'}><Link href="/core/quotations" className="text-[#337ab7] hover:underline">‹ ใบเสนอราคา</Link></p>
       {/* ⚠️ ห้ามเอา number ขึ้นหัวเรื่องตอนท่อส่งผิดชั้น — มันคือจำนวนสินค้า ไม่ใช่เลขที่ใบ */}
@@ -145,8 +145,8 @@ function Inner() {
             ['พิมพ์เอกสาร', !d ? 'ยังอ่านใบไม่สำเร็จ — พิมพ์ไม่ได้' : wrongLevel ? 'ข้อมูลใบจากท่อผิดชั้น — พิมพ์ไม่ได้จนกว่าจะอ่านใหม่' : บรรทัดพิมพ์ === null ? 'ท่อไม่ส่งบรรทัดสินค้ามา — พิมพ์ไม่ได้ (ไม่รู้ ≠ ไม่มีสินค้า)' : null, () => window.print()],
             ['พิมพ์เอกสาร + จัดเก็บ', 'ยังทำไม่ได้ — จัดเก็บไฟล์ไว้ในระบบไฟล์ของ ZORT = เขียนกลับ', undefined],
           ] as const).map(([label, disabled, onClick]) => ({ label, disabled: disabled ?? undefined, onClick }))} />
-          <span aria-disabled="true" title="ยังทำไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) กระจกไม่ได้เก็บ"
-            className={DETAIL_BTN_OFF}>ดูกิจกรรมของรายการ</span>
+          {/* 31 ธ.ค. c10 s2340/z98: ปุ่ม ZORT สีปกติ ⇒ สีปกติ กดแล้วบอกเหตุ ไม่ยิง POST (ไม่แก้ DETAIL_BTN_OFF ที่ใช้ร่วม) */}<button type="button" title="ยังดูกิจกรรมจากระบบเราไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) ระบบเราไม่ได้เก็บ" onClick={() => window.alert('ยังดูกิจกรรมจากระบบเราไม่ได้ — ประวัติการแก้ใบเก็บอยู่ที่ ZORT (/User/activitylog) ระบบเราไม่ได้เก็บ')}
+            className={เหมือนZORT ? "inline-block font-['Kanit',sans-serif] text-[14px] leading-[21px] text-[#3e3e3e] bg-white border border-[#adb5bd] rounded px-3 py-2" : DETAIL_BTN_OFF}>ดูกิจกรรมของรายการ</button>
           {!เหมือนZORT && <span aria-disabled="true" title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ"
             className="text-[12.5px] text-gray-300 cursor-not-allowed">📎 แนบไฟล์</span>}
         </div>
