@@ -50,6 +50,8 @@ function thaiDay(iso: string) {
 
 
 
+const เตือนรหัสรวม = 'รหัสรวมรุ่นเก่า (STAFF_PASSWORD) ยังเปิดอยู่ — ใครรู้รหัสนี้ก็เข้าได้และแยกไม่ออกว่าเป็นใคร · ตั้งรหัสรายคนครบแล้วควรถอดออก'
+
 export default async function SettingsUsersPage({ searchParams }: { searchParams?: { q?: string | string[]; qname?: string | string[] } }) {
   /* ช่องค้นหลัก (q) กับช่อง "ชื่อ" ในแผงค้นหาขั้นสูง (qname) — ค่าที่ส่งซ้ำมาเป็นอาเรย์ได้ ⇒ หยิบตัวแรกที่ไม่ว่าง ห้ามเรียก .toLowerCase() บนอาเรย์ */
   const ค่าแรก = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ''
@@ -78,13 +80,16 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
         title="ผู้ใช้งาน"
         /* 🔴 ตัวนับต้องบอกด้วยว่า **นับจากกี่แหล่ง และครบไหม**
            อ่านแหล่งเว็บไม่ได้ ⇒ เลขนี้ไม่ใช่จำนวนผู้ใช้ทั้งหมด ⇒ ห้ามปล่อยให้อ่านเหมือนครบ */
-        summary={<>จำนวน {rows.length} รายการ{' | '}
+        summary={<>จำนวน {rows.length} รายการ
           {webErr
-            ? <span className="text-red-700">⚠️ <b>ยังไม่ครบ</b> — อ่านผู้ใช้ที่เพิ่มจากหน้าเว็บไม่ได้รอบนี้</span>
-            /* 📐 โหมดเหมือน ZORT: หัวจอ ZORT มีแค่ "จำนวน N รายการ" ⇒ ที่มาย้ายเข้า ⓘ (อ่านไม่ครบยังขึ้นแดงเสมอ) */
+            ? <>{' | '}<span className="text-red-700">⚠️ <b>ยังไม่ครบ</b> — อ่านผู้ใช้ที่เพิ่มจากหน้าเว็บไม่ได้รอบนี้</span></>
+            /* 📐 โหมดเหมือน ZORT: หัวจอ ZORT มีแค่ "จำนวน N รายการ" ⇒ ที่มาย้ายเข้า ⓘ (อ่านไม่ครบยังขึ้นแดงเสมอ)
+               31 ธ.ค. c14 (คุณ1/ส้ม k0955 บรรทัดรอง): เดิมคำ "บัญชีหลังร้านของเรา…" ยังโชว์บนบรรทัด ⇒ ย้ายเข้า title ของ ⓘ ที่เห็นเสมอ (ไม่ใช้ zort-note-inline ซึ่งซ่อนไว้)
+               คำเตือน STAFF_PASSWORD (เดิมกล่องเหลืองใต้ตาราง) ⇒ ⚠️ เห็นเสมอข้าง ⓘ คำเตือนเต็มอยู่ใน title · ไม่แสดงค่ารหัสใด ๆ */
             : เหมือนZORT
-              ? <span data-zone="ส่วนเสริมหัวจอ: บัญชีหลังร้านของเรา (ยังโชว์ — CEO อนุมัติโซน 00:33)" data-zone-ink="1"><span className="text-gray-500">บัญชีหลังร้านของเรา (ไม่ใช่รายชื่อผู้ใช้ใน ZORT)</span>{' '}<span className="zort-note-inline text-gray-400 cursor-help" title="รวมทั้งผู้ใช้จาก Netlify env และผู้ใช้ที่เพิ่มจากหน้าเว็บ">ⓘ</span></span>
-              : <span className="text-gray-400">รวมทั้งผู้ใช้จาก Netlify env และผู้ใช้ที่เพิ่มจากหน้าเว็บ</span>}</>}
+              ? <span data-zone="ส่วนเสริมหัวจอ: ⓘ ที่มาผู้ใช้ + ⚠️ รหัสรวมรุ่นเก่า" data-zone-ink="1">{' '}<span className="text-gray-400 cursor-help" title="บัญชีหลังร้านของเรา (ไม่ใช่รายชื่อผู้ใช้ใน ZORT) · รวมทั้งผู้ใช้จาก Netlify env และผู้ใช้ที่เพิ่มจากหน้าเว็บ" aria-label="บัญชีหลังร้านของเรา (ไม่ใช่รายชื่อผู้ใช้ใน ZORT)">ⓘ</span>
+                  {legacyStaff.set && <span className="ml-1 text-amber-700 cursor-help" role="img" title={เตือนรหัสรวม} aria-label={เตือนรหัสรวม}>⚠️</span>}</span>
+              : <>{' | '}<span className="text-gray-400">รวมทั้งผู้ใช้จาก Netlify env และผู้ใช้ที่เพิ่มจากหน้าเว็บ</span></>}</>}
         actions={
           /* ผัง ZORT: ปุ่มน้ำเงิน "เพิ่มผู้ใช้งาน" — ของเราพาไปหน้าที่บอกวิธีเพิ่มจริง (Netlify env)
              ไม่ทำฟอร์มบนเว็บ เพราะฟอร์มที่ตั้งรหัสได้ต้องส่งรหัสผ่านหน้าเว็บ
@@ -255,7 +260,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
       </div>
       )}
 
-      {legacyStaff.set && (
+      {legacyStaff.set && !เหมือนZORT && (/* โหมดเหมือน ZORT: คำเตือนนี้อยู่ที่ ⚠️ ข้างจำนวนบนหัวจอ (31 ธ.ค. c14) */
         <p className="text-[11.5px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2.5 py-1.5 mt-3 leading-relaxed">
           ⚠️ <b>รหัสรวมรุ่นเก่า (STAFF_PASSWORD) ยังเปิดอยู่</b> — ใครรู้รหัสนี้ก็เข้าได้
           และแยกไม่ออกว่าเป็นใคร · ตั้งรหัสรายคนครบแล้วควรถอดออก
