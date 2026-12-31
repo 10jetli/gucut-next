@@ -182,11 +182,11 @@ export default function AddTransfer() {
             <input readOnly value={วันนี้} title="วันที่ของใบ (ตั้งต้น = วันนี้) · กดปฏิทินเพื่อเลือกวัน · กด ✖ เพื่อล้าง" className={`${ช่อง} w-[236px] !h-[34px] !rounded-r-none !bg-[#eeeeee] !border-[#cccccc] cursor-default`} />
             {/* 31 ธ.ค. ตรวจ2/คุณ1: ✖ กับปฏิทินเดิมเป็นรูปเฉย ๆ ⇒ ใช้ได้จริง (ล้างค่า / เปิดตัวเลือกวันที่ของเบราว์เซอร์) · ขนาด/สีเดิม ภาพไม่เปลี่ยน */}
             <button type="button" aria-label="ล้างวันที่" title="ล้างวันที่" onClick={() => setวันนี้('')}
-              className="w-[39px] h-[34px] border border-l-0 border-[#cccccc] flex items-center justify-center text-[#868e96]"><span aria-hidden>✖</span></button>
+              className="w-[39px] h-[34px] border border-l-0 border-[#cccccc] bg-[#eeeeee] flex items-center justify-center text-[17px] text-[#555555]"><span aria-hidden>✖</span></button>{/* 1 ม.ค. วัด3 s0100: ปุ่ม ZORT พื้นเทา ไอคอนเข้ม #555 ปฏิทินทึบ (เดิมอ่อน #868e96 + ▦) */}
             <button type="button" aria-label="เลือกวันที่" title="เลือกวันที่"
               onClick={() => { const el = ช่องวัน.current; if (!el) return; try { el.showPicker() } catch { el.focus(); el.click() } }}
-              className="relative w-[39px] h-[34px] border border-l-0 border-[#cccccc] rounded-r-[4px] flex items-center justify-center text-[#868e96]">
-              <span aria-hidden>▦</span>
+              className="relative w-[39px] h-[34px] border border-l-0 border-[#cccccc] rounded-r-[4px] bg-[#eeeeee] flex items-center justify-center text-[#555555]">
+              <svg aria-hidden width="13" height="14" viewBox="0 0 13 14" fill="currentColor"><rect x="2.5" y="0" width="2" height="3" rx=".5" /><rect x="8.5" y="0" width="2" height="3" rx=".5" /><path d="M0 3.5a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1V5H0z" /><path fillRule="evenodd" d="M0 5.8h13V13a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zM1.5 7v1.6h2V7zm3 0v1.6h2V7zm3 0v1.6h2V7zm3 0v1.6h1.5V7zM1.5 9.6v1.6h2V9.6zm3 0v1.6h2V9.6zm3 0v1.6h2V9.6zm3 0v1.6h1.5V9.6z" /></svg>
               <input ref={ช่องวัน} type="date" tabIndex={-1} aria-hidden onChange={(e) => { if (e.target.value) setวันนี้(วันที่ZORT(e.target.value)) }}
                 className="absolute inset-0 w-full h-full opacity-0 pointer-events-none" />
             </button>
