@@ -43,7 +43,10 @@ function HeadIcon({ open }: { open: boolean }) {
   )
 }
 
-function PackTable({ rows, empty }: { rows: { sku?: string; name?: string; qty: number; unit?: string | null }[]; empty: string }) {
+/** คงเหลือต้องแพ็ค · null = ท่อไม่ส่งจำนวนสั่ง (ห้ามตีเป็น 0 — แถวจะหายเหมือนแพ็คครบแล้ว) */
+const คงเหลือของ = (q: unknown, แพ็คแล้ว: number): number | null => (typeof q === 'number' && Number.isFinite(q) ? q - แพ็คแล้ว : null)
+
+function PackTable({ rows, empty }: { rows: { sku?: string; name?: string; qty: number | null; unit?: string | null }[]; empty: string }) {
   return (
     <table className="w-full table-fixed bg-white">
       <colgroup><col className="w-[30px]" /><col className="w-[135px]" /><col className="w-[45px]" /><col className="w-[135px]" /><col className="w-[90px]" /></colgroup>
@@ -58,7 +61,7 @@ function PackTable({ rows, empty }: { rows: { sku?: string; name?: string; qty: 
           : rows.map((r, i) => (
             <tr key={`${r.sku}-${i}`}>
               <td className={TD} /><td className={TD}>{r.sku || '—'}</td><td className={TD} /><td className={TD}>{r.name || '—'}</td>
-              <td className={TD} title={r.unit ? undefined : 'หน่วยนับ (เช่น PCS) ท่อไม่ส่งมาสำหรับบรรทัดนี้ — แสดงเฉพาะจำนวน'}>{fmtNum(r.qty)}{r.unit ? ` ${r.unit}` : ''}</td>
+              <td className={TD} title={r.qty === null ? 'จำนวนสั่งของบรรทัดนี้ท่อไม่ส่งมา — แพ็คด้วยสแกนไม่ได้' : r.unit ? undefined : 'หน่วยนับ (เช่น PCS) ท่อไม่ส่งมาสำหรับบรรทัดนี้ — แสดงเฉพาะจำนวน'}>{r.qty === null ? '—' : fmtNum(r.qty)}{r.unit ? ` ${r.unit}` : ''}</td>
             </tr>
           ))}
       </tbody>
@@ -139,15 +142,17 @@ function PackDetails() {
   }, [idParam, noParam])
   useEffect(() => { load() }, [load])
 
-  const left = useMemo(() => items.map((it, i) => ({ sku: it.sku, name: it.name, unit: หน่วย[i] ?? null, qty: (Number(it.qty) || 0) - (packed[i] || 0) })).filter((r) => r.qty > 0), [items, packed, หน่วย])
+  /** คงเหลือต้องแพ็ค · null = ท่อไม่ส่งจำนวนสั่ง (ยังโชว์แถวไว้ด้วย "—" ห้ามหายไปเหมือนแพ็คครบแล้ว) */
+  const left = useMemo(() => items.map((it, i) => ({ sku: it.sku, name: it.name, unit: หน่วย[i] ?? null, qty: คงเหลือของ(it.qty, packed[i] || 0) })).filter((r) => r.qty === null || r.qty > 0), [items, packed, หน่วย])
   const done = useMemo(() => items.map((it, i) => ({ sku: it.sku, name: it.name, unit: หน่วย[i] ?? null, qty: packed[i] || 0 })).filter((r) => r.qty > 0), [items, packed, หน่วย])
 
   const scan = () => {
     const c = code.trim()
     if (!c) return
-    const i = items.findIndex((it, k) => (it.sku ?? '').trim() === c && (Number(it.qty) || 0) - (packed[k] || 0) > 0)
+    const i = items.findIndex((it, k) => (it.sku ?? '').trim() === c && (คงเหลือของ(it.qty, packed[k] || 0) ?? 0) > 0)
+    if (i < 0 && items.some((it, k) => (it.sku ?? '').trim() === c && คงเหลือของ(it.qty, packed[k] || 0) === null)) { setScanMsg(`รหัส ${c} ท่อไม่ส่งจำนวนสั่งมา — แพ็คด้วยสแกนไม่ได้`); return }
     if (i < 0) { setScanMsg(items.some((it) => (it.sku ?? '').trim() === c) ? `รหัส ${c} แพ็คครบแล้ว` : `ใบนี้ไม่มีรหัส ${c}`); return }
-    const remain = (Number(items[i].qty) || 0) - (packed[i] || 0)
+    const remain = คงเหลือของ(items[i].qty, packed[i] || 0) ?? 0
     setPacked((p) => ({ ...p, [i]: (p[i] || 0) + Math.min(Math.max(qty, 0), remain) }))
     setCode(''); setQty(1); setScanMsg('')
   }

@@ -27,11 +27,12 @@ export interface CategoryCoverage {
 }
 
 export function categoryCoverage(input: {
-  sumSkus: number
+  /** null = บางแถวท่อไม่ส่งจำนวนรหัส ⇒ ผลบวกไม่รู้ (ตรวจไม่ได้) */
+  sumSkus: number | null
   zortTotal?: number | null
   noSkuInZort?: number | null
 }): CategoryCoverage {
-  const sum = Number(input.sumSkus)
+  const sum = typeof input.sumSkus === 'number' ? input.sumSkus : NaN
   const zortTotal = typeof input.zortTotal === 'number' && Number.isFinite(input.zortTotal) ? input.zortTotal : null
   /* ⚠️ ZORT ต้องบอกทั้งสองตัว — รู้ยอดรวมแต่ไม่รู้จำนวนที่ไม่มีรหัส ยังเทียบไม่ได้
      (เติม 0 แทนก็เท่ากับเดาว่าไม่มีสินค้าไร้รหัสเลย ซึ่งของจริงมี 226 ตัว) */

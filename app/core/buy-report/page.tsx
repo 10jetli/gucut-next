@@ -352,8 +352,11 @@ export default function BuyReportPage() {
     const head = ['เลขที่ใบซื้อ', 'วันที่', 'ผู้ขาย', 'สถานะ', 'ยอดซื้อ (บาท)']
     const ยกเลิก = (r: (typeof listed)[number]) => String(r.status ?? '') === 'Voided'
     const body = listed.map((r) => [r.number, r.po_date ?? '', r.vendor ?? '', ยกเลิก(r) ? 'ยกเลิก' : String(r.status ?? ''), r.amount == null ? '' : String(r.amount)])
-    const รวมไฟล์ = listed.reduce((t, r) => t + (หักยกเลิกได้ && ยกเลิก(r) ? 0 : Number(r.amount) || 0), 0)
-    const csv = [head, ...body, [หักยกเลิกได้ ? 'รวม (ไม่นับใบยกเลิก แบบหัวการ์ด)' : 'รวม (รวมใบยกเลิก — แถวถูกตัด หักไม่ได้)', '', '', '', String(รวมไฟล์)]]
+    /* แถวที่นับรวมแต่ท่อไม่ส่งยอด ⇒ ยอดรวมไม่รู้ (เว้นว่าง + บอกในป้าย) ห้ามนับเป็น 0 เงียบ ๆ */
+    const แถวที่นับ = listed.filter((r) => !(หักยกเลิกได้ && ยกเลิก(r)))
+    const ยอดไม่ครบ = แถวที่นับ.some((r) => !(typeof r.amount === 'number' && Number.isFinite(r.amount)))
+    const รวมไฟล์ = ยอดไม่ครบ ? null : แถวที่นับ.reduce((t, r) => t + (r.amount as number), 0)
+    const csv = [head, ...body, [หักยกเลิกได้ ? 'รวม (ไม่นับใบยกเลิก แบบหัวการ์ด)' : 'รวม (รวมใบยกเลิก — แถวถูกตัด หักไม่ได้)', '', '', รวมไฟล์ === null ? 'ไม่รู้ยอดรวม — บางใบท่อไม่ส่งยอด' : '', รวมไฟล์ === null ? '' : String(รวมไฟล์)]]
       .map((r) => r.map(ช่องCSV).join(',')).join('\n')
     const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' }))
     const a = document.createElement('a')

@@ -375,7 +375,8 @@ export default function ProductDetailPage() {
       if (ยกเลิก) return
       if (j?.applied?.sku !== sku || j?.applied?.store !== 'z1') { setเดือนนี้z1(null); return }
       const it = (Array.isArray(j.items) ? j.items : []).find((x: { month?: string }) => String(x.month) === today.slice(0, 7))
-      setเดือนนี้z1(it ? Number(it.amount) || 0 : 0)
+      /* ไม่มีรายการเดือนนี้ = ขาย 0 จริง · มีรายการแต่ท่อไม่ส่ง amount = ไม่รู้ (null → '-') */
+      setเดือนนี้z1(it ? (typeof it.amount === 'number' && Number.isFinite(it.amount) ? it.amount : null) : 0)
     }).catch(() => { if (!ยกเลิก) setเดือนนี้z1(null) })
     return () => { ยกเลิก = true }
   }, [sku])

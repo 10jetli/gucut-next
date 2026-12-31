@@ -205,7 +205,9 @@ export default function CoreCategoriesPage() {
   /** ⓘ บนแถวหัวจอ (CEO 02:37): สรุปรวม + หมายเหตุของเรา — กดแล้วกางที่เดิม · ⚠️ คำเตือนไม่ครบยังโชว์เองเสมอ */
   const [ดูสรุป, setดูสรุป] = useState(false)
   /* คำเตือนนับจากทั้งชุดก่อนกรองคำค้น (ผู้ตรวจ 09:08 — totalSkus บวกจากแถวที่กรองแล้ว พิมพ์ค้นจะกลายเป็น 'ไม่ครบ' ปลอม) */
-  const skuทั้งชุด = (Array.isArray(d?.rows) ? d!.rows! : []).reduce((a, r) => a + (Number(r.skus) || 0), 0)
+  /* แถวไหนท่อไม่ส่ง skus ⇒ ผลบวกไม่รู้ (null → ตาข่ายขึ้น "ตรวจไม่ได้") ห้ามนับเป็น 0 แล้วขึ้นไม่ครบ/ครบผิด ๆ */
+  const แถวนับรหัส = Array.isArray(d?.rows) ? d!.rows! : []
+  const skuทั้งชุด = แถวนับรหัส.every((r) => typeof r.skus === 'number' && Number.isFinite(r.skus)) ? แถวนับรหัส.reduce((a, r) => a + r.skus, 0) : null
   const ครอบไม่ครบ = categoryCoverage({ sumSkus: skuทั้งชุด, zortTotal: zort?.zortTotal, noSkuInZort: zort?.noSkuInZort }).state === 'gap'
   /* คำเตือนในกล่องสรุปต้องโชว์เองทุกแบบ (ผู้ตรวจ 07:06 P2): ไม่ครบ · ตรวจไม่ได้ · มีแถวไม่ได้มาจาก ZORT · ท่อไม่บอกจำนวนหมวด */
   const covState = categoryCoverage({ sumSkus: skuทั้งชุด, zortTotal: zort?.zortTotal, noSkuInZort: zort?.noSkuInZort }).state
