@@ -111,7 +111,7 @@ export default function MkpReconZ() {
     <>
       <section className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a] px-5 h-[80px] flex items-center">
         <p className="mr-auto text-[20px] font-medium leading-[22px] text-[#3e3e3e] font-['Kanit',sans-serif]">รอบบัญชี</p>
-        <select value={เลือก} onChange={(e) => setเลือก(e.target.value as typeof เลือก)} aria-label="ร้านมาร์เก็ตเพลส"
+        <select value={เลือก} onChange={(e) => setเลือก(e.target.value as typeof เลือก)} aria-label="ร้านมาร์เก็ตเพลส" title="รายชื่อตามจอ ZORT 7 ธ.ค. 2569 — ยังไม่ดึงสด" /* 31 ธ.ค. คุณ1-ZORT (audit-c5 ข้อ 2): รายชื่อร้านตายตัว (ภาพ MKPReport 7 ธ.ค.) ⇒ บอกที่มา */
           className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[134px] mr-5">
           {ร้าน.map((r) => <option key={r.key} value={r.key}>{r.name}</option>)}
         </select>

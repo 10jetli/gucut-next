@@ -221,6 +221,8 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
             <svg viewBox={`0 0 ${W} ${H}`} className={`w-full h-auto mt-[14px] font-['Lato','Boon',sans-serif]`} role="img" aria-label={`กราฟ${หัว}รายเดือน`}>
               {(หน้าป้าย[Math.min(หน้า, หน้าป้าย.length - 1)] || []).map((s, i, a) => ( /* coerce-ok: ไม่มีเส้น = ไม่มีป้าย (ว่างจริง ไม่ใช่ไม่รู้) */
                 <g key={s.n} transform={`translate(${L + 3 + a.slice(0, i).reduce((w, q) => w + กว้างป้าย(ตัดชื่อ(q.n)), 0)},38)`}>{/* 6 ธ.ค. ภาพ ZORT: ป้ายเส้นห่างกัน ~72 · เริ่ม x70 · 7 ธ.ค. วัดพิกเซล: แถว y376 · เริ่ม x300 */}
+                  {/* 31 ธ.ค. คุณ1-ZORT (audit-c5 ข้อ 1): รายชื่อช่องทางตายตัว ⇒ บอกที่มาใน title · ไม่เปลี่ยนหน้าตา */}
+                  {ลำดับตาย && เส้นครบ.length ? <title>รายชื่อตามจอ ZORT 6 ธ.ค. 2569 — ยังไม่ดึงสด</title> : null}
                   <line x1={0} x2={25.5} y1={0} y2={0} stroke={s.สี} strokeWidth={2} /><circle cx={12.8} cy={0} r={3} fill={s.สี} />
                   <text x={31} y={4} className="fill-[#212529] text-[12.8px]" style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" }}>{ตัดชื่อ(s.n)}<title>{s.n}</title></text>
                 </g>
