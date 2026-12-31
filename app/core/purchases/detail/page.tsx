@@ -301,13 +301,13 @@ const baht = (n?: number) =>
 
 /** รวมรายบรรทัด = จำนวน × ราคา − ส่วนลด (คุณ1 ตัดสิน 31 ธ.ค. 2569) · ใช้ทั้งตารางและใบพิมพ์
  *  หักเฉพาะ discountAmount ที่เป็นตัวเลข · จับคู่บรรทัดด้วย sku ที่ไม่ซ้ำ (กฎเดียวกับคอลัมน์ส่วนลด)
- *  ส่วนลดเป็น % หรือไม่รู้ ⇒ ค่า null (จอขึ้น — พร้อมเหตุ) ไม่คิดแทน ZORT */
+ *  discountAmount = ยอดลดรวมทั้งบรรทัดเป็นบาท (ZORT V4 PurchaseOrderProduct · c9 ยืนยัน 31 ธ.ค.) ⇒ ส่วนลดตั้งเป็น % ก็หักได้
+ *  ไม่มี lineDiscounts / จับคู่ไม่ได้ / discountAmount เป็น null ⇒ ค่า null (จอขึ้น — พร้อมเหตุ) ไม่เดา */
 function รวมบรรทัด(l: Line, lds: Resp['lineDiscounts']): { ค่า: number | null; เหตุ: string } {
   if (typeof l.qty !== 'number' || typeof l.price !== 'number') return { ค่า: null, เหตุ: 'ท่อไม่ส่งจำนวนหรือราคาของบรรทัดนี้ — รวมไม่ได้' }
   const คู่ = l.sku && Array.isArray(lds) ? lds.filter((x) => x.sku === l.sku) : []
   const ส = คู่.length === 1 ? คู่[0] : null
   if (!ส) return { ค่า: null, เหตุ: 'ยังไม่รู้ส่วนลดของบรรทัดนี้ (ท่อไม่ส่ง หรือจับคู่บรรทัดกับ ZORT ไม่ได้) — ยังรวมไม่ได้' }
-  if (ส.discount && ส.discount.includes('%')) return { ค่า: null, เหตุ: 'ส่วนลดบรรทัดนี้เป็น % — จอนี้ไม่คิดแทน ZORT' }
   if (typeof ส.discountAmount !== 'number' || !Number.isFinite(ส.discountAmount)) return { ค่า: null, เหตุ: 'ท่อไม่ส่งจำนวนเงินส่วนลดของบรรทัดนี้ — ยังรวมไม่ได้' }
   return { ค่า: l.qty * l.price - ส.discountAmount, เหตุ: 'จำนวน × ราคา − ส่วนลด (discountAmount จาก ZORT)' }
 }
