@@ -12,7 +12,8 @@
 // ⚠️ **ช่องที่คลังเงาไม่ได้เก็บ ต้องเขียนว่า "ไม่ได้เก็บไว้" ห้ามเว้นว่างเฉย ๆ**
 //    เว้นว่าง = คนอ่านนึกว่าลูกค้าไม่ได้กรอก ซึ่งคนละเรื่องกับเราไม่ได้เก็บ (เจตนาเรื่องความเป็นส่วนตัว)
 import ZortCardTitle from '@/components/zort/ZortCardTitle'
-import { DETAIL_BTN_OFF } from '@/components/zort/headBtn'
+import { DETAIL_BTN_OFF, SHARE_LINK_Z } from '@/components/zort/headBtn'
+import { IconShare } from '@/components/zort/ButtonIcons'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { SALE_DETAIL_PAY_STATUS, SALE_DETAIL_TRANSFER_STATUS, zortWord } from '@/lib/zort-words'
 import Link from 'next/link'
@@ -175,9 +176,9 @@ function StatusCard({ icon, label, value, tone }: {
         style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}><ไอคอนZ k={icon} size={24} /></span>
       <div className="ml-auto text-right min-w-0">
         <p className="text-[14px] font-medium text-[#868e96]">{label}</p>
-        <div className="mt-[6px]">{/* 29 ธ.ค. t1 z2812c/z100: วงไอคอน ZORT เยื้อง 27 (เรา 20) · ค่าสูงกว่าเรา 2 */}
+        <div className="mt-[5px]">{/* 31 ธ.ค. c14 แถว100 m2140/z100: ป้ายสถานะ ZORT ฟอนต์ Kanit (หมึกเท่ากันพอดี) ช่องใน 8 สูงกว่าเรา 1 */}{/* 29 ธ.ค. t1 z2812c/z100: วงไอคอน ZORT เยื้อง 27 (เรา 20) · ค่าสูงกว่าเรา 2 */}
           {tone && tone !== 'gray'
-            ? <span className={`inline-block rounded-[24px] px-3 py-1 text-[16px] leading-6 ${PILL_ZORT_CLASS(tone)}`}>{value}</span>
+            ? <span className={`inline-block rounded-[24px] px-2 py-1 font-['Kanit',sans-serif] text-[16px] leading-6 ${PILL_ZORT_CLASS(tone)}`}>{value}</span>
             : <span className="font-['Kanit',sans-serif] text-[18px] text-[#3e3e3e] relative -top-[5px]">{value}</span>}{/* c11 30 ธ.ค. ภาพ ZORT v1610/z100: ชื่อขนส่งกว้าง 107 (เรา 118 ที่ 20px) ⇒ 18 · ตัวอักษร ZORT y307 (เรา 312) ⇒ ขึ้น 5 */}
         </div>
       </div>
@@ -334,8 +335,8 @@ function DetailInner() {
       {/* หัวจอ */}
       <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div>
-          <Link href={backHref} className={`${เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px]" : 'text-[12.5px]'} text-[#337ab7] hover:underline`}>‹ รายการขาย</Link>
-          <h1 className="text-[30px] leading-[30px] font-medium text-[#3e3e3e] mt-0.5">
+          <Link href={backHref} className={`${เหมือนZORT ? "font-['Kanit',sans-serif] text-[14px]" : 'text-[12.5px]'} text-[#337ab7] hover:underline`}>{เหมือนZORT ? <><span aria-hidden className="inline-block mr-[6px]">‹</span>รายการขาย</> : '‹ รายการขาย'}</Link>{/* 31 ธ.ค. c14 แถว100 ภาพ m2140/z100: ZORT ‹ เยื้องขวา 4 · ตัวหนังสือเริ่มหลัง ‹ ห่าง ~10 */}
+          <h1 className={`text-[30px] leading-[30px] font-medium text-[#3e3e3e] ${เหมือนZORT ? '-mt-[2px]' : 'mt-0.5'}`}>{/* 31 ธ.ค. c14 แถว100 m2140/z100: ชื่อจอ ZORT สูงกว่าเรา 4 · แนบไฟล์ข้างล่างคงที่ (mt +4) */}
             รายละเอียดรายการขาย
           </h1>
           {/* 28 ธ.ค. t1 ภาพ z2812c/z100: ใต้ชื่อจอ ZORT มีแค่ แนบไฟล์ (x235) ไม่มีป้ายสาขา ⇒ โหมด ZORT ซ่อนป้าย (สาขายังอยู่หลัง ⓘ ในการ์ดข้อมูล) */}
@@ -347,7 +348,7 @@ function DetailInner() {
           {/* ZORT มีลิงก์ "แนบไฟล์" ใต้ชื่อจอ (อ่าน HTML 16 ต.ค. 2569 · openUpload) — แนบไฟล์ = เขียนกลับ ZORT ⇒ สีเทาพร้อมเหตุ */}
           {order && (
             <span aria-disabled="true" title="ยังทำไม่ได้ — แนบไฟล์เข้าใบใน ZORT = เขียนกลับ (จอนี้อ่านอย่างเดียว) · สลิปที่ลูกค้าส่งมาดูได้ในกล่องสลิปข้างล่าง"
-              className={เหมือนZORT ? "inline-block mt-[8px] ml-[4px] font-['Kanit',sans-serif] text-[12px] text-[#868e96] cursor-not-allowed" : 'inline-block mt-1 ml-2 text-[12.5px] text-gray-300 cursor-not-allowed'}>📎 แนบไฟล์</span>
+              className={เหมือนZORT ? "inline-block mt-[12px] ml-[4px] font-['Kanit',sans-serif] text-[12px] text-[#868e96] cursor-not-allowed" : 'inline-block mt-1 ml-2 text-[12.5px] text-gray-300 cursor-not-allowed'}>📎 แนบไฟล์</span>
           )}
         </div>
         <div className="flex flex-col items-end gap-2">
@@ -364,9 +365,14 @@ function DetailInner() {
             </div>
           )}
           {/* ZORT มี "Share Link" ใต้ตัวเลื่อนใบ (openPublicLink · ลิงก์สาธารณะของ ZORT) — ท่อยังไม่ส่ง sharelink ⇒ สีเทาพร้อมเหตุ */}
-          {order && (
-            <span aria-disabled="true" title="ยังทำไม่ได้ — ลิงก์สาธารณะของใบ (sharelink) ท่อยังไม่ส่งมา · ขอไว้ในรายชื่อช่องที่จอรอแล้ว"
-              className="text-[12.5px] text-gray-300 cursor-not-allowed">🔗 Share Link</span>
+          {/* 31 ธ.ค. c14 แถว100 ภาพ m2140/z100: ZORT มีแถว "ลำดับ จาก ทั้งหมด ‹ ›" เหนือ Share Link เสมอ · ของเราไม่รู้ลำดับเมื่อเปิดใบตรง (ไม่มี i ใน URL) ⇒ ไม่ใส่เลข เว้นที่ไว้ให้ Share Link อยู่ตำแหน่งเดียวกับ ZORT */}
+          {เหมือนZORT && order && !(nav && idx >= 0) && <div aria-hidden className="h-[24px]" />}
+          {order && (เหมือนZORT
+            /* โหมด ZORT: ลิงก์เทาแบบหน้ารายละเอียดสินค้า/ชุด (SHARE_LINK_Z) · ทำงานจริง = คัดลอกลิงก์หน้านี้ (ลิงก์สาธารณะของ ZORT ท่อยังไม่ส่ง sharelink) */
+            ? <button type="button" onClick={() => { navigator.clipboard?.writeText(window.location.href).catch(() => {}) }}
+                className={`${SHARE_LINK_Z} relative right-[6px]`} title="คัดลอกลิงก์หน้านี้ (ลิงก์สาธารณะแบบ ZORT ท่อยังไม่ส่ง sharelink)"><IconShare />Share Link</button>
+            : <span aria-disabled="true" title="ยังทำไม่ได้ — ลิงก์สาธารณะของใบ (sharelink) ท่อยังไม่ส่งมา · ขอไว้ในรายชื่อช่องที่จอรอแล้ว"
+                className="text-[12.5px] text-gray-300 cursor-not-allowed">🔗 Share Link</span>
           )}
         </div>
       </div>
@@ -529,7 +535,7 @@ function DetailInner() {
           </div>
 
           {/* การ์ดสินค้า */}
-          <Card title="สินค้า" icon="📦" หัวเยื้อง={เหมือนZORT ? 23 : undefined} className={เหมือนZORT ? 'min-h-[491px]' : ''}>{/* ภาพ ZORT 5 ธ.ค.: การ์ดสินค้าสูง 491 (ใบ 4 บรรทัด) */}
+          <Card title="สินค้า" icon="📦" หัวเยื้อง={เหมือนZORT ? 23 : undefined} className=''>{/* ภาพ ZORT 5 ธ.ค.: การ์ดสินค้าสูง 491 (ใบ 4 บรรทัด) · 31 ธ.ค. c14 แถว100: เลิก min-h 491 — การ์ด ZORT สูงตามจำนวนบรรทัด (m2140/z100 กล่องยอด→ขอบล่าง 20 เท่ากันแล้ว) */}
             <div className={`overflow-x-auto ${เหมือนZORT ? 'mt-[11px] mx-5' : ''}`}>{/* 21 ธ.ค. t1 sd_z: ตาราง ZORT x250–1375 ในการ์ด 230–1394 = เยื้อง 20 ทั้งสองข้าง (ของเราชิดขอบการ์ด) */}{/* 20 ธ.ค. c3 พิกัดการ์ดสินค้า sd_z: หัวตารางเริ่ม 63 จากขอบการ์ด (ข้อความหัว 75) · ของเรา 56 (ข้อความ 68) ⇒ ลง 7 · mt ชน mb-1 (4) ของหัวการ์ด margin ยุบรวม ⇒ ต้อง 11 จึงลงจริง 7 (วัด1 round52 ได้แค่ 3) */}
               {/* 📐 โหมด ZORT (ภาพ /Sell/Details 5 ธ.ค.): ZORT มี 7 คอลัมน์ · ต้นทุนบรรทัด/กำไร เป็นของเรา ⇒ อยู่หลังปุ่ม ⓘ (ไม่ลบ) */}
               <table className={`w-full min-w-[720px] ${เหมือนZORT ? 'zort-note-cols8 !w-[1125px] [body.show-notes_&]:!w-full' : ''}`}>{/* 29 ธ.ค. t1 ภาพ z2812c/z100: ตาราง ZORT x250–1375 (กว้าง 1125) · ขอบขวาหัวคอลัมน์ จำนวน 931 · มูลค่าต่อหน่วย 1109 · ส่วนลด 1304 · รวม 1375 · # กว้าง 32 กลาง · รหัส 99 · รูปสินค้า 50 หน้าชื่อ ห่าง 9 · 29 ธ.ค. ภาพ zc1d/z100 (zmask-c1 ใบเดียวกัน tid 318949779): ZORT จัดคอลัมน์ใหม่ # 92 · รหัส 114 · ขอบขวา จำนวน 1023 · มูลค่า 1140 · ส่วนลด 1257 · รวม 1375 */}{/* 29 ธ.ค. 21:0x ส้ม แถว100 ภาพ ZORT ใหม่ c3n/z100 (zmask-c1 ล่าสุด · ตาราง ZORT จัดกว้างตามเนื้อหา ⇒ ผังขยับตามตัวปิด): # 32 · รหัส 99 (ตรงผังจริง z2812c) · ขอบขวา จำนวน 974 · มูลค่า 1150 · ส่วนลด 1303 · รวม 1375 · ช่อง # ZORT ตัดท้ายเป็น … · ตัวเลขในตาราง Lato */}
@@ -555,8 +561,9 @@ function DetailInner() {
                     </td></tr>
                   )}
                   {items.map((it, i) => (
-                    <tr key={it.line} className={เหมือนZORT ? '[&>td]:h-[66px] even:bg-[#f8f9fa]' : 'border-b border-gray-100 last:border-0'}>{/* 20 ธ.ค. c3 ผังก่อนข้อมูล: แถวสินค้า ZORT sd_z ห่างกัน 66 (ของเรา 37) · ไม่ใส่รูปสินค้า (d63a9714 แย่ลง) */}
-                      <td className={เหมือนZORT ? `${TD_NO} max-w-[32px] truncate` : TD_NO}>{i + 1}</td>
+                    <tr key={it.line} className={เหมือนZORT ? 'even:bg-[#f8f9fa]' : 'border-b border-gray-100 last:border-0'}>{/* 20 ธ.ค. c3 ผังก่อนข้อมูล: แถวสินค้า ZORT sd_z ห่างกัน 66 (ของเรา 37) · ไม่ใส่รูปสินค้า (d63a9714 แย่ลง)
+                        31 ธ.ค. c14 แถว100 (ภาพ m2140/z100 ตัวปิด c2b ซ่อนรูปย่อ ⇒ แถว ZORT เหลือ 36): เลิกล็อกแถว 66 · ความสูงมาจากรูป/ที่ว่างรูป 50 + ช่องใน 8/8 = 66 เท่าเดิมตอนมีรูป */}
+                      <td className={เหมือนZORT ? `${TD_NO} whitespace-nowrap` : TD_NO}>{i + 1}</td>{/* 31 ธ.ค. c14 แถว100: เลิกตัด (•…) ⇒ คอลัมน์ # ขยายตามเนื้อหาแบบ ZORT */}
                       <td className={`${TD} whitespace-nowrap`}>{เหมือนZORT && it.sku ? <Link href={`/core/stock/${encodeURIComponent(it.sku)}`} className="relative -top-px text-[#337ab7] hover:underline">{it.sku}</Link> : (it.sku || '—')}</td>{/* 21 ธ.ค. t1 sd_z: รหัสในตาราง ZORT เป็นลิงก์สีฟ้า */}
                       <td className={TD}>
                         {/* รายการในใบขายกดไปดูสินค้าได้ — ปลายทางมีจริงแล้ว */}
@@ -566,7 +573,7 @@ function DetailInner() {
                             {it.sku && pickImage(imgOf(it.sku), null, 128, false)
                               /* eslint-disable-next-line @next/next/no-img-element */
                               ? <img src={pickImage(imgOf(it.sku), null, 128, false) as string} alt="" loading="lazy" className="w-[50px] h-[50px] object-cover bg-white shrink-0" />
-                              : <span aria-hidden className="w-[50px] h-[50px] shrink-0" />}
+                              : <span aria-hidden className="product-img-50 w-[50px] h-[50px] shrink-0" />}{/* ที่ว่างรูป = div.product-img--50 ของ ZORT (คลาสบอกว่าเป็นช่องรูป ⇒ ตัวปิดซ่อนเหมือนรูปจริง) */}
                             {it.sku
                               ? <Link href={`/core/stock/${encodeURIComponent(it.sku)}`} className="text-[#337ab7] hover:underline">{it.name || '—'}</Link>
                               : <span className="text-gray-700">{it.name || '—'}</span>}
@@ -645,8 +652,10 @@ function DetailInner() {
               </table>
             </div>
 
+            {/* 31 ธ.ค. c14 แถว100 ภาพ m2140/z100: ZORT มีเส้น #eee ใต้ตาราง ห่างแถวสุดท้าย 20 (x250–1374 = กว้างเท่าตาราง) · ช่องบนของบล็อกยอดรวมลดตาม (20+1+14 = 35 เท่าเดิม) */}
+            {เหมือนZORT && <div aria-hidden className="mx-5 mt-[20px] border-t border-[#eeeeee]" />}
             {/* บล็อกยอดรวมชิดขวา — แถวสุดท้ายพื้นเทาเน้น เหมือน ZORT */}
-            <div className={`flex flex-wrap gap-6 ${เหมือนZORT ? 'px-5 pt-[35px] pb-[20px]' : 'px-4 py-4'}`}>{/* 20 ธ.ค. c3 sd_z: กล่องมูลค่ารวม→ขอบล่างการ์ด 20 (เรา 16) · กล่องสูง 53 (เรา 52)
+            <div className={`flex flex-wrap gap-6 ${เหมือนZORT ? 'px-5 pt-[14px] pb-[20px]' : 'px-4 py-4'}`}>{/* 20 ธ.ค. c3 sd_z: กล่องมูลค่ารวม→ขอบล่างการ์ด 20 (เรา 16) · กล่องสูง 53 (เรา 52)
                 28 ธ.ค. t1 ภาพ z2812c/z100: จากขอบบนการ์ดสินค้า ZORT จำนวนทั้งหมด y+347 · ส่วนลด y+403 · หมายเหตุ y+353 · การ์ดสูง 511 ⇒ บนเพิ่ม 19 ล่างลด 16 */}
               <div className={`min-w-[200px] flex-1 ${เหมือนZORT ? 'pt-[8px]' : ''}`}>
                 <p className="text-[12.5px] text-gray-500">หมายเหตุ</p>
@@ -741,7 +750,7 @@ function DetailInner() {
                   <span className="text-gray-800">{fmtMoney(vat)}</span>
                 </div>
                 <div className="flex justify-between py-2.5 px-3 mt-1 bg-gray-100 rounded">
-                  <span className="text-[12.5px] font-bold text-gray-800">{เหมือนZORT && โลโก้ช่องทาง(order.channel || '') ? 'มูลค่ารวม (ผู้ซื้อจ่าย)' : 'มูลค่ารวมสุทธิ'}</span>{/* 29 ธ.ค. c3 แถว100 ภาพ c3n/z100 (ใบ Lazada): ZORT เขียน มูลค่ารวม (ผู้ซื้อจ่าย) — เห็นในใบแพลตฟอร์มใบนี้ ใบหน้าร้านยังไม่มีภาพยืนยัน ⇒ คงคำเดิม */}
+                  <span className={`text-[12.5px] font-bold text-gray-800 ${เหมือนZORT ? "font-['Kanit',sans-serif] relative top-[2px] right-[11px]" : ''}`}>{เหมือนZORT && โลโก้ช่องทาง(order.channel || '') ? 'มูลค่ารวม (ผู้ซื้อจ่าย)' : 'มูลค่ารวมสุทธิ'}</span>{/* 31 ธ.ค. c14 แถว100 m2140/z100 (ตัวปิด c2b เปิดป้าย): ป้ายกล่องเทา ZORT เป็น Kanit หนา · ต่ำกว่าเรา 2 · จบขวาก่อนเรา 11 */}{/* 29 ธ.ค. c3 แถว100 ภาพ c3n/z100 (ใบ Lazada): ZORT เขียน มูลค่ารวม (ผู้ซื้อจ่าย) — เห็นในใบแพลตฟอร์มใบนี้ ใบหน้าร้านยังไม่มีภาพยืนยัน ⇒ คงคำเดิม */}
                   <span className="text-[12.5px] font-bold text-gray-900">{fmtMoney(total)}</span>
                 </div>
                 {!canExplain && hasGap && (
