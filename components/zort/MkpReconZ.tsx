@@ -10,7 +10,7 @@
         (เป็นการนับ ไม่ใช่ยอดเงิน) · หมายเลขธุรกรรม/จำนวนเงินโอน ท่อไม่มี ⇒ "—"
       · Shopee (wallet-txn) · TikTok (statement) — ยังไม่จับคู่กับคอลัมน์ ZORT ⇒ แถวว่างพร้อมเหตุ
    ⚠️ ปุ่ม Download/รออนุมัติ ของ ZORT = ส่งออก/อนุมัติฝั่ง ZORT ⇒ ของเราทำเป็นปุ่มปิด (ไม่มีอะไรให้ดาวน์โหลด) */
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import ZortCardTitle from './ZortCardTitle'
 import { ไอคอนไฟล์ } from './ExportButton'
 
@@ -42,7 +42,10 @@ export default function MkpReconZ() {
   const [รอบทั้งหมด, setรอบทั้งหมด] = useState<รอบLz[] | null>(null)
   const [กระจกไม่ครบ, setกระจกไม่ครบ] = useState<boolean | null>(null)
   const [พลาด, setพลาด] = useState('')
-  const [ช่วง, setช่วง] = useState('')
+  /* 31 ธ.ค. c22: รอบของการ์ดโอนเงินกับการ์ดค่าส่งแยกกัน — ภาพ ZORT 7 ธ.ค. (zort-ui/20261206/mk04 · mk05): เลือก 04/05 Dec ในการ์ดโอนเงิน การ์ดค่าส่งยังเป็น 06 Dec
+     และ ZORT ดึงคนละเส้น (doGetMarketPlaceTransferList · doGetMarketPlaceReconcileList) ⇒ เดิมใช้ค่าร่วมกัน เปลี่ยนการ์ดหนึ่งอีกการ์ดเปลี่ยนตาม = ไม่เหมือน ZORT */
+  const [ช่วงโอน, setช่วงโอน] = useState('')
+  const [ช่วงค่าส่ง, setช่วงค่าส่ง] = useState('')
   const [แถวเสีย, setแถวเสีย] = useState(0)
   useEffect(() => {
     let dead = false
@@ -56,7 +59,7 @@ export default function MkpReconZ() {
       setแถวเสีย(ดิบ.length - rows.length)
       setรอบทั้งหมด(rows)
       setกระจกไม่ครบ(typeof d.mirrorTruncated === 'boolean' ? d.mirrorTruncated : null)
-      if (rows[0]) setช่วง(rows[0].statement)
+      if (rows[0]) { setช่วงโอน(rows[0].statement); setช่วงค่าส่ง(rows[0].statement) }
     }).catch((e) => { if (!dead) setพลาด(String(e instanceof Error ? e.message : e)) })
     return () => { dead = true }
   }, [])
@@ -65,17 +68,21 @@ export default function MkpReconZ() {
   /* กระจกบอกว่าซิงก์ล่าสุดไม่ครบ / ไม่รู้ ⇒ ต้องบอกบนจอ */
   const ตัดหน้า = เลือก === 'lazada' && กระจกไม่ครบ !== false && รอบทั้งหมด !== null
   /* รอบที่แสดง = รอบที่เลือกในช่องช่วง (ตั้งต้น = รอบล่าสุดในกระจก · กติกาเลือกรอบของ ZORT ยังไม่พิสูจน์ — ท่านสั่งถ่ายคู่ 2 วันก่อนเขียน) */
-  const รอบ = useMemo(() => {
+  const หารอบ = useCallback((ช่วง: string) => {
     if (เลือก !== 'lazada' || !รอบทั้งหมด) return null
     const r = รอบทั้งหมด.find((x) => x.statement === ช่วง) ?? รอบทั้งหมด[0]
     return r ? { ชื่อ: r.statement, เลข: r.orders, จำนวน: typeof r.orderCount === 'number' ? r.orderCount : null, ยอด: typeof r.transferAmount === 'number' ? r.transferAmount : null, ยังไม่จ่าย: Array.isArray(r.paidStatus) && r.paidStatus.some((x) => /not\s*paid/i.test(x)) } : null
-  }, [รอบทั้งหมด, เลือก, ช่วง])
-  const แถวรอบ = รอบ ? [รอบ] : []
+  }, [รอบทั้งหมด, เลือก])
+  const รอบโอน = useMemo(() => หารอบ(ช่วงโอน), [หารอบ, ช่วงโอน])
+  const รอบค่าส่ง = useMemo(() => หารอบ(ช่วงค่าส่ง), [หารอบ, ช่วงค่าส่ง])
+  const แถวโอน = รอบโอน ? [รอบโอน] : []
+  const แถวค่าส่ง = รอบค่าส่ง ? [รอบค่าส่ง] : []
   const เหตุว่าง = พลาด ? `อ่านข้อมูลไม่สำเร็จ: ${พลาด} — ไม่ได้แปลว่าไม่มี`
     : ผล === null ? 'กำลังโหลด…'
     : เลือก !== 'lazada' ? `${ร้านนี้.name}: ยังไม่ได้จับคู่ข้อมูลการเงินกับคอลัมน์ของ ZORT (ห้ามแต่งตัวเลข)`
     : 'ยังไม่มีรอบบัญชีของ Lazada ในกระจก (ย้อนสองสัปดาห์)'
-  const หัวการ์ด = (ชื่อการ์ด: string, รอง?: string) => (
+  type รอบที่แสดง = ReturnType<typeof หารอบ>
+  const หัวการ์ด = (ชื่อการ์ด: string, รอบ: รอบที่แสดง, setช่วง: (v: string) => void, รอง?: string) => (
     /* 18 ธ.ค. วัดหน้า ZORT ที่โหลดครบ: หัว→หัวตาราง การ์ดโอนเงิน 76 · การ์ดค่าส่ง 55 */
     /* 30 ธ.ค. c10 ภาพ z73-c1: หัวการ์ดโอนเงิน ZORT 845→939 = 94 ของเรา 96 ⇒ pb 22→20 */
     /* 29 ธ.ค. c10 ภาพ z2912/z73: การ์ดโอนเงิน หัวสูง 94 กล่องรอบบัญชีชิดล่างแนวบรรทัดรอง (y879–919) โลโก้อยู่แนวบรรทัดชื่อ · การ์ดค่าส่ง หัวสูง 80 (บน/ล่าง 20) */
@@ -118,7 +125,7 @@ export default function MkpReconZ() {
       </section>
 
       <section className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]">
-        {หัวการ์ด('รายงานการโอนเงิน', `จำนวน ${ผล === null || พลาด || เลือก !== 'lazada' ? '—' : แถวรอบ.length.toLocaleString('th-TH')} รายการ, มูลค่าทั้งหมด ${รอบ && รอบ.ยอด !== null ? รอบ.ยอด.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'} บาท`)}
+        {หัวการ์ด('รายงานการโอนเงิน', รอบโอน, setช่วงโอน, `จำนวน ${ผล === null || พลาด || เลือก !== 'lazada' ? '—' : แถวโอน.length.toLocaleString('th-TH')} รายการ, มูลค่าทั้งหมด ${รอบโอน && รอบโอน.ยอด !== null ? รอบโอน.ยอด.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'} บาท`)}
         <div className="overflow-x-auto min-h-[164px]">{/* 30 ธ.ค. c10 ภาพ z73-c1: ZORT ใต้หัวตารางถึงปุ่มเลขหน้า 136 ทั้งโอนเงิน (แถวสูง 57) และค่าส่ง (แถวสูง 35) ⇒ ตารางมีความสูงขั้นต่ำ · 44 หัว + 120 (ปุ่มห่างอีก 16 จาก pt-4) · ของเราเดิมปุ่มชิดแถว 60–70 */}
           <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
             <thead className="bg-[#e8ecef]"><tr className="h-[44px]">
@@ -126,7 +133,7 @@ export default function MkpReconZ() {
               <th className={`${TH} w-[104px]`}>รายการ</th><th className={TH}>จำนวนเงิน</th><th className="w-[216px]" />
             </tr></thead>
             <tbody>
-              {แถวรอบ.length ? แถวรอบ.map((รอบ) => (
+              {แถวโอน.length ? แถวโอน.map((รอบ) => (
                 <tr key={รอบ.ชื่อ} className="align-top text-center">
                   <td className="py-2 px-2" data-zone={โซน}>{รอบ.ชื่อ}</td>
                   <td className="py-2 px-2 text-gray-400" data-zone={โซน} title="ท่อยังไม่มีหมายเลขธุรกรรมการโอน">—</td>
@@ -145,7 +152,7 @@ export default function MkpReconZ() {
       </section>
 
       <section className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a] !mb-[31px]">{/* 29 ธ.ค. c10 ภาพ z2912/z73: การ์ดค่าส่งห่างการ์ดบน 30 เท่าการ์ดอื่น (เลิก +14 ที่ชดเชยแถวข้อมูลสั้น) · ขอบล่างการ์ด→Copyright 97 */}
-        {หัวการ์ด('รายงานค่าส่ง')}
+        {หัวการ์ด('รายงานค่าส่ง', รอบค่าส่ง, setช่วงค่าส่ง)}
         <div className="overflow-x-auto min-h-[164px]">{/* 30 ธ.ค. c10 ภาพ z73-c1: ZORT ใต้หัวตารางถึงปุ่มเลขหน้า 136 ทั้งโอนเงิน (แถวสูง 57) และค่าส่ง (แถวสูง 35) ⇒ ตารางมีความสูงขั้นต่ำ · 44 หัว + 120 (ปุ่มห่างอีก 16 จาก pt-4) · ของเราเดิมปุ่มชิดแถว 60–70 */}
           <table className="w-full min-w-[900px] text-[14px] text-[#3e3e3e]">
             <thead className="bg-[#e8ecef]"><tr className="h-[44px]">
@@ -154,7 +161,7 @@ export default function MkpReconZ() {
               <th className={`${TH} w-[148px]`}>ค่าจัดส่งตามจริง</th><th className={TH}>ส่วนต่าง</th><th className="w-[150px]" />
             </tr></thead>
             <tbody>
-              {แถวรอบ.length ? แถวรอบ.map((รอบ) => (
+              {แถวค่าส่ง.length ? แถวค่าส่ง.map((รอบ) => (
                 <tr key={รอบ.ชื่อ} className="align-top text-center">
                   <td className="py-2 px-2" data-zone={โซน}>{รอบ.ชื่อ}</td>
                   <td className="py-2 px-2 text-gray-400" data-zone={โซน}>—</td>
