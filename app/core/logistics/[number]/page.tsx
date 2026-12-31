@@ -48,6 +48,16 @@ function ช่อง({ ป้าย, ค่า }: { ป้าย: string; ค�
 
 /** ปุ่มที่ยังทำไม่ได้ · โหมดเหมือน ZORT ใช้ขนาดปุ่มแถบหัวจอของ ZORT (สูง 39) แต่ตัวอักษรเทา */
 const ปุ่มเทา = DETAIL_BTN_OFF
+/* 31 ธ.ค. c22 แถว 88 (วัด3 s0100): ZORT ปุ่ม ส่ง SMS / พิมพ์ใบแปะกล่อง เป็นปุ่มปกติ (ตัว #3e3e3e ขอบ #adb5bd วัดจากภาพ z88) — ของเราตัวจางเหมือนปิดใช้
+ *  ⇒ โหมด ZORT หน้าตาปกติ ขนาดเท่า DETAIL_BTN_OFF · ยังทำไม่ได้จริง ⇒ aria-disabled + title + กดแล้วขึ้นเหตุ ไม่ยิงอะไร · โหมดปกติคงปุ่มเทา */
+const ปุ่มปกติZ = "inline-block font-['Kanit',sans-serif] text-[14px] leading-[21px] text-[#3e3e3e] bg-white border border-[#adb5bd] rounded px-3 py-2 cursor-pointer"
+const เหตุSMS = 'ยังทำไม่ได้ — SMS ส่งจากระบบของ ZORT (คิดเงินตามข้อความ)'
+const เหตุใบแปะ = 'ยังทำไม่ได้ — ใบแปะกล่องต้องใช้ที่อยู่เต็มของผู้รับ ซึ่งเราไม่ได้เก็บ (รอตัดสินเรื่องข้อมูลส่วนบุคคล)'
+/* 31 ธ.ค. c22 แถว 88: ป้าย ชำระเงิน ของ ZORT = วิธีจ่ายค่าส่งของใบจองขนส่ง (ช่อง useShippingPoint · true = Shipping Point · false = Direct Payment)
+ *  ตามเอกสาร ZORT V4 developers.zortout.com/api-reference/shipment.md ช่องนี้มีแค่ตอนสร้างใบจอง (CreateShipment)
+ *  GetShipmentTransactionDetail/GetShipmentTransactions ไม่คืนช่องนี้ และท่อ ?zortshipment ก็ไม่ส่ง ⇒ ไม่รู้ = "—" + title บอกเหตุ (ห้ามแต่ง)
+ *  เดิมขึ้น isCod (ลูกค้าจ่ายปลายทางไหม) ใต้ป้ายนี้ = คนละช่องกับ ZORT ⇒ ย้ายไปกล่องพับ ⓘ ไม่ได้ตัดทิ้ง */
+const เหตุชำระZ = 'ไม่รู้ — ZORT แสดงวิธีจ่ายค่าส่งของใบจองขนส่ง (Shipping Point หรือจ่ายตรง · ช่อง useShippingPoint) แต่ API อ่านใบจองขนส่งของ ZORT ไม่คืนช่องนี้ ท่อจึงส่งมาไม่ได้ · ธง COD ของใบดูในกล่อง ⓘ'
 
 const ยังไม่มี = (ข้อความ: string) => <span className="text-[12.5px] text-gray-400">{ข้อความ}</span>
 
@@ -148,10 +158,17 @@ export default function LogisticsDetailPage() {
       <div className={`flex flex-wrap items-center gap-2 ${เหมือนZORT ? '!mt-[28px]' : ''}`} /* 📐 29 ธ.ค. c8: กรอบปุ่ม y163-201 เท่า z21_ld (เดิม 162) · โหมดเหมือน ZORT: แถบปุ่ม y=194 เท่า ZORT · !mt เพราะ space-y ของกล่องแม่ทับ */>
         {/* ZORT ใบที่ส่งสำเร็จแล้วไม่มีปุ่ม คำสั่ง (ภาพ TH59019963GX9I 20 ต.ค. 2569 · คำสั่งเดียวในเมนูคือ ส่งสินค้าสำเร็จ) ⇒ โหมด ZORT ซ่อนเมื่อสำเร็จแล้ว */}
         {!(เหมือนZORT && row?.status === 'Success') && <RowMenu label="คำสั่ง" items={[{ label: 'ส่งสินค้าสำเร็จ', disabled: 'ยังทำไม่ได้ — เปลี่ยนสถานะใบส่งต้องเขียนกลับ ZORT' }]} />}
-        <span aria-disabled="true" title="ยังทำไม่ได้ — SMS ส่งจากระบบของ ZORT (คิดเงินตามข้อความ)"
-          className={ปุ่มเทา}>ส่ง SMS ให้ลูกค้า</span>
-        <span aria-disabled="true" title="ยังทำไม่ได้ — ใบแปะกล่องต้องใช้ที่อยู่เต็มของผู้รับ ซึ่งเราไม่ได้เก็บ (รอตัดสินเรื่องข้อมูลส่วนบุคคล)"
-          className={`${ปุ่มเทา} ${เหมือนZORT ? 'inline-flex items-center gap-[3px]' : ''}`}>{เหมือนZORT && <IconPrint /> /* 29 ธ.ค. c8 (ส้มอ่าน zc8/z88): ZORT มีไอคอนเครื่องพิมพ์หน้าคำ ปุ่มกว้าง ~67 */}พิมพ์ใบแปะกล่อง</span>
+        {เหมือนZORT ? (
+          <>
+            <button type="button" aria-disabled="true" title={เหตุSMS} onClick={() => alert(เหตุSMS)} className={ปุ่มปกติZ}>ส่ง SMS ให้ลูกค้า</button>
+            <button type="button" aria-disabled="true" title={เหตุใบแปะ} onClick={() => alert(เหตุใบแปะ)} className={`${ปุ่มปกติZ} inline-flex items-center gap-[3px]`}><IconPrint />{/* 29 ธ.ค. c8 (ส้มอ่าน zc8/z88): ZORT มีไอคอนเครื่องพิมพ์หน้าคำ ปุ่มกว้าง ~67 */}พิมพ์ใบแปะกล่อง</button>
+          </>
+        ) : (
+          <>
+            <span aria-disabled="true" title={เหตุSMS} className={ปุ่มเทา}>ส่ง SMS ให้ลูกค้า</span>
+            <span aria-disabled="true" title={เหตุใบแปะ} className={ปุ่มเทา}>พิมพ์ใบแปะกล่อง</span>
+          </>
+        )}
         {เหมือนZORT && <span className="text-gray-400 cursor-help text-[14px]" title="รายละเอียดใบส่งสินค้า — ลอกผังจาก ZORT /Logistics/Details (อ่าน DOM สด 5 ต.ค. 2569)">ⓘ</span>}
       </div>
 
@@ -188,10 +205,7 @@ export default function LogisticsDetailPage() {
                    ค่าของเรา isCod ตอบ **ลูกค้าจ่ายปลายทางไหม** ⇒ คนละคำถาม · เปลี่ยนป้ายให้ตรงค่า ไม่ใช่เปลี่ยนค่าให้ตรงป้าย */}
               {/* ความหมายอยู่ที่ป้าย (ตัวเล็ก ที่พอ) · ค่าสั้นบรรทัดเดียว — ค่ายาวตัดสองบรรทัดดันการ์ดสูงขึ้น (preview 22 ต.ค.: 30.7 → 32.4) */}
               {/* 🏷️ 21 ธ.ค. 2569 CEO คุณ1 อนุมัติ: ป้ายกลับเป็น ชำระเงิน ตาม ZORT (ค่าเดิม isCod คงไว้) — แทนคำตัดสิน 22 ต.ค. ข้างบน เฉพาะโหมดเหมือน ZORT */}
-              <ช่อง ป้าย="ชำระเงิน"
-                ค่า={typeof row.isCod === 'boolean'
-                  ? (row.isCod ? 'ใช่ (COD)' : 'ไม่ใช่')
-                  : ยังไม่มี('ท่อไม่ได้ส่งธง COD มา')} />
+              <ช่อง ป้าย="ชำระเงิน" ค่า={<span title={เหตุชำระZ}>—</span>} />
               {/* 📐 21 ธ.ค. 2569 CEO คุณ1 อนุมัติ: ชื่อผู้รับ · จำนวนรายการขาย ย้ายลงกล่องพับข้างล่าง (ZORT กริด 3 แถว · แถวที่ 4 ดันค่าส่งลง ~50px) — ไม่ได้ตัด ยังกางดูได้ */}
             </div>
             <div className="border-t border-[#e8ecf8] pt-[19px] space-y-3 !mt-[31px]" /* 📐 29 ธ.ค. c8: ป้าย ค่าส่ง y499 เท่า ZORT (เดิม 496) */ /* 📐 21 ธ.ค. ส้ม: เส้นคั่น y272 เท่า ZORT (เดิม y257) */>
@@ -237,10 +251,14 @@ export default function LogisticsDetailPage() {
               <p className="mt-1">
                 👤 ช่องที่เรามีเพิ่ม (ZORT แสดงในหน้ารายการแทน): ชื่อผู้รับ <b>{row.receiver || ยังไม่มี('ท่อไม่ได้ส่งชื่อผู้รับมา')}</b>
                 {' · '}จำนวนรายการขาย <b>{typeof row.lines === 'number' ? `${fmtNum(row.lines)} รายการ` : ยังไม่มี('ไม่รู้')}</b>
+                {' · '}ลูกค้าจ่ายปลายทาง <b>{typeof row.isCod === 'boolean' ? (row.isCod ? 'ใช่ (COD)' : 'ไม่ใช่') : ยังไม่มี('ท่อไม่ได้ส่งธง COD มา')}</b>
+              </p>
+              <p className="mt-1">
+                💳 ช่อง <b>ชำระเงิน</b> ของ ZORT คือวิธีจ่ายค่าส่ง (Shipping Point หรือจ่ายตรง) ไม่ใช่ธง COD — API อ่านใบจองขนส่งของ ZORT ไม่คืนช่องนี้ จึงขึ้น — ไว้
               </p>
               <p className="mt-1">
                 🖨️ ZORT มีปุ่ม <b>ส่ง SMS ให้ลูกค้า</b> กับ <b>พิมพ์ใบแปะกล่อง</b> — ของเรายังไม่มีทั้งคู่
-                ปุ่มบนแถบเป็นสีเทาพร้อมเหตุ (ชี้เมาส์ค้างเพื่ออ่าน)
+                ปุ่มบนแถบหน้าตาเหมือน ZORT แต่กดแล้วขึ้นเหตุอย่างเดียว ไม่ส่งอะไรออกไป
               </p>
               <p className="mt-1">
                 🔗 รายการขายที่เกี่ยวข้อง: ขึ้นเลขใบขายของแถวนี้แล้ว · ถ้าใบขนส่งหนึ่งใบรวมหลายใบขาย ท่อยังส่งมาแค่จำนวน (lines) ไม่ใช่รายชื่อ — ขอช่อง orderNumbers ไว้แล้ว
