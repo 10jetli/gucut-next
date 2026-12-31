@@ -547,8 +547,8 @@ export default function ReturnOrdersPage() {
           <SortNotApplied show={เรียงไม่ติด} />
             {/* DOM ZORT /Buy/list?sttype=1 6 ธ.ค.: หัวสูง 47 · ความกว้างคอลัมน์ตาม DOM */}
             <TableWrap>
-            <table className={`w-full min-w-[860px] ${เหมือนZORT ? '[&_tbody_tr]:!h-[40px]' : ''}`}>{/* 31 ธ.ค. c3 (ภาพ s2200/z24 ตัวปิด c2c): แถว ZORT สูง 40 · ไม่มีบรรทัดคลังใต้ป้ายสถานะ */}
-              <thead className="bg-white border-b border-gray-200">
+            <table className={`w-full min-w-[860px] ${เหมือนZORT ? '[&_tbody_tr]:!h-[41px]' : ''}`}>{/* 31 ธ.ค. c3 (ภาพ s2200/z24 ตัวปิด c2c): แถว ZORT สูง 41 (ตรวจ5 วัดแถบสลับสี 1 ม.ค.: 41 · หัวไม่มีเส้นใต้ แถวแรกเริ่ม y271) · ไม่มีบรรทัดคลังใต้ป้ายสถานะ */}
+              <thead className={`bg-white ${เหมือนZORT ? "" : "border-b border-gray-200"}`}>
                 <tr className={เหมือนZORT ? '[&>th]:h-[47px]' : ''}>
                   <th className={`${TH_NO} ${เหมือนZORT ? "!text-center" : ""}`} style={{ width: เหมือนZORT ? 97 : 44 }}>#</th>{/* 31 ธ.ค. c3 (ส้ม · ตัวปิด c2c ภาพ s2200/z24 หัวตารางอ่านได้): # จัดกลาง 97 · ติ๊ก 30 · 120 · 130 · 120 · 156 · 84 · 173 · 172 · 83 (รวม 1165 เท่าเดิม) */}
                   {/* ☑️ ZORT มีช่องติ๊กหลังเลขลำดับ (คำสั่งชุดของ ZORT เขียนกลับ ⇒ ของเราคัดลอกเลขที่ใบได้อย่างเดียว) */}
@@ -610,7 +610,7 @@ export default function ReturnOrdersPage() {
                     {/* ⚠️ คอลัมน์นี้ใช้ช่อง `amount` ของ ZORT — **ไม่ได้พิสูจน์ว่านั่นคือยอดคืนของใบ**
                         จอรายละเอียดของใบเดียวกันเขียนไว้ว่า "ท่อยังไม่ได้ตั้งชื่อช่องยอดคืน จอจะไม่เดา"
                         ⇒ สองจอต้องพูดให้เข้ากัน ไม่งั้นคนอ่านไม่รู้ว่าตกลงระบบรู้หรือไม่รู้ (14 ก.ย. 2569) */}
-                    <td className={TDR}>{typeof r.amount === 'number' ? fmtMoney(r.amount) : DASH}</td>
+                    <td className={เหมือนZORT ? `${TD} text-right whitespace-nowrap` : TDR}>{typeof r.amount === 'number' ? fmtMoney(r.amount) : DASH}</td>{/* 1 ม.ค. ตรวจ5 (ภาพ s2200/z24): ช่องมูลค่าจอนี้ของ ZORT เป็น Boon จุดเล็กเท่าช่องอื่น (ไม่ใช่ Lato แบบจออื่น) */}
                     <td className={เหมือนZORT ? TDC : TD} title={เหมือนZORT && r.warehouse ? (ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[r.warehouse] ? `คลัง ${ชื่อคลัง.names[r.warehouse]}` : `รหัสคลัง ${r.warehouse}`) : undefined}>{/* ZORT: สถานะจัดกลาง · โหมด ZORT: ชื่อคลังย้ายไปเป็นข้อความเมื่อชี้ (ภาพ ZORT 31 ธ.ค. ไม่มีบรรทัดคลัง) */}
                       {/* 🔴 เดิมโชว์ค่าดิบ ("Success") — คำอังกฤษบนจอคือเรื่องที่ท่านประธานทักไว้
                           ⚠️ คำนี้ **ยืมจากใบ PO บนจอ `/Buy/list` ของ ZORT** เพราะยังไม่เคยเห็นแถว CN- บนจอเขา
