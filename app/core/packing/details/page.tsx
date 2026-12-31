@@ -159,7 +159,10 @@ function PackDetails() {
 
   return (
     /* AppShell จอเต็มกรอบ 1141 · ZORT จอนี้กว้าง 1270 (x85–1355) และหัวอยู่ y83 ⇒ ขยายออกข้างละ 64.5 ขึ้น 17 */
-    <div className="md:-mx-[64.5px] -mt-[17px] pb-10 text-[#3e3e3e]">
+    <div className="relative md:-mx-[64.5px] -mt-[17px] pb-10 text-[#3e3e3e]">
+      {/* โซนตัวสลับภาษา ZORT: ธงชิดขอบขวากรอบเนื้อหา — จอนี้กรอบกว้าง 1270 ⇒ ธงอยู่ x1291–1354 y87–101 (ภาพ z21_ppd)
+          ไม่ใช่ 1226–1289 แบบจอแพ็ค/รับสินค้า (กรอบ 1141) · กล่องว่างขนาดเดียวกับโซนใน AppShell แค่ชิดขอบกรอบของจอนี้ · ไม่ใส่ธงหลอก */}
+      <span aria-hidden data-zone="ตัวสลับภาษาของ ZORT (เรายังไม่มีภาษาอังกฤษ — ไม่ใส่ธงหลอก · CEO 1206-081300 · 6 ธ.ค.)" className="hidden md:block absolute right-0 top-[-5px] w-[69px] h-[30px] pointer-events-none" />
       <h2 className={`${KANIT} text-[20px] leading-[22px] font-medium mb-5`}>{order?.number || noParam || ' '}</h2>
       {error && <div className="mb-3"><ErrorBox title={isSkip(error) ? 'ยังทำงานส่วนนี้ต่อไม่ได้' : 'เปิดใบนี้ไม่ได้'}>{error}</ErrorBox></div>}
       <div className="flex flex-col md:flex-row gap-6 items-start">
