@@ -363,6 +363,7 @@ function เนื้อ() {
           </div>
         ))}
       </div>
+      <div aria-hidden="true" className="mt-[30px] h-[41px] bg-white rounded-[6px]" />{/* 31 ธ.ค. c12 แถว 80: ZORT มีแถบขาวว่าง 41 ใต้การ์ดตั้งค่า ห่าง 30 (z80 v0958 y1477-1518 · ภาพ 9 ธ.ค. ก็มี) เป็นโครงหน้า ไม่มีข้อมูล ไม่มีปุ่ม */}
       {/* ⓘ ของเราเอง — คนละความหมายกับการ์ดของ ZORT ข้างบน */}
       {c && (
         <div className="zort-note mt-[20px] bg-white rounded-[6px] px-[20px] py-[14px] text-[13px] text-[#3e3e3e]">
