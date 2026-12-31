@@ -236,7 +236,7 @@ export default function ProductCostPage() {
             <th className={TH} style={{ width: 120 }}>รายการ</th>
             <th className={TH} style={{ width: 200 }}>รหัสสินค้า</th>
             <th className={TH} style={{ width: 400 }}>ชื่อสินค้า</th>
-            <th className={TH} style={{ width: 101 }}>จำนวน</th>
+            <th className={TH} style={{ width: 96 }}>จำนวน</th>{/* 31 ธ.ค. c15: ZORT ถ่ายใหม่ m1610 หัวจำนวน 959→ราคา/หน่วย 1055 = กว้าง 96 (เดิม 101 ⇒ ช่องราคาเลื่อนขวา 5px ทั้งแนว 2 แถบ 1.97%) */}
             <th className={TH}>ราคา/หน่วย</th>
           </tr></thead>
           <tbody>
