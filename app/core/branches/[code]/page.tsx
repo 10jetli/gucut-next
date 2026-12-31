@@ -344,7 +344,7 @@ export default function BranchDetailPage() {
                         · แถว 36/56 (บรรทัดละ 20) สลับพื้น · ชื่อ/ยอดตัดกลางคำ · ยอดขายสีลิงก์ ⇒ โหมด ZORT ไม่ใช้ TableWrap (แถวขั้นต่ำ 41.3) */}
                   {(() => { const ตาราง = (
                     <table className={เหมือนZORT ? 'w-full table-fixed text-[14px] text-[#3e3e3e] leading-[20px]' : 'w-full min-w-[520px]'}>
-                      {เหมือนZORT && <colgroup><col /><col className="w-[84px]" /><col className="w-[61px]" /></colgroup>}
+                      {เหมือนZORT && <colgroup><col /><col className="w-[47px]" /><col className="w-[76px]" /></colgroup>}{/* ภาพ ZORT v2015/z111 + ตัวปิด c15 m111 (31 ธ.ค.): ตาราง x848–1374 · ชื่อตัดที่ ≤1244 · จำนวนชิดขวา 1291 (เลขจำนวนมีทศนิยมตัดสองบรรทัดแบบ ZORT) · ยอดชิดขวา 1366 (ยอดหกหลักมีทศนิยมตัด · ห้าหลักไม่ตัด) ⇒ คอลัมน์ ~404 | 47 | 76 (เดิม 382 | 84 | 61 ทำให้ชื่อตัดก่อน ZORT ~26px) · ZORT ตัดชื่อขึ้นบรรทัดใหม่ ไม่ใช้ … */}
                       <thead className={เหมือนZORT ? 'bg-[#e8ecef]' : 'bg-white border-b border-gray-200'}>
                         {เหมือนZORT
                           ? <tr className="[&>th]:px-2 [&>th]:py-[12px] [&>th]:align-bottom [&>th]:font-['Kanit',sans-serif] [&>th]:text-[15px] [&>th]:!font-medium"><th className="text-left">ชื่อสินค้า</th><th className="text-right">จำนวนที่ขายได้</th><th className="text-right">ยอดขาย</th></tr>
