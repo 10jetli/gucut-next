@@ -717,11 +717,12 @@ export default function CoreProductReportPage() {
                   <PageNav ผังZORT ผังรายงาน offset={dead.offset ?? 0} perPage={dead.limit ?? 10} total={dead.total}
                     rowsOnPage={dead.rows?.length ?? 0} disabled={deadBusy} onGo={(off) => { void loadDeadPage(off) }} />
                 </div>
-                {!เรียงจม && dead.sortApplied !== 'lastsold' && <span className="text-[11.5px] text-amber-700">⚠️ ลำดับไม่ใช่วันที่ขายล่าสุด</span>}
-                {q.trim() && <span className="text-[11.5px] text-amber-700">⚠️ ค้นหากรองเฉพาะแถวในหน้านี้</span>}
+                {/* 31 ธ.ค. c5 แถว 18: คำเตือนที่ ZORT ไม่มี ⇒ พับเข้า ⓘ (zort-note-inline · ปุ่ม ⓘ เปิดดูได้) */}
+                {!เรียงจม && dead.sortApplied !== 'lastsold' && <span className="zort-note-inline text-[11.5px] text-amber-700">⚠️ ลำดับไม่ใช่วันที่ขายล่าสุด</span>}
+                {q.trim() && <span className="zort-note-inline text-[11.5px] text-amber-700">⚠️ ค้นหากรองเฉพาะแถวในหน้านี้</span>}
                 {/* โหมด ZORT: กล่องสรุปใต้การ์ด (ZORT ไม่มี) ย่อเป็นธงในแถวเลขหน้า · คำเตือนขอบเขตประวัติยังเห็น · ตัวเลขสรุปอยู่ใน title */}
                 {dead.historyFrom && (
-                  <span className="text-[11.5px] text-amber-700 cursor-help truncate"
+                  <span className="zort-note-inline text-[11.5px] text-amber-700 cursor-help truncate"
                     title={`สินค้าจมในช่วงที่เลือก ${fmtNum(dead.total ?? 0)} รหัส${typeof dead.value === 'number' ? ` · มูลค่ารวม ${fmtMoney(dead.value)} บาท (คิดจากราคาขาย ไม่ใช่ต้นทุน)` : ''} · นับจากใบขายที่คลังเงามีตั้งแต่ ${thaiDate(dead.historyFrom)} เท่านั้น — ของที่ขายไปก่อนหน้านั้นระบบมองไม่เห็น จึงอาจมีบางรหัสที่จริง ๆ เคยขายแล้ว`}>
                     ⚠️ นับจากใบขายตั้งแต่ {thaiDate(dead.historyFrom)} ⓘ
                   </span>
@@ -793,7 +794,7 @@ export default function CoreProductReportPage() {
                   <span className="text-[13px] text-[#868e96] cursor-help" title="เกณฑ์: คงเหลือ (ไม่ใช่พร้อมขาย) มากกว่า 0 และไม่เกินสิบ เรียงคงเหลือมาก→น้อย แล้วสินค้าใหม่ก่อน — อนุมานจากการเทียบกับ ZORT 7 ธ.ค. 2569 (จำนวนรหัส/เลขหน้า/ลำดับแถวแรกตรงกัน) เพราะ ZORT ไม่เปิดช่องเกณฑ์ทาง API · ตรวจหน้าสุดท้าย 7 ธ.ค.: ต่างจาก ZORT หนึ่งรหัส (00753) ยังไม่ทราบเหตุ — ไม่ได้ตัดทิ้ง">ⓘ</span>
                   {stockCounts && (
                     <button type="button" onClick={() => setเปิดสต็อกต้องดู((v) => !v)} aria-expanded={เปิดสต็อกต้องดู}
-                      className="text-[12px] text-[#4165ed] hover:underline">{เปิดสต็อกต้องดู ? 'ซ่อนสต็อกที่ต้องดู' : 'สต็อกที่ต้องดู ▾'}</button>
+                      className="zort-note-inline text-[12px] text-[#4165ed] hover:underline">{เปิดสต็อกต้องดู ? 'ซ่อนสต็อกที่ต้องดู' : 'สต็อกที่ต้องดู ▾'}</button>
                   )}
                 </div>
                 <select disabled title="ZORT สลับ สินค้าใกล้หมด/สินค้าหมด ได้ — ของเรายังมีแบบเดียว" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px] disabled:opacity-100 disabled:text-[#3e3e3e] cursor-not-allowed">
@@ -804,7 +805,7 @@ export default function CoreProductReportPage() {
                 </select>
               </div>
               {เปิดสต็อกต้องดู && stockCounts && <div className="px-5 pb-4">{เนื้อสต็อกต้องดู}</div>}
-              <TableWrap>
+              <TableWrap แถว36>{/* 31 ธ.ค. c5 s2200/z18: แถวบรรทัดเดียว ZORT สูง 36 (ค่าตั้งต้น TableWrap 41.3) */}
                 <table className="w-full min-w-[560px] text-[14px] text-[#3e3e3e]">
                   <thead className="bg-[#e8ecef]">
                     <tr className="h-[44px] text-[#337ab7]">
@@ -817,13 +818,13 @@ export default function CoreProductReportPage() {
                     {ใกล้หมด === null && <tr><td colSpan={3} className="py-6 text-center text-[12.5px] text-gray-500">{ใกล้หมดพลาด ? `ดึงรายการไม่สำเร็จ: ${ใกล้หมดพลาด} — ไม่ได้แปลว่าไม่มีสินค้าใกล้หมด` : 'กำลังโหลด…'}</td></tr>}
                     {ใกล้หมด && ใกล้หมด.length === 0 && <tr><td colSpan={3} className="py-6 text-center text-[12.5px] text-gray-500">ไม่มีสินค้าที่คงเหลือหนึ่งถึงสิบชิ้น</td></tr>}
                     {(ใกล้หมด ?? []).slice(ใกล้หมดหน้า, ใกล้หมดหน้า + 10).map((r) => ( /* coerce-ok: null = กำลังโหลด/พลาด มีแถวบอกเหตุแยกด้านบน */
-                      <tr key={r.zortId} className="h-[56px] even:bg-[#f8f9fa]">{/* ภาพ 7 ธ.ค.: แถวสลับสี ไม่มีเส้นคั่น */}
-                        <td className="pl-2 py-2 h-[56px] text-[#337ab7] whitespace-nowrap align-top">{r.sku ?? '—'}</td>
-                        <td className="px-2 py-2 align-top">
+                      <tr key={r.zortId} className="even:bg-[#f8f9fa]">{/* ภาพ 7 ธ.ค.: แถวสลับสี ไม่มีเส้นคั่น · 31 ธ.ค. c5 s2200/z18: ZORT ไม่ล็อกความสูงแถว (สูงตามเนื้อ · บรรทัด 20 แบบ TD โหมด ZORT ⇒ บรรทัดเดียว 36) ⇒ เอา h-[56px] ออก ใส่ leading-5 */}
+                        <td className="pl-2 py-2 leading-5 text-[#337ab7] whitespace-nowrap align-top">{r.sku ?? '—'}</td>
+                        <td className="px-2 py-2 leading-5 align-top">
                           {r.sku ? <Link href={`/core/stock/${encodeURIComponent(r.sku)}`} className="text-[#337ab7] hover:underline">{r.name}</Link> : r.name}
                           {r.category && <span className="block text-[12px] font-normal text-[#3e3e3e]">หมวดหมู่: {r.category}</span>}{/* 29 ธ.ค. z18: ZORT บรรทัดหมวดหมู่ตัวบาง 12 */}
                         </td>
-                        <td className="pr-2 py-2 text-right align-top">{fmtNum(r.onhand)}</td>
+                        <td className="pr-2 py-2 leading-5 font-['Lato','Boon',sans-serif] text-right align-top">{fmtNum(r.onhand)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -852,27 +853,29 @@ export default function CoreProductReportPage() {
                  ระบบเรายังไม่เก็บล็อต/วันหมดอายุ ⇒ แสดงผังพร้อมเหตุ ไม่เดาแถว · ตัวเลือกคลังปิดไว้เพราะไม่มีอะไรให้กรอง */}
           {เหมือนZORT ? (
             /* 📐 การ์ดล็อตแบบ ZORT (ภาพปล่อย POST 7 ธ.ค.: ZORT ขึ้น 'ไม่มีข้อมูล' + Download Excel) · ของเรายังไม่เก็บล็อต ⇒ บอกเหตุบรรทัดเดียว ไม่เดาแถว */
-            <Card padded={false} className="mt-[30px]">
+            <Card padded={false} className="mt-[30px] mb-[30px]">{/* 31 ธ.ค. c5 s2200/z18: การ์ด ZORT มีระยะล่าง 30 (การ์ดสุดท้ายห่างท้ายหน้า 30 ก่อนแถบลิขสิทธิ์) */}
               <div className="flex flex-wrap items-center gap-3 px-5 min-h-[80px]">{/* ภาพ 7 ธ.ค.: หัวการ์ด 80 · แถวว่าง 80 · แถวปุ่ม 75 */}
                 <div className="mr-auto"><ZortCardTitle รูป="▥">ล็อตใกล้หมดอายุ</ZortCardTitle></div>
-                <select disabled title="ระบบเรายังไม่เก็บล็อต — ตัวกรองคลังยังไม่มีผล" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px]">
+                <select disabled title="ระบบเรายังไม่เก็บล็อต — ตัวกรองคลังยังไม่มีผล" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px] disabled:opacity-100 disabled:text-[#3e3e3e]">
                   <option>ทั้งหมด</option>
                   {(whs ?? []).map((w) => <option key={w.code}>{w.name || w.code}</option>) /* coerce-ok: select ปิดอยู่ · คลังยังไม่โหลด = มีแค่ ทั้งหมด ไม่ใช่การนับ */}
                 </select>
               </div>
               <TableWrap>
-                {/* ZORT (v2120/z18): th 4 คอลัมน์กว้างเท่ากัน 291 · สี #3e3e3e ตัวปกติ 14px สูง 44 */}
-                <table className="w-full min-w-[560px] table-fixed text-[14px] text-[#3e3e3e]">
+                {/* ZORT: สี #3e3e3e ตัวปกติ 14px สูง 44 · 31 ธ.ค. c5 s2200/z18: คอลัมน์กว้างตามหัว (ไม่ใช่ 4 ช่องเท่ากัน: ล็อต/สินค้า/วันหมดอายุ เริ่ม x238/417/624 ⇒ สองช่องแรก 15.4%/17.8% ที่เหลือตามหัว) ⇒ เอา table-fixed + w-1/4 ออก */}
+                <table className="w-full min-w-[560px] text-[14px] text-[#3e3e3e]">
                   <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#3e3e3e]">
-                    <th className="w-1/4 text-left pl-2 font-normal">ล็อต</th><th className="w-1/4 text-left px-2 font-normal">สินค้า</th>
-                    <th className="w-1/4 text-left px-2 font-normal">วันหมดอายุ</th><th className="w-1/4 text-right pr-5 font-normal">จำนวนคงเหลือ</th>
+                    <th className="w-[15.4%] text-left pl-2 font-normal">ล็อต</th><th className="w-[17.8%] text-left px-2 font-normal">สินค้า</th>
+                    <th className="text-left px-2 font-normal">วันหมดอายุ</th><th className="text-right pr-5 font-normal">จำนวนคงเหลือ</th>
                   </tr></thead>
                   <tbody><tr><td colSpan={4} className="h-[80px] text-center text-[14px] text-[#3e3e3e]"
-                    title="ตารางนี้ว่างเพราะระบบเรายังไม่เก็บข้อมูลล็อต/วันหมดอายุ ไม่ได้แปลว่าตรวจแล้วไม่มี (ฝั่ง ZORT ขึ้น ไม่มีข้อมูล เช่นกัน · ภาพ 7 ธ.ค.)">ไม่มีข้อมูล <span className="text-[12px] text-amber-700">(ระบบเรายังไม่เก็บล็อต ⓘ)</span></td></tr></tbody>
+                    title="ตารางนี้ว่างเพราะระบบเรายังไม่เก็บข้อมูลล็อต/วันหมดอายุ ไม่ได้แปลว่าตรวจแล้วไม่มี (ฝั่ง ZORT ขึ้น ไม่มีข้อมูล เช่นกัน · ภาพ 7 ธ.ค.)">ไม่มีข้อมูล</td></tr></tbody>
                 </table>
               </TableWrap>
-              <div className="flex justify-end items-center px-5 h-[75px]">
-                <span aria-disabled="true" className={`${ZORT_EXPORT_BTN} cursor-not-allowed`} title="ยังไม่มีข้อมูลล็อตให้ส่งออก"><ไอคอนไฟล์ />Download Excel</span>
+              <div className="flex justify-end items-center gap-3 px-5 h-[75px]">
+                {/* 31 ธ.ค. c5: เหตุที่ว่าง (ZORT ไม่มีบรรทัดนี้) ย้ายออกจากเซลล์มาไว้แถวปุ่ม พับเข้า ⓘ · ปุ่มสีปกติ กดแล้วบอกเหตุ ไม่ยิงอะไร */}
+                <span className="zort-note-inline mr-auto text-[12px] text-amber-700">⚠️ ระบบเรายังไม่เก็บล็อต/วันหมดอายุ — ตารางว่างไม่ได้แปลว่าตรวจแล้วไม่มี</span>
+                <button type="button" className={ZORT_EXPORT_BTN} title="ยังไม่มีข้อมูลล็อตให้ส่งออก" onClick={() => window.alert('ยังส่งออกไม่ได้ — ระบบเรายังไม่เก็บข้อมูลล็อต/วันหมดอายุ จึงไม่มีอะไรให้ดาวน์โหลด')}><ไอคอนไฟล์ />Download Excel</button>
               </div>
             </Card>
           ) : (
@@ -909,7 +912,7 @@ export default function CoreProductReportPage() {
           </Card>
           )}
 
-          <p className="text-[12.5px] text-gray-500 mt-2 leading-relaxed">
+          <p className={`${เหมือนZORT ? 'zort-note ' : ''}text-[12.5px] text-gray-500 mt-2 leading-relaxed`}>{/* 31 ธ.ค. c5: ZORT ไม่มีบรรทัดนี้ ⇒ โหมด ZORT พับเข้า ⓘ */}
             การวิเคราะห์ยอดขาย (ยอดรายเดือน · ช่องทางที่ทำเงิน · สินค้าขายดี) ย้ายไปอยู่ที่
             <b> รายงาน → ยอดขาย</b> ซึ่งตรงกับผังของ ZORT · จอนี้เป็นรายงาน<b>สินค้า</b> ตามชื่อเมนู
           </p>
