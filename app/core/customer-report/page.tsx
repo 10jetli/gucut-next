@@ -118,11 +118,11 @@ function mLabel(m: string) {
  *  ⚠️ **สองเส้นแรกหน่วยเป็น "คน" เส้นไม่ระบุชื่อหน่วยเป็น "ใบ" — ห้ามบวกรวมกัน**
  *     (ฝั่งท่อกำชับตอนออกแบบ) ⇒ เส้นใบใช้**แกนขวาแยก** + ป้ายหน่วยกำกับทั้งสองแกน
  *     สามเส้นบนกราฟเดียวที่หน่วยไม่เท่ากันโดยไม่มีป้าย = ชวนให้คนอ่านบวกรวมโดยไม่รู้ตัว */
-function TrendChart({ rows, by = 'people' }: { rows: MonthlyRow[]; by?: 'people' | 'sales' }) {
+function TrendChart({ rows, by = 'people', แท่ง = false }: { rows: MonthlyRow[]; by?: 'people' | 'sales'; แท่ง?: boolean }) {
   const W = 460; const H = 180; const padL = 34; const padR = 38; const padY = 22
   const n = rows.length
   if (n === 0) return null
-  if (by === 'sales') return <TrendSalesChart rows={rows} />
+  if (by === 'sales') return <TrendSalesChart rows={rows} แท่ง={แท่ง} />
   const maxP = Math.max(...rows.map((r) => Math.max(Number(r.newCustomers) || 0, Number(r.repeatCustomers) || 0)), 1)
   const maxU = Math.max(...rows.map((r) => Number(r.unnamedOrders) || 0), 1)
   const x = (i: number) => padL + (n === 1 ? (W - padL - padR) / 2 : (i * (W - padL - padR)) / (n - 1))
@@ -158,7 +158,8 @@ function TrendChart({ rows, by = 'people' }: { rows: MonthlyRow[]; by?: 'people'
 /** มุมมอง "ยอดขาย" ของกราฟแนวโน้ม — ผังเดียวกับ dropdown `salestypeoption` ของ ZORT
  *  ทุกเส้นหน่วยเป็นบาทเหมือนกัน ⇒ แกนเดียวได้ (ต่างจากมุมมองจำนวนที่คนกับใบปนกัน)
  *  เส้น "ไม่รู้วันซื้อครั้งแรก" โผล่เฉพาะเดือนที่ท่อส่งเกินศูนย์ — ท่อกำชับว่าถ้ามีแปลว่า JOIN เพี้ยน **อย่าซ่อน** */
-function TrendSalesChart({ rows }: { rows: MonthlyRow[] }) {
+/* 1 ม.ค. 2570 c16 (แถว 19 วัด3 s0000): ZORT มีปุ่มสลับ เส้น/แท่ง ใต้กราฟ ⇒ `แท่ง` = วาดตัวเลขชุดเดียวกันเป็นแท่งกลุ่มรายเดือน (ไม่มีตัวเลขใหม่ · null ไม่วาดแท่ง) */
+function TrendSalesChart({ rows, แท่ง = false }: { rows: MonthlyRow[]; แท่ง?: boolean }) {
   /* 5 ธ.ค. ภาพ ZORT: ป้ายเส้น→ป้ายแกนเวลา 220 ⇒ โหมด ZORT สูงขึ้น */
   /* 📐 ภาพ ZORT 21 ธ.ค.: พื้นที่กราฟชิดขวาเกือบถึงขอบการ์ด (เหลือ 20) ⇒ โหมด ZORT ไม่เว้นขวา · กว้าง 476 สูง 212 ให้สูงจริงเท่าเดิม */
   const W = เหมือนZORT ? 476 : 460; const H = เหมือนZORT ? 212 : 180; const padL = 44; const padR = เหมือนZORT ? 0 : 14; const padY = 22
@@ -189,7 +190,7 @@ function TrendSalesChart({ rows }: { rows: MonthlyRow[] }) {
       <div className={`flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] ${เหมือนZORT ? '-mb-[10px] ml-[46px] text-[13px] text-[#3e3e3e]' : 'mb-1'}`}>
         {เส้น.map((l) => (
           เหมือนZORT
-            ? <span key={l.key} title={`${l.label} (บาท)`} className="inline-flex items-center gap-1.5"><svg width="22" height="8" aria-hidden><line x1="0" x2="22" y1="4" y2="4" stroke={l.color} strokeWidth="2" strokeDasharray={l.dash} /><circle cx="11" cy="4" r="3" fill={l.color} /></svg>{l.label}</span>
+            ? <span key={l.key} title={`${l.label} (บาท)`} className="inline-flex items-center gap-1.5"><svg width="22" height="8" aria-hidden>{แท่ง ? <rect x="5" y="0" width="12" height="8" fill={l.color} /> : <><line x1="0" x2="22" y1="4" y2="4" stroke={l.color} strokeWidth="2" strokeDasharray={l.dash} /><circle cx="11" cy="4" r="3" fill={l.color} /></>}</svg>{l.label}</span>
             : <span key={l.key}><span className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1" style={{ background: l.color }} />{l.label} (บาท)</span>
         ))}
       </div>
@@ -206,7 +207,15 @@ function TrendSalesChart({ rows }: { rows: MonthlyRow[] }) {
           : [0.5, 1].map((f2) => (
             <line key={f2} x1={padL} x2={W - padR} y1={y(max * f2)} y2={y(max * f2)} stroke="#eef1f7" />
           ))}
-        {เส้น.map((l) => (
+        {แท่ง && (() => {
+          const ช่อง = (W - padL - padR) / Math.max(1, n); const กลุ่ม = ช่อง * 0.7; const กว้าง = กลุ่ม / Math.max(1, เส้น.length)
+          return rows.map((r, i) => เส้น.map((l, j) => {
+            const v = val(r, l.key); if (v === null) return null
+            const xx = padL + (i + 0.5) * ช่อง - กลุ่ม / 2 + j * กว้าง
+            return <rect key={`${r.month}-${l.key}`} x={xx} y={y(Math.max(0, v))} width={Math.max(1, กว้าง - 1)} height={Math.max(0, y(0) - y(Math.max(0, v)))} fill={l.color}><title>{`${mLabel(r.month)} · ${l.label} ${fmtMoney(v)} บาท`}</title></rect>
+          }))
+        })()}
+        {!แท่ง && เส้น.map((l) => (
           <path key={l.key} d={rows.map((r, i) => { const v = val(r, l.key); if (v === null) return ''; const ก่อนว่าง = i === 0 || val(rows[i - 1], l.key) === null; return `${ก่อนว่าง ? 'M' : 'L'}${x(i).toFixed(1)},${y(v).toFixed(1)}` }).join(' ')}
             fill="none" stroke={l.color} strokeWidth={l.dash ? 1.5 : 2} strokeDasharray={l.dash} />
         ))}
@@ -326,6 +335,8 @@ export default function CoreCustomersPage() {
   }, [monthly])
   /** ความละเอียดแกนเวลา — ปุ่ม วัน/เดือน/ไตรมาส/ปี ใต้กราฟของ ZORT (อ่านจอจริง 16 ต.ค. 2569) */
   const [trendGran, setTrendGran] = useState<'month' | 'quarter' | 'year'>('month')
+  /** แบบกราฟแนวโน้ม — ปุ่มไอคอน เส้น/แท่ง มุมซ้ายใต้กราฟของ ZORT (ภาพ s0000/z19 1 ม.ค. 2570) */
+  const [trendแท่ง, setTrendแท่ง] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -611,7 +622,7 @@ export default function CoreCustomersPage() {
                   (กดอ่านจากจอจริง 16 ก.ย. 2569: จำนวนลูกค้า ⇒ 2 แถว · ยอดขาย ⇒ 3 แถว มี "ไม่ระบุ" เพิ่ม) */}
               <div className="flex items-center justify-between gap-3 mb-3">
                 {/* 🔴 หัวการ์ดต้องตามตัวเลือก (ZORT: เลือก ยอดขาย ⇒ หัว ยอดขาย) — เดิมเขียนตาย "จำนวนลูกค้า" ทั้งที่วงกลมเป็นยอดเงิน (ค่าตั้งต้น sales) = หัวบอกคนละอย่างกับของในการ์ด */}
-                {เหมือนZORT ? <ZortCardTitle รูป="◔">{หัววงกลม}</ZortCardTitle> : <p className="text-[15px] font-semibold text-gray-900">👥 {หัววงกลม}</p>}
+                {เหมือนZORT ? <ZortCardTitle รูป="🛒">{หัววงกลม}</ZortCardTitle> : <p className="text-[15px] font-semibold text-gray-900">👥 {หัววงกลม}</p>}
                 <select
                   value={cardBy}
                   onChange={(e) => setCardBy(e.target.value as 'people' | 'sales')}
@@ -812,7 +823,7 @@ export default function CoreCustomersPage() {
                   )
                 })()}
             </div>
-            <div className={เหมือนZORT ? 'bg-white rounded-[6px] p-6 pt-5 min-h-[438px]' : 'bg-white border border-gray-200 rounded-md p-4'}>
+            <div className={เหมือนZORT ? 'bg-white rounded-[6px] p-6 pt-5 pb-5 min-h-[438px]' /* แถว 19 s0000: กลุ่มปุ่มสูง 30 (เดิม 28) ลงอีก 2 ⇒ ช่องล่างการ์ด 24→20 ให้การ์ดสูงเท่าเดิม */ : 'bg-white border border-gray-200 rounded-md p-4'}>
               <div className="flex items-center justify-between gap-3 mb-3">
                 {เหมือนZORT ? <ZortCardTitle รูป="↗">แนวโน้ม</ZortCardTitle> : <p className="text-[15px] font-semibold text-gray-900">📈 แนวโน้ม</p>}
                 <select
@@ -843,12 +854,45 @@ export default function CoreCustomersPage() {
                   ]
                   return (
                     <>
-                      <TrendChart rows={rows} by={ยอด ? 'sales' : 'people'} />
-                      <div className={`flex justify-end ${เหมือนZORT ? (ยอด ? 'mt-[9px]' : 'mt-[33px]') : 'mt-2'}`}>{/* แถว 19: กล่องกราฟ ZORT จบ y580 ปุ่มเริ่ม y589 */}
+                      <TrendChart rows={rows} by={ยอด ? 'sales' : 'people'} แท่ง={ยอด && trendแท่ง} />
+                      {เหมือนZORT ? (
+                        /* 1 ม.ค. 2570 c16 (แถว 19 วัด3 s0000/z19): ซ้าย = ไอคอนสลับ เส้น/แท่ง (x847 y599 กว้าง 17/16 สูง 12 · ห่าง 13)
+                           ขวา = กลุ่มปุ่มขอบ #ccc y591–620 x1215–1375 (วัน 33 · เดือน 43 · ไตรมาส 55 · ปี 29) ตัวหนังสือ #333 ปกติ ปุ่มที่เลือกขีดเส้นใต้ ไม่มีพื้น
+                           ปุ่มที่ใช้ไม่ได้ (วัน · ไตรมาส/ปีในมุมมองจำนวน · แท่งในมุมมองจำนวน) หน้าตาปกติแบบ ZORT กดแล้วบอกเหตุ ไม่เปลี่ยนกราฟ */
+                        <div className="flex items-center justify-between mt-[11px] -ml-[5px] -mr-[4px]">
+                          <div className="flex items-center gap-[12px]">
+                            {([false, true] as const).map((แบบแท่ง) => {
+                              const เลือก = (ยอด && trendแท่ง) === แบบแท่ง
+                              const เหตุ = แบบแท่ง && !ยอด ? 'กราฟแท่งใช้ได้ในมุมมองยอดขาย (มุมมองจำนวนมีสองหน่วย คน/ใบ แกนคนละอัน)' : ''
+                              const ก = เลือก ? '#337ab7' : '#accae2', ใน = เลือก ? '#5fb4ef' : '#accae2'
+                              return (
+                                <button key={String(แบบแท่ง)} type="button" aria-pressed={เลือก} aria-disabled={เหตุ ? true : undefined}
+                                  aria-label={แบบแท่ง ? 'กราฟแท่ง' : 'กราฟเส้น'} title={เหตุ || (แบบแท่ง ? 'กราฟแท่ง' : 'กราฟเส้น')}
+                                  onClick={() => (เหตุ ? alert(เหตุ) : setTrendแท่ง(แบบแท่ง))} className="block p-0 leading-none relative -top-px">
+                                  {แบบแท่ง
+                                    ? <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden><path d="M.5 0v11.5H16" fill="none" stroke={ก} /><path d="M4.5 11V4M7.5 11V1.5M10.5 11V6M13.5 11V3" stroke={ใน} /></svg>
+                                    : <svg width="17" height="12" viewBox="0 0 17 12" aria-hidden><path d="M1 0v11H17" fill="none" stroke={ก} strokeWidth="2" /><path d="M4 7.5l3-3 3 2.5 5-5" fill="none" stroke={ใน} strokeWidth="1.5" strokeLinejoin="round" /></svg>}
+                                </button>
+                              )
+                            })}
+                          </div>
+                          <div className="inline-flex h-[30px] border border-[#ccc] rounded-[3px] overflow-hidden font-['Lato','Boon',sans-serif] text-[12px] text-[#333]">
+                            {ปุ่ม.map((b, i) => (
+                              <button key={b.k} type="button" aria-disabled={!b.ใช้ได้ || undefined}
+                                title={!b.ใช้ได้ ? (b.k === 'day' ? 'ท่อส่งข้อมูลเป็นรายเดือนเท่านั้น' : 'ใช้ได้ในมุมมองยอดขาย (จำนวนคนรวมข้ามเดือนไม่ได้ คนเดียวจะถูกนับซ้ำ)') : undefined}
+                                aria-pressed={gran === b.k}
+                                onClick={() => { if (!b.ใช้ได้) alert(b.k === 'day' ? 'วัน: ท่อส่งข้อมูลเป็นรายเดือนเท่านั้น — ดูได้ เดือน · ไตรมาส · ปี' : `${b.label}: ใช้ได้ในมุมมองยอดขาย (จำนวนคนรวมข้ามเดือนไม่ได้ คนเดียวจะถูกนับซ้ำ)`); else if (b.k !== 'day') setTrendGran(b.k) }}
+                                className={`h-full bg-white text-center ${i ? 'border-l border-[#ccc]' : ''} ${['w-[32px]', 'w-[43px]', 'w-[55px]', 'w-[28px]'][i]} ${gran === b.k ? 'underline underline-offset-[1px]' : ''}`}>
+                                {b.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                      <div className="flex justify-end mt-2">
                         <div className="inline-flex border border-gray-300 rounded overflow-hidden text-[12px]">
                           {ปุ่ม.map((b) => (
                             <button key={b.k} type="button" disabled={!b.ใช้ได้}
-                              title={เหมือนZORT && !b.ใช้ได้ ? (b.k === 'day' ? 'ท่อส่งข้อมูลเป็นรายเดือนเท่านั้น' : 'ใช้ได้ในมุมมองยอดขาย (จำนวนคนรวมข้ามเดือนไม่ได้ คนเดียวจะถูกนับซ้ำ)') : undefined}
                               aria-pressed={gran === b.k}
                               onClick={() => b.k !== 'day' && setTrendGran(b.k)}
                               className={`px-2.5 py-1 border-l first:border-l-0 border-gray-300 ${gran === b.k ? 'bg-gray-100 font-semibold underline' : 'bg-white'} disabled:text-gray-300 disabled:cursor-not-allowed`}>
@@ -857,6 +901,7 @@ export default function CoreCustomersPage() {
                           ))}
                         </div>
                       </div>
+                      )}
                       {/* ปุ่มที่ปิดต้องบอกเหตุบนจอ — title อย่างเดียวอ่านข้ามได้ */}
                       {/* โหมดเหมือน ZORT: ZORT ไม่มีบรรทัดนี้ ⇒ พับหลังปุ่ม ⓘ · เหตุยังอยู่ใน title ของปุ่มที่ปิด */}
                       <p className={`text-[11px] text-gray-400 mt-1 text-right ${เหมือนZORT ? 'zort-note' : ''}`}>
@@ -1069,11 +1114,12 @@ export default function CoreCustomersPage() {
                             )}
                           </td>
                           <td className={`${TDR} !text-[#337ab7]`}>{fmtMoney(p.amount)}</td>
-                          <td className={`${TD} !pr-5`}>
+                          <td className={`${TD} !pr-5 font-['Lato','Boon',sans-serif]`}>{/* แถว 19 s0000: ตัวเลข % ฟอนต์เดียวกับช่องยอดขาย (บาท) แบบ ZORT */}
                             {ส่วน === null ? <span className="text-gray-300">—</span> : (
-                              <span className="relative inline-flex items-center h-[24px] text-[11.5px]">
-                                <span aria-hidden className="absolute left-0 top-0 h-full rounded-[3px] bg-[#9ccaf5]" style={{ width: `${Math.max(4, Math.min(200, ส่วน * 2))}px` }} />
-                                <span className="relative pl-[3px]">{+ส่วน.toFixed(2)}%</span>
+                              /* 1 ม.ค. 2570 c16 (แถว 19 วัด3 s0000/z19): ZORT แท่ง #9bd1ff x1203 สูง 25 + ตัวเลขขนาดเดียวกับช่องอื่น · แท่งเป็น div (เดิม span ว่าง) */
+                              <span className="relative inline-flex items-center h-[25px]">
+                                <div aria-hidden className="absolute left-0 top-0 h-full rounded-[3px] bg-[#9bd1ff]" style={{ width: `${Math.max(4, Math.min(200, ส่วน * 2))}px` }} />
+                                <span className="relative pl-[5px]">{+ส่วน.toFixed(2)}%</span>
                               </span>
                             )}
                           </td>
