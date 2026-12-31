@@ -30,7 +30,7 @@
 //    ⇒ ตรรกะอยู่ที่ lib/recipe-fresh.ts ที่เดียว มีเทสคุมการสลับสามค่านี้
 import { SHARE_LINK_Z } from '@/components/zort/headBtn'
 import { IconEditBox, IconTrash, IconPrint, IconShare } from '@/components/zort/ButtonIcons'
-import { useCallback, useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { SALE_STATUS, zortWord } from '@/lib/zort-words'
 import { monthlySeries, sumMonth, salesComplete, monthLabel, lastSaleDate } from '@/lib/bundle-sales'
 import Link from 'next/link'
@@ -288,10 +288,10 @@ export default function BundleDetailPage() {
   /* ตารางสินค้าในชุด — โหมดเหมือน ZORT วางไว้ในการ์ดข้อมูล · โหมดปกติวางใต้การ์ด (ตัวเดียวกัน ไม่มีสำเนา) */
   const ตารางในชุด = (
     <>
-      {/* 1 ม.ค. c12 แถว 65 (ภาพ s0100): ZORT กล่องเลื่อนครอบทั้งหัวข้อและตาราง y659-858 (สูง 200) · แถบเลื่อนแบบเบราว์เซอร์ 15px x1360-1374
+      {/* 1 ม.ค. c12 แถว 65 (ภาพ s0100): ZORT กล่องเลื่อนครอบทั้งหัวข้อและตาราง สูง 200 (s0340: y661-861) · แถบเลื่อนแบบเบราว์เซอร์
           (พื้น #fcfcfc ปุ่ม #8b8b8b มีลูกศร) · หัวข้อ/ตารางเริ่ม x539 = ในกล่อง 4px — ดู กล่องเลื่อนZ ท้ายไฟล์ */}
       <กล่องเลื่อนZ>
-      <p className={เหมือนZORT ? "font-['Boon',sans-serif] text-[16px] text-[#3e3e3e] mt-0 mb-0" : 'text-[15px] font-semibold text-gray-900 mt-5 mb-2'}>สินค้าใน สินค้าเป็นชุด</p>
+      <p className={เหมือนZORT ? "font-['Boon',sans-serif] text-[16px] leading-[23px] text-[#3e3e3e] mt-0 mb-0" : 'text-[15px] font-semibold text-gray-900 mt-5 mb-2'}>สินค้าใน สินค้าเป็นชุด</p>
       {/* 6 ธ.ค. ภาพ ZORT /Bundle/Details: หัวพื้นเทา #e8ecef 44 · แถว 36 สลับขาว/เทา (เฉพาะโหมด ZORT) */}
       <TableWrap>
         <table className="w-full min-w-[620px]">
@@ -762,7 +762,7 @@ export default function BundleDetailPage() {
           </div>
           </div>
           {/* 📐 ภาพ ZORT 6 ธ.ค.: หัว + ตารางรายการขายอยู่ในการ์ดขาวใบเดียว */}
-          <div className={เหมือนZORT ? 'bg-white rounded-[6px] shadow-sm pt-[17px] mt-[29px] overflow-hidden' : undefined}>{/* ZORT: ตารางชิดขอบการ์ด หัวมีช่องใน 20 */}
+          <div className={เหมือนZORT ? 'bg-white rounded-[6px] shadow-sm pt-[17px] mt-[30px] overflow-hidden' : undefined}>{/* ZORT: ตารางชิดขอบการ์ด หัวมีช่องใน 20 · 1 ม.ค. c12 แถว 65 (ภาพ s0340): ZORT การ์ดกราฟ→การ์ดรายงานห่าง 30 (เดิม 29 ชดเชยความสูงที่อื่น) */}
           {เหมือนZORT ? (
             <div className="flex items-center justify-between gap-3 mb-[23px] px-5">{/* ภาพ ZORT 23:28: ขอบการ์ด→หัวตาราง 80 */}
               <ZortCardTitle รูป="▥" วงเล็ก>รายงาน: รายการขายเท่านั้น</ZortCardTitle>{/* ภาพ ZORT bd_z2: วง 26 ชื่อ x63 · 31 ธ.ค. c12 แถว 65: ZORT ลายในวงเป็นกราฟแท่ง (เดิมกล่อง ▤) */}
@@ -913,65 +913,15 @@ export default function BundleDetailPage() {
   )
 }
 
-/** 1 ม.ค. c12 แถว 65 (ภาพ ZORT s0100): กล่องเลื่อนตารางสินค้าในชุด — ZORT มีแถบเลื่อนที่วาดเอง (ยังเห็นในภาพที่ซ่อนแถบเลื่อนของเบราว์เซอร์)
- *  กล่องสูง 200 · แถบ 15px พื้น #fcfcfc · ปุ่มลูกศรบน/ล่าง · ก้อนเลื่อน #8b8b8b กว้าง 9 เว้นข้าง 3 · เนื้อในเริ่ม 4px จากขอบซ้าย
- *  ใช้งานได้จริง: กดลูกศร ลากก้อน หรือกดราง · ซ่อนแถบของเบราว์เซอร์เฉพาะกล่องนี้ · แถบขึ้นเมื่อเนื้อล้นกล่องเท่านั้น · นอกโหมด ZORT = div ธรรมดา */
+/** แถว 65 กล่องเลื่อนตารางสินค้าในชุด (โหมด ZORT)
+ *  1 ม.ค. ภาพ s0340: ZORT กล่องสูง 200 เริ่ม y661 · หัวข้อสูง 23 ⇒ หัวตาราง y684 · หัวตารางกว้างถึง x1374 = แถบเลื่อนของ ZORT เป็นแถบของเบราว์เซอร์
+ *  (ภาพวัดซ่อนแถบเบราว์เซอร์ · ภาพ s0100 ที่เห็นแถบมาจากเครื่องจับภาพคนละแบบ) ⇒ เลิกวาดแถบเอง ใช้แถบเบราว์เซอร์สีแบบ ZORT (พื้น #fcfcfc ก้อน #8b8b8b)
+ *  scrollbar-color ทำให้ Chrome ไม่ใช้แถบบางของ globals.css เฉพาะกล่องนี้ · เนื้อในเริ่ม 4px จากขอบซ้าย · นอกโหมด ZORT = div ธรรมดา */
 function กล่องเลื่อนZ({ children }: { children: ReactNode }) {
-  const กล่อง = useRef<HTMLDivElement>(null)
-  const [แถบ, setแถบ] = useState<{ บน: number; สูง: number } | null>(null)
-  const ปุ่ม = 17
-  const คำนวณ = useCallback(() => {
-    const e = กล่อง.current
-    if (!e) return
-    if (e.scrollHeight <= e.clientHeight + 1) { setแถบ(null); return }
-    const ราง = e.clientHeight - ปุ่ม * 2
-    const สูง = Math.max(20, Math.round((ราง * e.clientHeight) / e.scrollHeight))
-    const บน = Math.round(((ราง - สูง) * e.scrollTop) / (e.scrollHeight - e.clientHeight))
-    setแถบ({ บน, สูง })
-  }, [])
-  useEffect(() => {
-    if (!เหมือนZORT) return
-    คำนวณ()
-    const e = กล่อง.current
-    if (!e || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(คำนวณ)
-    ro.observe(e)
-    if (e.firstElementChild) ro.observe(e.firstElementChild)
-    return () => ro.disconnect()
-  }, [คำนวณ])
   if (!เหมือนZORT) return <div>{children}</div>
-  const เลื่อน = (dy: number) => กล่อง.current?.scrollBy({ top: dy })
-  const ลาก = (ev: ReactPointerEvent<HTMLDivElement>) => {
-    const e = กล่อง.current
-    if (!e || !แถบ) return
-    ev.preventDefault(); ev.stopPropagation()
-    const y0 = ev.clientY, s0 = e.scrollTop
-    const ราง = e.clientHeight - ปุ่ม * 2
-    const ต่อพิกเซล = (e.scrollHeight - e.clientHeight) / Math.max(1, ราง - แถบ.สูง)
-    const ขยับ = (m: PointerEvent) => { e.scrollTop = s0 + (m.clientY - y0) * ต่อพิกเซล }
-    const ปล่อย = () => { window.removeEventListener('pointermove', ขยับ); window.removeEventListener('pointerup', ปล่อย) }
-    window.addEventListener('pointermove', ขยับ); window.addEventListener('pointerup', ปล่อย)
-  }
-  const ลูกศร = (ขึ้น: boolean) => (
-    <button type="button" aria-label={ขึ้น ? 'เลื่อนขึ้น' : 'เลื่อนลง'} onClick={() => เลื่อน(ขึ้น ? -40 : 40)}
-      className="flex h-[17px] w-[15px] items-center justify-center">
-      <span className="block h-0 w-0 border-x-[4px] border-x-transparent" style={ขึ้น ? { borderBottom: '4px solid #8b8b8b' } : { borderTop: '4px solid #8b8b8b' }} />
-    </button>
-  )
   return (
-    <div className="relative mt-[28px]">
-      <div ref={กล่อง} onScroll={คำนวณ} className="max-h-[200px] overflow-y-auto pl-[4px] pr-[15px] [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none' }}>
-        <div>{children}</div>
-      </div>
-      {แถบ && (
-        <div className="absolute right-0 top-0 flex h-full w-[15px] flex-col bg-[#fcfcfc] select-none">
-          {ลูกศร(true)}
-          <div className="relative flex-1" onPointerDown={(ev) => { if (ev.target === ev.currentTarget) เลื่อน(ev.nativeEvent.offsetY < แถบ.บน ? -160 : 160) }}>
-            <div onPointerDown={ลาก} className="absolute left-[3px] w-[9px] rounded-full bg-[#8b8b8b]" style={{ top: แถบ.บน, height: แถบ.สูง }} />
-          </div>
-          {ลูกศร(false)}
-        </div>
-      )}
+    <div className="mt-[29px] max-h-[200px] overflow-y-auto pl-[4px]" style={{ scrollbarColor: '#8b8b8b #fcfcfc' }}>
+      {children}
     </div>
   )
 }
