@@ -89,6 +89,13 @@ export default function EditProductPage() {
   const [editRef, setEditRef] = useState('')
   const [delRef, setDelRef] = useState('')
   useEffect(() => { setEditRef(newRef('PE')); setDelRef(newRef('PDEL')) }, [])
+  /* ตรวจ2 ข้อ C (31 ธ.ค.): ⋮ ลบ ของแถว 30/93 และปุ่มลบหน้ารายละเอียดพามาที่ edit#delete ⇒ เปิดกล่องยืนยันลบตัวจริง (ทดลองก่อน · ส่งจริงยังติดเงื่อนไขเดิมครบ) */
+  useEffect(() => {
+    const เปิดจากลิงก์ = () => { if (window.location.hash === '#delete') setเปิดลบ(true) }
+    เปิดจากลิงก์()
+    window.addEventListener('hashchange', เปิดจากลิงก์)
+    return () => window.removeEventListener('hashchange', เปิดจากลิงก์)
+  }, [])
 
   const load = useCallback(async () => {
     setLoading(true); setLoadErr(''); setNotFound(false); setProduct(null)

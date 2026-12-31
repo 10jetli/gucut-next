@@ -117,7 +117,8 @@ function เนื้อ() {
         </div>
       </div>
       <div className="mt-[30px] flex justify-between items-center">
-        {id ? <Link href={`/core/transfers/detail?id=${encodeURIComponent(id)}`} className="zort-note text-[13px] text-[#868e96] hover:underline">‹ กลับไปรายละเอียดใบโอน</Link> : <span />}
+        {/* ตรวจ2 ข้อ H (31 ธ.ค.): เดิมคลาส zort-note ทำให้ลิงก์กลับหายในโหมด ZORT ⇒ เอาออก ให้กลับได้เสมอ */}
+        {id ? <Link href={`/core/transfers/detail?id=${encodeURIComponent(id)}`} className="text-[13px] text-[#868e96] hover:underline">‹ กลับไปรายละเอียดใบโอน</Link> : <span />}
         <button type="button" disabled title={เหตุ} className="ml-auto w-[123px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
       </div>
     </div>
