@@ -1017,15 +1017,16 @@ export default function SalesReportPage() {
               {whItemsErr && <p className="text-[12.5px] text-red-700 py-2">⚠️ ดึงยอดรายสินค้าไม่สำเร็จ: {whItemsErr} — <b>ไม่ได้แปลว่าไม่มียอด</b></p>}
               <div className="-mx-5 overflow-x-auto">
                 <table className="w-full min-w-[720px] text-[14px] text-[#3e3e3e] table-fixed">
-                  {/* 31 ธ.ค. c6 แถว 72 ภาพ s2200/z72: คอลัมน์ ZORT 229 · 352 · 229 · 308 · ที่เหลือ (หัว สินค้า x467 · จำนวนจบ 802 · ยอดขายจบ 1110 · % เริ่ม 1128 แถบฟ้า) — เดิมคอลัมน์ % แคบ 112 ชิดขวา */}
-                  <colgroup><col style={{ width: '19.6%' }} /><col style={{ width: '30.1%' }} /><col style={{ width: '19.6%' }} /><col style={{ width: '26.4%' }} /><col /></colgroup>
+                  {/* 1 ม.ค. c6 แถว 72/74 ภาพ s0000/z72 z74 (ตารางกว้าง 230–1394): หัว สินค้า x371 · จำนวนจบ 1153 · ยอดขาย(บาท)จบ 1276 · % เริ่ม 1294 แถบฟ้าเริ่ม 1293
+                      ⇒ คอลัมน์ 133 · ที่เหลือ · 120 · 123 · 111 px — รอบ s2200 ใช้ % แล้วคอลัมน์ % เหลือ 50px หัวถูกตัด */}
+                  <colgroup><col style={{ width: '133px' }} /><col /><col style={{ width: '120px' }} /><col style={{ width: '123px' }} /><col style={{ width: '111px' }} /></colgroup>
                   <thead className="bg-[#e8ecef]">
-                    <tr className="h-[44px] text-[#337ab7] font-semibold">
+                    <tr className="h-[44px] text-[#337ab7] font-semibold [&>th]:pb-[6px]">{/* ภาพ s0000: ตัวหัว ZORT สูงกว่ากึ่งกลาง 3px */}
                       <th className="text-left pl-2 font-semibold">รหัสสินค้า</th>
                       <th className="text-left px-2 font-semibold">สินค้า</th>
                       <th className="text-right px-2 font-semibold">จำนวน</th>
                       <th className="text-right px-2 font-semibold whitespace-nowrap">ยอดขาย(บาท)</th>
-                      <th className="text-left pl-2 pr-5 font-semibold whitespace-nowrap text-[#3e3e3e]">ยอดขาย (%)</th>
+                      <th className="text-left pl-[10px] pr-2 font-semibold whitespace-nowrap text-[#3e3e3e]">ยอดขาย (%)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1041,11 +1042,11 @@ export default function SalesReportPage() {
                           <td className="px-2 text-[#337ab7]" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">{it.zortName || it.name}</td>
                           <td className="px-2 text-right" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">{fmtNum(it.qty)}</td>
                           <td className="px-2 text-right text-[#337ab7]" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">{typeof it.amount === 'number' ? it.amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</td>
-                          <td className="pl-2 pr-5" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">
+                          <td className="pl-[9px] pr-2" data-zone="ค่าตารางรายงาน — ข้อมูล (CEO ใบ 1207-060047)">
+                            {/* 1 ม.ค. ภาพ s0000/z72: แถบ ZORT #9bd1ff สูง 24 เริ่ม x1293 ตัวเลขเริ่ม 1299 ทับบนแถบ ⇒ ตัวเลขอยู่ในแถบ (ล้นขวาได้) */}
                             {ส่วน === null ? <span className="text-gray-300">—</span> : (
-                              <span className="relative inline-flex items-center h-[24px] text-[11.5px] text-[#3e3e3e]">
-                                <span aria-hidden className="absolute left-0 top-0 h-full rounded-[3px] bg-[#9ccaf5]" style={{ width: `${Math.max(4, Math.min(100, ส่วน * 2))}px` }} />
-                                <span className="relative pl-[3px]">{+ส่วน.toFixed(2)}%</span>
+                              <span className="inline-flex items-center h-[24px] rounded-[3px] bg-[#9bd1ff] text-[11.5px] text-[#3e3e3e] whitespace-nowrap overflow-visible" style={{ width: `${Math.max(4, Math.min(100, ส่วน * 2))}px` }}>
+                                <span className="pl-[6px]">{`${+ส่วน.toFixed(2)}%`}</span>
                               </span>
                             )}
                           </td>
@@ -1949,7 +1950,7 @@ export default function SalesReportPage() {
               หัว={tab === 'mkt' ? 'ยอดขายตาม Marketplace' : 'ยอดขายตามช่องทางการขาย'}
               ชื่อช่องค้น={tab === 'chan' ? 'ค้นสินค้า' : undefined}
               ตาราง={tab === 'chan' ? ตารางสินค้าZ : (คำค้น) => ตารางช่องทาง(คำค้น ? shown.filter((c) => c.name.toLowerCase().includes(คำค้น)) : shown) /* ZORT SaleschannelReport การ์ดรายงาน = ตารางสินค้า (ภาพปล่อย POST 7 ธ.ค.) */}
-              ส่งออก={<ExportButton เมนูZORT label={tab === 'mkt' ? 'Export สรุปยอดขายตาม Marketplace ไฟล์ Excel' : 'Export สรุปยอดขายตามช่องทางการขาย ไฟล์ Excel'} spec={{
+              ส่งออก={<ExportButton เมนูZORT ไม่มีลูกศร={tab === 'chan' /* แถว 74 ภาพ s0000/z74: ไม่มี ▾ */} label={tab === 'mkt' ? 'Export สรุปยอดขายตาม Marketplace ไฟล์ Excel' : 'Export สรุปยอดขายตามช่องทางการขาย ไฟล์ Excel'} spec={{
                 filename: tab === 'mkt' ? 'ยอดขายตามMarketplace' : 'ยอดขายตามช่องทาง',
                 title: tab === 'mkt' ? 'ยอดขายตาม Marketplace' : 'ยอดขายตามช่องทางการขาย',
                 scope: `ช่วง ${report.range.from} – ${report.range.to} · ร้าน ${ร้านรายงาน}`,

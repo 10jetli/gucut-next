@@ -60,7 +60,7 @@ export default function ExportButton<T>({ spec, disabled, label = '📤 ส่�
   spec: ExportSpec<T>
   /** โหมดเหมือน ZORT: ปุ่มเป็นเมนู แบบสรุป (= ไฟล์นี้) / แบบละเอียด (ของเรายังไม่มี ⇒ กดไม่ได้พร้อมเหตุ) */
   เมนูZORT?: boolean
-  /** 31 ธ.ค. c6 (ส้มอนุมัติ): ซ่อน ▾ ของปุ่มเมนู — ไม่ส่ง = เหมือนเดิม · ใช้แถว 72 BranchReport (ZORT ไม่มี ▾) */
+  /** 31 ธ.ค. c6 (ส้มอนุมัติ): ซ่อน ▾ ของปุ่มเมนู — ไม่ส่ง = เหมือนเดิม · ใช้แถว 72 BranchReport + แถว 74 SaleschannelReport (ZORT ไม่มี ▾ · ส้มสั่ง 1 ม.ค.) */
   ไม่มีลูกศร?: boolean
   disabled?: boolean
   label?: string
