@@ -909,7 +909,11 @@ function DetailInner() {
                       แถว y+72/+104/+134/+170 จากขอบการ์ด · ป้าย y+239
                       ก่อนภาษี/ภาษี = ค่าคำนวณจากยอดรวมแบบราคารวมภาษี 7% (สูตรเดียวกับกล่องยอดรวม) ไม่ใช่ค่าที่ท่อส่ง · รายได้จาก Platform = voucher_amount (null = —) */}
                   <div className="mt-[19px] text-[16px] leading-[23px] text-[#3e3e3e]">{/* 29 ธ.ค. t1 z2812c/z100: ป้าย/ค่า ZORT 16px (ความกว้างตัวอักษร 121 : 106 ของเรา 14px) */}
-                    <div className="flex justify-between"><span>รายได้จาก Platform</span><span className="tabular-nums" title="voucheramount ของ ZORT">{typeof order.voucher_amount === 'number' ? order.voucher_amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span></div>
+                    <div className="flex justify-between items-center"><span>รายได้จาก Platform</span>{/* 1 ม.ค. c4 (ส้ม b231f402 · วัด3 s0100/z100): ZORT ค่าเป็นตัวเลือก "0▾" ในกล่องพื้น #fafafa มุมมน สูง 25 · ท่อไม่ส่งรายละเอียดรายได้จาก Platform ⇒ วาด ▾ ให้เห็นว่ามีที่ ZORT แต่ไม่เปิดอะไร เหตุอยู่ใน title */}
+                      <span className="inline-flex items-center h-[25px] -my-[1px] pl-[3px] pr-[1px] rounded-[3px] bg-[#fafafa]" title="ที่ ZORT กด ▾ ดูรายละเอียดรายได้จาก Platform ได้ — ท่อยังไม่ส่งรายละเอียด จอนี้เลยเปิดไม่ได้">
+                        <span className="tabular-nums" title="voucheramount ของ ZORT">{typeof order.voucher_amount === 'number' ? order.voucher_amount.toLocaleString('th-TH', { maximumFractionDigits: 2 }) : '—'}</span>
+                        <svg aria-hidden="true" width="8" height="4" viewBox="0 0 8 4" className="ml-[2px] shrink-0"><path d="M0 0h8L4 4z" fill="#3e3e3e" /></svg>
+                      </span></div>
                     <div className="flex justify-between mt-[9px]"><span>มูลค่ารวมก่อนภาษี</span><span className="tabular-nums" title="ค่าคำนวณ: ยอดรวม ÷ 1.07 (ราคารวมภาษี) — ไม่ใช่ค่าที่ท่อส่ง">{fmtMoney(net)}</span></div>
                     <div className="flex justify-between mt-[7px]"><span>ภาษีมูลค่าเพิ่ม (7%)</span><span className="tabular-nums" title="ค่าคำนวณ: ยอดรวม − ยอดก่อนภาษี — ไม่ใช่ค่าที่ท่อส่ง">{fmtMoney(vat)}</span></div>
                     <div className="flex justify-between mt-[11px]"><span className="font-semibold">มูลค่ารวมสุทธิ</span><span className="tabular-nums">{/* 29 ธ.ค. c3 แถว100 ภาพ c3n/z100: ZORT ป้ายหนา ค่าตัวปกติ · แถวสูงกว่าเรา 2 */}{fmtMoney(total)}</span></div>
