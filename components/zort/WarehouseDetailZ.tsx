@@ -43,6 +43,8 @@ export function WarehouseCatPieZ({ code }: { code: string }) {
   const [d, setD] = useState<{ known: boolean; rows: { category: string; value: number | null }[]; reason: string; at: string } | null>(null)
   const [เหตุ, setเหตุ] = useState('')
   const [หน้า, setหน้า] = useState(0)
+  /** ส้ม 31 ธ.ค. (ภาพ m1610/u1800 z111): ZORT มีไอคอน ⟳ ท้ายหัวการ์ดนี้ — ของเรากดแล้วถามท่อใหม่ (GET เดิม ไม่ส่ง POST) */
+  const [รอบ, setรอบ] = useState(0)
   useEffect(() => {
     let dead = false
     setD(null); setเหตุ(''); setหน้า(0) /* ตรวจ 21:38 P3: เปลี่ยนคลังล้างของเก่า */
@@ -56,7 +58,7 @@ export function WarehouseCatPieZ({ code }: { code: string }) {
       setD({ known: j.known, rows: Array.isArray(j.rows) ? j.rows : [], reason: String(j.reason ?? ''), at: String(j.collectedAtUtc ?? '') })
     }).catch((e) => { if (!dead) setเหตุ(String(e instanceof Error ? e.message : e)) })
     return () => { dead = true }
-  }, [code])
+  }, [code, รอบ])
   const แถว = (d?.rows ?? []).filter((r) => typeof r.value === 'number' && r.value > 0).sort((a, b) => (b.value as number) - (a.value as number))
   /** ตรวจ 21:38 P2: หมวดที่ไม่รู้มูลค่า (null) / ติดลบ ห้ามหายเงียบ — นับแล้วบอกบนจอ · วงกลมคิด % จากหมวดที่รู้ค่าเท่านั้น */
   const ไม่รู้ = (d?.rows ?? []).filter((r) => typeof r.value !== 'number').length
@@ -65,7 +67,7 @@ export function WarehouseCatPieZ({ code }: { code: string }) {
   const ต่อหน้า = 8, หน้าทั้งหมด = Math.max(1, Math.ceil(แถว.length / ต่อหน้า))
   return (
     <div className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a] px-5 pt-4 pb-5 min-h-[380px]">
-      <ZortCardTitle วงฟอร์ม รูป="↗">มูลค่าสินค้าคงเหลือ รายหมวดหมู่</ZortCardTitle>{/* 30 ธ.ค. c16 วัด z111: วงหัวการ์ดจอนี้ 27 (x852-878 y796-822) ไม่ใช่ 34 */}
+      <ZortCardTitle วงฟอร์ม รูป="↗">มูลค่าสินค้าคงเหลือ รายหมวดหมู่{เหมือนZORT && <button type="button" title="ถามมูลค่ารายหมวดใหม่" aria-label="ถามมูลค่ารายหมวดใหม่" onClick={() => setรอบ((n) => n + 1)} className="inline-grid place-items-center ml-[4px] align-middle"><svg aria-hidden width="17" height="14" viewBox="0 0 17 14" fill="none" stroke="#868e96" strokeWidth="1.3" strokeLinecap="round"><path d="M14.5 5.5A6 6 0 0 0 3.3 4M2.5 8.5A6 6 0 0 0 13.7 10" /><path d="M14.8 1.8v3.9h-3.9M2.2 12.2V8.3h3.9" /></svg></button>}</ZortCardTitle>{/* 30 ธ.ค. c16 วัด z111: วงหัวการ์ดจอนี้ 27 (x852-878 y796-822) ไม่ใช่ 34 */}
       {เหตุ ? <p className="mt-[110px] mx-auto max-w-[300px] text-center text-[12.5px] text-amber-800">⚠️ ยังวาดวงกลมไม่ได้ — {เหตุ} · <b>ไม่ใช่ว่ามูลค่าเป็นศูนย์</b></p>
         : !d ? <p className="mt-6 text-[12.5px] text-gray-400">กำลังโหลด…</p>
         : !d.known ? <p className="mt-[110px] mx-auto max-w-[320px] text-center text-[12.5px] text-amber-800">⚠️ ยังไม่รู้มูลค่ารายหมวดของคลังนี้ — {d.reason || 'ท่อไม่มีข้อมูลรายหมวดของคลังนี้'} · <b>ไม่ใช่ว่ามูลค่าเป็นศูนย์</b></p>
@@ -136,6 +138,37 @@ interface แถวเคลื่อน { day: string; /** null = ใบโอ�
 /** คำตอบท่อ (JSON ดิบ) + แหล่งที่ใช้ */
 type ผลถาม = { j: ReturnType<typeof JSON.parse>; แหล่ง: 'zort' | 'กระจก' }
 const ต่อหน้า = 20
+
+/** เลขหน้าที่จะโชว์ (เริ่ม 0) · n = จำนวนหน้า · total = จำนวนแถวจริงจากท่อ (null = ไม่รู้ ⇒ ใช้หน้ารอบ ๆ หน้าปัจจุบัน ไม่เดาคู่กลาง) */
+export function หน้าที่โชว์(n: number, หน้า: number, total: number | null, ต่อ: number): number[] {
+  if (n <= 9) return Array.from({ length: n }, (_, i) => i)
+  /* ZORT r111 (หน้า 1 ของ 2635): 1–5 … 1317 1318 … 2633–2635 = สูตรเดียวกับ pagesรายงาน ใน PageNav (คู่กลาง = floor(total/(ต่อหน้า×2))) · ตรวจ2 30 ธ.ค. */
+  if (เหมือนZORT && total !== null) {
+    const m = Math.max(1, Math.floor(total / (ต่อ * 2)))
+    const [g1, g2] = หน้า + 1 > m ? [m - 1, m] : [m, m + 1]
+    const s0 = หน้า < 3 ? 0 : Math.min(หน้า - 2, Math.max(0, n - 5))
+    return Array.from(new Set([0, ...Array.from({ length: 5 }, (_, i) => s0 + i), g1 - 1, g2 - 1, n - 3, n - 2, n - 1].filter((i) => i >= 0 && i < n))).sort((a, b) => a - b)
+  }
+  return Array.from(new Set([0, 1, 2, 3, 4, หน้า - 1, หน้า, หน้า + 1, n - 3, n - 2, n - 1].filter((i) => i >= 0 && i < n))).sort((a, b) => a - b)
+}
+
+/** ส้ม 31 ธ.ค. (ภาพ m1610 · วัด3 ดูด้วยตา): แถบเลขหน้าแบบ ZORT = ปุ่มอินไลน์ต่อกันในกล่องเดียว ไม่ห่อทีละปุ่ม · คั่นด้วย "..." เป็นข้อความเปล่า
+ *  ปุ่ม Lato 12 #3e3e3e ขอบ #adb5bd สูง 28 · หน้าปัจจุบันพื้น #dee2e6 กดไม่ได้ · ห่างกัน mr 4 + ช่องว่าง (ชุดคลาสเดียวกับ PageNav โครงZORT · ไม่แตะ PageNav)
+ *  ใช้ทั้งสามตารางของจอคลัง (เคลื่อนไหว N วัน · ขายดี · เคลื่อนไหวทั้งหมด) ให้หน้าตาเดียวกัน */
+export function แถบเลขหน้าZORT({ ปุ่ม, หน้า, onGo, className = '' }: { ปุ่ม: number[]; หน้า: number; onGo: (i: number) => void; className?: string }) {
+  return (
+    <div className={`overflow-hidden whitespace-nowrap text-[16px] leading-[28px] text-[#3e3e3e] ${className}`}>
+      {ปุ่ม.map((i, k) => (
+        <Fragment key={i}>
+          {k > 0 && i - ปุ่ม[k - 1] > 1 && '... '}
+          <button type="button" onClick={() => onGo(i)} disabled={i === หน้า} aria-current={i === หน้า ? 'page' : undefined}
+            className={`inline-block align-top mr-[4px] px-2 py-[7px] rounded border border-[#adb5bd] font-['Lato','Boon',sans-serif] text-[12px] leading-none text-[#3e3e3e] ${i === หน้า ? 'bg-[#dee2e6]' : 'bg-white hover:bg-gray-50'}`}>{i + 1}</button>{' '}
+        </Fragment>
+      ))}
+    </div>
+  )
+}
+
 /** ประเภทที่ชื่อบอกทิศเอง (ขาย = ออก · ซื้อ = เข้า) — เอาเครื่องหมายออกได้แบบ ZORT */
 const ทิศตายตัว = new Set<string | null>(['sale', 'purchase'])
 
@@ -174,17 +207,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
   }, [code, ประเภท, หน้า])
   const total = รู้จำนวน?.key === `${code}|${ประเภท}` ? รู้จำนวน.total : null
   const หน้าทั้งหมด = total !== null ? Math.max(1, Math.ceil(total / ต่อหน้า)) : หน้า + (d?.มีต่อ ? 2 : 1)
-  const ปุ่ม = (() => {
-    const n = หน้าทั้งหมด; if (n <= 9) return Array.from({ length: n }, (_, i) => i)
-    /* ZORT r111 (หน้า 1 ของ 2635): 1–5 … 1317 1318 … 2633–2635 = สูตรเดียวกับ pagesรายงาน ใน PageNav (คู่กลาง = floor(total/(ต่อหน้า×2))) · ตรวจ2 30 ธ.ค. */
-    if (เหมือนZORT && total !== null) {
-      const m = Math.max(1, Math.floor(total / (ต่อหน้า * 2)))
-      const [g1, g2] = หน้า + 1 > m ? [m - 1, m] : [m, m + 1]
-      const s0 = หน้า < 3 ? 0 : Math.min(หน้า - 2, Math.max(0, n - 5))
-      return Array.from(new Set([0, ...Array.from({ length: 5 }, (_, i) => s0 + i), g1 - 1, g2 - 1, n - 3, n - 2, n - 1].filter((i) => i >= 0 && i < n))).sort((a, b) => a - b)
-    }
-    return Array.from(new Set([0, 1, 2, 3, 4, หน้า - 1, หน้า, หน้า + 1, n - 3, n - 2, n - 1].filter((i) => i >= 0 && i < n))).sort((a, b) => a - b)
-  })()
+  const ปุ่ม = หน้าที่โชว์(หน้าทั้งหมด, หน้า, total, ต่อหน้า)
   const ขีด = (v: string | null | undefined) => (v ? v : '—')
   /** แถวปรับสต็อก: ทิศจากข้อมูลจริง (คลังปลายทาง = เข้า · ต้นทาง = ออก · ไม่รู้คลังใช้เครื่องหมาย qty) · ไม่รู้ทิศ = null ⇒ คง "-" ไม่เดา */
   const ทิศปรับ = (r: แถวเคลื่อน): 'เข้า' | 'ออก' | null => r.type !== 'adjust' ? null : r.to === code ? 'เข้า' : r.from === code ? 'ออก' : typeof r.qty === 'number' && r.qty !== 0 ? (r.qty > 0 ? 'เข้า' : 'ออก') : null
@@ -234,17 +257,7 @@ export function WarehouseMovesZ({ code }: { code: string }) {
       {เปิดใบ?.msg && <p className="px-5 pt-3 text-[12px] text-amber-800">⚠️ เปิดใบ {เปิดใบ.ref} ไม่ได้ — {เปิดใบ.msg}</p>}
       <div className={`flex items-center justify-between px-5 ${เหมือนZORT ? 'pt-[19px] pb-[25px]' : 'py-4'}`}>{/* ภาพ ZORT wd_z: ปุ่มเลขหน้า 25×27 ห่าง 8 · c15 ตัวปิด C′: ใต้ตาราง→เลขหน้า ZORT 27 (เรา 24) · ใต้ตาราง→ขอบการ์ด ZORT 71 (เรา 59) ⇒ บน +3 ล่าง +9 */}
         {เหมือนZORT ? (
-          /* ส้ม 31 ธ.ค. (ภาพ m1610 · วัด3 ดูด้วยตา): โครงแบบ ZORT = ปุ่มอินไลน์ต่อกันในกล่องเดียว ไม่ห่อทีละปุ่ม · คั่นด้วย "..." เป็นข้อความเปล่า
-             ปุ่ม Lato 12 #3e3e3e ขอบ #adb5bd สูง 28 · หน้าปัจจุบันพื้น #dee2e6 กดไม่ได้ · ห่างกัน mr 4 + ช่องว่าง (ชุดคลาสเดียวกับ PageNav โครงZORT · ไม่แตะ PageNav) */
-          <div className="overflow-hidden whitespace-nowrap text-[16px] leading-[28px] text-[#3e3e3e]">
-            {ปุ่ม.map((i, k) => (
-              <Fragment key={i}>
-                {k > 0 && i - ปุ่ม[k - 1] > 1 && '... '}
-                <button type="button" onClick={() => setหน้า(i)} disabled={i === หน้า} aria-current={i === หน้า ? 'page' : undefined}
-                  className={`inline-block align-top mr-[4px] px-2 py-[7px] rounded border border-[#adb5bd] font-['Lato','Boon',sans-serif] text-[12px] leading-none text-[#3e3e3e] ${i === หน้า ? 'bg-[#dee2e6]' : 'bg-white hover:bg-gray-50'}`}>{i + 1}</button>{' '}
-              </Fragment>
-            ))}
-          </div>
+          <แถบเลขหน้าZORT ปุ่ม={ปุ่ม} หน้า={หน้า} onGo={setหน้า} />
         ) : (
         <div className="flex gap-[8px]">
           {ปุ่ม.map((i, k) => (
@@ -351,6 +364,103 @@ export function CategoryWarehousePieZ({ category }: { category: string }) {
             {ติดลบ.length > 0 && <p className="basis-full text-[11.5px] text-amber-800">⚠️ มูลค่าติดลบ (ไม่อยู่ในวง): {ติดลบ.map((r) => `${r.name} ${fmtMoney(r.value as number)}`).join(' · ')}</p>}
           </div>
         )}
+    </div>
+  )
+}
+
+/* 📐 ตาราง "สินค้าเคลื่อนไหวย้อนหลัง N วัน" ของจอคลัง โหมด ZORT (ส้ม 31 ธ.ค. · ภาพ m1610/u1800 z111 · วัด3 ดูด้วยตา)
+ *  ZORT: แถบเลขหน้าปุ่มใหญ่อินไลน์ "1 2 3 4 5 ... คู่กลาง ... สามหน้าท้าย" · ปุ่ม Download Excel ไม่มี ▾
+ *  ของเดิมใช้ MovementZ (ไฟล์กลาง ห้ามแตะ) ซึ่งเป็นปุ่มเล็ก + จุดเทา + ปุ่มมี ▾ ⇒ ทำสำเนาเฉพาะแบบคลังไว้ที่นี่ ใช้เฉพาะโหมด ZORT
+ *  ท่อ ตรวจคลัง ขอบเขต คำเตือน ตาราง เหมือน MovementZ แบบคลังทุกอย่าง (GET list=stockmovement&warehouse=) · null = '—' ห้าม 0 */
+interface แถว7 { sku: string; name: string; inQty: number | null; inAmount: number | null; outQty: number | null; outAmount: number | null; change: number | null; balance: number | null }
+const เลข7 = (v: number | null | undefined) => (typeof v === 'number' ? fmtNum(v) : '—')
+const เวลาไทยนาที = (utc: string) => {
+  const d = new Date(utc.replace(' ', 'T') + 'Z'); if (Number.isNaN(d.getTime())) return utc
+  const t = new Date(d.getTime() + 7 * 3600e3).toISOString(); return `${Number(t.slice(8, 10))}/${Number(t.slice(5, 7))}/${Number(t.slice(0, 4)) + 543} ${t.slice(11, 16)} น.`
+}
+const url7 = (days: number, limit: number, offset: number, warehouse: string) => `/api/web/core?${new URLSearchParams({ list: 'stockmovement', days: String(days), warehouse, limit: String(limit), offset: String(offset) })}`
+
+export function WarehouseMove7Z({ days, warehouse, perPage }: { days: number; warehouse: string; perPage: number }) {
+  const ต่อ = perPage
+  const [หน้า, setหน้า] = useState(0)
+  const [ข้อมูล, setข้อมูล] = useState<{ rows: แถว7[]; total: number | null; days: number; asOf: string; scope: Record<string, string>; skuMissing: number | null } | null>(null)
+  const [เหตุ, setเหตุ] = useState('')
+  /** จำนวนหน้าของช่วงเดียวกันเก็บแยก — แถบเลขหน้าไม่หด/ไม่หายตอนโหลดหรือพลาด (กติกาเดียวกับ MovementZ) */
+  const [จำนวนเดิม, setจำนวนเดิม] = useState<{ days: number; total: number | null; มีต่อสูงสุด: number } | null>(null)
+  useEffect(() => { setหน้า(0); setจำนวนเดิม(null) }, [days, warehouse])
+  useEffect(() => {
+    let dead = false
+    setเหตุ(''); setข้อมูล(null)
+    fetch(url7(days, ต่อ, หน้า * ต่อ, warehouse)).then((r) => r.json()).then((d) => {
+      if (dead) return
+      if (d?.error || !Array.isArray(d?.rows)) throw new Error(String(d?.error ?? 'ท่อยังไม่ส่งตารางสินค้าเคลื่อนไหว (list=stockmovement)'))
+      if (String(d.applied?.warehouse ?? '') !== warehouse) throw new Error(`ท่อไม่ได้ยืนยันว่ากรองคลัง ${warehouse} (applied.warehouse = ${d.applied?.warehouse ?? 'ไม่มี'})`)
+      setจำนวนเดิม((o) => ({ days, total: typeof d.total === 'number' ? d.total : (o?.days === days ? o.total : null), มีต่อสูงสุด: typeof d.nextOffset === 'number' ? Math.max(o?.days === days ? o.มีต่อสูงสุด : 0, หน้า + 2) : (d.rows.length === 0 && หน้า > 0 ? หน้า : หน้า + 1) }))
+      setข้อมูล({ rows: d.rows, total: typeof d.total === 'number' ? d.total : null, days, asOf: typeof d.balanceAsOfUtc === 'string' ? d.balanceAsOfUtc : '', scope: d.scope && typeof d.scope === 'object' ? d.scope : {}, skuMissing: typeof d.skuMissing === 'number' ? d.skuMissing : null })
+    }).catch((e) => { if (!dead) { setข้อมูล(null); setเหตุ(String(e instanceof Error ? e.message : e)) } })
+    return () => { dead = true }
+  }, [days, หน้า, warehouse, ต่อ])
+  const รู้จำนวน = จำนวนเดิม?.days === days ? จำนวนเดิม : null
+  const total = รู้จำนวน?.total ?? null
+  const หน้าทั้งหมด = total ? Math.ceil(total / ต่อ) : Math.max(รู้จำนวน?.มีต่อสูงสุด ?? 1, หน้า + 1)
+  const ปุ่ม = หน้าที่โชว์(หน้าทั้งหมด, หน้า, total, ต่อ)
+  const TH = 'py-[10px] px-2 font-normal text-[14px]'
+  return (
+    <div>
+      <p className="text-[11.5px] leading-[16px] text-amber-800 px-4 md:px-5 whitespace-nowrap overflow-hidden text-ellipsis"
+        title={[...Object.entries(ข้อมูล?.scope ?? {}).map(([k, v]) => `${k}: ${v}`), ข้อมูล?.asOf ? `คงเหลือ ณ ${เวลาไทยนาที(ข้อมูล.asOf)}` : '', ข้อมูล?.skuMissing ? `มี ${ข้อมูล.skuMissing} บรรทัดขายที่ไม่มีรหัสสินค้า ไม่อยู่ในตาราง` : ''].filter(Boolean).join(' · ') || undefined}>
+        ⚠️ ⓘ <b>คลัง {warehouse}</b>{ข้อมูล?.scope['คลัง'] ? ` (${ข้อมูล.scope['คลัง']})` : ''} · เข้า = {ข้อมูล?.scope['เข้า'] ?? 'ใบซื้อเท่านั้น'} · ออก = {ข้อมูล?.scope['ออก'] ?? 'ใบขายเท่านั้น'}
+        {ข้อมูล?.asOf ? <> · คงเหลือ ณ {เวลาไทยนาที(ข้อมูล.asOf)}</> : null}
+        {ข้อมูล?.skuMissing ? <> · มี {fmtNum(ข้อมูล.skuMissing)} บรรทัดขายที่ไม่มีรหัสสินค้า ไม่อยู่ในตาราง</> : null}
+      </p>
+      {เหตุ ? (
+        <p className="px-4 md:px-5 py-4 text-[12.5px] text-amber-800">⚠️ <b>ยังดึงตารางไม่ได้</b> — {เหตุ} · ไม่ใช่ว่าไม่มีความเคลื่อนไหว</p>
+      ) : !ข้อมูล ? (
+        <p className="px-4 md:px-5 py-4 text-[12.5px] text-gray-400">กำลังโหลด…</p>
+      ) : ข้อมูล.rows.length === 0 ? (
+        <p className="px-4 md:px-5 py-4 text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มีสินค้าเคลื่อนไหว (ตามขอบเขตด้านบน)</p>
+      ) : (
+        <div className="overflow-x-auto px-5">
+          <table className="w-full min-w-[600px] leading-[20px] text-[14px] text-[#3e3e3e]">
+            <thead>
+              <tr className="bg-[#e8ecef] [&>th]:h-[44px] [&>th]:font-['Kanit',sans-serif] [&>th]:!font-medium [&>th]:!text-[15px]">
+                <th className={`${TH} text-left pl-[15px] w-[37px]`}>#</th><th className={`${TH} text-left`}>ชื่อสินค้า</th>
+                <th className={`${TH} text-right text-[#4165ed]`}>เข้า</th><th className={`${TH} text-right text-[#4165ed]`}>ออก</th>
+                <th className={`${TH} text-right text-[#4165ed]`}>เปลี่ยน</th><th className={`${TH} text-right pr-2`}>คงเหลือ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ข้อมูล.rows.map((r, k) => (
+                <tr key={r.sku} className="align-top even:bg-[#f7f8fa] [&>td]:!py-[8px]">
+                  <td className="py-[9px] px-2 pl-[15px] text-[12px] text-[#868e96]">{หน้า * ต่อ + k + 1}</td>
+                  <td className="py-[9px] px-2"><span className="text-[#4165ed]">{r.sku}</span> {r.name}</td>
+                  <td className="py-[9px] px-2 text-right">{เลข7(r.inQty)}</td>
+                  <td className="py-[9px] px-2 text-right">{เลข7(r.outQty)}</td>
+                  <td className="py-[9px] px-2 text-right">{เลข7(r.change)}</td>
+                  <td className="py-[9px] px-2 pr-2 text-right text-[#13af82]">{เลข7(r.balance)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className="flex items-center justify-between px-4 md:px-5 pt-[20px] pb-[24px]">
+        <แถบเลขหน้าZORT ปุ่ม={ปุ่ม} หน้า={หน้า} onGo={setหน้า} />
+        <ExportButton label="Download Excel" spec={{ /* ZORT r111: ปุ่มนี้ไม่มี ▾ (ไม่ส่ง เมนูZORT) */
+          filename: `สินค้าเคลื่อนไหว-คลัง${warehouse}-${days}วัน`,
+          title: `สินค้าเคลื่อนไหวย้อนหลัง ${days} วัน`,
+          scope: `คลัง ${warehouse} · ${ข้อมูล?.days === days ? ข้อมูล.scope['ช่วง'] ?? `${days} วัน` : `${days} วัน`} · เข้า=${ข้อมูล?.scope['เข้า'] ?? 'ไม่ทราบ (ยังโหลดขอบเขตจากท่อไม่สำเร็จ)'} · ออก=${ข้อมูล?.scope['ออก'] ?? 'ไม่ทราบ (ยังโหลดขอบเขตจากท่อไม่สำเร็จ)'}`,
+          limit: 500,
+          fetchPage: async (offset: number, limit: number) => {
+            const d = await fetch(url7(days, limit, offset, warehouse)).then((r) => r.json())
+            if (d?.error || !Array.isArray(d?.rows)) throw new Error(String(d?.error ?? 'ดึงตารางไม่สำเร็จ'))
+            return { rows: d.rows as แถว7[], total: typeof d.total === 'number' ? d.total : null, done: typeof d.nextOffset !== 'number' }
+          },
+          note: 'ราคาซื้อรวม = เข้า × ราคาทุนของสินค้าตอนนี้ · ราคาขายรวม = ออก × ราคาขายของสินค้าตอนนี้ (สูตรเดียวกับจอ ZORT — ไม่ใช่ยอดขายจริงของบรรทัด) · ช่องว่าง = ไม่รู้',
+          header: ['รหัสสินค้า', 'ชื่อสินค้า', 'เข้า', 'ราคาซื้อรวม', 'ออก', 'ราคาขายรวม', 'เปลี่ยนแปลง', 'คงเหลือ'],
+          toRow: (r: แถว7) => [r.sku, r.name, r.inQty ?? null, r.inAmount ?? null, r.outQty ?? null, r.outAmount ?? null, r.change ?? null, r.balance ?? null],
+        }} />
+      </div>
     </div>
   )
 }

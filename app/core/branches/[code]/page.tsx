@@ -40,9 +40,7 @@ import { คลาสตัวเลือก } from '@/components/zort/formCtl'
 import ZortKpiCards from '@/components/zort/ZortKpiCards'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import ZortCardTitle from '@/components/zort/ZortCardTitle'
-import MovementZ from '@/components/zort/MovementZ'
-import { WarehouseCatPieZ, WarehouseMovesZ } from '@/components/zort/WarehouseDetailZ'
-import PageNav from '@/components/zort/PageNav'
+import { WarehouseCatPieZ, WarehouseMovesZ, WarehouseMove7Z, หน้าที่โชว์, แถบเลขหน้าZORT } from '@/components/zort/WarehouseDetailZ'
 
 interface Warehouse {
   code: string; name: string; province?: string; isPos?: boolean
@@ -317,7 +315,7 @@ export default function BranchDetailPage() {
                 </select>
               </div>
               {/* ท่อ list=stockmovement&warehouse= (CEO ใบ 1205-211736) — ตารางเดียวกับหน้าภาพรวม กรองคลังนี้ */}
-              <MovementZ days={เคลื่อนวัน} warehouse={wh.code} perPage={5} />
+              <WarehouseMove7Z days={เคลื่อนวัน} warehouse={wh.code} perPage={5} />{/* ส้ม 31 ธ.ค. (วัด3 ดูด้วยตา z111): เลขหน้าแบบ ZORT ปุ่มใหญ่อินไลน์ · Download ไม่มี ▾ — สำเนาแบบคลังของ MovementZ (ไฟล์กลาง ไม่แตะ) */}
             </div>
           )}
           <div className={เหมือนZORT ? 'grid grid-cols-1 lg:grid-cols-2 gap-[30px] items-start !mt-[31px]' /* ภาพ ZORT wd_z: การ์ดคู่ห่างการ์ดบน 31 (ของเรา 28) */ : ''}>
@@ -371,7 +369,9 @@ export default function BranchDetailPage() {
                   ); return เหมือนZORT ? <div className="px-5">{ตาราง}</div> : <TableWrap>{ตาราง}</TableWrap> })()}
                   {เหมือนZORT && ขายดี.items.length > 0 && (
                     <div className="px-4 md:px-5 pt-0">{/* c15 ตัวปิด C′ (z111 vs dev 4303e643): ZORT ตารางจบ 1171 ขอบปุ่มเลขหน้า 1172 = ชิดทันที (ของเราเดิม pt 12) */}
-                      <PageNav ผังZORT ผังรายงาน offset={ขายดี.offset} perPage={6} total={ขายดี.totalSkus} rowsOnPage={ขายดี.items.length} onGo={(off) => { void โหลดขายดี(ขายดีช่วง, off) }} />
+                      {/* ส้ม 31 ธ.ค. (วัด3 ดูด้วยตา z111): ZORT แถบเลขหน้าการ์ดนี้แบบเดียวกับตารางเคลื่อนไหวทั้งหมด (ปุ่มอินไลน์ คั่น ...) · จำนวนหน้าจาก totalSkus จริง ไม่รู้ = นับจาก nextOffset */}
+                      {(() => { const หน้า = Math.floor(ขายดี.offset / 6); const n = ขายดี.totalSkus !== null ? Math.max(1, Math.ceil(ขายดี.totalSkus / 6)) : หน้า + (ขายดี.nextOffset !== null ? 2 : 1)
+                        return <แถบเลขหน้าZORT ปุ่ม={หน้าที่โชว์(n, หน้า, ขายดี.totalSkus, 6)} หน้า={หน้า} onGo={(i) => { void โหลดขายดี(ขายดีช่วง, i * 6) }} /> })()}
                     </div>
                   )}
                   {!เหมือนZORT && ขายดี.items.length > 0 && (
