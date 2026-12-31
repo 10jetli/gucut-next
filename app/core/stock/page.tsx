@@ -338,10 +338,13 @@ function CoreStockInner() {
       /* 📐 โหมด ZORT มุมมองตั้งต้น (ไม่กรอง · ไม่เลือกแท็บ/หมวด/ช่วงราคา · เรียงตั้งต้น): แถว+จำนวนจาก list=zortproducts
          (รวมสินค้ามีรหัส 2,674 + ไม่มีรหัส 226 = 2,900 · เรียง zortId มาก→น้อย ตามลำดับจอ ZORT — วัดจากภาพ ไม่ใช่ค่าที่ ZORT ประกาศ)
          ตัวเลขสรุปอื่นยังมาจาก list=stock · ⚠️ onhand/available ของเส้นนี้ = รอบซิงก์สินค้าล่าสุด (ไม่ใช่ภาพถ่ายสต็อกรายวัน) */
-      const มุมมองZORT = เหมือนZORT && tabId === 'all' && kindId === 'all' && !category && sortId === 'created'
+      /* 🆕 31 ธ.ค. 2569 แถว 30 (ตรวจ2 ข้อ A): ท่อ zortproducts เรียงได้ทุกช่องแล้ว (gucut-web 3ba84ab3 · ขึ้นเว็บแล้ว)
+         ⇒ ทุก sort ใช้เส้นนี้ (รวมไม่มีรหัส ตารางเท่าหัว 2,900) ยกเว้น sold — ยอดขายอยู่ที่ list=stock เท่านั้น
+         (ท่อตอบ 400 ถ้าส่ง sold) ⇒ sold ยังใช้ list=stock + ⚠️ "ไม่รวมสินค้าไม่มีรหัส N ตัว" (fromZortList ไม่ถูกตั้ง) */
+      const มุมมองZORT = เหมือนZORT && tabId === 'all' && kindId === 'all' && !category && sortId !== 'sold'
         && Object.values(ช่วงราคา).every((v) => !v.trim())
       if (มุมมองZORT) {
-        const zq = new URLSearchParams({ list: 'zortproducts', marketplaces: '1', limit: String(size), offset: String(off) })
+        const zq = new URLSearchParams({ list: 'zortproducts', marketplaces: '1', limit: String(size), offset: String(off), sort: sortId })
         if (qText.trim()) zq.set('q', qText.trim())
         const zr = await fetch(`/api/web/core?${zq}`)
         const z = await zr.json().catch(() => null)
