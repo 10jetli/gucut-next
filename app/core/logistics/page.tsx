@@ -381,7 +381,7 @@ export default function LogisticsPage() {
               {Number(data.carrierUngrouped) > 0 && (
                 <span className="block text-amber-800 mt-1">
                   ⚠️ มีอีก <b>{fmtNum(Number(data.carrierUngrouped))}</b> ใบจาก{' '}
-                  <b>{fmtNum(Number(data.carrierUngroupedNames ?? 0))}</b> ชื่อที่<b>ยังไม่ได้จัดกลุ่ม</b>
+                  <b title={typeof data.carrierUngroupedNames === 'number' ? undefined : 'ท่อไม่ได้ส่งจำนวนชื่อมา — ไม่รู้ ไม่ใช่ 0'}>{fmtNum(typeof data.carrierUngroupedNames === 'number' ? data.carrierUngroupedNames : null)}</b> ชื่อที่<b>ยังไม่ได้จัดกลุ่ม</b>
                   {' '}— อาจเป็นขนส่งเจ้าใหม่ที่ยังไม่มีในรายชื่อ
                 </span>
               )}

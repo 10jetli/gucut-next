@@ -89,7 +89,8 @@ function Inner() {
         const r = await fetch(`/api/web/core?list=topproducts&by=category&store=z1&from=${from}&to=${to}&offset=${off}`).then((x) => x.json())
         if (!r || !Array.isArray(r.items)) throw new Error(r?.error || 'ท่อไม่ส่งแถวมา')
         const row = r.items.find((x: { category?: string }) => x.category === catName)
-        if (row) return typeof row.amount === 'number' ? row.amount - (typeof row.unpaidAmount === 'number' ? row.unpaidAmount : 0) : null
+        /* ไม่รู้ยอดค้างจ่าย = ไม่รู้ยอดสุทธิ → null ("—") ไม่ใช่ถือว่าค้าง 0 */
+        if (row) return typeof row.amount === 'number' && typeof row.unpaidAmount === 'number' ? row.amount - row.unpaidAmount : null
         if (typeof r.nextOffset !== 'number') return 0 /* ไล่ครบทุกหมวดแล้วไม่เจอ = ช่วงนั้นหมวดนี้ไม่มียอดจริง */
         off = r.nextOffset
       }
