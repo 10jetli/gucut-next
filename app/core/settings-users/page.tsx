@@ -218,7 +218,7 @@ export default async function SettingsUsersPage({ searchParams }: { searchParams
             </thead>
             <tbody>
               {rows.map((r, i) => (
-                <tr key={i} className="border-b border-[#e8ecf8] last:border-0">
+                <tr key={i} className={`border-b border-[#e8ecf8] last:border-0${เหมือนZORT && r.key === 'admin' ? ' !h-[38px]' : ''}`}>{/* 31 ธ.ค. c20 (c16 วัด): แถว Admin ZORT สูง 38 · กล่องตารางกลางล็อกทุกแถว 41.3 ⇒ ทับเฉพาะแถวนี้ในไฟล์นี้ (ป้ายสถานะ 22 + ช่อง 8/8 = 38 พอดี) */}
                   <td className={TD} title={เหมือนZORT
                     ? (r.source === 'web' ? 'เพิ่มจากหน้าเว็บ — ปิด/ลบได้จากหน้าเพิ่มผู้ใช้งาน' : 'ตั้งที่ Netlify env — แก้แล้วต้อง deploy ใหม่')
                     : undefined}>
