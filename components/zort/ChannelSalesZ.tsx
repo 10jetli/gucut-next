@@ -71,7 +71,7 @@ export function เรียงตามยอดZORT<T extends { sales: number;
   return [...rows].sort((a, b) => (ค่า(a) === ค่า(b) ? 0 : ค่า(a) < ค่า(b) ? 1 : -1))
 }
 
-export default function ChannelSalesZ({ from, to, store, chans, กรอง, หัว, ตาราง, ส่งออก, ตัวเลือก, แทนรายงาน, แกน = 'channel', ชื่อ, เส้นครบ = ไม่มีรายชื่อ, ลำดับตาย = false }: {
+export default function ChannelSalesZ({ from, to, store, chans, กรอง, หัว, ตาราง, ส่งออก, ตัวเลือก, แทนรายงาน, แกน = 'channel', ชื่อ, เส้นครบ = ไม่มีรายชื่อ, ลำดับตาย = false, ชื่อช่องค้น = 'ค้นช่องทาง' }: {
   /** รหัสเส้นที่ต้องวาดเสมอ แม้ไม่มียอด (เป็น 0 ทุกเดือน แบบ ZORT) — แท็บคลังส่งรายชื่อคลังทั้งหมด · แท็บช่องทางส่งลำดับ 16 ช่องของ ZORT */
   เส้นครบ?: readonly string[]
   /** true = เรียงเส้นตามลำดับใน เส้นครบ (ZORT ช่องทาง: ลำดับตั้งค่า ไม่ใช่ตามยอด) · false = เรียงตามยอด */
@@ -84,6 +84,8 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
   หัว: string
   /** ตารางเดิมของเรา (ย้ายเข้าการ์ด "รายงาน") · รับคำค้นไปกรองเอง */
   ตาราง: (คำค้น: string) => ReactNode
+  /** ชื่อช่องค้นสำหรับโปรแกรมอ่านจอ — ตารางในการ์ดเป็นสินค้า ⇒ "ค้นสินค้า" (ตรวจ3 31 ธ.ค.) · ปริยาย "ค้นช่องทาง" (แท็บ Marketplace) */
+  ชื่อช่องค้น?: string
   ส่งออก?: ReactNode
   /** ตัวเลือกบนหัวการ์ด "รายงาน" (แทน select ทั้งหมด ที่ยังไม่ทำงาน) — แท็บคลังส่ง select คลังจริง */
   ตัวเลือก?: ReactNode
@@ -325,7 +327,7 @@ export default function ChannelSalesZ({ from, to, store, chans, กรอง, �
           )}
           <span className="relative inline-flex">{/* ZORT มีแว่นขยายในช่องค้น (วาดเองแบบเส้นเรียบ ไม่ลอกไอคอน) */}
           <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" className="absolute left-[14px] top-1/2 -translate-y-1/2 text-[#868e96]"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M9.5 9.5 13 13" stroke="currentColor" strokeWidth="1.4" /></svg>
-          <input value={คำค้น} onChange={(e) => setคำค้น(e.target.value)} placeholder="พิมพ์คำค้นหา" aria-label="ค้นช่องทาง"
+          <input value={คำค้น} onChange={(e) => setคำค้น(e.target.value)} placeholder="พิมพ์คำค้นหา" aria-label={ชื่อช่องค้น}
             className="h-10 w-[216px] rounded-full border border-[#ced4da] pl-[36px] pr-4 text-[13px]" />
           </span>
         </div>

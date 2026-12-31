@@ -8,6 +8,7 @@
 import { คลาสตัวเลือก } from '@/components/zort/formCtl'
 import { useEffect, useState, useCallback, useMemo } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { fmtMoney, fmtNum, มิลลิวินาทีจากท่อ, ต้นเดือนย้อนหลังแบบZORT, TH_MONTH_SHORT, วันตัวเลข } from '@/lib/format'
 import Card from '@/components/ui/Card'
 import ZortLookFold from '@/components/zort/ZortLookFold'
@@ -86,6 +87,13 @@ interface CoreChan {
 
 const thaiDay = (back = 0, ฐานMs = Date.now()) =>
   new Date(ฐานMs + 7 * 3600e3 - back * 864e5).toISOString().slice(0, 10)
+
+/* 🔎 ตรวจ3 31 ธ.ค. 2569 (แถว 72/74): คำค้นในการ์ด "รายงาน" ต้องไปค้นที่ท่อ topproducts&q= ไม่ใช่กรอง 10 แถวของหน้าที่เปิด
+   ช่องค้นอยู่ใน ChannelSalesZ แล้วส่งคำค้นมาตอนเรนเดอร์ตาราง ⇒ ตัวนี้ส่งคำค้นขึ้นมาเป็น state ของหน้า (หน่วง 300ms ไม่ยิงทุกตัวอักษร) */
+function ส่งคำค้นขึ้น({ q, onQ }: { q: string; onQ: (q: string) => void }) {
+  useEffect(() => { const t = setTimeout(() => onQ(q), 300); return () => clearTimeout(t) }, [q, onQ])
+  return null
+}
 
 /** 🗓 ?asof=YYYY-MM-DD — ดูรายงาน 'ณ วันนั้น' (ใช้เทียบกับภาพ ZORT ที่ถ่ายวันนั้น · CEO 02:56 เทียบช่วงวันเดียวกัน)
  *  ช่วง 'ย้อนหลัง N เดือน' คิดจากวันอ้างอิงนี้แทนวันนี้ · ไม่ถูกต้อง/อนาคต = ไม่ใช้ (กลับไปวันนี้) · จอขึ้นป้ายบอกเสมอ */
@@ -634,6 +642,10 @@ export default function SalesReportPage() {
   /* โหมด ZORT แท็บคลัง: ตารางสินค้าแบ่งหน้าละสิบแถว (เหมือน /Dashboard/BranchReport) — total จาก totalSkus ของท่อ (null = ไม่รู้) */
   const [whOff, setWhOff] = useState(0)
   const [whTotal, setWhTotal] = useState<number | null>(null)
+  /* 🔎 คำค้นสินค้าที่ส่งไปท่อ (q=) · whQบนท่อ = ท่อสะท้อน applied.q กลับมาตรง (false = ท่อเก่ายังไม่รับ q ⇒ กรองได้แค่หน้านี้ + บอกบนจอ) */
+  const [whQ, setWhQ] = useState('')
+  const [whQบนท่อ, setWhQบนท่อ] = useState(true)
+  const ตั้งคำค้นสินค้า = useCallback((q: string) => setWhQ(q.slice(0, 60)), [])
   const [report, setReport] = useState<Report | null>(null)
   /** วันอ้างอิงจาก ?asof= (ว่าง = วันนี้) — ใช้ขึ้นป้ายบอกบนจอ */
   const [ณวัน, setณวัน] = useState('')
@@ -666,6 +678,7 @@ export default function SalesReportPage() {
   const [error, setError] = useState('')
   const [refreshed, setRefreshed] = useState(new Date())
   const [tab, setTab] = useState<'all' | 'branch' | 'chan' | 'mkt'>('all')
+  const router = useRouter()
   /* 18 ธ.ค. 2569: เปิดแท็บจากลิงก์ได้ (?tab=mkt ฯลฯ) — ZORT แยกหน้า /Dashboard/MKPReport เป็นลิงก์ของตัวเอง ⇒ ลิงก์ตรงมาแท็บ Marketplace ได้ */
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get('tab')
@@ -910,7 +923,7 @@ export default function SalesReportPage() {
     const คลัง = tab === 'branch' ? whPick : '' /* แท็บช่องทางไม่มีตัวกรองคลัง */
     const { from, to } = report.range
     const q = เหมือนZORT
-      ? `/api/web/core?list=topproducts&from=${from}&to=${to}&limit=10&offset=${whOff}&sort=amount&store=z1${คลัง ? `&warehouse=${encodeURIComponent(คลัง)}` : ''}`
+      ? `/api/web/core?list=topproducts&from=${from}&to=${to}&limit=10&offset=${whOff}&sort=amount&store=z1${คลัง ? `&warehouse=${encodeURIComponent(คลัง)}` : ''}${whQ ? `&q=${encodeURIComponent(whQ)}` : ''}`
       : `/api/web/core?list=topproducts&from=${from}&to=${to}&limit=20${คลัง ? `&warehouse=${encodeURIComponent(คลัง)}` : ''}`
     if (เหมือนZORT) setWhItems(null)
     fetch(q).then((r) => r.json()).then((d) => {
@@ -920,12 +933,15 @@ export default function SalesReportPage() {
       if (คลัง && d?.applied?.warehouse !== คลัง) {
         throw new Error('ท่อไม่ได้กรองตามคลังที่เลือก (applied.warehouse ไม่ตรง)')
       }
+      /* ด่านเดียวกับคลัง: ส่ง q แล้วท่อไม่สะท้อน applied.q = ท่อเก่า (ยังไม่ขึ้น shop) ⇒ ได้ทั้งชุด ห้ามโชว์เป็นผลค้น */
+      const ค้นบนท่อ = !whQ || d?.applied?.q === whQ
+      setWhQบนท่อ(ค้นบนท่อ)
       setWhItems(Array.isArray(d?.items) ? d.items : [])
-      setWhTotal(typeof d?.totalSkus === 'number' ? d.totalSkus : null)
+      setWhTotal(ค้นบนท่อ && typeof d?.totalSkus === 'number' ? d.totalSkus : null)
     }).catch((e) => { if (!dead) { setWhItems(null); setWhItemsErr(String(e instanceof Error ? e.message : e)) } })
     return () => { dead = true }
-  }, [tab, report, whPick, whOff])
-  useEffect(() => { setWhOff(0) }, [report, whPick, tab])
+  }, [tab, report, whPick, whOff, whQ])
+  useEffect(() => { setWhOff(0) }, [report, whPick, tab, whQ]) /* ค้นใหม่ = กลับหน้า 1 (เลขหน้าตามผลค้น) */
 
 
   const grouped = report ? groupDaily(report.daily, bucket) : []
@@ -992,7 +1008,12 @@ export default function SalesReportPage() {
               const รวม = แถว.reduce((a, w) => a + w.sales, 0)
               return whSales && รวม > 0 ? รวม : null
             })()
-            const ตารางสินค้าZ = (คำค้น: string) => (<>
+            const ตารางสินค้าZ = (คำค้น: string) => {
+              /* ท่อค้นให้แล้ว ⇒ แสดงตามที่ได้ · ท่อเก่า (ไม่รับ q) ⇒ กรองได้แค่หน้านี้และบอกตรง ๆ */
+              const แถว = (whItems ?? []).filter((it) => (whQบนท่อ && คำค้น === whQ) || !คำค้น || `${it.sku} ${it.zortName || ''} ${it.name}`.toLowerCase().includes(คำค้น)) // coerce-ok: whItems null = กำลังโหลด/พลาด ⇒ มีแถว กำลังโหลด…/ข้อความพลาดแยกอยู่แล้ว
+              return (<>
+              <ส่งคำค้นขึ้น q={คำค้น} onQ={ตั้งคำค้นสินค้า} />
+              {คำค้น && !whQบนท่อ && <p role="note" className="text-[12px] text-amber-800 pb-2">⚠️ ท่อยังไม่รองรับค้นทั้งช่วง — ผลนี้กรองเฉพาะ 10 แถวของหน้าที่เปิด รหัสที่อยู่หน้าอื่นจะไม่ขึ้น</p>}
               {whItemsErr && <p className="text-[12.5px] text-red-700 py-2">⚠️ ดึงยอดรายสินค้าไม่สำเร็จ: {whItemsErr} — <b>ไม่ได้แปลว่าไม่มียอด</b></p>}
               <div className="-mx-5 overflow-x-auto">
                 <table className="w-full min-w-[720px] text-[14px] text-[#3e3e3e]">
@@ -1007,8 +1028,8 @@ export default function SalesReportPage() {
                   </thead>
                   <tbody>
                     {whItems === null && !whItemsErr && <tr><td colSpan={5} className="py-6 text-center text-[12.5px] text-gray-400">กำลังโหลด…</td></tr>}
-                    {whItems && whItems.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-[12.5px] text-gray-500">ช่วงนี้ยังไม่มียอดขายรายสินค้า{tab === 'branch' && whPick ? 'ของคลังที่เลือก' : ''}</td></tr>}
-                    {(whItems ?? []).filter((it) => !คำค้น || `${it.sku} ${it.name}`.toLowerCase().includes(คำค้น)).map((it) => { /* coerce-ok: whItems null = กำลังโหลด/พลาด ⇒ มีแถว กำลังโหลด…/ข้อความพลาดแยกอยู่แล้ว */
+                    {whItems && แถว.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-[12.5px] text-gray-500">{คำค้น ? `ไม่พบสินค้าที่ตรงกับ “${คำค้น}”` : `ช่วงนี้ยังไม่มียอดขายรายสินค้า${tab === 'branch' && whPick ? 'ของคลังที่เลือก' : ''}`}</td></tr>}
+                    {แถว.map((it) => {
                       const ส่วน = ยอดฐาน !== null && typeof it.amount === 'number' ? (it.amount / ยอดฐาน) * 100 : null
                       return (
                         <tr key={it.sku} className="h-[41px] even:bg-[#f7f8fa]">
@@ -1034,7 +1055,7 @@ export default function SalesReportPage() {
               </div>
               <div className="pt-[21px] flex items-center gap-3">{/* ภาพ 7 ธ.ค.: แถวเลขหน้าถึงขอบการ์ด 72 */}
                 <div className="min-w-0">
-                  <PageNav ผังZORT ผังรายงาน offset={whOff} perPage={10} total={whTotal} rowsOnPage={whItems?.length ?? 0}
+                  <PageNav ผังZORT ผังรายงาน offset={whOff} perPage={10} total={whTotal} rowsOnPage={แถว.length}
                     disabled={whItems === null} onGo={(off) => setWhOff(off)} />
                 </div>
                 {/* คำเตือนที่ ZORT ไม่มี — คงไว้ให้เห็น (โซนเส้นเตือน ท่านอนุมัติล่วงหน้า · 7 ธ.ค.) */}
@@ -1047,10 +1068,10 @@ export default function SalesReportPage() {
                      (กดจากแท็บช่องทางได้ไฟล์ชื่อตามคลัง ทั้งที่ยอดฐานเป็นยอดทั้งร้าน) ⇒ ตั้งชื่อตามแท็บที่กด */
                   filename: tab === 'chan' ? 'ยอดขายรายสินค้าตามช่องทางการขาย' : 'ยอดขายรายสินค้าตามคลัง',
                   title: tab === 'chan' ? 'ยอดขายรายสินค้า (แท็บตามช่องทางการขาย)' : 'ยอดขายรายสินค้าตามคลัง/สาขา',
-                  scope: `ช่วง ${report?.range.from} – ${report?.range.to} · ร้าน z1${tab === 'branch' && whPick ? ` · คลัง ${whPick}` : ''}`,
+                  scope: `ช่วง ${report?.range.from} – ${report?.range.to} · ร้าน z1${tab === 'branch' && whPick ? ` · คลัง ${whPick}` : ''}${whQ && whQบนท่อ ? ` · คำค้น “${whQ}”` : ''}`,
                   limit: 100,
                   fetchPage: async (off: number, lim: number) => {
-                    const r = await fetch(`/api/web/core?list=topproducts&from=${report?.range.from}&to=${report?.range.to}&limit=${lim}&offset=${off}&sort=amount&store=z1${tab === 'branch' && whPick ? `&warehouse=${encodeURIComponent(whPick)}` : ''}`)
+                    const r = await fetch(`/api/web/core?list=topproducts&from=${report?.range.from}&to=${report?.range.to}&limit=${lim}&offset=${off}&sort=amount&store=z1${tab === 'branch' && whPick ? `&warehouse=${encodeURIComponent(whPick)}` : ''}${whQ && whQบนท่อ ? `&q=${encodeURIComponent(whQ)}` : ''}`)
                     const d = await r.json()
                     if (d?.error) throw new Error(String(d.error))
                     const rows: { sku: string; name: string; qty: number; amount: number }[] = Array.isArray(d?.items) ? d.items : []
@@ -1061,6 +1082,7 @@ export default function SalesReportPage() {
                 }} />
               </div>
             </>)
+            }
 
   return (
     <div className={`p-4 md:p-6 ${เหมือนZORT ? 'lg:!pr-[39px]' : ''}`}>{/* DOM ZORT 6 ธ.ค.: เนื้อหาจบขวา x1395 (ของเรา 1410) ⇒ เว้นขวาเพิ่ม 15 */}
@@ -1145,7 +1167,15 @@ export default function SalesReportPage() {
           { id: 'mkt', label: 'ตาม Marketplace' },
         ]}
         active={tab}
-        onChange={(id) => setTab(id as typeof tab)}
+        onChange={(id) => {
+          setTab(id as typeof tab)
+          /* ตรวจ3 31 ธ.ค. 2569: กดแท็บแล้วลิงก์ค้าง ?tab=branch ⇒ เขียน ?tab ตามแท็บ (ทั้งหมด = ถอดออก) คงพารามิเตอร์อื่น
+             ไฮไลต์เมนูซ้ายดูแค่ pathname /sales ⇒ ไม่เปลี่ยน · แท็บ Marketplace ยังปิดไฮไลต์ด้วย data-zort-no-active ตามเดิม */
+          const sp = new URLSearchParams(window.location.search)
+          if (id === 'all') sp.delete('tab'); else sp.set('tab', id)
+          const qs = sp.toString()
+          router.replace(`${window.location.pathname}${qs ? `?${qs}` : ''}`, { scroll: false })
+        }}
       />
       </div>
 
@@ -1891,6 +1921,7 @@ export default function SalesReportPage() {
                 chans={(whSales ?? []).map((w) => ({ name: w.code ? w.name : 'ยังไม่รู้คลัง', sales: typeof w.salesZortStyle === 'number' ? w.salesZortStyle : w.sales, orders: typeof w.unpaidOrders === 'number' ? w.orders - w.unpaidOrders : w.orders, ไม่รู้แบบZORT: w.salesZortStyle === null || w.unpaidOrders === null, returns: w.returnedOrders !== undefined ? (typeof w.returnedOrders === 'number' ? w.returnedOrders : null) : (typeof w.returns === 'number' ? w.returns : null) })) /* coerce-ok: whSales null = กำลังโหลด ⇒ การ์ดยังไม่มีแถว (ไม่ขึ้น 0 · ตารางว่างระหว่างโหลด) */}
                 ชื่อ={ชื่อคลังจากรหัส}
                 หัว="ยอดขายตามคลัง/สาขา"
+                ชื่อช่องค้น="ค้นสินค้า"
                 ตาราง={ตารางสินค้าZ}
                 ส่งออก={<ExportButton เมนูZORT label="Export สรุปยอดขายตามคลัง/สาขา ไฟล์ Excel" spec={{
                   filename: 'ยอดขายตามคลัง',
@@ -1913,6 +1944,7 @@ export default function SalesReportPage() {
               /* CEO ใบ 1206-155551: แท็บช่องทางเรียงตามลำดับ 16 ช่องของ ZORT (รวมช่องยอด 0) · แท็บ Marketplace ZORT เรียงตามยอด */
               เส้นครบ={tab === 'chan' ? ลำดับช่องทางZORT : undefined} ลำดับตาย={tab === 'chan'}
               หัว={tab === 'mkt' ? 'ยอดขายตาม Marketplace' : 'ยอดขายตามช่องทางการขาย'}
+              ชื่อช่องค้น={tab === 'chan' ? 'ค้นสินค้า' : undefined}
               ตาราง={tab === 'chan' ? ตารางสินค้าZ : (คำค้น) => ตารางช่องทาง(คำค้น ? shown.filter((c) => c.name.toLowerCase().includes(คำค้น)) : shown) /* ZORT SaleschannelReport การ์ดรายงาน = ตารางสินค้า (ภาพปล่อย POST 7 ธ.ค.) */}
               ส่งออก={<ExportButton เมนูZORT label={tab === 'mkt' ? 'Export สรุปยอดขายตาม Marketplace ไฟล์ Excel' : 'Export สรุปยอดขายตามช่องทางการขาย ไฟล์ Excel'} spec={{
                 filename: tab === 'mkt' ? 'ยอดขายตามMarketplace' : 'ยอดขายตามช่องทาง',
