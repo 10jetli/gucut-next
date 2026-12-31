@@ -42,7 +42,7 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
           ? <span title="ผู้ใช้นี้ถูกปิดใช้งานแล้ว" className="ml-auto -mt-[38px] mb-[11px] inline-flex items-center justify-center w-[159px] h-[42px] rounded-full font-[Kanit,sans-serif] font-medium bg-[#dee2e6] text-white text-[16px] cursor-not-allowed">ถูกระงับแล้ว</span>
           : r.source === 'web'
           ? <Link href="/core/settings-users/add" title="ปิดใช้งานผู้ใช้จากหน้าเว็บทำที่หน้าเพิ่มผู้ใช้งาน" className="ml-auto -mt-[38px] mb-[11px] inline-flex items-center justify-center w-[159px] h-[42px] rounded-full font-[Kanit,sans-serif] font-medium bg-[#f25757] text-white text-[16px] hover:bg-[#e04848]">ระงับการใช้งาน</Link>
-          : <span title="ผู้ใช้จาก env ระงับได้ด้วยการลบค่าใน Netlify แล้ว deploy" className="ml-auto -mt-[38px] mb-[11px] inline-flex items-center justify-center w-[159px] h-[42px] rounded-full font-[Kanit,sans-serif] font-medium bg-[#f25757] text-white text-[16px] cursor-not-allowed">ระงับการใช้งาน</span>}
+          : <span aria-disabled="true" title="ผู้ใช้จาก env ระงับได้ด้วยการลบค่าใน Netlify แล้ว deploy" className="ml-auto -mt-[38px] mb-[11px] inline-flex items-center justify-center w-[159px] h-[42px] rounded-full font-[Kanit,sans-serif] font-medium bg-[#f25757] text-white text-[16px] opacity-50 cursor-not-allowed">{/* 31 ธ.ค. c8 (ตรวจ5/คุณ1): กดไม่ได้ ⇒ จางแบบ "ยืนยันอีเมล" หน้า 55 */}ระงับการใช้งาน</span>}
       </div>
       <div className="mt-[28px] bg-white rounded-[6px] pl-[20px] pr-6 pt-[10px] pb-[42px]">
         <div className="flex items-center h-[42px]"><span className={ป้าย}>อีเมล</span><span className={ค่า} title="ระบบเราไม่เก็บอีเมลของผู้ใช้หลังร้าน">-</span></div>
@@ -61,7 +61,7 @@ export default async function UserDetail({ searchParams }: { searchParams?: { k?
         <div className={`${เจ้าของ ? 'mt-[12px]' : 'mt-[22px]'} max-w-[656px] border-t border-[#e9ecef]`} />
         <p className={`flex items-center gap-[7px] ${เจ้าของ ? 'mt-[19px]' : 'mt-[22px]'} mb-[9px] font-[Kanit,sans-serif] text-[20px] font-medium text-[#333333]`}>
           <span aria-hidden className="relative top-[2px] ml-[4px] mr-[5px] w-[27px] h-[27px] rounded-full bg-[#e0e7fd] text-[#4165ed] text-[13px] flex items-center justify-center">▤</span>
-          คำนำหน้ารายการ <span className="-ml-[2px] text-[#337ab7] font-medium cursor-not-allowed" title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">แก้ไข</span>
+          คำนำหน้ารายการ <span aria-disabled="true" className="-ml-[2px] text-[#337ab7] font-medium opacity-50 cursor-not-allowed" title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">แก้ไข</span>
         </p>
         {['คำนำหน้ารายการขาย', 'คำนำหน้ารายการซื้อ', 'คำนำหน้าใบเสนอราคา', 'คำนำหน้ารายการโอน'].map((t) => (
           <div key={t} className="flex items-center h-[46.67px]"><span className={ป้ายหนา}>{t}</span><span className={ค่า} title="ระบบเราไม่มีคำนำหน้ารายการแยกต่อผู้ใช้">-</span></div>
