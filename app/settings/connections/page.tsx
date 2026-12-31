@@ -534,23 +534,34 @@ export default function ConnectionsRegistryPage() {
                 <table className="w-full min-w-[720px]">
                   <thead className="bg-gray-50 border-b border-gray-200">
                     <tr className="[&>th]:h-[44px]">
-                      <th className={TH} style={{ width: 278 }}>API</th>
-                      <th className={TH} style={{ width: 485 }}>Store name</th>
+                      {/* 31 ธ.ค. c2 (แถว 61 ภาพ s2340): หัว Store name ZORT x504 (เรา 516) · API Key x1006 (เรา 1001) ⇒ API 278→266 · Store 485→502 */}
+                      <th className={TH} style={{ width: 266 }}>API</th>
+                      <th className={TH} style={{ width: 502 }}>Store name</th>
                       <th className={TH} style={{ width: 272 }}>API Key</th>
                       <th className={TH} />
                     </tr>
                   </thead>
                   <tbody>
-                    <tr className="border-b border-gray-100 [&>td]:!py-[9px]">
-                      {/* 🔗 ทางเข้า จอตั้งค่า ZORT API `/settings/connections/api/edit` (ผัง ZORT /Integration/EditAPI · คีย์เป็นจุดตายตัว ไม่แสดงคีย์จริง) */}
-                      <td className={TD}><Link href="/settings/connections/api/edit" className="text-blue-600 hover:underline" title="ดูผังตั้งค่า ZORT API — คีย์ไม่แสดงโดยตั้งใจ">ZORT API</Link></td>
-                      {/* 🔗 ทางเข้า จอ API Reference `/settings/connections/api` (ผัง ZORT /Integration/ApiReference · คีย์เป็นจุดตายตัว) — หน้าตาเท่าเดิม */}
-                      <td className={TD}><Link href="/settings/connections/api" className="text-gray-400" title="ดู API Reference — คีย์ไม่แสดงโดยตั้งใจ">—</Link></td>
-                      <td className={TD}><span className="text-gray-400">—</span></td>
-                      <td className={`${TD} text-right !pr-[7px]`}><span className="px-1 text-[16px] leading-none text-gray-300" aria-hidden>⋮</span></td>
-                    </tr>
+                    {/* 31 ธ.ค. c2 (แถว 61 ภาพ s2340): ZORT มีตารางนี้ 3 แถว × 38 (y730/768/806) · ของเราเดิม 2 แถว ⇒ ท้ายจอสั้นกว่า 38px
+                        ⇒ แยกทางเข้าสองจอเป็นแถวละจอ (ZORT API → จอตั้งค่า · API Reference → จออ้างอิง) + แถวคำเตือนเดิม = 3 แถว
+                        ⚠️ ไม่ได้แปลว่ามีคีย์ 2 ใบ — ทุกช่องข้อมูลยังเป็น "—" (ZORT ไม่เปิดรายการคีย์ทาง API) · ⋮ เปิดมุมมองเต็มแบบแถวกลุ่มด้านบน */}
+                    {([
+                      ['ZORT API', '/settings/connections/api/edit', 'ดูผังตั้งค่า ZORT API — คีย์ไม่แสดงโดยตั้งใจ'],
+                      ['API Reference', '/settings/connections/api', 'ดู API Reference — คีย์ไม่แสดงโดยตั้งใจ'],
+                    ] as const).map(([ชื่อ, href, เหตุ]) => (
+                      <tr key={href} className="border-b border-gray-100 [&>td]:!py-[9px]">
+                        {/* 🔗 ทางเข้าจอ (ผัง ZORT /Integration/EditAPI · /Integration/ApiReference · คีย์เป็นจุดตายตัว ไม่แสดงคีย์จริง) */}
+                        <td className={TD}><Link href={href} className="text-[#337ab7] hover:underline relative top-[-2px]" title={เหตุ}>{ชื่อ}</Link></td>
+                        <td className={TD}><span className="text-gray-400" title="ZORT ไม่เปิดชื่อร้านของคีย์ให้อ่านทาง API">—</span></td>
+                        <td className={TD}><span className="text-gray-400" title="ไม่แสดงคีย์บนจอโดยตั้งใจ">—</span></td>
+                        <td className={`${TD} text-right !pr-[7px]`}>
+                          <button type="button" onClick={() => setดู(true)} title="ดูมุมมองเต็มพร้อมคำอธิบายตาราง API" aria-label={`รายละเอียด ${ชื่อ}`}
+                            className="px-1 text-[16px] leading-none text-[#333]">⋮</button>
+                        </td>
+                      </tr>
+                    ))}
                     <tr className="[&>td]:!py-[9px]">
-                      <td className={`${TD} text-[12px] text-amber-800`} colSpan={4}>⚠️ ZORT ไม่เปิดรายการคีย์ API ให้อ่านทาง API — จำนวน/ชื่อร้านจึงขึ้น — · ไม่แสดงคีย์บนจอโดยตั้งใจ</td>
+                      <td className={`${TD} text-[12px] text-amber-800 [&>span]:relative [&>span]:top-[-2px]`} colSpan={4}><span>⚠️ ZORT ไม่เปิดรายการคีย์ API ให้อ่านทาง API — จำนวน/ชื่อร้านจึงขึ้น — · ไม่แสดงคีย์บนจอโดยตั้งใจ</span></td>{/* ภาพ s2340: แถวที่ 3 ของ ZORT ข้อความสูง y822 (เรา 824) ⇒ ยก 2px */}
                     </tr>
                   </tbody>
                 </table>
