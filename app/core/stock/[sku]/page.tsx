@@ -487,7 +487,7 @@ export default function ProductDetailPage() {
                 {/* ภาพ pd_z: การ์ดตัวเลขเริ่มต่ำกว่า 8 และสูง 89 (เดิม 95) · relative + pb-6 = ของใต้การ์ดไม่ขยับ · เฉพาะจอนี้ */}
                 <div className="relative top-[8px] pb-[6px] [&>div>div]:pt-[17px] [&>div>div]:pb-[17px] [&>div>div>span]:relative [&>div>div>span]:left-[6px] [&>div>div:nth-child(3)>span]:top-[3px]">
                 <ZortKpiCards items={[
-                  { ป้าย: 'สินค้าคงเหลือ' + หน่วย, วง: '#ebf6ff', สี: '#2f8dde', รูป: '▦', ขนาดรูป: 30, ค่า: fmtNum(Number(row.qty ?? 0)) },
+                  { ป้าย: 'สินค้าคงเหลือ' + หน่วย, วง: '#ebf6ff', สี: '#2f8dde', รูป: '▦', ขนาดรูป: 30, ค่า: row.qty == null ? '—' : fmtNum(Number(row.qty)) /* audit-c6 31 ธ.ค.: ท่อไม่ส่งคงเหลือ ≠ 0 */ },
                   { ป้าย: 'สินค้าพร้อมขาย' + หน่วย, วง: '#cefff1', สี: '#13af82', รูป: '✓', ขนาดรูป: 30, ค่า: row.available == null ? '-' : fmtNum(Number(row.available)), ว่าง: row.available == null },
                   { ป้าย: 'ยอดขายเดือนนี้ (บาท)', วง: '#d0daff', สี: '#4165ed', รูป: '฿', ค่า: เดือนนี้z1 == null ? '-' : fmtMoney(เดือนนี้z1), ว่าง: เดือนนี้z1 == null,
                     /* 🧮 พิสูจน์ 21 ต.ค. 2569 (CEO ยิง ?order= · ตรวจเลขซ้ำแล้ว): ZORT **เกลี่ยยอดท้ายบิลลงบรรทัดตามสัดส่วนยอดบรรทัด** · ของเราใช้ totalprice ดิบ
@@ -511,7 +511,7 @@ export default function ProductDetailPage() {
               <p className={`text-[28px] font-semibold text-right leading-none mt-1 ${
                 Number(row.qty) < 0 ? 'text-red-500' : 'text-gray-900'
               }`}>
-                {fmtNum(Number(row.qty ?? 0))}
+                {row.qty == null ? '—' : fmtNum(Number(row.qty))}
               </p>
             </Card>
             <Card>
@@ -977,8 +977,8 @@ export default function ProductDetailPage() {
                       <td className={`${TDR} ${เหมือนZORT && (m.kind === 'ขาย' || m.kind === 'ซื้อ') ? '' : Number(m.qty) < 0 ? 'text-red-500' : 'text-emerald-600'}`}>
                         {/* ZORT: แถวขาย/ซื้อแสดงจำนวนไม่มีเครื่องหมาย (ทิศบอกด้วยช่องประเภท) · แถวชนิดอื่นคงเครื่องหมาย */}
                         {เหมือนZORT && (m.kind === 'ขาย' || m.kind === 'ซื้อ')
-                          ? fmtNum(Math.abs(Number(m.qty ?? 0)))
-                          : <>{Number(m.qty) > 0 ? '+' : ''}{fmtNum(Number(m.qty ?? 0))}</>}
+                          ? (m.qty == null ? '—' : fmtNum(Math.abs(Number(m.qty))))
+                          : m.qty == null ? '—' : <>{Number(m.qty) > 0 ? '+' : ''}{fmtNum(Number(m.qty))}</>}
                       </td>
                       {/* จาก · ไป · คงเหลือ — ขีดไว้ทุกแถวโดยตั้งใจ เหตุผลอยู่ใต้ตาราง */}
                       <td className={`${TD} text-gray-300`}>–</td>
@@ -1005,9 +1005,9 @@ export default function ProductDetailPage() {
                   แสดง <b>{fmtNum(card.rowsReturned ?? card.shown ?? cardRows.length)}</b> จาก{' '}
                   <b>{fmtNum(card.total)}</b> รายการ
                   {card.counts && (
-                    <> — ขาย {fmtNum(Number(card.counts.sale ?? 0))} ·
-                      ซื้อ {fmtNum(Number(card.counts.buy ?? 0))} ·
-                      ปรับ {fmtNum(Number(card.counts.adjust ?? 0))}</>
+                    <> — ขาย {card.counts.sale == null ? '—' : fmtNum(Number(card.counts.sale))} ·
+                      ซื้อ {card.counts.buy == null ? '—' : fmtNum(Number(card.counts.buy))} ·
+                      ปรับ {card.counts.adjust == null ? '—' : fmtNum(Number(card.counts.adjust))}</>
                   )}
                   {' '}· ที่ถูกตัดคือ<b>รายการเก่ากว่านี้</b> ซึ่งรวม<b>ประเภทอื่นที่เก่ากว่า</b>ด้วย
                   ⇒ อยากเห็นใบซื้อให้ครบ ให้เลือกตัวกรอง <b>รายการซื้อเท่านั้น</b>
