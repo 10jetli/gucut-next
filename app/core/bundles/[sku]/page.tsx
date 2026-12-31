@@ -763,8 +763,8 @@ export default function BundleDetailPage() {
           {เหมือนZORT ? (
             <div className="flex items-center justify-between gap-3 mb-[23px] px-5">{/* ภาพ ZORT 23:28: ขอบการ์ด→หัวตาราง 80 */}
               <ZortCardTitle รูป="▥" วงเล็ก>รายงาน: รายการขายเท่านั้น</ZortCardTitle>{/* ภาพ ZORT bd_z2: วง 26 ชื่อ x63 · 31 ธ.ค. c12 แถว 65: ZORT ลายในวงเป็นกราฟแท่ง (เดิมกล่อง ▤) */}
-              <span className="flex items-center gap-2 font-['Kanit',sans-serif] font-medium text-[14px] text-[#3e3e3e]"><span className="relative top-[2px]">คลังสินค้า/สาขา</span>
-                <select disabled title="ยังกรองรายการขายของชุดตามคลังไม่ได้ — แสดงทุกคลัง" className="text-[13px] border border-[#adb5bd] rounded px-3 h-[40px] bg-white w-[150px]"><option>ทั้งหมด</option></select></span>
+              <span className="flex items-center gap-2 font-['Kanit',sans-serif] font-medium text-[14px] text-[#3e3e3e]"><span className="relative top-[2px]">คลังสินค้า/สาขา</span>{/* 31 ธ.ค. c12 แถว 65: ไม่ล็อกเทาแบบแถว 93 — ตัวเลือกจริงเท่านั้น */}
+                <select title="ยังกรองรายการขายของชุดตามคลังไม่ได้ — แสดงทุกคลัง (ตัวเลือกเดียว ทั้งหมด = ข้อมูลจริงที่มี)" className="text-[13px] border border-[#adb5bd] rounded px-3 h-[40px] bg-white text-[#3e3e3e] w-[150px]"><option>ทั้งหมด</option></select></span>
             </div>
           ) : <p className="text-[15px] font-semibold text-gray-900 mt-5 mb-2">รายการขายของชุดนี้</p>}
           <TableWrap>
