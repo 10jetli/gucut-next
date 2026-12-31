@@ -7,7 +7,7 @@
 // ข้อมูลจริงเท่านั้น (อ่านอย่างเดียว GET): คลังจาก list=warehouses · ชื่อสินค้าจาก list=zortproducts (ค้นตามรหัสที่พิมพ์) · วันที่ = วันนี้ตามเวลาไทย
 // 🔴 จอนี้ไม่เขียนข้อมูล — ทุกช่องเป็นค่าในจอเท่านั้น · ปุ่มบันทึกพาไปเครื่องมือโอนเดิม (/catalog/index.html#trf) ซึ่งสร้างใบได้จริง
 //    เลขใบ (ZORT ออกเลข TF- ให้ตอนสร้าง) = เราไม่รู้ล่วงหน้า ⇒ ช่องว่าง ไม่เดาเลข
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 import { วันที่ZORT } from '@/lib/zort-date'
@@ -50,6 +50,61 @@ function เลือกคลัง({ ค่า, ตั้ง, รายชื�
   )
 }
 
+/** 31 ธ.ค. c18 (ตรวจ2 รอบคิว 2 + คุณ1): ปุ่ม เลือกสินค้า/เลือก เดิมแค่ย้ายเคอร์เซอร์ (บอกเหตุใน title อย่างเดียว) ⇒ กล่องเลือกจริง
+ *  ค้นจาก list=zortproducts (GET อ่านอย่างเดียว · ตัวเดียวกับที่หาชื่อตอนพิมพ์รหัส) · กดแถวแล้วเติมรหัส+ชื่อลงบรรทัดนั้น · ค่าในจอเท่านั้น ไม่ส่งอะไรเข้า ZORT
+ *  สินค้าที่ไม่มีรหัสใน ZORT เลือกไม่ได้ (โอนต้องอ้างรหัส) ⇒ แถวปิดพร้อมเหตุที่เห็นบนจอ */
+interface ผลค้น { sku: string; name: string; noSku: boolean }
+/** จำนวนแถวต่อการค้นหนึ่งครั้ง — ส่งเป็น limit ให้ท่อ และใช้ค่าเดียวกันในข้อความบนจอ */
+const ค้นทีละ = 20
+function กล่องเลือกสินค้า({ ปิด, เลือก }: { ปิด: () => void; เลือก: (sku: string, name: string) => void }) {
+  const [คำ, setคำ] = useState('')
+  const [ผล, setผล] = useState<ผลค้น[] | null>(null)
+  const [ผิด, setผิด] = useState('')
+  useEffect(() => {
+    let dead = false
+    setผล(null); setผิด('')
+    const t = setTimeout(() => {
+      const qs = new URLSearchParams({ list: 'zortproducts', limit: String(ค้นทีละ), offset: '0' })
+      if (คำ.trim()) qs.set('q', คำ.trim())
+      fetch(`/api/web/core?${qs}`).then(async (r) => {
+        const d = await r.json().catch(() => null)
+        if (!r.ok || !Array.isArray(d?.rows)) throw new Error(String(d?.error ?? `เซิร์ฟเวอร์ตอบ ${r.status}`))
+        return d.rows as { sku?: unknown; name?: unknown; noSku?: unknown }[]
+      }).then((rows) => {
+        if (!dead) setผล(rows.map((r) => ({ sku: String(r.sku ?? ''), name: r.name == null ? '' : String(r.name), noSku: !!r.noSku || !String(r.sku ?? '').trim() })))
+      }).catch((e) => { if (!dead) { setผิด(String(e instanceof Error ? e.message : e)); setผล([]) } })
+    }, 300)
+    return () => { dead = true; clearTimeout(t) }
+  }, [คำ])
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') ปิด() }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [ปิด])
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-[80px]" onClick={ปิด}>
+      <div role="dialog" aria-modal="true" aria-label="เลือกสินค้า" onClick={(e) => e.stopPropagation()} className="w-[640px] max-w-[92vw] rounded-[6px] bg-white shadow-lg">
+        <div className="flex items-center justify-between border-b border-[#eeeeee] px-[20px] py-[14px]">
+          <p className="text-[18px] font-bold text-[#3e3e3e]">เลือกสินค้า</p>
+          <button type="button" aria-label="ปิด" onClick={ปิด} className="text-[18px] text-[#868e96] hover:text-[#3e3e3e]">✕</button>
+        </div>
+        <div className="px-[20px] pt-[14px]">
+          <input autoFocus value={คำ} onChange={(e) => setคำ(e.target.value)} placeholder="ค้นหารหัสหรือชื่อสินค้า" className={`${ช่อง} w-full`} />
+          <p className="mt-[6px] text-[12px] text-[#868e96]">จากรายการสินค้า ZORT · แสดงไม่เกิน {ค้นทีละ} รายการ พิมพ์เพื่อค้นต่อ</p>
+        </div>
+        <div className="mt-[8px] max-h-[50vh] overflow-y-auto px-[20px] pb-[16px] text-[14px] text-[#3e3e3e]">
+          {ผล === null ? <p className="py-[10px] text-[#868e96]">กำลังค้น…</p>
+            : ผิด ? <p className="py-[10px] text-amber-800">⚠️ ค้นรายการสินค้าไม่ได้ — {ผิด} · พิมพ์รหัสในช่องแทนได้</p>
+            : !ผล.length ? <p className="py-[10px] text-[#868e96]">ไม่พบสินค้า “{คำ.trim()}”</p>
+            : ผล.map((r, i) => r.noSku
+              ? <div key={`n${i}`} className="flex gap-[12px] border-b border-[#f1f1f1] py-[8px] text-[#adb5bd]"><span className="w-[160px] shrink-0">—</span><span className="flex-1 min-w-0 truncate">{r.name || '—'}</span><span className="shrink-0 text-[12px]">ไม่มีรหัสใน ZORT เลือกโอนไม่ได้</span></div>
+              : <button key={`${r.sku}-${i}`} type="button" onClick={() => เลือก(r.sku, r.name)} className="flex w-full gap-[12px] border-b border-[#f1f1f1] py-[8px] text-left hover:bg-[#f1f3f9]"><span className="w-[160px] shrink-0 truncate">{r.sku}</span><span className="flex-1 min-w-0 truncate">{r.name || '—'}</span></button>)}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 let รหัสแถว = 1
 const แถวว่าง = (): บรรทัด => ({ id: รหัสแถว++, sku: '', name: '', qty: '', หา: '' })
 
@@ -64,6 +119,15 @@ export default function AddTransfer() {
   const [แถวสินค้า, setแถวสินค้า] = useState<บรรทัด[]>(() => [แถวว่าง()])
   const ช่องรหัส = useRef<Record<number, HTMLInputElement | null>>({})
   const ช่องวัน = useRef<HTMLInputElement | null>(null)
+  /** กล่องเลือกสินค้า: เปิดให้บรรทัดไหน (null = ปิด) */
+  const [เลือกให้, setเลือกให้] = useState<number | null>(null)
+  const ปิดกล่อง = useCallback(() => setเลือกให้(null), [])
+  /** ปุ่มบนการ์ด: เติมบรรทัดว่างบรรทัดแรก · ไม่มีบรรทัดว่าง = เพิ่มบรรทัดใหม่ */
+  const เปิดเลือกบนการ์ด = () => {
+    const ว่าง = แถวสินค้า.find((x) => !x.sku.trim())
+    if (ว่าง) { setเลือกให้(ว่าง.id); return }
+    const ใหม่ = แถวว่าง(); setแถวสินค้า((xs) => [...xs, ใหม่]); setเลือกให้(ใหม่.id)
+  }
 
   useEffect(() => {
     /* วันที่ตั้งต้น = วันนี้ตามเวลาไทย (แบบ ZORT) · ทำในจอหลังโหลด กันวันของเครื่องเซิร์ฟเวอร์ไม่ตรง */
@@ -134,8 +198,8 @@ export default function AddTransfer() {
       <div className="mt-[30px] bg-white rounded-[6px] pl-[20px] pr-[20px] pt-[20px] pb-[40px]">
         <div className="ml-[3px]">
           <หัว รูป="📦" ระยะ="mb-[15px]" ขวา={
-            <button type="button" onClick={() => ช่องรหัส.current[แถวสินค้า[0]?.id]?.focus()}
-              title="ยังไม่มีกล่องเลือกสินค้า — พิมพ์รหัสสินค้าในช่อง แล้วชื่อจะขึ้นเอง"
+            <button type="button" onClick={เปิดเลือกบนการ์ด} aria-haspopup="dialog"
+              title="เลือกสินค้าจากรายการสินค้า ZORT ลงบรรทัดว่างบรรทัดแรก"
               className="h-[40px] px-[12px] inline-flex items-center border border-[#adb5bd] rounded-[4px] text-[14px] text-[#3e3e3e]">เลือกสินค้า</button>
           }>สินค้า</หัว>
         </div>
@@ -152,7 +216,7 @@ export default function AddTransfer() {
               <div key={l.id} className="flex items-start h-[95px] pt-[7px] pb-[8px]" /* 29 ธ.ค. c8 (z2812b/z110): แถว ZORT สูง 95 — ปุ่ม ▲▼ ของช่องจำนวนตกลงบรรทัดใต้ช่อง · # กับ เลือก อยู่กลางแถว · ช่อง/✕ ชิดบน */>
                 <span className="w-[45px] shrink-0 self-center text-center text-[12px] text-[#868e96]">{i + 1}</span>
                 <span className="w-[76px] shrink-0 self-center pl-[11px]">
-                  <button type="button" onClick={() => ช่องรหัส.current[l.id]?.focus()} title="ยังไม่มีกล่องเลือกสินค้า — พิมพ์รหัสในช่องถัดไป"
+                  <button type="button" onClick={() => setเลือกให้(l.id)} aria-haspopup="dialog" title="เลือกสินค้าจากรายการสินค้า ZORT ลงบรรทัดนี้"
                     className="h-[28px] w-[44px] inline-flex items-center justify-center border border-[#adb5bd] rounded-[3px] text-[12px]">เลือก</button>
                 </span>
                 <input ref={(el) => { ช่องรหัส.current[l.id] = el }} value={l.sku} onChange={(e) => แก้แถว(l.id, { sku: e.target.value, หา: '' })}
@@ -189,6 +253,10 @@ export default function AddTransfer() {
         <Link href={เครื่องมือโอน} title={เหตุบันทึก}
           className="w-[101px] h-[42px] shrink-0 rounded-full bg-[#4165ed] text-white text-[16px] inline-flex items-center justify-center hover:opacity-90">บันทึก</Link>
       </div>
+      {เลือกให้ !== null && (
+        <กล่องเลือกสินค้า ปิด={ปิดกล่อง}
+          เลือก={(sku, name) => { const id = เลือกให้; แก้แถว(id, { sku, name, หา: '' }); setเลือกให้(null); setTimeout(() => ช่องรหัส.current[id]?.focus(), 0) }} />
+      )}
     </div>
   )
 }
