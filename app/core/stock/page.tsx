@@ -102,6 +102,9 @@ interface Resp {
   noSkuWithStock?: number
   /** จำนวนสินค้าทั้งหมดที่ ZORT มี (รวมตัวที่ไม่มีรหัส) */
   zortTotal?: number
+  /** 🆕 ฝั่งจอใส่เอง (ไม่ใช่คีย์ของท่อ): true = แถวในตารางมาจาก list=zortproducts ซึ่ง **รวม** สินค้าไม่มีรหัสแล้ว
+   *  ไม่มี/false = แถวมาจาก list=stock (มีแต่สินค้ามีรหัส) ⇒ โหมด ZORT ต้องขึ้น ⚠️ ว่าไม่รวมกี่ตัว (แถว 30 ตรวจ2 ข้อ A) */
+  fromZortList?: boolean
   /** 🔑 **เส้นนี้ไม่มีช่อง `applied`** (ยิงตรวจ 17 ก.ย. 2569 — 6 จาก 8 เส้นที่จอเราใช้มี แต่เส้นนี้ไม่มี)
    *  มีแต่ **echo กระจายที่ชั้นบน**: `only` · `kind` · `limit` · `offset`
    *  ⇒ เอามาเทียบได้เหมือน `applied` ของจออื่น (ค่าที่ไม่ได้ส่ง ท่อคืน `null` เป๊ะ ⇒ เทียบตรง ๆ ไม่เตือนหลอก)
@@ -356,6 +359,7 @@ function CoreStockInner() {
           d.total = typeof z.total === 'number' ? z.total : d.total
           /* ตัวนับหัวจอ/แถบเลขหน้าอ่าน rowsMatched/shown ก่อน total ⇒ ตั้งให้เป็นยอดรวมของเส้นนี้ (2,900 ตรงจอ ZORT) */
           if (typeof z.total === 'number') { d.rowsMatched = z.total; d.shown = z.total }
+          d.fromZortList = true
           for (const k of ['checkedMarketplaces', 'marketplacesAt', 'marketplacesNotConnected', 'marketplacesFailed']) if (k in z) d[k] = z[k]
         }
         /* อ่าน zortproducts ไม่ได้ ⇒ ใช้ list=stock เดิม (ไม่ทิ้งจอว่าง) */
@@ -613,6 +617,14 @@ function CoreStockInner() {
                     : <>จำนวน {data.total.toLocaleString('th-TH')} รายการ</>
                   : <>จำนวน {inTab.toLocaleString('th-TH')} รายการ{' '}
                       <span className="text-gray-400">(จากทั้งคลัง {data.total.toLocaleString('th-TH')})</span></>}
+              {/* ⚠️ แถว 30 (ตรวจ2 ข้อ A · 31 ธ.ค. 2569): โหมด ZORT เรียงแบบอื่นที่ไม่ใช่ "ใหม่สุดก่อน" ⇒ แถวมาจาก list=stock
+                  ซึ่งมีแต่สินค้ามีรหัส ⇒ หัวบอกยอด ZORT (รวมไม่มีรหัส) แต่ตารางขาดไป N ตัว — เดิมคำอธิบายอยู่ใน zort-note-inline ที่ถูกซ่อน
+                  ⇒ ต้อง **มองเห็นได้** ห้ามย้ายเข้า zort-note · ไม่รู้ N ⇒ "—" (ไม่รู้ ≠ ศูนย์) · รู้ว่า 0 ⇒ ไม่ได้ตัดอะไร ไม่ต้องขึ้น */}
+              {เหมือนZORT && !data.fromZortList && data.noSkuInZort !== 0 && !category && !q.trim() && tab === 'all' && kind === 'all' && (
+                <span data-nosku-excluded className="ml-2 text-[13px] text-amber-700" title="ตารางนี้มาจากคลังเงาซึ่งเก็บได้เฉพาะสินค้าที่มีรหัส · เรียงแบบ ใหม่สุดก่อน จะเห็นครบทุกตัวแบบ ZORT">
+                  ⚠️ ไม่รวมสินค้าไม่มีรหัส {typeof data.noSkuInZort === 'number' ? data.noSkuInZort.toLocaleString('th-TH') : '—'} ตัว
+                </span>
+              )}
               {!เหมือนZORT && hiddenRows.length > 0 && !showTest && (
                 <span className="text-gray-400">
                   {' '}(ซ่อนของทดสอบ {hiddenRows.length} รายการ{' '}
