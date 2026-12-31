@@ -422,7 +422,8 @@ export default function CoreBranchesPage() {
                               { sep: true, label: 'โอนสินค้าเข้า', onClick: () => { window.location.href = '/core/transfers/new' } },
                               { label: 'โอนสินค้าออก', onClick: () => { window.location.href = '/core/transfers/new' } },
                               { label: 'โอนสินค้าออกทั้งหมด', disabled: 'ยังทำไม่ได้ — โอนทั้งคลังต้องเขียนกลับ ZORT ทีละหลายพันรายการ ทำที่ ZORT' },
-                              { sep: true, label: 'แก้ไข', disabled: 'ยังทำไม่ได้ — แก้คลังต้องเขียนกลับ ZORT (จอนี้อ่านอย่างเดียว)' },
+                              /* 31 ธ.ค. c10 (ตรวจ2): แก้ไข เดิมกดไม่ได้ ⇒ พาไปจอแก้ไขคลังของแถวนี้ (แถว 112 · จอนั้นช่องปิดหมด + เตือนว่าแก้ที่ ZORT ไม่ส่งอะไรเข้า ZORT) */
+                              { sep: true, label: 'แก้ไข', onClick: () => { window.location.href = `/core/branches/${encodeURIComponent(w.code)}/edit` } },
                               { label: 'ลบ', disabled: 'ยังทำไม่ได้ — ลบคลังต้องทำที่ ZORT (ย้อนไม่ได้)' },
                             ] : []),
                             { sep: เหมือนZORT, label: 'คัดลอกรหัสคลัง', onClick: () => { navigator.clipboard?.writeText(w.code).catch(() => {}) } },
