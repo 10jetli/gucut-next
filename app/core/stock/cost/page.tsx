@@ -216,7 +216,7 @@ export default function ProductCostPage() {
         <h1 className="font-['Kanit',sans-serif] text-[30px] font-medium text-[#3e3e3e] leading-[42px] relative top-[1px]">ปรับต้นทุนสินค้า</h1>
         <button type="button" onClick={() => setเปิดExcel((v) => !v)} aria-expanded={เปิดExcel}
           title="เครื่องมือของเรา: แก้ราคาซื้อตั้งต้นจาก Excel หลายรายการ (ไม่ใช่ต้นทุนรายใบ)"
-          className="mt-[12px] text-[12px] text-[#337ab7] hover:underline">{เปิดExcel ? 'ปิดเครื่องมือวาง Excel' : 'เครื่องมือวาง Excel'}</button>
+          className="zort-note-inline mt-[12px] text-[12px] text-[#337ab7] hover:underline">{/* 1 ม.ค. c15: ZORT ไม่มีลิงก์นี้ (ตัวปิด c2c ต้องตรงทุกคำ · ภาพ s2200 หมึก x1302–1394 y81 ฝั่งเราเดียว) ⇒ ไว้หลังปุ่ม ⓘ แบบหมายเหตุอื่น ไม่ลบเครื่องมือ */}{เปิดExcel ? 'ปิดเครื่องมือวาง Excel' : 'เครื่องมือวาง Excel'}</button>
       </div>
       <SearchRow value={zq} onChange={setZq} onSubmit={() => void loadZ(zq, 0)} zortPlaceholder="ค้นหา" placeholder="ค้นรหัสหรือชื่อสินค้า (กด Enter)" />
       {/* 31 ธ.ค. c15 (ภาพทางการ dep0600/z96 · lshot2k VH4738): ขอบปุ่ม ZORT x1051–1183 · 1200–1318 · 1336–1382 — ของเรา 1049–1180 · 1198–1317 · 1335–1381
@@ -236,7 +236,7 @@ export default function ProductCostPage() {
             <th className={TH} style={{ width: 120 }}>รายการ</th>
             <th className={TH} style={{ width: 200 }}>รหัสสินค้า</th>
             <th className={TH} style={{ width: 400 }}>ชื่อสินค้า</th>
-            <th className={TH} style={{ width: 96 }}>จำนวน</th>{/* 31 ธ.ค. c15: ZORT ถ่ายใหม่ m1610 หัวจำนวน 959→ราคา/หน่วย 1055 = กว้าง 96 (เดิม 101 ⇒ ช่องราคาเลื่อนขวา 5px ทั้งแนว 2 แถบ 1.97%) */}
+            <th className={TH} style={{ width: 101 }}>จำนวน</th>{/* 1 ม.ค. c15: กลับเป็น 101 — ZORT ตารางกว้างตามเนื้อหา ภาพ m1610 (ตัวปิด c1 แทนหัวเป็น •••••) หัวแคบลงจึงได้ 96 · ภาพ s2200 ตัวปิด c2c โชว์หัวจริง จำนวน 959→ราคา/หน่วย 1060 = 101 ตรงค่าเดิม */}
             <th className={TH}>ราคา/หน่วย</th>
           </tr></thead>
           <tbody>
