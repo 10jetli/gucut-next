@@ -63,8 +63,7 @@ function Inner() {
   const [เดือน, setเดือน] = useState<{ ก่อน: number | null; นี้: number | null; ผิด?: string } | null>(null)
   /** 🏆 สินค้าขายดีย้อนหลังของหมวด — ZORT `bestsalestype` วันนี้/7 วัน/1 เดือน/3 เดือน (ค่าตั้งต้น 7 วันตามหัวการ์ด ZORT) */
   const [ขายดีวัน, setขายดีวัน] = useState(7)
-  /** ปุ่ม ⟳ ข้างหัวการ์ดขายดีแบบ ZORT — กดแล้วถามท่อใหม่ */
-  const [รอบขายดี, setรอบขายดี] = useState(0)
+  /* ส้ม 31 ธ.ค. (ภาพ ZORT m1710/z92 · วัด3 ดูด้วยตา): หัวการ์ดขายดีใน ZORT ไม่มี ⟳ — หมายเหตุเดิมที่ว่า ZORT มีปุ่มนี้ไม่ตรงภาพ ⇒ เอาปุ่มและตัวนับรอบออก (เปลี่ยนช่วงวันยังถามท่อใหม่ตามเดิม) */
   /* 30 ธ.ค. c6 แถว92 ภาพ v2245/z92: ตารางขายดี ZORT หน้าละ 6 แถว (เห็น 6 แถว + ปุ่มหน้า 2) ⇒ โหมด ZORT แบ่งหน้าแถวที่ท่อส่งมาจริงทีละ 6 */
   const [หน้าขายดี, setหน้าขายดี] = useState(0)
   const [ขายดี, setขายดี] = useState<{ rows: { sku: string; name?: string; qty?: number; amount?: number | null }[]; from: string; to: string; more: boolean } | null>(null)
@@ -129,7 +128,7 @@ function Inner() {
       })
       .catch((e) => { if (!ยกเลิก) setขายดีผิด(String(e instanceof Error ? e.message : e)) })
     return () => { ยกเลิก = true }
-  }, [catName, ขายดีวัน, รอบขายดี])
+  }, [catName, ขายดีวัน])
 
   /* 📈 ยอดขายรายเดือน 4 เดือนล่าสุดแบบ ZORT (ภาพจอ ZORT: ก.ค.–ต.ค.) · 🔴 แสดงเฉพาะเมื่อ applied.category ตรงหมวด
      ⚠️ ใช้ amount (ยอดบรรทัด รวมใบค้างจ่าย ยังไม่หักใบคืน) · ไม่ลบ unpaidAmount ของเส้นนี้ เพราะเส้น by=month คิดค้างจ่ายจากสถานะเอกสาร
@@ -362,7 +361,7 @@ function Inner() {
           {/* 🏆 สินค้าขายดีย้อนหลัง — ผังเดียวกับ ZORT (ชื่อสินค้า · จำนวนที่ขายได้ · ยอดขาย · เรียงจำนวนที่ขายได้) */}
           <div className={เหมือนZORT ? 'bg-white rounded-[6px] mb-4 lg:mb-0' : 'bg-white border border-gray-200 rounded-md mb-4'}>{/* ตรวจ 23:03 P3: จอเล็กมีระยะ */}
             <div className={`flex flex-wrap items-center gap-3 pt-3 pb-2 ${เหมือนZORT ? 'pl-[23px] pr-[20px]' : 'px-4'}`}>{/* ภาพคู่ 9 ธ.ค. 09:10: ไอคอนหัวการ์ด ZORT x33 ของเรา x26 · ช่องเลือกเกินขวา 4 */}
-              {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle วง28 รูป="🛒">{`สินค้าขายดีย้อนหลัง ${ขายดีวัน === 1 ? 'วันนี้' : ขายดีวัน === 7 ? '7 วัน' : ขายดีวัน === 30 ? '1 เดือน' : '3 เดือน'}`}<button type="button" title="ถามยอดขายดีใหม่" onClick={() => setรอบขายดี((n) => n + 1)} className="inline-grid place-items-center ml-[4px] align-middle"><svg aria-hidden width="17" height="14" viewBox="0 0 17 14" fill="none" stroke="#868e96" strokeWidth="1.3" strokeLinecap="round"><path d="M14.5 5.5A6 6 0 0 0 3.3 4M2.5 8.5A6 6 0 0 0 13.7 10" /><path d="M14.8 1.8v3.9h-3.9M2.2 12.2V8.3h3.9" /></svg></button></ZortCardTitle></div> : (
+              {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle วง28 รูป="🛒">{`สินค้าขายดีย้อนหลัง ${ขายดีวัน === 1 ? 'วันนี้' : ขายดีวัน === 7 ? '7 วัน' : ขายดีวัน === 30 ? '1 เดือน' : '3 เดือน'}`}</ZortCardTitle></div> : (
               <p className="mr-auto text-[14px] font-semibold text-gray-900">สินค้าขายดีย้อนหลัง {ขายดีวัน === 1 ? 'วันนี้' : ขายดีวัน === 7 ? '7 วัน' : ขายดีวัน === 30 ? '1 เดือน' : '3 เดือน'}</p>)}
               <select value={ขายดีวัน} onChange={(e) => setขายดีวัน(Number(e.target.value))}
                 className={`${คลาสตัวเลือก("font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 bg-white max-w-full min-w-0", 'max-w-full')}${เหมือนZORT ? ' relative top-[8px]' : ''}`}>{/* z92 29 ธ.ค.: ช่องเลือก ZORT ขอบบน y799 ต่ำกว่าแนวชื่อ */}
