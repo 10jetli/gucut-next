@@ -196,7 +196,7 @@ export default function MarketplaceDashboardPage() {
             {เหมือนZORT && d_unlisted && (
               <button type="button" onClick={() => setดูของค้าง((v) => !v)} aria-expanded={ดูของค้าง} data-zone-ink="1" data-zone="ปุ่ม ⓘ ฟีเจอร์เสริมของเรา CEO 02:37"
                 title="Shopee ถอดจากหน้าร้านแล้ว แต่คลังเรายังมีของ — กดดูรายละเอียด"
-                className={`mr-3 text-[12.5px] font-semibold hover:underline ${typeof d_unlisted.itemsWithStock === 'number' && d_unlisted.itemsWithStock > 0 ? 'text-amber-700' : 'text-gray-500'}`}>ⓘ {typeof d_unlisted.itemsWithStock === 'number' ? fmtNum(d_unlisted.itemsWithStock) : '?'} ของค้างคลัง</button>
+                className={`mr-3 text-[12.5px] font-semibold hover:underline ${typeof d_unlisted.itemsWithStock === 'number' && d_unlisted.itemsWithStock > 0 ? 'text-amber-700' : 'text-gray-500'}`}>ⓘ {typeof d_unlisted.itemsWithStock === 'number' ? fmtNum(d_unlisted.itemsWithStock) : '?'} ของค้างคลัง{/* คุณ1 31 ธ.ค. (audit ข): การ์ดพับอยู่ ⇒ คำเตือนข้อมูลต้องเห็นเสมอ */}{d_unlisted.sawAll === false ? ' · ⚠️ ดึงไม่ครบ' : ''}{(ageInThaiDays(d_unlisted.stockDay) ?? 0) >= 1 ? ` · ⏳ ยอดเก่า ${ageInThaiDays(d_unlisted.stockDay)} วัน` : ''}</button>
             )}
             {/* โหมดเหมือน ZORT ซ่อนปุ่มรีเฟรช (ZORT ไม่มี · รีโหลดหน้าได้ผลเดียวกัน) — แบบเดียวกับจอสินค้าเป็นชุด */}
             {!เหมือนZORT && <BtnGhost onClick={load} disabled={loading}>{loading ? 'กำลังโหลด…' : 'รีเฟรช'}</BtnGhost>}
@@ -263,7 +263,7 @@ export default function MarketplaceDashboardPage() {
                       )}
                     </div>
                   )}
-                  {!hasNumber && ok && <p className="absolute left-5 right-5 bottom-[3px] text-[11.5px] leading-[16px] text-amber-700 truncate">เชื่อมแล้ว แต่ท่อยังไม่ส่งตัวเลขรวมของเจ้านี้มา</p>}{/* 29 ธ.ค. ส้มอนุมัติ: โหมด ZORT ย่อเหลือป้ายเตือนสั้น (ยังเห็นบนจอเสมอ) เหตุเต็มอยู่ใน title · ปิดโหมด = ข้อความเต็มเดิม */}
+                  {!hasNumber && ok && <p className="absolute left-5 right-5 bottom-[3px] text-[11.5px] leading-[16px] text-amber-700 truncate" title="เชื่อมแล้ว แต่ท่อยังไม่ส่งตัวเลขรวมของเจ้านี้มา">เชื่อมแล้ว แต่ท่อยังไม่ส่งตัวเลขรวมของเจ้านี้มา</p>}{/* 29 ธ.ค. ส้มอนุมัติ: โหมด ZORT ย่อเหลือป้ายเตือนสั้น (ยังเห็นบนจอเสมอ) เหตุเต็มอยู่ใน title · ปิดโหมด = ข้อความเต็มเดิม */}
                 </div>
               )
               return (
@@ -272,7 +272,7 @@ export default function MarketplaceDashboardPage() {
                     <span className={`text-[15px] font-bold ${p.tone}`}>{p.emoji} {p.name}</span>
                     {/* ZORT มีปุ่ม "จัดการร้าน" ต่อแพลตฟอร์ม — ของเราไม่มีจอจัดการรายร้าน
                         ⇒ โชว์ตามผังแต่ล็อกไว้พร้อมเหตุผล ปุ่มที่กดแล้วไม่เกิดอะไรคือปุ่มหลอก */}
-                    <span title="ZORT มีจอจัดการรายร้าน — ของเรายังไม่มี (ยังไม่ได้ทำ ไม่ใช่ทำไม่ได้)"
+                    <span aria-disabled="true" title="ZORT มีจอจัดการรายร้าน — ของเรายังไม่มี (ยังไม่ได้ทำ ไม่ใช่ทำไม่ได้)"
                       className="text-[11.5px] px-2 py-0.5 rounded border border-gray-300 bg-gray-100 text-gray-500 shrink-0">
                       จัดการร้าน
                     </span>
