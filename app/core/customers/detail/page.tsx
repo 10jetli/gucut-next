@@ -158,6 +158,21 @@ function Inner() {
         (คำเตือนที่ขึ้นตอนไม่เกี่ยวข้อง จะถูกเมินจนวันที่มันสำคัญจริง) */
   const ป้าย = ป้ายชื่อซ้ำจาก(!!sp.get('name') && !sp.get('id'), d?.['ชื่อซ้ำกันหลายราย'], !!d)
 
+  /* 1 ม.ค. s2200/z70 (ตัวปิด c2c · ผู้ติดต่อ type Undefined): กล่องข้อมูลของ ZORT = ชื่อ · ประเภท (บุคคลธรรมดา) · เบอร์โทรศัพท์ · อีเมล · ที่อยู่ · ข้อมูลที่อยู่ผู้รับ
+     — ไม่มีแถวเลขผู้เสียภาษี/สาขา (ZORT ไว้ให้นิติบุคคล) ⇒ ผู้ติดต่อบุคคล (Undefined/Individual) เรียงแบบนี้ · เลขภาษี/สาขาที่ท่อส่งมาไม่หาย ย้ายไป title แถว ประเภท
+     · ZORT จอนี้เขียน Undefined ว่า บุคคลธรรมดา (ภาพเดียวกัน ผู้ติดต่อคนเดียวกัน) · ที่อยู่ผู้รับ ท่อไม่มีช่อง ⇒ — + เหตุ */
+  const บุคคล = !!c && เหมือนZORT && (c.type === 'Undefined' || c.type === 'Individual')
+  const รหัสTitle = c?.code ? `รหัส : ${String(c.code)}` : undefined
+  const ภาษีสาขา = c ? [c.tax_id ? `เลขผู้เสียภาษี ${String(c.tax_id)}` : '', c.branch_name ? `ชื่อสาขา ${String(c.branch_name)}` : '', c.branch_no ? `เลขที่สาขา ${String(c.branch_no)}` : ''].filter(Boolean).join(' · ') : ''
+  const แถวบุคคล: (readonly [string, unknown, boolean, string | undefined])[] = c ? [
+    ['ชื่อ', d?.name || key, true, รหัสTitle],
+    ['ประเภท', 'บุคคลธรรมดา', true, `ค่าที่ท่อส่งมา: ${String(c.type)} · จอ ZORT เขียน บุคคลธรรมดา${ภาษีสาขา ? ` · ${ภาษีสาขา}` : ''}`],
+    ['เบอร์โทรศัพท์', c.phone, 'phone' in c, undefined],
+    ['อีเมล', c.email, 'email' in c, undefined],
+    ['ที่อยู่', c.address, 'address' in c, undefined],
+    ['ข้อมูลที่อยู่ผู้รับ', '—', true, 'ท่อไม่ได้ส่งที่อยู่ผู้รับของผู้ติดต่อมา (ไม่รู้ ไม่ใช่ไม่มี)'],
+  ] : []
+
   /* ปุ่ม Download Excel ของตารางรายการ — ใช้ทั้งการ์ดเดิมและการ์ดแบบ ZORT */
   const ส่งออกรายการ = (
     <ExportButton
@@ -190,7 +205,7 @@ function Inner() {
       </p>
       {/* หัวจอแบบ ZORT: "รายละเอียดผู้ติดต่อ (รหัส : C…)" · ชื่อย้ายไปแถวแรกของกล่องข้อมูล
           ลูกค้ามาร์เก็ตเพลสไม่มีรหัส (ไม่อยู่ในทะเบียน) ⇒ โหมดปกติใส่ชื่อในวงเล็บ · โหมด ZORT หัวเปล่าแบบ ZORT (แถว "ชื่อ" ในกล่องข้อมูลอ่าน d.name || key ไม่ขึ้นกับทะเบียน — ตรวจ 9 ธ.ค. 05:32 P3) ไม่ปล่อยหัวจอไม่บอกว่าเป็นใคร */}
-      <PageHead title={c?.code ? `รายละเอียดผู้ติดต่อ (รหัส : ${String(c.code)})` : เหมือนZORT ? 'รายละเอียดผู้ติดต่อ' /* 9 ธ.ค. ภาพ ZORT: ไม่มีรหัส = หัวเปล่า (ชื่ออยู่แถวแรกของกล่องข้อมูลแล้ว) */ : `รายละเอียดผู้ติดต่อ (${d?.name || key || 'ลูกค้า'})`}
+      <PageHead title={c?.code && !เหมือนZORT /* 1 ม.ค. s2200/z70: หัวจอ ZORT ไม่มี (รหัส : …) ⇒ โหมด ZORT รหัสไปอยู่ title แถว ชื่อ */ ? `รายละเอียดผู้ติดต่อ (รหัส : ${String(c.code)})` : เหมือนZORT ? 'รายละเอียดผู้ติดต่อ' /* 9 ธ.ค. ภาพ ZORT: ไม่มีรหัส = หัวเปล่า (ชื่ออยู่แถวแรกของกล่องข้อมูลแล้ว) */ : `รายละเอียดผู้ติดต่อ (${d?.name || key || 'ลูกค้า'})`}
         summary={เหมือนZORT
           ? undefined /* ⓘ ย้ายไปท้ายแถวปุ่ม — ZORT ไม่มีบรรทัดใต้หัวจอ (บรรทัดนี้ดันทั้งจอลง ~30px) */
           : <span className="text-gray-400">ภาพรวมรายคน · ข้อมูลติดต่อ + ประวัติการซื้อจากคลังเงา</span>}
@@ -308,7 +323,7 @@ function Inner() {
           </p>
         )}
         {/* 📐 โหมดเหมือน ZORT: สองการ์ดกว้างเท่ากัน (ภาพ 20 ต.ค. 2569) · การ์ดซ้ายมีรูปคนกลม แล้วตามด้วยช่องข้อมูล 7 ช่องไม่มีเส้นคั่น */}
-        <div className={เหมือนZORT ? 'grid grid-cols-1 gap-[30px] md:grid-cols-2 pt-[17px] items-start [&>section:first-child]:min-h-[321px]' : 'grid grid-cols-1 gap-4 md:grid-cols-[320px_1fr]'}>
+        <div className={เหมือนZORT ? 'grid grid-cols-1 gap-[30px] md:grid-cols-2 pt-[16px] items-start [&>section:first-child]:min-h-[321px]' : 'grid grid-cols-1 gap-4 md:grid-cols-[320px_1fr]'}>
           {/* ── ข้อมูลติดต่อ ── */}
           <section className={DL_CARD}>
             {เหมือนZORT ? (
@@ -317,16 +332,16 @@ function Inner() {
             ) : <h2 className="mb-2 font-['Boon',sans-serif] text-[14px] font-medium text-[#3e3e3e]">ข้อมูลติดต่อ</h2>}
             {c && เหมือนZORT ? (
               /* ช่องของ ZORT ครบ 7 ช่องเสมอ: ท่อส่งค่าว่าง = "-" แบบ ZORT · ท่อไม่ส่งช่องนั้นมาเลย = บอกตรง ๆ (ไม่ทำให้ความเงียบกลายเป็นค่าว่าง) */
-              <dl className="font-['Boon',sans-serif] text-[16px] leading-[23px]">
-                {([['ชื่อ', d?.name || key, true], ...(['phone', 'email', 'address', 'tax_id', 'branch_name', 'branch_no'] as const)
+              <dl className="-mt-px font-['Boon',sans-serif] text-[16px] leading-[23px]">
+                {(บุคคล ? แถวบุคคล : [['ชื่อ', d?.name || key, true, รหัสTitle] as const, ...(['phone', 'email', 'address', 'tax_id', 'branch_name', 'branch_no'] as const)
                   /* 5 ธ.ค. ภาพ ZORT: เลขผู้เสียภาษี/ชื่อสาขา/เลขสาขา ZORT ไม่แสดงเมื่อว่าง ⇒ ซ่อนเฉพาะตอนท่อส่งค่าว่าง (ท่อไม่ส่งช่อง = ยังขึ้นเหตุ) */
                   .filter((k) => !(['tax_id', 'branch_name', 'branch_no'] as string[]).includes(k) || !(k in c) || !!c[k])
-                  .map((k) => [LABEL[k], c[k], k in c] as const)] as const).map(([label, v, มีช่อง]) => (
+                  .map((k) => [LABEL[k], c[k], k in c, undefined] as const)]).map(([label, v, มีช่อง, ชี้]) => (
                   /* 📏 แถวห่างกัน 31 แบบ ZORT (ภาพ /Contact/ContactDetail 20 ต.ค. 2569 · เดิม 37) ⇒ py-1 */
                   /* 📱 minmax(0,…) — ค่ายาวไม่มีช่องว่าง (เลขภาษี/อีเมล) ดันกล่องกว้าง 480 บนจอ 375 */
                   <div key={label} className="grid grid-cols-[minmax(0,calc((100%+30px)/3))_minmax(0,1fr)] py-1">{/* 29 ธ.ค. z70: ZORT แถว row+col-4/col-8 (ร่อง 30) ⇒ ค่าเริ่มที่ (กว้าง+30)/3 · ป้าย 14px */}
                     <dt className="text-[#868e96] text-[14px]">{label}</dt>
-                    <dd className="text-[#3e3e3e] break-words">{!มีช่อง ? <span className="text-[12.5px] text-gray-400">ท่อไม่ได้ส่งช่องนี้มา</span> : (v ? String(v) : '-')}</dd>
+                    <dd className="text-[#3e3e3e] break-words" title={ชี้}>{!มีช่อง ? <span className="text-[12.5px] text-gray-400">ท่อไม่ได้ส่งช่องนี้มา</span> : (v ? String(v) : '-')}</dd>
                   </div>
                 ))}
               </dl>
@@ -389,13 +404,16 @@ function Inner() {
             return (
               <section className={`${DL_CARD} min-h-[396px]`}>
                 <div className="flex items-start justify-between">{/* 18 ธ.ค. ถ่ายคู่ cid=81507707: หัวการ์ด ZORT ชิดบนแถวเดียวกับกล่องเลือก (เดิมกลาง = ต่ำกว่า 8px) */}<span className="relative -top-[5px] -left-[3px] min-w-0"><ZortCardTitle รูป="↗">{หมวด ? 'ยอดขาย รายหมวดหมู่' : 'ยอดขาย รายสินค้า'}</ZortCardTitle></span>
-                  <select value={tab} onChange={(e) => setTab(e.target.value as typeof tab)} aria-label="มุมมอง" className="h-10 w-[108px] border border-[#ccc] rounded px-2.5 text-[13px] bg-white text-[#555]">
+                  <select value={tab} onChange={(e) => setTab(e.target.value as typeof tab)} aria-label="มุมมอง" className="h-10 w-[110px] border border-[#adb5bd] rounded px-2.5 text-[13px] bg-white text-[#555]">
                     <option value="สินค้า">รายสินค้า</option><option value="หมวดหมู่">รายหมวดหมู่</option>
                   </select></div>
                 {ไม่มีข้อมูล
                   ? <p className="mt-[110px] text-center text-[12.5px] text-amber-800">⚠️ ท่อยังไม่ส่งยอด{หมวด ? 'รายหมวดหมู่' : 'รายสินค้า'} — ไม่ใช่ว่าไม่มียอด</p>
                   : rows.length === 0
-                    ? <p className={ว่างล้วน ? "mt-[15px] text-center font-['Boon',sans-serif] text-[16px] text-[#3e3e3e]" : "mt-[110px] text-center text-[12.5px] text-gray-500"}>{/* ตรวจ 23:28 P3: กรณีผสมบอกครบทุกส่วน · ท่อตัด = พูดถึงเฉพาะที่ส่งมา · rows ว่างแต่ count>0 = ไม่ใช่ 'ยังไม่มียอด' */}{(() => { const ได้มา = d?.products?.rows?.length ?? 0; const ทั้งหมด = d?.products?.count ?? '—'; /* ตรวจ 00:08 P3: ไม่ใช้ ! (โหมดหมวดอาจไม่มี products) */ const ส่วน = [ไม่รู้ยอด ? `ไม่รู้ยอด ${ไม่รู้ยอด} รายการ` : '', ไม่บวก ? `ยอด 0/ติดลบ ${ไม่บวก} รายการ` : ''].filter(Boolean); if (ส่วน.length) return `${ส่วน.join(' · ')}${ตัด ? ` (จาก ${ได้มา} รายการที่ท่อส่งมา · ทั้งหมด ${ทั้งหมด})` : ''} — ไม่มีส่วนบวกให้วาดวงกลม (ไม่ใช่ว่าไม่มียอด)`; if (ตัด) return `ท่อส่งมา ${ได้มา} จาก ${ทั้งหมด} รายการ — ยังวาดวงกลมไม่ได้ (ไม่ใช่ว่าไม่มียอด)`; return 'ไม่มีข้อมูล' })()}</p>
+                    ? ว่างล้วน
+                      /* 1 ม.ค. ตัวปิด c2c: ZORT วาดพื้นที่กราฟ <canvas> 528x300 ที่ x848 y420 เสมอ (ไม่มีข้อมูลก็มีกรอบกราฟ) ⇒ ของเราเป็นพื้นที่กราฟ svg ขนาดเดียวกัน ข้อความ ไม่มีข้อมูล อยู่ในพื้นที่กราฟ (ยังเห็น) */
+                      ? <svg role="img" aria-label="ไม่มีข้อมูล" width={528} height={300} viewBox="0 0 528 300" className="block mt-[16px]"><text x={264} y={14} textAnchor="middle" dominantBaseline="middle" fontFamily="Boon, sans-serif" fontSize={16} fill="#3e3e3e">ไม่มีข้อมูล</text></svg>
+                      : <p className={ว่างล้วน ? "mt-[15px] text-center font-['Boon',sans-serif] text-[16px] text-[#3e3e3e]" : "mt-[110px] text-center text-[12.5px] text-gray-500"}>{/* ตรวจ 23:28 P3: กรณีผสมบอกครบทุกส่วน · ท่อตัด = พูดถึงเฉพาะที่ส่งมา · rows ว่างแต่ count>0 = ไม่ใช่ 'ยังไม่มียอด' */}{(() => { const ได้มา = d?.products?.rows?.length ?? 0; const ทั้งหมด = d?.products?.count ?? '—'; /* ตรวจ 00:08 P3: ไม่ใช้ ! (โหมดหมวดอาจไม่มี products) */ const ส่วน = [ไม่รู้ยอด ? `ไม่รู้ยอด ${ไม่รู้ยอด} รายการ` : '', ไม่บวก ? `ยอด 0/ติดลบ ${ไม่บวก} รายการ` : ''].filter(Boolean); if (ส่วน.length) return `${ส่วน.join(' · ')}${ตัด ? ` (จาก ${ได้มา} รายการที่ท่อส่งมา · ทั้งหมด ${ทั้งหมด})` : ''} — ไม่มีส่วนบวกให้วาดวงกลม (ไม่ใช่ว่าไม่มียอด)`; if (ตัด) return `ท่อส่งมา ${ได้มา} จาก ${ทั้งหมด} รายการ — ยังวาดวงกลมไม่ได้ (ไม่ใช่ว่าไม่มียอด)`; return 'ไม่มีข้อมูล' })()}</p>
                     : (
                       <div className="flex flex-wrap items-center gap-[40px] mt-[74px] ml-[106px]">{/* 9 ธ.ค. ภาพคู่ 12:02: จุดกลางวงกลม ZORT ขวากว่า 66 ต่ำกว่า 34 · คำอธิบายห่างวง 40 */}
                         <ZortPie ป้าย={หมวด ? 'สัดส่วนยอดขายรายหมวดหมู่' : 'สัดส่วนยอดขายรายสินค้า'} ขนาด={185} รู={เหมือนZORT ? 0.38 : 0} ชิ้น={ชิ้น.map((r, i) => ({ ค่า: r.amount as number, สี: สีที่(i, r.key) }))} />
@@ -425,22 +443,22 @@ function Inner() {
                   <select disabled title="ยังกรองชนิดรายการไม่ได้ — ตารางแสดงใบขายและใบซื้อที่ท่อส่งมา" className="text-[13px] border border-[#adb5bd] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px] disabled:opacity-100 cursor-not-allowed"><option>รายการซื้อขายทั้งหมด</option></select>
                   <span className="relative inline-flex"><ไอคอนค้นหา /><input disabled title="ยังค้นในตารางนี้ไม่ได้" placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#adb5bd] pl-[44px] pr-4 text-[13px] bg-white" /></span>
                 </div>
-                <table className="w-full text-[14px] text-[#3e3e3e]">
+                <table className="w-full text-[14px] text-[#3e3e3e] table-fixed">
                   <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#3e3e3e] text-left [&>th]:font-['Kanit',sans-serif] [&>th]:font-normal [&>th]:text-[14px]">{/* 18 ธ.ค. ถ่ายคู่ cid=81507707: หัวคอลัมน์ ZORT Kanit 14/400 #3e3e3e · # Lato 12 เทา (เดิมฟ้าหนา) */}
-                    <th className="pl-[17px] pr-3 w-[37px] !font-['Lato',sans-serif] !text-[12px] text-[#868e96]">#</th><th className="px-3">ประเภท</th><th className="px-3">รายการ</th>
-                    <th className="px-3">วันที่</th><th className="px-3 text-right">มูลค่า</th><th className="px-3 text-center">สถานะ</th><th className="px-3 text-center">การชำระเงิน</th>{/* 29 ธ.ค. z70: ZORT ตารางกว้างตามเนื้อหา (18 ธ.ค. ประเภท 136 · 29 ธ.ค. 112) ⇒ ไม่ตรึงความกว้าง · ช่องใน 12 แบบ ZORT · รอบ 3: ช่อง # กว้าง 37 ซ้าย 17 · ช่องท้ายซ้ายขวาเท่ากัน (ZORT การชำระเงินกลางช่อง) */}
+                    <th className="pl-[4px] pr-0 w-[116px] text-center !font-['Lato',sans-serif] !text-[12px] text-[#868e96]">#</th><th className="px-3 w-[154px]">ประเภท</th><th className="px-3 w-[159px]">รายการ</th>
+                    <th className="px-3 w-[200px]">วันที่</th><th className="px-3 w-[105px] text-right">มูลค่า</th><th className="px-3 w-[202px] text-center">สถานะ</th><th className="pl-[18px] pr-3 text-center">การชำระเงิน</th>{/* 1 ม.ค. s2200/z70 (ตัวปิด c2c): วัดหัวคอลัมน์ ZORT # กลาง x289 · ประเภท x358 · รายการ x512 · วันที่ x671 · มูลค่า ขวา x951 · สถานะ กลาง x1064 · การชำระเงิน กลาง x1282 ⇒ ตรึงความกว้าง (table-fixed) · 29 ธ.ค. z70: ZORT ตารางกว้างตามเนื้อหา (18 ธ.ค. ประเภท 136 · 29 ธ.ค. 112) ⇒ ไม่ตรึงความกว้าง · ช่องใน 12 แบบ ZORT · รอบ 3: ช่อง # กว้าง 37 ซ้าย 17 · ช่องท้ายซ้ายขวาเท่ากัน (ZORT การชำระเงินกลางช่อง) */}
                   </tr></thead>
                   <tbody>
                     {แถว.length === 0 && <tr><td colSpan={7} className="py-6 text-center text-[12.5px] text-gray-500">{masked ? 'ดูประวัติไม่ได้เพราะชื่อถูกปิดบัง' : o?.count === 0 && d?.purchases?.count === 0 ? 'ยังไม่มีรายการที่จับคู่กับผู้ติดต่อนี้' : 'ยังอ่านรายการไม่ครบ — ไม่ได้แปลว่าไม่มีรายการ'}</td></tr>}{/* ผู้ตรวจ 1938 #2: ไม่รู้ ≠ ไม่มี */}
                     {แถว.map((r, i) => (
                       <tr key={`${r.ชนิด}-${r.เลข ?? i}`} className="h-[38px] even:bg-[#f8f9fa]">{/* 9 ธ.ค. ภาพคู่ 12:02: แถว ZORT 38 (ของเรา 44) */}
-                        <td className="pl-[17px] pr-3 text-[12px]">{i + 1}</td>
+                        <td className="pl-[4px] pr-0 text-center text-[12px] text-[#868e96]">{i + 1}</td>
                         <td className="px-3">{r.ชนิด}</td>
                         <td className="px-3">{r.ลิงก์ ? <Link href={r.ลิงก์} className="text-[#337ab7] hover:underline">{r.เลข}</Link> : (r.เลข ?? '—')}</td>
                         <td className="px-3 whitespace-nowrap" title={r.วัน ?? undefined}>{r.วัน ? (วันไทยของ(r.วัน) === วันไทยของ(new Date().toISOString()) ? 'วันนี้' : วันไทยของ(r.วัน) === วันไทยของ(new Date(Date.now() - 864e5).toISOString()) ? 'เมื่อวานนี้' : thaiDate(r.วัน)) : '—'}</td>{/* 18 ธ.ค. ภาพ ZORT cid=81507707: ใบของเมื่อวานขึ้น 'เมื่อวานนี้' */}{/* 9 ธ.ค. ภาพคู่ 12:02: ZORT ขึ้น 'วันนี้' แทนวันที่ของวันนี้ (เทียบวันไทย UTC+7) */}
                         <td className="px-3 text-right tabular-nums">{baht(r.มูลค่า)}</td>
                         <td className="px-3 text-center">{ป้าย(r.สถานะ, r.สถานะ === 'สำเร็จ')}</td>
-                        <td className="px-3 text-center">{ป้าย(r.จ่าย, r.จ่าย === 'ชำระครบ')}</td>
+                        <td className="pl-[18px] pr-3 text-center">{ป้าย(r.จ่าย, r.จ่าย === 'ชำระครบ')}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -781,9 +799,18 @@ function Inner() {
                 <select disabled title={`ช่วงตามที่ท่อส่งมา (ท่อยังไม่รับการเลือกช่วง)${d.products?.scope ? ` · ${d.products.scope}` : ''}`} className="text-[13px] border border-[#adb5bd] rounded px-3 h-10 bg-white text-[#3e3e3e] w-auto min-w-[132px] disabled:opacity-100 cursor-not-allowed"><option>{/ทุกช่วงเวลา/.test(d.products?.scope ?? '') ? 'ทุกช่วงเวลา' : 'ตามที่ท่อส่งมา'}</option></select>
                 <span className="relative inline-flex"><ไอคอนค้นหา /><input disabled placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#adb5bd] pl-[44px] pr-4 text-[13px] bg-white" /></span>
               </div>
-              <p className={`text-center font-['Boon',sans-serif] text-[16px] pt-[29px] pb-[50px] ${Array.isArray(d.products?.rows) ? 'text-[#3e3e3e]' : 'text-amber-800'}`}>
-                {Array.isArray(d.products?.rows) ? 'ไม่มีข้อมูล' : '⚠️ ท่อยังไม่ส่งยอดรายสินค้า — ไม่ใช่ว่าไม่มียอด'}
-              </p>
+              {/* 1 ม.ค. s2200/z70 (ตัวปิด c2c): ZORT การ์ดนี้มีหัวตาราง รหัสสินค้า · สินค้า · จำนวน · ยอดขาย(บาท) · ยอดขาย (%) เสมอ ⇒ หัวตารางเดียวกับตอนมีแถว · ไม่มีแถว = ไม่มีข้อมูล ในแถวเดียว */}
+              {/* วัด s2200/z70: หัว Kanit 14/400 ฟ้า #337ab7 (ยอดขาย (%) เทา #3e3e3e) · รหัสเริ่ม x238 · สินค้า x370 · จำนวน ชิดขวา x948 · ยอดขาย(บาท) ชิดขวา x1147 · % เริ่ม x1163 */}
+              <table className="w-full table-fixed text-[14px] text-[#3e3e3e]">
+                <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#337ab7] [&>th]:font-['Kanit',sans-serif] [&>th]:font-normal [&>th]:text-[14px] [&>th]:pb-[4px]">
+                  <th className="text-left pl-[8px] pr-2 w-[132px]">รหัสสินค้า</th><th className="text-left px-2">สินค้า</th>
+                  <th className="text-right px-2 w-[100px]">จำนวน</th><th className="text-right px-2 w-[199px]">ยอดขาย(บาท)</th>
+                  <th className="text-left pl-2 pr-5 w-[240px] !text-[#3e3e3e]">ยอดขาย (%)</th>
+                </tr></thead>
+                <tbody><tr><td colSpan={5} className={`h-[59px] text-center font-['Boon',sans-serif] text-[16px] ${Array.isArray(d.products?.rows) ? 'text-[#3e3e3e]' : 'text-amber-800'}`}>
+                  {Array.isArray(d.products?.rows) ? 'ไม่มีข้อมูล' : '⚠️ ท่อยังไม่ส่งยอดรายสินค้า — ไม่ใช่ว่าไม่มียอด'}
+                </td></tr></tbody>
+              </table>
               {Array.isArray(d.products?.rows) && <div className="flex justify-end px-5 pb-5">
                 <ExportButton label="Download Excel" spec={{
                   filename: `ยอดขายรายสินค้า-${d?.name ?? ''}`,
