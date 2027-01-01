@@ -877,8 +877,8 @@ export default function CoreProductReportPage() {
                     <th className="w-[15.4%] text-left pl-2 font-normal font-['Kanit','Boon',sans-serif]">ล็อต</th><th className="w-[17.8%] text-left px-2 font-normal font-['Kanit','Boon',sans-serif]">สินค้า</th>
                     <th className="text-left px-2 font-normal font-['Kanit','Boon',sans-serif]">วันหมดอายุ</th><th className="text-right pr-2 font-normal font-['Kanit','Boon',sans-serif]">จำนวนคงเหลือ</th>{/* s1030: ZORT หัวนี้ขวาสุด x1385 ของเรา 1373 (pr-5) ⇒ pr-2 แบบหัวตารางสินค้าใกล้หมด */}
                   </tr></thead>
-                  <tbody><tr><td colSpan={4} className="h-[80px] pt-[4px] text-center text-[14px] text-[#3e3e3e] font-['Kanit','Boon',sans-serif]"
-                    title="ตารางนี้ว่างเพราะระบบเรายังไม่เก็บข้อมูลล็อต/วันหมดอายุ ไม่ได้แปลว่าตรวจแล้วไม่มี (ฝั่ง ZORT ขึ้น ไม่มีข้อมูล เช่นกัน · ภาพ 7 ธ.ค.)">ไม่มีข้อมูล</td></tr></tbody>{/* s1030: คำ ไม่มีข้อมูล ของ ZORT กว้าง 56 เข้ม #3e3e3e (ของเรา 49 จางกว่า) = Kanit 14 แบบหัวตาราง · บรรทัดของ ZORT ต่ำกว่าของเรา 2px ⇒ pt-[4px] (แถวยังสูง 80) */}
+                  <tbody><tr><td colSpan={4} className="h-[80px] pt-[4px] text-center text-[14px] text-[#3e3e3e] font-light font-['Kanit','Boon',sans-serif]"
+                    title="ตารางนี้ว่างเพราะระบบเรายังไม่เก็บข้อมูลล็อต/วันหมดอายุ ไม่ได้แปลว่าตรวจแล้วไม่มี (ฝั่ง ZORT ขึ้น ไม่มีข้อมูล เช่นกัน · ภาพ 7 ธ.ค.)">ไม่มีข้อมูล</td></tr></tbody>{/* s1030: คำ ไม่มีข้อมูล ของ ZORT กว้าง 56 เข้ม #3e3e3e (ของเรา 49 จางกว่า) = Kanit 14 แบบหัวตาราง · บรรทัดของ ZORT ต่ำกว่าของเรา 2px ⇒ pt-[4px] (แถวยังสูง 80) · วัด3 เว็บจริง b3425f11: ของเราเข้มกว่า ZORT (หมึกรวม 44.2k vs 35.3k · หัวตารางสองฝั่งเท่ากันทุกพิกเซล ⇒ ต่างที่น้ำหนักตัว ไม่ใช่สี ZORT ยังมีจุด #3e3e3e) ⇒ font-light (Kanit 300) ได้ 34.2k */}
                 </table>
               </TableWrap>
               </div>
