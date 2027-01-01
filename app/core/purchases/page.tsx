@@ -524,20 +524,20 @@ export default function CorePurchasesPage() {
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Buy/list ที่ 1280 (21 ต.ค. 2569) # 31 · ติ๊ก 22 · วันที่ 124 · รายการ 142 · ผู้ติดต่อ 342 · มูลค่า 91 · สถานะ 95 · ชำระ 113 */}
                   {/* 📏 29 ธ.ค. 2569 ภาพ ZORT ล่าสุด (ชื่อผู้ติดต่อถูกปิดเป็น ••••• ⇒ ตารางกระจายใหม่): # 48 · ติ๊ก 22 · 198 · 228 · 155 · 105 · 148 · 184 · ท้าย 77 (วัดจากตำแหน่งหัวคอลัมน์ในภาพ) */}
                   {/* 📏 (เดิม) 30 พ.ย. 2569: th ZORT /Buy/list วัดตรงที่ 1440 — # 36 · ติ๊ก 22 · 144 · 164 · 396 · 105 · 110 · 131 · ท้าย 57 */}
-                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 108 : 44 }}>#</th>{/* 31 ธ.ค. c3 (ส้ม · ตัวปิด c2c ภาพ s2200/z27): ตำแหน่งหัว/จุดปิดในภาพ ZORT ⇒ # 108 · ติ๊ก 22 · 133 · 144 · 180 · 105 · 188 · 191 · 94 (รวม 1165 เท่าเดิม) */}
+                  <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : ''}`} style={{ width: เหมือนZORT ? 48 : 44 }}>#</th>{/* 1 ม.ค. c4 (ส้ม · แถว 27 ภาพ s0700/z27): ภาพใหม่ หมึกหัวคอลัมน์ 1–8 เริ่ม x251 · x283 · x309 · x505 · x730 · (จบ x979) · (กลาง x1063) · (กลาง x1227) ⇒ 48 · 22 · 196 · 225 · 163 · 105 · 151 · 177 · 78 (รวม 1165 เท่าเดิม) */}{/* 31 ธ.ค. c3 (ส้ม · ตัวปิด c2c ภาพ s2200/z27): เคยตั้ง # 108 · ติ๊ก 22 · 133 · 144 · 180 · 105 · 188 · 191 · 94 จากภาพเก่า (ถูกแทนด้วยค่าจาก s0700 ด้านหน้า) */}
                   <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
                     <RowCheck label="เลือกทั้งหน้า"
                       checked={แสดง.length > 0 && picked.length === แสดง.length}
                       indeterminate={picked.length > 0 && picked.length < แสดง.length}
                       onChange={(v) => setPicked(v ? แสดง.map((r) => String(r.number)) : [])} />
                   </th>
-                  <th className={TH} style={zw(133)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={zw(144)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={zw(180)}><SortHead label="ผู้ติดต่อ" field="vendor" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={zw(196)}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={zw(225)}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={zw(163)}><SortHead label="ผู้ติดต่อ" field="vendor" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={THR} style={zw(105)}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={THC} style={zw(188)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={THC} style={zw(191)}><SortHead label="ชำระเงิน" field="payment" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} style={{ width: เหมือนZORT ? 94 : 40 }}></th>
+                  <th className={THC} style={zw(151)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={THC} style={zw(177)}><SortHead label="ชำระเงิน" field="payment" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} style={{ width: เหมือนZORT ? 78 : 40 }}></th>
                 </tr>
               </thead>
               <tbody>
