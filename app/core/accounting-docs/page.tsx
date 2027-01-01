@@ -629,10 +629,10 @@ export default function AccountingDocsPage() {
             </table>
             {/* c19 31 ธ.ค.: กล่องว่างอยู่ใต้ </table> แบบ ZORT (ในช่อง td ตัวปิดซ่อนรูปและกลบข้อความ ⇒ ตารางเตี้ยกว่า ZORT) */}
             {แถวบนจอ.length === 0 && (
-              <กล่องว่างใต้ตาราง className="px-3 pt-[38px] pb-[38px]">
+              <กล่องว่างใต้ตาราง className="px-3 pt-[38px] pb-[39px]">{/* 1 ม.ค. c16: รูปเตี้ยลง 1 ⇒ pb +1 ให้ท้ายหน้าคงที่ตรง ZORT s0700/z52 */}
                     {!loading && !ช่วงไม่ถูกกรอง ? (
                       <>
-                        <svg aria-hidden data-zone="ภาพประกอบช่องว่าง (ลายภาพเป็นของ ZORT — ไม่ลอก · แบบเดียวกับไอคอนเมนูซ้าย) กรอบ 99×85 ตาม DOM" width="99" height="85" viewBox="0 0 96 80" className="mx-auto mb-[19px]"><path d="M6 14a6 6 0 0 1 6-6h22l8 8h42a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#f7c95c" /><path d="M6 26h84v42a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#fbd877" /></svg>
+                        <svg aria-hidden data-zone="ภาพประกอบช่องว่าง (ลายภาพเป็นของ ZORT — ไม่ลอก · แบบเดียวกับไอคอนเมนูซ้าย) กรอบ 99×85 ตาม DOM" width="99" height="84" viewBox="0 0 96 80" className="mx-auto mb-[19px]">{/* 1 ม.ค. c16 ภาพ s0700/z52: กล่องรูป ZORT หลังตัวปิด y376-459 (84) ของเรา 376-460 ⇒ 84 ข้อความใต้ขึ้น 1px ตรง ZORT */}<path d="M6 14a6 6 0 0 1 6-6h22l8 8h42a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#f7c95c" /><path d="M6 26h84v42a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#fbd877" /></svg>
                         <p className="font-['Kanit','Boon',sans-serif] text-[16px] text-[#3e3e3e]">ไม่มีเอกสารที่ถูกจัดเก็บ</p>
                         <p className="text-[14px] leading-[14px] text-[#868e96] mt-[5px]">เลือกคำสั่ง “จัดเก็บ” เพื่อให้เอกสารของร้านค้าถูกบันทึกในระบบ</p>
                         {/* ของเรา: เหตุที่ว่าง (ช่วงวัน/ชนิด) — ZORT ไม่มี ⇒ พับหลัง ⓘ */}
@@ -720,7 +720,8 @@ export default function AccountingDocsPage() {
           {/* 📐 โหมดเหมือน ZORT: ใต้ตาราง "จำนวน N รายการ | จำนวนต่อหน้า" ชิดขวา แล้วปุ่ม Export ชิดซ้าย
               กำลังกรอง ⇒ แบ่งหน้าในจอจากผลกรอง (รู้จำนวนเมื่ออ่านครบเท่านั้น) · ไม่กรอง ⇒ แบ่งหน้าด้วย page= ของท่อเหมือนเดิม */}
           {เหมือนZORT && (
-            <div className="mt-4">
+            /* 1 ม.ค. c16 ภาพ s0700/z52: ป้าย "จำนวน … รายการ" ZORT y582 ของเรา 584 ⇒ mt 16→14 · ปุ่ม Export ZORT y624 ของเรา 621 ⇒ mt 16→21 */
+            <div className="mt-[14px]">
               {/* 📐 ผัง ZORT: เลขหน้าซ้าย · "จำนวน N รายการ | จำนวนต่อหน้า" ชิดขวา (PageNav ผังZORT · DOM /ZDocument/list 1 ธ.ค.) */}
               <PageNav ผังZORT offset={(page - 1) * PAGE} perPage={PAGE} rowsOnPage={rows.length}
                 total={!ช่วงไม่ถูกกรอง && typeof count === 'number' ? count : null} disabled={loading || ช่วงไม่ถูกกรอง}
@@ -730,7 +731,7 @@ export default function AccountingDocsPage() {
           )}
 
           {/* 📤 ผัง ZORT: "Export to Excel ▾" อยู่ใต้ตาราง ชิดซ้าย (อ่านจอ ZORT รายการนี้) */}
-          <div className={`${เหมือนZORT ? 'mt-[16px]' : 'mt-3'} flex items-center gap-2`}>
+          <div className={`${เหมือนZORT ? 'mt-[21px]' : 'mt-3'} flex items-center gap-2`}>
             {/* 📤 Export — ไล่ **ทุกหน้าด้วย `page=`** แล้วกันของซ้ำด้วย id
                 🔴 ถ้าไล่ด้วย offset จะได้ของซ้ำเต็มไฟล์แต่จำนวนตรง count พอดี ⇒ ต้องนับ id ไม่ซ้ำ */}
             <ExportButton
