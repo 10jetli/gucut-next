@@ -260,7 +260,7 @@ function NewPurchaseOrderInner() {
       {/* 📐 การ์ดสินค้าแบบ ZORT /Buy/Add (5 ธ.ค. ภาพ ZORT ถ่ายใหม่ · ผังเดียวกับ /Sell/Add): ตาราง 9 คอลัมน์ + ผังซ้าย/ขวาใต้ตาราง
             ท่อ addpo รับแค่ ผู้ขาย · หมายเหตุ · บรรทัด (รหัส ชื่อ จำนวน ราคา) ⇒ ช่องอื่นปิด เหตุใน title · ยอดก่อนภาษี/ภาษี '—' (ไม่รู้ประเภทภาษี) */}
       <div className="bg-white rounded-[6px] p-6 !px-[20px] !pb-[17px] xl:!pb-[24px] shadow-[0_3px_6px_#4165ed1a]">
-        <div className="flex items-center justify-between mb-[1px]"><หัวมีไอคอน วงฟอร์ม รูป="📦">สินค้า</หัวมีไอคอน>
+        <div className="flex items-center justify-between mb-[1px]"><หัวมีไอคอน วงฟอร์ม รูป="กล่องหน้าตรง">สินค้า</หัวมีไอคอน>{/* 1 ม.ค. 2570 c20: ภาพ ZORT s0745/z26 หัวการ์ดสินค้าเป็นกล่องหน้าตรง */}
           <button type="button" disabled title="เลือกสินค้าจากรายการ — ยังไม่มีในจอนี้ พิมพ์รหัส/ชื่อในตารางได้เลย"
             className="h-[34px] px-3 mb-4 border border-[#ced4da] rounded-[4px] bg-white text-[14px] text-[#3e3e3e] cursor-not-allowed">เลือกสินค้า</button></div>
         <div className="overflow-x-auto">
@@ -360,7 +360,7 @@ function NewPurchaseOrderInner() {
           </div>
         </div>
         <div>
-          <div className="pb-[3px]"><หัวมีไอคอน วงฟอร์ม รูป="▦">คลังสินค้า/สาขา</หัวมีไอคอน></div>
+          <div className="pb-[3px]"><หัวมีไอคอน วงฟอร์ม รูป="กล่องหน้าตรง">คลังสินค้า/สาขา</หัวมีไอคอน>{/* 1 ม.ค. 2570 c20: ภาพ ZORT s0745/z26 กล่องหน้าตรงเหมือนหัวสินค้า */}</div>
           <div className="grid grid-cols-[154px_1fr] xl:grid-cols-[181px_1fr] gap-x-3" title={`ค่าที่ส่งให้ ZORT: ${quick ? 'Success (โอนทันที)' : 'Pending (รอโอน)'} · คลังที่รับของ ${เหตุช่องใบซื้อ}`}>
             <span className="font-medium">การโอนสินค้า</span>
             <div>
