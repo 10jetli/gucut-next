@@ -6,12 +6,15 @@
 //   · ที่อยู่ (กล่อง 90) · เพศ (select) · วันเกิด (ช่องวันที่ + ✖ + ปฏิทิน) · ปุ่มบันทึกแคปซูล
 // ค่า: /api/web/core?customer= (ชุดเดียวกับหน้ารายละเอียด) — ช่องที่ท่อไม่ส่ง = ว่าง ไม่เดา
 // 🔴 ผู้ติดต่อเป็นของ ZORT — แก้ต้องเขียนกลับ ZORT (ดูอย่างเดียว) ⇒ ทุกช่องปิด + เตือนเห็นเสมอ
+import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import ไอคอนZ from '@/components/zort/ZortIcon'
 
 const เหตุ = 'ผู้ติดต่อเป็นของ ZORT — แก้จากจอนี้ไม่ได้ (ต้องแก้ที่ ZORT) · จอนี้ไม่ส่งอะไรเข้า ZORT'
+/* 1 ม.ค. c8 แถว 71 (วัด3 · ภาพ s0700/z71): ช่องวันเกิด ZORT ขอบบน 1386 ล่าง 1419 (สูง 34) · ของเราเคย 40 (ล่าง 1425) · ขอบช่อง/✖ ZORT x716-717 ⇒ โหมด ZORT: สูง 34 กว้าง 121 · แถวยังสูง 60 ไม่ดันปุ่มบันทึก */
+const วันเกิดZ = '!h-[34px] w-[121px]'
 const ช่อง = 'h-[40px] border border-[#adb5bd] rounded-[4px] bg-white px-3 text-[14px] text-[#3e3e3e] disabled:text-[#3e3e3e] disabled:opacity-100 placeholder:text-[#adb5bd] cursor-not-allowed' /* 6 ธ.ค. ภาพ ZORT: ตัวหนังสือในช่อง 14 เข้ม */
 const แท็บ = ['ข้อมูล', 'การติดต่อ', 'ข้อมูลที่อยู่ผู้รับ', 'ธนาคาร', 'สื่อออนไลน์'] as const
 
@@ -89,9 +92,9 @@ function เนื้อ() {
             <แถว ป้าย="เพศ"><select disabled title="ท่อไม่ส่งเพศ" className={`${ช่อง} w-[200px] appearance-auto`}><option>—</option></select></แถว>
             <แถว ป้าย="วันเกิด">
               <span className="inline-flex">
-                <input disabled readOnly value="" title="ท่อไม่ส่งวันเกิด" className={`${ช่อง} w-[120px] !rounded-r-none !bg-[#eeeeee]`} />{/* ภาพ ZORT 9 ธ.ค.: ช่องวันเกิด+ปุ่ม พื้น #eee */}
-                <span className="w-[40px] h-[40px] border border-l-0 border-[#adb5bd] bg-[#eeeeee] flex items-center justify-center text-[#3e3e3e] text-[15px] font-bold" aria-hidden>✖</span>
-                <span className="w-[40px] h-[40px] border border-l-0 border-[#adb5bd] rounded-r-[4px] bg-[#eeeeee] flex items-center justify-center text-[#3e3e3e]" aria-hidden><svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor"><rect x="0" y="1.5" width="13" height="3" rx="1"/><rect x="3" y="0" width="1.6" height="3" /><rect x="8.4" y="0" width="1.6" height="3" /><path d="M0 5.5h13V13a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zM2 7v2h2V7zm3.5 0v2h2V7zM9 7v2h2V7zM2 10.5v2h2v-2zm3.5 0v2h2v-2zm3.5 0v2h2v-2z" fillRule="evenodd"/></svg></span>
+                <input disabled readOnly value="" title="ท่อไม่ส่งวันเกิด" className={`${ช่อง} ${เหมือนZORT ? วันเกิดZ : 'w-[120px]'} !rounded-r-none !bg-[#eeeeee]`} />{/* ภาพ ZORT 9 ธ.ค.: ช่องวันเกิด+ปุ่ม พื้น #eee */}
+                <span className={`w-[40px] ${เหมือนZORT ? 'h-[34px]' : 'h-[40px]'} border border-l-0 border-[#adb5bd] bg-[#eeeeee] flex items-center justify-center text-[#3e3e3e] text-[15px] font-bold`} aria-hidden>✖</span>
+                <span className={`${เหมือนZORT ? 'w-[39px] h-[34px]' : 'w-[40px] h-[40px]'} border border-l-0 border-[#adb5bd] rounded-r-[4px] bg-[#eeeeee] flex items-center justify-center text-[#3e3e3e]`} aria-hidden><svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor"><rect x="0" y="1.5" width="13" height="3" rx="1"/><rect x="3" y="0" width="1.6" height="3" /><rect x="8.4" y="0" width="1.6" height="3" /><path d="M0 5.5h13V13a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zM2 7v2h2V7zm3.5 0v2h2V7zM9 7v2h2V7zM2 10.5v2h2v-2zm3.5 0v2h2v-2zm3.5 0v2h2v-2z" fillRule="evenodd"/></svg></span>
               </span>
             </แถว>
             <button type="button" disabled title={เหตุ} className="mt-[25px] ml-[15px] w-[101px] h-[42px] rounded-full bg-[#4165ed] text-white text-[16px] cursor-not-allowed">บันทึก</button>
