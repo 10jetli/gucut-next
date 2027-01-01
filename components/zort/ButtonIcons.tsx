@@ -37,3 +37,8 @@ export function IconPlusCircle() {
 export function IconColumnsGear() {
   return <svg aria-hidden width={18} height={10} viewBox="0 0 18 10" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"><path d="M1.5 1v8M4.5 1.5h1.5M4.5 5h1.5M4.5 8.5h1.5" /><circle cx="13" cy="5" r="2.1" /><path d="M16.10 5.00L17.40 5.00 M14.55 7.68L15.20 8.81 M11.45 7.68L10.80 8.81 M9.90 5.00L8.60 5.00 M11.45 2.32L10.80 1.19 M14.55 2.32L15.20 1.19" strokeWidth={1.5} /></svg>
 }
+
+/** โหลดใหม่ (ปุ่มมุมขวาแถบแท็บจอรายได้/รายจ่ายอื่น) = วงกลมเปิดขวา + หัวลูกศร · วาดเอง 9×9 — 1 ม.ค. 2570 c3 แถว 47/48 */
+export function IconRefresh() {
+  return <svg aria-hidden width={9} height={9} viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><path d="M8.6 6.2A3.8 3.8 0 1 1 8.1 2.6" /><path d="M8.5 0.8v2.2H6.3" /></svg>
+}

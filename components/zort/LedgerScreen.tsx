@@ -23,7 +23,7 @@
 //
 // ⚠️ ปุ่ม "สร้าง…" กับ "นำเข้าไฟล์" พาไปหน้าที่บอกตรง ๆ ว่ายังทำอะไรไม่ได้
 //    ห้ามทำปุ่มที่กดแล้วไม่เกิดอะไร — คนใช้จะกดซ้ำแล้วนึกว่าระบบพัง
-import { IconColumnsGear } from './ButtonIcons'
+import { IconColumnsGear, IconRefresh } from './ButtonIcons'
 import { HEAD_BTN, HEAD_BTN_GHOST } from '@/components/zort/headBtn'
 import EmptyExportButton from '@/components/zort/EmptyExportButton'
 import ExportButton from '@/components/zort/ExportButton'
@@ -813,7 +813,9 @@ export default function LedgerScreen({
                  **ไม่มี** ⇒ ถ้าโชว์ทุกจอ tooltip ที่เขียนว่า "ZORT มีปุ่มตรงนี้" จะโกหกในจอ 18 */}
           {withTabs && !tabs && zortList && (
             <button type="button" onClick={() => void loadZort()} disabled={zLoading} aria-label="โหลดใหม่" title="โหลดใหม่ (ถาม ZORT อีกรอบ)"
-              className="ml-auto mb-1 w-7 h-7 grid place-items-center rounded border border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-40">⟳</button>
+              className={เหมือนZORT
+                ? 'ml-auto mb-[1px] mr-[7px] w-[26px] h-[22px] grid place-items-center rounded-[4px] border border-[#adb5bd] bg-white text-[#626262] hover:bg-gray-50 disabled:opacity-40' /* 1 ม.ค. 2570 c3 แถว 47/48 (วัด3 s2200 ~1380,248): กรอบ ZORT x1365–1390 y236–257 เส้น #adb5bd · ของเราเดิม 28×28 x1370–1397 y231–258 · ไอคอนชุดทีม วาดเอง */
+                : 'ml-auto mb-1 w-7 h-7 grid place-items-center rounded border border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-40'}>{เหมือนZORT ? <IconRefresh /> : '⟳'}</button>
           )}
           {withTabs && !tabs && !zortList && (
             <span title="ZORT มีปุ่มโหลดใหม่ตรงนี้ — จอนี้ยังไม่ได้ต่อข้อมูล ไม่มีอะไรให้โหลด"
