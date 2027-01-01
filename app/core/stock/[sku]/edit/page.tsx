@@ -192,7 +192,8 @@ export default function EditProductPage() {
      ลิงก์กลับ · หัว "แก้ไข - <ชื่อ>" · แท็บ ข้อมูล ZORT | ข้อมูล Marketplace · การ์ด: เมนูซ้าย 200 + แผงขวา ป้าย x460 ช่อง x599 กว้าง 385 แถวห่าง 60
      🔒 ด่านครบทุกอัน (ห้ามลบ ห้ามซ่อน ห้ามข้าม):
        ① แถบเตือนว่าเขียนเข้า ZORT = บรรทัดบางในแถวแท็บ (ใต้หัว · เห็นเสมอ) — id · ส่งเฉพาะช่องที่เปลี่ยน · ท่อเช็ค id↔รหัสซ้ำ · เลขอ้างอิง
-       ② ปุ่ม "ทดลองก่อน" อยู่ข้างปุ่มบันทึกเสมอ · กดบันทึก = ทดลองก่อนทุกครั้ง แล้วเปิดกล่องยืนยัน (ปุ่มส่งจริงเปิดเมื่อทดลองผ่าน+REAL_SEND_ENABLED เท่านั้น)
+       ② กดบันทึก = ทดลองก่อนทุกครั้ง sendEdit(false) แล้วเปิดกล่องยืนยัน (ในกล่องเห็นคำ "ทดลองก่อนทุกครั้ง ยังไม่เข้า ZORT" + ผลทดลอง · ปุ่มส่งจริงเปิดเมื่อทดลองผ่าน+REAL_SEND_ENABLED เท่านั้น)
+          ปุ่ม "🧪 ทดลองก่อน" แยก: โหมด ZORT เอาออกตามคำตัดสินคุณ1 วันที่ 1 ม.ค. (แทนใบ 81c5f87a ข้อนี้) · โหมดอื่นคงไว้
        ③ ลบสินค้า = กล่อง modal ขึ้นเมื่อเปิดด้วย edit#delete (ปุ่มลบหน้ารายละเอียด / ⋮ ลบ ในตาราง) เท่านั้น · ข้างในเหมือนเดิมทุกข้อ (พิมพ์รหัสซ้ำ · ทดลองลบ · สต็อก 0 เป๊ะ · ปิดจนท่านอนุมัติ)
      ช่องที่ ZORT มีแต่จอนี้ยังไม่ส่ง (ประเภท หมวด น้ำหนัก ขนาด คำอธิบาย Tag หลากคุณสมบัติ) = ล็อกไว้ ไม่ใช่ค่าว่างจริง */
   if (เหมือนZORT) {
@@ -227,8 +228,8 @@ export default function EditProductPage() {
           <button type="button" onClick={async () => { if (await sendEdit(false)) setยืนยันแก้(true) }} disabled={busy || !editRef}
             title="กดแล้วทดลองก่อนเสมอ (ยังไม่เข้า ZORT) — ผ่านแล้วจึงเปิดกล่องยืนยัน"
             className="rounded-full w-[101px] h-[42px] text-[16px] text-white bg-[#4165ed] disabled:opacity-50">{busy && !ยืนยันแก้ ? 'กำลังทดลอง…' : 'บันทึก'}</button>
-          <button type="button" onClick={() => void sendEdit(false)} disabled={busy || !editRef}
-            className="rounded-full px-4 h-[34px] text-[13px] text-[#3e3e3e] bg-white border border-[#adb5bd] disabled:opacity-50 hover:bg-gray-50">🧪 ทดลองก่อน (ยังไม่เข้า ZORT)</button>
+          {/* 1 ม.ค. คำตัดสินคุณ1 (แทนใบ 81c5f87a ข้อนี้ · ผ่านส้ม): ZORT /Product/Edit มีปุ่มบันทึกปุ่มเดียว ⇒ โหมด ZORT ไม่วาดปุ่ม "🧪 ทดลองก่อน" แยก
+              ด่านยังครบ: ปุ่มบันทึกเรียก sendEdit(false) = ทดลองก่อนทุกครั้ง · กล่องยืนยันบอก "ทดลองก่อนทุกครั้ง ยังไม่เข้า ZORT" + ผลทดลอง ก่อนกดส่งจริง · REAL_SEND_ENABLED ไม่แตะ · โหมดอื่นคงปุ่มเดิม */}
           {/* 1 ม.ค. c11 (แถว 94 วัด3 s0700 · ส้มอนุมัติ): ZORT /Product/Edit ไม่มีลิงก์ลบในหน้าแก้ ⇒ โหมด ZORT ไม่วาดลิงก์ "ลบสินค้านี้…" ตรงนี้
               การลบยังเข้าได้ครบแบบ ZORT: ปุ่ม "ลบ" หน้ารายละเอียดสินค้า + ⋮ ลบ ในตาราง → edit#delete เปิดกล่องลบตัวเดิม (ด่านพิมพ์รหัสซ้ำ/ทดลองลบ/สต็อก 0 ไม่แตะ) */}
         </div>
@@ -293,7 +294,7 @@ export default function EditProductPage() {
           <div className="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="pe-ok">
             <div className="bg-white rounded-[8px] shadow-xl w-full max-w-[560px] max-h-[85vh] overflow-y-auto p-5 font-['Boon',sans-serif]">
               <p id="pe-ok" className="text-[18px] font-medium text-[#3e3e3e] mb-1">{REAL_SEND_ENABLED ? 'ทดลองแก้ผ่านแล้ว — ยืนยันบันทึกเข้า ZORT จริง?' : 'ทดลองแก้ผ่านแล้ว — แต่จอนี้ยังแก้จริงไม่ได้'}</p>
-              <p className="text-[12.5px] text-gray-500 mb-3">ยังไม่มีอะไรเข้า ZORT จนกว่าจะกดส่งจริง · แก้ช่องหลังทดลอง ต้องปิดกล่องแล้วกดบันทึกใหม่</p>
+              <p className="text-[12.5px] text-gray-500 mb-3">ทดลองก่อนทุกครั้ง ยังไม่เข้า ZORT · ยังไม่มีอะไรเข้า ZORT จนกว่าจะกดส่งจริง · แก้ช่องหลังทดลอง ต้องปิดกล่องแล้วกดบันทึกใหม่</p>
               <p className="text-[13px]">รหัส <b>{product.sku}</b> · id {product.id} · ช่องที่จะส่ง: <b>{Object.keys(changed).join(' · ') || '—'}</b>{cleared.length > 0 && <span className="text-amber-700"> · ช่องที่ลบให้ว่าง (ไม่ถูกส่ง): {cleared.join(' · ')}</span>}</p>
               <p className="text-[12.5px] text-gray-500 mt-1">เลขอ้างอิง (กันส่งซ้ำ): {editRef}</p>
               <div className="mt-2"><WriteResult r={res} /></div>
