@@ -1159,7 +1159,7 @@ function CoreStockInner() {
                     {เหมือนZORT ? (
                     <td className={TDR}>
                       {/* ตรวจ2 31 ธ.ค. (เว็บจริง): แถวไม่มีรหัส (noSku) เดิมเลขเป็นลิงก์ไป /core/stock/ = วนกลับหน้าเดิม ⇒ ไม่มีรหัสไม่ทำลิงก์ (ชื่อสินค้าก็กดไม่ได้เหมือนกัน) */}
-                      <QtyZ n={r.qty} unit={r.unit} href={r.noSku ? undefined : `/core/stock/${encodeURIComponent(r.sku)}`} title={r.noSku ? undefined : "ดูสต็อกรายคลังของสินค้านี้"} />
+                      <QtyZ ขีดใต้แบบProductList n={r.qty} unit={r.unit} href={r.noSku ? undefined : `/core/stock/${encodeURIComponent(r.sku)}`} title={r.noSku ? undefined : "ดูสต็อกรายคลังของสินค้านี้"} />
                     </td>
                     ) : (
                     <td className={TDR}>
@@ -1176,7 +1176,7 @@ function CoreStockInner() {
                     <td className={TDR}>
                       {typeof r.available === 'number'
                         ? (เหมือนZORT
-                          ? <QtyZ n={r.available} unit={r.unit} href={r.noSku ? undefined : `/core/stock/${encodeURIComponent(r.sku)}`} title={r.noSku ? undefined : "ดูสต็อกรายคลังของสินค้านี้"} />
+                          ? <QtyZ ขีดใต้แบบProductList n={r.available} unit={r.unit} href={r.noSku ? undefined : `/core/stock/${encodeURIComponent(r.sku)}`} title={r.noSku ? undefined : "ดูสต็อกรายคลังของสินค้านี้"} />
                           : <Num v={r.available} />)
                         : <span className="text-gray-300">—</span>}
                     </td>
