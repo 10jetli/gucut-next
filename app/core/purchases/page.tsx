@@ -423,7 +423,7 @@ export default function CorePurchasesPage() {
           <div className={เหมือนZORT ? 'flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 bg-white pr-4' : 'flex items-end justify-between gap-3'}>
             {/* 🔴 แท็บห้ามถูกบีบจนตกขอบ (เห็นจริงบน preview 19 ต.ค.: แท็บ "ยกเลิก (1)" หายไปหลังแถบเลื่อน) ⇒ shrink-0 · ให้ตัวเลือกร้านเป็นฝ่ายตัดบรรทัด
                 · จอเล็กกว่า lg: แถบแท็บเลื่อนแนวนอนในกล่องตัวเอง (ไม่ดันทั้งหน้า — ใบซื้อเคยกว้าง 516 บนจอ 375 · 810 บนจอ 768 ที่มีแถบซ้าย · 21 ต.ค. 2569) */}
-            <div className={เหมือนZORT ? 'min-w-0 max-w-full overflow-x-auto lg:shrink-0 lg:max-w-none lg:overflow-visible' : 'contents'}>
+            <div className={เหมือนZORT ? 'min-w-0 max-w-full overflow-x-auto lg:shrink-0 lg:max-w-none lg:overflow-visible lg:[&_[role=tab]]:!pt-[12px] lg:[&_[role=tab]]:!pb-[8px]' : 'contents'}>{/* 1 ม.ค. c9 (แถว 27 ภาพ s0745/z27 ↔ เว็บจริง 12:03): ZORT เส้นใต้แท็บ y268-270 หัวตารางเริ่ม y271 · ตัวหนังสือแท็บ y240 — ของเราปุ่มแท็บสูง 49 หัวตารางเริ่ม y273 ตัวหนังสือ y239 ⇒ ปุ่มแท็บหน้านี้ 12/8 (สูง 47) ตารางทั้งก้อนขึ้น 2px */}
             <Tabs แถบขาว /* ระยะแท็บ 36 + เส้นใต้ 3px เท่า ZORT /Buy/list (ภาพ 29 พ.ย.) */
               tabs={tabs}
               active={tab}
