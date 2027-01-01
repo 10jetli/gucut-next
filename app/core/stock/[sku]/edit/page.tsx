@@ -193,7 +193,7 @@ export default function EditProductPage() {
      🔒 ด่านครบทุกอัน (ห้ามลบ ห้ามซ่อน ห้ามข้าม):
        ① แถบเตือนว่าเขียนเข้า ZORT = บรรทัดบางในแถวแท็บ (ใต้หัว · เห็นเสมอ) — id · ส่งเฉพาะช่องที่เปลี่ยน · ท่อเช็ค id↔รหัสซ้ำ · เลขอ้างอิง
        ② ปุ่ม "ทดลองก่อน" อยู่ข้างปุ่มบันทึกเสมอ · กดบันทึก = ทดลองก่อนทุกครั้ง แล้วเปิดกล่องยืนยัน (ปุ่มส่งจริงเปิดเมื่อทดลองผ่าน+REAL_SEND_ENABLED เท่านั้น)
-       ③ ลบสินค้า = กล่อง modal ขึ้นเมื่อกด "ลบสินค้านี้…" เท่านั้น · ข้างในเหมือนเดิมทุกข้อ (พิมพ์รหัสซ้ำ · ทดลองลบ · สต็อก 0 เป๊ะ · ปิดจนท่านอนุมัติ)
+       ③ ลบสินค้า = กล่อง modal ขึ้นเมื่อเปิดด้วย edit#delete (ปุ่มลบหน้ารายละเอียด / ⋮ ลบ ในตาราง) เท่านั้น · ข้างในเหมือนเดิมทุกข้อ (พิมพ์รหัสซ้ำ · ทดลองลบ · สต็อก 0 เป๊ะ · ปิดจนท่านอนุมัติ)
      ช่องที่ ZORT มีแต่จอนี้ยังไม่ส่ง (ประเภท หมวด น้ำหนัก ขนาด คำอธิบาย Tag หลากคุณสมบัติ) = ล็อกไว้ ไม่ใช่ค่าว่างจริง */
   if (เหมือนZORT) {
     const ช่อง = 'w-full max-w-[385px] h-[40px] border border-[#adb5bd] rounded-[4px] px-3 text-[14px] font-light text-[#3e3e3e] bg-white disabled:!bg-white disabled:cursor-not-allowed placeholder:text-[#adb5bd]'
@@ -229,7 +229,8 @@ export default function EditProductPage() {
             className="rounded-full w-[101px] h-[42px] text-[16px] text-white bg-[#4165ed] disabled:opacity-50">{busy && !ยืนยันแก้ ? 'กำลังทดลอง…' : 'บันทึก'}</button>
           <button type="button" onClick={() => void sendEdit(false)} disabled={busy || !editRef}
             className="rounded-full px-4 h-[34px] text-[13px] text-[#3e3e3e] bg-white border border-[#adb5bd] disabled:opacity-50 hover:bg-gray-50">🧪 ทดลองก่อน (ยังไม่เข้า ZORT)</button>
-          <button type="button" onClick={() => setเปิดลบ(true)} className="ml-auto text-[13px] text-[#c0392b] hover:underline">ลบสินค้านี้…</button>
+          {/* 1 ม.ค. c11 (แถว 94 วัด3 s0700 · ส้มอนุมัติ): ZORT /Product/Edit ไม่มีลิงก์ลบในหน้าแก้ ⇒ โหมด ZORT ไม่วาดลิงก์ "ลบสินค้านี้…" ตรงนี้
+              การลบยังเข้าได้ครบแบบ ZORT: ปุ่ม "ลบ" หน้ารายละเอียดสินค้า + ⋮ ลบ ในตาราง → edit#delete เปิดกล่องลบตัวเดิม (ด่านพิมพ์รหัสซ้ำ/ทดลองลบ/สต็อก 0 ไม่แตะ) */}
         </div>
       </>
     )
