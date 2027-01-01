@@ -184,9 +184,9 @@ export default function QuotationsPage() {
              {/* 📤 ชุดเล็ก (ท่อบอก total 6) แต่ยังวนหน้าให้ครบเหมือนจอใหญ่
                  เพราะวันหนึ่งใบเยอะขึ้น แล้วจะไม่มีใครกลับมาแก้ปุ่มนี้ */}
              <ExportButton
-               label={เหมือนZORT ? "📗 Export to Excel ⌄" : "📗 Export to Excel"}
+               label="📗 Export to Excel"
                เมนูZORT
-               ไม่มีลูกศร={เหมือนZORT /* 1 ม.ค. c8 แถว 22 (วัด3 ตา ③): ZORT ใช้ ⌄ เส้นบาง ไม่ใช่ ▾ ทึบ · ไม่แตะไฟล์กลาง ExportButton ⇒ ใส่ ⌄ ในป้ายแทน */}
+               ลูกศรเส้น /* 1 ม.ค. t1 แถว 22 (วัด3 ตา · s2200/z22): ⌄ ในป้ายเล็กและต่ำกว่า ZORT (ZORT ⌄ กว้าง 9 สูง 6 y644-649) ⇒ ใช้ prop ลูกศรเส้นของ c22 ที่ขึ้นเว็บแล้ว (แบบแถว 27) */
                disabled={loading}
                spec={{
                  filename: 'ใบเสนอราคา',
@@ -580,15 +580,15 @@ export default function QuotationsPage() {
               ⚠️ **ปุ่มหน้ากับจำนวนต่อหน้าเป็นสีเทา** — จอนี้ดึงครั้งเดียวไม่มีการแบ่งหน้า
                  ทำให้กดได้ทั้งที่ไม่มีหน้าที่ 2 = ปุ่มหลอก · ซ่อนทิ้ง = ผังไม่ตรง
                  ⇒ โชว์ตามผังแต่ล็อกไว้ พร้อมเหตุผลตอนชี้ค้าง (ท่าเดียวกับ dropdown คลังสินค้า) */}
-          <div className={`flex flex-wrap items-center gap-3 ${เหมือนZORT ? 'mt-[16px]' : 'mt-3'}`}>{/* DOM ZORT /Quotation/list 6 ธ.ค.: เลขหน้า/จำนวนต่อหน้า y582 · Export y634 · ท้ายหน้า y725 */}
+          <div className={`flex flex-wrap items-center gap-3 ${เหมือนZORT ? 'mt-[18px]' : 'mt-3'}`}>{/* 1 ม.ค. t1 แถว 22: ภาพ s2200 กล่องจำนวนต่อหน้า y584-608 ปุ่ม Export y634 เราสูงไป 2px ⇒ 16→18 · DOM ZORT /Quotation/list 6 ธ.ค.: เลขหน้า/จำนวนต่อหน้า y582 · Export y634 · ท้ายหน้า y725 */}
             <span aria-disabled="true"
               title="จอนี้ดึงใบเสนอราคาครั้งเดียวทั้งหมด จึงมีหน้าเดียวเสมอ"
               className={เหมือนZORT ? 'text-[12.5px] text-[#3e3e3e] bg-[#e9ecef] border border-[#ccc] rounded px-2.5 py-1' : 'text-[12.5px] text-gray-400 bg-gray-50 border border-gray-200 rounded px-2.5 py-1 cursor-not-allowed'}
             >
               1
             </span>
-            <span className={`ml-auto ${เหมือนZORT ? 'text-[16px] text-[#6c757d] -mr-[11px]' : 'text-[12.5px] text-gray-500'}`}>{/* 1 ม.ค. c8 แถว 22 (วัด3 ตา ③ · s2200/z22): ป้าย ZORT 16px · ตัวเลขตัวเล็กชิด แบบ c22 แถว 54 (e58244e9) */}
-              จำนวน {เหมือนZORT ? <span className="text-[10px] tracking-[-1px]">{fmtNum(Number(data.total ?? all.length))}</span> : fmtNum(Number(data.total ?? all.length))} รายการ
+            <span className={`ml-auto ${เหมือนZORT ? 'relative -top-px text-[16px] text-[#6c757d] -mr-[11px]' : 'text-[12.5px] text-gray-500'}`}>{/* 1 ม.ค. c8 แถว 22 (วัด3 ตา ③ · s2200/z22): ป้าย ZORT 16px · ตัวเลขตัวเล็กชิด แบบ c22 แถว 54 (e58244e9) */}
+              จำนวน {เหมือนZORT ? <span className="text-[11px] tracking-[-2px]" /* 1 ม.ค. t1 แถว 22: จุดตัวปิด ZORT ห่าง ~4.5px สูง 4 (x1186-1208) เรา 10px ห่าง 5 สูง 3 ⇒ 11px ชิด -2 */>{fmtNum(Number(data.total ?? all.length))}</span> : fmtNum(Number(data.total ?? all.length))} รายการ
             </span>
             <span className={เหมือนZORT ? 'text-[14.5px] text-[#6c757d]' : 'text-[12.5px] text-gray-400'}>| จำนวนต่อหน้า</span>
             <select
