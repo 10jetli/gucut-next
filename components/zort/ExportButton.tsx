@@ -56,7 +56,9 @@ export function ไอคอนไฟล์() {
   return <svg aria-hidden width="11" height="13" viewBox="0 0 11 13" fill="none" stroke="#3e3e3e" strokeWidth="1"><path d="M1 .5h6l3.5 3.5v8.5h-9.5z" /><path d="M3 6l4 4M7 6l-4 4" /></svg>
 }
 
-export default function ExportButton<T>({ spec, disabled, label = '📤 ส่งออก Excel', onDone, เมนูZORT, ไม่มีลูกศร = false }: {
+export default function ExportButton<T>({ spec, disabled, label = '📤 ส่งออก Excel', onDone, เมนูZORT, ไม่มีลูกศร = false, ลูกศรเส้น = false }: {
+  /** 1 ม.ค. c22 (แถว 27 วัด3): ZORT ใช้ลูกศรเส้น ⌄ ไม่ใช่ ▾ ทึบ — ไม่ส่ง = เหมือนเดิม */
+  ลูกศรเส้น?: boolean
   spec: ExportSpec<T>
   /** โหมดเหมือน ZORT: ปุ่มเป็นเมนู แบบสรุป (= ไฟล์นี้) / แบบละเอียด (ของเรายังไม่มี ⇒ กดไม่ได้พร้อมเหตุ) */
   เมนูZORT?: boolean
@@ -135,7 +137,9 @@ export default function ExportButton<T>({ spec, disabled, label = '📤 ส่�
           className={ZORT_EXPORT_BTN}>
           <ไอคอนไฟล์ />
           {busy ? `กำลังรวบรวม… ${got.toLocaleString('th-TH')} แถว` : label.replace(อีโมจินำหน้า, '')}
-          {เมนูZORT && !ไม่มีลูกศร && <span aria-hidden className="text-[9px]">▾</span>}
+          {เมนูZORT && !ไม่มีลูกศร && (ลูกศรเส้น
+            ? <svg aria-hidden width="8" height="5" viewBox="0 0 8 5"><path d="M1 1l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
+            : <span aria-hidden className="text-[9px]">▾</span>)}
         </button>
         {เมนูZORT && เมนูเปิด && (
           <span className="absolute left-0 top-full mt-1 z-10 flex flex-col min-w-[120px] bg-white border border-gray-200 rounded shadow">
