@@ -204,10 +204,10 @@ const ช่องZ = "w-full max-w-[334px] xl:w-[334px] border border-[#adb5bd]
 function แถวZ({ ป้าย, ค่า, ว่าง, สูง = 40 }: { ป้าย: string; ค่า?: string; ว่าง?: string; สูง?: number }) {
   return (
     <div className="flex items-start gap-[15px]" style={{ height: สูง + 20 }}>
-      <label className="w-[182px] shrink-0 pt-[9px] pl-[14px] font-['Boon',sans-serif] text-[16px] font-medium text-[#3e3e3e] leading-[23px]">{ป้าย.endsWith(' (English)') ? <>{ป้าย.slice(0, -10)} <span className="text-[12px] font-normal">(English)</span></> : ป้าย}</label>
+      <label className="w-[182px] shrink-0 pt-[9px] pl-[14px] font-['Boon',sans-serif] text-[16px] font-medium text-[#3e3e3e] leading-[23px]">{ป้าย.endsWith(' (English)') ? <>{ป้าย.slice(0, -10)} <span className="text-[12px] font-normal">(English)</span></> : ป้าย}{ว่าง && <span tabIndex={0} role="note" title={ว่าง} aria-label={`ทำไมช่อง${ป้าย}ว่าง: ${ว่าง}`} className="ml-[3px] align-top text-[12px] font-normal text-[#868e96] cursor-help">ⓘ</span>}</label>{/* 1 ม.ค. ส้ม d7f8c748 (วัด3 ตา z56o): คำอธิบายช่องว่างย้ายจาก placeholder ในช่องมาเป็น ⓘ ข้างหัวช่อง ⇒ ตัวช่องว่างแบบ ZORT · ไม่เติมค่าเดา (ท่อ shopinfo ไม่ส่งสาขา/Website/ที่อยู่) */}
       {สูง > 40
-        ? <textarea data-zone="ข้อความในช่องกรอก (ข้อมูลบัญชี/ที่อยู่ห้ามแสดง — CEO 23:47 · ตรวจสไตล์ช่องแทน)" data-zone-content="1" data-zone-ink="1" readOnly rows={2} className={`${ช่องZ} py-2 resize-none`} style={{ height: สูง }} value={ค่า ?? ''} placeholder={ว่าง} />
-        : <input type="text" data-zone="ข้อความในช่องกรอก (ข้อมูลบัญชี/ที่อยู่ห้ามแสดง — CEO 23:47 · ตรวจสไตล์ช่องแทน)" data-zone-content="1" data-zone-ink="1" readOnly className={`${ช่องZ} py-[4px]`} style={{ height: สูง }} value={ค่า ?? ''} placeholder={ว่าง} />}
+        ? <textarea data-zone="ข้อความในช่องกรอก (ข้อมูลบัญชี/ที่อยู่ห้ามแสดง — CEO 23:47 · ตรวจสไตล์ช่องแทน)" data-zone-content="1" data-zone-ink="1" readOnly rows={2} className={`${ช่องZ} py-2 resize-none`} style={{ height: สูง }} value={ค่า ?? ''} aria-label={ว่าง ? `${ป้าย} (ว่าง: ${ว่าง})` : ป้าย} />
+        : <input type="text" data-zone="ข้อความในช่องกรอก (ข้อมูลบัญชี/ที่อยู่ห้ามแสดง — CEO 23:47 · ตรวจสไตล์ช่องแทน)" data-zone-content="1" data-zone-ink="1" readOnly className={`${ช่องZ} py-[4px]`} style={{ height: สูง }} value={ค่า ?? ''} aria-label={ว่าง ? `${ป้าย} (ว่าง: ${ว่าง})` : ป้าย} />}
     </div>
   )
 }
