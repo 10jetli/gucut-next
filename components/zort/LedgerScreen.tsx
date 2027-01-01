@@ -59,6 +59,10 @@ export interface LedgerCol {
 const CHECKED_AT = '2026-09-03'
 /** เกินกี่วันถือว่าข้อมูลที่คัดมาเก่าเกินจะอ้างอิง */
 const STALE_DAYS = 45
+/* 1 ม.ค. 2570 c3 แถว 48/49 (วัด3 ตาไม่ผ่าน: ยอด "มูลค่า/จำนวนเงินทั้งหมด 0 บาท" ไม่ถูกปิด ขณะ ZORT เป็น •••••):
+   ZORT วางตัวเลขในหัวรองเป็นโหนดของตัวเอง (จำนวน <span>0</span> รายการ, มูลค่าทั้งหมด <span>0</span> บาท) ⇒ ตัวปิดจับเลขล้วนได้
+   ของเราเป็นประโยคโหนดเดียว ⇒ ตัวปิดหลุด · แยกเลขแต่ละตัวเป็นโหนดข้อความของตัวเองแบบ ZORT · ค่า/คำ/ตำแหน่งบนจอไม่เปลี่ยน */
+const แยกเลข = (s: string) => s.split(/(\d[\d,.]*)/).filter(Boolean)
 
 /* 🔵 **ตัวนี้หน้าตาเหมือนบั๊กวันหมดอายุที่แก้ไป แต่ถูกอยู่แล้ว — อย่า "แก้" ตาม**
    (เขียนกำกับ 6 ก.ย. 2569 หลังเจอบั๊กเทียบต้นวันที่จอบริษัท/ร้านค้า)
@@ -537,7 +541,7 @@ export default function LedgerScreen({
   /* c19 31 ธ.ค.: หัวรองแบบ ZORT "จำนวน N รายการ" (ภาพ s2200 แถว 38/39/40/69/75) — ขึ้นต้นด้วยคำของ ZORT แล้วตามด้วยวันที่ที่เห็นเลขนั้น
      (วันที่ยังเห็นบนจอเสมอ ตาม CEO 12:03 ห้ามซ่อนวันที่ · เลขเป็นภาพจอ ณ วันนั้น ไม่ใช่ค่าสด) · โหนดข้อความเดียว "จำนวน 0 รายการ"
      · กรอบแคบ (เซลเพจ "0 items") คงแบบเดิม */
-  const คำจำนวนZORT = เหมือนZORT && !กรอบแคบ && sumสั้นZORT && /^[\d,]+ รายการ/.test(sumสั้นZORT) ? `จำนวน ${sumสั้นZORT}` : null
+  const คำจำนวนZORT = เหมือนZORT && !กรอบแคบ && sumสั้นZORT && /^[\d,]+ รายการ/.test(sumสั้นZORT) ? แยกเลข(`จำนวน ${sumสั้นZORT}`) : null
   const เนื้อว่าง = (
     <>
                 {!แถวเตี้ย && (เหมือนZORT ? <รูปโฟลเดอร์ว่าง /> : <span className="text-[34px] block opacity-60">🗂️</span>)}
@@ -661,7 +665,7 @@ export default function LedgerScreen({
                 /* 📐 ขึ้นต้นด้วยคำของ ZORT `จำนวน N รายการ` (หัวจอทุกหน้ารายการของเขา) แล้วค่อยบอกแหล่ง (15 ต.ค. 2569) */
                 /* 📐 โหมดเหมือน ZORT: ตัวเลขไม่หนา · ที่มา (ถาม ZORT สด) ย้ายเป็น ⓘ — ภาพ /Product/Variantlist 20 ต.ค. 2569 */
                 : เหมือนZORT
-                  ? <span>จำนวน {(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ{withTabs && !tabs && (zCount ?? rows?.length) === 0 ? ', มูลค่าทั้งหมด 0 บาท' : มูลค่าหัวจอKey && typeof zTotals[มูลค่าหัวจอKey] === 'number' ? `, มูลค่าทั้งหมด ${fmtMoney(zTotals[มูลค่าหัวจอKey] as number)} บาท` : ''}{ลิงก์หัวจอ && (Array.isArray(ลิงก์หัวจอ) ? ลิงก์หัวจอ : [ลิงก์หัวจอ]).map((l) => <span key={l.href}>{' | '}<Link href={l.href} className="text-[#337ab7] hover:underline">{l.label}</Link></span>)} <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title="ถาม ZORT สดรอบนี้">ⓘ</span></span>
+                  ? <span>จำนวน {(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ{withTabs && !tabs && (zCount ?? rows?.length) === 0 ? แยกเลข(', มูลค่าทั้งหมด 0 บาท') : มูลค่าหัวจอKey && typeof zTotals[มูลค่าหัวจอKey] === 'number' ? แยกเลข(`, มูลค่าทั้งหมด ${fmtMoney(zTotals[มูลค่าหัวจอKey] as number)} บาท`) : ''}{ลิงก์หัวจอ && (Array.isArray(ลิงก์หัวจอ) ? ลิงก์หัวจอ : [ลิงก์หัวจอ]).map((l) => <span key={l.href}>{' | '}<Link href={l.href} className="text-[#337ab7] hover:underline">{l.label}</Link></span>)} <span className="zort-note-inline text-gray-400 cursor-help text-[14px]" title="ถาม ZORT สดรอบนี้">ⓘ</span></span>
                   : <span>จำนวน <b>{(zCount ?? rows?.length ?? 0).toLocaleString('th-TH')} รายการ</b> · ถาม ZORT สดรอบนี้</span>}
         actions={
           <>
