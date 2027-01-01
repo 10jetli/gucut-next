@@ -35,6 +35,33 @@ interface Item { line?: number; sku?: string; name?: string; qty?: number; amoun
 
 const STEPS = ['กรอกหมายเลขรายการ', 'จัดการแพ็คสินค้า', 'แพ็คสำเร็จ']
 
+// วัด3 ตาแถว 25 (1 ม.ค.): ZORT มีธงภาษา 2 อันเหนือการ์ดขั้นตอน ชิดขวา — อังกฤษจาง (ไม่ได้เลือก) + ไทยเข้ม (กำลังใช้)
+// ภาพ z25 s0700: แต่ละธง 30×15 ห่าง 4 · บนสุด y87 (เหนือการ์ดขั้นตอน 38px) · ขอบขวา x1289 (การ์ดเรา 1290 ⇒ right 1px)
+// วาดเองเป็น SVG · ลอยทับไม่ดันของอื่น · จอนี้มีภาษาไทยอย่างเดียว ⇒ กดแล้วบอก ไม่เปลี่ยนอะไร
+function LangFlags() {
+  const บอก = () => alert('เปลี่ยนภาษา — จอนี้มีภาษาไทยอย่างเดียว')
+  return (
+    <div className="absolute right-[1px] top-[-13px] flex gap-[4px]">
+      <button type="button" onClick={บอก} aria-label="English" title="English" className="block w-[30px] h-[15px] opacity-20">
+        <svg viewBox="0 0 60 30" width="30" height="15" aria-hidden="true">
+          <rect width="60" height="30" fill="#012169" />
+          <path d="M0,0 60,30 M60,0 0,30" stroke="#fff" strokeWidth="6" />
+          <path d="M0,0 60,30 M60,0 0,30" stroke="#C8102E" strokeWidth="2" />
+          <path d="M30,0 v30 M0,15 h60" stroke="#fff" strokeWidth="10" />
+          <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" strokeWidth="6" />
+        </svg>
+      </button>
+      <button type="button" onClick={บอก} aria-label="ภาษาไทย" title="ภาษาไทย" className="block w-[30px] h-[15px]">
+        <svg viewBox="0 0 30 15" width="30" height="15" aria-hidden="true">
+          <rect width="30" height="15" fill="#ED1C24" />
+          <rect y="2.5" width="30" height="10" fill="#fff" />
+          <rect y="5" width="30" height="5" fill="#241D4F" />
+        </svg>
+      </button>
+    </div>
+  )
+}
+
 function StepHead({ step }: { step: number }) {
   /* 📐 โหมดเหมือน ZORT: แถบขั้นตัวร่วมเดียวกับจอรับสินค้า (ZORT /Pickandpack/Main type=2 ผังเดียวกับ type=1) · ไอคอนเส้นวาดเอง */
   if (เหมือนZORT) return <StepperZ steps={STEPS} at={step} />
@@ -116,7 +143,8 @@ export default function PackWizardPage() {
   const reset = () => { setStep(0); setQ(''); setOrder(null); setItems([]); setPicked({}); setCandidates(null); setError('') }
 
   return (
-    <div className={เหมือนZORT ? 'pt-4 md:pt-6 pb-6' : 'p-4 md:p-6 max-w-[760px] mx-auto'}>{/* โหมด ZORT: การ์ดกว้างเต็มกรอบ 1140 แบบจอรับสินค้า (ภาพ ZORT 150→1290) */}
+    <div className={เหมือนZORT ? 'relative pt-4 md:pt-6 pb-6' : 'p-4 md:p-6 max-w-[760px] mx-auto'}>{/* โหมด ZORT: การ์ดกว้างเต็มกรอบ 1140 แบบจอรับสินค้า (ภาพ ZORT 150→1290) */}
+      {เหมือนZORT && <LangFlags />}
       <StepHead step={step} />
 
       {error && !isSkip(error) && <ErrorBox title="ดำเนินการต่อไม่ได้">{error}</ErrorBox>}
