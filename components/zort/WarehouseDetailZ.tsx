@@ -426,16 +426,16 @@ export function WarehouseMove7Z({ days, warehouse, perPage }: { days: number; wa
         <div className="overflow-x-auto px-5">
           <table className="w-full min-w-[600px] leading-[20px] text-[14px] text-[#3e3e3e]">
             <thead>
-              <tr className="bg-[#e8ecef] [&>th]:h-[44px] [&>th]:font-['Kanit',sans-serif] [&>th]:!font-medium [&>th]:!text-[15px]">
-                <th className={`${TH} text-left pl-[15px] !font-['Boon',sans-serif] !font-normal !text-[12px] text-[#868e96] w-[37px]`}>#</th>{/* c21 31 ธ.ค. ภาพ s2200/z111: หัว # ของ ZORT ตัวเล็กเทาไม่หนา (ความกว้าง # คงเดิม · ส้ม: ••••• ขยายคอลัมน์ให้ตัวปิด c2d ล็อกเอง) */}<th className={`${TH} text-left`}>ชื่อสินค้า</th>
-                <th className={`${TH} text-right text-[#4165ed]`}>เข้า</th><th className={`${TH} text-right text-[#4165ed]`}>ออก</th>
-                <th className={`${TH} text-right text-[#4165ed]`}>เปลี่ยน</th><th className={`${TH} text-right pr-2`}>คงเหลือ</th>
+              <tr /* ตรวจ3 1 ม.ค. ภาพ ZORT s0700/z111: หัวตาราง 7 วัน Kanit 14 ปกติ (คงเหลือ กว้าง 45 vs เรา 48 · หมึกน้อยกว่า 20%) · เข้า/ออก/เปลี่ยน สี #337ab7 · # เล็ก x261 · ชื่อสินค้า x287 */ className="bg-[#e8ecef] [&>th]:h-[44px] [&>th]:font-['Kanit',sans-serif] [&>th]:!font-normal [&>th]:!text-[14px]">
+                <th className={`${TH} text-left pl-[11px] !font-['Boon',sans-serif] !font-normal text-[#868e96] w-[29px]`}><span className="text-[12px]">#</span></th>{/* c21 31 ธ.ค. ภาพ s2200/z111: หัว # ของ ZORT ตัวเล็กเทาไม่หนา (ความกว้าง # คงเดิม · ส้ม: ••••• ขยายคอลัมน์ให้ตัวปิด c2d ล็อกเอง) */}<th className={`${TH} text-left`}>ชื่อสินค้า</th>
+                <th className={`${TH} text-right text-[#337ab7]`}>เข้า</th><th className={`${TH} text-right text-[#337ab7]`}>ออก</th>
+                <th className={`${TH} text-right text-[#337ab7]`}>เปลี่ยน</th><th className={`${TH} text-right pr-2`}>คงเหลือ</th>
               </tr>
             </thead>
             <tbody>
               {ข้อมูล.rows.map((r, k) => (
                 <tr key={r.sku} className="align-top even:bg-[#f7f8fa] [&>td]:!py-[8px]">
-                  <td className="py-[9px] px-2 pl-[15px] text-[12px] text-[#868e96]">{หน้า * ต่อ + k + 1}</td>
+                  <td className="py-[9px] px-2 pl-[11px] text-[12px] text-[#868e96]">{หน้า * ต่อ + k + 1}</td>
                   <td className="py-[9px] px-2"><span className="text-[#4165ed]">{r.sku}</span> {r.name}</td>
                   <td className="py-[9px] px-2 text-right">{เลข7(r.inQty)}</td>
                   <td className="py-[9px] px-2 text-right">{เลข7(r.outQty)}</td>
