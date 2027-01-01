@@ -868,17 +868,20 @@ export default function CoreProductReportPage() {
                   {(whs ?? []).map((w) => <option key={w.code}>{w.name || w.code}</option>) /* coerce-ok: select ปิดอยู่ · คลังยังไม่โหลด = มีแค่ ทั้งหมด ไม่ใช่การนับ */}
                 </select>
               </div>
+              {/* 1 ม.ค. c2 แถว 18 (วัด3 s1030): ตารางล็อตในการ์ด ZORT ไม่มีเงา (ของเราเงา ZORT_TABLE_SHADOW ล้นใต้แถวว่าง y1942–1950 และล้นขอบการ์ดซ้ายขวา 6px) ⇒ ปิดเงาเฉพาะตารางนี้ ไม่แตะ TableWrap กลาง */}
+              <div className="[&>.zort-table]:![box-shadow:none]">
               <TableWrap>
                 {/* ZORT: สี #3e3e3e ตัวปกติ 14px สูง 44 · 31 ธ.ค. c5 s2200/z18: คอลัมน์กว้างตามหัว (ไม่ใช่ 4 ช่องเท่ากัน: ล็อต/สินค้า/วันหมดอายุ เริ่ม x238/417/624 ⇒ สองช่องแรก 15.4%/17.8% ที่เหลือตามหัว) ⇒ เอา table-fixed + w-1/4 ออก */}
                 <table className="w-full min-w-[560px] text-[14px] text-[#3e3e3e]">
                   <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#3e3e3e]">{/* 1 ม.ค. c2 แถว 18 (วัด3 s0745): หัวตารางล็อต ZORT เป็น Kanit 14 — กว้างคำเท่าหัวตารางสินค้าใกล้หมด (จำนวนคงเหลือ 82 vs 83 px · เดิมของเรา 71) */}
                     <th className="w-[15.4%] text-left pl-2 font-normal font-['Kanit','Boon',sans-serif]">ล็อต</th><th className="w-[17.8%] text-left px-2 font-normal font-['Kanit','Boon',sans-serif]">สินค้า</th>
-                    <th className="text-left px-2 font-normal font-['Kanit','Boon',sans-serif]">วันหมดอายุ</th><th className="text-right pr-5 font-normal font-['Kanit','Boon',sans-serif]">จำนวนคงเหลือ</th>
+                    <th className="text-left px-2 font-normal font-['Kanit','Boon',sans-serif]">วันหมดอายุ</th><th className="text-right pr-2 font-normal font-['Kanit','Boon',sans-serif]">จำนวนคงเหลือ</th>{/* s1030: ZORT หัวนี้ขวาสุด x1385 ของเรา 1373 (pr-5) ⇒ pr-2 แบบหัวตารางสินค้าใกล้หมด */}
                   </tr></thead>
-                  <tbody><tr><td colSpan={4} className="h-[80px] text-center text-[14px] text-[#3e3e3e]"
-                    title="ตารางนี้ว่างเพราะระบบเรายังไม่เก็บข้อมูลล็อต/วันหมดอายุ ไม่ได้แปลว่าตรวจแล้วไม่มี (ฝั่ง ZORT ขึ้น ไม่มีข้อมูล เช่นกัน · ภาพ 7 ธ.ค.)">ไม่มีข้อมูล</td></tr></tbody>
+                  <tbody><tr><td colSpan={4} className="h-[80px] pt-[4px] text-center text-[14px] text-[#3e3e3e] font-['Kanit','Boon',sans-serif]"
+                    title="ตารางนี้ว่างเพราะระบบเรายังไม่เก็บข้อมูลล็อต/วันหมดอายุ ไม่ได้แปลว่าตรวจแล้วไม่มี (ฝั่ง ZORT ขึ้น ไม่มีข้อมูล เช่นกัน · ภาพ 7 ธ.ค.)">ไม่มีข้อมูล</td></tr></tbody>{/* s1030: คำ ไม่มีข้อมูล ของ ZORT กว้าง 56 เข้ม #3e3e3e (ของเรา 49 จางกว่า) = Kanit 14 แบบหัวตาราง · บรรทัดของ ZORT ต่ำกว่าของเรา 2px ⇒ pt-[4px] (แถวยังสูง 80) */}
                 </table>
               </TableWrap>
+              </div>
               <div className="flex justify-end items-center gap-3 px-5 h-[75px]">
                 {/* 31 ธ.ค. c5: เหตุที่ว่าง (ZORT ไม่มีบรรทัดนี้) ย้ายออกจากเซลล์มาไว้แถวปุ่ม พับเข้า ⓘ · ปุ่มสีปกติ กดแล้วบอกเหตุ ไม่ยิงอะไร */}
                 <span className="zort-note-inline mr-auto text-[12px] text-amber-700">⚠️ ระบบเรายังไม่เก็บล็อต/วันหมดอายุ — ตารางว่างไม่ได้แปลว่าตรวจแล้วไม่มี</span>
