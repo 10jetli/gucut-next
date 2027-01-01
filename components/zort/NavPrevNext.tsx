@@ -39,7 +39,8 @@ export default function NavPrevNext({ ลิสต์URL, คีย์, ปั�
     : <span aria-hidden className="w-7 h-7 grid place-items-center text-[#ced4da]">{ลูกศร(d)}</span>
   return (
     <span className="flex items-center gap-1 text-[13px] text-[#868e96]">
-      {(i + 1).toLocaleString('th-TH')} จาก {ลิสต์.length.toLocaleString('th-TH')}
+      {/* 1 ม.ค. c8 แถว 67: "N จาก T" เป็นโหนดของตัวเอง (เดิมปนกับลิงก์ ‹ › ในโหนดเดียว ⇒ ตัวปิดจับไม่ได้ ฝั่ง ZORT ปิดเป็น ••••• ฝั่งเดียว) */}
+      <span>{`${(i + 1).toLocaleString('th-TH')} จาก ${ลิสต์.length.toLocaleString('th-TH')}`}</span>
       {ปุ่ม(ลิสต์[i - 1], 'ใบก่อนหน้า', 'M15 6l-6 6 6 6')}
       {ปุ่ม(ลิสต์[i + 1], 'ใบถัดไป', 'M9 6l6 6-6 6')}
     </span>
