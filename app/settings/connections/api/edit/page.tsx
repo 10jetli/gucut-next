@@ -13,6 +13,12 @@ import Link from 'next/link'
 const เหตุ = 'ZORT ไม่เปิดข้อมูลการตั้งค่า ZORT API ทาง API — ดูที่ ZORT · จอนี้ไม่ส่งอะไรเข้า ZORT และไม่แสดงคีย์โดยตั้งใจ'
 const แท็บ = ['ทั่วไป', 'Webhook'] as const
 
+/* 1 ม.ค. c19 แถว 84 (ส้ม 723125e7 · กฎ 84/85 ไม่รู้≠ค่า): ZORT แสดง ไม่จำกัด / ANJ / ไม่ระบุ แต่ท่อเราไม่ส่งค่าเหล่านี้ (ไม่มีเส้นไหนในรีโปให้ Request Limit/คลัง/ช่องทางของ ZORT API)
+   ⇒ ไม่เติมเอง คง — แต่ต้องมี ⓘ ให้เห็นบนจอบอกเหตุ */
+function ไอเหตุ({ className = '' }: { className?: string }) {
+  return <span title={`ไม่รู้ค่า — ${เหตุ}`} aria-label={`ไม่รู้ค่า: ${เหตุ}`} className={`inline-block text-[12px] leading-[14px] text-[#868e96] cursor-help select-none ${className}`}>ⓘ</span>
+}
+
 /** จุดปิดคีย์ — จำนวนจุดตามภาพ ZORT (storename 16 · apikey/apisecret 40) ไม่เกี่ยวกับความยาวคีย์จริง */
 function จุดปิด({ n }: { n: number }) {
   return (
@@ -51,9 +57,10 @@ function กล่องเลือกปิด({ ป้าย, className = '' 
   return (
     <div className={className}>
       <p className="text-[16px] leading-[20px] font-medium text-[#3e3e3e]">{ป้าย}</p>
+      <div className="relative w-[200px]"><ไอเหตุ className="absolute left-[208px] top-[19px]" />
       <select disabled title={เหตุ} className="mt-[6px] block w-[200px] h-[40px] px-[12px] rounded-[4px] border border-[#adb5bd] bg-white opacity-100 text-[14px] text-[#3e3e3e] cursor-not-allowed">
         <option>—</option>
-      </select>
+      </select></div>
     </div>
   )
 }
@@ -85,7 +92,7 @@ export default function ZortApiSettings() {
             <ช่องคีย์ ป้าย="apisecret" n={40} mt="mt-[25px]" />
             <div className="mt-[26px]">
               <p className="text-[16px] leading-[20px] font-medium text-[#3e3e3e]">Request Limit ต่อวัน</p>
-              <p className="mt-[7px] text-[14px] leading-[20px] text-[#868e96]" title={เหตุ}>—</p>
+              <p className="mt-[7px] text-[14px] leading-[20px] text-[#868e96]" title={เหตุ}>—<ไอเหตุ className="ml-[6px] relative -top-[1px]" /></p>
             </div>
             <div className="relative mt-[26px] h-[20px] flex items-center justify-end">
               {/* 29 ธ.ค. t5: ภาพ ZORT ใหม่ z2812c/z84 ไม่มีจุดสามจุดแล้ว (ภาพเก่า z21m มี) ⇒ เอาออก */}
