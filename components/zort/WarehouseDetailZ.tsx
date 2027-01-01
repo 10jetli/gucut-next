@@ -410,7 +410,7 @@ export function WarehouseMove7Z({ days, warehouse, perPage }: { days: number; wa
   const TH = 'py-[10px] px-2 font-normal text-[14px]'
   return (
     <div>
-      <p className="text-[11.5px] leading-[16px] text-amber-800 px-4 md:px-5 whitespace-nowrap overflow-hidden text-ellipsis"
+      <p className="text-[11.5px] leading-[13px] mb-[3px] text-amber-800 px-4 md:px-5 whitespace-nowrap overflow-hidden text-ellipsis" /* วัด3 111 (s2200): สูงบรรทัด 16 ทำหางตัวอักษรล้นใต้แถบเทา 2px ⇒ บรรทัด 13 + เว้น 3 (รวม 16 เท่าเดิม) */
         title={[...Object.entries(ข้อมูล?.scope ?? {}).map(([k, v]) => `${k}: ${v}`), ข้อมูล?.asOf ? `คงเหลือ ณ ${เวลาไทยนาที(ข้อมูล.asOf)}` : '', ข้อมูล?.skuMissing ? `มี ${ข้อมูล.skuMissing} บรรทัดขายที่ไม่มีรหัสสินค้า ไม่อยู่ในตาราง` : ''].filter(Boolean).join(' · ') || undefined}>
         ⚠️ ⓘ <b>คลัง {warehouse}</b>{ข้อมูล?.scope['คลัง'] ? ` (${ข้อมูล.scope['คลัง']})` : ''} · เข้า = {ข้อมูล?.scope['เข้า'] ?? 'ใบซื้อเท่านั้น'} · ออก = {ข้อมูล?.scope['ออก'] ?? 'ใบขายเท่านั้น'}
         {ข้อมูล?.asOf ? <> · คงเหลือ ณ {เวลาไทยนาที(ข้อมูล.asOf)}</> : null}
