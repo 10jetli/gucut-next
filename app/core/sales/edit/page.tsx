@@ -29,8 +29,18 @@ interface ที่อยู่ { name?: string | null; phone?: string | null; e
 interface Contact {
   customer?: (ที่อยู่ & { code?: string | null; taxId?: string | null }) | null
   recipient?: ที่อยู่ | null
-  vatType?: number | string | null; description?: string | null; reference?: string | null; agent?: string | null
+  vatType?: number | string | null; vatPercent?: number | null; description?: string | null; reference?: string | null; agent?: string | null
   shippingDate?: string | null; shippingChannel?: string | null
+}
+/** แถว 101 (1 ม.ค. c19): แปลงเลขประเภทภาษีของ ZORT เป็นคำ — ใช้ผังเดียวกับแก้ไขใบเสนอราคา (วัดจากใบจริง 18 ธ.ค.: 675744 vattype 3 ⇒ "รวมภาษีมูลค่าเพิ่ม 7%" · 974090 vattype 1 ⇒ ไม่มีภาษี)
+ *  และใบนี้ (z101) ท่อส่ง vatType 3 + vatPercent 7 ตรงกับจอ ZORT "รวมภาษีมูลค่าเพิ่ม 7%" · เลขอื่น/ไม่มี % ⇒ null (คงโชว์เลขดิบ + ⓘ ไม่เดา) */
+function ป้ายภาษี(c?: Contact | null): string | null {
+  const t = c?.vatType == null ? null : Number(c.vatType)
+  const pct = typeof c?.vatPercent === 'number' ? c.vatPercent : null
+  if (t === 1) return 'ไม่มีภาษี'
+  if (t === 2 && pct != null) return `แยกภาษีมูลค่าเพิ่ม ${pct}%`
+  if (t === 3 && pct != null) return `รวมภาษีมูลค่าเพิ่ม ${pct}%`
+  return null
 }
 interface Item { sku?: string; name?: string; qty?: number; amount?: number; discount?: number | null; unit?: string | null }
 const เงิน = (n?: number | null) => (typeof n === 'number' ? n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—')
@@ -100,6 +110,8 @@ function เนื้อ() {
   /** tooltip ตามสถานะจริง — ไม่บอกว่า ZORT ไม่ส่ง ระหว่างที่ยังโหลด/อ่านไม่ได้ */
   const เหตุสถานะ = (ไม่ส่ง: string) => (ct === undefined ? 'กำลังโหลดข้อมูลจาก ZORT…' : ct === null ? `${ctErr} — ไม่ใช่ว่าว่าง` : ไม่ส่ง)
   const เหตุภาษีดิบ = 'เลขประเภทภาษีดิบจาก ZORT — ยังไม่ยืนยันความหมายกับจอ ZORT (ยังไม่ได้เทียบว่าเลขไหน = รวม/แยก/ไม่มี)'
+  const คำภาษี = ป้ายภาษี(ct)
+  const ที่มาภาษี = `แปลงจากค่าของ ZORT: vatType ${ct?.vatType} + vatPercent ${ct?.vatPercent} (ผังเลขเดียวกับจอแก้ไขใบเสนอราคา วัดจากใบจริง) — ดูอย่างเดียว`
   const เหตุค = ctErr ? `${ctErr} — ไม่ใช่ว่าว่าง` : 'ข้อมูลจาก ZORT (อ่านสดรายใบ)'
   const กลับ = id ? `/core/sales/detail?id=${encodeURIComponent(id)}` : '/core/sales'
   const บรรทัด = items ?? []
@@ -129,9 +141,10 @@ function เนื้อ() {
           <แถว เยื้อง={15} ป้าย="ช่องทางการขาย">{เหมือนZORT /* ภาพ ZORT: กล่องเลือกสูง 34 ขอบจาง ลูกศร ▼ เล็ก (แบบหน้า /Quotation/Edit) */
             ? <span role="textbox" aria-readonly="true" aria-label="ช่องทางการขาย" title={เหตุ} className={`${ช่อง} w-full max-w-[315px] !h-[34px] !border-[#cccccc] flex items-center justify-between`}>{s(o?.channel) || '—'}<span aria-hidden className="text-[9px] text-[#3e3e3e]">▼</span></span>
             : <select disabled title={เหตุ} className={`${ช่อง} w-full max-w-[315px] appearance-auto disabled:opacity-100 disabled:text-[#3e3e3e]`}><option>{s(o?.channel) || '—'}</option></select>}</แถว>
-          <แถว เยื้อง={15} ป้าย="ประเภทภาษี"><span className="relative block max-w-[315px]"><select disabled title={ct?.vatType == null ? เหตุสถานะ('ZORT ไม่ส่งประเภทภาษีของใบนี้') : เหตุภาษีดิบ} className={`${ช่อง} w-full appearance-auto disabled:opacity-100 disabled:text-[#3e3e3e]`}><option>{ct === undefined ? 'กำลังโหลด…' : ct?.vatType == null ? '—' : `ประเภท ${ct.vatType}`}</option></select>
+          <แถว เยื้อง={15} ป้าย="ประเภทภาษี"><span className="relative block max-w-[315px]"><select disabled title={ct?.vatType == null ? เหตุสถานะ('ZORT ไม่ส่งประเภทภาษีของใบนี้') : คำภาษี ? ที่มาภาษี : เหตุภาษีดิบ} className={`${ช่อง} w-full appearance-auto disabled:opacity-100 disabled:text-[#3e3e3e]`}><option>{ct === undefined ? 'กำลังโหลด…' : ct?.vatType == null ? '—' : คำภาษี ?? `ประเภท ${ct.vatType}`}</option></select>
             {/* row 101 (คุณ1): หมายเหตุ "ยังไม่ยืนยันความหมาย" ต้องเห็นบนจอ ไม่ใช่แค่ tooltip ⇒ ⓘ เล็กข้างกล่อง (ข้อความเต็มใน title) */}
-            {ct && ct.vatType != null && <span role="img" aria-label={เหตุภาษีดิบ} title={เหตุภาษีดิบ} className="absolute left-full top-1/2 -translate-y-1/2 ml-[6px] text-[13px] leading-none text-amber-700 cursor-help">ⓘ</span>}</span></แถว>
+            {/* แถว 101: แปลงเป็นคำได้ ⇒ ⓘ ยังอยู่ แต่บอกที่มาแทนคำเตือน (สีเทา) · แปลงไม่ได้ ⇒ คำเตือนเดิม (สีส้ม) */}
+            {ct && ct.vatType != null && <span role="img" aria-label={คำภาษี ? ที่มาภาษี : เหตุภาษีดิบ} title={คำภาษี ? ที่มาภาษี : เหตุภาษีดิบ} className={`absolute left-full top-1/2 -translate-y-1/2 ml-[6px] text-[13px] leading-none cursor-help ${คำภาษี ? 'text-[#868e96]' : 'text-amber-700'}`}>ⓘ</span>}</span></แถว>
           <แถว เยื้อง={15} ป้าย="ตัวแทนจำหน่าย" สูง={40}><p className="text-[14px] leading-[23px] text-[#3e3e3e]" title={เหตุค}>{ct === undefined ? 'กำลังโหลด…' : ct?.agent == null ? '—' : ct.agent || 'ไม่มี'}{/* "" = ไม่มี — ตั้งใจให้ตรงคำบนจอ ZORT (ตัวแทนจำหน่าย: ไม่มี) */} <span className="text-[#4165ed] cursor-not-allowed" title={เหตุ}>เลือกตัวแทน</span></p></แถว>{/* แก้ป้าย 6 ธ.ค.: ZORT คือ ตัวแทนจำหน่าย (เดิมอ่านผิดเป็น ส่วนลดจ่าย) */}
         </div>
         <div>
