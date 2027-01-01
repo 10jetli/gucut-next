@@ -24,6 +24,11 @@ import ZortFoldIf from '@/components/zort/ZortFoldIf'
 import {
   PageHead, TableWrap, TH, TD, TDR, EmptyState, thaiDate, TH_KANIT, THR_KANIT,
 } from '@/components/zort'
+/* 📏 1 ม.ค. c2 (แถว 18 · วัด3 ดูตา s0700): วงไอคอนหัวการ์ด ZORT จอนี้กว้าง 27 ทุกใบ (ภาพ s0700/z18 วัดพิกเซล)
+     การ์ดคู่บน: วง x254 y160 ชื่อเริ่ม x294 · ของเราเดิมวง 26 y162 ⇒ วง 27 ยกขึ้น 1.5
+     การ์ดล่าง 3 ใบ (สินค้าจม/สินค้าใกล้หมด/ล็อตใกล้หมดอายุ): วง x254 ชื่อเริ่ม x299 · ของเราเดิมวง 34 x250 ชื่อ x297 */
+const วงบนZ = 'w-[27px] h-[27px] ml-[4px] mr-[3px] relative top-[1px]'
+const วงล่างZ = 'w-[27px] h-[27px] ml-[4px] mr-[6px]'
 
 interface StockResp {
   skip?: string; day?: string; total?: number
@@ -368,7 +373,7 @@ export default function CoreProductReportPage() {
             <Card>
               {/* 📐 โหมดเหมือน ZORT (ภาพ /Dashboard/ProductReport 19 ต.ค. 2569): การ์ดมีแค่ยอดรวมตัวใหญ่ + ปุ่ม Download Excel
                    ⇒ ใช้เฉพาะตอนมียอดสดจาก ZORT (เลขที่ตรงกับ ZORT) · เนื้อหาเดิมทั้งก้อน (เลขวิธีคิดของเรา + กล่องเตือน) พับไว้ใต้บรรทัดสรุป ไม่ถอด */}
-              {โหมดZ ? <div className="mb-2"><ZortCardTitle รูป="🛒" วงเล็ก>สรุปมูลค่าสินค้าทั้งหมด</ZortCardTitle></div>
+              {โหมดZ ? <div className="mb-2"><ZortCardTitle รูป="🛒" วงคลาส={วงบนZ} ห่างคลาส="gap-[10px] min-h-[34px]">สรุปมูลค่าสินค้าทั้งหมด</ZortCardTitle></div>
                 : <p className="text-[15px] font-semibold text-gray-900 mb-2">สรุปมูลค่าสินค้าทั้งหมด</p>}
               {โหมดZ && (
                 /* 📏 ZORT ยอดรวมอยู่กลางการ์ดแนวตั้ง (ภาพ 1600: ตัวเลข y≈420 · ของเราเดิม 330 ⇒ ต่ำลง ~72 px CSS) */
@@ -490,7 +495,7 @@ export default function CoreProductReportPage() {
             <Card>
               {/* 📐 โหมด ZORT: ตัวเลือก รายคลัง/รายหมวดหมู่ อยู่มุมขวาของหัวการ์ด (DOM ZORT top 160 ระดับเดียวกับหัว)
                    เดิมอยู่ในกล่องพับใต้วงกลม ⇒ พอวาดวงกลม ตัวเลือกถูกพับหายไปด้วย */}
-              {เหมือนZORT ? <div className="mb-2 flex items-start justify-between gap-3"><ZortCardTitle รูป="▦" วงเล็ก>มูลค่าสินค้าคงเหลือรายคลัง</ZortCardTitle><div className="mt-[5px]">{ตัวเลือกมูลค่า}</div></div>
+              {เหมือนZORT ? <div className="mb-2 flex items-start justify-between gap-3"><ZortCardTitle รูป="▦" วงคลาส={วงบนZ} ห่างคลาส="gap-[10px] min-h-[34px]">มูลค่าสินค้าคงเหลือรายคลัง</ZortCardTitle><div className="mt-[5px]">{ตัวเลือกมูลค่า}</div></div>
                 : <p className="text-[15px] font-semibold text-gray-900 mb-2">มูลค่าสินค้าคงเหลือรายคลัง</p>}
               {/* 📐 โหมดเหมือน ZORT: วงกลมสัดส่วนรายคลังแบบ ZORT — **วาดเฉพาะเมื่อรู้มูลค่าครบทุกคลัง**
                    (มีคลังที่ ZORT ไม่ตอบ = null ⇒ สัดส่วนผิด ⇒ ไม่วาด ใช้ตารางตามเดิม — กฎ "ห้ามวาดจากข้อมูลที่ไม่มี") · ตารางพับไว้ใต้วงกลม */}
@@ -618,7 +623,7 @@ export default function CoreProductReportPage() {
 
           <Card padded={false} className={เหมือนZORT ? 'mt-[30px]' : 'mt-4'}>{/* ภาพปล่อย POST 7 ธ.ค.: สองการ์ดบนสูง 386 · ห่างการ์ดสินค้าจม 40 · 29 ธ.ค. c5 ภาพ zc1h/z18: การ์ดซ้าย 386 การ์ดขวา 396 ไม่ยืดเท่ากัน · ห่างการ์ดขวา 30 (สินค้าจมเริ่ม y566 ที่เดิม) */}
             <div className={`flex flex-wrap items-center px-4 md:px-5 ${เหมือนZORT ? 'gap-x-[24px] gap-y-3 min-h-[80px]' : 'gap-3 pt-4 pb-2'}`}>{/* ภาพ 7 ธ.ค.: หัวการ์ดสินค้าจม 80 · 29 ธ.ค. z18: ตัวเลือกห่างช่องค้น 24 */}
-              {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="▥">สินค้าจม</ZortCardTitle></div> : <p className="text-[15px] font-semibold text-gray-900 mr-auto">สินค้าจม</p>}
+              {เหมือนZORT ? <div className="mr-auto"><ZortCardTitle รูป="▥" วงคลาส={วงล่างZ}>สินค้าจม</ZortCardTitle></div> : <p className="text-[15px] font-semibold text-gray-900 mr-auto">สินค้าจม</p>}
               <select
                 value={deadDays}
                 onChange={(e) => { setDeadDays(Number(e.target.value)) /* load เปลี่ยนตาม deadDays ⇒ useEffect โหลดให้เองรอบเดียว (เดิมเรียก load(d) ซ้ำ = ยิง 8 เส้นต่อการเลือกครั้งเดียว) */ }}
@@ -791,7 +796,7 @@ export default function CoreProductReportPage() {
             <Card padded={false} className="mt-[30px]">
               <div className="flex flex-wrap items-center gap-x-[24px] gap-y-3 px-5 min-h-[80px]">{/* ภาพ 7 ธ.ค.: หัวการ์ด 80 · แถว 56 · 1 ม.ค. c2 s2200/z18: ตัวเลือกสองตัว ZORT x951–1150 / x1175–1374 ขอบ #adb5bd สูง 40 แบบการ์ดสินค้าจม ⇒ ช่องห่าง 24 + คลาสตัวเลือกเดียวกัน */}
                 <div className="mr-auto flex items-center gap-2">
-                  <ZortCardTitle รูป="▥">สินค้าใกล้หมด</ZortCardTitle>
+                  <ZortCardTitle รูป="▥" วงคลาส={วงล่างZ}>สินค้าใกล้หมด</ZortCardTitle>
                   <span className="text-[13px] text-[#868e96] cursor-help" title="เกณฑ์: คงเหลือ (ไม่ใช่พร้อมขาย) มากกว่า 0 และไม่เกินสิบ เรียงคงเหลือมาก→น้อย แล้วสินค้าใหม่ก่อน — อนุมานจากการเทียบกับ ZORT 7 ธ.ค. 2569 (จำนวนรหัส/เลขหน้า/ลำดับแถวแรกตรงกัน) เพราะ ZORT ไม่เปิดช่องเกณฑ์ทาง API · ตรวจหน้าสุดท้าย 7 ธ.ค.: ต่างจาก ZORT หนึ่งรหัส (00753) ยังไม่ทราบเหตุ — ไม่ได้ตัดทิ้ง">ⓘ</span>
                   {stockCounts && (
                     <button type="button" onClick={() => setเปิดสต็อกต้องดู((v) => !v)} aria-expanded={เปิดสต็อกต้องดู}
@@ -856,7 +861,7 @@ export default function CoreProductReportPage() {
             /* 📐 การ์ดล็อตแบบ ZORT (ภาพปล่อย POST 7 ธ.ค.: ZORT ขึ้น 'ไม่มีข้อมูล' + Download Excel) · ของเรายังไม่เก็บล็อต ⇒ บอกเหตุบรรทัดเดียว ไม่เดาแถว */
             <Card padded={false} className="mt-[30px] mb-[30px]">{/* 31 ธ.ค. c5 s2200/z18: การ์ด ZORT มีระยะล่าง 30 (การ์ดสุดท้ายห่างท้ายหน้า 30 ก่อนแถบลิขสิทธิ์) */}
               <div className="flex flex-wrap items-center gap-3 px-5 min-h-[80px]">{/* ภาพ 7 ธ.ค.: หัวการ์ด 80 · แถวว่าง 80 · แถวปุ่ม 75 */}
-                <div className="mr-auto"><ZortCardTitle รูป="▥">ล็อตใกล้หมดอายุ</ZortCardTitle></div>
+                <div className="mr-auto"><ZortCardTitle รูป="▥" วงคลาส={วงล่างZ}>ล็อตใกล้หมดอายุ</ZortCardTitle></div>
                 <select disabled title="ระบบเรายังไม่เก็บล็อต — ตัวกรองคลังยังไม่มีผล" className="text-[13px] border border-[#ced4da] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px] disabled:opacity-100 disabled:text-[#3e3e3e]">
                   <option>ทั้งหมด</option>
                   {(whs ?? []).map((w) => <option key={w.code}>{w.name || w.code}</option>) /* coerce-ok: select ปิดอยู่ · คลังยังไม่โหลด = มีแค่ ทั้งหมด ไม่ใช่การนับ */}
