@@ -581,7 +581,7 @@ export default function CorePurchasesPage() {
                       <Pill tone={statusTone(r.status)}>{statusTh(r.status)}</Pill>
                       {/* ZORT เขียนชื่อคลังตัวเล็กใต้ป้ายสถานะ */}
                       {r.warehouse && (ป้ายคลัง(r.warehouse)
-                        ? <span className={คลังใต้ป้าย}>{ป้ายคลัง(r.warehouse)}</span>
+                        ? <span className={`${คลังใต้ป้าย} ${เหมือนZORT ? 'min-h-[19px]' : ''}`}>{ป้ายคลัง(r.warehouse)}</span>/* 1 ม.ค. c9 (คุณ1 สั่ง แถว 27): ภาพ s0745/z27 แถวแรก ZORT สูง 58 ของเรา 57 — วัด DOM dev: ป้ายคลังของเราเหลือ 18 (ช่องบน 8 + ล่าง 10) ตอนตัวหนังสือถูกปิด ZORT 19 ⇒ ขั้นต่ำ 19 · ป้ายที่มีตัวหนังสือสูง 30 ไม่กระทบ */
                         : <span className="block text-[11.5px] text-gray-400 mt-0.5"
                             title={ชื่อคลัง === null ? 'กำลังอ่านชื่อคลัง' : 'ดึงชื่อคลังไม่ได้รอบนี้ — นี่คือรหัสคลัง ไม่ใช่ชื่อ'}>
                             รหัสคลัง {r.warehouse}
