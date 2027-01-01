@@ -67,7 +67,7 @@ export function WarehouseCatPieZ({ code }: { code: string }) {
   const ต่อหน้า = 8, หน้าทั้งหมด = Math.max(1, Math.ceil(แถว.length / ต่อหน้า))
   return (
     <div className="bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a] px-5 pt-4 pb-5 min-h-[380px]">
-      <ZortCardTitle วงฟอร์ม รูป="↗">มูลค่าสินค้าคงเหลือ รายหมวดหมู่{เหมือนZORT && <button type="button" title="ถามมูลค่ารายหมวดใหม่" aria-label="ถามมูลค่ารายหมวดใหม่" onClick={() => setรอบ((n) => n + 1)} className="inline-grid place-items-center ml-[4px] align-middle"><svg aria-hidden width="17" height="14" viewBox="0 0 17 14" fill="none" stroke="#868e96" strokeWidth="1.3" strokeLinecap="round"><path d="M14.5 5.5A6 6 0 0 0 3.3 4M2.5 8.5A6 6 0 0 0 13.7 10" /><path d="M14.8 1.8v3.9h-3.9M2.2 12.2V8.3h3.9" /></svg></button>}</ZortCardTitle>{/* 30 ธ.ค. c16 วัด z111: วงหัวการ์ดจอนี้ 27 (x852-878 y796-822) ไม่ใช่ 34 */}
+      <ZortCardTitle วงฟอร์ม รูป="↗">มูลค่าสินค้าคงเหลือ รายหมวดหมู่{เหมือนZORT && (เหตุ || (d && !d.known)) && <button type="button" title="ถามมูลค่ารายหมวดใหม่" aria-label="ถามมูลค่ารายหมวดใหม่" onClick={() => setรอบ((n) => n + 1)} className="inline-grid place-items-center ml-[4px] align-middle"><svg aria-hidden width="17" height="14" viewBox="0 0 17 14" fill="none" stroke="#868e96" strokeWidth="1.3" strokeLinecap="round"><path d="M14.5 5.5A6 6 0 0 0 3.3 4M2.5 8.5A6 6 0 0 0 13.7 10" /><path d="M14.8 1.8v3.9h-3.9M2.2 12.2V8.3h3.9" /></svg></button>}</ZortCardTitle>{/* 1 ม.ค. ส้ม c4d80e4a (วัด3 ดูตา s0700): ZORT ไม่มี ↻ ข้างชื่อการ์ด ⇒ โหมด ZORT ขึ้นเฉพาะตอนถามไม่สำเร็จ/ยังไม่รู้มูลค่า (กดถามใหม่ได้ ไม่ตัดการทำงาน) */}{/* 30 ธ.ค. c16 วัด z111: วงหัวการ์ดจอนี้ 27 (x852-878 y796-822) ไม่ใช่ 34 */}
       {เหตุ ? <p className="mt-[110px] mx-auto max-w-[300px] text-center text-[12.5px] text-amber-800">⚠️ ยังวาดวงกลมไม่ได้ — {เหตุ} · <b>ไม่ใช่ว่ามูลค่าเป็นศูนย์</b></p>
         : !d ? <p className="mt-6 text-[12.5px] text-gray-400">กำลังโหลด…</p>
         : !d.known ? <p className="mt-[110px] mx-auto max-w-[320px] text-center text-[12.5px] text-amber-800">⚠️ ยังไม่รู้มูลค่ารายหมวดของคลังนี้ — {d.reason || 'ท่อไม่มีข้อมูลรายหมวดของคลังนี้'} · <b>ไม่ใช่ว่ามูลค่าเป็นศูนย์</b></p>
@@ -212,8 +212,10 @@ export function WarehouseMovesZ({ code }: { code: string }) {
   /** แถวปรับสต็อก: ทิศจากข้อมูลจริง (คลังปลายทาง = เข้า · ต้นทาง = ออก · ไม่รู้คลังใช้เครื่องหมาย qty) · ไม่รู้ทิศ = null ⇒ คง "-" ไม่เดา */
   const ทิศปรับ = (r: แถวเคลื่อน): 'เข้า' | 'ออก' | null => r.type !== 'adjust' ? null : r.to === code ? 'เข้า' : r.from === code ? 'ออก' : typeof r.qty === 'number' && r.qty !== 0 ? (r.qty > 0 ? 'เข้า' : 'ออก') : null
   return (
-    <div className={`bg-white rounded-[6px] ${เหมือนZORT ? '' : 'shadow-[0_3px_6px_#4165ed1a]'}`}>{/* c15 ตัวปิด C′: การ์ดนี้ใน ZORT ไม่มีเงา */}
-      <div className={`flex items-center justify-between gap-3 px-5 ${เหมือนZORT ? 'pt-5 pb-[4px]' : 'pt-4 pb-3'}`}>{/* ภาพ z111 dep0600: ตัวเลือกห่างขอบการ์ดบน 20 · ขอบการ์ด→หัวตาราง 80 */}
+    <div className={เหมือนZORT ? '' : 'bg-white rounded-[6px] shadow-[0_3px_6px_#4165ed1a]'}>{/* c15 ตัวปิด C′: การ์ดนี้ใน ZORT ไม่มีเงา */}
+      {/* 1 ม.ค. ส้ม c4d80e4a (วัด3 ดูตา s0700/z111): ZORT พื้นขาวมาจากหัวการ์ด+ตัวตาราง แถบเลขหน้าเป็นแถบขาวแยก y2302-2374 มุมเหลี่ยม · ใต้แถวสุดท้ายเป็นพื้นเทา
+          ⇒ โหมด ZORT ทาขาวรายส่วน (หัว · คำเตือน · ตาราง · แถบเลขหน้า) แทนทั้งการ์ด · หน้าตาตอนข้อมูลเต็มเหมือนเดิม (แถวต่อแถบเลขหน้าพอดี) */}
+      <div className={`flex items-center justify-between gap-3 px-5 ${เหมือนZORT ? 'bg-white rounded-t-[6px] pt-5 pb-[4px]' : 'pt-4 pb-3'}`}>{/* ภาพ z111 dep0600: ตัวเลือกห่างขอบการ์ดบน 20 · ขอบการ์ด→หัวตาราง 80 */}
         <ZortCardTitle วงฟอร์ม รูป={เหมือนZORT ? '📋' : '▦'}>สินค้าเคลื่อนไหวทั้งหมด</ZortCardTitle>{/* ZORT: ไอคอนหัวการ์ดนี้เป็นกระดานรายการ (คลิปบอร์ด) */}
         <select value={ประเภท} onChange={(e) => setประเภท(e.target.value)} aria-label="ประเภทการเคลื่อนไหว"
           className={คลาสตัวเลือก('h-10 w-[190px] border border-[#ccc] rounded px-2.5 text-[14px] bg-white text-[#555]', 'w-[190px]')}>{/* ภาพ z111 dep0600: ขอบตัวเลือก #adb5bd (ตัวช่วยร่วม) */}
@@ -222,13 +224,13 @@ export function WarehouseMovesZ({ code }: { code: string }) {
         </select>
       </div>
       {/* ขอบเขตเห็นเสมอ: ร้านที่ท่อตีความ · โอน/ปรับ/ยอดยกมามีแต่หัวใบ */}
-      <p className={`px-5 text-[11.5px] text-amber-800 ${เหมือนZORT ? 'leading-[16px] pb-0' : 'pb-2'}`}>{/* ภาพ ZORT z111 (28 ธ.ค.): ขอบการ์ด→หัวตาราง 80 · คำเตือนคงไว้ บีบระยะรอบ ๆ แทน */}⚠️ {d?.ร้าน ? <>คลังนี้ของร้าน <b>{d.ร้าน}</b> · </> : null}{d?.แหล่ง === 'zort' ? <>รายการจาก ZORT 30 วันล่าสุด · ใบโอนที่ระบบเรายังไม่มีสำเนา ⇒ ประเภท/จำนวน/เลขใบเป็น &ldquo;—&rdquo; (ไม่ใช่ 0) · วันที่ = วันของใบ</> : <>รวมใบยกเลิก (ดูสถานะ) · โอน/ปรับ/ยอดยกมา มีแต่หัวใบ ⇒ รหัส/ชื่อ/จำนวนเป็น &ldquo;—&rdquo; (ไม่ใช่ 0) · วันที่ = วันของใบ</>}</p>
-      {เหตุ ? <p className="px-5 py-5 text-[12.5px] text-amber-800">⚠️ ยังดึงส่วนนี้ไม่ได้ — {เหตุ} · <b>ไม่ใช่ว่าไม่มีข้อมูล</b></p>
-        : !d ? <p className="px-5 py-5 text-[12.5px] text-gray-400">กำลังโหลด…</p>
-        : d.rows.length === 0 ? <p className="px-5 py-5 text-[12.5px] text-gray-500">{หน้า > 0 ? 'หน้านี้เลยท้ายรายการแล้ว (ข้อมูลอาจเปลี่ยนระหว่างเปิดดู) — กดหน้าก่อน' : `ไม่มีรายการเคลื่อนไหว${ประเภท ? `ประเภท${ชนิด[ประเภท]}` : ''}ของคลังนี้`}</p>
+      <p className={`px-5 text-[11.5px] text-amber-800 ${เหมือนZORT ? 'bg-white leading-[16px] pb-0' : 'pb-2'}`}>{/* ภาพ ZORT z111 (28 ธ.ค.): ขอบการ์ด→หัวตาราง 80 · คำเตือนคงไว้ บีบระยะรอบ ๆ แทน */}⚠️ {d?.ร้าน ? <>คลังนี้ของร้าน <b>{d.ร้าน}</b> · </> : null}{d?.แหล่ง === 'zort' ? <>รายการจาก ZORT 30 วันล่าสุด · ใบโอนที่ระบบเรายังไม่มีสำเนา ⇒ ประเภท/จำนวน/เลขใบเป็น &ldquo;—&rdquo; (ไม่ใช่ 0) · วันที่ = วันของใบ</> : <>รวมใบยกเลิก (ดูสถานะ) · โอน/ปรับ/ยอดยกมา มีแต่หัวใบ ⇒ รหัส/ชื่อ/จำนวนเป็น &ldquo;—&rdquo; (ไม่ใช่ 0) · วันที่ = วันของใบ</>}</p>
+      {เหตุ ? <p className={`px-5 py-5 text-[12.5px] text-amber-800 ${เหมือนZORT ? 'bg-white' : ''}`}>⚠️ ยังดึงส่วนนี้ไม่ได้ — {เหตุ} · <b>ไม่ใช่ว่าไม่มีข้อมูล</b></p>
+        : !d ? <p className={`px-5 py-5 text-[12.5px] text-gray-400 ${เหมือนZORT ? 'bg-white' : ''}`}>กำลังโหลด…</p>
+        : d.rows.length === 0 ? <p className={`px-5 py-5 text-[12.5px] text-gray-500 ${เหมือนZORT ? 'bg-white' : ''}`}>{หน้า > 0 ? 'หน้านี้เลยท้ายรายการแล้ว (ข้อมูลอาจเปลี่ยนระหว่างเปิดดู) — กดหน้าก่อน' : `ไม่มีรายการเคลื่อนไหว${ประเภท ? `ประเภท${ชนิด[ประเภท]}` : ''}ของคลังนี้`}</p>
         : (
           <div className="overflow-x-auto">
-            <table className={`w-full min-w-[980px] table-fixed text-[14px] text-[#3e3e3e] ${เหมือนZORT ? 'leading-[20px]' : ''}`}>{/* ภาพ wd_z: ชื่อ 2 บรรทัดห่าง 20 (ของเรา 21) */}
+            <table className={`w-full min-w-[980px] table-fixed text-[14px] text-[#3e3e3e] ${เหมือนZORT ? 'bg-white leading-[20px]' : ''}`}>{/* ภาพ wd_z: ชื่อ 2 บรรทัดห่าง 20 (ของเรา 21) */}
               {/* ภาพ ZORT wd_z: ขอบซ้ายคอลัมน์ 0/139/256/373/633/722/964/1048 (การ์ดกว้าง 1165) · หัว 44 Kanit 15/500 */}
               <colgroup><col className="w-[139px]" /><col className="w-[117px]" /><col className="w-[117px]" /><col className="w-[260px]" /><col className="w-[89px]" /><col className="w-[242px]" /><col className="w-[84px]" /><col /></colgroup>
               <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-left [&>th]:font-['Kanit',sans-serif] [&>th]:!font-medium [&>th]:text-[15px]">{/* ภาพ ZORT 7 ธ.ค.: หัวตารางพื้นเทา */}
@@ -254,8 +256,8 @@ export function WarehouseMovesZ({ code }: { code: string }) {
             </table>
           </div>
         )}
-      {เปิดใบ?.msg && <p className="px-5 pt-3 text-[12px] text-amber-800">⚠️ เปิดใบ {เปิดใบ.ref} ไม่ได้ — {เปิดใบ.msg}</p>}
-      <div className={`flex items-center justify-between px-5 ${เหมือนZORT ? 'pt-[19px] pb-[25px]' : 'py-4'}`}>{/* ภาพ ZORT wd_z: ปุ่มเลขหน้า 25×27 ห่าง 8 · c15 ตัวปิด C′: ใต้ตาราง→เลขหน้า ZORT 27 (เรา 24) · ใต้ตาราง→ขอบการ์ด ZORT 71 (เรา 59) ⇒ บน +3 ล่าง +9 */}
+      {เปิดใบ?.msg && <p className={`px-5 pt-3 text-[12px] text-amber-800 ${เหมือนZORT ? 'bg-white' : ''}`}>⚠️ เปิดใบ {เปิดใบ.ref} ไม่ได้ — {เปิดใบ.msg}</p>}
+      <div className={`flex items-center justify-between px-5 ${เหมือนZORT ? 'bg-white pt-[19px] pb-[25px]' : 'py-4'}`}>{/* ภาพ ZORT wd_z: ปุ่มเลขหน้า 25×27 ห่าง 8 · c15 ตัวปิด C′: ใต้ตาราง→เลขหน้า ZORT 27 (เรา 24) · ใต้ตาราง→ขอบการ์ด ZORT 71 (เรา 59) ⇒ บน +3 ล่าง +9 */}
         {เหมือนZORT ? (
           <แถบเลขหน้าZORT ปุ่ม={ปุ่ม} หน้า={หน้า} onGo={setหน้า} />
         ) : (
