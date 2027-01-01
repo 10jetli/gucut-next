@@ -13,7 +13,7 @@ export default function ZortFooter({ กลางจอเต็ม = false, แ
       {/* data-zone: ตัวถ่ายภาพเทียบอ่านกรอบบรรทัดนี้ไปเป็นโซนยกเว้นรายหน้า (ชื่อบริษัท = ต่างโดยตั้งใจที่ท่านอนุมัติ · บรรทัดจัดกลางจึงเลื่อนทั้งบรรทัด) */}
       {/* 📏 โซนห่อเฉพาะตัวบรรทัด (ไม่ใช่กว้างเต็มแถว 1180) — แคบลงตามหลัก CEO 18:51 'ห่อเฉพาะที่ต่างจริง' · เผื่อ 4px ซ้ายขวาให้ครอบบรรทัดของ ZORT ที่สั้นกว่า */}
       <p><span data-zone="ชื่อบริษัทท้ายหน้า" className="inline-block px-1">
-        Copyright © 2026 บริษัท ศีตกาล เทรดดิ้ง จำกัด All rights reserved.{' '}
+        Copyright © <span suppressHydrationWarning>{new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Bangkok', year: 'numeric' }).format(new Date())}</span> บริษัท ศีตกาล เทรดดิ้ง จำกัด All rights reserved.{' '}
         <Link href="/core/soon/zort-log" className={L}>Log</Link>{'   '}
         <Link href="/core/soon/zort-sms-log" className={L}>SMS Log</Link>{' '}
         <Link href="/core/soon/zort-verifyslip-log" className={L}>VerifySlip Log</Link>{' '}
