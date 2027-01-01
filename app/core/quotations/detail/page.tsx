@@ -56,7 +56,7 @@ const baht = (v?: number) =>
    ⇒ ลายเดียวกับ กล่องลัง ของ sales/detail (c4 แถว100) · ขนาดตามภาพ: การ์ดสถานะ กล่อง 23×24 เส้น ~2 · การ์ดสินค้า 14×14 */
 const กล่องลังZ = (px: number, เส้น: number, color: string) => (
   <svg aria-hidden width={px} height={px} viewBox="4 4 16 16" fill="none" stroke={color} strokeWidth={เส้น} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4.5 9.5h15v10h-15zM6 4.5h12l1.5 5h-15zM12 4.5v5" />
+    <path d="M4.5 10.5h15v9h-15zM6 4.5h12l1.5 6h-15zM12 4.5v6" />{/* 1 ม.ค. t1 แถว98: ภาพ s2340 ฝากล่อง ZORT สูง 10 (y294-304) ตัว 13 · เดิมฝา 7 ⇒ ฝา 6 หน่วย */}
   </svg>
 )
 
@@ -213,12 +213,13 @@ function Inner() {
               {/* 📏 การ์ดสถานะต่ำกว่าแถวปุ่ม 30 แบบ ZORT (ของเรา 20) ⇒ padding บน 8 · ป้าย Boon 14 (h2 รับ Kanit จากหัวเรื่องร่วม) */}
               <div className="mb-[30px] pt-2 grid gap-[30px] md:grid-cols-2">
                 <div className="bg-white rounded-[6px] p-5 flex items-center justify-between">
-                  <span aria-hidden className="w-12 h-12 rounded-full grid place-items-center text-[22px] font-semibold" style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}>{เหมือนZORT ? กล่องลังZ(24, 1.4, 'currentColor') : <ลายในวง><ไอคอนZ k="📦" size={26} /></ลายในวง>}</span>{/* ภาพ ZORT: ไอคอนกล่องพัสดุ */}
+                  <span aria-hidden className={`w-12 h-12 rounded-full grid place-items-center text-[22px] font-semibold ${เหมือนZORT ? 'ml-[6px] mt-[2px]' : ''}`} /* 1 ม.ค. t1 แถว98: ภาพ s2340 วง ZORT x257-303 y282-329 ของเรา x250-297 y281-328 ⇒ ขวา 6 ลง 1 */ style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}>{เหมือนZORT ? กล่องลังZ(24, 1.4, 'currentColor') : <ลายในวง><ไอคอนZ k="📦" size={26} /></ลายในวง>}</span>{/* ภาพ ZORT: ไอคอนกล่องพัสดุ */}
                   <div className="text-right">
                     <h2 className="font-['Boon',sans-serif] text-[14px] leading-[18px] font-medium text-[#868e96] m-0">สถานะรายการ</h2>
                     <div className="mt-[6px]">
                       {d.status
-                        ? <span title={`ค่าที่ท่อส่งมา: ${d.status}`} className={`inline-block rounded-[24px] px-3 py-1 text-[16px] leading-[23px] ${PILL_ZORT_CLASS(toneOfStatus(zortWord(QUOTATION_DETAIL_STATUS, d.status).text))}`}>{zortWord(QUOTATION_DETAIL_STATUS, d.status).text}</span>
+                        ? <span title={`ค่าที่ท่อส่งมา: ${d.status}`} className={`inline-block rounded-[24px] text-[16px] leading-[23px] ${เหมือนZORT ? "font-['Kanit',sans-serif] px-[8px] pt-[5px] pb-[3px]" : 'px-3 py-1'} ${PILL_ZORT_CLASS(toneOfStatus(zortWord(QUOTATION_DETAIL_STATUS, d.status).text))}`}>{zortWord(QUOTATION_DETAIL_STATUS, d.status).text}</span>
+                        /* 1 ม.ค. t1 แถว98: ภาพ s2340 ป้าย ZORT ตัว Kanit (สระอิแบน เส้นหนา) กว้าง 80 x698-777 y301-332 ตัวหนังสือ x707-768 ⇒ Kanit ช่องใน ข้าง 8 บน 5 ล่าง 3 (ล่าง 4 แล้วหน้าสูงเกิน 1px) */
                         : <span className="text-gray-300">—</span>}
                     </div>
                   </div>
