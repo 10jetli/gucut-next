@@ -646,16 +646,16 @@ export default function CoreProductReportPage() {
                       const ตอนนี้: สถานะเรียง = เรียงจม ?? (!เหมือนZORT && ได้('lastsold') ? { sort: 'lastsold', dir: 'desc' } : null) /* โหมด ZORT: ยังไม่กด = ไม่มีลูกศร (ภาพ ZORT 7 ธ.ค. · ลำดับตั้งต้นยังเป็นวันที่ขายล่าสุด ใหม่→เก่า) */
                       const กด = (n: { sort: string; dir: 'asc' | 'desc' }) => { เรียงจมRef.current = n; setเรียงจม(n); loadDeadPage(0) }
                       const เหตุ = 'ท่อรุ่นที่ขึ้นอยู่ยังเรียงช่องนี้ไม่ได้ (เรียงได้แค่ตามวันที่ขายล่าสุด) · ขอฝั่งท่อแล้ว'
-                      const หัว = (label: string, field: string, cls: string, first: 'asc' | 'desc', กว้าง?: number) => (
-                        <th className={cls} style={เหมือนZORT && กว้าง ? { width: กว้าง } : undefined}><SortHead label={label} field={field} firstDir={first} current={ตอนนี้} supported={ได้(field)} onSort={กด} fallbackTitle={เหตุ} /></th>
+                      const หัว = (label: string, field: string, cls: string, first: 'asc' | 'desc') => (
+                        <th className={cls}><SortHead label={label} field={field} firstDir={first} current={ตอนนี้} supported={ได้(field)} onSort={กด} fallbackTitle={เหตุ} /></th>
                       )
                       return (
                         <>
-                          {/* 1 ม.ค. c2 (แถว 18 · ภาพ s2200/z18): หัวคอลัมน์ ZORT เริ่ม x238/412/544 · คงเหลือจบ x997 · มูลค่าจบ x1386 (เรา 238/355/829 · 1126) ⇒ กว้าง 174/132/319/150 */}
-                          {หัว('รหัสสินค้า', 'sku', TH_KANIT, 'asc', 174)}
-                          {หัว('สินค้า', 'name', TH_KANIT, 'asc', 132)}
-                          {หัว('วันที่ขายล่าสุด', 'lastsold', TH_KANIT, 'desc', 319)}
-                          {หัว('จำนวนคงเหลือ', 'qty', THR_KANIT, 'desc', 150)}
+                          {/* 1 ม.ค. c2 (แถว 18): ไม่ล็อกกว้างคอลัมน์ — ZORT กว้างตามเนื้อหา (ภาพ s2200 หัว x412/544 · ภาพ s0700 ตัวปิด v4 หัว x355/829 เท่าผังอัตโนมัติของเรา) */}
+                          {หัว('รหัสสินค้า', 'sku', TH_KANIT, 'asc')}
+                          {หัว('สินค้า', 'name', TH_KANIT, 'asc')}
+                          {หัว('วันที่ขายล่าสุด', 'lastsold', TH_KANIT, 'desc')}
+                          {หัว('จำนวนคงเหลือ', 'qty', THR_KANIT, 'desc')}
                           {หัว('มูลค่าสินค้าคงเหลือ (บาท)', 'value', THR_KANIT, 'desc')}
                         </>
                       )
