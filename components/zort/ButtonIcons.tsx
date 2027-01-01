@@ -32,3 +32,8 @@ export function IconShare() {
 export function IconPlusCircle() {
   return <svg {...เส้น} strokeLinecap="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 8v8M8 12h8" /></svg>
 }
+
+/** ตั้งค่าคอลัมน์ (ปุ่มท้ายหัวตาราง) = แถบคอลัมน์ + เฟือง · วาดเอง 18×10 — 1 ม.ค. c18 แถว 39 */
+export function IconColumnsGear() {
+  return <svg aria-hidden width={18} height={10} viewBox="0 0 18 10" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"><path d="M1.5 1v8M4.5 1.5h1.5M4.5 5h1.5M4.5 8.5h1.5" /><circle cx="13" cy="5" r="2.1" /><path d="M16.10 5.00L17.40 5.00 M14.55 7.68L15.20 8.81 M11.45 7.68L10.80 8.81 M9.90 5.00L8.60 5.00 M11.45 2.32L10.80 1.19 M14.55 2.32L15.20 1.19" strokeWidth={1.5} /></svg>
+}

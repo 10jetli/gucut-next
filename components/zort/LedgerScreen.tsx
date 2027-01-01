@@ -23,6 +23,7 @@
 //
 // ⚠️ ปุ่ม "สร้าง…" กับ "นำเข้าไฟล์" พาไปหน้าที่บอกตรง ๆ ว่ายังทำอะไรไม่ได้
 //    ห้ามทำปุ่มที่กดแล้วไม่เกิดอะไร — คนใช้จะกดซ้ำแล้วนึกว่าระบบพัง
+import { IconColumnsGear } from './ButtonIcons'
 import { HEAD_BTN, HEAD_BTN_GHOST } from '@/components/zort/headBtn'
 import EmptyExportButton from '@/components/zort/EmptyExportButton'
 import ExportButton from '@/components/zort/ExportButton'
@@ -152,7 +153,7 @@ const ROW_MAPS: Record<string, (r: Record<string, unknown>) => ช่อง[]> =
 
 export default function LedgerScreen({
   title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, หัวรองจำนวนZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, ช่องติ๊กหลังเลข, ช่องว่างหลังเลข, ติ๊กก่อนช่องว่าง, ท้ายหน้าเว้นเพิ่ม, ป๊อปอัปสร้าง, ป๊อปอัปนำเข้า, purpose, meanwhile,
-  emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT, ปุ่มคอลัมน์,
+  emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT, ปุ่มคอลัมน์, แถบจำนวน16ZORT,
   ลิงก์กลับZORT, ไม่มีเลขลำดับZORT, ไม่มีแถบเลขหน้าZORT, หัวตารางเว้นเพิ่ม, ส่งออกเว้นบนZORT,
 }: {
   /** โหมด ZORT: ระยะเหนือปุ่ม Export to Excel (px) แทน 20 — จอที่ ZORT ห่างไม่เท่าจออื่น (วัดจากภาพ) · ไม่ส่ง = 20 เหมือนเดิม */
@@ -244,6 +245,8 @@ export default function LedgerScreen({
   คอลัมน์ท้ายว่าง?: number
   /** โหมด ZORT: ปุ่มตั้งค่าคอลัมน์ในหัวคอลัมน์ท้าย (ZORT มี · ของเรายังเลือกคอลัมน์ไม่ได้ ⇒ ปุ่มล็อกบอกเหตุ ไม่ใช่ปุ่มหลอก) */
   ปุ่มคอลัมน์?: boolean
+  /** โหมด ZORT: แถบ จำนวน N รายการ ท้ายตาราง 16px #868e96 เลข 10px ชิด (วัดภาพ z39 s0950 · แบบเดียวกับ c22 แถว 54) */
+  แถบจำนวน16ZORT?: boolean
   /** โหมด ZORT: ต่อท้ายหัวจอ ', มูลค่าทั้งหมด X บาท' จากยอดรวมของท่อช่องนี้ (ไม่ส่ง = ไม่เขียน) */
   มูลค่าหัวจอKey?: string
   /** โหมด ZORT: ลิงก์ต่อท้ายบรรทัดสรุปแบบ ZORT เช่น ' | แพ็คสินค้า' */
@@ -318,6 +321,8 @@ export default function LedgerScreen({
        ③ 502 unknown        ⇒ **"ยังไม่รู้" ห้ามเขียนว่า "ไม่มีรายการ"**
           ของจริงตอนนี้: moneytransfers ตอบ 502 เพราะ ZORT ตอบ resCode 500
           **ไม่ใช่ว่าเส้นไม่มี** ⇒ ห้ามติดป้าย impossible ให้คีย์นั้น */
+  /** แถบจำนวน16ZORT: ห่อเลขในข้อความจำนวนด้วย span 10px ชิด -2px (ตัวปิดแทนเลขในโหนดนี้เป็น ••••• ⇒ จุดชิดแบบ ZORT) */
+  const ห่อเลข = (t: string): ReactNode => แถบจำนวน16ZORT ? t.split(/(\d[\d,.]*)/).map((x, i) => i % 2 ? <span key={i} style={{ fontSize: 10, letterSpacing: -2 }}>{x}</span> : x) : t
   const [rows, setRows] = useState<Record<string, unknown>[] | null>(null)
   const [zCount, setZCount] = useState<number | null>(null)
   const [zErr, setZErr] = useState('')
@@ -845,9 +850,10 @@ export default function LedgerScreen({
               {เหมือนZORT && !!ช่องว่างหลังเลข && !!ติ๊กก่อนช่องว่าง && <th aria-hidden style={{ width: ช่องว่างหลังเลข }} />}
               {cols.map((c) => <th key={c.label} className={`${c.right ? THR : TH} ${เหมือนZORT && c.เรียงได้ ? '!text-[#337ab7]' : ''} ${เหมือนZORT && c.กลาง ? '!text-center' : ''}`} style={c.กว้าง ? { width: c.กว้าง } : undefined}>{c.label}</th>)}
               {เหมือนZORT && !!คอลัมน์ท้ายว่าง && (ปุ่มคอลัมน์
-                ? <th style={{ width: คอลัมน์ท้ายว่าง }} className="text-left align-middle !py-3 !pl-2">{/* ZORT: ปุ่ม 28×25 ที่ x+8 · หัวตารางสูง 49 (DOM /Contact/Agentlist 1 ธ.ค.) */}
-                    <span role="button" aria-disabled="true" title="ตั้งค่าคอลัมน์ — ระบบเรายังเลือกคอลัมน์ไม่ได้" className="inline-grid place-items-center w-[28px] h-[25px] rounded-[3px] border border-[#adb5bd] bg-white cursor-not-allowed align-middle">
-                      <svg aria-hidden width="12" height="10" viewBox="0 0 12 10" fill="none" stroke="#3e3e3e" strokeWidth="1.4" strokeLinecap="round"><path d="M1 2h6M1 5h4M1 8h6" /><circle cx="9.5" cy="5" r="1.6" /></svg>
+                ? <th style={{ width: คอลัมน์ท้ายว่าง, paddingLeft: 4 }} className="text-left align-middle !py-3">{/* ZORT: ปุ่ม 28×25 ที่ x+8 · หัวตารางสูง 49 (DOM /Contact/Agentlist 1 ธ.ค.) */}
+                    {/* 1 ม.ค. c18 แถว 39 วัด3 (s0950/z39): ปุ่มอยู่ซ้ายกว่าเรา 4px สูงกว่า 1px มุมมนกว่า · ไอคอนจากชุดทีม ButtonIcons (วาดเอง ไม่ลอก ZORT) */}
+                    <span role="button" aria-disabled="true" title="ตั้งค่าคอลัมน์ — ระบบเรายังเลือกคอลัมน์ไม่ได้" style={{ top: -1 }} className="relative inline-grid place-items-center w-[28px] h-[25px] rounded-[4px] border border-[#adb5bd] bg-white text-[#3e3e3e] cursor-not-allowed align-middle">
+                      <IconColumnsGear />
                     </span>
                   </th>
                 : <th aria-hidden style={{ width: คอลัมน์ท้ายว่าง }} />)}
@@ -969,7 +975,7 @@ export default function LedgerScreen({
       {/* กรอบแคบ (เซลเพจ): ZORT ไม่มีแถบนี้ — ข้อความ ไม่เปิดเส้น อยู่ในแถวตารางว่างครบแล้ว ⇒ ไม่วาดซ้ำ */}
       {/* 📏 ZORT: แถบเลขหน้าห่างตาราง 20 (วัด DOM /Fin/Transferlist · /Product/Variantlist 30 พ.ย.) */}
       {!กรอบแคบ && !(เหมือนZORT && ไม่มีแถบเลขหน้าZORT) && <div className={`flex flex-wrap items-center justify-end gap-3 ${เหมือนZORT ? 'order-first mt-[20px]' : 'mt-3'}`}>
-        <span className={เหมือนZORT ? 'text-[14.5px] text-[#6c757d] mt-1' : 'text-[12.5px] text-gray-400'}>
+        <span className={เหมือนZORT ? (แถบจำนวน16ZORT ? 'text-[16px] text-[#868e96] mt-1' : 'text-[14.5px] text-[#6c757d] mt-1') : 'text-[12.5px] text-gray-400'} style={เหมือนZORT && แถบจำนวน16ZORT ? { position: 'relative', top: -3 } : undefined}>{/* แถบจำนวน16ZORT: 1 ม.ค. c18 แถว 39 ตามวิธี c22 แถว 54 — ข้อความ 16px น้ำหนักปกติ #868e96 · เลขห่อ span 10px ชิด -2px · ขึ้น 3px (ภาพ z39 ข้อความเริ่ม y517) */}
                   {/* หลักฐาน+วันที่ยิงตรวจของคีย์นี้อยู่ในกล่อง "หลักฐาน:" ข้างบน (ทะเบียน 14 ก.ย. 2569) */}
           {/* 🔴 ต่อท่อแล้วต้องบอกจำนวนจริง — ปล่อยเป็น "ยังไม่ได้ดึงข้อมูล" ทั้งที่ดึงมาแล้ว
               คือข้อความที่ขัดกับตารางข้างบนในจอเดียวกัน (14 ก.ย. 2569) */}
@@ -985,16 +991,16 @@ export default function LedgerScreen({
           ))}
           {zortAnswered
             ? (zCount !== null && zCount > rows!.length
-              ? `จำนวน ${zCount} รายการ (แสดง ${rows!.length})`
-              : `จำนวน ${zCount ?? rows!.length} รายการ`)
+              ? ห่อเลข(`จำนวน ${zCount} รายการ (แสดง ${rows!.length})`)
+              : ห่อเลข(`จำนวน ${zCount ?? rows!.length} รายการ`))
             : zUnknown ? (เหมือนZORT && sumสั้นZORT && sumSeenAt
-              ? <span title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thaiDate(sumSeenAt)} — ถาม ZORT สดรอบนี้ไม่สำเร็จ`}>{`จำนวน ${sumสั้นZORT.split(',')[0]}`}</span>
+              ? <span title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thaiDate(sumSeenAt)} — ถาม ZORT สดรอบนี้ไม่สำเร็จ`}>{ห่อเลข(`จำนวน ${sumสั้นZORT.split(',')[0]}`)}</span>
               : 'ยังไม่รู้จำนวน (ถาม ZORT ไม่สำเร็จ)')
               /* 🗓️ เหมือนกับข้างบน: หลักฐาน + วันที่ยิงตรวจมาจากทะเบียน `lib/zort-menu.ts` รายคีย์
                  (ตรวจทะเบียนเมื่อ 16 ก.ย. 2569 — คีย์ที่ติดธงนี้ยิงตรวจไว้ 14–15 ก.ย. 2569) */
               : cantRead ? (เหมือนZORT && sumสั้นZORT
                 /* โหมดเหมือน ZORT: ท้ายตารางเขียนแบบ ZORT · ยอดพร้อมวันที่อยู่บนหัวจอและใน title */
-                ? <span title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thaiDate(sumSeenAt ?? CHECKED_AT)} — ไม่ใช่การนับสด`}>{`จำนวน ${sumสั้นZORT}`}</span>
+                ? <span title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thaiDate(sumSeenAt ?? CHECKED_AT)} — ไม่ใช่การนับสด`}>{ห่อเลข(`จำนวน ${sumสั้นZORT}`)}</span>
                 : 'ไม่มีข้อมูลให้ดึง (ZORT ไม่เปิดเส้น — ดูวันที่ยิงตรวจในกล่องหลักฐาน)') : 'ยังไม่ได้ดึงข้อมูล'} | {คำต่อหน้า ?? 'จำนวนต่อหน้า'}
         </span>
         {/* 🔴 **เหตุผลใน title เคยเป็นเท็จกับจอที่ต่อท่อแล้ว** (เจอ 4 ต.ค. 2569 ตอนเทียบ ZORT ทุกหน้า)

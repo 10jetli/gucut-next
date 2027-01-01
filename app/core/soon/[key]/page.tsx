@@ -45,6 +45,7 @@ export default function SoonPage({ params, searchParams }: { params: { key: stri
         ช่องว่างหลังเลข={params.key === 'dealer' ? 108 : undefined}
         ติ๊กก่อนช่องว่าง={params.key === 'dealer'}
         ปุ่มคอลัมน์={params.key === 'dealer'}
+        แถบจำนวน16ZORT={params.key === 'dealer'}
         ท้ายหน้าเว้นเพิ่ม={params.key === 'customer-group' || params.key === 'order-page' ? 14 : undefined}
         มีปุ่มส่งออกZORT={params.key === 'dealer'}
         /* ZORT /Contact/Agentlist: ปุ่มนำเข้า + ลิงก์ 'คอมมิชชั่น' ต่อท้ายบรรทัดสรุป (หน้าคอมมิชชั่นของเรามีแล้ว) */
