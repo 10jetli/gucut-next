@@ -154,10 +154,12 @@ const ROW_MAPS: Record<string, (r: Record<string, unknown>) => ช่อง[]> =
 export default function LedgerScreen({
   title, cols, createLabel, soonKey, withImport, withTabs, tabs, dateLine, noCreate, sumLabel, sumSeenAt, sumสั้นZORT, หัวรองจำนวนZORT, ว่างแถวเตี้ย, zortไม่มีช่องค้นหา, กรอบแคบZORT, ไม่มีค้นหาขั้นสูง, คำต่อหน้า, กว้างเลขลำดับ, มีปุ่มส่งออกZORT, คอลัมน์ท้ายว่าง, มูลค่าหัวจอKey, ลิงก์หัวจอ, คำในช่องค้นZORT, ช่องติ๊กหลังเลข, ช่องว่างหลังเลข, ติ๊กก่อนช่องว่าง, ท้ายหน้าเว้นเพิ่ม, ป๊อปอัปสร้าง, ป๊อปอัปนำเข้า, purpose, meanwhile,
   emptyProof, zortList, createHref, totals, hadHandCheck, missingAdv, ผังแผงZORT, zortCols, ว่างZORT, ปุ่มคอลัมน์, แถบจำนวน16ZORT,
-  ลิงก์กลับZORT, ไม่มีเลขลำดับZORT, ไม่มีแถบเลขหน้าZORT, หัวตารางเว้นเพิ่ม, ส่งออกเว้นบนZORT,
+  ลิงก์กลับZORT, ไม่มีเลขลำดับZORT, ไม่มีแถบเลขหน้าZORT, หัวตารางเว้นเพิ่ม, ส่งออกเว้นบนZORT, ลูกศรเส้นZORT,
 }: {
   /** โหมด ZORT: ระยะเหนือปุ่ม Export to Excel (px) แทน 20 — จอที่ ZORT ห่างไม่เท่าจออื่น (วัดจากภาพ) · ไม่ส่ง = 20 เหมือนเดิม */
   ส่งออกเว้นบนZORT?: number
+  /** ปุ่ม Export เมนูบนจอว่าง ใช้ลูกศรเส้น ⌄ แบบ ZORT (ไม่ส่ง = ▾ เหมือนเดิม) · c22 แถว 28 */
+  ลูกศรเส้นZORT?: boolean
   /** โหมด ZORT: เว้นเพิ่มเหนือตาราง (px) — จอที่ ZORT ตารางเริ่มต่ำกว่าของเรา (วัดจากภาพ) · ไม่ส่ง = ไม่เปลี่ยน */
   หัวตารางเว้นเพิ่ม?: number
   /** ลิงก์ '‹ หน้าก่อน' เหนือหัวจอ (ZORT_BACK_LINK) — อยู่ในกรอบเดียวกับหัวจอ */
@@ -961,7 +963,7 @@ export default function LedgerScreen({
       {/* ⚖️ ตัดสินจากยอดทั้งชุดที่ ZORT บอก (zCount) ไม่ใช่แถวที่ดึงมา — เลขเพื่อแสดงผลห้ามใช้ตัดสิน */}
       {เหมือนZORT && zortAnswered && (zCount ?? rows!.length) === 0 && zortList && ROW_MAPS[zortList] && (
         <div className={`${เหมือนZORT ? 'mt-[20px]' : 'mt-3'} flex items-center gap-2`} style={เหมือนZORT && ส่งออกเว้นบนZORT != null ? { marginTop: ส่งออกเว้นบนZORT } : undefined}>
-          <EmptyExportButton title={title} header={cols.map((c) => c.label)} ที่มา="ถาม ZORT สดแล้วตอบว่าไม่มีรายการ" เมนู={zortList === 'incomes' || zortList === 'expenses' || zortList === 'returnpurchaseorders'} />
+          <EmptyExportButton title={title} header={cols.map((c) => c.label)} ที่มา="ถาม ZORT สดแล้วตอบว่าไม่มีรายการ" เมนู={zortList === 'incomes' || zortList === 'expenses' || zortList === 'returnpurchaseorders'} ลูกศรเส้น={ลูกศรเส้นZORT} />
         </div>
       )}
 
