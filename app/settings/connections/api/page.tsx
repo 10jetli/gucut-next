@@ -10,6 +10,7 @@
 //    · ไม่มีการคัดลอก (ไอคอนคัดลอกเป็นรูปเฉย ๆ) · ปุ่มทุกปุ่ม disabled + จาง + tooltip · หน้านี้ไม่ยิงคำขอใด ๆ
 import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
+import ไอคอนZ from '@/components/zort/ZortIcon'
 
 const เหตุคีย์ = 'คีย์และโทเคนของร้านไม่แสดงบนจอนี้โดยตั้งใจ — ดู/จัดการที่ ZORT เท่านั้น'
 const เหตุปุ่ม = 'จอนี้ดูอย่างเดียว — ปุ่มนี้ปิดไว้ ไม่ส่งอะไรเข้า ZORT'
@@ -36,11 +37,12 @@ function ไอคอนคัดลอก({ className = '', ชิด }: { clas
   )
 }
 
-/** ไอคอนวงกลมฟ้าอ่อน 27px หน้าหัวแถว (x259-285) · 1 ม.ค. c11 แถว 79 วัด3: ไอคอนตาม ZORT = ลูกศรหมุน (Request Limit) · โกดัง (คลังสินค้า/สาขา และ ช่องทางการขาย ใช้รูปเดียวกัน) */
-function วงกลม({ children, กว้าง = 14, สูง = 14 }: { children: ReactNode; กว้าง?: number; สูง?: number }) {
+/** ไอคอนวงกลมฟ้าอ่อน 27px หน้าหัวแถว (x259-285) · 1 ม.ค. c11 แถว 79 (ส้ม a2eff12a): ลายในวงใช้ชุดวาดเองที่ทีมมีอยู่ ความหมายใกล้ ZORT ไม่ลอกลาย
+ *  Request Limit = ลูกศรหมุน (ชุดเดียวกับ ⟳ การ์ด CategoryMovesZ/WarehouseDetailZ) · คลังสินค้า/สาขา + ช่องทางการขาย = ▦คลัง ของ ZortIcon */
+function วงกลม({ children }: { children: ReactNode }) {
   return (
     <span aria-hidden className="w-[27px] h-[27px] shrink-0 rounded-full bg-[#d0daff] text-[#5b7aef] flex items-center justify-center">
-      <svg width={กว้าง} height={สูง} viewBox={`0 0 ${กว้าง} ${สูง}`} fill="none" stroke="currentColor" strokeWidth="1.2">{children}</svg>
+      {children}
     </span>
   )
 }
@@ -54,8 +56,9 @@ function ปุ่มเทา({ กว้าง, children }: { กว้าง:
   )
 }
 
+/* 1 ม.ค. c11 แถว 79 (ส้ม a2eff12a · กติกาคุณ1 ห้ามลอกลาย ZORT): เฟืองชุดวาดเองที่ทีมใช้อยู่แล้ว (หัวตอน "ตั้งค่าอื่นๆ" /core/settings-profile) */
 const ไอคอนเฟือง = (
-  <svg aria-hidden width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round">{/* 1 ม.ค. c11 แถว 79 วัด3: เฟือง 6 ฟันมน แบบปุ่มตั้งค่า ZORT (เดิมวาดเป็นดาว) */}<path d="M7.00 0.40 7.56 0.55 8.07 0.94 8.48 1.49 8.80 2.07 9.08 2.54 9.40 2.84 9.82 2.97 10.37 2.98 11.03 2.97 11.71 3.05 12.31 3.28 12.72 3.70 12.87 4.26 12.78 4.90 12.51 5.52 12.17 6.09 11.90 6.57 11.80 7.00 11.90 7.43 12.17 7.91 12.51 8.48 12.78 9.10 12.87 9.74 12.72 10.30 12.31 10.72 11.71 10.95 11.03 11.03 10.37 11.02 9.82 11.03 9.40 11.16 9.08 11.46 8.80 11.93 8.48 12.51 8.07 13.06 7.56 13.45 7.00 13.60 6.44 13.45 5.93 13.06 5.52 12.51 5.20 11.93 4.92 11.46 4.60 11.16 4.18 11.03 3.63 11.02 2.97 11.03 2.29 10.95 1.69 10.72 1.28 10.30 1.13 9.74 1.22 9.10 1.49 8.48 1.83 7.91 2.10 7.43 2.20 7.00 2.10 6.57 1.83 6.09 1.49 5.52 1.22 4.90 1.13 4.26 1.28 3.70 1.69 3.28 2.29 3.05 2.97 2.97 3.63 2.98 4.18 2.97 4.60 2.84 4.92 2.54 5.20 2.07 5.52 1.49 5.93 0.94 6.44 0.55Z" /><circle cx="7" cy="7" r="2" /></svg>
+  <svg aria-hidden width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"><path d="M6.4 1h2.2l.4 1.8 1.2.6 1.6-1 1.5 1.5-1 1.6.6 1.2 1.8.4v2.2l-1.8.4-.6 1.2 1 1.6-1.5 1.5-1.6-1-1.2.6-.4 1.8H6.4L6 12.6l-1.2-.6-1.6 1-1.5-1.5 1-1.6-.6-1.2L.3 8.3V6.1l1.8-.4.6-1.2-1-1.6 1.5-1.5 1.6 1L6 1.8z" /><circle cx="7.5" cy="7.2" r="2.2" /></svg>
 )
 
 /** ป้ายคีย์ + จุด + ไอคอนคัดลอก — แถวละ 78px (ป้าย y326 · จุด y361 · ป้ายถัดไป y404) */
@@ -119,13 +122,13 @@ export default function ApiReference() {
             </div>
             {/* Request Limit y576 · คลังสินค้า y652 · ช่องทางการขาย y723 */}
             <div className="mt-[22px] flex items-center h-[27px]" title={เหตุจด}>
-              <วงกลม><g transform="scale(0.5833)" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M4 11a8.1 8.1 0 0 1 15.5 -2m.5 -4v4h-4" /><path d="M20 13a8.1 8.1 0 0 1 -15.5 2m-.5 4v-4h4" /></g></วงกลม>
+              <วงกลม><svg width="15" height="13" viewBox="0 0 17 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><path d="M14.5 5.5A6 6 0 0 0 3.3 4M2.5 8.5A6 6 0 0 0 13.7 10" /><path d="M14.8 1.8v3.9h-3.9M2.2 12.2V8.3h3.9" /></svg></วงกลม>
               <span className="ml-[17px] font-[Kanit,sans-serif] text-[20px] leading-[27px] font-medium text-[#3e3e3e]">Request Limit ต่อวัน : ดูที่ ZORT</span>
             </div>
             {([['คลังสินค้า/สาขา', 49], ['ช่องทางการขาย', 32]] as const).map(([ป้าย, mt]) => (
               <div key={ป้าย} className="flex items-start justify-between h-[39px]" style={{ marginTop: mt }}>
                 <div className="flex items-center h-[27px]" title={เหตุจด}>
-                  <วงกลม กว้าง={18} สูง={15}><path d="M1 14.4V4.2L9 0.8l8 3.4v10.2" /><path d="M4.5 14.4V8h5v6.4M4.5 11.2h10v3.2M4.5 14.4h10" /></วงกลม>
+                  <วงกลม><ไอคอนZ k="▦คลัง" size={17} /></วงกลม>
                   <span className="ml-[12px] font-[Kanit,sans-serif] text-[20px] leading-[27px] font-medium text-[#3e3e3e]">{ป้าย} : ทั้งหมด</span>
                 </div>
                 <ปุ่มเทา กว้าง={83}>{ไอคอนเฟือง}ตั้งค่า</ปุ่มเทา>
