@@ -792,7 +792,8 @@ export default function ProductDetailPage() {
                   {เหมือนZORT && (
                     <div className="flex items-center gap-[12px] mt-[10px]">{/* ZORT: ลูกศร ‹ › ใต้กราฟ ซ้าย = ย้อนเดือน · มีแค่ 12 เดือนที่เรามี */}
                       <button type="button" aria-label="เดือนก่อนหน้า" disabled={chartถอย >= chart.length - 4} onClick={() => setChartถอย((v) => v + 1)}
-                        className="w-[36px] h-[32px] grid place-items-center rounded-[4px] text-[#3e3e3e] hover:bg-[#f1f3f9] disabled:opacity-30"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg></button>
+                        style={{ color: "#9b919c", top: 4, left: -2 }} /* 1 ม.ค. c18 แถว 93 วัด3: ZORT ‹ สีจางกว่า (เข้มสุด 168,159,169) ต่ำกว่า 4px ซ้าย 2px · relative ไม่ดันแถว */
+                        className="relative w-[36px] h-[32px] grid place-items-center rounded-[4px] hover:bg-[#f1f3f9] disabled:opacity-30"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg></button>
                       {/* 31 ธ.ค. c12 แถว 93: ZORT เดือนล่าสุดมีแค่ ‹ ⇒ › ขึ้นเฉพาะเมื่อถอยไปแล้ว */}
                       {chartถอย > 0 && <button type="button" aria-label="เดือนถัดไป" disabled={chartถอย <= 0} onClick={() => setChartถอย((v) => v - 1)}
                         className="w-[24px] h-[32px] grid place-items-center rounded-[4px] text-[#3e3e3e] hover:bg-[#f1f3f9] disabled:opacity-30"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg></button>}
