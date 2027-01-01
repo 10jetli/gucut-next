@@ -74,7 +74,8 @@ export default function HomeInitialZ() {
   const แสดง = (v: เลข, f: (n: number) => string) => (v === undefined ? '…' : v === null ? '—' : f(v))
 
   return (
-    <div className="relative p-4 md:p-6 md:pr-[39px] md:pb-[58px]">
+    <div className="relative p-4 md:p-6 md:pr-[24px] md:pb-[58px]">
+      {/* pr 24 (เดิม 39): ภาพ ZORT s0950/z15 การ์ด 3 คอลัมน์ x230-1409 (กว้าง ~374 ห่าง 30) · เดิมเราจบ x1394 = แคบใบละ 5px */}
       {/* pb 58 (เดิม 41): ไม่มีบทความแล้ว หน้าสั้นลง ⇒ ท้ายหน้า Copyright ต้องอยู่ y692 ตามภาพ s0745/z15 (ทางลัดจบ y598) */}
       {/* 🚨 คำเตือนดันสต็อก (ของเราเกิน ZORT) — คงให้เห็นก่อนทุกอย่าง วางลอยมุมขวาบน ไม่ดันผัง */}
       <div className="md:absolute md:right-[39px] md:top-[4px]"><StockPushAlert ในหัวจอ /></div>
