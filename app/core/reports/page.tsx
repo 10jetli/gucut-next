@@ -495,7 +495,8 @@ export default function CoreProductReportPage() {
             <Card>
               {/* 📐 โหมด ZORT: ตัวเลือก รายคลัง/รายหมวดหมู่ อยู่มุมขวาของหัวการ์ด (DOM ZORT top 160 ระดับเดียวกับหัว)
                    เดิมอยู่ในกล่องพับใต้วงกลม ⇒ พอวาดวงกลม ตัวเลือกถูกพับหายไปด้วย */}
-              {เหมือนZORT ? <div className="mb-2 flex items-start justify-between gap-3"><ZortCardTitle รูป="▦" วงคลาส={วงบนZ} ห่างคลาส="gap-[10px] min-h-[34px]">มูลค่าสินค้าคงเหลือรายคลัง</ZortCardTitle><div className="mt-[5px]">{ตัวเลือกมูลค่า}</div></div>
+              {/* 📏 1 ม.ค. c2 แถว 18 (วัด3 ดูตา s0745): ลายในวงการ์ดนี้ใช้ "แนวโน้ม" ชุดวาดเองของเรา (ZORT เป็นกราฟเส้น · เดิม ▦ กล่องซ้อน ไม่ใช่ความหมายเดียวกัน) */}
+              {เหมือนZORT ? <div className="mb-2 flex items-start justify-between gap-3"><ZortCardTitle รูป="↗" วงคลาส={วงบนZ} ห่างคลาส="gap-[10px] min-h-[34px]">มูลค่าสินค้าคงเหลือรายคลัง</ZortCardTitle><div className="mt-[5px]">{ตัวเลือกมูลค่า}</div></div>
                 : <p className="text-[15px] font-semibold text-gray-900 mb-2">มูลค่าสินค้าคงเหลือรายคลัง</p>}
               {/* 📐 โหมดเหมือน ZORT: วงกลมสัดส่วนรายคลังแบบ ZORT — **วาดเฉพาะเมื่อรู้มูลค่าครบทุกคลัง**
                    (มีคลังที่ ZORT ไม่ตอบ = null ⇒ สัดส่วนผิด ⇒ ไม่วาด ใช้ตารางตามเดิม — กฎ "ห้ามวาดจากข้อมูลที่ไม่มี") · ตารางพับไว้ใต้วงกลม */}
@@ -870,9 +871,9 @@ export default function CoreProductReportPage() {
               <TableWrap>
                 {/* ZORT: สี #3e3e3e ตัวปกติ 14px สูง 44 · 31 ธ.ค. c5 s2200/z18: คอลัมน์กว้างตามหัว (ไม่ใช่ 4 ช่องเท่ากัน: ล็อต/สินค้า/วันหมดอายุ เริ่ม x238/417/624 ⇒ สองช่องแรก 15.4%/17.8% ที่เหลือตามหัว) ⇒ เอา table-fixed + w-1/4 ออก */}
                 <table className="w-full min-w-[560px] text-[14px] text-[#3e3e3e]">
-                  <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#3e3e3e]">
-                    <th className="w-[15.4%] text-left pl-2 font-normal">ล็อต</th><th className="w-[17.8%] text-left px-2 font-normal">สินค้า</th>
-                    <th className="text-left px-2 font-normal">วันหมดอายุ</th><th className="text-right pr-5 font-normal">จำนวนคงเหลือ</th>
+                  <thead className="bg-[#e8ecef]"><tr className="h-[44px] text-[#3e3e3e]">{/* 1 ม.ค. c2 แถว 18 (วัด3 s0745): หัวตารางล็อต ZORT เป็น Kanit 14 — กว้างคำเท่าหัวตารางสินค้าใกล้หมด (จำนวนคงเหลือ 82 vs 83 px · เดิมของเรา 71) */}
+                    <th className="w-[15.4%] text-left pl-2 font-normal font-['Kanit','Boon',sans-serif]">ล็อต</th><th className="w-[17.8%] text-left px-2 font-normal font-['Kanit','Boon',sans-serif]">สินค้า</th>
+                    <th className="text-left px-2 font-normal font-['Kanit','Boon',sans-serif]">วันหมดอายุ</th><th className="text-right pr-5 font-normal font-['Kanit','Boon',sans-serif]">จำนวนคงเหลือ</th>
                   </tr></thead>
                   <tbody><tr><td colSpan={4} className="h-[80px] text-center text-[14px] text-[#3e3e3e]"
                     title="ตารางนี้ว่างเพราะระบบเรายังไม่เก็บข้อมูลล็อต/วันหมดอายุ ไม่ได้แปลว่าตรวจแล้วไม่มี (ฝั่ง ZORT ขึ้น ไม่มีข้อมูล เช่นกัน · ภาพ 7 ธ.ค.)">ไม่มีข้อมูล</td></tr></tbody>
