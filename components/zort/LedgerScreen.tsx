@@ -246,7 +246,7 @@ export default function LedgerScreen({
   /** โหมด ZORT: ปุ่มตั้งค่าคอลัมน์ในหัวคอลัมน์ท้าย (ZORT มี · ของเรายังเลือกคอลัมน์ไม่ได้ ⇒ ปุ่มล็อกบอกเหตุ ไม่ใช่ปุ่มหลอก) */
   ปุ่มคอลัมน์?: boolean
   /** โหมด ZORT: แถบ จำนวน N รายการ ท้ายตาราง 16px #868e96 เลข 10px ชิด (วัดภาพ z39 s0950 · แบบเดียวกับ c22 แถว 54) */
-  แถบจำนวน16ZORT?: boolean
+  แถบจำนวน16ZORT?: boolean | { /** ขนาดตัวอักษร px (ค่าเริ่ม 16) */ ขนาด?: number; /** ยกขึ้น px (ค่าเริ่ม 3) */ ยก?: number; /** ช่องเลือกจำนวนต่อหน้ากว้าง px (ไม่ส่ง = เดิม) */ กว้างช่องเลือก?: number; /** ช่องเลือกเลื่อนลง px (ไม่ส่ง = เดิม) */ ช่องเลือกลง?: number } /* 1 ม.ค. 2570 t1 แถว 28: ต่อแบบเลือกได้ (ส้มตัดสินใช้ prop นี้ตัวเดียว) · ส่ง true = ผลเดิมของแถว 39 ทุกค่า */
   /** โหมด ZORT: ต่อท้ายหัวจอ ', มูลค่าทั้งหมด X บาท' จากยอดรวมของท่อช่องนี้ (ไม่ส่ง = ไม่เขียน) */
   มูลค่าหัวจอKey?: string
   /** โหมด ZORT: ลิงก์ต่อท้ายบรรทัดสรุปแบบ ZORT เช่น ' | แพ็คสินค้า' */
@@ -322,6 +322,7 @@ export default function LedgerScreen({
           ของจริงตอนนี้: moneytransfers ตอบ 502 เพราะ ZORT ตอบ resCode 500
           **ไม่ใช่ว่าเส้นไม่มี** ⇒ ห้ามติดป้าย impossible ให้คีย์นั้น */
   /** แถบจำนวน16ZORT: ห่อเลขในข้อความจำนวนด้วย span 10px ชิด -2px (ตัวปิดแทนเลขในโหนดนี้เป็น ••••• ⇒ จุดชิดแบบ ZORT) */
+  const แถบ16 = typeof แถบจำนวน16ZORT === 'object' ? แถบจำนวน16ZORT : {}
   const ห่อเลข = (t: string): ReactNode => แถบจำนวน16ZORT ? t.split(/(\d[\d,.]*)/).map((x, i) => i % 2 ? <span key={i} style={{ fontSize: 10, letterSpacing: -2 }}>{x}</span> : x) : t
   const [rows, setRows] = useState<Record<string, unknown>[] | null>(null)
   const [zCount, setZCount] = useState<number | null>(null)
@@ -975,7 +976,7 @@ export default function LedgerScreen({
       {/* กรอบแคบ (เซลเพจ): ZORT ไม่มีแถบนี้ — ข้อความ ไม่เปิดเส้น อยู่ในแถวตารางว่างครบแล้ว ⇒ ไม่วาดซ้ำ */}
       {/* 📏 ZORT: แถบเลขหน้าห่างตาราง 20 (วัด DOM /Fin/Transferlist · /Product/Variantlist 30 พ.ย.) */}
       {!กรอบแคบ && !(เหมือนZORT && ไม่มีแถบเลขหน้าZORT) && <div className={`flex flex-wrap items-center justify-end gap-3 ${เหมือนZORT ? 'order-first mt-[20px]' : 'mt-3'}`}>
-        <span className={เหมือนZORT ? (แถบจำนวน16ZORT ? 'text-[16px] text-[#868e96] mt-1' : 'text-[14.5px] text-[#6c757d] mt-1') : 'text-[12.5px] text-gray-400'} style={เหมือนZORT && แถบจำนวน16ZORT ? { position: 'relative', top: -3 } : undefined}>{/* แถบจำนวน16ZORT: 1 ม.ค. c18 แถว 39 ตามวิธี c22 แถว 54 — ข้อความ 16px น้ำหนักปกติ #868e96 · เลขห่อ span 10px ชิด -2px · ขึ้น 3px (ภาพ z39 ข้อความเริ่ม y517) */}
+        <span className={เหมือนZORT ? (แถบจำนวน16ZORT ? 'text-[#868e96] mt-1' : 'text-[14.5px] text-[#6c757d] mt-1') : 'text-[12.5px] text-gray-400'} style={เหมือนZORT && แถบจำนวน16ZORT ? { position: 'relative', top: -(แถบ16.ยก ?? 3), fontSize: แถบ16.ขนาด ?? 16 } : undefined}>{/* แถบจำนวน16ZORT: 1 ม.ค. c18 แถว 39 ตามวิธี c22 แถว 54 — ข้อความ 16px น้ำหนักปกติ #868e96 · เลขห่อ span 10px ชิด -2px · ขึ้น 3px (ภาพ z39 ข้อความเริ่ม y517) */}
                   {/* หลักฐาน+วันที่ยิงตรวจของคีย์นี้อยู่ในกล่อง "หลักฐาน:" ข้างบน (ทะเบียน 14 ก.ย. 2569) */}
           {/* 🔴 ต่อท่อแล้วต้องบอกจำนวนจริง — ปล่อยเป็น "ยังไม่ได้ดึงข้อมูล" ทั้งที่ดึงมาแล้ว
               คือข้อความที่ขัดกับตารางข้างบนในจอเดียวกัน (14 ก.ย. 2569) */}
@@ -1020,7 +1021,8 @@ export default function LedgerScreen({
                 ? `จอนี้ดึงมาครั้งละ 200 แถว ยังไม่ได้ทำการแบ่งหน้า (ตอนนี้ ${rows.length} แถว)`
                 : 'ZORT ตอบแล้วว่าไม่มีรายการ จึงยังไม่มีอะไรให้แบ่งหน้า')
             : 'ยังไม่ได้ดึงข้อมูล'}
-          className={`font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 ${เหมือนZORT && ((sumสั้นZORT && (cantRead || zUnknown)) || (zortAnswered && (zCount ?? rows?.length ?? 0) === 0)) ? 'bg-white' : 'bg-gray-50 text-gray-400 cursor-not-allowed'}`}
+          style={เหมือนZORT && (แถบ16.กว้างช่องเลือก != null || แถบ16.ช่องเลือกลง != null) ? { width: แถบ16.กว้างช่องเลือก, top: แถบ16.ช่องเลือกลง } : undefined}
+          className={`font-['Lato','Boon',sans-serif] text-[12px] text-[#555] h-7 border border-[#ccc] rounded px-2 py-1 ${เหมือนZORT && (แถบ16.กว้างช่องเลือก != null || แถบ16.ช่องเลือกลง != null) ? 'relative' : ''} ${เหมือนZORT && ((sumสั้นZORT && (cantRead || zUnknown)) || (zortAnswered && (zCount ?? rows?.length ?? 0) === 0)) ? 'bg-white' : 'bg-gray-50 text-gray-400 cursor-not-allowed'}`}
         >
           <option>20</option>
         </select>
