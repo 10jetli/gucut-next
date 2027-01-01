@@ -470,7 +470,7 @@ function Inner() {
                 <path d="M.5.5h6l3 3v9h-9z" /><path d="M6.5.5v3h3" /><path d="M5 6v4.5M2.75 8.25h4.5" />
               </svg>แนบไฟล์</span>
             <span className="text-gray-400 cursor-help text-[14px]" title={[d?.source || 'อ่านจากคลังเงา', d?.store ? `ร้าน: ${storeLabel(d.store === 'z2' ? 'z2' : 'z1')}` : '', d?.id != null ? `id ${String(d.id)}` : ''].filter(Boolean).join(' · ')}>ⓘ</span>
-            {d?.store && !store && <span className="text-amber-700 text-[12.5px]">{' 🏬 '}{storeLabel(d.store === 'z2' ? 'z2' : 'z1')} (ลิงก์ไม่ได้บอกร้าน — ท่อเลือกให้)</span>}
+            {d?.store && !store && <span className="zort-note-inline text-amber-700 text-[12.5px]">{/* 1 ม.ค. c5 s0700/z67: ZORT ไม่มีบรรทัดนี้ ⇒ พับเข้า ⓘ */}{' 🏬 '}{storeLabel(d.store === 'z2' ? 'z2' : 'z1')} (ลิงก์ไม่ได้บอกร้าน — ท่อเลือกให้)</span>}
           </>
         ) : <>
           <span className="text-gray-400">{d?.source || 'อ่านจากคลังเงา'}</span>
@@ -657,7 +657,7 @@ function Inner() {
                   </thead>
                   <tbody>
                     {d.lines.map((l, i) => (
-                      <tr key={`${l.sku ?? i}-${l.line ?? i}`} className={`border-b border-gray-100 last:border-0 ${เหมือนZORT ? '[&>td]:py-[10px] [&>td]:align-top' : ''}`}>
+                      <tr key={`${l.sku ?? i}-${l.line ?? i}`} className={`border-b ${เหมือนZORT ? 'border-[#e9ecef] [&>td]:py-[10px] [&>td]:align-top' : 'border-gray-100 last:border-0'}`}>{/* 1 ม.ค. c5 s0700/z67: ZORT มีเส้นใต้แถวสุดท้าย */}
                         <td className={TD_NO}>{l.line ?? i + 1}</td>{/* z67: ช่อง # ZORT ตัดเป็น •… ในกว้าง 28 (ของเราล้นทับรหัส) */}
                         <td className={เหมือนZORT ? 'py-1 px-2 text-[14px]' : 'py-1 pr-2 font-mono text-[12.5px]'}>{/* z67: รหัสในแถว ZORT ตรงหัวคอลัมน์ x287 (ของเรา 279 เพราะไม่มีช่องในซ้าย) */}
                           {/* เลขรหัสสินค้าเข้าจอสินค้าได้ — แบบแผน "ทุกตัวระบุตัวตนต้องกดได้" */}
