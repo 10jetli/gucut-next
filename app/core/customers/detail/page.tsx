@@ -278,14 +278,14 @@ function Inner() {
           <>
             {/* ตัวร่วม ZortKpiCards (22 ต.ค. 2569 · เดิมเขียนซ้ำในจอนี้ ป้าย h2 ไม่ได้ตั้ง Boon จึงรับ Kanit หนาจากหัวเรื่อง — บั๊กเดียวกับที่ตัวร่วมแก้ไปแล้ว) */}
             <div className="mb-3">
-              <ZortKpiCards ขนาดเลข={24} items={[
-                { ป้าย: 'ยอดขายเดือนนี้ (บาท)', วง: '#ebf6ff', สี: '#2f8dde', รูป: '📅',
+              <ZortKpiCards ขนาดเลข={24} วง46 items={[ /* 1 ม.ค. s0745/z70: วง 46 เยื้อง 7 · รูปในวง 30 (ZORT หมึกรูป ~21×24 · ของเราที่ 24 ได้ 16×17) · หัวการ์ดเลือก/ค้นหาห่าง 24 (ZORT ช่องเลือกจบ 1150 ค้นหาเริ่ม 1175) */
+                { ป้าย: 'ยอดขายเดือนนี้ (บาท)', วง: '#ebf6ff', สี: '#2f8dde', รูป: '📅', ขนาดรูป: 30,
                   ค่า: typeof d?.money?.thisMonth === 'number' ? baht(d.money.thisMonth) : '—', ว่าง: typeof d?.money?.thisMonth !== 'number',
                   เหตุ: d?.money?.month ? `ช่วง ${d.money.month}` : 'ยังไม่รู้ช่วงที่ตัด' },
-                { ป้าย: 'ยอดขายปีนี้ (บาท)', วง: '#cefff1', สี: '#13af82', รูป: '🗓',
+                { ป้าย: 'ยอดขายปีนี้ (บาท)', วง: '#cefff1', สี: '#13af82', รูป: '🗓', ขนาดรูป: 30,
                   ค่า: typeof d?.money?.thisYear === 'number' ? baht(d.money.thisYear) : '—', ว่าง: typeof d?.money?.thisYear !== 'number',
                   เหตุ: d?.money?.year ? `ช่วง ${d.money.year}` : 'ยังไม่รู้ช่วงที่ตัด' },
-                { ป้าย: 'ยอดค้างชำระ (บาท)', วง: '#ffebeb', สี: '#f25757', รูป: '฿', ค่า: '—', ว่าง: true, /* 9 ธ.ค.: กฎ CEO ไม่รู้ = '—' (ZORT ก็ขึ้น '-') · เหตุอยู่ใน title + กล่องพับท้ายจอ */
+                { ป้าย: 'ยอดค้างชำระ (บาท)', วง: '#ffebeb', สี: '#f25757', รูป: '฿', ขนาดรูป: 30, ค่า: '—', ว่าง: true, /* 9 ธ.ค.: กฎ CEO ไม่รู้ = '—' (ZORT ก็ขึ้น '-') · เหตุอยู่ใน title + กล่องพับท้ายจอ */
                   เหตุ: d?.money?.outstandingWhy ?? 'ยังไม่รู้ว่า ZORT เอาเลขนี้มาจากไหน — ไม่ใช่ผลรวมใบที่ยังไม่ชำระ' },
               ]} />
             </div>
@@ -435,7 +435,7 @@ function Inner() {
             const ป้าย = (t: string | null, ok: boolean) => t ? <span className={`inline-block px-3 py-1 rounded-[24px] text-[14px] leading-[14px] ${ok ? 'bg-[#cefff1] text-[#1f9070]' : 'bg-gray-100 text-gray-600'}`}>{t}</span> : <span className="text-gray-300">—</span>
             return (
               <section className={`${DL_CARD} md:col-span-2 !p-0`}>
-                <div className="flex flex-wrap items-center gap-x-[25px] gap-y-3 px-5 min-h-[80px]">
+                <div className="flex flex-wrap items-center gap-x-[24px] gap-y-3 px-5 min-h-[80px]">
                   <div className="mr-auto mb-[4px] relative -top-[2px]"><ZortCardTitle รูป="▤" วงเล็ก>รายการ</ZortCardTitle></div>
                   <select disabled title="ยังกรองชนิดรายการไม่ได้ — ตารางแสดงใบขายและใบซื้อที่ท่อส่งมา" className="text-[13px] border border-[#adb5bd] rounded px-3 h-10 bg-white text-[#3e3e3e] w-[200px] disabled:opacity-100 cursor-not-allowed"><option>รายการซื้อขายทั้งหมด</option></select>
                   <span className="relative inline-flex"><ไอคอนค้นหา /><input disabled title="ยังค้นในตารางนี้ไม่ได้" placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#adb5bd] pl-[44px] pr-4 text-[13px] bg-white" /></span>
@@ -734,7 +734,7 @@ function Inner() {
             const รวม = typeof d.products.amount === 'number' && d.products.amount > 0 ? d.products.amount : null
             return (
               <section className={`${DL_CARD} md:col-span-2 !p-0`}>
-                <div className="flex flex-wrap items-center gap-x-[25px] gap-y-3 px-5 min-h-[80px]">
+                <div className="flex flex-wrap items-center gap-x-[24px] gap-y-3 px-5 min-h-[80px]">
                   <div className="mr-auto mb-[4px] relative -top-[2px]"><ZortCardTitle รูป="▤" วงเล็ก>{รายหมวด ? 'ยอดขาย รายหมวดหมู่' : 'ยอดขาย รายสินค้า'}</ZortCardTitle></div>
                   <select disabled title={`ช่วงตามที่ท่อส่งมา (ท่อยังไม่รับการเลือกช่วง)${d.products.scope ? ` · ${d.products.scope}` : ''}`} className="text-[13px] border border-[#adb5bd] rounded px-3 h-10 bg-white text-[#3e3e3e] w-auto min-w-[132px] disabled:opacity-100 cursor-not-allowed"><option>{/ทุกช่วงเวลา/.test(d.products.scope ?? '') ? 'ทุกช่วงเวลา' : 'ตามที่ท่อส่งมา'}</option></select>{/* ผู้ตรวจ 1600 #2: เดิมเขียนตาย ย้อนหลัง 3 เดือน (แบบ ZORT) แต่ท่อนับทุกช่วงเวลา ⇒ เขียนตามจริง */}
                   <span className="relative inline-flex"><ไอคอนค้นหา /><input disabled placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#adb5bd] pl-[44px] pr-4 text-[13px] bg-white" /></span>
@@ -792,7 +792,7 @@ function Inner() {
           {/* ภาพ cd_z: การ์ดตารางรายสินค้ามีเสมอ · 29 ธ.ค. zc1b/z70: ZORT การ์ดว่าง = หัว + ช่วง + ค้นหา · ไม่มีข้อมูล กลาง · Download Excel ขวาล่าง (ไม่มีหัวตาราง) */}
           {เหมือนZORT && d && !d.products?.rows?.length && (
             <section className={`${DL_CARD} md:col-span-2 !p-0`}>
-              <div className="flex flex-wrap items-center gap-x-[25px] gap-y-3 px-5 min-h-[80px]">
+              <div className="flex flex-wrap items-center gap-x-[24px] gap-y-3 px-5 min-h-[80px]">
                 <div className="mr-auto mb-[4px] relative -top-[2px]"><ZortCardTitle รูป="▤" วงเล็ก>ยอดขาย รายสินค้า</ZortCardTitle></div>
                 <select disabled title={`ช่วงตามที่ท่อส่งมา (ท่อยังไม่รับการเลือกช่วง)${d.products?.scope ? ` · ${d.products.scope}` : ''}`} className="text-[13px] border border-[#adb5bd] rounded px-3 h-10 bg-white text-[#3e3e3e] w-auto min-w-[132px] disabled:opacity-100 cursor-not-allowed"><option>{/ทุกช่วงเวลา/.test(d.products?.scope ?? '') ? 'ทุกช่วงเวลา' : 'ตามที่ท่อส่งมา'}</option></select>
                 <span className="relative inline-flex"><ไอคอนค้นหา /><input disabled placeholder="พิมพ์คำค้นหา" aria-label="ค้นหา" className="h-10 w-[200px] rounded-full border border-[#adb5bd] pl-[44px] pr-4 text-[13px] bg-white" /></span>

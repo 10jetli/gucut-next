@@ -34,13 +34,14 @@ const COLS: Record<number, string> = { 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-2 l
 
 /** `ขนาดเลข` — ZORT ใช้ไม่เท่ากันต่อจอ: รายละเอียดสินค้า/คลัง 30 · รายละเอียดหมวด 20 (วัด DOM 19 ต.ค. 2569) */
 /** `ชิดเลข` — จอรายละเอียดสินค้าเป็นชุด ZORT: การ์ดเตี้ยกว่า 5px (เลขชิดป้าย · ภาพ bdt 19 ธ.ค.) · ไม่ใส่ = เท่าเดิม */
-export default function ZortKpiCards({ items, ขนาดเลข = 30, ชิดเลข = false }: { items: ZortKpi[]; ขนาดเลข?: 20 | 24 | 30; ชิดเลข?: boolean }) {
+/** `วง46` — จอรายละเอียดผู้ติดต่อ ZORT (ภาพ s0745/z70): วง 46 เยื้องขวา 7 ยกขึ้น 1 ทั้งที่เลข 24 (ของเราเดิมวง 48 ชิดซ้าย ⇒ วงห่าง ZORT 7px) · ไม่ใส่ = เท่าเดิม */
+export default function ZortKpiCards({ items, ขนาดเลข = 30, ชิดเลข = false, วง46 = false }: { items: ZortKpi[]; ขนาดเลข?: 20 | 24 | 30; ชิดเลข?: boolean; วง46?: boolean }) {
   const เลข = ขนาดเลข === 20 ? 'text-[20px] leading-[20px]' : ขนาดเลข === 24 ? 'text-[24px] leading-[24px]' : 'text-[30px] leading-[30px]'
   return (
     <div className={`grid grid-cols-1 ${COLS[items.length] ?? 'sm:grid-cols-3'} gap-[30px]`}>
       {items.map(({ ป้าย, วง, สี, รูป, ค่า, ว่าง, เหตุ, ค่าเป็นข้อความ, ใต้, ขนาดรูป }) => (
         <div key={ป้าย} className={`relative bg-white rounded-[6px] ${ชิดเลข ? 'px-5 pt-[18px] pb-5' : 'p-5'} flex items-center justify-between gap-3`} title={เหตุ || undefined}>
-          {/* 📏 ภาพ ZORT /Product/CategoryDetail 7 ธ.ค. 23:34: จอเลข 20 วงเล็กกว่า (46) และเว้นซ้าย 27 */}<span aria-hidden className={`${ขนาดเลข === 20 ? 'w-[46px] h-[46px] ml-[7px] my-px' : ชิดเลข ? 'w-[46px] h-[46px] ml-[7px] relative top-[2px]' : 'w-12 h-12'} rounded-full grid place-items-center text-[22px] font-semibold shrink-0`} style={{ background: วง, color: สี }}><ไอคอนZ k={รูป} size={ขนาดรูป} /></span>
+          {/* 📏 ภาพ ZORT /Product/CategoryDetail 7 ธ.ค. 23:34: จอเลข 20 วงเล็กกว่า (46) และเว้นซ้าย 27 */}<span aria-hidden className={`${วง46 ? 'w-[46px] h-[46px] ml-[7px] relative -top-px' : ขนาดเลข === 20 ? 'w-[46px] h-[46px] ml-[7px] my-px' : ชิดเลข ? 'w-[46px] h-[46px] ml-[7px] relative top-[2px]' : 'w-12 h-12'} rounded-full grid place-items-center text-[22px] font-semibold shrink-0`} style={{ background: วง, color: สี }}><ไอคอนZ k={รูป} size={ขนาดรูป} /></span>
           <div className="text-right min-w-0">
             {/* ป้าย Boon 14/500 — วัด DOM 19 ต.ค. 2569 ทั้ง /Product/Details กับ /Warehouse/Details (เดิม h2 รับ Kanit มาจากหัวเรื่อง) */}
             <h2 className="font-['Boon',sans-serif] text-[14px] font-medium text-[#3e3e3e] m-0">{ป้าย}</h2>
