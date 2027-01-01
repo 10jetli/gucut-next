@@ -736,7 +736,8 @@ export default function LedgerScreen({
             เหมือนZORT
               /* 📐 โหมด ZORT: ลิงก์ฟ้าแบบ ZORT · กดแล้วบอกเหตุ (ห้ามปุ่มที่กดแล้วเงียบ) */
               ? <span className="relative">
-                  <button type="button" onClick={() => setบอกค้นขั้นสูง((v) => !v)} className="text-[14px] text-[#337ab7] hover:underline">ค้นหาขั้นสูง</button>
+                  {/* 📐 ฟอนต์ Boon แบบปุ่มค้นหาขั้นสูงตัวบน (ภาพ s2200/z39 · วัด3 1 ม.ค.: ไม่ใส่ฟอนต์ = ตัวใหญ่/หนากว่า ZORT) */}
+                  <button type="button" onClick={() => setบอกค้นขั้นสูง((v) => !v)} className="font-['Boon',sans-serif] text-[14px] text-[#337ab7] hover:underline">ค้นหาขั้นสูง</button>
                   {บอกค้นขั้นสูง && <span className="absolute left-0 top-full mt-1 z-10 whitespace-nowrap text-[12px] text-gray-600 bg-white border border-gray-200 rounded shadow px-2 py-1">จอนี้ยังไม่ได้ต่อท่อกับ ZORT จึงยังไม่มีข้อมูลให้ค้นหา</span>}
                 </span>
               : <span className="text-[12.5px] text-gray-300 cursor-help"
@@ -835,7 +836,8 @@ export default function LedgerScreen({
                 : <th className={`${TH_NO} ${เหมือนZORT ? '!text-center !pl-[5px]' : กว้างเลขลำดับ ? '!text-center' : ''}`} style={{ width: กว้างเลขลำดับ ?? 44 }}>#</th>}
               {/* 📐 ZORT บางจอมีช่องติ๊กต่อจาก # (/Sell/list?&sttype=1 วัด th 30 พ.ย.: # 33 + ช่องติ๊ก 22) — กดเลือกทั้งหมดไม่ได้ (ไม่มีงานกลุ่ม) */}
               {เหมือนZORT && !!ช่องว่างหลังเลข && !ติ๊กก่อนช่องว่าง && <th aria-hidden style={{ width: ช่องว่างหลังเลข }} />}
-              {เหมือนZORT && !!ช่องติ๊กหลังเลข && <th className="!p-0 text-center" style={{ width: ช่องติ๊กหลังเลข }}><input type="checkbox" disabled checked={false} readOnly className="w-[13px] h-[13px] align-middle" aria-label="เลือกทั้งหมด (ยังไม่มีงานกลุ่ม)" /></th>}
+              {เหมือนZORT && !!ช่องติ๊กหลังเลข && <th className="!p-0 text-center" style={{ width: ช่องติ๊กหลังเลข }}><input type="checkbox" checked={false} readOnly aria-disabled="true" title="ยังไม่มีงานกลุ่มให้เลือกทำ" className="w-[13px] h-[13px] align-middle cursor-not-allowed" aria-label="เลือกทั้งหมด (ยังไม่มีงานกลุ่ม)" /></th>}
+              {/* 📐 ช่องติ๊กหัวตาราง: ZORT สีปกติ (ภาพ s2200/z39 · s0700/z28) ⇒ ไม่ใช้ disabled ที่ทำให้จาง · ยังกดไม่ติด (checked คงที่) + aria-disabled/title บอกเหตุ */}
               {เหมือนZORT && !!ช่องว่างหลังเลข && !!ติ๊กก่อนช่องว่าง && <th aria-hidden style={{ width: ช่องว่างหลังเลข }} />}
               {cols.map((c) => <th key={c.label} className={`${c.right ? THR : TH} ${เหมือนZORT && c.เรียงได้ ? '!text-[#337ab7]' : ''} ${เหมือนZORT && c.กลาง ? '!text-center' : ''}`} style={c.กว้าง ? { width: c.กว้าง } : undefined}>{c.label}</th>)}
               {เหมือนZORT && !!คอลัมน์ท้ายว่าง && (ปุ่มคอลัมน์
