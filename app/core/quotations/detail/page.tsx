@@ -52,8 +52,19 @@ const fmtVal = (v: unknown) =>
 const baht = (v?: number) =>
   typeof v === 'number' ? `฿${v.toLocaleString('th-TH', { maximumFractionDigits: 2 })}` : '—'
 
+/* 1 ม.ค. c5 แถว98 (ส้ม · วัด3 ภาพ s2340/z98 ตัวปิด v7): ไอคอนการ์ดสถานะ/สินค้าของ ZORT เป็นกล่องลังมองตรง (ฝาคางหมู เส้นกลางฝา) ของเราเป็นลูกบาศก์
+   ⇒ ลายเดียวกับ กล่องลัง ของ sales/detail (c4 แถว100) · ขนาดตามภาพ: การ์ดสถานะ กล่อง 23×24 เส้น ~2 · การ์ดสินค้า 14×14 */
+const กล่องลังZ = (px: number, เส้น: number, color: string) => (
+  <svg aria-hidden width={px} height={px} viewBox="4 4 16 16" fill="none" stroke={color} strokeWidth={เส้น} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4.5 9.5h15v10h-15zM6 4.5h12l1.5 5h-15zM12 4.5v5" />
+  </svg>
+)
+
 function Inner() {
-  const id = useSearchParams().get('id') ?? ''
+  const sp = useSearchParams()
+  const id = sp.get('id') ?? ''
+  /* 1 ม.ค. c5 แถว98 (ส้ม · วัด3 ภาพ s2340/z98 เปิดลิงก์ตรง): ZORT ไม่มี "N จาก T ‹ ›" ⇒ ตัวเลื่อนขึ้นเฉพาะเมื่อกดมาจากจอรายการ (nav=1) แบบ c4 แถว100 */
+  const มาจากรายการ = sp.get('nav') === '1'
   const [d, setD] = useState<Resp | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -115,7 +126,7 @@ function Inner() {
       {/* หัวจอตาม ZORT: "รายละเอียดใบเสนอราคา" · เลขที่ใบอยู่ในช่อง "รายการ" (อ่านจอจริง 16 ต.ค. 2569) */}
       <PageHead title="รายละเอียดใบเสนอราคา"
         /* 📐 โหมดเหมือน ZORT: มุมขวาบน N จาก T ‹ › (ZORT /Quotation/Details ขึ้น 4 จาก 6 · 21 ต.ค. 2569) · ลำดับเดียวกับจอรายการ */
-        actions={เหมือนZORT && id ? (
+        actions={เหมือนZORT && id && มาจากรายการ ? (
           <NavPrevNext ลิสต์URL="/api/web/core?list=quotations&limit=200" คีย์="id" ปัจจุบัน={id}
             ลิงก์={(k) => `/core/quotations/detail?id=${encodeURIComponent(k)}`} />
         ) : undefined}
@@ -202,7 +213,7 @@ function Inner() {
               {/* 📏 การ์ดสถานะต่ำกว่าแถวปุ่ม 30 แบบ ZORT (ของเรา 20) ⇒ padding บน 8 · ป้าย Boon 14 (h2 รับ Kanit จากหัวเรื่องร่วม) */}
               <div className="mb-[30px] pt-2 grid gap-[30px] md:grid-cols-2">
                 <div className="bg-white rounded-[6px] p-5 flex items-center justify-between">
-                  <span aria-hidden className="w-12 h-12 rounded-full grid place-items-center text-[22px] font-semibold" style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}><ลายในวง><ไอคอนZ k="📦" size={26} /></ลายในวง></span>{/* ภาพ ZORT: ไอคอนกล่องพัสดุ */}
+                  <span aria-hidden className="w-12 h-12 rounded-full grid place-items-center text-[22px] font-semibold" style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}>{เหมือนZORT ? กล่องลังZ(24, 1.4, 'currentColor') : <ลายในวง><ไอคอนZ k="📦" size={26} /></ลายในวง>}</span>{/* ภาพ ZORT: ไอคอนกล่องพัสดุ */}
                   <div className="text-right">
                     <h2 className="font-['Boon',sans-serif] text-[14px] leading-[18px] font-medium text-[#868e96] m-0">สถานะรายการ</h2>
                     <div className="mt-[6px]">
@@ -317,7 +328,7 @@ function Inner() {
                 /* 📐 โหมด ZORT (REA ev_1ac55508 · /Quotation/Details 1 ธ.ค.): การ์ด 'สินค้า' หัวมีไอคอน · ตาราง · ใต้ตาราง หมายเหตุ (ซ้าย) + จำนวนทั้งหมด/ส่วนลด/มูลค่ารวมสุทธิ (ขวา) */
                 <div className="mb-[30px] bg-white rounded-[6px] p-5 pb-6">
                   <div className="flex items-center gap-3 mb-3">
-                    <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ลายในวง><ไอคอนZ k="📦" size={17} color="#4165ed" /></ลายในวง></span>
+                    <span aria-hidden className="w-8 h-8 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}>{เหมือนZORT ? กล่องลังZ(15, 1.6, '#4165ed') : <ลายในวง><ไอคอนZ k="📦" size={17} color="#4165ed" /></ลายในวง>}</span>
                     <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">สินค้า</h2>
                   </div>
                   <div className="overflow-x-auto">{/* ตรวจ 13:32 P3: จอแคบเลื่อนในการ์ด ไม่ดันทั้งหน้า */}
