@@ -1928,6 +1928,7 @@ export default function CoreSalesPage() {
             <ExportButton
               /* 31 ธ.ค. c16 แถว 21: ZORT = "Export to Excel ▾" เมนู แบบสรุป/แบบละเอียด (ภาพส้ม s0100 ▾ ≈340,1791) */
               เมนูZORT={เหมือนZORT}
+              ลูกศรเส้น /* 1 ม.ค. 2570 c22 แถว 21: ภาพ ZORT s0745/z21 ลูกศรเป็นเส้น ⌄ ไม่ใช่ ▾ ทึบ (~170,1790 วัด3 · ส้มอนุญาตส่ง prop แบบแถว 28) */
               disabled={loading}
               label="📗 Export to Excel"
               spec={{
