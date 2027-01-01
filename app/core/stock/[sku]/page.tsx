@@ -447,7 +447,7 @@ export default function ProductDetailPage() {
                 {/* ZORT มี "Share Link" มุมขวาบน — ของเราคัดลอกลิงก์หน้านี้จริง ๆ
                     (ทำได้จริงเลยทำ · ต่างจากปุ่มอื่นที่ต้องรอท่อ) */}
                 {/* 📏 วัดซ้ำ 20 ต.ค. 2569: Share Link ของ ZORT เป็นปุ่มแบบลิงก์ Kanit 12 #868e96 (ไม่ใช่ปุ่มกรอบ 39 อย่างที่จด 17 ต.ค.) ⇒ SHARE_LINK_Z ในโหมด ZORT */}
-                <button type="button" className={เหมือนZORT ? `${SHARE_LINK_Z} relative -top-[11px] -left-[8px]` : DETAIL_BTN} onClick={() => { navigator.clipboard?.writeText(window.location.href).catch(() => {}) }}>
+                <button type="button" className={เหมือนZORT ? `${SHARE_LINK_Z} relative -top-[9px] -left-[8px]` /* 1 ม.ค. c1 แถว 93: คำ Share Link ZORT y106 เรา 104 ⇒ ลง 2 */ : DETAIL_BTN} onClick={() => { navigator.clipboard?.writeText(window.location.href).catch(() => {}) }}>
                   {/* 📐 โหมดเหมือน ZORT: คำบนปุ่ม "Share Link" ตาม ZORT · คำของเราอยู่ใน title (สิ่งที่ปุ่มทำจริง) */}
                   {เหมือนZORT ? <span title="คัดลอกลิงก์หน้านี้" className="inline-flex items-center gap-1"><IconShare />Share Link</span> : 'คัดลอกลิงก์หน้านี้'}
                 </button>
@@ -519,8 +519,9 @@ export default function ProductDetailPage() {
             const หน่วย = row.unit ? ` (${row.unit})` : ''
             return (
               <>
+                {/* 1 ม.ค. c1 แถว 93: เลขการ์ดสูงตายตัว 30 (= บรรทัดจริง leading 30) ⇒ กล่องตัวปิดสูง 35 ไม่ดันการ์ดสูงขึ้น 2px (ZORT ไม่ขยับ) · ข้อความจริงไม่เปลี่ยน */}
                 {/* ภาพ pd_z: การ์ดตัวเลขเริ่มต่ำกว่า 8 และสูง 89 (เดิม 95) · relative + pb-6 = ของใต้การ์ดไม่ขยับ · เฉพาะจอนี้ */}
-                <div className="relative top-[8px] pb-[6px] [&>div>div]:pt-[17px] [&>div>div]:pb-[17px] [&>div>div>span]:relative [&>div>div>span]:left-[6px] [&>div>div:nth-child(3)>span]:top-[3px]">
+                <div className={`relative top-[8px] pb-[6px] [&>div>div>div>h2+p]:h-[30px] [&>div>div]:pt-[17px] [&>div>div]:pb-[17px] [&>div>div>span]:relative [&>div>div>span]:left-[6px] [&>div>div:nth-child(3)>span]:top-[3px]${เดือนนี้z1 == null || เดือนนี้z1 === 0 ? ' [&>div>div:nth-child(3)>div>h2+p]:relative [&>div>div:nth-child(3)>div>h2+p]:-top-[2px]' : ''}`}>{/* 1 ม.ค. c1 แถว 93: ขีด '-' ของการ์ดยอดขายเดือนนี้ ZORT อยู่สูงกว่า 2px (ภาพ s2200 y282 เรา 284) · เฉพาะตอนเป็นขีด */}
                 <ZortKpiCards items={[
                   { ป้าย: 'สินค้าคงเหลือ' + หน่วย, วง: '#ebf6ff', สี: '#2f8dde', รูป: '▦', ขนาดรูป: 30, ค่า: row.qty == null ? '—' : fmtNum(Number(row.qty)) /* audit-c6 31 ธ.ค.: ท่อไม่ส่งคงเหลือ ≠ 0 */ },
                   { ป้าย: 'สินค้าพร้อมขาย' + หน่วย, วง: '#cefff1', สี: '#13af82', รูป: '✓', ขนาดรูป: 30, ค่า: row.available == null ? '-' : fmtNum(Number(row.available)), ว่าง: row.available == null },
@@ -639,7 +640,7 @@ export default function ProductDetailPage() {
 
             {/* 📱 จอเล็กกว่า md: คอลัมน์รายละเอียดขึ้นบรรทัดใหม่เต็มกว้างใต้รูป — เดิมถูกบีบเหลือ 59 ข้างรูป ⇒ QR ล้นจอ (หน้า 438 · 21 ต.ค. 2569) */}
             <div className={`min-w-0 flex-1 basis-full md:basis-0 ${เหมือนZORT ? "md:-ml-[4px]" : ""}`}>
-              <p className={เหมือนZORT ? `${ZORT_INFO_NAME} mb-2 -mt-[3px]` : 'text-[15px] font-semibold text-gray-900'}>{row.name || sku}{เหมือนZORT && typeof row.category === 'string' && row.category.trim() ? ` (${row.category.trim()})` : ''}</p>
+              <p className={เหมือนZORT ? `${ZORT_INFO_NAME} mb-2 -mt-[3px] relative -top-px` /* c1 แถว 93: ชื่อ ZORT y366 เรา 367 */ : 'text-[15px] font-semibold text-gray-900'}>{row.name || sku}{เหมือนZORT && typeof row.category === 'string' && row.category.trim() ? ` (${row.category.trim()})` : ''}</p>
               {/* โหมดเหมือน ZORT: ชื่อเต็มบรรทัดอยู่เหนือ [ข้อมูล | QR] — แบบ ZORT (QR เริ่มใต้ชื่อ ชื่อไม่ถูกบีบจนตกสองบรรทัด) */}
               <div className={เหมือนZORT ? 'flex flex-wrap md:flex-nowrap items-start gap-6' : ''}>
               {/* 🧭 โหมดเหมือน ZORT: ลำดับช่องตาม /Product/Details (รหัส · ราคาขาย · น้ำหนัก · ราคาซื้อ · ต้นทุนเฉลี่ย · ชุด) ด้วย order
@@ -842,15 +843,16 @@ export default function ProductDetailPage() {
               (จอมีอยู่ · ผังเหมือน · เขียนบอกตรง ๆ ว่าทำไมว่าง)
               ⚠️ ต่างจาก "การ์ดเปล่า" ตรงที่ **มีเหตุผลกำกับ** — การ์ดเปล่าเฉย ๆ คือสัญญาของที่ไม่มี
                  แต่การ์ดที่บอกว่าทำไมว่าง คือการรายงานความจริง */}
-          <Card className={เหมือนZORT ? "mt-[30px]" : "mt-4"}>
+          {/* 1 ม.ค. c1 แถว 93 (ภาพ s2200): การ์ดรายคลังของ ZORT สูง 388 ไม่ยืดตามการ์ดกราฟ (ขอบล่าง y1039 · กราฟ 1079) ⇒ โหมด ZORT ไม่ยืด สูง 388 */}
+          <Card className={เหมือนZORT ? "mt-[30px] lg:!min-h-[388px] lg:self-start" : "mt-4"}>
             {เหมือนZORT
               ? <div className="flex items-center justify-between mb-2"><div className="relative -top-[5px]"><ZortCardTitle รูป="▦" วงฟอร์ม>จำนวนสินค้าคงเหลือ รายคลัง</ZortCardTitle></div>
                   <button type="button" disabled title="ยังไม่มีข้อมูลแยกรายคลัง" className="relative -top-[3px] h-[28px] px-2 border border-[#adb5bd] rounded-[4px] bg-white text-[12px] text-[#3e3e3e] cursor-not-allowed">รายละเอียด</button></div>
               : <p className="text-[15px] font-semibold text-gray-900 mb-2">จำนวนสินค้าคงเหลือ รายคลัง</p>}
             {/* โหมด ZORT: 'ไม่มีข้อมูล' + คำเตือนแยกรายคลัง (เห็นเสมอ) · เหตุยาว + ปุ่มตรวจซ้ำ หลัง ⓘ */}
             {/* ภาพ ZORT z93 (28 ธ.ค.): ZORT เขียน 'ไม่มีข้อมูล' กลางการ์ด 16px (กว้าง 56 ที่ y723) ⇒ บรรทัดแรกเหมือน ZORT · คำเตือนคงไว้ครบใจความ (บีบเป็นบรรทัดเล็กใต้) */}
-            {เหมือนZORT && <><p className="text-center text-[16px] leading-[20px] font-medium text-[#3e3e3e] mt-[15px]">ไม่มีข้อมูล</p>{/* 29 ธ.ค. c2: ปุ่มรายละเอียดขึ้น 3 (ขอบบน ZORT y671 เรา 674) · ไม่มีข้อมูล หนาขึ้นตามหมึกภาพ */}
-              <p className="text-center text-[11.5px] leading-[15px] text-amber-800 mt-1">⚠️ ยังไม่มีข้อมูลแยกรายคลัง — ZORT เมินตัวกรองคลังของสินค้า (ไม่ใช่ว่าไม่มีของ)</p></>}
+            {/* 1 ม.ค. c1 แถว 93: ใต้ 'ไม่มีข้อมูล' ของ ZORT ว่าง ⇒ คำเตือนรายคลังย้ายเข้า ⓘ ข้างคำ (เห็น ⓘ เสมอ ชี้/แตะอ่านครบ ไม่ลบ ไม่ซ่อน) · ข้อความเต็มใน title + aria-label */}
+            {เหมือนZORT && <><p className="text-center text-[16px] leading-[20px] font-medium text-[#3e3e3e] mt-[15px]"><span className="relative">ไม่มีข้อมูล{(() => { const เหตุ = '⚠️ ยังไม่มีข้อมูลแยกรายคลัง — ZORT เมินตัวกรองคลังของสินค้า (ไม่ใช่ว่าไม่มีของ)'; return <span role="note" tabIndex={0} aria-label={เหตุ} title={เหตุ} className="absolute left-full top-0 ml-[6px] text-[11.5px] font-normal text-amber-800 cursor-help leading-[20px]">ⓘ</span> })()}</span></p>{/* 29 ธ.ค. c2: ปุ่มรายละเอียดขึ้น 3 (ขอบบน ZORT y671 เรา 674) · ไม่มีข้อมูล หนาขึ้นตามหมึกภาพ */}</>}
             <div className={`flex flex-col items-center justify-center py-8 text-center ${เหมือนZORT ? 'zort-note' : ''}`}>
               <span className="text-[30px] opacity-60">🏬</span>
               <p className="text-[12.5px] text-gray-700 mt-2">ยังไม่มีข้อมูลแยกรายคลัง</p>
@@ -942,7 +944,7 @@ export default function ProductDetailPage() {
 
             <div className={เหมือนZORT ? 'contents [&>.zort-table]:!shadow-none' : 'contents'}><TableWrap>
               <table className="w-full min-w-[860px]">
-                <thead className="bg-white border-b border-gray-200">
+                <thead className={เหมือนZORT ? 'bg-white' /* 1 ม.ค. c1 แถว 93 (s2200): หัวตาราง ZORT ไม่มีเส้นใต้ (y1233 ขาว) · สูง 44 เต็ม */ : 'bg-white border-b border-gray-200'}>
                   <tr>
                     <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[118px]' : ''}`}>วันที่</th>
                     <th className={`${TH_KANIT} ${เหมือนZORT ? 'w-[224px]' : ''}`}>ประเภท</th>
@@ -1072,7 +1074,7 @@ export default function ProductDetailPage() {
               </p>
             )}
             {เหมือนZORT && (
-              <div className="flex flex-wrap items-center gap-2 px-5 pt-[20px] pb-[23px]">{/* ZORT: กล่องเลขหน้า ซ้าย · ปุ่ม Download Excel + Export Stock Card ขวา (Kanit 12 สูง 28) */}
+              <div className="flex flex-wrap items-center gap-2 px-5 pt-[21px] pb-[24px]">{/* 1 ม.ค. c1 แถว 93: หัวตารางไม่มีเส้น ⇒ ขอบปุ่ม y1335 ตรง ZORT · ขอบล่างการ์ด 1387 · ขอบล่างการ์ด ZORT y1387 */}{/* ZORT: กล่องเลขหน้า ซ้าย · ปุ่ม Download Excel + Export Stock Card ขวา (Kanit 12 สูง 28) */}
                 <span className={`${แถวที่เห็น.length === 0 ? 'invisible' : ''} mr-auto inline-grid place-items-center w-[28px] h-[28px] rounded border border-[#ced4da] bg-[#e9ecef] text-[12px] text-[#3e3e3e]`}>1</span>
                 <button type="button" disabled={!เหมือนZORT && แถวที่เห็น.length === 0}
                   onClick={() => downloadCsv({
@@ -1081,10 +1083,10 @@ export default function ProductDetailPage() {
                     header: ['วันที่', 'ประเภท', 'สถานะ', 'รายการ', 'คู่ค้า', 'จำนวน'],
                     rows: แถวที่เห็น.map((m) => [m.date ? thaiDate(m.date) : '', m.kind ?? '', m.status ?? '', m.ref ?? '', m.party ?? '', Number(m.qty ?? 0)]),
                   })}
-                  className="inline-flex items-center gap-1 h-[28px] px-2 border border-[#ced4da] rounded text-[12px] font-['Kanit',sans-serif] text-[#3e3e3e] bg-white disabled:opacity-50"><ไอคอนไฟล์ />Download Excel</button>{/* 29 ธ.ค. c2: ไอคอนไฟล์วาดเองแบบปุ่มส่งออกอื่นในโหมด ZORT แทนอีโมจิ */}
+                  className="inline-flex items-center gap-1 h-[28px] px-2 border border-[#adb5bd] rounded text-[12px] font-['Kanit',sans-serif] text-[#3e3e3e] bg-white disabled:opacity-50"><ไอคอนไฟล์ />Download Excel</button>{/* 29 ธ.ค. c2: ไอคอนไฟล์วาดเองแบบปุ่มส่งออกอื่นในโหมด ZORT แทนอีโมจิ */}
                 <button type="button" onClick={() => setเปิดบัตรสต็อก((v) => !v)}
                   title="ZORT เปิดหน้าต่างเลือกช่วงวัน · ของเราเปิดบัตรสต็อกใต้การ์ดนี้"
-                  className="h-[28px] px-2 border border-[#ced4da] rounded text-[12px] font-['Kanit',sans-serif] text-[#3e3e3e] bg-white">Export Stock Card ไฟล์ Excel</button>
+                  className="h-[28px] px-2 border border-[#adb5bd] rounded text-[12px] font-['Kanit',sans-serif] text-[#3e3e3e] bg-white">Export Stock Card ไฟล์ Excel</button>
               </div>
             )}
             <p className={`text-[12.5px] text-amber-800 bg-amber-50 border-t border-amber-200 px-4 py-2.5 leading-relaxed ${เหมือนZORT ? 'zort-note' : ''}`}>
