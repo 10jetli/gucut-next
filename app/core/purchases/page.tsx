@@ -643,13 +643,13 @@ export default function CorePurchasesPage() {
               {กรองในเครื่อง
                 ? <>
                   {/* นับตามแถวที่กรองแล้วจากชุดที่โหลดมา (รู้จำนวนแน่นอน ⇒ ไม่มีหน้าว่าง) · โหลดไม่ครบชุด ⇒ บอกบนจอ ไม่ซ่อน */}
-                  <PageNav ผังZORT offset={หน้ากรอง * perPage} perPage={perPage} rowsOnPage={แสดง.length}
+                  <PageNav ผังZORT จุดชิดZORT offset={หน้ากรอง * perPage} perPage={perPage} rowsOnPage={แสดง.length}
                     total={ผลหน้ากรอง.รวม}
                     disabled={loading} onGo={(off) => setหน้ากรอง(Math.floor(off / perPage))}
                     onPerPage={(n) => { setPerPage(n); setหน้ากรอง(0); load(0, undefined, undefined, n) }} />
                   {ผลหน้ากรอง.ประกาศ && <p className="mt-2 text-[12px] text-amber-800">{ผลหน้ากรอง.ประกาศ}</p>}
                 </>
-                : <PageNav ผังZORT offset={offset} perPage={perPage} rowsOnPage={แสดง.length}
+                : <PageNav ผังZORT จุดชิดZORT offset={offset} perPage={perPage} rowsOnPage={แสดง.length}
                     total={typeof data.total === 'number' ? data.total : null}
                     disabled={loading} onGo={(off) => load(off)}
                     onPerPage={(n) => { setPerPage(n); load(0, undefined, undefined, n) }} />}
@@ -660,7 +660,7 @@ export default function CorePurchasesPage() {
           {/* ⚠️ ZORT สด 30 พ.ย. ท้ายหน้าชิดกว่าภาพอ้างอิง 29 พ.ย. ~28px — ยึดภาพอ้างอิง (CEO 14:45) จึงไม่ทำให้กล่อง Export สูง 0 */}
           <div className={`${เหมือนZORT ? 'mt-[25px] mb-[6px]' : 'mt-3'} flex items-center gap-2`}>{/* ภาพ /Buy/list: เลขหน้า→Export 25 · Export→ท้ายหน้า 74 */}
             {/* 📤 ZORT มีปุ่มนี้ทุกหน้ารายการ — ส่งออก **ตามตัวกรองที่เลือกอยู่ ครบทุกหน้า** */}
-            <ExportButton เมนูZORT={เหมือนZORT}
+            <ExportButton เมนูZORT={เหมือนZORT} ลูกศรเส้น
               disabled={loading}
               label="📗 Export to Excel"
               spec={{
