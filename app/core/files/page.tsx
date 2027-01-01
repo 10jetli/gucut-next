@@ -184,7 +184,7 @@ export default function FilesPage() {
       {/* ② ท่อค้นได้แค่เลขที่ใบ — คนพิมพ์ชื่อไฟล์แล้วได้ 0 จะได้ไม่สรุปว่าไม่มีไฟล์ (โหมดเหมือน ZORT บอกในช่องค้นเอง) */}
       {เหมือนZORT ? (
         <SearchRow value={q} onChange={setQ} onSubmit={() => { setOffset(0); setคำค้น(q) }}
-          placeholder="ค้นเลขที่ใบ" zortPlaceholder="พิมพ์เลขที่ใบ" /* ตรวจ4 21 ธ.ค.: ท่อค้นได้แค่เลขที่ใบ (ทดสอบ q=ชื่อไฟล์/jpg ได้ 0) · ช่องบอกให้พิมพ์เลขที่ใบตรง ๆ สั้นลงใกล้ ZORT "พิมพ์คำค้นหา" */ />
+          placeholder="ค้นได้เฉพาะเลขที่ใบ" zortPlaceholder="พิมพ์คำค้นหา" /* c10 1 ม.ค. 2570: คำในช่องตาม ZORT (z51 s0745) · ท่อค้นได้แค่เลขที่ใบ (ตรวจ4 21 ธ.ค.: q=ชื่อไฟล์ได้ 0) ⇒ คำเตือนนี้ SearchRow ย้ายไปเป็น title/ชื่อช่อง ไม่หาย */ advanced={<span role="img" tabIndex={0} title="ค้นได้เฉพาะเลขที่ใบ ยังค้นชื่อไฟล์ไม่ได้" aria-label="ค้นได้เฉพาะเลขที่ใบ ยังค้นชื่อไฟล์ไม่ได้" data-zone-ink="1" data-zone="ⓘ คำเตือนช่องค้นหาของเรา (ZORT ไม่มี)" className="text-[14px] text-gray-500 cursor-help">ⓘ</span>} /* c10 ส้ม 1 ม.ค.: คำเตือนต้องมองเห็นได้ ⇒ ⓘ ข้างช่องค้น ข้อความเตือนอยู่ใน title */ />
       ) : (
         <form className="flex flex-wrap items-center gap-2 mb-3" onSubmit={(e) => { e.preventDefault(); setOffset(0); setคำค้น(q) }}>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นเลขที่ใบ"
