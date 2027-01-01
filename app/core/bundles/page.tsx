@@ -520,7 +520,7 @@ export default function CoreBundlesPage() {
                   <tr key={r.sku} className="border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa]">
                     <td className={TD_NO}>{offset + i + 1}</td>
                     {เหมือนZORT && <td className={`${TD_CHECK} [&_*]:!min-w-0`}><RowCheck label={`เลือก ${r.sku}`} checked={เลือก.เลือกอยู่(r)} onChange={(v) => เลือก.สลับ(r, v)} /></td>}
-                    <td className={`${TD} ${เหมือนZORT ? 'break-all' : 'whitespace-nowrap text-gray-700 font-medium'}`}>{r.sku}</td>{/* ZORT: รหัส 400 #3e3e3e (DOM 1 ธ.ค.) */}
+                    <td className={`${TD} ${เหมือนZORT ? 'break-all !text-[13px]' : 'whitespace-nowrap text-gray-700 font-medium'}`}>{r.sku}</td>{/* 1 ม.ค. c7 (s0745/z32b · ส้ม วัด3 ②): ตัวอักษรรหัส ZORT ระยะ 7.7px/ตัว เรา 8.2 (ชื่อชุดสองฝั่ง 8 เท่ากัน) ⇒ รหัส ZORT 13px ⇒ ตัดบรรทัด 16+1 เท่า ZORT */}{/* ZORT: รหัส 400 #3e3e3e (DOM 1 ธ.ค.) */}
                     {/* รูปอยู่ในคอลัมน์ชื่อ แบบเดียวกับจอสินค้าของ ZORT */}
                     <td className={TD}>
                       <span className={`flex items-start ${เหมือนZORT ? 'gap-2' : 'gap-2.5'}`}>
@@ -592,7 +592,7 @@ export default function CoreBundlesPage() {
                            ⇒ กว้างคงที่ 80 ให้ตัด 2 บรรทัดเท่า ZORT */
                         /* 🔄 ภาพ ZORT 29 พ.ย. 2569: ป้ายบรรทัดเดียวแล้ว */
                         /* 🔄 30 ธ.ค. ภาพ ZORT v2110/z32: กลับเป็น 2 บรรทัด "เปิดการใช้ / งาน" ป้ายกว้าง 86 สูง 36 (x1143–1228) — ของเราบรรทัดเดียว 87×22 ⇒ เลิก nowrap ให้ตัดตามคอลัมน์ 100 แบบ ZORT · ช่องบนล่าง 3→2 · เลิกเลื่อนลง 1 (ป้ายเรา y330 ZORT y329) */
-                        ? <span className="inline-block rounded-[24px] px-2.5 py-[2px] text-[12px] leading-[16px] font-['Lato','Kanit',sans-serif]"
+                        ? <span className="inline-block relative top-[1px] rounded-[24px] px-[12px] py-[3px] text-[14px] leading-[16px] font-['Lato','Kanit',sans-serif]"
                             style={r.active === false ? { color: '#6b7280', background: '#f3f4f6' } : { color: 'rgb(31,144,112)', background: 'rgb(206,255,241)' }}>
                             {r.active === false ? 'ปิดการใช้งาน' : 'เปิดการใช้งาน'}
                           </span>
@@ -607,8 +607,8 @@ export default function CoreBundlesPage() {
                       {เหมือนZORT ? (
                         /* 19 ธ.ค. ภาพคู่: ZORT มีปุ่ม Connect ทุกแถว (ใต้โลโก้ถ้ามี) = ผูกสินค้ากับร้านบนแพลตฟอร์ม (เขียนเข้า ZORT) ⇒ วาดตามผังแต่กดไม่ได้
                            แถวที่รู้แน่ว่าไม่ได้ลงขาย (รายการว่าง) ไม่ใส่ขีด แบบ ZORT · แถวที่ไม่รู้ (ไม่มีข้อมูล) ยังขึ้นขีด */
-                        <span className={`flex flex-col items-center relative ${Array.isArray(r.marketplaces) && r.marketplaces.length > 0 ? 'top-[10px] -my-[2px] gap-[1px] pt-[2px] pb-[5px]' : 'top-[1px] gap-1'}`}>{/* 📏 30 ธ.ค. v2110/z32: แถวที่มีโลโก้ ZORT สูง 68 (โลโก้เริ่ม +11 ปุ่ม +28 จากขอบแถว) เราสูง 66 (+9/+31) ⇒ แถวมีโลโก้: บน 2 ช่อง 1 ล่าง 5 = เนื้อ 52 · ปุ่ม Connect: ตั้งความกว้างคอลัมน์ตาม ZORT แล้วกลางคอลัมน์ตรงเอง ⇒ เลิกเลื่อน left 3 */}{/* 📏 แถว 32 ภาพ z32: ปุ่ม Connect ZORT x1271–1333 y348 · ของเรา x1266–1331 y347 ⇒ ขวา 3 ลง 1 · px 10→9 */}
-                          {!(Array.isArray(r.marketplaces) && r.marketplaces.length === 0) && <span className="h-4 flex items-center">{/* กล่องโลโก้สูงคงที่ 16 เท่าโลโก้ (ZORT กล่องโลโก้กินที่แม้รูปถูกซ่อน) */}<MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} /></span>}
+                        <span className={`flex flex-col items-center relative ${Array.isArray(r.marketplaces) && r.marketplaces.length > 0 ? 'top-[3px] -my-[2px] gap-[2px] pt-[2px] pb-[4px]' : 'top-[1px] gap-1'}`}>{/* 📏 30 ธ.ค. v2110/z32: แถวที่มีโลโก้ ZORT สูง 68 (โลโก้เริ่ม +11 ปุ่ม +28 จากขอบแถว) เราสูง 66 (+9/+31) ⇒ แถวมีโลโก้: บน 2 ช่อง 1 ล่าง 5 = เนื้อ 52 · ปุ่ม Connect: ตั้งความกว้างคอลัมน์ตาม ZORT แล้วกลางคอลัมน์ตรงเอง ⇒ เลิกเลื่อน left 3 */}{/* 📏 แถว 32 ภาพ z32: ปุ่ม Connect ZORT x1271–1333 y348 · ของเรา x1266–1331 y347 ⇒ ขวา 3 ลง 1 · px 10→9 */}
+                          {!(Array.isArray(r.marketplaces) && r.marketplaces.length === 0) && <span className="h-4 flex items-center [&_[alt]]:!w-[15px] [&_[alt]]:!h-[15px]">{/* 1 ม.ค. c7 (s0745/z32b · ส้ม วัด3 ①): โลโก้ ZORT 15×15 ห่าง 4 (x1270/1289/1308) เรา 16 ⇒ 15 · ใช้โลโก้ชุดทีมเดิม */}{/* กล่องโลโก้สูงคงที่ 16 เท่าโลโก้ (ZORT กล่องโลโก้กินที่แม้รูปถูกซ่อน) */}<MarketLogos list={r.marketplaces} by={r.marketplacesBy} from={r.marketplacesFrom} /></span>}
                           <button type="button" disabled title="เชื่อมสินค้ากับ Marketplace ต้องทำที่ ZORT — ระบบเรายังเขียนเข้า ZORT ไม่ได้"
                             className="shrink-0 h-[28px] px-[9px] font-['Kanit',sans-serif] text-[12px] font-medium text-[#3e3e3e] bg-white border border-[#adb5bd] rounded-full cursor-not-allowed">Connect</button>
                         </span>
