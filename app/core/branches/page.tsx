@@ -22,6 +22,7 @@ import ErrorBox, { SKIP, isSkip } from '@/components/ui/ErrorBox'
 import { thaiDateTime } from '@/components/zort/PushStatusBoard'
 import ExportButton from '@/components/zort/ExportButton'
 import ZortFoldIf from '@/components/zort/ZortFoldIf'
+import ZortLookFold from '@/components/zort/ZortLookFold'
 import AdvancedSearch, { AdvancedSearchLink } from '@/components/zort/AdvancedSearch'
 import { SearchRow } from '@/components/zort'
 import { TH_NO, ROW_LINK, TD_NO,
@@ -492,8 +493,10 @@ export default function CoreBranchesPage() {
           {/* ➕ เสริมของ GUCUT (CEO ตัดสิน 30 พ.ย. 12:27 ข้อ ค): ยอด 30 วันรายคลังย้ายออกจากตาราง ⇒ ตารางเหมือน ZORT เป๊ะ
                 แต่ตัวเลขยังเห็นทันทีโดยไม่ต้องกด · วางในช่องว่างระหว่าง Export กับท้ายหน้า (ZORT ว่าง 64px) ⇒ margin ลบเท่าความสูง ท้ายหน้าไม่เลื่อน
                 data-zone = ต่างโดยตั้งใจ (ลงรายการแล้ว) */}
+          {/* 1 ม.ค. 2570 คุณ1-ZORT ตัดสิน (วัด3 ตาตก: ZORT ไม่มีบล็อกนี้): โหมด ZORT พับไว้หลังปุ่ม ⓘ กดเปิดดูได้ครบ ตัวเลขเดิม · ดึงยอดไม่สำเร็จ = กางไว้ให้เห็นเลย (คำเตือนห้ามพับ) · โหมดอื่นไม่ขึ้นบล็อกนี้เหมือนเดิม */}
           {เหมือนZORT && (
-            <div data-zone="เสริมของ GUCUT: ยอด 30 วันรายคลัง" className={`mt-[8px] ${unknownWh ? "mb-2" : "-mb-[30px]"} h-[44px] text-[11.5px] text-gray-600`}>{/* margin ลบเฉพาะตอนไม่มีคำเตือนคลังที่ไม่รู้จัก — มีคำเตือนต้องเห็นครบ ไม่ทับ (ผู้ตรวจ GPT ชี้ 13:09) */}
+            <ZortLookFold tone="gray" ซ่อนได้={!salesFailed} เปิดไว้={!!salesFailed} สรุป={salesFailed ? <span className="text-red-600">⚠️ เสริมของ GUCUT: ดึงยอดขาย 30 วันรายคลังไม่สำเร็จ</span> : 'ⓘ เสริมของ GUCUT: ยอด 30 วันรายคลัง (ZORT ไม่มี)'}>
+            <div data-zone="เสริมของ GUCUT: ยอด 30 วันรายคลัง" className="text-[11.5px] text-gray-600">{/* margin ลบเฉพาะตอนไม่มีคำเตือนคลังที่ไม่รู้จัก — มีคำเตือนต้องเห็นครบ ไม่ทับ (ผู้ตรวจ GPT ชี้ 13:09) */}
               <table className="border-collapse">
                 <thead><tr className="text-gray-500">
                   <th className="font-normal text-left pr-3">เสริมของ GUCUT: ยอด 30 วันรายคลัง <span className="text-[10px] text-blue-500" title="ZORT ไม่มี — เราเพิ่มเอง">+เรา</span></th>
@@ -507,6 +510,7 @@ export default function CoreBranchesPage() {
                 </tr></tbody>
               </table>
             </div>
+            </ZortLookFold>
           )}
 
           {/* 📐 โหมดเหมือน ZORT: หมายเหตุใต้ตารางพับไว้ · ถ้ามีใบที่ยังไม่รู้คลัง บรรทัดสรุปบอกเลย (คำเตือนจริงห้ามซ่อน) */}
