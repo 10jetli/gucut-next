@@ -25,6 +25,7 @@ import StoreEcho from '@/components/zort/StoreEcho'
 import { PageHead, WriteResult, thaiDate, RowMenu, TH, TH_NO, THR, TD_NO, ROW_LINK, DL_CARD, DL_CARD_TITLE, DL_LABEL, DL_VALUE, toneOfStatus, PILL_ZORT_CLASS , DETAIL_BTN, ZORT_ICON_BG, ZORT_BLUE, ลูกศรลง, แปลงเลข, เลขZ } from '@/components/zort'
 import { เหมือนZORT } from '@/lib/โหมดเหมือนzort'
 import ไอคอนZ from '@/components/zort/ZortIcon'
+import NavPrevNext from '@/components/zort/NavPrevNext'
 import ZortLookFold from '@/components/zort/ZortLookFold'
 import { useSkuImages, pickImage } from '@/lib/sku-images'
 import type { WriteResp } from '@/components/zort'
@@ -312,6 +313,22 @@ function รวมบรรทัด(l: Line, lds: Resp['lineDiscounts']): { ค
   return { ค่า: l.qty * l.price - ส.discountAmount, เหตุ: 'จำนวน × ราคา − ส่วนลด (discountAmount จาก ZORT)' }
 }
 
+/* 1 ม.ค. c4 แถว67 (ส้ม · วัด3 ภาพ s0700/z67): ไอคอนหัวการ์ดที่ ZORT ต่างจากของเรา ⇒ วาดเอง ไม่ลอกลาย ZORT
+   กล่องลัง = ลายทีมเดียวกับ sales/detail (c4 แถว100) และ quotations/detail (c5 แถว98) · ธนบัตร = การ์ดค่าใช้จ่ายอื่น */
+const ไอคอนเฉพาะหน้า: Record<string, (px: number, color: string) => React.ReactNode> = {
+  กล่องลัง: (px, color) => (
+    <svg aria-hidden width={px} height={px} viewBox="4 4 16 16" fill="none" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4.5 9.5h15v10h-15zM6 4.5h12l1.5 5h-15zM12 4.5v5" />
+    </svg>
+  ),
+  ธนบัตร: (px, color) => (
+    <svg aria-hidden width={px} height={px} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2.5" y="6" width="19" height="12" rx="1.5" /><circle cx="12" cy="12" r="2.6" /><path d="M6 9.5v5M18 9.5v5" />
+    </svg>
+  ),
+}
+const รูปการ์ด = (k: string, px: number, color: string) => ไอคอนเฉพาะหน้า[k] ? ไอคอนเฉพาะหน้า[k](px, color) : <ไอคอนZ k={k} size={px} color={color} />
+
 function Inner() {
   const sp = useSearchParams()
   /** โหมด ZORT (CEO 13:17): เครื่องมือรับของ/ตรวจนับ = ปุ่ม 'รับสินค้า' ในแถวปุ่มหัวใบ เปิดแผ่นลอยเต็ม ๆ (ไม่ใช่กล่องกลางจอ · ไม่ซ่อนใน ⓘ) */
@@ -457,6 +474,13 @@ function Inner() {
         <Link href="/core/purchases" className="text-[#337ab7] hover:underline">‹ รายการซื้อ</Link>
       </p>
       <PageHead title="รายละเอียดรายการซื้อ" /* ตาม ZORT /Buy/Details (16 ต.ค. 2569) · เลขที่ใบอยู่ในช่อง "รายการ" */
+        /* 1 ม.ค. c4 แถว67 (ส้ม · วัด3 ภาพ s0700/z67 เปิดลิงก์ตรง): ZORT ขึ้น "N จาก T ‹ ›" มุมขวาบน ⇒ ใส่กลับ (แทนคำตัดสิน 29 ธ.ค. จากภาพ zc1h)
+           ลำดับ = ลำดับของจอรายการซื้อ (ร้านเดียวกับใบ) · ดึงไม่ครบทั้งชุด = ไม่วาด (กติกาใน NavPrevNext) */
+        actions={เหมือนZORT && no ? (
+          /* ภาพ s0700/z67: ลูกศร ZORT y93–101 จบขวา x1385 · ของเรา (ตำแหน่ง actions ปกติ) y115–124 x1382 ⇒ ยกขึ้น 22 ขวา 3 */
+          <span className="relative -top-[22px] left-[3px]"><NavPrevNext ลิสต์URL={`/api/web/core?list=purchases&limit=200${store ? `&store=${store}` : ''}`} คีย์="number" ปัจจุบัน={no}
+            ลิงก์={(k) => `/core/purchases/detail?no=${encodeURIComponent(k)}${store ? `&store=${store}` : ''}`} /></span>
+        ) : undefined}
         /* 29 ธ.ค. วัด3 (ส้ม · ภาพ ZORT zc1h/z67): ขวาบนของ ZORT /Buy/Details ไม่มีตัวเลื่อนใบก่อน/ถัดไป ⇒ เอาออก */
         summary={เหมือนZORT ? (
           /* โหมดเหมือน ZORT: ZORT ไม่มีบรรทัดใต้หัวจอ ⇒ ที่มา/ร้าน/id เข้า ⓘ · ลิงก์ไม่บอกร้าน (ท่อเลือกให้) ยังขึ้นบนจอ */
@@ -560,7 +584,7 @@ function Inner() {
                 ['สถานะการโอนสินค้า', d.status ? zortWord(PURCHASE_DETAIL_TRANSFER_STATUS, d.status).text : null, '▤'],
               ] as const).map(([หัว, ค่า, รูป]) => (
                 <div key={หัว} className="bg-white rounded-[6px] px-5 py-[17px] flex items-center justify-between">{/* 6 ธ.ค. วัดภาพ ZORT: การ์ดสถานะสูง 95 */}
-                  <span aria-hidden className="w-[47px] h-[47px] ml-[7px] rounded-full grid place-items-center text-[22px] font-semibold" style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}><ไอคอนZ k={รูป} size={24} /></span>
+                  <span aria-hidden className="w-[47px] h-[47px] ml-[7px] rounded-full grid place-items-center text-[22px] font-semibold" style={{ background: ZORT_ICON_BG, color: ZORT_BLUE }}>{เหมือนZORT && รูป === '▤' ? รูปการ์ด('กล่องลัง', 24, 'currentColor') : <ไอคอนZ k={รูป} size={24} />}</span>
                   <div className="text-right">
                     {/* ⚠️ ต้องระบุ Boon เอง — h2 รับ Kanit จากหัวเรื่องร่วม (ป้ายของ ZORT คือ Boon 14 #868e96) */}
                     <h2 className="font-['Boon',sans-serif] text-[14px] font-medium text-[#868e96] m-0">{หัว}</h2>
@@ -611,7 +635,7 @@ function Inner() {
             {/* 📐 โหมดเหมือน ZORT: หัว "สินค้า" Kanit 20 มีวงไอคอน (ภาพ /Buy/Details 20 ต.ค. 2569) · จำนวนบรรทัดอยู่ใน title */}
             {เหมือนZORT ? (
               <div className="flex items-center gap-3 mb-3 min-h-[32px]" title={d.lines?.length ? `${d.lines.length} บรรทัด` : undefined}>
-                <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[6px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k="📦" size={17} color="#4165ed" /></span>
+                <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[6px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center text-[14px]" style={{ background: ZORT_ICON_BG }}>{เหมือนZORT ? รูปการ์ด('กล่องลัง', 15, '#4165ed') : <ไอคอนZ k="📦" size={17} color="#4165ed" />}</span>
                 <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">สินค้า</h2>
               </div>
             ) : (
@@ -681,7 +705,8 @@ function Inner() {
                         {(() => {
                           const คู่ = l.sku && Array.isArray(d.lineDiscounts) ? d.lineDiscounts.filter((x) => x.sku === l.sku) : []
                           const ส = คู่.length === 1 ? คู่[0] : null
-                          const ค่า = ส ? (ส.discount && ส.discount.trim() ? ส.discount.trim() : typeof ส.discountAmount === 'number' ? baht(ส.discountAmount) : null) : null
+                          /* 1 ม.ค. c4 แถว67 (ส้ม · วัด3 s0700/z67): ZORT ขึ้น "-" เมื่อบรรทัดไม่มีส่วนลด (discount ว่าง + discountAmount 0 · ยิงท่อจริง PO-202603001) ⇒ โหมด ZORT ขึ้น "-" · null = ไม่รู้ คง — */
+                          const ค่า = ส ? (ส.discount && ส.discount.trim() ? ส.discount.trim() : เหมือนZORT && ส.discountAmount === 0 ? '-' : typeof ส.discountAmount === 'number' ? baht(ส.discountAmount) : null) : null
                           return ค่า != null
                             ? <td className={`py-1 pr-2 text-right tabular-nums ${เลขZ}`}>{ค่า}</td>
                             : <td className="py-1 pr-2 text-right text-gray-300" title="ยังไม่รู้ส่วนลดของบรรทัดนี้ (ท่อยังไม่ส่ง หรือจับคู่บรรทัดกับ ZORT ไม่ได้)">—</td>
@@ -728,10 +753,10 @@ function Inner() {
           {เหมือนZORT && (
             <>
               <section className={`${DL_CARD} mt-[30px] pb-[40px] md:grid md:grid-cols-2 gap-[31px]`}>{/* 📏 20 ธ.ค. bdi_z2: คอลัมน์ขวาเริ่ม x828 (gap 31) */}{/* 6 ธ.ค.: สูง 169 ตาม ZORT */}{/* ZORT เว้นระหว่างการ์ด 30 */}
-                {[['การชำระเงิน', '฿'], ['ค่าใช้จ่ายอื่น', '🧾']].map(([หัว, รูป]) => (
+                {[['การชำระเงิน', '฿'], ['ค่าใช้จ่ายอื่น', 'ธนบัตร']].map(([หัว, รูป]) => (
                   <div key={หัว} className={หัว === 'การชำระเงิน' ? 'pl-[29px]' : ''}>{/* ภาพ ZORT 8 ธ.ค. 22:51: หัวการชำระเงิน/การโอนสินค้า เยื้องขวา 15 */}
                     <div className="relative -top-[5px] flex items-center gap-3 mb-3 min-h-[32px]">{/* 📏 bdi1_8: หัวต่ำกว่า ZORT 5 */}
-                      <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[1px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}><ไอคอนZ k={รูป} size={17} color="#4165ed" /></span>
+                      <span aria-hidden className="w-[27px] h-[27px] ml-[4px] mr-[1px] relative top-[2.5px] shrink-0 rounded-full grid place-items-center" style={{ background: ZORT_ICON_BG }}>{รูปการ์ด(รูป, 17, '#4165ed')}</span>
                       <h2 className="font-['Kanit',sans-serif] text-[20px] font-medium text-[#3e3e3e] m-0">{หัว}</h2>
                     </div>
                     {หัว === 'การชำระเงิน'
@@ -789,7 +814,12 @@ function Inner() {
                 <div className="mt-[18px] border border-[#1fd6a3] border-l-[4px] rounded-[6px] pl-[13px] pr-[13px] pt-[10px] pb-[12px] font-['Boon',sans-serif] text-[14px] text-[#3e3e3e]">
                   <p className="font-['Kanit',sans-serif] font-medium mb-[8px]">{d.status === 'Success' ? 'โอนสินค้าแล้ว' : 'การโอน'}</p>
                   <table className="w-full border-collapse text-[14px]">{/* 29 ธ.ค. DOM ZORT (zc1h/dom67): แถบโอน = table 1035 > thead > tr สูง 52 > th 785 (ข้อความโอนเข้า) + th 250 (ปุ่มพิมพ์ 50×28 ชิดขวา) · p 12/8 */}
-                    <thead><tr className="bg-[#e9ecef] h-[52px]"><th className="px-2 py-[12px] text-left font-['Kanit',sans-serif] font-normal"><span>โอนเข้า : {d.warehouse ? (ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[d.warehouse] ? ชื่อคลัง.names[d.warehouse] : d.warehouse) : '—'} (<span className="text-gray-300 cursor-help" title="ท่อไม่ส่งวันที่โอนสินค้า">—</span>)</span></th>
+                    <thead><tr className="bg-[#e9ecef] h-[52px]"><th className="px-2 py-[12px] text-left font-['Kanit',sans-serif] font-normal">{/* 1 ม.ค. c4 แถว67 (ส้ม · วัด3 s0700/z67): ZORT "โอนเข้า : โกดัง (10 มีนาคม 2569) ⌄" · ท่อไม่ส่งวันที่โอน (ยิงจริง: มีแค่ poDate ซึ่งเป็นวันที่ใบ ไม่ใช่วันโอน) ⇒ ห้ามเติมเดา เอาวงเล็บว่างออก เหตุอยู่ที่ title
+                        ⌄ ของ ZORT กางรายการสินค้าที่โอน · ท่อยังไม่ส่งรายการโอน ⇒ กดแล้วบอกตรง ๆ ไม่แต่งรายการ */}
+                      <span className="cursor-help" title="ท่อไม่ส่งวันที่โอนสินค้า — ZORT เขียนวันที่ในวงเล็บต่อท้าย ของเรายังไม่รู้ จึงไม่ใส่">โอนเข้า : {d.warehouse ? (ชื่อคลัง && !ชื่อคลัง.อ่านไม่ได้ && ชื่อคลัง.names[d.warehouse] ? ชื่อคลัง.names[d.warehouse] : d.warehouse) : '—'}</span>
+                      <button type="button" aria-label="รายการสินค้าที่โอน" title="รายการสินค้าที่โอนรอบนี้ ท่อยังไม่ส่ง — ดูได้ใน ZORT" onClick={() => window.alert('รายการสินค้าที่โอนรอบนี้ ท่อยังไม่ส่งมา — ดูได้ใน ZORT')} className="ml-[3px] inline-grid place-items-center align-[1px] text-[#3e3e3e]">
+                        <svg aria-hidden width="9" height="6" viewBox="0 0 9 6" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M1 1l3.5 3.5L8 1" /></svg>
+                      </button></th>
                       <th className="w-[250px] px-2 py-[12px] text-right font-normal">{/* bdi_z2: ปุ่ม "พิมพ์" 50×28 · พิมพ์ใบโอนของ ZORT = ยังไม่มี ⇒ จาง กดไม่ได้ */}<button type="button" title="ของเรายังไม่มีหน้าพิมพ์ใบโอนสินค้าของใบนี้" onClick={() => window.alert('ยังพิมพ์ใบโอนสินค้าจากระบบเราไม่ได้ — ของเรายังไม่มีหน้าพิมพ์ใบโอน (พิมพ์ได้ใน ZORT)')} className="inline-flex items-center h-[28px] px-[11px] text-[13px] text-[#3e3e3e] bg-white border border-[#adb5bd] rounded">พิมพ์</button></th></tr></thead>
                   </table>
                 </div>
