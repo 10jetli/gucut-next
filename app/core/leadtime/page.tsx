@@ -206,9 +206,9 @@ export default function LeadTimeGroupPage() {
       {/* มุมขวาล่างของตาราง ZORT เขียน "จำนวน 0 รายการ" ซ้ำอีกครั้ง
           ⚠️ ของเราเขียนเป็น "ยังไม่ได้ดึงข้อมูล" ด้วยเหตุผลเดียวกับหัวจอ */}
       {/* 📏 วัดภาพอ้างอิง 29 พ.ย. (แถวตัวหนังสือ): ไม่มีข้อมูล +8 · บรรทัดจำนวนห่างตาราง 31 · ท้ายหน้าห่าง 100 (จอไม่มีปุ่ม Export) */}
-      <div className={`flex justify-end ${เหมือนZORT ? 'mt-[21px] mb-[25px]' : 'mt-3'}`}>
+      <div className={`flex justify-end ${เหมือนZORT ? 'mt-[18px] mb-[28px]' : 'mt-3'}`}>
         {เหมือนZORT
-          ? <span className="text-[14px] font-light text-[#868e96]" title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thai(CHECKED_AT)} — ไม่ใช่การนับสด`}>จำนวน 0 รายการ</span>
+          ? <span className="text-[16px] text-[#868e96]" title={`ยอดที่เห็นบนจอ ZORT เมื่อ ${thai(CHECKED_AT)} — ไม่ใช่การนับสด`}>จำนวน <span className="text-[10px] tracking-[-2px]">{ZORT_SEEN_COUNT ?? '—'}</span> รายการ</span>
           : <>
         <span className="text-[12.5px] text-gray-400">
           {/* หลักฐาน+วันที่ยิงตรวจมาจากทะเบียน lib/zort-menu.ts และแสดงในกล่อง "หลักฐาน:" บนจอ (14 ก.ย. 2569) */}
