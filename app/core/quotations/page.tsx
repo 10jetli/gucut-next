@@ -184,8 +184,9 @@ export default function QuotationsPage() {
              {/* 📤 ชุดเล็ก (ท่อบอก total 6) แต่ยังวนหน้าให้ครบเหมือนจอใหญ่
                  เพราะวันหนึ่งใบเยอะขึ้น แล้วจะไม่มีใครกลับมาแก้ปุ่มนี้ */}
              <ExportButton
-               label="📗 Export to Excel"
+               label={เหมือนZORT ? "📗 Export to Excel ⌄" : "📗 Export to Excel"}
                เมนูZORT
+               ไม่มีลูกศร={เหมือนZORT /* 1 ม.ค. c8 แถว 22 (วัด3 ตา ③): ZORT ใช้ ⌄ เส้นบาง ไม่ใช่ ▾ ทึบ · ไม่แตะไฟล์กลาง ExportButton ⇒ ใส่ ⌄ ในป้ายแทน */}
                disabled={loading}
                spec={{
                  filename: 'ใบเสนอราคา',
@@ -586,8 +587,8 @@ export default function QuotationsPage() {
             >
               1
             </span>
-            <span className={`ml-auto ${เหมือนZORT ? 'text-[14.5px] text-[#6c757d]' : 'text-[12.5px] text-gray-500'}`}>
-              จำนวน {fmtNum(Number(data.total ?? all.length))} รายการ
+            <span className={`ml-auto ${เหมือนZORT ? 'text-[16px] text-[#6c757d] -mr-[11px]' : 'text-[12.5px] text-gray-500'}`}>{/* 1 ม.ค. c8 แถว 22 (วัด3 ตา ③ · s2200/z22): ป้าย ZORT 16px · ตัวเลขตัวเล็กชิด แบบ c22 แถว 54 (e58244e9) */}
+              จำนวน {เหมือนZORT ? <span className="text-[10px] tracking-[-1px]">{fmtNum(Number(data.total ?? all.length))}</span> : fmtNum(Number(data.total ?? all.length))} รายการ
             </span>
             <span className={เหมือนZORT ? 'text-[14.5px] text-[#6c757d]' : 'text-[12.5px] text-gray-400'}>| จำนวนต่อหน้า</span>
             <select
