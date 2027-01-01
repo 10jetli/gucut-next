@@ -533,11 +533,11 @@ export default function BundleDetailPage() {
                   <div className="min-w-0 flex-1">
                     <h1 className={`${ZORT_INFO_NAME} mt-0 mb-[25px] pl-[3px] flex flex-wrap items-center gap-0`}>
                       {bundle.name || sku}
-                      <span className={`font-['Kanit',sans-serif] text-[16px] font-medium rounded-[24px] px-3 leading-[24px] relative top-[3px] ${
+                      <span className={`font-['Kanit',sans-serif] text-[16px] font-medium rounded-[24px] px-3 leading-[24px] ml-[4px] relative top-[-2px] ${
                         bundle.active === false ? 'text-gray-600 bg-gray-100' : 'text-[#1f9070] bg-[#ceFFF1]'
                       }`}>
                         {bundle.active === false ? 'ปิดการใช้งาน' : 'เปิดการใช้งาน'}
-                      </span>
+                      </span>{/* 1 ม.ค. c2 แถว 65 (วัด3 s0745/z65): ตัวป้าย ZORT เริ่ม x889 บน y370 · ของเรา x885 y375 ⇒ ml-[4px] + top 3→-2 */}
                     </h1>
                     <div className="grid grid-cols-[289px_1fr] gap-y-[13px] pl-[3px] font-['Boon',sans-serif]">{/* 6 ธ.ค. ภาพ ZORT: คอลัมน์ราคาขายเริ่ม +293 จากรหัสสินค้า */}
                       <div>
@@ -817,7 +817,7 @@ export default function BundleDetailPage() {
                        ⚠️ ไม่ฝังตัวเลข "กี่ชุดจากกี่ชุด" ลงจอ เพราะจะเก่าเงียบทันทีที่ชุดขายเพิ่ม
                           (ฝั่งท่อชี้ 15 ก.ย. 2569) ⇒ เขียนเป็นเหตุการณ์+วันที่แทน */
                     : เหมือนZORT
-                    ? <tr><td colSpan={8} className="text-center pt-[27px] pb-[75px] font-['Kanit',sans-serif] font-normal text-[13px] leading-[20px] text-[#3e3e3e]">ไม่มีข้อมูล</td></tr>
+                    ? <tr><td colSpan={8} className="text-center pt-[29px] pb-[73px] font-['Kanit',sans-serif] font-normal text-[14px] leading-[20px] text-[#3e3e3e]">ไม่มีข้อมูล</td></tr>/* 1 ม.ค. c2 แถว 65 (z65): ZORT คำนี้กว้าง 56 สูง 17 = Kanit 14 แบบแถว 18 (ของเรา 13px กว้าง 50) · leading 20 คงเดิม · ตัวใหญ่ขึ้นแล้วบรรทัดสูงไป 2px ⇒ pt 27→29 pb 75→73 (แถวสูงเท่าเดิม) */
                     : <EmptyState cols={เหมือนZORT ? 8 : 9} icon={เหมือนZORT ? '' : '🧾'} title={เหมือนZORT ? 'ไม่มีข้อมูล' : 'ไม่มีข้อมูลรายการขายของชุดจาก ZORT API'}
                         detail={เหมือนZORT ? undefined : ขายชุดว่างเพราะ} />
                 )}
