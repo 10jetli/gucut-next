@@ -427,25 +427,25 @@ export default function QuotationsPage() {
             </p>
           )}
           <TableWrap>
-            <table className="w-full min-w-[780px]">
+            <table className={`w-full min-w-[780px] ${เหมือนZORT ? 'table-fixed' : ''}`}>{/* 📏 1 ม.ค. 2570 c9: โหมดเหมือน ZORT ล็อกความกว้างคอลัมน์ (auto ยืดตามเนื้อหาทำตำแหน่งเลื่อนทุกครั้งที่ข้อมูลเปลี่ยน) · รวม 1180 = กว้างตารางที่ 1440 */}
               {/* 🔃 ZORT `/Quotation/list` กดเรียงได้ 6 ช่อง (วัดจอจริง 16 ก.ย. 2569):
                   วันที่ · รายการ · ลูกค้า · ช่องทาง · มูลค่า · สถานะ — ของเรายังเรียงไม่ได้ (ท่อไม่รับ sort)
                   ⇒ ติด tooltip บอก ไม่ทำปุ่มหลอก */}
               <thead className="bg-white border-b border-gray-200">
                 <tr>
                   {/* 📏 โหมดเหมือน ZORT: ความกว้างตาม DOM /Quotation/list ที่ 1280 (21 ต.ค. 2569) · # 23 แล้วช่องติ๊ก (ZORT 22 · ของเราเป้ากด 34 ⇒ ลูกค้าหัก 11) */}
-                  <th className={`${TH_NO} ${เหมือนZORT ? '!pl-[23px] !pr-[5px] !text-center' : ''}`} style={{ width: เหมือนZORT ? 97 : 44 }}>#</th>{/* 📏 1 ม.ค. 2570 c9 แถว 28/22 ตัวปิด c2c (ภาพ s2200/z22): ZORT # กลาง x287 ช่องติ๊ก x349 วันที่ x378 รายการ x519 ลูกค้า x672 ช่องทาง x812 (ของเรา 248/289/317/470/635/788) ⇒ # กว้าง 97 จัดกลาง · วันที่/รายการ/ลูกค้า แคบลง 12 */}{/* 29 ธ.ค. ภาพ ZORT z2812c/z22: # x248 ช่องติ๊ก x272 วันที่ x302 (ของเรา 239/262/291) ⇒ คอลัมน์ # กว้างขึ้น 10 เยื้องซ้าย 15 */}{/* 📏 DOM ZORT /Quotation/list ที่ 1440 (1 ธ.ค.): 27 · 22 · 153 · 171 · 407 · 99 · 95 · 145 · 60 */}
+                  <th className={`${TH_NO} ${เหมือนZORT ? '!pl-[22px] !pr-[23px] !text-center' : ''}`} style={{ width: เหมือนZORT ? 116 : 44 }}>#</th>{/* 📏 1 ม.ค. 2570 c9 แถว 28/22 ตัวปิด c2c (ภาพ s2200/z22): ZORT # กลาง x287 ช่องติ๊ก x349 วันที่ x378 รายการ x519 ลูกค้า x672 ช่องทาง x812 (ของเรา 248/289/317/470/635/788) ⇒ ตาราง table-fixed · # 116 · ติ๊ก 22 · วันที่ 141 · รายการ 153 · ลูกค้า 139 · ช่องทาง 199 · มูลค่า 108 · สถานะ 205 · ⋮ 97 (รวม 1180) — วัด c1/c2g ได้ 1.9 */}{/* 29 ธ.ค. ภาพ ZORT z2812c/z22: # x248 ช่องติ๊ก x272 วันที่ x302 (ของเรา 239/262/291) ⇒ คอลัมน์ # กว้างขึ้น 10 เยื้องซ้าย 15 */}{/* 📏 DOM ZORT /Quotation/list ที่ 1440 (1 ธ.ค.): 27 · 22 · 153 · 171 · 407 · 99 · 95 · 145 · 60 */}
                   <th className={TH_CHECK} style={กว้างช่องติ๊ก(22)}>
                     <RowCheck label="เลือกทั้งหน้า" checked={เลือก.ติ๊กทั้งหน้า} indeterminate={เลือก.ติ๊กบางส่วน} onChange={เลือก.ทั้งหน้า} />
                   </th>
                   <th className={TH} data-zw={(153)} style={เหมือนZORT ? { width: 141 } : undefined}><SortHead label="วันที่" field="date" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   <th className={TH} data-zw={(171)} style={เหมือนZORT ? { width: 153 } : undefined}><SortHead label="รายการ" field="number" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} data-zw={(407)} style={เหมือนZORT ? { width: 140 } : undefined}><SortHead label="ลูกค้า" field="customer" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={TH} data-zw={(99)}><SortHead label="ช่องทาง" field="channel" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={THR} data-zw={(95)}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
-                  <th className={เหมือนZORT ? TH.replace('text-left', 'text-center') : TH} data-zw={(145)}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} data-zw={(407)} style={เหมือนZORT ? { width: 139 } : undefined}><SortHead label="ลูกค้า" field="customer" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={TH} data-zw={(99)} style={เหมือนZORT ? { width: 199 } : undefined}><SortHead label="ช่องทาง" field="channel" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={THR} data-zw={(95)} style={เหมือนZORT ? { width: 108 } : undefined}><SortHead label="มูลค่า" field="amount" firstDir="desc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
+                  <th className={เหมือนZORT ? TH.replace('text-left', 'text-center') : TH} data-zw={(145)} style={เหมือนZORT ? { width: 205 } : undefined}><SortHead label="สถานะ" field="status" firstDir="asc" current={เรียง} supported={รองรับเรียง} onSort={เปลี่ยนเรียง} fallbackTitle={เหตุเรียงไม่ได้} /></th>
                   {/* ช่องว่างสำหรับเมนู ⋮ — ต้องมีหัวคอลัมน์ด้วย ไม่งั้นตารางเหลื่อมหนึ่งช่อง */}
-                  <th className={TH} style={{ width: เหมือนZORT ? 80 : 36 }} aria-label="คำสั่ง" />
+                  <th className={TH} style={{ width: เหมือนZORT ? 97 : 36 }} aria-label="คำสั่ง" />
                 </tr>
               </thead>
               <tbody>
@@ -455,7 +455,7 @@ export default function QuotationsPage() {
                 )}
                 {rows.map((r, i) => (
                   <tr key={r.number} className={`border-b border-[#e8ecf8] last:border-0 hover:bg-[#eef1fa] ${เลือก.เลือกอยู่(r) ? 'bg-[#eef1fa]' : ''}`}>
-                    <td className={`${TD_NO} ${เหมือนZORT ? '!pl-[23px] !pr-[5px]' : ''}`}>{i + 1}</td>
+                    <td className={`${TD_NO} ${เหมือนZORT ? '!pl-[22px] !pr-[23px]' : ''}`}>{i + 1}</td>
                     <td className={TD_CHECK}><RowCheck label={`เลือก ${r.number ?? ''}`} checked={เลือก.เลือกอยู่(r)} onChange={(v) => เลือก.สลับ(r, v)} /></td>
                     <td className={TD_DATE}>
                       {r.date ? thaiDate(r.date) : <span className="text-gray-300">—</span>}
