@@ -30,7 +30,7 @@
 //    ⇒ ตรรกะอยู่ที่ lib/recipe-fresh.ts ที่เดียว มีเทสคุมการสลับสามค่านี้
 import { SHARE_LINK_Z } from '@/components/zort/headBtn'
 import { IconEditBox, IconTrash, IconPrint, IconShare } from '@/components/zort/ButtonIcons'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from 'react'
 import { SALE_STATUS, zortWord } from '@/lib/zort-words'
 import { monthlySeries, sumMonth, salesComplete, monthLabel, lastSaleDate } from '@/lib/bundle-sales'
 import Link from 'next/link'
@@ -914,14 +914,67 @@ export default function BundleDetailPage() {
 }
 
 /** แถว 65 กล่องเลื่อนตารางสินค้าในชุด (โหมด ZORT)
- *  1 ม.ค. ภาพ s0340: ZORT กล่องสูง 200 เริ่ม y661 · หัวข้อสูง 23 ⇒ หัวตาราง y684 · หัวตารางกว้างถึง x1374 = แถบเลื่อนของ ZORT เป็นแถบของเบราว์เซอร์
- *  (ภาพวัดซ่อนแถบเบราว์เซอร์ · ภาพ s0100 ที่เห็นแถบมาจากเครื่องจับภาพคนละแบบ) ⇒ เลิกวาดแถบเอง ใช้แถบเบราว์เซอร์สีแบบ ZORT (พื้น #fcfcfc ก้อน #8b8b8b)
- *  scrollbar-color ทำให้ Chrome ไม่ใช้แถบบางของ globals.css เฉพาะกล่องนี้ · เนื้อในเริ่ม 4px จากขอบซ้าย · นอกโหมด ZORT = div ธรรมดา */
+ *  1 ม.ค. ภาพ s0340: ZORT กล่องสูง 200 เริ่ม y661 · หัวข้อสูง 23 ⇒ หัวตาราง y684
+ *  1 ม.ค. 08:4x c16 ภาพ s0745 (และ s0100): ZORT มีแถบเลื่อน 15px x1360-1374 y659-858 พื้น #fcfcfc · ลูกศร ▲▼ สามเหลี่ยม 9×5 (บน y665 · ล่าง y847)
+ *  ก้อน #8b8b8b กว้าง 9 (x1363-1371) ขอบมน เริ่ม y677 = ใต้ปุ่มบน 1px · ภาพวัดซ่อนแถบของเบราว์เซอร์ทุกแบบ (c12 ทดสอบแล้ว) ⇒ วาดแถบเองแบบ 1a503567
+ *  ใช้งานได้จริง: กดลูกศร ลากก้อน หรือกดราง · ซ่อนแถบของเบราว์เซอร์เฉพาะกล่องนี้ · แถบขึ้นเมื่อเนื้อล้นกล่องเท่านั้น · นอกโหมด ZORT = div ธรรมดา */
 function กล่องเลื่อนZ({ children }: { children: ReactNode }) {
+  const กล่อง = useRef<HTMLDivElement>(null)
+  const [แถบ, setแถบ] = useState<{ บน: number; สูง: number } | null>(null)
+  const ปุ่ม = 17
+  const ช่อง = 1 // ZORT ก้อนห่างปุ่มบน/ล่าง 1px
+  const คำนวณ = useCallback(() => {
+    const e = กล่อง.current
+    if (!e) return
+    if (e.scrollHeight <= e.clientHeight + 1) { setแถบ(null); return }
+    const ราง = e.clientHeight - ปุ่ม * 2 - ช่อง * 2
+    const สูง = Math.max(20, Math.round((ราง * e.clientHeight) / e.scrollHeight))
+    const บน = Math.round(((ราง - สูง) * e.scrollTop) / (e.scrollHeight - e.clientHeight))
+    setแถบ({ บน, สูง })
+  }, [])
+  useEffect(() => {
+    if (!เหมือนZORT) return
+    คำนวณ()
+    const e = กล่อง.current
+    if (!e || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(คำนวณ)
+    ro.observe(e)
+    if (e.firstElementChild) ro.observe(e.firstElementChild)
+    return () => ro.disconnect()
+  }, [คำนวณ])
   if (!เหมือนZORT) return <div>{children}</div>
+  const เลื่อน = (dy: number) => กล่อง.current?.scrollBy({ top: dy })
+  const ลาก = (ev: ReactPointerEvent<HTMLDivElement>) => {
+    const e = กล่อง.current
+    if (!e || !แถบ) return
+    ev.preventDefault(); ev.stopPropagation()
+    const y0 = ev.clientY, s0 = e.scrollTop
+    const ราง = e.clientHeight - ปุ่ม * 2 - ช่อง * 2
+    const ต่อพิกเซล = (e.scrollHeight - e.clientHeight) / Math.max(1, ราง - แถบ.สูง)
+    const ขยับ = (m: PointerEvent) => { e.scrollTop = s0 + (m.clientY - y0) * ต่อพิกเซล }
+    const ปล่อย = () => { window.removeEventListener('pointermove', ขยับ); window.removeEventListener('pointerup', ปล่อย) }
+    window.addEventListener('pointermove', ขยับ); window.addEventListener('pointerup', ปล่อย)
+  }
+  const ลูกศร = (ขึ้น: boolean) => (
+    <button type="button" aria-label={ขึ้น ? 'เลื่อนขึ้น' : 'เลื่อนลง'} onClick={() => เลื่อน(ขึ้น ? -40 : 40)}
+      className={`flex h-[17px] w-[15px] shrink-0 justify-center ${ขึ้น ? 'pt-[6px]' : 'pt-[5px]'}`}>
+      <svg width="9" height="5" viewBox="0 0 9 5" aria-hidden className="block"><path d={ขึ้น ? 'M4.5 0L9 5H0Z' : 'M0 0H9L4.5 5Z'} fill="#8b8b8b" /></svg>
+    </button>
+  )
   return (
-    <div className="mt-[29px] max-h-[200px] overflow-y-auto pl-[4px]" style={{ scrollbarColor: '#8b8b8b #fcfcfc' }}>
-      {children}
+    <div className="relative mt-[29px]">
+      <div ref={กล่อง} onScroll={คำนวณ} className="max-h-[200px] overflow-y-auto pl-[4px] pr-[15px] [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none' }}>
+        <div>{children}</div>
+      </div>
+      {แถบ && (
+        <div className="absolute right-0 top-0 flex h-full w-[15px] flex-col bg-[#fcfcfc] select-none">
+          {ลูกศร(true)}
+          <div className="relative flex-1 my-[1px]" onPointerDown={(ev) => { if (ev.target === ev.currentTarget) เลื่อน(ev.nativeEvent.offsetY < แถบ.บน ? -160 : 160) }}>
+            <div onPointerDown={ลาก} className="absolute left-[3px] w-[9px] rounded-full bg-[#8b8b8b]" style={{ top: แถบ.บน, height: แถบ.สูง }} />
+          </div>
+          {ลูกศร(false)}
+        </div>
+      )}
     </div>
   )
 }
